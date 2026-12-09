@@ -1,0 +1,1012 @@
+/*******************************************************************************
+* djinterp [c][desc]                                 desc_session_tests_frames.c
+*
+*   desc's verb frames tested (DS26 A to DS28 A; L31 B, L32 B, L59 B): a
+* verb's frame= fields read, refused and written back; adjunct lines, and a
+* line of a keyword alone; readings held to a verb's frames, a phrase in its
+* frame's role, an adjunct at its cost, a complement taken or needed, and why
+* a sentence nothing reads did not; a relative clause's verb and its phrases;
+* roles written as frames mark them, and read back; the lookups a session
+* keeps, dropped once a layer changes; and the stack's frames.
+*
+*
+* path:      /tests/djinterp/c/desc/desc_session_tests_frames.c
+* link(s):   TBA
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
+*                                                            revised: 2026.12.09
+*******************************************************************************/
+#include "./desc_session_tests.h"  // corresponding header
+// std
+#include <string.h>  // strcmp, strlen, strstr
+// djinterp
+#include "../../../../inc/djinterp/c/desc/desc_session.h"  // the engine
+#include "../../../../inc/djinterp/c/desc/desc_pack.h"     // packs
+#include "../../../../inc/djinterp/c/desc/desc_en.h"       // English
+#include "../../../../inc/djinterp/c/container/stack/min_stack_desc.h"  // stack
+
+
+//==============================================================================
+// 1.  HELPERS
+//==============================================================================
+
+// d_tests_desc_frames_words
+//   constant: verbs with frames, each with the core's forms where the core
+// has the verb, and the nouns they are said with: put a phrase's role by its
+// preposition, set one by a role that is no preposition (L59 B), sleep none,
+// carry an object or none, say a clause with that, want one with to, keep an
+// object.
+static const char* const d_tests_desc_frames_words =
+    "verb put past=put frame=\"obj onto>onto on>onto into>into in>into\"\n"
+    "verb set past=set frame=\"obj on>surface in>inside\"\n"
+    "verb sleep past=slept frame=\"\"\n"
+    "verb carry frame=\"obj?\"\n"
+    "verb say past=said frame=that\n"
+    "verb want frame=to\n"
+    "verb keep past=kept frame=obj\n"
+    "noun shelf plural=shelves\n";
+
+/*
+d_tests_desc_frames_read
+  Reads a sentence: its first reading's meaning, written, into _out, and its
+penalty into *_penalty; where nothing reads, the report's message into _out.
+The status.
+*/
+static int
+d_tests_desc_frames_read(
+    struct dj_desc* _session,
+    const char*     _text,
+    char*           _out,
+    size_t          _capacity,
+    unsigned*       _penalty
+)
+{
+    struct dj_desc_report report = { 0 };
+
+    _out[0]   = '\0';
+    *_penalty = 0u;
+
+    const int status = d_desc_read(_session,
+                                   _text,
+                                   strlen(_text),
+                                   &report);
+
+    if ( (status != D_DESC_OK) ||
+         (report.count == 0u) )
+    {
+        (void)strncpy(_out,
+                      report.message,
+                      _capacity - 1u);
+        _out[_capacity - 1u] = '\0';
+
+        return (status != D_DESC_OK) ? status : D_DESC_NO_READING;
+    }
+
+    *_penalty = report.readings[0].penalty;
+    (void)d_desc_term_write(_session,
+                            report.readings[0].meaning,
+                            _out,
+                            _capacity);
+
+    return D_DESC_OK;
+}
+
+/*
+d_tests_desc_frames_back
+  Reads a sentence, says its first reading into _said, and reads that: 1 when
+both read to the same meaning, else 0.
+*/
+static int
+d_tests_desc_frames_back(
+    struct dj_desc* _session,
+    const char*     _text,
+    char*           _said,
+    size_t          _capacity
+)
+{
+    char       first[512] = { 0 };
+    char       again[512] = { 0 };
+    unsigned   penalty = 0u;
+    struct dj_desc_report report = { 0 };
+
+    _said[0] = '\0';
+
+    if ( (d_desc_read(_session,
+                      _text,
+                      strlen(_text),
+                      &report) != D_DESC_OK) ||
+         (report.count == 0u) )
+    {
+        return 0;
+    }
+
+    (void)d_desc_term_write(_session,
+                            report.readings[0].meaning,
+                            first,
+                            sizeof(first));
+
+    if (d_desc_say(_session,
+                   report.readings[0].meaning,
+                   NULL,
+                   _said,
+                   _capacity) == 0u)
+    {
+        return 0;
+    }
+
+    return (d_tests_desc_frames_read(_session,
+                                     _said,
+                                     again,
+                                     sizeof(again),
+                                     &penalty) == D_DESC_OK) &&
+           (strcmp(first,
+                   again) == 0);
+}
+
+/*
+d_tests_desc_frames_session
+  A session of English that reads through a lexicon of the verbs with frames
+(d_tests_desc_frames_words), made in *_words; NULL when either could not be
+made.
+*/
+static struct dj_desc*
+d_tests_desc_frames_session(
+    struct dj_desc_lexicon** _words
+)
+{
+    struct dj_desc* session = d_desc_new(&dj_desc_en);
+
+    *_words = d_desc_lexicon_new(&dj_desc_en,
+                                 "frames");
+
+    if ( (session == NULL) ||
+         (*_words == NULL) ||
+         (d_desc_lexicon_load(*_words,
+                              d_tests_desc_frames_words,
+                              strlen(d_tests_desc_frames_words),
+                              NULL,
+                              0) != 0) ||
+         (d_desc_use(session,
+                     *_words) != D_DESC_OK) )
+    {
+        d_desc_free(session);
+        d_desc_lexicon_free(*_words);
+        *_words = NULL;
+
+        return NULL;
+    }
+
+    return session;
+}
+
+
+//==============================================================================
+// 2.  A VERB'S FRAMES IN ITS LEXICON
+//==============================================================================
+
+// dj_tests_desc_frame_refusal
+//   struct: a lexicon line refused for its frame, and why.
+struct dj_tests_desc_frame_refusal
+{
+    const char*   line;  // the line
+    const char*   why;   // a part of the reason
+};
+
+// d_tests_desc_frame_refusals
+//   constant: frame= fields a lexicon refuses: on a word that is no verb, an
+// empty value unquoted, a complement twice, a preposition twice, "|" (which a
+// lexicon keeps between frames), 17 phrases, and an item no frame has.
+static const struct dj_tests_desc_frame_refusal d_tests_desc_frame_refusals[] =
+{
+    { "noun box frame=obj",                       "a frame is a verb's" },
+    { "verb drop frame=",                         "not a frame" },
+    { "verb drop frame=\"obj obj\"",              "not a frame" },
+    { "verb drop frame=\"on>onto on>upon\"",      "not a frame" },
+    { "verb drop frame=\"obj|that\"",             "not a frame" },
+    { "verb drop frame=\"a>a b>b c>c d>d e>e f>f g>g h>h i>i j>j k>k l>l "
+      "m>m n>n o>o p>p q>q\"",                    "not a frame" },
+    { "verb drop frame=what",                     "not a frame" }
+};
+
+/*
+d_tests_desc_frames_lexicon
+  A verb's frames in its lexicon line (DS26 A).
+  Tests the following:
+  - frame= read, kept, and written back as it was
+  - frame= refused, saying why, and nothing added
+  - 16 phrases a frame may list
+*/
+static void
+d_tests_desc_frames_lexicon(
+    struct dj_test_suite* _suite
+)
+{
+    static const char* const lines =
+        "verb call frame=\"obj? as?\" frame=obj\n"
+        "verb hold past=held frame=obj\n"
+        "verb push frame=\"obj? onto>onto on>onto to>onto\"\n"
+        "verb wait frame=\"\"\n";
+    struct dj_desc_lexicon* lexicon = d_desc_lexicon_new(&dj_desc_en,
+                                                         "frames");
+    char                    out[512] = { 0 };
+    char                    why[256] = { 0 };
+    int                     all = 1;
+
+    (void)d_test_suite_test(_suite,
+                            "frame= read, kept, and written back as it was");
+
+    D_TEST_CHECK(_suite,
+                 d_desc_lexicon_load(lexicon,
+                                     lines,
+                                     strlen(lines),
+                                     why,
+                                     sizeof(why)) == 0);
+    (void)d_desc_lexicon_write(lexicon,
+                               out,
+                               sizeof(out));
+    D_TEST_CHECK_TEXT(_suite,
+                      "the lexicon written back",
+                      d_test_text_cstr(out),
+                      d_test_text_cstr(lines));
+
+    const struct dj_desc_entry* call = d_desc_lexicon_find(
+        lexicon,
+        "call",
+        D_DESC_CATEGORY_VERB);
+    const struct dj_desc_entry* wait = d_desc_lexicon_find(
+        lexicon,
+        "wait",
+        D_DESC_CATEGORY_VERB);
+
+    D_TEST_CHECK(_suite,
+                 (call != NULL) &&
+                 (call->frames != NULL) &&
+                 (strcmp(call->frames,
+                         "obj? as?|obj") == 0));
+    D_TEST_CHECK(_suite,
+                 (wait != NULL) &&
+                 (wait->frames != NULL) &&
+                 (wait->frames[0] == '\0'));
+    d_desc_lexicon_free(lexicon);
+
+    (void)d_test_suite_test(_suite,
+                            "frame= refused, saying why, and nothing added");
+
+    for (size_t i = 0;
+         i < sizeof(d_tests_desc_frame_refusals) /
+             sizeof(d_tests_desc_frame_refusals[0]);
+         ++i)
+    {
+        const char* line = d_tests_desc_frame_refusals[i].line;
+
+        lexicon = d_desc_lexicon_new(&dj_desc_en,
+                                     "refused");
+        why[0]  = '\0';
+
+        if ( (d_desc_lexicon_load(lexicon,
+                                  line,
+                                  strlen(line),
+                                  why,
+                                  sizeof(why)) != 1) ||
+             (strstr(why,
+                     d_tests_desc_frame_refusals[i].why) == NULL) ||
+             (d_desc_lexicon_count(lexicon) != 0u) )
+        {
+            all = 0;
+        }
+
+        d_desc_lexicon_free(lexicon);
+    }
+
+    D_TEST_CHECK(_suite,
+                 all);
+
+    (void)d_test_suite_test(_suite,
+                            "16 phrases a frame may list");
+
+    static const char* const sixteen =
+        "verb drop frame=\"a>a b>b c>c d>d e>e f>f g>g h>h i>i j>j k>k l>l "
+        "m>m n>n o>o p>p\"\n";
+
+    lexicon = d_desc_lexicon_new(&dj_desc_en,
+                                 "sixteen");
+    D_TEST_CHECK(_suite,
+                 d_desc_lexicon_load(lexicon,
+                                     sixteen,
+                                     strlen(sixteen),
+                                     NULL,
+                                     0) == 0);
+    d_desc_lexicon_free(lexicon);
+
+    return;
+}
+
+
+//==============================================================================
+// 3.  ADJUNCT LINES
+//==============================================================================
+
+// dj_tests_desc_line_refusal
+//   struct: a grammar line refused, and why.
+struct dj_tests_desc_line_refusal
+{
+    const char*   line;  // the line
+    const char*   why;   // a part of the reason
+};
+
+// d_tests_desc_line_refusals
+//   constant: grammar lines refused: an adjunct line with no preposition, a
+// cost past 255, an item that is no preposition or role, and a line of a
+// keyword alone, which says what it lacks.
+static const struct dj_tests_desc_line_refusal d_tests_desc_line_refusals[] =
+{
+    { "adjunct",              "an adjunct line names a preposition" },
+    { "adjunct cost=3",       "an adjunct line names a preposition" },
+    { "adjunct cost=256 at",  "cost= is a number to 255" },
+    { "adjunct at>",          "an adjunct is PREPOSITION or" },
+    { "adjunct >at",          "an adjunct is PREPOSITION or" },
+    { "open",                 "an open line names a category" },
+    { "expect",               "not expect A B" }
+};
+
+/*
+d_tests_desc_frames_adjuncts
+  The phrases any verb may take (DS27 A): adjunct lines.
+  Tests the following:
+  - a program's adjunct line, its role and cost, given last and found first
+  - adjunct lines refused, and keyword lines alone, saying why
+  - a pack's grammar adds no adjunct
+*/
+static void
+d_tests_desc_frames_adjuncts(
+    struct dj_test_suite* _suite
+)
+{
+    struct dj_desc_lexicon* words = NULL;
+    struct dj_desc*         session = d_tests_desc_frames_session(&words);
+    char                    out[512] = { 0 };
+    char                    why[512] = { 0 };
+    unsigned                penalty = 0u;
+    int                     all = 1;
+
+    (void)d_test_suite_test(_suite,
+                            "a program's adjunct line, its role and cost, "
+                            "given last and found first");
+
+    D_TEST_CHECK(_suite,
+                 session != NULL);
+
+    if (session == NULL)
+    {
+        return;
+    }
+
+    // the core's beside, at its cost of 2 and in its own role
+    D_TEST_CHECK(_suite,
+                 (d_tests_desc_frames_read(session,
+                                           "sleep beside the shelf",
+                                           out,
+                                           sizeof(out),
+                                           &penalty) == D_DESC_OK) &&
+                 (penalty == 2u) &&
+                 (strstr(out,
+                         "(beside (np shelf") != NULL));
+    static const char* const nearby = "adjunct cost=3 beside>nearby\n";
+
+    D_TEST_CHECK(_suite,
+                 d_desc_grammar(session,
+                                nearby,
+                                strlen(nearby),
+                                why,
+                                sizeof(why)) == 0);
+    D_TEST_CHECK(_suite,
+                 (d_tests_desc_frames_read(session,
+                                           "sleep beside the shelf",
+                                           out,
+                                           sizeof(out),
+                                           &penalty) == D_DESC_OK) &&
+                 (penalty == 3u) &&
+                 (strstr(out,
+                         "(nearby (np shelf") != NULL));
+    d_desc_free(session);
+    d_desc_lexicon_free(words);
+
+    (void)d_test_suite_test(_suite,
+                            "adjunct lines refused, and keyword lines "
+                            "alone, saying why");
+
+    for (size_t i = 0;
+         i < sizeof(d_tests_desc_line_refusals) /
+             sizeof(d_tests_desc_line_refusals[0]);
+         ++i)
+    {
+        const char* line = d_tests_desc_line_refusals[i].line;
+
+        session = d_desc_new(&dj_desc_en);
+        why[0]  = '\0';
+
+        if ( (session == NULL) ||
+             (d_desc_grammar(session,
+                             line,
+                             strlen(line),
+                             why,
+                             sizeof(why)) != 1) ||
+             (strstr(why,
+                     d_tests_desc_line_refusals[i].why) == NULL) )
+        {
+            all = 0;
+        }
+
+        d_desc_free(session);
+    }
+
+    D_TEST_CHECK(_suite,
+                 all);
+
+    (void)d_test_suite_test(_suite,
+                            "a pack's grammar adds no adjunct");
+
+    static const char* const pack =
+        "pack test.lamp\nversion 2\nlanguage en\nir 0\n"
+        "== grammar\nadjunct at\n";
+    struct dj_desc_pack* loaded = NULL;
+
+    session = d_desc_new(&dj_desc_en);
+    why[0]  = '\0';
+    D_TEST_CHECK(_suite,
+                 (session != NULL) &&
+                 (d_desc_pack_load(session,
+                                   pack,
+                                   strlen(pack),
+                                   0u,
+                                   NULL,
+                                   &loaded,
+                                   why,
+                                   sizeof(why)) == D_DESC_REFUSED) &&
+                 (loaded == NULL) &&
+                 (strstr(why,
+                         "a pack's grammar adds no adjunct") != NULL));
+    d_desc_free(session);
+
+    return;
+}
+
+
+//==============================================================================
+// 4.  READINGS HELD TO FRAMES
+//==============================================================================
+
+// dj_tests_desc_frame_reading
+//   struct: a sentence, and a part of what it reads to, or of the message
+// where nothing reads it.
+struct dj_tests_desc_frame_reading
+{
+    const char*   text;     // the sentence
+    int           reads;    // 1 when it reads
+    unsigned      penalty;  // its penalty, when it reads
+    const char*   part;     // a part of its meaning, or of the message
+};
+
+// d_tests_desc_frame_readings
+//   constant: a phrase in its frame's role; an adjunct with the verb at its
+// cost, and with the noun before it free; a phrase neither lists, with the
+// noun or not read, and the phrases its verb takes said; complements taken,
+// left out, needed and not taken.
+static const struct dj_tests_desc_frame_reading d_tests_desc_frame_readings[] =
+{
+    { "put the box on the shelf",     1, 0u,
+      "(clause put (obj (np box (det the))) (onto (np shelf" },
+    { "put the box in the room",      1, 0u, "(into (np room" },
+    { "sleep near the shelf",         1, 2u,
+      "(clause sleep (near (np shelf" },
+    { "put the box near the shelf",   1, 1u,
+      "(obj (np box (det the) (near (np shelf" },
+    { "put the box from the shelf",   1, 1u,
+      "(obj (np box (det the) (from (np shelf" },
+    { "sleep from the shelf",         0, 0u,
+      "'sleep' does not take 'from'." },
+    { "put from the shelf",           0, 0u,
+      "'put' does not take 'from'; it takes 'onto', 'on', 'into', or "
+      "'in'." },
+    { "put on the shelf",             0, 0u, "'put' needs an object." },
+    { "sleep the box",                0, 0u,
+      "'sleep' does not take an object." },
+    { "carry",                        1, 0u, "(clause carry)" },
+    { "carry the box",                1, 0u, "(clause carry (obj" },
+    { "I say that the box is open",   1, 0u, "(that (clause be" },
+    { "I want to sleep",              1, 0u, "(to (clause sleep" },
+    { "I want that the box is open",  0, 0u,
+      "'want' does not take a clause with 'that'." },
+    { "I say to sleep",               0, 0u,
+      "'say' does not take 'to' and a verb." }
+};
+
+/*
+d_tests_desc_frames_reading
+  Readings held to a verb's frames (L31 B, DS27 A).
+  Tests the following:
+  - each sentence reads as its verb's frames let, or says why it does not
+*/
+static void
+d_tests_desc_frames_reading(
+    struct dj_test_suite* _suite
+)
+{
+    struct dj_desc_lexicon* words = NULL;
+    struct dj_desc*         session = d_tests_desc_frames_session(&words);
+    char                    out[512] = { 0 };
+    unsigned                penalty = 0u;
+
+    (void)d_test_suite_test(_suite,
+                            "each sentence reads as its verb's frames let, "
+                            "or says why it does not");
+
+    D_TEST_CHECK(_suite,
+                 session != NULL);
+
+    for (size_t i = 0;
+         (session != NULL) &&
+         (i < sizeof(d_tests_desc_frame_readings) /
+              sizeof(d_tests_desc_frame_readings[0]));
+         ++i)
+    {
+        const struct dj_tests_desc_frame_reading* r =
+            &d_tests_desc_frame_readings[i];
+        const int status = d_tests_desc_frames_read(session,
+                                                    r->text,
+                                                    out,
+                                                    sizeof(out),
+                                                    &penalty);
+
+        D_TEST_CHECK_TEXT(_suite,
+                          r->text,
+                          d_test_text_cstr( ( ( (status == D_DESC_OK) ==
+                                                (r->reads != 0) ) &&
+                                              ( !r->reads ||
+                                                (penalty == r->penalty) ) &&
+                                              (strstr(out,
+                                                      r->part) != NULL) )
+                                                ? r->part
+                                                : out ),
+                          d_test_text_cstr(r->part));
+    }
+
+    d_desc_free(session);
+    d_desc_lexicon_free(words);
+
+    return;
+}
+
+
+//==============================================================================
+// 5.  RELATIVE CLAUSES
+//==============================================================================
+
+/*
+d_tests_desc_frames_relative
+  A relative clause's verb and the phrases after it (L32 B).
+  Tests the following:
+  - a framed verb takes its frames' phrases, each in its role
+  - a verb with no frames takes none: the outer clause's
+  - no adjunct: the noun's
+  - an adverb after it is the outer clause's
+*/
+static void
+d_tests_desc_frames_relative(
+    struct dj_test_suite* _suite
+)
+{
+    struct dj_desc_lexicon* words = NULL;
+    struct dj_desc*         session = d_tests_desc_frames_session(&words);
+    char                    out[512] = { 0 };
+    unsigned                penalty = 0u;
+
+    D_TEST_CHECK(_suite,
+                 session != NULL);
+
+    if (session == NULL)
+    {
+        return;
+    }
+
+    (void)d_test_suite_test(_suite,
+                            "a framed verb takes its frames' phrases, each "
+                            "in its role");
+
+    D_TEST_CHECK(_suite,
+                 (d_tests_desc_frames_read(
+                     session,
+                     "the box that you put on the shelf is open",
+                     out,
+                     sizeof(out),
+                     &penalty) == D_DESC_OK) &&
+                 (strstr(out,
+                         "(rel (clause put (subj (pronoun you)) (obj (gap)) "
+                         "(onto (np shelf") != NULL));
+
+    (void)d_test_suite_test(_suite,
+                            "a verb with no frames takes none: the outer "
+                            "clause's");
+
+    D_TEST_CHECK(_suite,
+                 (d_tests_desc_frames_read(
+                     session,
+                     "read the file that you saved on the stack",
+                     out,
+                     sizeof(out),
+                     &penalty) == D_DESC_OK) &&
+                 (strstr(out,
+                         "(tense past))))) (on (np stack") != NULL));
+
+    (void)d_test_suite_test(_suite,
+                            "no adjunct: the noun's");
+
+    D_TEST_CHECK(_suite,
+                 (d_tests_desc_frames_read(
+                     session,
+                     "the box that you put near the shelf is open",
+                     out,
+                     sizeof(out),
+                     &penalty) == D_DESC_OK) &&
+                 (strstr(out,
+                         "(obj (gap)))) (near (np shelf") != NULL));
+
+    (void)d_test_suite_test(_suite,
+                            "an adverb after it is the outer clause's");
+
+    D_TEST_CHECK(_suite,
+                 (d_tests_desc_frames_read(
+                     session,
+                     "read the file that keeps the box carefully",
+                     out,
+                     sizeof(out),
+                     &penalty) == D_DESC_OK) &&
+                 (strstr(out,
+                         "(np box (det the))))))) (adv carefully))") !=
+                  NULL));
+    d_desc_free(session);
+    d_desc_lexicon_free(words);
+
+    return;
+}
+
+
+//==============================================================================
+// 6.  WRITING
+//==============================================================================
+
+/*
+d_tests_desc_frames_writing
+  Roles written as frames mark them (L59 B), and read back.
+  Tests the following:
+  - a role that is no preposition written with its frame's
+  - a role written with the preposition its frames mark it with
+  - a role a frame marks with itself written as itself
+  - questions and relative clauses with framed verbs read back
+  - a .framed slot writes a verb with frames only
+*/
+static void
+d_tests_desc_frames_writing(
+    struct dj_test_suite* _suite
+)
+{
+    struct dj_desc_lexicon* words = NULL;
+    struct dj_desc*         session = d_tests_desc_frames_session(&words);
+    char                    said[512] = { 0 };
+
+    D_TEST_CHECK(_suite,
+                 session != NULL);
+
+    if (session == NULL)
+    {
+        return;
+    }
+
+    (void)d_test_suite_test(_suite,
+                            "a role that is no preposition written with its "
+                            "frame's");
+
+    D_TEST_CHECK(_suite,
+                 d_tests_desc_frames_back(session,
+                                          "set the box on the shelf",
+                                          said,
+                                          sizeof(said)));
+    D_TEST_CHECK_TEXT(_suite,
+                      "(surface X) said",
+                      d_test_text_cstr(said),
+                      d_test_text_cstr("Set the box on the shelf."));
+
+    (void)d_test_suite_test(_suite,
+                            "a role written with the preposition its frames "
+                            "mark it with");
+
+    D_TEST_CHECK(_suite,
+                 d_tests_desc_frames_back(session,
+                                          "set the box in the room",
+                                          said,
+                                          sizeof(said)));
+    D_TEST_CHECK_TEXT(_suite,
+                      "(inside X) said",
+                      d_test_text_cstr(said),
+                      d_test_text_cstr("Set the box in the room."));
+
+    (void)d_test_suite_test(_suite,
+                            "a role a frame marks with itself written as "
+                            "itself");
+
+    D_TEST_CHECK(_suite,
+                 d_tests_desc_frames_back(session,
+                                          "put the box on the shelf",
+                                          said,
+                                          sizeof(said)));
+    D_TEST_CHECK_TEXT(_suite,
+                      "(onto X) said",
+                      d_test_text_cstr(said),
+                      d_test_text_cstr("Put the box onto the shelf."));
+
+    (void)d_test_suite_test(_suite,
+                            "questions and relative clauses with framed "
+                            "verbs read back");
+
+    D_TEST_CHECK(_suite,
+                 d_tests_desc_frames_back(session,
+                                          "did you set the box on the shelf?",
+                                          said,
+                                          sizeof(said)));
+    D_TEST_CHECK(_suite,
+                 d_tests_desc_frames_back(session,
+                                          "what does the box keep?",
+                                          said,
+                                          sizeof(said)));
+    D_TEST_CHECK(_suite,
+                 d_tests_desc_frames_back(
+                     session,
+                     "the box that you set on the shelf is open",
+                     said,
+                     sizeof(said)));
+
+    (void)d_test_suite_test(_suite,
+                            "a .framed slot writes a verb with frames only");
+
+    static const char* const unframed =
+        "(statement (clause be (subj (np box (det the) (rel (clause save "
+        "(subj (pronoun you)) (obj (gap)) (onto (np shelf (det the))))))) "
+        "(comp (adj open))))";
+    const struct dj_desc_term* term = d_desc_term_read(session,
+                                                       unframed,
+                                                       strlen(unframed));
+
+    D_TEST_CHECK(_suite,
+                 (term != NULL) &&
+                 (d_desc_say(session,
+                             term,
+                             NULL,
+                             said,
+                             sizeof(said)) == 0u));
+    d_desc_free(session);
+    d_desc_lexicon_free(words);
+
+    return;
+}
+
+
+//==============================================================================
+// 7.  LOOKUPS KEPT
+//==============================================================================
+
+/*
+d_tests_desc_frames_kept
+  The lookups a session keeps for its frames, dropped once a layer changes.
+  Tests the following:
+  - a verb's frames changed in a lexicon the session reads through
+  - a lexicon no longer read through
+*/
+static void
+d_tests_desc_frames_kept(
+    struct dj_test_suite* _suite
+)
+{
+    static const char* const atop =
+        "verb put past=put frame=\"obj on>atop\"\n";
+    struct dj_desc_lexicon* words = NULL;
+    struct dj_desc*         session = d_tests_desc_frames_session(&words);
+    char                    out[512] = { 0 };
+    unsigned                penalty = 0u;
+
+    D_TEST_CHECK(_suite,
+                 session != NULL);
+
+    if (session == NULL)
+    {
+        return;
+    }
+
+    (void)d_test_suite_test(_suite,
+                            "a verb's frames changed in a lexicon the "
+                            "session reads through");
+
+    D_TEST_CHECK(_suite,
+                 (d_tests_desc_frames_read(session,
+                                           "put the box on the shelf",
+                                           out,
+                                           sizeof(out),
+                                           &penalty) == D_DESC_OK) &&
+                 (strstr(out,
+                         "(onto (np shelf") != NULL));
+    D_TEST_CHECK(_suite,
+                 d_desc_lexicon_load(words,
+                                     atop,
+                                     strlen(atop),
+                                     NULL,
+                                     0) == 0);
+    D_TEST_CHECK(_suite,
+                 (d_tests_desc_frames_read(session,
+                                           "put the box on the shelf",
+                                           out,
+                                           sizeof(out),
+                                           &penalty) == D_DESC_OK) &&
+                 (strstr(out,
+                         "(atop (np shelf") != NULL));
+
+    (void)d_test_suite_test(_suite,
+                            "a lexicon no longer read through");
+
+    D_TEST_CHECK(_suite,
+                 d_desc_unuse(session,
+                              words) == D_DESC_OK);
+    D_TEST_CHECK(_suite,
+                 (d_tests_desc_frames_read(session,
+                                           "put the box on the stack",
+                                           out,
+                                           sizeof(out),
+                                           &penalty) == D_DESC_OK) &&
+                 (strstr(out,
+                         "(on (np stack") != NULL));
+    d_desc_free(session);
+    d_desc_lexicon_free(words);
+
+    return;
+}
+
+
+//==============================================================================
+// 8.  THE STACK'S FRAMES
+//==============================================================================
+
+/*
+d_tests_desc_frames_stack
+  The stack's verbs' frames, from what its receiver takes (DS28 A).
+  Tests the following:
+  - on and to read as onto
+  - a phrase its frames do not take, refused, saying which it takes
+  - a complement its frames need
+  - what a thing is called, as
+*/
+static void
+d_tests_desc_frames_stack(
+    struct dj_test_suite* _suite
+)
+{
+    struct dj_desc*           session = d_desc_new(&dj_desc_en);
+    struct dj_min_stack_desc* stack = (session != NULL)
+        ? d_min_stack_desc_new(session) : NULL;
+    char                      out[512] = { 0 };
+    unsigned                  penalty = 0u;
+
+    D_TEST_CHECK(_suite,
+                 stack != NULL);
+
+    if (stack == NULL)
+    {
+        d_desc_free(session);
+
+        return;
+    }
+
+    (void)d_test_suite_test(_suite,
+                            "on and to read as onto");
+
+    D_TEST_CHECK(_suite,
+                 (d_tests_desc_frames_read(session,
+                                           "push 5 on the stack",
+                                           out,
+                                           sizeof(out),
+                                           &penalty) == D_DESC_OK) &&
+                 (strstr(out,
+                         "(onto (np stack") != NULL));
+    D_TEST_CHECK(_suite,
+                 (d_tests_desc_frames_read(session,
+                                           "push 5 to the stack",
+                                           out,
+                                           sizeof(out),
+                                           &penalty) == D_DESC_OK) &&
+                 (strstr(out,
+                         "(onto (np stack") != NULL));
+
+    (void)d_test_suite_test(_suite,
+                            "a phrase its frames do not take, refused, "
+                            "saying which it takes");
+
+    (void)d_tests_desc_frames_read(session,
+                                   "push 3 from the stack",
+                                   out,
+                                   sizeof(out),
+                                   &penalty);
+    D_TEST_CHECK_TEXT(_suite,
+                      "push from",
+                      d_test_text_cstr(out),
+                      d_test_text_cstr("'push' does not take 'from'; it "
+                                       "takes 'onto', 'on', or 'to'."));
+    (void)d_tests_desc_frames_read(session,
+                                   "pop 5 onto the stack",
+                                   out,
+                                   sizeof(out),
+                                   &penalty);
+    D_TEST_CHECK_TEXT(_suite,
+                      "pop onto",
+                      d_test_text_cstr(out),
+                      d_test_text_cstr("'pop' does not take 'onto'; it "
+                                       "takes 'from' or 'off'."));
+
+    (void)d_test_suite_test(_suite,
+                            "a complement its frames need");
+
+    (void)d_tests_desc_frames_read(session,
+                                   "hold",
+                                   out,
+                                   sizeof(out),
+                                   &penalty);
+    D_TEST_CHECK_TEXT(_suite,
+                      "hold alone",
+                      d_test_text_cstr(out),
+                      d_test_text_cstr("'hold' needs an object."));
+
+    (void)d_test_suite_test(_suite,
+                            "what a thing is called, as");
+
+    D_TEST_CHECK(_suite,
+                 (d_tests_desc_frames_read(session,
+                                           "call the stack todo",
+                                           out,
+                                           sizeof(out),
+                                           &penalty) == D_DESC_OK) &&
+                 (strstr(out,
+                         "(as ") != NULL));
+    d_min_stack_desc_free(stack);
+    d_desc_free(session);
+
+    return;
+}
+
+
+//==============================================================================
+// 9.  THE SECTION
+//==============================================================================
+
+/*
+d_tests_desc_frames
+  section: verb frames, block by block.
+  - d_tests_desc_frames_lexicon
+  - d_tests_desc_frames_adjuncts
+  - d_tests_desc_frames_reading
+  - d_tests_desc_frames_relative
+  - d_tests_desc_frames_writing
+  - d_tests_desc_frames_kept
+  - d_tests_desc_frames_stack
+*/
+void
+d_tests_desc_frames(
+    struct dj_test_suite* _suite
+)
+{
+    (void)d_test_suite_block(_suite,
+                             "desc_frames");
+    d_tests_desc_frames_lexicon(_suite);
+    d_tests_desc_frames_adjuncts(_suite);
+    d_tests_desc_frames_reading(_suite);
+    d_tests_desc_frames_relative(_suite);
+    d_tests_desc_frames_writing(_suite);
+    d_tests_desc_frames_kept(_suite);
+    d_tests_desc_frames_stack(_suite);
+
+    return;
+}

@@ -18,7 +18,7 @@
 * path:      /src/djinterp/c/desc/desc_session.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 #include "./desc_internal.h"  // corresponding header
 // std
@@ -402,6 +402,7 @@ d_desc_free(
     free(_session->grammar.constructions);
     free(_session->grammar.expects);
     free(_session->grammar.expect_words);
+    free(_session->grammar.adjuncts);
     d_arena_release(&_session->keep);
     d_arena_release(&_session->reading);
     d_arena_release(&_session->trial);
@@ -472,7 +473,8 @@ d_internal_desc_layers(
 
 /**
  * @brief The session's grammar emptied for composing again: its constructions,
- *        elements, expect lines, categories and open categories gone, S and Q
+ *        elements, expect lines, adjunct lines, categories and open categories
+ *        gone, S and Q
  *        its first two categories again, as a new session's are.
  *
  * @param[in,out] _session  the session.
@@ -488,6 +490,7 @@ d_internal_desc_reset(
     g->elem_count        = 0;
     g->expect_count      = 0;
     g->expect_word_count = 0;
+    g->adjunct_count     = 0;
     g->category_count    = 0;
     g->texts             = 0;
     g->left              = 0;
@@ -968,6 +971,52 @@ d_internal_desc_evidence(
 }
 
 /**
+ * @brief What goes before the i-th of n things a message lists: nothing before
+ *        the first, ", " between, and the language's "or" before the last,
+ *        after its serial comma when there are three or more.
+ *
+ * @param[in]  _session  the session: its language.
+ * @param[in]  _i        the thing's index.
+ * @param[in]  _n        how many there are.
+ * @param[out] _serial   room for the serial comma and "or", 64 bytes.
+ * @return the text to put before it.
+ */
+static const char*
+d_internal_desc_before(
+    const struct dj_desc* _session,
+    size_t                _i,
+    size_t                _n,
+    char*                 _serial
+)
+{
+    if (_i == 0u)
+    {
+        return "";
+    }
+
+    if (_i + 1u < _n)
+    {
+        return ", ";
+    }
+
+    if ( (_i < 2u) ||
+         !_session->language->profile.serial_comma )
+    {
+        return d_desc_message(_session,
+                              D_DESC_MESSAGE_OR);
+    }
+
+    // the last of three or more, after the language's serial comma
+    (void)snprintf(_serial,
+                   64u,
+                   ",%s",
+                   d_desc_message(_session,
+                                  D_DESC_MESSAGE_OR));
+
+    return _serial;
+}
+
+/**
  * @brief What reading expected where it stopped, after _out's text: each word
  *        quoted as the language quotes one, each slot by its language's name
  *        ("a noun"), the last after the language's "or" and its serial
@@ -994,13 +1043,6 @@ d_internal_desc_expected(
     size_t      n = 0u;
     unsigned    pass = 0u;
 
-    // the last two, with the pack's serial comma when there are three
-    (void)snprintf(serial,
-                   sizeof(serial),
-                   ",%s",
-                   d_desc_message(_session,
-                                  D_DESC_MESSAGE_OR));
-
     // the names first, then the words
     for (n = 0, pass = 0; pass < 2; ++pass)
     {
@@ -1020,14 +1062,10 @@ d_internal_desc_expected(
     {
         const char* what = d_desc_symbol_text(_session,
                                               _chart->expected[order[i]]);
-        before = (i == 0u) ? ""
-                 : (i + 1u == n)
-                       ? ( ( (i >= 2u) &&
-                             _session->language->profile.serial_comma )
-                               ? serial
-                               : d_desc_message(_session,
-                                                D_DESC_MESSAGE_OR) )
-                       : ", ";
+        before = d_internal_desc_before(_session,
+                                        i,
+                                        n,
+                                        serial);
 
         if (_chart->expected_word[order[i]])
         {
@@ -1121,6 +1159,207 @@ d_internal_desc_first_unknown(
     return _upto;
 }
 
+// D_INTERNAL_DESC_REFUSED_MARKS
+//   constant: the most prepositions a message lists that a verb takes.
+#define D_INTERNAL_DESC_REFUSED_MARKS 16u
+
+/**
+ * @brief The prepositions a verb's frames list, each once, in order, after
+ *        _out's text, as a message lists them (d_internal_desc_before).
+ *
+ * @param[in]     _session   the session: its language.
+ * @param[in]     _frames    the verb's frames, "|" between.
+ * @param[in,out] _out       the message so far, terminated.
+ * @param[in]     _capacity  its size in bytes.
+ * @return how many it listed.
+ */
+static size_t
+d_internal_desc_refused_marks(
+    const struct dj_desc* _session,
+    const char*           _frames,
+    char*                 _out,
+    size_t                _capacity
+)
+{
+    struct dj_desc_frame   frame = { 0 };
+    const char*            marks[D_INTERNAL_DESC_REFUSED_MARKS] = { 0 };
+    size_t                 sizes[D_INTERNAL_DESC_REFUSED_MARKS] = { 0 };
+    size_t                 n = 0u;
+    char                   word[D_DESC_REPORT_TEXT] = { 0 };
+    char                   serial[64] = { 0 };
+
+    for (const char* at = _frames; at != NULL; )
+    {
+        const char*  bar  = strchr(at,
+                                   '|');
+        const size_t span = (bar != NULL) ? (size_t)(bar - at) : strlen(at);
+
+        if (d_desc_frame_read(at,
+                              span,
+                              &frame) == 0)
+        {
+            for (unsigned m = 0;
+                 (m < frame.count) &&
+                 (n < D_INTERNAL_DESC_REFUSED_MARKS);
+                 ++m)
+            {
+                size_t k = 0u;
+
+                // each preposition once
+                while ( (k < n) &&
+                        ( (sizes[k] != frame.marks[m].marker_size) ||
+                          (memcmp(marks[k],
+                                  frame.marks[m].marker,
+                                  sizes[k]) != 0) ) )
+                {
+                    ++k;
+                }
+
+                if (k == n)
+                {
+                    marks[n] = frame.marks[m].marker;
+                    sizes[n] = frame.marks[m].marker_size;
+                    ++n;
+                }
+            }
+        }
+
+        at = (bar != NULL) ? bar + 1 : NULL;
+    }
+
+    for (size_t i = 0; i < n; ++i)
+    {
+        const size_t at = strlen(_out);
+
+        d_desc_message_fill(_session,
+                            D_DESC_MESSAGE_WORD,
+                            marks[i],
+                            sizes[i],
+                            word,
+                            sizeof(word));
+        (void)snprintf(_out + at,
+                       _capacity - at,
+                       "%s%s",
+                       d_internal_desc_before(_session,
+                                              i,
+                                              n,
+                                              serial),
+                       word);
+    }
+
+    return n;
+}
+
+/**
+ * @brief Why a sentence nothing reads did not, when a verb's frames refused a
+ *        clause that ended where reading stopped: what the verb does not take
+ *        and what it takes, or what it needs, as the language says it.
+ *
+ * @param[in]  _session   the session: its language.
+ * @param[in]  _chart     the chart: where reading stopped, and what was
+ *                        refused.
+ * @param[in]  _count     how many tokens there are.
+ * @param[out] _out       the message.
+ * @param[in]  _capacity  its size in bytes.
+ * @return 1 when it is why, else 0 and _out as it was.
+ */
+static int
+d_internal_desc_refused(
+    const struct dj_desc*       _session,
+    const struct dj_desc_chart* _chart,
+    size_t                      _count,
+    char*                       _out,
+    size_t                      _capacity
+)
+{
+    const struct dj_desc_refusal* r = &_chart->refused;
+    char                          part[D_DESC_REPORT_TEXT] = { 0 };
+
+    // a clause refused that ended where reading stopped, or at the end
+    if ( (r->verb == NULL) ||
+         ( (r->end != _chart->far) &&
+           ( (_chart->far < _count) ||
+             (r->end < _count) ) ) )
+    {
+        return 0;
+    }
+
+    if (r->marker != 0u)
+    {
+        const char* marker = d_desc_symbol_text(_session,
+                                                r->marker);
+
+        d_desc_message_fill(_session,
+                            D_DESC_MESSAGE_WORD,
+                            marker,
+                            strlen(marker),
+                            part,
+                            sizeof(part));
+    }
+    else
+    {
+        const unsigned bit = (r->extra != 0u) ? r->extra : r->needs;
+        unsigned       k = 0u;
+
+        // the complement's message, by its bit's place
+        while ( (k < 3u) &&
+                !(bit & (1u << k)) )
+        {
+            ++k;
+        }
+
+        (void)snprintf(part,
+                       sizeof(part),
+                       "%s",
+                       d_desc_message(_session,
+                                      D_DESC_MESSAGE_FRAME_OBJ + k));
+    }
+
+    d_desc_message_fill(_session,
+                        ( (r->marker == 0u) &&
+                          (r->extra == 0u) ) ? D_DESC_MESSAGE_FRAME_NEEDS
+                                             : D_DESC_MESSAGE_FRAME_NOT,
+                        r->verb,
+                        strlen(r->verb),
+                        _out,
+                        _capacity);
+
+    size_t at = strlen(_out);
+    (void)snprintf(_out + at,
+                   _capacity - at,
+                   "%s",
+                   part);
+
+    // a phrase not taken: those it takes
+    if (r->marker != 0u)
+    {
+        char         takes[D_DESC_REPORT_TEXT] = { 0 };
+        const size_t n = d_internal_desc_refused_marks(_session,
+                                                       r->frames,
+                                                       takes,
+                                                       sizeof(takes));
+
+        at = strlen(_out);
+
+        if (n != 0u)
+        {
+            (void)snprintf(_out + at,
+                           _capacity - at,
+                           "%s%s",
+                           d_desc_message(_session,
+                                          D_DESC_MESSAGE_FRAME_TAKES),
+                           takes);
+        }
+    }
+
+    at = strlen(_out);
+    (void)snprintf(_out + at,
+                   _capacity - at,
+                   ".");
+
+    return 1;
+}
+
 /**
  * @brief What is said when nothing read the tokens: of where reading stopped,
  *        in the chart that read furthest, and what was wanted there.
@@ -1165,30 +1404,40 @@ d_internal_desc_unread(
                             _report->message,
                             sizeof(_report->message));
     }
-    else if (chart.far < _count)
+    // a clause a verb's frames refused where reading stopped (DS26 A), or
+    // else where it stopped, or that it ended too soon
+    else if (!d_internal_desc_refused(_session,
+                                      &chart,
+                                      _count,
+                                      _report->message,
+                                      sizeof(_report->message)))
     {
-        const struct dj_desc_spot* spot = d_desc_spot(_session,
-                                                      &chart,
-                                                      chart.far);
+        if (chart.far < _count)
+        {
+            const struct dj_desc_spot* spot = d_desc_spot(_session,
+                                                          &chart,
+                                                          chart.far);
 
-        d_desc_message_fill(_session,
-                            ( !spot->known &&
-                              (_tokens[chart.far].kind == D_DESC_TOKEN_WORD) )
-                                ? D_DESC_MESSAGE_UNKNOWN_WORD
-                                : D_DESC_MESSAGE_STOPPED,
-                            _tokens[chart.far].text,
-                            _tokens[chart.far].length,
-                            _report->message,
-                            sizeof(_report->message));
-    }
-    else
-    {
-        d_desc_message_fill(_session,
-                            D_DESC_MESSAGE_ENDED,
-                            NULL,
-                            0,
-                            _report->message,
-                            sizeof(_report->message));
+            d_desc_message_fill(_session,
+                                ( !spot->known &&
+                                  (_tokens[chart.far].kind ==
+                                   D_DESC_TOKEN_WORD) )
+                                    ? D_DESC_MESSAGE_UNKNOWN_WORD
+                                    : D_DESC_MESSAGE_STOPPED,
+                                _tokens[chart.far].text,
+                                _tokens[chart.far].length,
+                                _report->message,
+                                sizeof(_report->message));
+        }
+        else
+        {
+            d_desc_message_fill(_session,
+                                D_DESC_MESSAGE_ENDED,
+                                NULL,
+                                0,
+                                _report->message,
+                                sizeof(_report->message));
+        }
     }
 
     if ( (_report->message[strlen(_report->message) - 1u] != '.') &&
@@ -1539,6 +1788,7 @@ d_internal_desc_read_tokens(
             }
 
             chart.far            = stop.far;
+            chart.refused        = stop.refused;
             chart.expected_count = stop.expected_count;
             memcpy(chart.expected,
                    stop.expected,

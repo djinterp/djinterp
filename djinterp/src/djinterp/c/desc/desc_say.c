@@ -18,7 +18,7 @@
 * path:      /src/djinterp/c/desc/desc_say.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 #include "./desc_internal.h"  // corresponding header
 // std
@@ -735,7 +735,8 @@ d_internal_desc_fit(
 /**
  * @brief A term said by a category's constructions: those whose meaning it
  *        fits, in the order d_internal_desc_rank gives, then by rank, the first
- *        that can say every part.
+ *        that can say every part; a clause's roles fitted as its verb's frames
+ *        mark them (d_desc_frames_unmap).
  *
  * @note The writer goes 48 deep at most; 256 constructions of a category are
  *       tried at most.
@@ -1492,7 +1493,8 @@ d_internal_desc_word_text(
  *        is made by the language's rule; a word of a closed class must be in a
  *        lexicon (d_internal_desc_word_text).
  *
- * @note A silent slot is bound and agreed with, and not written.
+ * @note A silent slot is bound and agreed with, and not written. A .framed
+ *       slot says a verb with frames only, as it reads one.
  *
  * @param[in,out] _w      the writer.
  * @param[in]     _x      the construction.
@@ -1520,6 +1522,16 @@ d_internal_desc_say_word(
     if ( (_term == NULL) ||
          (_term->kind != D_DESC_TERM_SYMBOL) ||
          (category == 0u) )
+    {
+        return 0;
+    }
+
+    // a .framed slot says a verb with frames only, as it reads one
+    // (desc_frames.c)
+    if ( (_e->mode & D_DESC_MODE_FRAMED) &&
+         !d_desc_frames_has(_w->session,
+                            d_desc_symbol_text(_w->session,
+                                               _term->symbol)) )
     {
         return 0;
     }
@@ -2754,12 +2766,76 @@ d_internal_desc_rank(
     return unfixed + ((_x->tone == 0u) ? 3 : 4);
 }
 
+/**
+ * @brief The constructions of a category that write, and whose head is the
+ *        term's or none, in the order to try them: by d_internal_desc_rank's
+ *        tier and then by rank, an insertion sort, spaced so that any rank
+ *        fits between two tiers.
+ *
+ * @param[in]  _w         the writer.
+ * @param[in]  _category  the category.
+ * @param[in]  _head      the term's head.
+ * @param[out] _order     the constructions' indexes, 256 of them at most.
+ * @return how many there are.
+ */
+static size_t
+d_internal_desc_say_order(
+    struct dj_internal_desc_writer* _w,
+    unsigned                        _category,
+    uint32_t                        _head,
+    size_t*                         _order
+)
+{
+    const struct dj_desc_grammar*        g = &_w->session->grammar;
+    const struct dj_desc_construction*   x = NULL;
+    long                                 ranks[256] = { 0 };
+    size_t                               count = 0;
+
+    for (size_t i = 0;
+         (i < g->count) &&
+         (count < 256u);
+         ++i)
+    {
+        x = &g->constructions[i];
+
+        if ( (x->category != _category) ||
+             (x->use == D_DESC_USE_READ) ||
+             ((x->head != 0u) &&
+              (x->head != _head)) )
+        {
+            continue;
+        }
+
+        _order[count] = i;
+        // spaced so that any rank fits between two tiers
+        ranks[count] = (long)d_internal_desc_rank(_w,
+                                                  x) * 65536L +
+                       (long)x->rank;
+
+        for (size_t k = count;
+             (k > 0u) &&
+             (ranks[k - 1u] > ranks[k]);
+             --k)
+        {
+            const size_t t = _order[k];
+            _order[k]      = _order[k - 1u];
+            _order[k - 1u] = t;
+            const long swap = ranks[k];
+            ranks[k]        = ranks[k - 1u];
+            ranks[k - 1u]   = swap;
+        }
+
+        ++count;
+    }
+
+    return count;
+}
+
 /*
 d_internal_desc_say
-  The constructions of the category that write and whose head is the term's, or
-none, are sorted by d_internal_desc_rank's tier and then by rank, an insertion
-sort, spaced so that any rank fits between two tiers. Each that fits is said in
-turn, and what one that fails said is taken back.
+  The constructions that could, in order (d_internal_desc_say_order); each that
+fits, its clause's roles as its verb's frames mark them (d_desc_frames_unmap),
+is said in turn, and what one that fails said is taken back.
 */
 static int
 d_internal_desc_say(
@@ -2772,9 +2848,6 @@ d_internal_desc_say(
     const struct dj_desc_construction*   x = NULL;
     const struct dj_desc_term*           bound[D_CFG_DESC_SLOTS] = { 0 };
     size_t                               order[256] = { 0 };
-    long                                 ranks[256] = { 0 };
-    size_t                               count = 0;
-    uint32_t                             head = d_desc_term_head(_term);
     int                                  found = 0;
 
     if ( (_term == NULL) ||
@@ -2785,43 +2858,10 @@ d_internal_desc_say(
         return 0;
     }
 
-    // the constructions that could, in the order to try them
-    for (size_t i = 0;
-         (i < g->count) &&
-         (count < 256u);
-         ++i)
-    {
-        x = &g->constructions[i];
-
-        if ( (x->category != _category) ||
-             (x->use == D_DESC_USE_READ) ||
-             ((x->head != 0u) &&
-              (x->head != head)) )
-        {
-            continue;
-        }
-
-        order[count] = i;
-        // spaced so that any rank fits between two tiers
-        ranks[count] = (long)d_internal_desc_rank(_w,
-                                                  x) * 65536L +
-                       (long)x->rank;
-
-        for (size_t k = count;
-             (k > 0u) &&
-             (ranks[k - 1u] > ranks[k]);
-             --k)
-        {
-            const size_t t = order[k];
-            order[k]         = order[k - 1u];
-            order[k - 1u]    = t;
-            const long swap = ranks[k];
-            ranks[k]         = ranks[k - 1u];
-            ranks[k - 1u]    = swap;
-        }
-
-        ++count;
-    }
+    const size_t count = d_internal_desc_say_order(_w,
+                                                   _category,
+                                                   d_desc_term_head(_term),
+                                                   order);
 
     for (size_t i = 0; i < count; ++i)
     {
@@ -2830,11 +2870,18 @@ d_internal_desc_say(
                0,
                sizeof(bound));
 
-        if (!d_internal_desc_fit(_w,
-                                 x,
-                                 x->meaning,
-                                 _term,
-                                 bound))
+        // a clause's roles as its verb's frames mark them (L59 B)
+        const struct dj_desc_term* said = (x->clause == 0u) ? _term
+            : d_desc_frames_unmap(_w->session,
+                                  x,
+                                  _term);
+
+        if ( (said == NULL) ||
+             !d_internal_desc_fit(_w,
+                                  x,
+                                  x->meaning,
+                                  said,
+                                  bound) )
         {
             continue;
         }

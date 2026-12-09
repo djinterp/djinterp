@@ -233,6 +233,28 @@ noun x class=256
 noun x gloss=a"b c"
 === lex no: a domain that is not a dotted name [reader takes it]
 @domain Core!
+=== lex ok: a verb's frame, quoted: complements and phrases (DS26 A)
+verb push frame="obj? onto>onto on>onto to>onto"
+=== lex ok: a frame bare: one complement
+verb hold past=held frame=obj
+=== lex ok: an empty frame, quoted: the verb takes nothing
+verb wait frame=""
+=== lex ok: two frames, after a form
+verb call s=calls frame="obj? as?" frame=obj
+=== lex ok: seventeen phrases, past what a frame lists [a limit]
+verb drop frame="a>a b>b c>c d>d e>e f>f g>g h>h i>i j>j k>k l>l m>m n>n o>o p>p q>q"
+=== lex ok: sixteen phrases
+verb drop frame="a>a b>b c>c d>d e>e f>f g>g h>h i>i j>j k>k l>l m>m n>n o>o p>p"
+=== lex no: a frame's value empty and unquoted
+verb drop frame=
+=== lex no: "|" in a frame, which a lexicon keeps between frames
+verb drop frame="obj|that"
+=== lex no: an item that is no complement and no phrase
+verb drop frame=what
+=== lex no: a phrase with no role
+verb drop frame="on>"
+=== lex no: a complement in capitals
+verb drop frame=OBJ
 
 === dims ok: the registry's shape
 # a comment
@@ -394,6 +416,21 @@ open S Q IMP CL NP ITEM ARG
 open
 === gram no: an open line's category in lower case
 open s
+=== gram ok: adjunct lines, a cost and a role (DS27 A)
+adjunct at in on near
+adjunct cost=3 beside>nearby by>agent
+=== gram ok: a slot that takes a verb with frames, and phrases (L32 B)
+POSTS rels.past.args : {that|which|who} {verb.past.framed} {PP} {many PP} => (rel (clause $1 (subj (gap)) (tense past) $2 $3...))
+=== gram ok: an adjunct at cost=256, past a cost [a limit]
+adjunct cost=256 at
+=== gram no: an adjunct line that names no preposition
+adjunct cost=3
+=== gram no: an adjunct line alone
+adjunct
+=== gram no: an adjunct's role left out
+adjunct at>
+=== gram no: an adjunct's preposition in capitals
+adjunct At
 === pack ok: the least a pack says
 pack test.lamp
 version 1

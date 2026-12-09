@@ -10,7 +10,10 @@
 * more, and a run, a list or a join of a category that may read no words, are
 * refused, naming the category, so every sentence reads a finite number of
 * ways. A line "expect A B on W... # why" declares a conflict the grammar
-* expects (DS3 A), for step 4's frontend to check.
+* expects (DS3 A), for step 4's frontend to check; "open CAT..." the
+* categories a pack may add to; and "adjunct [cost=N] PREP[>ROLE]..." the
+* phrases any verb with frames may take besides its frames' (DS27 A). A
+* slot's .framed mode takes a verb with frames only (desc_frames.c).
 *
 *
 * path:      /src/djinterp/c/desc/desc_grammar.c
@@ -22,7 +25,7 @@
 // std
 #include <stdio.h>   // snprintf
 #include <stdlib.h>  // realloc, strtol
-#include <string.h>  // memcmp, strlen
+#include <string.h>  // memchr, memcmp, strlen
 
 
 //==============================================================================
@@ -560,9 +563,9 @@ d_internal_desc_spec_head(
 }
 
 /**
- * @brief One of a slot's modes, .new, .base or .silent, or a feature it wants
- *        by the language's names (pl, acc, imp, 3.sg); English's three
- *        features are the modes they were as well.
+ * @brief One of a slot's modes, .new, .base, .silent or .framed, or a feature
+ *        it wants by the language's names (pl, acc, imp, 3.sg); English's
+ *        three features are the modes they were as well.
  *
  * @param[in,out] _c     the compiling.
  * @param[in]     _text  the spec, for why.
@@ -604,6 +607,13 @@ d_internal_desc_spec_mode(
                       6) == 0) )
     {
         _e->mode |= D_DESC_MODE_SILENT;
+    }
+    else if ( (_n == 6u) &&
+              (memcmp(_mode,
+                      "framed",
+                      6) == 0) )
+    {
+        _e->mode |= D_DESC_MODE_FRAMED;
     }
     else if (d_desc_features_read(_c->session->language,
                                   _mode,
@@ -1852,6 +1862,8 @@ d_internal_desc_construction(
         return -1;
     }
 
+    d_desc_frames_plan(_c->session,
+                       x);
     ++g->count;
 
     return 0;
@@ -2322,6 +2334,10 @@ d_desc_terminal_name(
                         _capacity,
                         &length,
                         (_e->mode & D_DESC_MODE_BASE) ? ".base" : "");
+    d_internal_desc_put(_out,
+                        _capacity,
+                        &length,
+                        (_e->mode & D_DESC_MODE_FRAMED) ? ".framed" : "");
 
     if ( (want != 0u) &&
          (d_desc_features_write(_session->language,
@@ -3207,8 +3223,9 @@ d_internal_desc_expect(
 
 /**
  * @brief An open line: "open CAT ...", the categories a pack may add
- *        constructions to (desc_pack.h), each one the grammar has by now; it
- *        opens them for every pack. A pack's own grammar opens none.
+ *        constructions to (desc_pack.h), each one the grammar has by now, one
+ *        at least; it opens them for every pack. A pack's own grammar opens
+ *        none.
  *
  * @param[in,out] _c     the compiling: the grammar's open bits.
  * @param[in]     _line  the line.
@@ -3227,6 +3244,7 @@ d_internal_desc_open(
     size_t                    start = 0u;
     size_t                    n = 0u;
     size_t                    i = 0u;
+    size_t                    opened = 0u;
 
     if (_c->scope != NULL)
     {
@@ -3276,6 +3294,224 @@ d_internal_desc_open(
         }
 
         g->open |= (uint64_t)1u << (unsigned)i;
+        ++opened;
+    }
+
+    if (opened == 0u)
+    {
+        d_internal_desc_refuse(_c,
+                               "an open line names a category",
+                               _line,
+                               _size);
+
+        return -1;
+    }
+
+    return 0;
+}
+
+
+/**
+ * @brief Whether a text is a word an adjunct line names: small letters,
+ *        hyphens and the bytes of characters past ASCII, one at least.
+ *
+ * @param[in] _text  the text.
+ * @param[in] _size  its size in bytes.
+ * @return 1 when it is, else 0.
+ */
+static int
+d_internal_desc_adjunct_word(
+    const char* _text,
+    size_t      _size
+)
+{
+    if (_size == 0u)
+    {
+        return 0;
+    }
+
+    for (size_t i = 0; i < _size; ++i)
+    {
+        const unsigned char c = (unsigned char)_text[i];
+
+        if ( !( (c >= 'a') &&
+                (c <= 'z') ) &&
+             (c != '-') &&
+             (c < 0x80u) )
+        {
+            return 0;
+        }
+    }
+
+    return 1;
+}
+
+/**
+ * @brief One phrase of an adjunct line, PREPOSITION or PREPOSITION>ROLE, kept
+ *        at the cost given.
+ *
+ * @param[in,out] _c     the compiling: the grammar's adjuncts.
+ * @param[in]     _text  the item.
+ * @param[in]     _size  its size in bytes.
+ * @param[in]     _cost  what it costs on a verb.
+ * @return 0, or -1 with why.
+ */
+static int
+d_internal_desc_adjunct_item(
+    struct dj_internal_desc_compile* _c,
+    const char*                      _text,
+    size_t                           _size,
+    unsigned                         _cost
+)
+{
+    struct dj_desc_grammar* g = &_c->session->grammar;
+    const char*             arrow = (const char*)memchr(_text,
+                                                        '>',
+                                                        _size);
+    const size_t            marker = (arrow != NULL) ? (size_t)(arrow - _text)
+                                                     : _size;
+    const char*             role = (arrow != NULL) ? arrow + 1 : _text;
+    const size_t            role_size = (arrow != NULL) ? _size - marker - 1u
+                                                        : _size;
+
+    if ( !d_internal_desc_adjunct_word(_text,
+                                       marker) ||
+         !d_internal_desc_adjunct_word(role,
+                                       role_size) )
+    {
+        d_internal_desc_refuse(_c,
+                               "an adjunct is PREPOSITION or "
+                               "PREPOSITION>ROLE",
+                               _text,
+                               _size);
+
+        return -1;
+    }
+
+    if (g->adjunct_count == g->adjunct_capacity)
+    {
+        const size_t capacity = (g->adjunct_capacity == 0u)
+                                    ? 32u : g->adjunct_capacity * 2u;
+        struct dj_desc_adjunct* grown = (struct dj_desc_adjunct*)realloc(
+            g->adjuncts,
+            sizeof(*grown) * capacity);
+
+        if (grown == NULL)
+        {
+            _c->failed = 1;
+
+            return -1;
+        }
+
+        g->adjuncts         = grown;
+        g->adjunct_capacity = capacity;
+    }
+
+    struct dj_desc_adjunct* a = &g->adjuncts[g->adjunct_count++];
+    a->marker = d_desc_symbol(_c->session,
+                              _text,
+                              marker);
+    a->role   = d_desc_symbol(_c->session,
+                              role,
+                              role_size);
+    a->cost   = (uint8_t)_cost;
+
+    return 0;
+}
+
+/**
+ * @brief An adjunct line: "adjunct [cost=N] PREPOSITION[>ROLE] ...", the
+ *        phrases any verb may take besides its frames' (DS27 A), each in the
+ *        role it marks, at the cost given, D_DESC_ADJUNCT_COST by default. A
+ *        pack's grammar adds none.
+ *
+ * @param[in,out] _c     the compiling: the grammar's adjuncts.
+ * @param[in]     _line  the line.
+ * @param[in]     _size  its size in bytes.
+ * @return 0, or -1 with why.
+ */
+static int
+d_internal_desc_adjunct(
+    struct dj_internal_desc_compile* _c,
+    const char*                      _line,
+    size_t                           _size
+)
+{
+    size_t     at = 0;
+    size_t     start = 0u;
+    size_t     n = 0u;
+    unsigned   cost = D_DESC_ADJUNCT_COST;
+    unsigned   items = 0u;
+
+    if (_c->scope != NULL)
+    {
+        d_internal_desc_refuse(_c,
+                               "a pack's grammar adds no adjunct",
+                               _line,
+                               _size);
+
+        return -1;
+    }
+
+    (void)d_internal_desc_item(_line,
+                               _size,
+                               &at,
+                               &start);   // "adjunct"
+
+    while ( (n = d_internal_desc_item(_line,
+                                      _size,
+                                      &at,
+                                      &start)) != 0u )
+    {
+        if ( (items == 0u) &&
+             (n > 5u) &&
+             (memcmp(_line + start,
+                     "cost=",
+                     5) == 0) )
+        {
+            cost = 0u;
+
+            for (size_t i = start + 5u; i < start + n; ++i)
+            {
+                cost = ( (_line[i] >= '0') &&
+                         (_line[i] <= '9') &&
+                         (cost <= 25u) ) ? cost * 10u +
+                                           (unsigned)(_line[i] - '0')
+                                         : 256u;
+            }
+
+            if (cost > 255u)
+            {
+                d_internal_desc_refuse(_c,
+                                       "cost= is a number to 255",
+                                       _line + start,
+                                       n);
+
+                return -1;
+            }
+
+            continue;
+        }
+
+        if (d_internal_desc_adjunct_item(_c,
+                                         _line + start,
+                                         n,
+                                         cost) != 0)
+        {
+            return -1;
+        }
+
+        ++items;
+    }
+
+    if (items == 0u)
+    {
+        d_internal_desc_refuse(_c,
+                               "an adjunct line names a preposition",
+                               _line,
+                               _size);
+
+        return -1;
     }
 
     return 0;
@@ -3535,7 +3771,9 @@ d_internal_desc_logical(
 }
 
 /**
- * @brief Whether a line's first word is _word followed by white space.
+ * @brief Whether a line's first word is _word, alone or followed by white
+ *        space: a line of the word alone is that kind of line, and its reader
+ *        says what it lacks.
  *
  * @param[in] _line  the line.
  * @param[in] _size  its size in bytes.
@@ -3551,11 +3789,12 @@ d_internal_desc_led(
 {
     size_t n = strlen(_word);
 
-    return (_size > n + 1u) &&
+    return (_size >= n) &&
            (memcmp(_line,
                    _word,
                    n) == 0) &&
-           ( (_line[n] == ' ') ||
+           ( (_size == n) ||
+             (_line[n] == ' ') ||
              (_line[n] == '\t') );
 }
 
@@ -3579,6 +3818,7 @@ d_internal_desc_grammar_back(
     _g->expect_word_count = _was->expect_word_count;
     _g->category_count    = _was->category_count;
     _g->open              = _was->open;
+    _g->adjunct_count     = _was->adjunct_count;
 
     return;
 }
@@ -3667,6 +3907,15 @@ d_internal_desc_grammar_line(
         return (d_internal_desc_open(_c,
                                      _line + first,
                                      n - first) != 0);
+    }
+
+    if (d_internal_desc_led(_line + first,
+                            n - first,
+                            "adjunct"))
+    {
+        return (d_internal_desc_adjunct(_c,
+                                        _line + first,
+                                        n - first) != 0);
     }
 
     return (d_internal_desc_construction(_c,

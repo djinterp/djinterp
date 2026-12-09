@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/desc/desc_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
@@ -42,6 +42,7 @@ TABLE OF CONTENTS
     5.  Terminals and pieces by name
     6.  Step 4's tables, as step 5 sees them
     7.  A pack's grammar
+    8.  Verb frames and adjuncts
 5.  TERMS
     -----
     1.  Terms in an arena
@@ -550,11 +551,30 @@ struct dj_desc_lexicon
     uint16_t                         words_most;     // the most tokens a key
                                                      // spans
     const struct dj_desc_source*     source;         // live words, or NULL
+    size_t                           framed;         // entries added with
+                                                     // frames (4.8)
 };
 
 // D_DESC_NO_ITEM
 //   constant: no item: the end of a bucket.
 #define D_DESC_NO_ITEM 0xFFFFFFFFu
+
+/**
+ * @brief A lexicon's own entry by its lemma and category, as
+ *        d_desc_lexicon_find finds one, but never a source's: what a lexicon
+ *        line says, and nothing a program gives while it runs (4.8).
+ *
+ * @param[in] _lexicon   the lexicon; `NULL` finds nothing.
+ * @param[in] _lemma     the lemma; `NULL` finds nothing.
+ * @param[in] _category  the category, or 0 for any.
+ * @return The entry, or NULL for none.
+ */
+const struct dj_desc_entry*
+d_desc_lexicon_find_own(
+    const struct dj_desc_lexicon* _lexicon,
+    const char*                   _lemma,
+    unsigned                      _category
+);
 
 // 3.2    Forms
 //------------------------------------------------------------------------------
@@ -839,6 +859,11 @@ d_desc_category_find(
 //   constant: bound and agreed with, never written: a subject Latin drops.
 #define D_DESC_MODE_SILENT      0x40u
 
+// D_DESC_MODE_FRAMED
+//   constant: a verb with frames only (4.8): a relative clause's verb that
+// takes phrases (L32 B).
+#define D_DESC_MODE_FRAMED      0x80u
+
 // dj_desc_elem
 //   struct: one element of a pattern. A slot's number is 0-based; an OPT's or
 // ALT's words are elements lo to hi, an ALT's alternatives split at LIT
@@ -892,7 +917,11 @@ struct dj_desc_construction
     int16_t                      rank;      // rank=N: within its tier, the
                                             // lower is written sooner
     uint8_t                      cost;      // added to a reading's penalty
-    uint8_t                      reserved;  // 0
+    uint8_t                      clause;    // where its meaning says a
+                                            // clause: 0 nowhere, 1 the
+                                            // meaning, 2 + i its item i;
+                                            // with D_DESC_CLAUSE_RELATIVE
+                                            // for (rel ...) (4.8)
     const struct dj_desc_term*   meaning;   // the term it means
     uint32_t                     head;      // the meaning's head, if fixed
     uint8_t                      lead;      // the slot whose features the
@@ -903,7 +932,9 @@ struct dj_desc_construction
                                             // not slots: (on (np top)) 3,
                                             // ($1 $2) 0; the more, the
                                             // sooner it is written
-    uint8_t                      spare[2];  // 0
+    uint16_t                     phrases;   // the slots that read ARG, a
+                                            // verb's phrases, a bit each
+                                            // (4.8)
 };
 
 // D_DESC_CATEGORIES_MOST
@@ -933,9 +964,11 @@ struct dj_desc_expect
 // 4.4    The grammar
 //------------------------------------------------------------------------------
 
+struct dj_desc_adjunct;
+
 // dj_desc_grammar
 //   struct: a session's grammar: its elements, its constructions, its
-// categories and its expect lines.
+// categories, its expect lines and its adjunct lines.
 struct dj_desc_grammar
 {
     struct dj_desc_elem*           elems;         // every pattern's elements
@@ -971,6 +1004,11 @@ struct dj_desc_grammar
                                                   // may add to, a bit each
                                                   // by its index ("open"
                                                   // lines)
+    struct dj_desc_adjunct*        adjuncts;      // the phrases any verb
+                                                  // may take (4.8)
+    size_t                         adjunct_count; // how many
+    size_t                         adjunct_capacity;
+                                                  // how many fit
 };
 
 /**
@@ -1134,6 +1172,226 @@ d_desc_grammar_scoped(
     const struct dj_desc_scope* _scope,
     char*                       _why,
     size_t                      _why_capacity
+);
+
+// 4.8    Verb frames and adjuncts
+//------------------------------------------------------------------------------
+//   a verb's frames (DS26 A; L31 B, L32 B, L59 B), its lexicon entry's frame=
+// fields: what it takes besides its subject - an object, a "that" clause, "to"
+// and a verb, a name as - and the phrases it takes, each a preposition and the
+// role it marks. A clause of a verb with frames is read only as one of them
+// lets, each phrase in the role its frame gives; one a frame does not list
+// may be an adjunct, a phrase any verb may take (DS27 A; a grammar's adjunct
+// lines), at the cost its line gives. A verb with no frame reads as it did.
+// Frames are a lexicon line's: a word a lexicon's source gives takes none and
+// hides none, so a session keeps what it looks up while its layers stay as
+// they were.
+
+// D_DESC_FRAME_OBJ to D_DESC_FRAME_AS
+//   constants: what a frame says its verb takes besides its phrases, a bit
+// each, by the role its construction writes: (obj O), (that C), (to C) and
+// (as N).
+
+// D_DESC_FRAME_OBJ
+//   constant: an object.
+#define D_DESC_FRAME_OBJ           0x01u
+
+// D_DESC_FRAME_THAT
+//   constant: a clause said or known.
+#define D_DESC_FRAME_THAT          0x02u
+
+// D_DESC_FRAME_TO
+//   constant: a clause wanted or tried, "to" and a verb.
+#define D_DESC_FRAME_TO            0x04u
+
+// D_DESC_FRAME_AS
+//   constant: what a thing is called or named.
+#define D_DESC_FRAME_AS            0x08u
+
+// D_DESC_FRAME_MARKS
+//   constant: the most phrases one frame lists.
+#define D_DESC_FRAME_MARKS         16u
+
+// D_DESC_FRAME_TEXT
+//   constant: the longest a frame's text may be, in bytes.
+#define D_DESC_FRAME_TEXT          255u
+
+// D_DESC_CLAUSE_RELATIVE
+//   constant: a construction's clause is a relative clause's, (rel ...), its
+// verb read by a slot: the verb takes only the phrases its frame lists, no
+// adjunct (L32 B), and none without frames.
+#define D_DESC_CLAUSE_RELATIVE     0x80u
+
+// D_DESC_ADJUNCT_COST
+//   constant: what an adjunct line's phrase costs on a verb when the line
+// gives no cost (DS27 A): one more than a phrase after a noun (POST, cost=1),
+// so that the noun's reading is the cheaper where there is one.
+#define D_DESC_ADJUNCT_COST        2u
+
+// dj_desc_frame_mark
+//   struct: a phrase a frame lists: its preposition, and the role it marks, as
+// texts in the frame's own.
+struct dj_desc_frame_mark
+{
+    const char*   marker;       // the preposition: "on"
+    const char*   role;         // the role it marks: "onto"
+    uint8_t       marker_size;  // its size in bytes
+    uint8_t       role_size;    // the role's
+};
+
+// dj_desc_frame
+//   struct: one frame of a verb's: what it must take and may take besides its
+// phrases (D_DESC_FRAME_*), and the phrases it takes.
+struct dj_desc_frame
+{
+    uint8_t                     need;   // what it must take
+    uint8_t                     may;    // what it may leave out
+    uint8_t                     count;  // how many phrases
+    struct dj_desc_frame_mark   marks[D_DESC_FRAME_MARKS];
+};
+
+// D_INTERNAL_DESC_FRAMES_SEEN_BITS
+//   constant: the bits that pick one of a session's kept lookups.
+#define D_INTERNAL_DESC_FRAMES_SEEN_BITS 6u
+
+// D_INTERNAL_DESC_FRAMES_SEEN
+//   constant: how many lookups of a word as a verb or a preposition a session
+// keeps for its frames.
+#define D_INTERNAL_DESC_FRAMES_SEEN (1u << D_INTERNAL_DESC_FRAMES_SEEN_BITS)
+
+// dj_internal_desc_seen
+//   struct: a lookup a session keeps: the word's text, as a lemma or a
+// symbol's text holds it, its category, and the entry the layers have for it.
+struct dj_internal_desc_seen
+{
+    const char*                   text;      // the word, by its address
+    const struct dj_desc_entry*   found;     // its entry, or NULL for none
+    unsigned                      category;  // the category looked in
+};
+
+// dj_desc_adjunct
+//   struct: an adjunct line's phrase: a preposition, the role it marks and
+// what it costs on a verb.
+struct dj_desc_adjunct
+{
+    uint32_t   marker;  // the preposition's symbol
+    uint32_t   role;    // the role's
+    uint8_t    cost;    // added to a reading's penalty
+};
+
+// dj_desc_refusal
+//   struct: what a verb's frames refused last in a reading, kept so that a
+// sentence nothing reads says why (desc_session.c): the verb, and a phrase
+// none of its frames lists, or a complement said that none takes, or one
+// each of them needs and is not said; and the token after the clause, where
+// reading had to go on from.
+struct dj_desc_refusal
+{
+    const char*   verb;    // the verb's lemma, or NULL for none kept
+    const char*   frames;  // its frames, "|" between
+    uint32_t      marker;  // the phrase's preposition, or 0
+    uint8_t       extra;   // a complement none takes (D_DESC_FRAME_*), or 0
+    uint8_t       needs;   // a complement each needs, or 0
+    size_t        end;     // the token after the clause
+};
+
+/**
+ * @brief Reads one frame, a frame= field's value: items one space or more
+ *        apart, each obj, that, to or as, with a "?" when it may be left out,
+ *        or a phrase, PREPOSITION>ROLE.
+ *
+ * @note A frame may be empty: the verb takes nothing. One that names a
+ *       complement twice, a preposition twice, or more than D_DESC_FRAME_MARKS
+ *       phrases is refused.
+ *
+ * @param[in]  _text   the frame.
+ * @param[in]  _size   its size in bytes.
+ * @param[out] _frame  the frame; its marks point into _text.
+ * @return 0, or -1 when it is no frame.
+ */
+int
+d_desc_frame_read(
+    const char*           _text,
+    size_t                _size,
+    struct dj_desc_frame* _frame
+);
+
+/**
+ * @brief Plans a construction for its verb's frames: where its meaning says a
+ *        clause, the verb's own (d_desc_frames_fit), and which slots read its
+ *        phrases, those that take the category ARG or PP.
+ *
+ * @param[in,out] _session  the session: its grammar and symbols.
+ * @param[in,out] _x        the construction, its pattern and meaning made:
+ *                          its clause and phrases are set.
+ */
+void
+d_desc_frames_plan(
+    struct dj_desc*              _session,
+    struct dj_desc_construction* _x
+);
+
+/**
+ * @brief Whether a verb has frames: its lemma's entry, the first through the
+ *        session's layers' own entries, has any.
+ *
+ * @param[in,out] _session  the session: the lookups it keeps.
+ * @param[in]     _lemma    the verb's lemma, as an entry or a symbol holds
+ *                          it: kept by its address.
+ * @return 1 when it has, else 0.
+ */
+int
+d_desc_frames_has(
+    struct dj_desc* _session,
+    const char*     _lemma
+);
+
+/**
+ * @brief A construction's clause held to its verb's frames: read only as a
+ *        frame lets, at the cheapest, each phrase in the role it marks there;
+ *        a verb with no frame reads as it did, but takes no phrase in a
+ *        relative clause (L32 A, until its frames come).
+ *
+ * @param[in,out] _session  the session: its words and scratch.
+ * @param[in]     _x        the construction.
+ * @param[in]     _slots    the slots' terms.
+ * @param[in,out] _made     its meaning, made new from its slots: a phrase's
+ *                          role is written over in it.
+ * @param[in,out] _added    what it adds to the penalty: an adjunct's cost.
+ * @param[out]    _why      when no frame lets it be, the verb and the part
+ *                          none takes or each needs, where one is to blame;
+ *                          its end is not set; may be `NULL`.
+ * @return 0; 1 when no frame lets the clause be; -1 when the scratch is
+ *         spent.
+ */
+int
+d_desc_frames_fit(
+    struct dj_desc*                    _session,
+    const struct dj_desc_construction* _x,
+    const struct dj_desc_term* const*  _slots,
+    struct dj_desc_term*               _made,
+    unsigned*                          _added,
+    struct dj_desc_refusal*            _why
+);
+
+/**
+ * @brief A term as a construction writes it, its clause's phrases each with
+ *        the preposition its verb's frames mark the role with (L59 B): (onto
+ *        X) written "sur X" where a frame has sur>onto. A role a frame marks
+ *        with itself is written as itself, onto>onto; one no frame marks, as
+ *        an adjunct line marks it, else as itself.
+ *
+ * @param[in,out] _session  the session: its words and scratch.
+ * @param[in]     _x        the construction.
+ * @param[in]     _term     the term.
+ * @return the term, or a copy of it with roles written over; `NULL` when the
+ *         scratch is spent.
+ */
+const struct dj_desc_term*
+d_desc_frames_unmap(
+    struct dj_desc*                    _session,
+    const struct dj_desc_construction* _x,
+    const struct dj_desc_term*         _term
 );
 
 
@@ -1456,6 +1714,8 @@ struct dj_desc_chart
     int                           quiet;           // 1: a match that fails
                                                    // records nothing (step
                                                    // 5's lattice)
+    struct dj_desc_refusal        refused;         // what a verb's frames
+                                                   // refused last (4.8)
 };
 
 /**
@@ -1853,13 +2113,16 @@ d_desc_read_run(
 // reader keeps it for the message: the furthest token the parse was alive
 // at, and what could have come there (d_desc_read_expect's, in the order of
 // the grammar's terminals), for the session to write as it writes the chart
-// reader's (DS8 A).
+// reader's (DS8 A); and what a verb's frames refused last (4.8).
 struct dj_desc_stop
 {
-    size_t     far;                             // the furthest token
-    uint32_t   expected[D_DESC_EXPECTED];       // what was expected there
-    uint8_t    expected_word[D_DESC_EXPECTED];  // 1 a word, 0 a name
-    size_t     expected_count;                  // how many
+    size_t                   far;             // the furthest token
+    uint32_t                 expected[D_DESC_EXPECTED];
+                                              // what was expected there
+    uint8_t                  expected_word[D_DESC_EXPECTED];
+                                              // 1 a word, 0 a name
+    size_t                   expected_count;  // how many
+    struct dj_desc_refusal   refused;         // what frames refused last
 };
 
 struct dj_desc_glr;
@@ -2031,6 +2294,10 @@ struct dj_desc
     struct dj_desc_glr*              parsers[D_DESC_PARSERS];
     uint64_t                         parser_digests[D_DESC_PARSERS];
     struct dj_desc_specs*            specs;
+    // the lookups its frames made (4.8), and the stamp of its layers they
+    // were made with: none is kept once a layer changes
+    uint64_t                         seen_stamp;
+    struct dj_internal_desc_seen     seen[D_INTERNAL_DESC_FRAMES_SEEN];
 };
 
 // 7.2    Words through the layers

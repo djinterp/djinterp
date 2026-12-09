@@ -471,3 +471,37 @@ is 2 plus 2 on top?
 pop 2 plus 1 numbers
 x push 2 plus
 x push the sum of 2
+
+## verb frames: a phrase the verb's frame takes, read as its role (L31 B,
+## DS26 A); an adjunct, any verb's, at its cost (DS27 A)
+push 5 on the stack => push 5 onto the stack
+push 5 to the stack => push 5 onto the stack
+push 5 onto the stack
+push 3 and 4 onto the stack
+push 5 onto the stack and pop from the stack
+pop from the stack
+pop 2 numbers from the stack => pop two numbers from the stack
+clear the stack
+show the stack
+describe the stack
+hold 5
+push 5 at the end
+push 5 onto the stack at the end
+did you push 5 onto the stack?
+what did you push onto the stack?
+
+## a relative clause's verb takes its frames' phrases, in their roles; one
+## with no frames takes none, and an adverb after it is the outer clause's
+## (L32 B)
+pop the number that you pushed onto the stack
+pop the number that you pushed on the stack => pop the number that you pushed onto the stack
+the number that you pushed to the stack is 5 => the number that you pushed onto the stack is 5
+the numbers that you pushed onto the stack are big
+read the file that you saved on the stack
+read the file that holds the data carefully
+
+## what a verb's frames do not take, or need: nothing reads these
+x push 3 from the stack
+x pop 5 onto the stack
+x hold
+x the stack holds

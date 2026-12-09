@@ -4,7 +4,9 @@
 *   desc's lexicons: entries, every form of each indexed by its key (the form
 * lower-cased, its words joined by single spaces), the .lex text read and
 * written, and lexicons merged and split. An entry replaced is marked dead, not
-* moved, so the index needs no rebuilding; the text written skips it.
+* moved, so the index needs no rebuilding; the text written skips it. A verb's
+* frame= fields (DS26 A) are read as frames and kept on its entry, "|"
+* between, and written back as they were.
 *
 *
 * path:      /src/djinterp/c/desc/desc_lexicon.c
@@ -16,7 +18,7 @@
 // std
 #include <stdio.h>   // snprintf
 #include <stdlib.h>  // malloc, realloc, free, qsort
-#include <string.h>  // memcpy, memcmp, strcmp, strlen
+#include <string.h>  // memchr, memcpy, memcmp, strchr, strcmp, strlen
 
 
 //==============================================================================
@@ -1087,6 +1089,9 @@ d_desc_lexicon_add(
     entry->gloss  = d_internal_desc_copy(_lexicon,
                                          _entry->gloss,
                                          &failed);
+    entry->frames = d_internal_desc_copy(_lexicon,
+                                         _entry->frames,
+                                         &failed);
 
     if (failed)
     {
@@ -1096,6 +1101,7 @@ d_desc_lexicon_add(
     _lexicon->dead[index] = 0;
     ++_lexicon->count;
     ++_lexicon->live;
+    _lexicon->framed += (entry->frames != NULL) ? 1u : 0u;
 
     return d_internal_desc_index_forms(_lexicon,
                                        index);
@@ -1476,11 +1482,142 @@ d_internal_desc_flagged(
 }
 
 /**
- * @brief A field KEY=VALUE: a form the rules do not give, or sense, gloss,
- *        domain, class or rank.
+ * @brief A verb's frame= field (DS26 A): its value, its quotes off, read as a
+ *        frame (d_desc_frame_read) and kept after the entry's others, "|"
+ *        between.
  *
- * @note class is a number to 255, rank one to 0xFFFFFFFF; the others' values
- *       are copied into the lexicon's arena, their quotes off.
+ * @param[in,out] _lexicon       the lexicon: its arena keeps the frames.
+ * @param[in,out] _entry         the entry being read.
+ * @param[in]     _text          the value.
+ * @param[in]     _size          its size in bytes.
+ * @param[out]    _why           why it is refused.
+ * @param[in]     _why_capacity  _why's size in bytes.
+ * @return 0, or -1 for an entry not a verb's, a value no frame, or a full
+ *         arena.
+ */
+static int
+d_internal_desc_frame_field(
+    struct dj_desc_lexicon* _lexicon,
+    struct dj_desc_entry*   _entry,
+    const char*             _text,
+    size_t                  _size,
+    char*                   _why,
+    size_t                  _why_capacity
+)
+{
+    struct dj_desc_frame frame = { 0 };
+    const int            quoted = (_size >= 2u) &&
+                                  (_text[0] == '"') &&
+                                  (_text[_size - 1u] == '"');
+    const char*          value = quoted ? _text + 1 : _text;
+    const size_t         size  = quoted ? _size - 2u : _size;
+
+    if (_entry->category != D_DESC_CATEGORY_VERB)
+    {
+        return d_internal_desc_why(_why,
+                                   _why_capacity,
+                                   "a frame is a verb's",
+                                   _text,
+                                   _size);
+    }
+
+    if ( ( !quoted &&
+           (size == 0u) ) ||
+         (memchr(value,
+                 '|',
+                 size) != NULL) ||
+         (d_desc_frame_read(value,
+                            size,
+                            &frame) != 0) )
+    {
+        return d_internal_desc_why(_why,
+                                   _why_capacity,
+                                   "not a frame",
+                                   _text,
+                                   _size);
+    }
+
+    const size_t was  = (_entry->frames != NULL) ? strlen(_entry->frames)
+                                                 : 0u;
+    char*        kept = (char*)d_desc_arena_get(&_lexicon->arena,
+                                                was + size + 2u);
+
+    if (kept == NULL)
+    {
+        return -1;
+    }
+
+    if (_entry->frames != NULL)
+    {
+        memcpy(kept,
+               _entry->frames,
+               was);
+        kept[was] = '|';
+    }
+
+    memcpy(kept + was + (_entry->frames != NULL),
+           value,
+           size);
+    kept[was + (_entry->frames != NULL) + size] = '\0';
+    _entry->frames = kept;
+
+    return 0;
+}
+
+/**
+ * @brief A number field's value: class=, a number to 255, or rank=, one to
+ *        0xFFFFFFFF.
+ *
+ * @param[in,out] _entry         the entry being read.
+ * @param[in]     _field         the field.
+ * @param[in]     _eq            where its "=" stands: 5 for class, 4 for rank.
+ * @param[out]    _why           why it is refused.
+ * @param[in]     _why_capacity  _why's size in bytes.
+ * @return 0, or -1 for a value that is no such number.
+ */
+static int
+d_internal_desc_keyed_number(
+    struct dj_desc_entry*                _entry,
+    const struct dj_internal_desc_field* _field,
+    size_t                               _eq,
+    char*                                _why,
+    size_t                               _why_capacity
+)
+{
+    uint32_t count = 0u;
+
+    if (d_internal_desc_count(_field->text + _eq + 1u,
+                              _field->size - _eq - 1u,
+                              (_eq == 5u) ? 255u : 0xFFFFFFFFu,
+                              &count) != 0)
+    {
+        return d_internal_desc_why(_why,
+                                   _why_capacity,
+                                   "not a number",
+                                   _field->text,
+                                   _field->size);
+    }
+
+    if (_eq == 5u)
+    {
+        _entry->inflection = (uint8_t)count;
+    }
+    else
+    {
+        _entry->rank = count;
+    }
+
+    return 0;
+}
+
+/**
+ * @brief A field KEY=VALUE: a form the rules do not give, or sense, gloss,
+ *        domain, class, rank or a verb's frame.
+ *
+ * @note class is a number to 255, rank one to 0xFFFFFFFF
+ *       (d_internal_desc_keyed_number); a frame is read as one
+ *       (d_internal_desc_frame_field); the others' values are copied into the
+ *       lexicon's arena, their quotes off.
  *
  * @param[in,out] _lexicon       the lexicon.
  * @param[in,out] _entry         the entry being read.
@@ -1504,7 +1641,6 @@ d_internal_desc_keyed(
     const char*                       key  = _field->text;
     const char*                       text = _field->text + _eq + 1u;
     size_t                            size = _field->size - _eq - 1u;
-    uint32_t                          count = 0u;
 
     const struct dj_desc_form_spec* spec = d_desc_form_named(_lexicon->language,
                                                              _entry->category,
@@ -1522,28 +1658,26 @@ d_internal_desc_keyed(
                     "rank",
                     4) == 0)) ) )
     {
-        if (d_internal_desc_count(text,
-                                  size,
-                                  (_eq == 5u) ? 255u : 0xFFFFFFFFu,
-                                  &count) != 0)
-        {
-            return d_internal_desc_why(_why,
-                                       _why_capacity,
-                                       "not a number",
-                                       key,
-                                       _field->size);
-        }
+        return d_internal_desc_keyed_number(_entry,
+                                            _field,
+                                            _eq,
+                                            _why,
+                                            _why_capacity);
+    }
 
-        if (_eq == 5u)
-        {
-            _entry->inflection = (uint8_t)count;
-        }
-        else
-        {
-            _entry->rank = count;
-        }
-
-        return 0;
+    if ( ((spec == NULL) ||
+          (spec->form == D_DESC_WORD_FORM_BASE)) &&
+         (_eq == 5u) &&
+         (memcmp(key,
+                 "frame",
+                 5) == 0) )
+    {
+        return d_internal_desc_frame_field(_lexicon,
+                                           _entry,
+                                           text,
+                                           size,
+                                           _why,
+                                           _why_capacity);
     }
 
     const char* value = d_internal_desc_unquote(_lexicon,
@@ -2308,6 +2442,31 @@ d_desc_lexicon_find(
 }
 
 /*
+d_desc_lexicon_find_own
+  A live entry by its lemma's key and category (d_internal_desc_find_live);
+a source is not read.
+*/
+const struct dj_desc_entry*
+d_desc_lexicon_find_own(
+    const struct dj_desc_lexicon* _lexicon,
+    const char*                   _lemma,
+    unsigned                      _category
+)
+{
+    if ( (_lexicon == NULL) ||
+         (_lemma == NULL) )
+    {
+        return NULL;
+    }
+
+    const long i = d_internal_desc_find_live(_lexicon,
+                                             _lemma,
+                                             _category);
+
+    return (i >= 0) ? &_lexicon->entries[i] : NULL;
+}
+
+/*
 d_desc_lexicon_analyse
   The index's items whose key is the text's, and whose entry is live; then the
 source's, by d_internal_desc_analyse_source. A text whose key is empty or 256
@@ -2556,6 +2715,48 @@ d_internal_desc_put_pair(
 }
 
 /**
+ * @brief Writes a verb's frames, a frame= field each, as the entry keeps
+ *        them, "|" between.
+ *
+ * @param[out]    _out       the buffer.
+ * @param[in]     _capacity  its size in bytes.
+ * @param[in,out] _at        the bytes asked for so far.
+ * @param[in]     _frames    the frames.
+ */
+static void
+d_internal_desc_put_frames(
+    char*       _out,
+    size_t      _capacity,
+    size_t*     _at,
+    const char* _frames
+)
+{
+    char frame[D_DESC_FRAME_TEXT + 1u] = { 0 };
+
+    for (const char* at = _frames; at != NULL; )
+    {
+        const char*  bar  = strchr(at,
+                                   '|');
+        const size_t size = (bar != NULL) ? (size_t)(bar - at) : strlen(at);
+        const size_t kept = (size < sizeof(frame)) ? size
+                                                   : sizeof(frame) - 1u;
+
+        memcpy(frame,
+               at,
+               kept);
+        frame[kept] = '\0';
+        d_internal_desc_put_pair(_out,
+                                 _capacity,
+                                 _at,
+                                 "frame",
+                                 frame);
+        at = (bar != NULL) ? bar + 1 : NULL;
+    }
+
+    return;
+}
+
+/**
  * @brief Writes the head of an entry's .lex line: its category and lemma, its
  *        flags, its features and its class.
  *
@@ -2638,7 +2839,7 @@ d_internal_desc_entry_head(
 /**
  * @brief Writes an entry's .lex line: its head (d_internal_desc_entry_head),
  *        its forms that are not the rules', its sense, its domain but core,
- *        its rank and its gloss, and the line's end.
+ *        its rank, its frames and its gloss, and the line's end.
  *
  * @param[in]     _lexicon   the lexicon: its language.
  * @param[in]     _e         the entry.
@@ -2712,6 +2913,14 @@ d_internal_desc_entry_write(
                                     _capacity,
                                     _at,
                                     number);
+    }
+
+    if (_e->frames != NULL)
+    {
+        d_internal_desc_put_frames(_out,
+                                   _capacity,
+                                   _at,
+                                   _e->frames);
     }
 
     if (_e->gloss != NULL)

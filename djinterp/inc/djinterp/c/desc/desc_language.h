@@ -301,9 +301,44 @@ struct dj_desc_orthography
 // that as: %s)".
 #define D_DESC_MESSAGE_READ_AS         30u
 
+// D_DESC_MESSAGE_FRAME_NOT to D_DESC_MESSAGE_FRAME_AS
+//   constants: why a verb's frames let nothing read (DS26 A): the verb, then
+// the phrase or the complement it does not take or needs, and the phrases it
+// takes: "'push' does not take 'from'; it takes 'onto', 'on', or 'to'."
+
+// D_DESC_MESSAGE_FRAME_NOT
+//   constant: what a verb does not take, its lemma first: "'%s' does not take
+// ", a part to follow.
+#define D_DESC_MESSAGE_FRAME_NOT       31u
+
+// D_DESC_MESSAGE_FRAME_NEEDS
+//   constant: what a verb needs and was not said: "'%s' needs ", a part to
+// follow.
+#define D_DESC_MESSAGE_FRAME_NEEDS     32u
+
+// D_DESC_MESSAGE_FRAME_TAKES
+//   constant: before the phrases a verb takes: "; it takes ".
+#define D_DESC_MESSAGE_FRAME_TAKES     33u
+
+// D_DESC_MESSAGE_FRAME_OBJ
+//   constant: an object, as a part: "an object".
+#define D_DESC_MESSAGE_FRAME_OBJ       34u
+
+// D_DESC_MESSAGE_FRAME_THAT
+//   constant: a clause said or known, as a part: "a clause with 'that'".
+#define D_DESC_MESSAGE_FRAME_THAT      35u
+
+// D_DESC_MESSAGE_FRAME_TO
+//   constant: a clause wanted or tried, as a part: "'to' and a verb".
+#define D_DESC_MESSAGE_FRAME_TO        36u
+
+// D_DESC_MESSAGE_FRAME_AS
+//   constant: what a thing is called, as a part: "a name with 'as'".
+#define D_DESC_MESSAGE_FRAME_AS        37u
+
 // D_DESC_MESSAGES
 //   constant: how many messages a language gives.
-#define D_DESC_MESSAGES                31u
+#define D_DESC_MESSAGES                38u
 
 
 //==============================================================================

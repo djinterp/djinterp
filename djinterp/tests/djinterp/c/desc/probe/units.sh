@@ -34,7 +34,7 @@ C="$R/src/djinterp/c"
 for u in desc_session.c desc_en.c desc_en_data.c desc_grammar.c \
          desc_lexicon.c desc_read.c desc_rules.c desc_say.c \
          desc_term.c desc_text.c desc_ties.c desc_glr.c desc_lr.c \
-         desc_calc.c desc_pack.c desc_specs_data.c; do
+         desc_calc.c desc_pack.c desc_specs_data.c desc_frames.c; do
     echo "$C/desc/$u"
 done
 if [ $OWN = 1 ]; then

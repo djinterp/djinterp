@@ -324,6 +324,9 @@ struct dj_desc_entry
                                            // core
     const char*      gloss;                // what it means, in words, or
                                            // NULL
+    const char*      frames;               // a verb's frames, its frame=
+                                           // fields' values, "|" between
+                                           // them; NULL for none (DS26 A)
     uint16_t         category;             // D_DESC_CATEGORY_*
     uint16_t         flags;                // D_DESC_FLAG_*
     uint32_t         rank;                 // how common: 1 the commonest; 0

@@ -3690,7 +3690,8 @@ d_internal_desc_glr_agreeing(
  *        alive at, and each terminal that could have come there, in the
  *        terminals' order, as the reader says it expected that terminal's
  *        element (d_desc_read_expect), and a word that agrees in the form what
- *        was read before it asks for (DS9 A).
+ *        was read before it asks for (DS9 A); and what a verb's frames
+ *        refused last, which its reductions kept on the chart.
  *
  * @note The end of the sentence is no element, and is left out, as the chart
  *       reader leaves it.
@@ -3748,6 +3749,7 @@ d_internal_desc_glr_stopped(
                0,
                sizeof(*_stop));
         _stop->far            = chart->far;
+        _stop->refused        = chart->refused;
         _stop->expected_count = chart->expected_count;
         memcpy(_stop->expected,
                chart->expected,

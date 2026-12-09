@@ -1,0 +1,1439 @@
+/*******************************************************************************
+* djinterp [c][desc]                                               desc_frames.c
+*
+*   desc's verb frames (DS26 A; L31 B, L32 B, L59 B): a verb's frame= fields
+* read, a construction planned for them when its grammar is compiled, and a
+* clause held to them as it is read. A frame says what its verb takes besides
+* its subject - an object, a "that" clause, "to" and a verb, a name as - and
+* the phrases it takes, each a preposition and the role it marks. A clause of
+* a verb with frames reads only as one of them lets: what it takes is the
+* frame's, each phrase is in its frame's role ("push 5 on the stack": (onto
+* stack)), and a phrase the frame does not list is an adjunct, one any verb
+* may take (DS27 A; the grammar's adjunct lines), at its line's cost, or the
+* clause is not read so: the phrase is read with the noun before it, where
+* there is one. A relative clause's verb takes only its frame's phrases, no
+* adjunct (L32 B), each read by a PP slot, so that an adverb after it is the
+* outer clause's. A verb with no frame reads as it did, but takes no phrase in
+* a relative clause (L32 A, until its frames come). Frames are a lexicon
+* line's: a word a lexicon's source gives takes none and hides none, so the
+* session keeps each lookup of a word as a verb or a preposition while its
+* layers stay as they were.
+*
+*
+* path:      /src/djinterp/c/desc/desc_frames.c
+* link(s):   TBA
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
+*                                                            revised: 2026.12.09
+*******************************************************************************/
+#include "./desc_internal.h"  // the engine
+// std
+#include <string.h>  // memchr, memcmp, memcpy, memset, strchr, strlen
+
+
+//==============================================================================
+// 1.  A FRAME'S TEXT
+//==============================================================================
+
+// D_INTERNAL_DESC_FRAME_TAKES
+//   constant: how many complements a frame may name.
+#define D_INTERNAL_DESC_FRAME_TAKES 4u
+
+// dj_internal_desc_frame_takes
+//   constant: the complements a frame names, by their bits' order
+// (D_DESC_FRAME_OBJ to D_DESC_FRAME_AS).
+static const char* const
+dj_internal_desc_frame_takes[D_INTERNAL_DESC_FRAME_TAKES] =
+{
+    "obj", "that", "to", "as"
+};
+
+/**
+ * @brief Whether a byte may be in a frame's word, a preposition or a role: a
+ *        small letter, a hyphen, or a byte of a character past ASCII.
+ *
+ * @param[in] _c  the byte.
+ * @return 1 when it may, else 0.
+ */
+static int
+d_internal_desc_frame_char(
+    unsigned char _c
+)
+{
+    return ( (_c >= 'a') &&
+             (_c <= 'z') ) ||
+           (_c == '-') ||
+           (_c >= 0x80u);
+}
+
+/**
+ * @brief A frame's word: at least one byte, every one a word's.
+ *
+ * @param[in] _text  the word.
+ * @param[in] _size  its size in bytes.
+ * @return 1 when it is one, else 0.
+ */
+static int
+d_internal_desc_frame_word(
+    const char* _text,
+    size_t      _size
+)
+{
+    if ( (_size == 0u) ||
+         (_size > 255u) )
+    {
+        return 0;
+    }
+
+    for (size_t i = 0; i < _size; ++i)
+    {
+        if (!d_internal_desc_frame_char((unsigned char)_text[i]))
+        {
+            return 0;
+        }
+    }
+
+    return 1;
+}
+
+/**
+ * @brief A frame's complement by its name: its bit, or 0 for no complement.
+ *
+ * @param[in] _text  the name.
+ * @param[in] _size  its size in bytes.
+ * @return D_DESC_FRAME_OBJ to D_DESC_FRAME_AS, or 0.
+ */
+static unsigned
+d_internal_desc_frame_take(
+    const char* _text,
+    size_t      _size
+)
+{
+    for (unsigned k = 0; k < D_INTERNAL_DESC_FRAME_TAKES; ++k)
+    {
+        if ( (strlen(dj_internal_desc_frame_takes[k]) == _size) &&
+             (memcmp(dj_internal_desc_frame_takes[k],
+                     _text,
+                     _size) == 0) )
+        {
+            return 1u << k;
+        }
+    }
+
+    return 0u;
+}
+
+/**
+ * @brief One item of a frame into it: a complement, with "?" when it may be
+ *        left out, or a phrase, PREPOSITION>ROLE.
+ *
+ * @param[in]     _text   the item.
+ * @param[in]     _size   its size in bytes.
+ * @param[in,out] _frame  the frame so far.
+ * @return 0, or -1 when it is no item, or one the frame has already.
+ */
+static int
+d_internal_desc_frame_item(
+    const char*           _text,
+    size_t                _size,
+    struct dj_desc_frame* _frame
+)
+{
+    const char* arrow = (const char*)memchr(_text,
+                                            '>',
+                                            _size);
+
+    if (arrow == NULL)
+    {
+        const int      optional = (_size > 1u) &&
+                                  (_text[_size - 1u] == '?');
+        const unsigned take     = d_internal_desc_frame_take(_text,
+                                                             _size -
+                                                             (optional ? 1u
+                                                                       : 0u));
+
+        if ( (take == 0u) ||
+             ((_frame->need | _frame->may) & take) )
+        {
+            return -1;
+        }
+
+        if (optional)
+        {
+            _frame->may |= (uint8_t)take;
+        }
+        else
+        {
+            _frame->need |= (uint8_t)take;
+        }
+
+        return 0;
+    }
+
+    const size_t marker = (size_t)(arrow - _text);
+
+    if ( (_frame->count >= D_DESC_FRAME_MARKS) ||
+         !d_internal_desc_frame_word(_text,
+                                     marker) ||
+         !d_internal_desc_frame_word(arrow + 1,
+                                     _size - marker - 1u) )
+    {
+        return -1;
+    }
+
+    for (unsigned k = 0; k < _frame->count; ++k)
+    {
+        if ( (_frame->marks[k].marker_size == marker) &&
+             (memcmp(_frame->marks[k].marker,
+                     _text,
+                     marker) == 0) )
+        {
+            return -1;
+        }
+    }
+
+    struct dj_desc_frame_mark* m = &_frame->marks[_frame->count++];
+    m->marker      = _text;
+    m->marker_size = (uint8_t)marker;
+    m->role        = arrow + 1;
+    m->role_size   = (uint8_t)(_size - marker - 1u);
+
+    return 0;
+}
+
+/*
+d_desc_frame_read
+  Item by item, as runs of anything but a space; an empty frame, or one of
+spaces, takes nothing. A frame longer than D_DESC_FRAME_TEXT is refused.
+*/
+int
+d_desc_frame_read(
+    const char*           _text,
+    size_t                _size,
+    struct dj_desc_frame* _frame
+)
+{
+    size_t at = 0u;
+
+    if ( (_frame == NULL) ||
+         ((_text == NULL) &&
+          (_size != 0u)) ||
+         (_size > D_DESC_FRAME_TEXT) )
+    {
+        return -1;
+    }
+
+    memset(_frame,
+           0,
+           sizeof(*_frame));
+
+    while (at < _size)
+    {
+        if (_text[at] == ' ')
+        {
+            ++at;
+
+            continue;
+        }
+
+        size_t end = at;
+
+        while ( (end < _size) &&
+                (_text[end] != ' ') )
+        {
+            ++end;
+        }
+
+        if (d_internal_desc_frame_item(_text + at,
+                                       end - at,
+                                       _frame) != 0)
+        {
+            return -1;
+        }
+
+        at = end;
+    }
+
+    return 0;
+}
+
+
+//==============================================================================
+// 2.  A CONSTRUCTION'S PLAN
+//==============================================================================
+
+/**
+ * @brief Whether a term is a list whose head is the symbol given.
+ *
+ * @param[in] _term    the term.
+ * @param[in] _symbol  the symbol.
+ * @return 1 when it is, else 0.
+ */
+static int
+d_internal_desc_frames_headed(
+    const struct dj_desc_term* _term,
+    uint32_t                   _symbol
+)
+{
+    return (_term != NULL) &&
+           (_symbol != 0u) &&
+           (_term->kind == D_DESC_TERM_LIST) &&
+           (_term->count >= 1u) &&
+           (_term->items[0]->kind == D_DESC_TERM_SYMBOL) &&
+           (_term->items[0]->symbol == _symbol);
+}
+
+/**
+ * @brief Where a meaning says a clause of its own: the meaning itself, or one
+ *        of its items before any it splices, since what a splice brings
+ *        moves the items after it.
+ *
+ * @param[in] _meaning  the meaning.
+ * @param[in] _clause   the symbol clause.
+ * @return 1 for the meaning, 2 + i for its item i, or 0 for none.
+ */
+static unsigned
+d_internal_desc_frames_where(
+    const struct dj_desc_term* _meaning,
+    uint32_t                   _clause
+)
+{
+    if ( (_meaning == NULL) ||
+         (_meaning->kind != D_DESC_TERM_LIST) )
+    {
+        return 0u;
+    }
+
+    if (d_internal_desc_frames_headed(_meaning,
+                                      _clause))
+    {
+        return (_meaning->count >= 2u) ? 1u : 0u;
+    }
+
+    for (size_t i = 1; (i < _meaning->count) && (i + 2u < 0x80u); ++i)
+    {
+        const struct dj_desc_term* item = _meaning->items[i];
+
+        if ( (item->kind == D_DESC_TERM_SLOT) &&
+             (item->flags & D_DESC_TERM_FLAG_SPLICE) )
+        {
+            return 0u;
+        }
+
+        if ( d_internal_desc_frames_headed(item,
+                                           _clause) &&
+             (item->count >= 2u) )
+        {
+            return (unsigned)(2u + i);
+        }
+    }
+
+    return 0u;
+}
+
+/*
+d_desc_frames_plan
+  The clause's place (d_internal_desc_frames_where), marked relative under
+(rel ...) where a slot reads its verb; and each slot element that takes the
+category ARG or PP, by its slot, among the first 16.
+*/
+void
+d_desc_frames_plan(
+    struct dj_desc*              _session,
+    struct dj_desc_construction* _x
+)
+{
+    const struct dj_desc_grammar* g = &_session->grammar;
+    const uint32_t                clause = d_desc_symbol(_session,
+                                                         "clause",
+                                                         6u);
+    const uint32_t                rel    = d_desc_symbol(_session,
+                                                         "rel",
+                                                         3u);
+    const uint32_t                arg    = d_desc_symbol(_session,
+                                                         "ARG",
+                                                         3u);
+    const uint32_t                pp     = d_desc_symbol(_session,
+                                                         "PP",
+                                                         2u);
+    const unsigned                where  = d_internal_desc_frames_where(
+        _x->meaning,
+        clause);
+
+    _x->clause  = (uint8_t)where;
+    _x->phrases = 0u;
+
+    if (where == 0u)
+    {
+        return;
+    }
+
+    const struct dj_desc_term* said = (where == 1u)
+        ? _x->meaning : _x->meaning->items[where - 2u];
+
+    // a relative clause whose verb a slot reads; be's are the grammar's own
+    if ( d_internal_desc_frames_headed(_x->meaning,
+                                       rel) &&
+         (said->items[1]->kind == D_DESC_TERM_SLOT) )
+    {
+        _x->clause |= (uint8_t)D_DESC_CLAUSE_RELATIVE;
+    }
+
+    for (size_t i = _x->lo; i < _x->hi; ++i)
+    {
+        const struct dj_desc_elem* e = &g->elems[i];
+        const unsigned             category = e->take & 0xFFu;
+
+        if ( ( (e->type == D_DESC_ELEM_SLOT) ||
+               (e->type == D_DESC_ELEM_MANY) ) &&
+             (e->take & D_DESC_TAKE_CATEGORY) &&
+             (category < g->category_count) &&
+             ( (g->categories[category] == arg) ||
+               (g->categories[category] == pp) ) &&
+             (e->slot < 16u) )
+        {
+            _x->phrases |= (uint16_t)(1u << e->slot);
+        }
+    }
+
+    return;
+}
+
+
+//==============================================================================
+// 3.  A CLAUSE HELD TO ITS VERB'S FRAMES
+//==============================================================================
+
+// D_INTERNAL_DESC_FRAME_PHRASES
+//   constant: the most phrases a clause held to frames may have; one with more
+// is not read so.
+#define D_INTERNAL_DESC_FRAME_PHRASES 16u
+
+// dj_internal_desc_phrase
+//   struct: a phrase of a clause a frame governs: where it is among the
+// clause's items, its preposition, and the role and cost a frame gives it.
+struct dj_internal_desc_phrase
+{
+    uint16_t      at;           // its item's index in the clause
+    uint32_t      marker;       // its preposition's symbol
+    const char*   head;         // its preposition, as text
+    size_t        head_size;    // its size in bytes
+    const char*   role;         // the role a frame gives it
+    size_t        role_size;    // its size in bytes
+    unsigned      cost;         // what that costs: an adjunct's, or 0
+};
+
+// dj_internal_desc_clause
+//   struct: what a clause says that its verb's frames govern: the
+// complements it has (D_DESC_FRAME_*) and its phrases.
+struct dj_internal_desc_clause
+{
+    unsigned                         present;  // its complements
+    unsigned                         count;    // how many phrases
+    int                              relative; // a relative clause's
+    struct dj_internal_desc_phrase   phrases[D_INTERNAL_DESC_FRAME_PHRASES];
+};
+
+// D_INTERNAL_DESC_FRAMES_MIX
+//   constant: what a layer stamp's value is multiplied by before the next part
+// of a layer is mixed in: FNV-1a's prime, odd, so no part is lost.
+#define D_INTERNAL_DESC_FRAMES_MIX 0x100000001B3ull
+
+// D_INTERNAL_DESC_FRAMES_SPREAD
+//   constant: what a word's address is multiplied by to pick its slot, its top
+// bits taken: 2^64 over the golden ratio, odd, which spreads addresses a
+// power of two apart.
+#define D_INTERNAL_DESC_FRAMES_SPREAD 0x9E3779B97F4A7C15ull
+
+/**
+ * @brief The stamp of a session's layers: each lexicon's address and how many
+ *        entries it has, live and in all, so that a lookup kept from before a
+ *        layer changed is not taken for one of now.
+ *
+ * @note A lookup reads it, so it is mixed by multiplying, not hashed byte by
+ *       byte; an address is copied into 64 bits, as wide as any target's.
+ *
+ * @param[in] _session  the session.
+ * @return the stamp, never 0.
+ */
+static uint64_t
+d_internal_desc_frames_stamp(
+    const struct dj_desc* _session
+)
+{
+    uint64_t stamp = (uint64_t)_session->layer_count;
+
+    for (size_t l = 0; l < _session->layer_count; ++l)
+    {
+        const struct dj_desc_lexicon* layer = _session->layers[l];
+        uint64_t                      at    = 0u;
+
+        memcpy(&at,
+               &layer,
+               (sizeof(layer) < sizeof(at)) ? sizeof(layer) : sizeof(at));
+        stamp = (stamp ^ at) * D_INTERNAL_DESC_FRAMES_MIX;
+        stamp = (stamp ^ (uint64_t)layer->count) * D_INTERNAL_DESC_FRAMES_MIX;
+        stamp = (stamp ^ (uint64_t)layer->live) * D_INTERNAL_DESC_FRAMES_MIX;
+    }
+
+    return (stamp == 0u) ? 1u : stamp;
+}
+
+/**
+ * @brief The entry a lemma names in a category, the first of the session's
+ *        layers' own entries, by lemma alone: a frame is a lemma's, and a
+ *        lexicon line's. Kept by the text's address while the layers stay as
+ *        they were (d_internal_desc_frames_stamp).
+ *
+ * @param[in,out] _session   the session: the lookups it keeps.
+ * @param[in]     _lemma     the lemma, as an entry or a symbol holds it.
+ * @param[in]     _category  the category.
+ * @return the entry, or NULL for none.
+ */
+static const struct dj_desc_entry*
+d_internal_desc_frames_word(
+    struct dj_desc* _session,
+    const char*     _lemma,
+    unsigned        _category
+)
+{
+    const uint64_t stamp = d_internal_desc_frames_stamp(_session);
+
+    // a layer changed: nothing kept holds
+    if (stamp != _session->seen_stamp)
+    {
+        memset(_session->seen,
+               0,
+               sizeof(_session->seen));
+        _session->seen_stamp = stamp;
+    }
+
+    uint64_t                      at = 0u;
+
+    memcpy(&at,
+           &_lemma,
+           (sizeof(_lemma) < sizeof(at)) ? sizeof(_lemma) : sizeof(at));
+
+    // the address and the category spread, and the top bits taken
+    const uint64_t                hash = ( (at ^ _category) *
+                                           D_INTERNAL_DESC_FRAMES_SPREAD ) >>
+                                         (64u -
+                                          D_INTERNAL_DESC_FRAMES_SEEN_BITS);
+    struct dj_internal_desc_seen* seen = &_session->seen[hash];
+
+    if ( (seen->text == _lemma) &&
+         (seen->category == _category) )
+    {
+        return seen->found;
+    }
+
+    seen->text     = _lemma;
+    seen->category = _category;
+    seen->found    = NULL;
+
+    for (size_t l = 0; l < _session->layer_count; ++l)
+    {
+        const struct dj_desc_entry* entry = d_desc_lexicon_find_own(
+            _session->layers[l],
+            _lemma,
+            _category);
+
+        if (entry != NULL)
+        {
+            seen->found = entry;
+
+            break;
+        }
+    }
+
+    return seen->found;
+}
+
+/*
+d_desc_frames_has
+  Its lemma's entry as a verb (d_internal_desc_frames_word), and its frames.
+*/
+int
+d_desc_frames_has(
+    struct dj_desc* _session,
+    const char*     _lemma
+)
+{
+    const struct dj_desc_entry* verb = d_internal_desc_frames_word(
+        _session,
+        _lemma,
+        D_DESC_CATEGORY_VERB);
+
+    return (verb != NULL) &&
+           (verb->frames != NULL);
+}
+
+/**
+ * @brief A phrase among a clause's items, when it is one its frames govern:
+ *        a list headed by a preposition, through the session's layers
+ *        (d_internal_desc_frames_word); an adverb or another part is not.
+ *
+ * @param[in,out] _session  the session: the lookups it keeps.
+ * @param[in]     _item     the item.
+ * @param[in]     _at       its index.
+ * @param[in,out] _c        the clause: the phrase is added.
+ * @return 0, or -1 for more phrases than a clause may have.
+ */
+static int
+d_internal_desc_frames_phrase(
+    struct dj_desc*                 _session,
+    const struct dj_desc_term*      _item,
+    size_t                          _at,
+    struct dj_internal_desc_clause* _c
+)
+{
+    if ( (_item == NULL) ||
+         (_item->kind != D_DESC_TERM_LIST) ||
+         (_item->count < 2u) ||
+         (_item->items[0]->kind != D_DESC_TERM_SYMBOL) )
+    {
+        return 0;
+    }
+
+    const char* head = d_desc_symbol_text(_session,
+                                          _item->items[0]->symbol);
+
+    if (d_internal_desc_frames_word(_session,
+                                    head,
+                                    D_DESC_CATEGORY_PREP) == NULL)
+    {
+        return 0;
+    }
+
+    if (_c->count >= D_INTERNAL_DESC_FRAME_PHRASES)
+    {
+        return -1;
+    }
+
+    struct dj_internal_desc_phrase* p = &_c->phrases[_c->count++];
+    memset(p,
+           0,
+           sizeof(*p));
+    p->at        = (uint16_t)_at;
+    p->marker    = _item->items[0]->symbol;
+    p->head      = head;
+    p->head_size = strlen(head);
+
+    return 0;
+}
+
+/**
+ * @brief The complement a construction writes as an item of its clause, (obj
+ *        $2), (that $3): its bit, or 0 for any other item.
+ *
+ * @param[in] _session  the session.
+ * @param[in] _item     the meaning's item.
+ * @return D_DESC_FRAME_OBJ to D_DESC_FRAME_AS, or 0.
+ */
+static unsigned
+d_internal_desc_frames_complement(
+    const struct dj_desc*      _session,
+    const struct dj_desc_term* _item
+)
+{
+    if ( (_item->kind != D_DESC_TERM_LIST) ||
+         (_item->count < 2u) ||
+         (_item->items[0]->kind != D_DESC_TERM_SYMBOL) )
+    {
+        return 0u;
+    }
+
+    const char* name = d_desc_symbol_text(_session,
+                                          _item->items[0]->symbol);
+
+    return d_internal_desc_frame_take(name,
+                                      strlen(name));
+}
+
+/**
+ * @brief What a clause says that frames govern, its meaning's items walked
+ *        beside the made clause's: a complement where the meaning writes one,
+ *        and a phrase where a slot that reads ARG or PP put one, spliced or
+ *        not.
+ *
+ * @param[in,out] _session  the session: the lookups it keeps.
+ * @param[in]     _x        the construction.
+ * @param[in]     _slots    the slots' terms.
+ * @param[in]     _meaning  the meaning's clause.
+ * @param[in]     _made     the made clause.
+ * @param[out]    _c        what it says.
+ * @return 0, or -1 for more phrases than a clause may have.
+ */
+static int
+d_internal_desc_frames_parts(
+    struct dj_desc*                    _session,
+    const struct dj_desc_construction* _x,
+    const struct dj_desc_term* const*  _slots,
+    const struct dj_desc_term*         _meaning,
+    const struct dj_desc_term*         _made,
+    struct dj_internal_desc_clause*    _c
+)
+{
+    size_t at = 0u;
+
+    for (size_t i = 0; (i < _meaning->count) && (at < _made->count); ++i)
+    {
+        const struct dj_desc_term* item = _meaning->items[i];
+
+        if (item->kind != D_DESC_TERM_SLOT)
+        {
+            _c->present |= d_internal_desc_frames_complement(_session,
+                                                             item);
+            ++at;
+
+            continue;
+        }
+
+        const struct dj_desc_term* filled = _slots[item->symbol];
+        const int                  phrase = (item->symbol < 16u) &&
+                                            (_x->phrases &
+                                             (1u << item->symbol));
+        size_t                     n = 1u;
+
+        if (item->flags & D_DESC_TERM_FLAG_SPLICE)
+        {
+            n = (filled == NULL) ? 0u
+                : (filled->kind == D_DESC_TERM_LIST) ? filled->count : 1u;
+        }
+
+        for (size_t k = 0; phrase && (k < n) && (at + k < _made->count); ++k)
+        {
+            if (d_internal_desc_frames_phrase(_session,
+                                              _made->items[at + k],
+                                              at + k,
+                                              _c) != 0)
+            {
+                return -1;
+            }
+        }
+
+        at += n;
+    }
+
+    return 0;
+}
+
+/**
+ * @brief The adjunct line's phrase a preposition marks, last given first, or
+ *        NULL for none.
+ *
+ * @param[in] _session  the session: its grammar.
+ * @param[in] _marker   the preposition's symbol.
+ * @return the adjunct, or NULL.
+ */
+static const struct dj_desc_adjunct*
+d_internal_desc_frames_adjunct(
+    const struct dj_desc* _session,
+    uint32_t              _marker
+)
+{
+    const struct dj_desc_grammar* g = &_session->grammar;
+
+    for (size_t k = g->adjunct_count; k > 0u; --k)
+    {
+        if (g->adjuncts[k - 1u].marker == _marker)
+        {
+            return &g->adjuncts[k - 1u];
+        }
+    }
+
+    return NULL;
+}
+
+/**
+ * @brief Whether a phrase's role is one an earlier phrase took from the same
+ *        frame: a frame's role is filled once.
+ *
+ * @param[in] _c  the clause.
+ * @param[in] _k  the phrase.
+ * @return 1 when it is, else 0.
+ */
+static int
+d_internal_desc_frames_taken(
+    const struct dj_internal_desc_clause* _c,
+    unsigned                              _k
+)
+{
+    for (unsigned j = 0; j < _k; ++j)
+    {
+        if ( (_c->phrases[j].cost == 0u) &&
+             (_c->phrases[j].role_size == _c->phrases[_k].role_size) &&
+             (memcmp(_c->phrases[j].role,
+                     _c->phrases[_k].role,
+                     _c->phrases[_k].role_size) == 0) )
+        {
+            return 1;
+        }
+    }
+
+    return 0;
+}
+
+/**
+ * @brief Whether a clause is one a frame lets be: the complements it must
+ *        take and no other, each phrase one it lists, in its role once, or an
+ *        adjunct (not in a relative clause), at its cost; each phrase's role
+ *        and cost are set.
+ *
+ * @param[in]     _session  the session.
+ * @param[in]     _frame    the frame.
+ * @param[in,out] _c        the clause.
+ * @param[out]    _cost     what the adjuncts cost.
+ * @return 1 when it fits, else 0.
+ */
+static int
+d_internal_desc_frames_try(
+    const struct dj_desc*           _session,
+    const struct dj_desc_frame*     _frame,
+    struct dj_internal_desc_clause* _c,
+    unsigned*                       _cost
+)
+{
+    *_cost = 0u;
+
+    if ( (_c->present & ~(unsigned)(_frame->need | _frame->may)) ||
+         ((unsigned)_frame->need & ~_c->present) )
+    {
+        return 0;
+    }
+
+    for (unsigned k = 0; k < _c->count; ++k)
+    {
+        struct dj_internal_desc_phrase* p = &_c->phrases[k];
+        unsigned                        m = 0u;
+
+        for (m = 0;
+             (m < _frame->count) &&
+             ( (_frame->marks[m].marker_size != p->head_size) ||
+               (memcmp(_frame->marks[m].marker,
+                       p->head,
+                       p->head_size) != 0) );
+             ++m)
+        {
+        }
+
+        if (m < _frame->count)
+        {
+            p->role      = _frame->marks[m].role;
+            p->role_size = _frame->marks[m].role_size;
+            p->cost      = 0u;
+
+            if (d_internal_desc_frames_taken(_c,
+                                             k))
+            {
+                return 0;
+            }
+
+            continue;
+        }
+
+        const struct dj_desc_adjunct* a = _c->relative ? NULL
+            : d_internal_desc_frames_adjunct(_session,
+                                             p->marker);
+
+        if (a == NULL)
+        {
+            return 0;
+        }
+
+        p->role      = d_desc_symbol_text(_session,
+                                          a->role);
+        p->role_size = strlen(p->role);
+        p->cost      = a->cost;
+        *_cost      += a->cost;
+    }
+
+    return 1;
+}
+
+/**
+ * @brief The cheapest of a verb's frames that lets the clause be, the first of
+ *        those as cheap; each phrase's role and cost set as it gives them.
+ *
+ * @param[in]     _session  the session.
+ * @param[in]     _frames   the verb's frames, "|" between.
+ * @param[in,out] _c        the clause.
+ * @param[out]    _cost     what the adjuncts cost in it.
+ * @return 1 when one fits, else 0.
+ */
+static int
+d_internal_desc_frames_best(
+    const struct dj_desc*           _session,
+    const char*                     _frames,
+    struct dj_internal_desc_clause* _c,
+    unsigned*                       _cost
+)
+{
+    struct dj_desc_frame            frame = { 0 };
+    struct dj_internal_desc_clause  best = { 0 };
+    unsigned                        cost = 0u;
+    int                             found = 0;
+
+    for (const char* at = _frames; at != NULL; )
+    {
+        const char*  bar  = strchr(at,
+                                   '|');
+        const size_t size = (bar != NULL) ? (size_t)(bar - at) : strlen(at);
+
+        if ( (d_desc_frame_read(at,
+                                size,
+                                &frame) == 0) &&
+             d_internal_desc_frames_try(_session,
+                                        &frame,
+                                        _c,
+                                        &cost) &&
+             ( !found ||
+               (cost < *_cost) ) )
+        {
+            best   = *_c;
+            *_cost = cost;
+            found  = 1;
+        }
+
+        at = (bar != NULL) ? bar + 1 : NULL;
+    }
+
+    if (found)
+    {
+        *_c = best;
+    }
+
+    return found;
+}
+
+/**
+ * @brief Each phrase whose role is not its preposition written over in the
+ *        clause, as a list new in the scratch: its role, then what the phrase
+ *        has after its preposition, where the phrase was read.
+ *
+ * @param[in,out] _session  the session: its scratch.
+ * @param[in,out] _made     the clause, made new.
+ * @param[in]     _c        its phrases.
+ * @return 0, or -1 when the scratch is spent.
+ */
+static int
+d_internal_desc_frames_map(
+    struct dj_desc*                       _session,
+    struct dj_desc_term*                  _made,
+    const struct dj_internal_desc_clause* _c
+)
+{
+    // not zeroed: the role is written before it is read
+    char role[256];
+
+    for (unsigned k = 0; k < _c->count; ++k)
+    {
+        const struct dj_internal_desc_phrase* p = &_c->phrases[k];
+
+        if ( (p->role_size == p->head_size) &&
+             (memcmp(p->role,
+                     p->head,
+                     p->head_size) == 0) )
+        {
+            continue;
+        }
+
+        const struct dj_desc_term* was = _made->items[p->at];
+        memcpy(role,
+               p->role,
+               p->role_size);
+        role[p->role_size] = '\0';
+
+        const struct dj_desc_term* head = d_desc_term_symbol(_session,
+                                                             role);
+        struct dj_desc_term*       mapped = d_desc_term_new(_session->scratch,
+                                                            D_DESC_TERM_LIST);
+        const struct dj_desc_term** items = (const struct dj_desc_term**)
+            d_desc_arena_get(_session->scratch,
+                             sizeof(*items) * (was->count + 1u));
+
+        if ( (head == NULL) ||
+             (mapped == NULL) ||
+             (items == NULL) )
+        {
+            return -1;
+        }
+
+        memcpy((void*)items,
+               (const void*)was->items,
+               sizeof(*items) * was->count);
+        items[0]      = head;
+        *mapped       = *was;
+        mapped->items = items;
+        ((const struct dj_desc_term**)_made->items)[p->at] = mapped;
+    }
+
+    return 0;
+}
+
+/**
+ * @brief What is to blame when none of a verb's frames lets a clause be: a
+ *        phrase none of them lists that is no adjunct there; else a
+ *        complement said that none takes; else one each of them needs and
+ *        the clause lacks. None of these when the parts fit apart and no one
+ *        frame takes them together.
+ *
+ * @param[in]  _session  the session: its grammar's adjunct lines.
+ * @param[in]  _frames   the verb's frames, "|" between.
+ * @param[in]  _c        the clause.
+ * @param[out] _why      the part to blame, its other fields left.
+ */
+static void
+d_internal_desc_frames_blame(
+    const struct dj_desc*                 _session,
+    const char*                           _frames,
+    const struct dj_internal_desc_clause* _c,
+    struct dj_desc_refusal*               _why
+)
+{
+    struct dj_desc_frame   frame = { 0 };
+    unsigned               takes = 0u;
+    unsigned               needs = 0xFFu;
+    uint16_t               listed = 0u;
+
+    for (const char* at = _frames; at != NULL; )
+    {
+        const char*  bar  = strchr(at,
+                                   '|');
+        const size_t size = (bar != NULL) ? (size_t)(bar - at) : strlen(at);
+
+        if (d_desc_frame_read(at,
+                              size,
+                              &frame) == 0)
+        {
+            takes |= (unsigned)(frame.need | frame.may);
+            needs &= (unsigned)frame.need;
+
+            // each phrase a mark of this frame lists
+            for (unsigned k = 0; k < _c->count; ++k)
+            {
+                for (unsigned m = 0; m < frame.count; ++m)
+                {
+                    if ( (frame.marks[m].marker_size ==
+                          _c->phrases[k].head_size) &&
+                         (memcmp(frame.marks[m].marker,
+                                 _c->phrases[k].head,
+                                 _c->phrases[k].head_size) == 0) )
+                    {
+                        listed |= (uint16_t)(1u << k);
+                    }
+                }
+            }
+        }
+
+        at = (bar != NULL) ? bar + 1 : NULL;
+    }
+
+    for (unsigned k = 0; k < _c->count; ++k)
+    {
+        if ( !(listed & (1u << k)) &&
+             ( _c->relative ||
+               (d_internal_desc_frames_adjunct(_session,
+                                               _c->phrases[k].marker) ==
+                NULL) ) )
+        {
+            _why->marker = _c->phrases[k].marker;
+
+            return;
+        }
+    }
+
+    // the lowest bit of each: what a message names first
+    const unsigned extra = _c->present & ~takes;
+    const unsigned lacks = needs & ~_c->present & 0x0Fu;
+
+    _why->extra = (uint8_t)(extra & (0u - extra));
+    _why->needs = (extra != 0u) ? 0u : (uint8_t)(lacks & (0u - lacks));
+
+    return;
+}
+
+/*
+d_desc_frames_fit
+  The clause where the construction's plan says; its verb's frames, through
+the session's layers, when one of them has any. A verb with none reads as it
+did, but a relative clause's takes no phrase. Else its parts
+(d_internal_desc_frames_parts), the best frame (d_internal_desc_frames_best),
+its phrases' roles written in (d_internal_desc_frames_map) and its cost
+added; where no frame fits, the part to blame
+(d_internal_desc_frames_blame).
+*/
+int
+d_desc_frames_fit(
+    struct dj_desc*                    _session,
+    const struct dj_desc_construction* _x,
+    const struct dj_desc_term* const*  _slots,
+    struct dj_desc_term*               _made,
+    unsigned*                          _added,
+    struct dj_desc_refusal*            _why
+)
+{
+    struct dj_internal_desc_clause  c = { 0 };
+    const unsigned                  where = _x->clause &
+                                            ~D_DESC_CLAUSE_RELATIVE;
+    const struct dj_desc_term*      meaning = (where == 1u)
+        ? _x->meaning : _x->meaning->items[where - 2u];
+    struct dj_desc_term*            made = (where == 1u)
+        ? _made : (struct dj_desc_term*)_made->items[where - 2u];
+    unsigned                        cost = 0u;
+    size_t                          l = 0u;
+
+    // no layer with a frame: nothing to hold the clause to
+    for (l = 0;
+         (l < _session->layer_count) &&
+         (_session->layers[l]->framed == 0u);
+         ++l)
+    {
+    }
+
+    c.relative = (_x->clause & D_DESC_CLAUSE_RELATIVE) != 0u;
+
+    if ( ( !c.relative &&
+           (l == _session->layer_count) ) ||
+         (made == NULL) ||
+         (made->kind != D_DESC_TERM_LIST) ||
+         (made->count < 2u) ||
+         (made->items[1]->kind != D_DESC_TERM_SYMBOL) )
+    {
+        return 0;
+    }
+
+    const struct dj_desc_entry* verb = (l == _session->layer_count) ? NULL
+        : d_internal_desc_frames_word(_session,
+                                      d_desc_symbol_text(
+                                          _session,
+                                          made->items[1]->symbol),
+                                      D_DESC_CATEGORY_VERB);
+    const char*                 frames = (verb != NULL) ? verb->frames
+                                                        : NULL;
+
+    // a verb with no frame reads as it did, but takes no phrase in a
+    // relative clause (L32 A, until its frames come)
+    if ( (frames == NULL) &&
+         !c.relative )
+    {
+        return 0;
+    }
+
+    if (d_internal_desc_frames_parts(_session,
+                                     _x,
+                                     _slots,
+                                     meaning,
+                                     made,
+                                     &c) != 0)
+    {
+        return 1;
+    }
+
+    if (frames == NULL)
+    {
+        return (c.count != 0u) ? 1 : 0;
+    }
+
+    if (!d_internal_desc_frames_best(_session,
+                                     frames,
+                                     &c,
+                                     &cost))
+    {
+        // what to blame, when one part is
+        if (_why != NULL)
+        {
+            memset(_why,
+                   0,
+                   sizeof(*_why));
+            d_internal_desc_frames_blame(_session,
+                                         frames,
+                                         &c,
+                                         _why);
+            _why->verb   = ( (_why->marker != 0u) ||
+                             (_why->extra != 0u) ||
+                             (_why->needs != 0u) ) ? verb->lemma : NULL;
+            _why->frames = frames;
+        }
+
+        return 1;
+    }
+
+    if (d_internal_desc_frames_map(_session,
+                                   made,
+                                   &c) != 0)
+    {
+        return -1;
+    }
+
+    *_added += cost;
+
+    return 0;
+}
+
+
+//==============================================================================
+// 4.  A CLAUSE WRITTEN
+//==============================================================================
+
+/**
+ * @brief The preposition to write a role with, as a verb's frames mark it:
+ *        none where a frame marks it with itself ("onto>onto"), else the first
+ *        a frame marks it with ("on>surface"), else an adjunct line's, last
+ *        given first, as reading finds it.
+ *
+ * @param[in,out] _session  the session: its symbols.
+ * @param[in]     _frames   the verb's frames, "|" between.
+ * @param[in]     _role     the role.
+ * @return the preposition's symbol; 0 for the role written as itself.
+ */
+static uint32_t
+d_internal_desc_frames_marker(
+    struct dj_desc* _session,
+    const char*     _frames,
+    uint32_t        _role
+)
+{
+    const char*                   role = d_desc_symbol_text(_session,
+                                                            _role);
+    const size_t                  size = strlen(role);
+    const struct dj_desc_grammar* g = &_session->grammar;
+    struct dj_desc_frame          frame = { 0 };
+    uint32_t                      first = 0u;
+
+    for (const char* at = _frames; at != NULL; )
+    {
+        const char*  bar  = strchr(at,
+                                   '|');
+        const size_t span = (bar != NULL) ? (size_t)(bar - at) : strlen(at);
+
+        for (unsigned m = 0;
+             (d_desc_frame_read(at,
+                                span,
+                                &frame) == 0) &&
+             (m < frame.count);
+             ++m)
+        {
+            if ( (frame.marks[m].role_size != size) ||
+                 (memcmp(frame.marks[m].role,
+                         role,
+                         size) != 0) )
+            {
+                continue;
+            }
+
+            // marked with itself: written as it is
+            if ( (frame.marks[m].marker_size == size) &&
+                 (memcmp(frame.marks[m].marker,
+                         role,
+                         size) == 0) )
+            {
+                return 0u;
+            }
+
+            first = (first != 0u) ? first
+                : d_desc_symbol(_session,
+                                frame.marks[m].marker,
+                                frame.marks[m].marker_size);
+        }
+
+        at = (bar != NULL) ? bar + 1 : NULL;
+    }
+
+    for (size_t k = g->adjunct_count;
+         (first == 0u) &&
+         (k > 0u);
+         --k)
+    {
+        if (g->adjuncts[k - 1u].role == _role)
+        {
+            first = g->adjuncts[k - 1u].marker;
+        }
+    }
+
+    return (first == _role) ? 0u : first;
+}
+
+/**
+ * @brief A list copied in the scratch, its items the same but one.
+ *
+ * @param[in,out] _session  the session: its scratch.
+ * @param[in]     _list     the list.
+ * @param[in]     _at       the item's index.
+ * @param[in]     _item     what stands there in the copy.
+ * @return the copy, or `NULL` when the scratch is spent.
+ */
+static struct dj_desc_term*
+d_internal_desc_frames_with(
+    struct dj_desc*            _session,
+    const struct dj_desc_term* _list,
+    size_t                     _at,
+    const struct dj_desc_term* _item
+)
+{
+    struct dj_desc_term*        copy = d_desc_term_new(_session->scratch,
+                                                       D_DESC_TERM_LIST);
+    const struct dj_desc_term** items = (const struct dj_desc_term**)
+        d_desc_arena_get(_session->scratch,
+                         sizeof(*items) * (_list->count + 1u));
+
+    if ( (copy == NULL) ||
+         (items == NULL) )
+    {
+        return NULL;
+    }
+
+    memcpy((void*)items,
+           (const void*)_list->items,
+           sizeof(*items) * _list->count);
+    items[_at]  = _item;
+    *copy       = *_list;
+    copy->items = items;
+
+    return copy;
+}
+
+/**
+ * @brief A clause's phrase written with the preposition its verb's frames
+ *        mark its role with (d_internal_desc_frames_marker), where that is
+ *        another: in copies of the phrase and the clause
+ *        (d_internal_desc_frames_with).
+ *
+ * @param[in,out] _session  the session: its symbols and scratch.
+ * @param[in]     _frames   the clause's verb's frames, "|" between.
+ * @param[in]     _clause   the clause.
+ * @param[in]     _at       the item's index.
+ * @return the clause, copied or as it was; `NULL` when the scratch is spent.
+ */
+static const struct dj_desc_term*
+d_internal_desc_frames_unmap_item(
+    struct dj_desc*            _session,
+    const char*                _frames,
+    const struct dj_desc_term* _clause,
+    size_t                     _at
+)
+{
+    const struct dj_desc_term* item = _clause->items[_at];
+
+    // a phrase: a role, and what it marks
+    if ( (item->kind != D_DESC_TERM_LIST) ||
+         (item->count < 2u) ||
+         (item->items[0]->kind != D_DESC_TERM_SYMBOL) )
+    {
+        return _clause;
+    }
+
+    const uint32_t marker = d_internal_desc_frames_marker(
+        _session,
+        _frames,
+        item->items[0]->symbol);
+
+    if (marker == 0u)
+    {
+        return _clause;
+    }
+
+    struct dj_desc_term* head = d_desc_term_new(_session->scratch,
+                                                D_DESC_TERM_SYMBOL);
+
+    if (head == NULL)
+    {
+        return NULL;
+    }
+
+    *head        = *item->items[0];
+    head->symbol = marker;
+
+    const struct dj_desc_term* phrase = d_internal_desc_frames_with(_session,
+                                                                    item,
+                                                                    0u,
+                                                                    head);
+
+    return (phrase == NULL) ? NULL
+        : d_internal_desc_frames_with(_session,
+                                      _clause,
+                                      _at,
+                                      phrase);
+}
+
+/*
+d_desc_frames_unmap
+  The clause where the construction's plan says, and its verb's frames
+through the layers; each of its phrases written as they mark its role
+(d_internal_desc_frames_unmap_item), and the term around the clause copied
+with it (d_internal_desc_frames_with).
+*/
+const struct dj_desc_term*
+d_desc_frames_unmap(
+    struct dj_desc*                    _session,
+    const struct dj_desc_construction* _x,
+    const struct dj_desc_term*         _term
+)
+{
+    const unsigned where = _x->clause &
+                           ~D_DESC_CLAUSE_RELATIVE;
+
+    if ( (where == 0u) ||
+         (_term == NULL) ||
+         (_term->kind != D_DESC_TERM_LIST) ||
+         ( (where > 1u) &&
+           (_term->count + 2u <= where) ) )
+    {
+        return _term;
+    }
+
+    const struct dj_desc_term* clause = (where == 1u)
+        ? _term : _term->items[where - 2u];
+
+    if ( (clause->kind != D_DESC_TERM_LIST) ||
+         (clause->count < 2u) ||
+         (clause->items[1]->kind != D_DESC_TERM_SYMBOL) )
+    {
+        return _term;
+    }
+
+    const struct dj_desc_entry* verb = d_internal_desc_frames_word(
+        _session,
+        d_desc_symbol_text(_session,
+                           clause->items[1]->symbol),
+        D_DESC_CATEGORY_VERB);
+
+    if ( (verb == NULL) ||
+         (verb->frames == NULL) )
+    {
+        return _term;
+    }
+
+    const struct dj_desc_term* said = clause;
+
+    for (size_t i = 2;
+         (said != NULL) &&
+         (i < said->count);
+         ++i)
+    {
+        said = d_internal_desc_frames_unmap_item(_session,
+                                                 verb->frames,
+                                                 said,
+                                                 i);
+    }
+
+    if (said == NULL)
+    {
+        return NULL;
+    }
+
+    // nothing written over: the term as it was
+    if (said == clause)
+    {
+        return _term;
+    }
+
+    if (where == 1u)
+    {
+        return said;
+    }
+
+    return d_internal_desc_frames_with(_session,
+                                       _term,
+                                       where - 2u,
+                                       said);
+}

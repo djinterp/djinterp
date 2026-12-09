@@ -25,7 +25,7 @@
 * path:      /src/djinterp/c/desc/desc_read.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 #include "./desc_internal.h"  // corresponding header
 // std
@@ -2180,7 +2180,8 @@ d_internal_desc_lexeme_term(
  *
  * @note A verb that wants nothing and agrees with nothing is its lemma; a
  *       verb's other forms, a participle or a gerund, only when wanted. A
- *       noun or a name is the third person.
+ *       noun or a name is the third person. A .framed slot takes a verb with
+ *       frames only.
  *
  * @param[in,out] _r         the reading.
  * @param[in]     _e         the slot.
@@ -2207,7 +2208,11 @@ d_internal_desc_lexeme(
                                                            VERBFORM);
     struct dj_desc_result*           result = NULL;
 
-    if (entry->category != _category)
+    // a .framed slot takes a verb with frames only (desc_frames.c)
+    if ( (entry->category != _category) ||
+         ( (_e->mode & D_DESC_MODE_FRAMED) &&
+           !d_desc_frames_has(_r->session,
+                              entry->lemma) ) )
     {
         return 0;
     }
@@ -4318,7 +4323,9 @@ d_internal_desc_features_of(
  *        its meaning with the slots filled (a list made new carries the span
  *        it read, _at to the way's token); its features and its number
  *        (d_internal_desc_features_of); and what it adds to the penalty of
- *        what filled it, its own cost and 2 for each agreement not kept.
+ *        what filled it, its own cost and 2 for each agreement not kept, and
+ *        an adjunct's cost where its clause's verb has frames
+ *        (d_desc_frames_fit), which may refuse it: the chart keeps why.
  *
  * @param[in,out] _r         the reading.
  * @param[in]     _x         the construction.
@@ -4328,7 +4335,8 @@ d_internal_desc_features_of(
  * @param[out]    _features  its features.
  * @param[out]    _plural    its number.
  * @param[out]    _added     what it adds to the penalty.
- * @return 0, or -1 when no meaning is made.
+ * @return 0, or -1 when no meaning is made, or its verb's frames do not let
+ *         it be.
  */
 static int
 d_internal_desc_complete(
@@ -4369,6 +4377,35 @@ d_internal_desc_complete(
             made->size  = _r->chart->tokens[_s->pos - 1u].start +
                           _r->chart->tokens[_s->pos - 1u].size -
                           _r->chart->tokens[_at].start;
+        }
+
+        // a clause its verb's frames hold (desc_frames.c)
+        struct dj_desc_refusal why = { 0 };
+        const int              fits = ( (made == NULL) ||
+                                        (_x->clause == 0u) ) ? 0
+            : d_desc_frames_fit(_r->session,
+                                _x,
+                                _s->slot,
+                                made,
+                                _added,
+                                &why);
+
+        // what the frames refused, kept where it ends furthest, for the
+        // message when nothing reads
+        if ( (fits > 0) &&
+             (why.verb != NULL) &&
+             (_s->pos >= _r->chart->refused.end) )
+        {
+            why.end            = _s->pos;
+            _r->chart->refused = why;
+        }
+
+        if (fits != 0)
+        {
+            _r->chart->spent = _r->chart->spent ||
+                               (fits < 0);
+
+            return -1;
         }
 
         *_term = made;

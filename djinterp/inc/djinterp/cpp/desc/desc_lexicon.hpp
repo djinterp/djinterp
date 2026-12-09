@@ -18,7 +18,8 @@
 * ----------
 *   DLexicon words(english(), "stack"); words.load(text, &why);
 * session.use(words). words.find("push", D_DESC_CATEGORY_VERB).form(
-* D_DESC_WORD_FORM_PAST) is "pushed".
+* D_DESC_WORD_FORM_PAST) is "pushed", and its frames() what it takes, as its
+* lexicon line's frame= fields say (DS26 A).
 *
 * OPTIONS
 * -------
@@ -33,7 +34,7 @@
 * path:      /inc/djinterp/cpp/desc/desc_lexicon.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
@@ -56,7 +57,9 @@ TABLE OF CONTENTS
 #define DJINTERP_DESC_LEXICON_HPP 1
 
 // std
-#include <string>  // std::string
+#include <cstring>  // std::strchr
+#include <string>   // std::string
+#include <vector>   // std::vector
 // djinterp
 #include "./desc_common.hpp"      // NS_DESC, whole_text
 #include "./desc_object.hpp"      // DObject
@@ -175,6 +178,31 @@ public:
     gloss() const
     {
         return internal::or_empty(valid() ? m_entry->gloss : D_NULLPTR);
+    }
+
+    // frames
+    //   function: a verb's frames, one string each as its lexicon line's
+    // frame= fields give them (DS26 A): "obj? onto>onto on>onto"; an empty
+    // one where the verb takes nothing; none for a verb with none, or a word
+    // that is no verb.
+    std::vector<std::string>
+    frames() const
+    {
+        std::vector<std::string> out;
+        const char*              at = valid() ? m_entry->frames : D_NULLPTR;
+
+        while (at != D_NULLPTR)
+        {
+            const char* bar = std::strchr(at,
+                                          '|');
+
+            out.push_back( (bar != D_NULLPTR) ? std::string(at,
+                                                            bar)
+                                              : std::string(at) );
+            at = (bar != D_NULLPTR) ? bar + 1 : D_NULLPTR;
+        }
+
+        return out;
     }
 
     // category, flags, rank

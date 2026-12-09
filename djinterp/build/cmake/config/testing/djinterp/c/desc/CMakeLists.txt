@@ -40,7 +40,7 @@
 #
 # path:      /build/cmake/config/testing/djinterp/c/desc/CMakeLists.txt
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-#                                                            revised: 2026.12.08
+#                                                            revised: 2026.12.09
 # =============================================================================
 
 set(_tests_dir "${DJINTERP_TESTS_ROOT}/djinterp/c/desc")
@@ -129,6 +129,7 @@ set(_session
     "${_desc}/desc_say.c"
     "${_desc}/desc_session.c"
     "${_desc}/desc_ties.c"
+    "${_desc}/desc_frames.c"
     "${_desc}/desc_rules.c"
     "${_desc}/desc_pack.c"
     "${_desc}/desc_specs_data.c"
@@ -154,6 +155,7 @@ djinterp_add_test_executable(c_desc_session_tests
         "${_tests_dir}/desc_session_tests_glr.c"
         "${_tests_dir}/desc_session_tests_calc.c"
         "${_tests_dir}/desc_session_tests_pack.c"
+        "${_tests_dir}/desc_session_tests_frames.c"
         "${_tests_dir}/desc_session_tests_min_stack.c"
         ${_session}
         ${_lr}

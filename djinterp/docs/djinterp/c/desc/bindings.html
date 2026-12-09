@@ -756,6 +756,11 @@ FEATURES = e.g. 3.sg, 2.pl                      ; person.number, from features.d
 KEY      = s | past | participle | ing | plural | acc  ; a form the rules do not give
          | am | are | were                      ; an auxiliary&#39;s own forms
          | sense | gloss | class | rank | domain
+         | frame                                ; a verb&#39;s frame, below
+frame    = ITEM | DQUOTE [ITEM *(1*SP ITEM)] DQUOTE
+ITEM     = (obj | that | to | as) [&quot;?&quot;]        ; a complement; ? when it may
+                                                ; be left out
+         | PREPOSITION &quot;&gt;&quot; ROLE                ; a phrase, and the role it marks
 comment  = &quot;#&quot; ...</code></pre>
 <ul>
 <li><strong>L1.</strong> List a form only when the rules
@@ -794,6 +799,28 @@ words (<code>D_DESC_LEMMA_WORDS</code>), since a reading looks words up
 by at most six tokens. <code>class=</code> and <code>rank=</code> are
 numbers (<code>class</code> at most 255), and a quote is closed on its
 line. The reader refuses a line that breaks any of these.</li>
+<li><strong>L11.</strong> A verb's <code>frame=</code> says what it
+takes besides its subject (DS26 A; L31 B):
+<code>verb push frame=&quot;obj? onto&gt;onto on&gt;onto to&gt;onto&quot;</code>
+takes an object or none, and a phrase with <em>onto</em>, <em>on</em>
+or <em>to</em>, each read as <code>(onto ...)</code>. A complement is
+<code>obj</code>, <code>that</code> (a clause said or known),
+<code>to</code> (&quot;to&quot; and a verb) or <code>as</code> (what a thing
+is called), with <code>?</code> where it may be left out; a phrase is a
+preposition and the role it marks, and may be left out; each role is
+filled once. A verb may have several frames: a clause reads as the
+cheapest that lets it be. <code>frame=&quot;&quot;</code> takes nothing. A
+role need not be a preposition of the language: French <em>sur</em>
+after a verb of motion marks <code>(onto ...)</code>, and the writer
+writes each role with the preposition its verb's frames mark it with
+(L59 B). A verb with no frame reads as it did (L31 A). The reader
+refuses a frame on another category, an empty one unquoted, one that
+names a complement or a preposition twice, one with <code>|</code>,
+and one of more than 16 phrases (<code>D_DESC_FRAME_MARKS</code>).
+Frames are a lexicon line's: a word a live source gives takes none and
+hides none. Where a verb's frames let nothing read, the session says
+what the verb does not take, or needs: &quot;'push' does not take 'from';
+it takes 'onto', 'on', or 'to'.&quot;</li>
 <li><strong>L10.</strong> <code>op</code> is a word of a sum
 (desc_calc.h), its <code>sense=</code> the operator it says:
 <code>+ - * / % ^</code> between two numbers, <code>neg</code> before
@@ -820,7 +847,8 @@ slot     = &quot;{&quot; TAKE *(&quot;.&quot; MODE) [&quot;@&quot; N] &quot;}&qu
          | &quot;{&quot; WORD &quot;|&quot; WORD &quot;@&quot; N &quot;}&quot;                ; two-way agreement
 TAKE     = noun | name | adj | verb | number | text | word | unit
          | pronoun | adv | prep | modal | wh | CAT
-MODE     = new | base | silent | FEATURE      ; sg, pl, past, part, ger,
+MODE     = new | base | silent | framed       ; framed: a verb with frames
+         | FEATURE                            ; sg, pl, past, part, ger,
                                               ; pres, nom, acc, 3, ...
 meaning  = an s-expression; $N is slot N&#39;s term, $N... splices a list&#39;s items
 
@@ -828,7 +856,10 @@ expect   = &quot;expect&quot; SP NAME SP (NAME | &quot;shift&quot;) SP &quot;on&
 NAME     = a construction&#39;s name, or a piece: [that], {a|b}, {is|are@1},
            {many SPEC}, {list SPEC CONJ}, {join SPEC SEP}
 WORD     = a terminal: a word or a mark, folded; &quot;a&quot; (the article);
-           a word slot, {noun.sg}; a lemma, {=be.past}</code></pre>
+           a word slot, {noun.sg}; a lemma, {=be.past}
+
+adjunct  = &quot;adjunct&quot; [SP &quot;cost=&quot; N] 1*(SP PREPOSITION [&quot;&gt;&quot; ROLE])
+open     = &quot;open&quot; 1*(SP CAT)                 ; the categories a pack may extend</code></pre>
 <p>What the pattern elements do:</p>
 <ul>
 <li><code>{noun.new.pl}</code> reads a known plural noun, or one no
@@ -845,6 +876,12 @@ only when the reader saw it (echo).</li>
 writes the first unless echoing.</li>
 <li><code>cost=1</code> adds a penalty: the reading with the lowest
 total penalty wins.</li>
+<li><code>{verb.past.framed}</code> reads a verb only when its lexicon
+entry has frames (L11). The core's relative clauses that take phrases
+(<code>rels.verb.args</code> and the rest) read their verb so, and their
+phrases with <code>{PP}</code>, a preposition and what it marks: a
+relative clause's verb takes the phrases its frames list, and an adverb
+after it is the outer clause's (L32 B).</li>
 <li>The writer prefers, in this order: the style's preference, then the
 construction whose meaning has the most fixed atoms, then echo, then
 tone, then file order.</li>
@@ -962,6 +999,28 @@ declare it; on a line's word with no conflict left on it; on a name or a
 word that is nothing; and on a construction no reading can use. Declare
 a conflict only where its sentence is meant to read both ways, or a word
 further on decides; otherwise change the grammar.</td>
+</tr>
+<tr class="even">
+<td>G12</td>
+<td>An <code>adjunct</code> line names the phrases any verb with frames
+may take besides its frames' (DS27 A): where, when, with what, for whom,
+by whom. Each reads in its own role, or in the one after
+<code>&gt;</code>, at its line's cost: 2 when the line gives none
+(<code>D_DESC_ADJUNCT_COST</code>), one more than a phrase after a noun,
+so that such a phrase goes with the noun before it where there is one
+(&quot;put the box near the shelf&quot;), and with the verb where there is
+none (&quot;sleep near the shelf&quot;). A phrase after a verb with frames
+that neither its frames nor an adjunct line take goes with the noun
+before it, or is not read. A relative clause's verb takes no adjunct
+(L32 B). A later line's preposition is found first, so a program may
+give one of the core's another role or cost. A pack's grammar adds no
+adjunct line; the language's are the core's.</td>
+</tr>
+<tr class="odd">
+<td>G13</td>
+<td>An <code>open</code> line, an <code>adjunct</code> line and an
+<code>expect</code> line each name one thing at least; a line of the
+keyword alone is refused, with what it lacks.</td>
 </tr>
 </tbody>
 </table>
@@ -1526,7 +1585,11 @@ you" is a question (L27 A, as built);</li>
 each receiver handles <code>(and)</code>: the stack does all of it, in
 order, or none (L28 A, built);</li>
 <li>a phrase after a noun goes with the verb at a cost until verb frames
-place it (L31 B, frames with step 8);</li>
+place it (L31 B; built 2026-12-09 with step 8 for a verb with frames:
+its frames' phrases go with it, each in its role, an adjunct line's at
+its cost, and any other with the noun before it; the stack's 8 verbs
+have frames from its receiver, and the core's 254 come from the word
+form, DS28 A);</li>
 <li>an en-GB layer for British spelling (L34 B, not built yet);</li>
 <li>senses are scoped: each receiver takes the sense of its own domain
 (L21 A; built 2026-12-08 with packs: a receiver's <code>domain</code>,

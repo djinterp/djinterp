@@ -9,11 +9,12 @@
 * path:      /tests/djinterp/cpp/desc/desc_session_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 #include "./desc_session_tests.hpp"  // corresponding header
 // std
 #include <string>  // std::string
+#include <vector>  // std::vector
 // djinterp
 #include "../../../../inc/djinterp/cpp/desc/desc_session.hpp"  // DSession
 #include "../../../../inc/djinterp/cpp/desc/desc_en.hpp"       // english
@@ -462,6 +463,7 @@ d_tests_desc_face_lexicons
   Lexicons, styles and English's words through the face.
   Tests the following:
   - lexicons load, find, merge and split back, by hash
+  - a verb's frames, one string each
   - a style is its C struct, set in one expression
   - English numbers and articles as strings
 */
@@ -523,6 +525,34 @@ d_tests_desc_face_lexicons(
     D_TEST_CHECK(_suite,
                  back.hash() ==
                  ::d_desc_lexicon_hash(solids.core()));
+
+    (void)d_test_suite_test(_suite,
+                            "a verb's frames, one string each");
+    {
+        DLexicon                       verbs(english(),
+                                             "verbs");
+        std::vector<std::string>       call;
+
+        D_TEST_CHECK(_suite,
+                     verbs.load("verb call frame=\"obj? as?\" frame=obj\n"
+                                "verb wait frame=\"\"\nverb go\n") == 0);
+        call = verbs.find("call",
+                          D_DESC_CATEGORY_VERB).frames();
+        D_TEST_CHECK(_suite,
+                     (call.size() == 2u) &&
+                     (call[0] == "obj? as?") &&
+                     (call[1] == "obj"));
+        D_TEST_CHECK(_suite,
+                     (verbs.find("wait",
+                                 D_DESC_CATEGORY_VERB).frames().size() ==
+                      1u) &&
+                     verbs.find("wait",
+                                D_DESC_CATEGORY_VERB).frames()[0].empty());
+        D_TEST_CHECK(_suite,
+                     verbs.find("go",
+                                D_DESC_CATEGORY_VERB).frames().empty() &&
+                     verbs.find("nothing").frames().empty());
+    }
 
     (void)d_test_suite_test(_suite,
                             "a style is its C struct, set in one "
