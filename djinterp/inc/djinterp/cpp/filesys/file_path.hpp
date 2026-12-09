@@ -201,12 +201,22 @@ NS_INTERNAL
             return true;
         }
 
-        // observers - the current buffer and its capacity; neither can fail
+        /**
+         * @brief Gives the buffer; it cannot fail.
+         *
+         * @return the buffer: its own inline array until it first grows onto
+         *         the heap; valid until it next grows.
+         */
         char* data(void)
         {
             return m_buf;
         }
 
+        /**
+         * @brief Gives the buffer's capacity; it cannot fail.
+         *
+         * @return the capacity, in bytes.
+         */
         size_t size(void) const
         {
             return m_size;
@@ -837,7 +847,16 @@ private:
         return;
     }
 
-    // trampolines - the c/filesys lexical operations, in fn_lex's shape
+    /**
+     * @brief Writes the directory part of `_path` into `_buf`, through
+     *        d_path_dirname, in fn_lex's shape.
+     *
+     * @param[in]  _path     the path.
+     * @param[out] _buf      where the result goes.
+     * @param[in]  _bufsize  its size, in bytes.
+     * @return `_buf`, or `NULL` on failure with errno set (ERANGE when it does
+     *         not fit).
+     */
     static
     char* d_internal_dirname(
         const char* _path,
@@ -850,6 +869,16 @@ private:
                               _bufsize);
     }
 
+    /**
+     * @brief Writes the last component of `_path` into `_buf`, through
+     *        d_path_basename, in fn_lex's shape.
+     *
+     * @param[in]  _path     the path.
+     * @param[out] _buf      where the result goes.
+     * @param[in]  _bufsize  its size, in bytes.
+     * @return `_buf`, or `NULL` on failure with errno set (ERANGE when it does
+     *         not fit).
+     */
     static
     char* d_internal_basename(
         const char* _path,
@@ -862,6 +891,16 @@ private:
                                _bufsize);
     }
 
+    /**
+     * @brief Writes the last component without its extension of `_path` into
+     *        `_buf`, through d_path_stem, in fn_lex's shape.
+     *
+     * @param[in]  _path     the path.
+     * @param[out] _buf      where the result goes.
+     * @param[in]  _bufsize  its size, in bytes.
+     * @return `_buf`, or `NULL` on failure with errno set (ERANGE when it does
+     *         not fit).
+     */
     static
     char* d_internal_stem(
         const char* _path,
@@ -874,6 +913,16 @@ private:
                            _bufsize);
     }
 
+    /**
+     * @brief Writes the normalized form of `_path` into `_buf`, through
+     *        d_path_normalize, in fn_lex's shape.
+     *
+     * @param[in]  _path     the path.
+     * @param[out] _buf      where the result goes.
+     * @param[in]  _bufsize  its size, in bytes.
+     * @return `_buf`, or `NULL` on failure with errno set (ERANGE when it does
+     *         not fit).
+     */
     static
     char* d_internal_norm(
         const char* _path,

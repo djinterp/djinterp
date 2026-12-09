@@ -509,18 +509,33 @@ public:
         return;
     }
 
-    // the array's population: the slots used, all of them, and the slots
-    // left; none can fail
+    /**
+     * @brief Gives how many of the array's slots are in use; it cannot fail.
+     *
+     * @return the count.
+     */
     D_INLINE
     size_type size() const noexcept
     {
         return m_used;
     }
+
+    /**
+     * @brief Gives how many slots the array holds, used or not; it cannot fail.
+     *
+     * @return Count.
+     */
     D_INLINE
     size_type capacity() const noexcept
     {
         return Count;
     }
+
+    /**
+     * @brief Gives how many slots are left to use; it cannot fail.
+     *
+     * @return Count less size().
+     */
     D_INLINE
     size_type remaining() const noexcept
     {

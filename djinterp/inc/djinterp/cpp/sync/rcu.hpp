@@ -1581,12 +1581,22 @@ public:
 
     // 5.3    Observers
     //--------------------------------------------------------------------------
-    // the nodes pending, and the current epoch
+
+    /**
+     * @brief Gives how many retired nodes wait for their grace period to end.
+     *
+     * @return the count.
+     */
     std::size_t pending() const noexcept
     {
         return m_retired.pending();
     }
 
+    /**
+     * @brief Gives the reclaimer's current epoch; it cannot fail.
+     *
+     * @return the epoch.
+     */
     re_std::uint64_t current_epoch() const noexcept
     {
         return m_epoch.current();

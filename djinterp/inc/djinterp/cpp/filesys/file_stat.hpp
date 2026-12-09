@@ -431,37 +431,76 @@ public:
                  (m_type != type_not_found) );
     }
 
-    // one kind each - none can fail, and all describe the one snapshot
+    /**
+     * @brief Says whether the snapshot's file is a regular file; it cannot
+     *        fail.
+     *
+     * @return `true` when it is.
+     */
     bool is_regular_file(void) const
     {
         return m_type == type_regular;
     }
 
+    /**
+     * @brief Says whether the snapshot's file is a directory; it cannot fail.
+     *
+     * @return `true` when it is.
+     */
     bool is_directory(void) const
     {
         return m_type == type_directory;
     }
 
+    /**
+     * @brief Says whether the snapshot's file is a symbolic link; it cannot
+     *        fail.
+     *
+     * @return `true` when it is.
+     */
     bool is_symlink(void) const
     {
         return m_type == type_symlink;
     }
 
+    /**
+     * @brief Says whether the snapshot's file is a block device; it cannot
+     *        fail.
+     *
+     * @return `true` when it is.
+     */
     bool is_block_file(void) const
     {
         return m_type == type_block;
     }
 
+    /**
+     * @brief Says whether the snapshot's file is a character device; it cannot
+     *        fail.
+     *
+     * @return `true` when it is.
+     */
     bool is_character_file(void) const
     {
         return m_type == type_character;
     }
 
+    /**
+     * @brief Says whether the snapshot's file is a FIFO (a named pipe); it
+     *        cannot fail.
+     *
+     * @return `true` when it is.
+     */
     bool is_fifo(void) const
     {
         return m_type == type_fifo;
     }
 
+    /**
+     * @brief Says whether the snapshot's file is a socket; it cannot fail.
+     *
+     * @return `true` when it is.
+     */
     bool is_socket(void) const
     {
         return m_type == type_socket;
@@ -493,25 +532,45 @@ public:
         return m_stat.st_size;
     }
 
-    // timestamps - Unix seconds. change_time is 0 on platforms with no
-    // metadata-change concept; creation_time is 0 where unavailable and NEVER
-    // falls back to change_time, so a 0 here means "not reported", not "the
-    // epoch"
+    /**
+     * @brief Gives when the file's contents last changed, as the snapshot saw
+     *        it.
+     *
+     * @return the time, in Unix seconds.
+     */
     time_type modified_time(void) const
     {
         return m_stat.st_modified;
     }
 
+    /**
+     * @brief Gives when the file was last read, as the snapshot saw it.
+     *
+     * @return the time, in Unix seconds.
+     */
     time_type access_time(void) const
     {
         return m_stat.st_accessed;
     }
 
+    /**
+     * @brief Gives when the file's metadata last changed, as the snapshot saw
+     *        it.
+     *
+     * @return the time, in Unix seconds; 0 on a platform with no such time.
+     */
     time_type change_time(void) const
     {
         return m_stat.st_changed;
     }
 
+    /**
+     * @brief Gives when the file was made, as the snapshot saw it.
+     *
+     * @return the time, in Unix seconds; 0 where the platform does not report
+     *         it, which means "not reported", not the epoch. It never falls
+     *         back to change_time.
+     */
     time_type creation_time(void) const
     {
         return m_stat.st_created;

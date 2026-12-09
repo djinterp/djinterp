@@ -151,37 +151,84 @@ public:
 
     // 1.3    Type predicates
     //--------------------------------------------------------------------------
-    // one kind each, as the readdir reported it - all false when it did not
+
+    /**
+     * @brief Says whether the entry is a regular file, as the readdir reported
+     *        it.
+     *
+     * @return `true` when it is; `false` too when the readdir did not report a
+     *         kind (type_known() is `false`).
+     */
     bool is_regular_file(void) const
     {
         return m_type == DT_REG;
     }
 
+    /**
+     * @brief Says whether the entry is a directory, as the readdir reported it.
+     *
+     * @return `true` when it is; `false` too when the readdir did not report a
+     *         kind (type_known() is `false`).
+     */
     bool is_directory(void) const
     {
         return m_type == DT_DIR;
     }
 
+    /**
+     * @brief Says whether the entry is a symbolic link, as the readdir reported
+     *        it.
+     *
+     * @return `true` when it is; `false` too when the readdir did not report a
+     *         kind (type_known() is `false`).
+     */
     bool is_symlink(void) const
     {
         return m_type == DT_LNK;
     }
 
+    /**
+     * @brief Says whether the entry is a block device, as the readdir reported
+     *        it.
+     *
+     * @return `true` when it is; `false` too when the readdir did not report a
+     *         kind (type_known() is `false`).
+     */
     bool is_block_file(void) const
     {
         return m_type == DT_BLK;
     }
 
+    /**
+     * @brief Says whether the entry is a character device, as the readdir
+     *        reported it.
+     *
+     * @return `true` when it is; `false` too when the readdir did not report a
+     *         kind (type_known() is `false`).
+     */
     bool is_character_file(void) const
     {
         return m_type == DT_CHR;
     }
 
+    /**
+     * @brief Says whether the entry is a FIFO (a named pipe), as the readdir
+     *        reported it.
+     *
+     * @return `true` when it is; `false` too when the readdir did not report a
+     *         kind (type_known() is `false`).
+     */
     bool is_fifo(void) const
     {
         return m_type == DT_FIFO;
     }
 
+    /**
+     * @brief Says whether the entry is a socket, as the readdir reported it.
+     *
+     * @return `true` when it is; `false` too when the readdir did not report a
+     *         kind (type_known() is `false`).
+     */
     bool is_socket(void) const
     {
         return m_type == DT_SOCK;
@@ -308,16 +355,41 @@ public:
 
     // 2.2    Access and advance
     //--------------------------------------------------------------------------
-    // defined in section 4, where directory is complete: the current entry,
-    // and the step to the next one
+
+    /**
+     * @brief Gives the current entry; the cursor must not be at the end.
+     *
+     * @return the entry, valid until the next step.
+     */
     const DDirectoryEntry& operator*(void) const;
+
+    /**
+     * @brief Gives the current entry, for member access; the cursor must not be
+     *        at the end.
+     *
+     * @return the entry, valid until the next step.
+     */
     const DDirectoryEntry* operator->(void) const;
+
+    /**
+     * @brief Steps to the next entry; at the last, or on an error, the cursor
+     *        becomes the end, and the directory keeps the error
+     *        (DDirectory::last_error).
+     *
+     * @return this cursor.
+     */
     DDirectoryIterator& operator++(void);
 
     // 2.3    Comparison
     //--------------------------------------------------------------------------
-    // two cursors are equal when they walk the same directory, or are both at
-    // the end
+
+    /**
+     * @brief Says whether two cursors are equal: both walk the same directory,
+     *        or both are at the end.
+     *
+     * @param[in] _o  the other cursor.
+     * @return `true` when they are equal.
+     */
     bool operator==(
         const DDirectoryIterator& _o
     ) const
@@ -325,6 +397,12 @@ public:
         return m_dir == _o.m_dir;
     }
 
+    /**
+     * @brief Says whether two cursors differ, as `!(*this == _o)`.
+     *
+     * @param[in] _o  the other cursor.
+     * @return `true` when they differ.
+     */
     bool operator!=(
         const DDirectoryIterator& _o
     ) const
@@ -609,13 +687,22 @@ public:
     }
 #endif
 
-    // after a range-for: the error the walk ended on, and whether there was
-    // one - a clean walk leaves both clear
+    /**
+     * @brief Gives the error the last walk ended on; a clean walk leaves it
+     *        clear.
+     *
+     * @return the error, the directory's own.
+     */
     const DError& last_error(void) const
     {
         return m_error;
     }
 
+    /**
+     * @brief Says whether the last walk ended on an error.
+     *
+     * @return `true` when last_error() holds one.
+     */
     bool failed(void) const
     {
         return m_error.failed();

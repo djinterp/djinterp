@@ -293,31 +293,56 @@ public:
         return m_ready;
     }
 
-    // the pool's accounting, each 0 until it is configured; none can fail
+    /**
+     * @brief Gives how many slots are taken.
+     *
+     * @return the count; 0 until the pool is configured; it cannot fail.
+     */
     D_INLINE
     ::dj_pool_index size() const noexcept
     {
         return (m_ready ? ::d_pool_size(&m_pool) : 0);
     }
 
+    /**
+     * @brief Gives how many slots the pool holds, taken or free.
+     *
+     * @return the count; 0 until the pool is configured; it cannot fail.
+     */
     D_INLINE
     ::dj_pool_index capacity() const noexcept
     {
         return (m_ready ? ::d_pool_capacity(&m_pool) : 0);
     }
 
+    /**
+     * @brief Gives the bytes a caller may use in one slot.
+     *
+     * @return the size; 0 until the pool is configured; it cannot fail.
+     */
     D_INLINE
     DMemSize slot_size() const noexcept
     {
         return (m_ready ? ::d_pool_slot_size(&m_pool) : 0);
     }
 
+    /**
+     * @brief Gives how many blocks the pool holds from its source.
+     *
+     * @return the count; 0 until the pool is configured; it cannot fail.
+     */
     D_INLINE
     DMemSize block_count() const noexcept
     {
         return (m_ready ? ::d_pool_block_count(&m_pool) : 0);
     }
 
+    /**
+     * @brief Gives the bytes the pool holds from its upstream source, its
+     *        blocks' headers and its block table included.
+     *
+     * @return the size; 0 until the pool is configured; it cannot fail.
+     */
     D_INLINE
     DMemSize bytes_allocated() const noexcept
     {
@@ -552,9 +577,18 @@ private:
 
 // 2.3    Equality
 //------------------------------------------------------------------------------
-// operator== and operator!= over DPoolAllocators: two are interchangeable
-// exactly when they name the same DNodePool. Anything looser would let a
-// container deallocate into a pool that never vended the slot.
+
+/**
+ * @brief Says whether two DPoolAllocators are interchangeable: they are exactly
+ *        when they name the same DNodePool. Anything looser would let a
+ *        container give memory back to a pool that never gave it out.
+ *
+ * @tparam Left   the left allocator's value type.
+ * @tparam Right  the right allocator's value type.
+ * @param[in] _left   one allocator.
+ * @param[in] _right  the other.
+ * @return `true` when they name the same DNodePool.
+ */
 template<typename Left,
          typename Right>
 D_INLINE
@@ -567,6 +601,17 @@ operator==(
     return (_left.resource() == _right.resource());
 }
 
+/**
+ * @brief Says whether two DPoolAllocators are not interchangeable: they are
+ *        exactly when they name the same DNodePool. Anything looser would let a
+ *        container give memory back to a pool that never gave it out.
+ *
+ * @tparam Left   the left allocator's value type.
+ * @tparam Right  the right allocator's value type.
+ * @param[in] _left   one allocator.
+ * @param[in] _right  the other.
+ * @return `true` when they name different DNodePools.
+ */
 template<typename Left,
          typename Right>
 D_INLINE
@@ -726,8 +771,18 @@ private:
 
 // 3.3    Equality
 //------------------------------------------------------------------------------
-// operator== and operator!= over DArenaAllocators: two are interchangeable
-// exactly when they name the same arena.
+
+/**
+ * @brief Says whether two DArenaAllocators are interchangeable: they are
+ *        exactly when they name the same arena. Anything looser would let a
+ *        container give memory back to an arena that never gave it out.
+ *
+ * @tparam Left   the left allocator's value type.
+ * @tparam Right  the right allocator's value type.
+ * @param[in] _left   one allocator.
+ * @param[in] _right  the other.
+ * @return `true` when they name the same arena.
+ */
 template<typename Left,
          typename Right>
 D_INLINE
@@ -740,6 +795,17 @@ operator==(
     return (_left.resource() == _right.resource());
 }
 
+/**
+ * @brief Says whether two DArenaAllocators are not interchangeable: they are
+ *        exactly when they name the same arena. Anything looser would let a
+ *        container give memory back to an arena that never gave it out.
+ *
+ * @tparam Left   the left allocator's value type.
+ * @tparam Right  the right allocator's value type.
+ * @param[in] _left   one allocator.
+ * @param[in] _right  the other.
+ * @return `true` when they name different arenas.
+ */
 template<typename Left,
          typename Right>
 D_INLINE

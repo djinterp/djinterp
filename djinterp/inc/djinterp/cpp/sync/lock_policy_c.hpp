@@ -111,19 +111,27 @@ NS_DJINTERP
 class DCMutexWin32
 {
 public:
-    // the platform mutex's life, and the Lockable interface: lock, unlock,
-    // and try_lock, which says whether it took the mutex; none reports a
-    // failure
+    /**
+     * @brief Initializes the critical section.
+     */
     DCMutexWin32()
     {
         InitializeCriticalSection(&m_cs);
     }
 
+    /**
+     * @brief Deletes the critical section; no thread may hold it.
+     */
     ~DCMutexWin32()
     {
         DeleteCriticalSection(&m_cs);
     }
 
+    /**
+     * @brief Takes the mutex, waiting while another thread holds it.
+     *
+     * The platform call reports no failure, and none is returned.
+     */
     void lock()
     {
         EnterCriticalSection(&m_cs);
@@ -131,6 +139,9 @@ public:
         return;
     }
 
+    /**
+     * @brief Lets the mutex go; the calling thread must hold it.
+     */
     void unlock()
     {
         LeaveCriticalSection(&m_cs);
@@ -138,6 +149,11 @@ public:
         return;
     }
 
+    /**
+     * @brief Takes the mutex if no thread holds it, without waiting.
+     *
+     * @return `true` when it took it.
+     */
     bool try_lock()
     {
         return (TryEnterCriticalSection(&m_cs) != 0);
@@ -159,17 +175,27 @@ private:
 class DCRwlockWin32
 {
 public:
-    // the platform lock's life, and the shared Lockable interface: lock,
-    // unlock and try_lock for writing, which says whether it took the lock,
-    // and lock_shared and unlock_shared for reading; none reports a failure
+    /**
+     * @brief Initializes the slim reader/writer lock.
+     */
     DCRwlockWin32()
     {
         InitializeSRWLock(&m_srw);
     }
 
+    /**
+     * @brief Does nothing: a slim reader/writer lock needs no clean-up. No
+     *        thread may hold it.
+     */
     ~DCRwlockWin32()
     {}
 
+    /**
+     * @brief Takes the lock for writing, waiting while another thread holds the
+     *        lock.
+     *
+     * The platform call reports no failure, and none is returned.
+     */
     void lock()
     {
         AcquireSRWLockExclusive(&m_srw);
@@ -177,6 +203,9 @@ public:
         return;
     }
 
+    /**
+     * @brief Lets the lock for writing go; the calling thread must hold it.
+     */
     void unlock()
     {
         ReleaseSRWLockExclusive(&m_srw);
@@ -184,11 +213,22 @@ public:
         return;
     }
 
+    /**
+     * @brief Takes the lock for writing if no thread holds the lock, without
+     *        waiting.
+     *
+     * @return `true` when it took the lock.
+     */
     bool try_lock()
     {
         return (TryAcquireSRWLockExclusive(&m_srw) != 0);
     }
 
+    /**
+     * @brief Takes the lock for reading, waiting while a writer holds it.
+     *
+     * The platform call reports no failure, and none is returned.
+     */
     void lock_shared()
     {
         AcquireSRWLockShared(&m_srw);
@@ -196,6 +236,10 @@ public:
         return;
     }
 
+    /**
+     * @brief Lets a hold for reading go; the calling thread must hold the lock
+     *        for reading.
+     */
     void unlock_shared()
     {
         ReleaseSRWLockShared(&m_srw);
@@ -221,20 +265,28 @@ private:
 class DCMutexPosix
 {
 public:
-    // the platform mutex's life, and the Lockable interface: lock, unlock,
-    // and try_lock, which says whether it took the mutex; none reports a
-    // failure
+    /**
+     * @brief Initializes the pthread mutex with the default attributes.
+     */
     DCMutexPosix()
     {
         pthread_mutex_init(&m_mutex,
                            NULL);
     }
 
+    /**
+     * @brief Destroys the pthread mutex; no thread may hold it.
+     */
     ~DCMutexPosix()
     {
         pthread_mutex_destroy(&m_mutex);
     }
 
+    /**
+     * @brief Takes the mutex, waiting while another thread holds it.
+     *
+     * The platform call reports no failure, and none is returned.
+     */
     void lock()
     {
         pthread_mutex_lock(&m_mutex);
@@ -242,6 +294,9 @@ public:
         return;
     }
 
+    /**
+     * @brief Lets the mutex go; the calling thread must hold it.
+     */
     void unlock()
     {
         pthread_mutex_unlock(&m_mutex);
@@ -249,6 +304,11 @@ public:
         return;
     }
 
+    /**
+     * @brief Takes the mutex if no thread holds it, without waiting.
+     *
+     * @return `true` when it took it.
+     */
     bool try_lock()
     {
         return (pthread_mutex_trylock(&m_mutex) == 0);
@@ -270,9 +330,9 @@ private:
 class DCRecursiveMutexPosix
 {
 public:
-    // the platform mutex's life, and the Lockable interface: lock, unlock,
-    // and try_lock, which says whether it took the mutex; none reports a
-    // failure
+    /**
+     * @brief Initializes the pthread mutex as recursive.
+     */
     DCRecursiveMutexPosix()
     {
         pthread_mutexattr_t attr;  // filled by pthread_mutexattr_init
@@ -286,11 +346,20 @@ public:
         pthread_mutexattr_destroy(&attr);
     }
 
+    /**
+     * @brief Destroys the pthread mutex; no thread may hold it.
+     */
     ~DCRecursiveMutexPosix()
     {
         pthread_mutex_destroy(&m_mutex);
     }
 
+    /**
+     * @brief Takes the mutex, waiting while another thread holds it; the thread
+     *        that holds it may take it again.
+     *
+     * The platform call reports no failure, and none is returned.
+     */
     void lock()
     {
         pthread_mutex_lock(&m_mutex);
@@ -298,6 +367,9 @@ public:
         return;
     }
 
+    /**
+     * @brief Lets the mutex go; the calling thread must hold it.
+     */
     void unlock()
     {
         pthread_mutex_unlock(&m_mutex);
@@ -305,6 +377,12 @@ public:
         return;
     }
 
+    /**
+     * @brief Takes the mutex if no thread holds it, without waiting; the thread
+     *        that holds it may take it again.
+     *
+     * @return `true` when it took it.
+     */
     bool try_lock()
     {
         return (pthread_mutex_trylock(&m_mutex) == 0);
@@ -326,20 +404,29 @@ private:
 class DCRwlockPosix
 {
 public:
-    // the platform lock's life, and the shared Lockable interface: lock,
-    // unlock and try_lock for writing, which says whether it took the lock,
-    // and lock_shared and unlock_shared for reading; none reports a failure
+    /**
+     * @brief Initializes the pthread rwlock with the default attributes.
+     */
     DCRwlockPosix()
     {
         pthread_rwlock_init(&m_rwlock,
                             NULL);
     }
 
+    /**
+     * @brief Destroys the pthread rwlock; no thread may hold it.
+     */
     ~DCRwlockPosix()
     {
         pthread_rwlock_destroy(&m_rwlock);
     }
 
+    /**
+     * @brief Takes the lock for writing, waiting while another thread holds the
+     *        lock.
+     *
+     * The platform call reports no failure, and none is returned.
+     */
     void lock()
     {
         pthread_rwlock_wrlock(&m_rwlock);
@@ -347,6 +434,9 @@ public:
         return;
     }
 
+    /**
+     * @brief Lets the lock for writing go; the calling thread must hold it.
+     */
     void unlock()
     {
         pthread_rwlock_unlock(&m_rwlock);
@@ -354,12 +444,23 @@ public:
         return;
     }
 
+    /**
+     * @brief Takes the lock for writing if no thread holds the lock, without
+     *        waiting.
+     *
+     * @return `true` when it took the lock.
+     */
     bool try_lock()
     {
         return (pthread_rwlock_trywrlock(
             &m_rwlock) == 0);
     }
 
+    /**
+     * @brief Takes the lock for reading, waiting while a writer holds it.
+     *
+     * The platform call reports no failure, and none is returned.
+     */
     void lock_shared()
     {
         pthread_rwlock_rdlock(&m_rwlock);
@@ -367,6 +468,10 @@ public:
         return;
     }
 
+    /**
+     * @brief Lets a hold for reading go; the calling thread must hold the lock
+     *        for reading.
+     */
     void unlock_shared()
     {
         pthread_rwlock_unlock(&m_rwlock);
@@ -399,7 +504,11 @@ template<typename Mutex>
 class DCLockGuard
 {
 public:
-    // takes the mutex for the guard's lifetime, and gives it back
+    /**
+     * @brief Takes `_m` for the guard's lifetime.
+     *
+     * @param[in,out] _m  the mutex, which must outlive the guard.
+     */
     explicit
     DCLockGuard(
         Mutex& _m
@@ -409,6 +518,9 @@ public:
         m_mutex.lock();
     }
 
+    /**
+     * @brief Gives the mutex back.
+     */
     ~DCLockGuard()
     {
         m_mutex.unlock();
@@ -432,8 +544,11 @@ template<typename RWLock>
 class DCSharedGuard
 {
 public:
-    // takes the lock for reading for the guard's lifetime, and gives it
-    // back
+    /**
+     * @brief Takes `_m` for reading for the guard's lifetime.
+     *
+     * @param[in,out] _m  the read-write lock, which must outlive the guard.
+     */
     explicit
     DCSharedGuard(
         RWLock& _m
@@ -443,6 +558,9 @@ public:
         m_rwlock.lock_shared();
     }
 
+    /**
+     * @brief Gives the hold for reading back.
+     */
     ~DCSharedGuard()
     {
         m_rwlock.unlock_shared();
@@ -599,13 +717,19 @@ struct DCRecursive
 class DSpinlockMutex
 {
 public:
-    // the flag's life, and the Lockable interface: lock spins until it takes
-    // the flag, unlock gives it back, and try_lock says whether it took it
+    /**
+     * @brief Clears the flag: the spinlock starts free.
+     */
     DSpinlockMutex() noexcept
     {
         m_flag.clear(std::memory_order_relaxed);
     }
 
+    /**
+     * @brief Spins until it takes the flag: it pauses, then spins longer, then
+     *        yields the core (DBackoff), so it cannot livelock a core it
+     *        shares.
+     */
     void lock() noexcept
     {
         // the wait is sync_common.hpp's backoff: it opens
@@ -626,6 +750,9 @@ public:
         return;
     }
 
+    /**
+     * @brief Clears the flag; the calling thread must hold it.
+     */
     void unlock() noexcept
     {
         m_flag.clear(std::memory_order_release);
@@ -633,6 +760,11 @@ public:
         return;
     }
 
+    /**
+     * @brief Takes the flag if it is clear, without spinning.
+     *
+     * @return `true` when it took the flag.
+     */
     bool try_lock() noexcept
     {
         return !m_flag.test_and_set(

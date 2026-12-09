@@ -850,18 +850,33 @@ public:
 
     // 6.2    Observers
     //--------------------------------------------------------------------------
-    // the nodes pending, whether there are none, and clear(), which reclaims
-    // them all at once: only safe when no reader can reach them
+
+    /**
+     * @brief Gives how many retired nodes wait to be reclaimed.
+     *
+     * @return the count.
+     */
     std::size_t pending() const noexcept
     {
         return m_entries.pending();
     }
 
+    /**
+     * @brief Says whether no retired node waits.
+     *
+     * @return `true` when pending() is 0.
+     */
     bool empty() const noexcept
     {
         return (m_entries.pending() == 0);
     }
 
+    /**
+     * @brief Reclaims every retired node at once, hazard or not.
+     *
+     * @warning Only safe when no reader can still reach any of them: a
+     *          quiescent point, or the end of the structure's life.
+     */
     void clear()
     {
         m_entries.force_reclaim();
@@ -1144,18 +1159,34 @@ public:
 
     // 7.6    Observers
     //--------------------------------------------------------------------------
-    // the threads, the slots, and whether a scan is due: the retired count
-    // past twice the slots
+
+    /**
+     * @brief Gives how many threads the domain holds records for.
+     *
+     * @return the count.
+     */
     std::size_t capacity() const noexcept
     {
         return m_capacity;
     }
 
+    /**
+     * @brief Gives how many hazard slots the domain holds: SlotsPerThread for
+     *        each thread.
+     *
+     * @return the count.
+     */
     std::size_t total_slots() const noexcept
     {
         return m_total_slots;
     }
 
+    /**
+     * @brief Says whether a scan is due: the retired count has reached twice
+     *        the slots.
+     *
+     * @return `true` when one is due.
+     */
     bool should_scan() const noexcept
     {
         return (m_retired_count.load(

@@ -260,12 +260,17 @@ NS_INTERNAL
     // thread there is no one to notify and nothing to wait for.
     struct DNoOpCondvar
     {
-        // each does nothing: there is no other thread to wake
+        /**
+         * @brief Does nothing: there is no other thread to wake.
+         */
         void notify_one() noexcept
         {
             return;
         }
 
+        /**
+         * @brief Does nothing: there is no other thread to wake.
+         */
         void notify_all() noexcept
         {
             return;
@@ -401,7 +406,11 @@ public:
 
     // 4.1    Notification
     //--------------------------------------------------------------------------
-    // wake one waiter, or all of them; neither can fail
+
+    /**
+     * @brief Wakes one thread waiting on the condition variable, if any is; it
+     *        cannot fail.
+     */
     void notify_one() noexcept
     {
         m_cv.notify_one();
@@ -409,6 +418,10 @@ public:
         return;
     }
 
+    /**
+     * @brief Wakes every thread waiting on the condition variable; it cannot
+     *        fail.
+     */
     void notify_all() noexcept
     {
         m_cv.notify_all();

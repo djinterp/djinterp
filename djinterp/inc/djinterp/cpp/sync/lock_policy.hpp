@@ -144,28 +144,43 @@ typedef DThreadSafetyLevel DThreadSafetyLeavel;
 // DNullLockPolicy for single-threaded use.
 struct DNoOpMutex
 {
-    // each does nothing, and try_lock() always succeeds
+    /**
+     * @brief Does nothing: there is no other thread to keep out.
+     */
     void lock()
     {
         return;
     }
 
+    /**
+     * @brief Does nothing.
+     */
     void unlock()
     {
         return;
     }
 
+    /**
+     * @brief Takes nothing, and always succeeds.
+     *
+     * @return `true`.
+     */
     bool try_lock()
     {
         return true;
     }
 
-    // shared interface (no-ops)
+    /**
+     * @brief Does nothing, as lock() does.
+     */
     void lock_shared()
     {
         return;
     }
 
+    /**
+     * @brief Does nothing.
+     */
     void unlock_shared()
     {
         return;

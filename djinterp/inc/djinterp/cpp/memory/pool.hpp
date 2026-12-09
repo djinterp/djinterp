@@ -305,41 +305,81 @@ public:
 
     // 1.3    Observers
     //--------------------------------------------------------------------------
-    // the counts, the slot geometry and the blocks, from the kernel; none can
-    // fail
+
+    /**
+     * @brief Gives how many slots are taken; it cannot fail.
+     *
+     * @return the count.
+     */
     D_INLINE
     index_type size() const
     {
         return ::d_pool_size(this);
     }
+
+    /**
+     * @brief Gives how many slots the pool holds, taken or free; it cannot
+     *        fail.
+     *
+     * @return the count.
+     */
     D_INLINE
     index_type capacity() const
     {
         return ::d_pool_capacity(this);
     }
+
+    /**
+     * @brief Gives how many slots are free to take without growing; it cannot
+     *        fail.
+     *
+     * @return the count.
+     */
     D_INLINE
     index_type available() const
     {
         return ::d_pool_available(this);
     }
+
+    /**
+     * @brief Says whether no slot is taken; it cannot fail.
+     *
+     * @return `true` when size() is 0.
+     */
     D_INLINE
     bool empty() const
     {
         return (::d_pool_size(this) == 0);
     }
 
+    /**
+     * @brief Gives the bytes a caller may use in one slot; it cannot fail.
+     *
+     * @return the size.
+     */
     D_INLINE
     size_type slot_size() const
     {
         return ::d_pool_slot_size(this);
     }
 
+    /**
+     * @brief Gives the alignment every slot keeps; it cannot fail.
+     *
+     * @return the alignment, in bytes.
+     */
     D_INLINE
     size_type slot_align() const
     {
         return ::d_pool_slot_align(this);
     }
 
+    /**
+     * @brief Gives how many blocks the pool holds from its source; it cannot
+     *        fail.
+     *
+     * @return the count.
+     */
     D_INLINE
     size_type block_count() const
     {

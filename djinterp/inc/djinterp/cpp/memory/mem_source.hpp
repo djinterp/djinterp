@@ -312,13 +312,23 @@ public:
         return DMemorySource(::d_mem_source_buffer(&m_state));
     }
 
-    // the bytes handed out, and the bytes still unclaimed; neither can fail
+    /**
+     * @brief Gives how many bytes the buffer has handed out; it cannot fail.
+     *
+     * @return the count.
+     */
     D_INLINE
     DMemSize used() const
     {
         return ::d_mem_buffer_source_used(&m_state);
     }
 
+    /**
+     * @brief Gives how many bytes the buffer can still hand out; it cannot
+     *        fail.
+     *
+     * @return the count.
+     */
     D_INLINE
     DMemSize remaining() const
     {
