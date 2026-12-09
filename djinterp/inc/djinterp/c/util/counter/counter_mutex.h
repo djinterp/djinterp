@@ -46,7 +46,7 @@
 * path:      /inc/djinterp/c/util/counter/counter_mutex.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 
 /*
@@ -56,9 +56,9 @@ TABLE OF CONTENTS
     -----
     1.  The unbounded guarded counters
     2.  The bounded guarded counters
-    3.  The kind's tables
-2.  THE TYPED FUNCTIONS
-    -------------------
+    3.  The kind's tables (counter_mutex.c)
+2.  THE TYPED FUNCTIONS (counter_mutex.c)
+    -------------------------------------
     1.  Unbounded
     2.  Bounded
 */

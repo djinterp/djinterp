@@ -12,9 +12,13 @@
 * path:      /src/djinterp/c/util/counter/counter.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/counter/counter.h"  // corresponding header
+// std
+#include <stddef.h>  // NULL
+// re_std
+#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint64_t, INT64_MAX
 
 
 //==============================================================================

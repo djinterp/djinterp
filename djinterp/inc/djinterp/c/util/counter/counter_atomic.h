@@ -59,7 +59,7 @@
 * path:      /inc/djinterp/c/util/counter/counter_atomic.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 
 /*
@@ -70,9 +70,9 @@ TABLE OF CONTENTS
     1.  The types an atomic counter counts in
     2.  The unbounded atomic counters
     3.  The bounded atomic counters
-    4.  The kind's tables
-2.  THE MASTERS (internal)
-    ----------------------
+    4.  The kind's tables (counter_atomic.c)
+2.  THE MASTERS (internal, counter_atomic.c)
+    ----------------------------------------
     1.  The 32-bit class
     2.  The 64-bit class
 3.  THE TYPED FUNCTIONS
