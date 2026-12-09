@@ -19,7 +19,7 @@
 #include <cstring>  // std::memcmp, std::memcpy, std::memset, std::strcmp
 #include <string>   // std::string
 // djinterp
-#include "../../../../../../inc/djinterp/modules/net/cpp/ftp/ftp.hpp"    // ftp::client
+#include "../../../../../../inc/djinterp/modules/net/cpp/ftp/ftp.hpp"  // ftp::client
 #include "../../../../../../inc/djinterp/modules/net/cpp/ftps/ftps.hpp"  // ftps::client
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
@@ -27,6 +27,7 @@
 // wherever int64_t is `long long`: a 32-bit target, 64-bit Windows or macOS)
 // they compile to nothing, and the tests with them
 #if (D_INTERNAL_NET_HAS_INT64 == 1)
+// djinterp
 #include "../../c/ftps/ftps_tests_support.h"                    // the server, the toy engine
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 #include <algorithm>    // std::find, std::min

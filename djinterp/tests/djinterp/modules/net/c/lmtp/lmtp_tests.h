@@ -53,9 +53,9 @@ TABLE OF CONTENTS
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t
 // djinterp
-#include "../../../../../../inc/djinterp/modules/net/c/lmtp/lmtp.h"  // LMTP
-#include "../net_tests_peer.h"                                      // the peer
-#include "../net_tests_assert.h"                                    // asserts
+#include "../../../../../../inc/djinterp/modules/net/c/lmtp/lmtp.h"    // LMTP
+#include "../net_tests_peer.h"  // the peer
+#include "../net_tests_assert.h"  // asserts
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 
 

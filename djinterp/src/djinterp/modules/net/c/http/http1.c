@@ -19,8 +19,8 @@
 #include <string.h>  // memchr
 // djinterp
 #include "../../../../../../inc/djinterp/modules/net/config/c/http/cfg_http.h"  // limits
-#include "../../../../../../inc/djinterp/modules/net/c/net_common.h"     // d_net_ascii_is_blank
-#include "../../../../../../inc/djinterp/modules/net/c/net_url.h"               // targets, Host
+#include "../../../../../../inc/djinterp/modules/net/c/net_common.h"  // d_net_ascii_is_blank
+#include "../../../../../../inc/djinterp/modules/net/c/net_url.h"  // targets, Host
 
 
 /*

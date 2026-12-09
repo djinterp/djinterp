@@ -39,8 +39,8 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../../c/djinterp.h" // framework root
-#include "./ftp_common.h"      // dj_ftp_error, dj_ftp_buffer
+#include "../../../../c/djinterp.h"  // framework root
+#include "./ftp_common.h"            // dj_ftp_error, dj_ftp_buffer
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // uint16_t
 

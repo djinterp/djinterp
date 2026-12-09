@@ -32,8 +32,8 @@
 #include <unistd.h>      // fork, dup2, execl, close
 // djinterp
 #include "../../../../../../inc/djinterp/modules/net/cpp/net_common.hpp"  // net::connection
-#include "../../../../../../inc/djinterp/modules/net/cpp/sftp/sftp.hpp"   // sftp::client
-#include "../../../../../../inc/djinterp/modules/net/cpp/tcp/tcp.hpp"     // socket_connection
+#include "../../../../../../inc/djinterp/modules/net/cpp/sftp/sftp.hpp"  // sftp::client
+#include "../../../../../../inc/djinterp/modules/net/cpp/tcp/tcp.hpp"  // socket_connection
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
 // the clients need a 64-bit integer type; where there is none (ISO strict C++98
@@ -41,6 +41,7 @@
 // they compile to nothing, and the tests with them
 #if (D_INTERNAL_NET_HAS_INT64 == 1)
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
+// std
 #include <type_traits>  // std::is_same
 #endif
 

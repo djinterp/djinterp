@@ -22,7 +22,7 @@
 #include <string.h>  // strcmp, strlen
 // djinterp
 #include "../../../../../../inc/djinterp/modules/net/c/tls/tls_openssl.h"  // the engine
-#include "../net_tests_pki.h"                              // certificates
+#include "../net_tests_pki.h"  // certificates
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 // posix
 #include <pthread.h>  // pthread_create, pthread_join, pthread_t

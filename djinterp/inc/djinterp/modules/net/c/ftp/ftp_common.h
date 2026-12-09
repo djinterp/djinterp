@@ -45,10 +45,10 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../../c/djinterp.h"     // framework root
-#include "../../../../c/util/sink_common.h" // dj_pack_text
-#include "../codec/codec_line.h"       // d_net_line_next, for listings
-#include "../net_common.h"             // dj_net_error
+#include "../../../../c/djinterp.h"          // framework root
+#include "../../../../c/util/sink_common.h"  // dj_pack_text
+#include "../codec/codec_line.h"             // d_net_line_next, for listings
+#include "../net_common.h"                   // dj_net_error
 
 
 // Linkage: declared inside D_EXTERN_C_BEGIN / D_EXTERN_C_END so that C++

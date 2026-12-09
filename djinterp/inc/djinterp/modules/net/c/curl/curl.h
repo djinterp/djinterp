@@ -73,10 +73,10 @@ TABLE OF CONTENTS
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t
 // djinterp
-#include "../../../../c/djinterp.h"     // framework root
-#include "../../../../c/util/sink_common.h" // dj_pack_text, dj_pack_bytes
-#include "../net_common.h"             // dj_net_error
-#include "../http/http.h"              // dj_http_version
+#include "../../../../c/djinterp.h"          // framework root
+#include "../../../../c/util/sink_common.h"  // dj_pack_text, dj_pack_bytes
+#include "../net_common.h"                   // dj_net_error
+#include "../http/http.h"                    // dj_http_version
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
 

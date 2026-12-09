@@ -18,10 +18,10 @@
 #include <stddef.h>   // size_t
 #include <string.h>   // strcpy
 // djinterp
-#include "../../../../../../inc/djinterp/c/util/sink_common.h"                // dj_pack_text
-#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp.h"            // d_ftp_*
-#include "../../../../../../inc/djinterp/modules/net/c/ftps/ftps.h"          // d_ftps_*
-#include "../../../../../../inc/djinterp/modules/net/c/tls/tls_openssl.h"    // the OpenSSL engine
+#include "../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp.h"    // d_ftp_*
+#include "../../../../../../inc/djinterp/modules/net/c/ftps/ftps.h"  // d_ftps_*
+#include "../../../../../../inc/djinterp/modules/net/c/tls/tls_openssl.h"  // the OpenSSL engine
 #include "../../../../../../src/djinterp/modules/net/c/ftp/ftp_client_internal.h"  // the client's helpers
 #include "../ftp/ftp_tests_fake.h"  // the scripted transport
 

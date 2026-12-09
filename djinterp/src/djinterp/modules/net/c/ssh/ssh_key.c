@@ -22,13 +22,13 @@
 #include <stdlib.h>   // arc4random_buf where it exists
 #include <string.h>   // memchr, memcpy
 // djinterp
-#include "../../../../../../inc/djinterp/c/djinterp.h"              // framework root
-#include "../../../../../../inc/djinterp/c/util/sink_common.h"      // dj_pack_bytes
-#include "../../../../../../inc/djinterp/modules/net/env/ssh/env_ssh.h" // D_ENV_SSH_RANDOM_*
+#include "../../../../../../inc/djinterp/c/djinterp.h"  // framework root
+#include "../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_bytes
+#include "../../../../../../inc/djinterp/modules/net/env/ssh/env_ssh.h"  // D_ENV_SSH_RANDOM_*
 #include "../../../../../../inc/djinterp/modules/net/c/codec/codec_base64.h"  // d_net_base64_encode
 #include "../../../../../../inc/djinterp/modules/net/c/codec/codec_digest.h"  // d_net_digest_compute
-#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_wire.h"        // dj_ssh_reader
-#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_internal.h"    // d_ssh_internal_*
+#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_wire.h"  // dj_ssh_reader
+#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_internal.h"  // d_ssh_internal_*
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t
 

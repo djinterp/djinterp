@@ -73,10 +73,10 @@ TABLE OF CONTENTS
 #include <string>   // std::string
 #include <vector>   // std::vector
 // djinterp
-#include "../../../../cpp/djinterp.hpp"  // framework root
+#include "../../../../cpp/djinterp.hpp"     // framework root
 #include "../../../../env/cpp/env_cpp98.h"  // D_ENV_CPP98_HAS_EXCEPTION
-#include "../http/http.hpp"           // request, response, transport_error
-#include "../../c/curl/curl.h"                                     // the C binding
+#include "../http/http.hpp"  // request, response, transport_error
+#include "../../c/curl/curl.h"              // the C binding
 #if (D_ENV_CPP98_HAS_EXCEPTION == 1)
     // std
     #if D_ENV_LANG_IS_CPP11_OR_HIGHER
@@ -88,8 +88,8 @@ TABLE OF CONTENTS
     #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 #endif  // D_ENV_CPP98_HAS_EXCEPTION
 // re_std
-#include "../../../../../re_std/cpp/cstdint/cstdint.hpp"        // re_std::uint32_t
-#include "../../../../../re_std/cpp/functional/function.hpp"   // re_std::function
+#include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t
+#include "../../../../../re_std/cpp/functional/function.hpp"  // re_std::function
 
 
 //==============================================================================

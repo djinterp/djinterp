@@ -41,11 +41,11 @@ TABLE OF CONTENTS
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t
 // djinterp
-#include "../../../../../../inc/djinterp/modules/net/c/net_common.h"       // dj_net_connection
+#include "../../../../../../inc/djinterp/modules/net/c/net_common.h"  // dj_net_connection
 #include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_channel.h"  // dj_ssh_channel
 #include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_session.h"  // dj_ssh_session
-#include "../net_tests_assert.h"                        // asserts
-#include "../net_tests_ssh_toy.h"                          // the toy engine
+#include "../net_tests_assert.h"  // asserts
+#include "../net_tests_ssh_toy.h"  // the toy engine
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 
 

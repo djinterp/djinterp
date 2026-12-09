@@ -32,12 +32,12 @@
 #include <stdlib.h>   // calloc, malloc, free
 #include <string.h>   // memcpy, strlen
 // djinterp
-#include "../../../../../../inc/djinterp/c/djinterp.h"              // framework root
-#include "../../../../../../inc/djinterp/c/dstdlib.h"               // d_getenv_copy
+#include "../../../../../../inc/djinterp/c/djinterp.h"  // framework root
+#include "../../../../../../inc/djinterp/c/dstdlib.h"   // d_getenv_copy
 #include "../../../../../../inc/djinterp/modules/net/config/c/tls/cfg_tls.h"  // D_INTERNAL_TLS_*
-#include "../../../../../../inc/djinterp/modules/net/env/ssl/env_ssl.h" // D_ENV_SSL_*
-#include "../../../../../../inc/djinterp/modules/net/env/tls/env_tls.h" // D_ENV_TLS_*
-#include "../../../../../../inc/djinterp/modules/net/c/tls/tls.h"             // dj_tls_engine
+#include "../../../../../../inc/djinterp/modules/net/env/ssl/env_ssl.h"  // D_ENV_SSL_*
+#include "../../../../../../inc/djinterp/modules/net/env/tls/env_tls.h"  // D_ENV_TLS_*
+#include "../../../../../../inc/djinterp/modules/net/c/tls/tls.h"  // dj_tls_engine
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, uint16_t,
                                                      // uint32_t

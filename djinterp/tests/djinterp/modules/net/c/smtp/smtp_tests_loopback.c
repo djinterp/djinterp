@@ -25,10 +25,10 @@
 #include <string.h>   // memcpy, strchr, strcmp, strlen
 // djinterp
 #include "../../../../../../inc/djinterp/modules/net/c/tls/tls_openssl.h"  // the engine
-#include "../../../../../../inc/djinterp/modules/net/c/tcp/tcp.h"          // TCP
+#include "../../../../../../inc/djinterp/modules/net/c/tcp/tcp.h"      // TCP
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 #include "../../../../../../inc/djinterp/c/sync/dmutex.h"  // threads
-#include "../net_tests_pki.h"      // certificates
+#include "../net_tests_pki.h"  // certificates
 #include "../net_tests_support.h"  // dj_tests_net_mock
 
 

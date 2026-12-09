@@ -125,10 +125,10 @@ TABLE OF CONTENTS
 #define DJINTERP_ENV_NET_IMAP_ENV_IMAP_H 1
 
 // djinterp
-#include "../env_net.h"        // D_ENV_NET_HAS_INCLUDE, D_ENV_NET_CAN_TCP
-#include "../tls/env_tls.h"    // D_ENV_TLS_AVAILABLE
+#include "../env_net.h"  // D_ENV_NET_HAS_INCLUDE, D_ENV_NET_CAN_TCP
+#include "../tls/env_tls.h"                      // D_ENV_TLS_AVAILABLE
 #include "../curl/env_curl.h"  // D_ENV_CURL_AVAILABLE, D_ENV_CURL_VERSION_AT_LEAST
-#include "../../config/env/imap/cfg_env_imap.h"         // D_CFG_ENV_IMAP_*
+#include "../../config/env/imap/cfg_env_imap.h"  // D_CFG_ENV_IMAP_*
 
 
 //==============================================================================

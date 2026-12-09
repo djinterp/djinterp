@@ -20,7 +20,7 @@
 // djinterp
 #include "../../../../../inc/djinterp/c/djinterp.h"          // framework root
 #include "../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_sink
-#include "../../../../../inc/djinterp/modules/net/c/net_common.h"      // dj_net_connection
+#include "../../../../../inc/djinterp/modules/net/c/net_common.h"  // dj_net_connection
 
 
 //==============================================================================

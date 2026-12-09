@@ -132,9 +132,9 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../c/djinterp.h"     // framework root
-#include "../../../c/util/sink_common.h" // dj_pack_text, dj_pack_sink
-#include "../config/c/cfg_net.h"                    // D_INTERNAL_NET_*
+#include "../../../c/djinterp.h"          // framework root
+#include "../../../c/util/sink_common.h"  // dj_pack_text, dj_pack_sink
+#include "../config/c/cfg_net.h"          // D_INTERNAL_NET_*
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // uint16_t, uint32_t,
                                            // RE_STD_HAS_INT64

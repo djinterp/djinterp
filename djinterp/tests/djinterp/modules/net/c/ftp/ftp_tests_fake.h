@@ -31,9 +31,9 @@ TABLE OF CONTENTS
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t
 // djinterp
-#include "../../../../../../inc/djinterp/c/djinterp.h"                       // framework root
-#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_client.h"   // dj_ftp_connection
-#include "../../../../../../inc/djinterp/modules/net/c/net_common.h"       // dj_net_error
+#include "../../../../../../inc/djinterp/c/djinterp.h"  // framework root
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_client.h"  // dj_ftp_connection
+#include "../../../../../../inc/djinterp/modules/net/c/net_common.h"  // dj_net_error
 
 
 D_EXTERN_C_BEGIN

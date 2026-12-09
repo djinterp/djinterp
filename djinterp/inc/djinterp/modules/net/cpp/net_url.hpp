@@ -78,9 +78,9 @@ TABLE OF CONTENTS
 #include <utility>  // std::pair
 #include <vector>   // std::vector
 // djinterp
-#include "../../../cpp/djinterp.hpp" // framework root
-#include "./net_common.hpp"  // endpoint, io_error
-#include "../c/net_url.h"                        // the C URL API
+#include "../../../cpp/djinterp.hpp"  // framework root
+#include "./net_common.hpp"           // endpoint, io_error
+#include "../c/net_url.h"             // the C URL API
 // re_std
 #include "../../../../re_std/cpp/string_view/string_view_typedefs.hpp"  // string_view
 

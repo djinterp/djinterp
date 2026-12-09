@@ -40,8 +40,8 @@ TABLE OF CONTENTS
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t
 // djinterp
-#include "../../../../../inc/djinterp/c/djinterp.h"           // framework root
-#include "../../../../../inc/djinterp/modules/net/c/ssh/ssh_engine.h"   // the engine table
+#include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
+#include "../../../../../inc/djinterp/modules/net/c/ssh/ssh_engine.h"  // the engine table
 #include "../../../../../inc/djinterp/modules/net/c/ssh/ssh_session.h"  // dj_ssh_session
 
 

@@ -29,10 +29,10 @@ TABLE OF CONTENTS
 #define DJINTERP_C_NET_FTP_OPTIONS_H 1
 
 // djinterp
-#include "../../../../c/djinterp.h" // framework root
-#include "./ftp_transfer.h"    // dj_ftp_type
-#include "./ftp_endpoint.h"    // dj_ftp_data_mode
-#include "./ftp_security.h"    // dj_ftp_security, dj_ftp_protection
+#include "../../../../c/djinterp.h"  // framework root
+#include "./ftp_transfer.h"          // dj_ftp_type
+#include "./ftp_endpoint.h"          // dj_ftp_data_mode
+#include "./ftp_security.h"          // dj_ftp_security, dj_ftp_protection
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
 

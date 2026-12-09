@@ -76,12 +76,12 @@ TABLE OF CONTENTS
 #define DJINTERP_C_NET_FTPS_H 1
 
 // djinterp
-#include "../../../../c/djinterp.h" // framework root
-#include "../../config/c/cfg_net.h"                    // D_INTERNAL_NET_*
-#include "../ftp/ftp_client.h"   // dj_ftp_client
-#include "../ftp/ftp_options.h"  // dj_ftp_options
-#include "../net_common.h"       // D_INTERNAL_NET_HAS_INT64
-#include "../tls/tls.h"          // dj_tls_context, dj_tls_session
+#include "../../../../c/djinterp.h"  // framework root
+#include "../../config/c/cfg_net.h"  // D_INTERNAL_NET_*
+#include "../ftp/ftp_client.h"       // dj_ftp_client
+#include "../ftp/ftp_options.h"      // dj_ftp_options
+#include "../net_common.h"           // D_INTERNAL_NET_HAS_INT64
+#include "../tls/tls.h"              // dj_tls_context, dj_tls_session
 
 // 64-bit floor: as ftp_client.h's, whose client this one holds.
 #if (D_INTERNAL_NET_HAS_INT64 == 1)

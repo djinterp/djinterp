@@ -22,6 +22,7 @@
 #include <string.h>  // memchr, memcpy, memset, strlen
 // platform
 #if (D_INTERNAL_TCP_BACKEND == D_ENV_TCP_BACKEND_BSD)
+// posix
     #include <arpa/inet.h>    // inet_ntop, ntohs
     #include <fcntl.h>        // fcntl, FD_CLOEXEC, O_NONBLOCK
     #include <netdb.h>        // getaddrinfo, freeaddrinfo, EAI_*

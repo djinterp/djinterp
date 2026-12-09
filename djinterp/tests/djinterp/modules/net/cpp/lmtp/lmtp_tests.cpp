@@ -33,11 +33,11 @@
 #include <string>   // std::string
 #include <vector>   // std::vector
 // djinterp
-#include "../../../../../../inc/djinterp/c/filesys/file_dir.h"   // d_dir_entry_path
+#include "../../../../../../inc/djinterp/c/filesys/file_dir.h"  // d_dir_entry_path
 #include "../../../../../../inc/djinterp/c/filesys/file_stat.h"  // d_file_exists
 #include "../../../../../../inc/djinterp/c/filesys/file_temp.h"  // d_dir_temp
-#include "../../../../../../inc/djinterp/c/sync/dmutex.h"        // d_thread_create
-#include "../../../../../../inc/djinterp/modules/net/env/tcp/env_tcp.h" // D_ENV_TCP_HAS_UNIX
+#include "../../../../../../inc/djinterp/c/sync/dmutex.h"  // d_thread_create
+#include "../../../../../../inc/djinterp/modules/net/env/tcp/env_tcp.h"  // D_ENV_TCP_HAS_UNIX
 #if (D_MOVE_ENABLED == 1)
     // std
     #include <type_traits>  // std::is_same

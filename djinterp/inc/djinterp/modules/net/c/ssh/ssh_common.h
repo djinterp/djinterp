@@ -35,9 +35,9 @@ TABLE OF CONTENTS
 #define DJINTERP_C_NET_SSH_COMMON_H 1
 
 // djinterp
-#include "../../../../c/djinterp.h"         // framework root
-#include "../../config/c/ssh/cfg_ssh.h"                    // D_INTERNAL_SSH_*
-#include "../net_common.h"                 // dj_net_error
+#include "../../../../c/djinterp.h"      // framework root
+#include "../../config/c/ssh/cfg_ssh.h"  // D_INTERNAL_SSH_*
+#include "../net_common.h"               // dj_net_error
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // uintptr_t
 

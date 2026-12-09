@@ -87,9 +87,9 @@ TABLE OF CONTENTS
 #include <cstddef>  // std::size_t
 #include <string>   // std::string
 // djinterp
-#include "../../../../cpp/djinterp.hpp" // framework root
-#include "../net_common.hpp"   // net::connection
-#include "../smtp/smtp.hpp"    // the SMTP face, which this holds to LMTP
+#include "../../../../cpp/djinterp.hpp"  // framework root
+#include "../net_common.hpp"             // net::connection
+#include "../smtp/smtp.hpp"  // the SMTP face, which this holds to LMTP
 #if (D_MOVE_ENABLED == 1)
     // std
     #include <memory>  // std::unique_ptr, for attach

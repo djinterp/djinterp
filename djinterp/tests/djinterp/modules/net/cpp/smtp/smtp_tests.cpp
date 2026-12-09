@@ -36,10 +36,10 @@
 #include <string>   // std::string
 #include <vector>   // std::vector
 // djinterp
-#include "../../../../../../inc/djinterp/c/sync/dmutex.h"          // d_thread_create
-#include "../../../../../../inc/djinterp/modules/net/c/tls/tls_openssl.h"    // the engine
-#include "../../../../../../inc/djinterp/modules/net/cpp/tcp/tcp.hpp"          // tcp_connector
-#include "../../c/net_tests_pki.h"                                                  // certificates
+#include "../../../../../../inc/djinterp/c/sync/dmutex.h"  // d_thread_create
+#include "../../../../../../inc/djinterp/modules/net/c/tls/tls_openssl.h"  // the engine
+#include "../../../../../../inc/djinterp/modules/net/cpp/tcp/tcp.hpp"  // tcp_connector
+#include "../../c/net_tests_pki.h"                         // certificates
 #if (D_MOVE_ENABLED == 1)
     // std
     #include <memory>   // std::unique_ptr

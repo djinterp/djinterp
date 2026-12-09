@@ -80,14 +80,14 @@ TABLE OF CONTENTS
 #include <new>      // std::nothrow
 #include <string>   // std::string
 // djinterp
-#include "../../../../c/sync/dmutex.h"  // dj_mutex_t
-#include "../../../../cpp/djinterp.hpp" // framework root
-#include "../net_common.hpp"      // connection, open_result, io_error
-#include "../../c/net_common.h"                           // D_INTERNAL_NET_HAS_INT64
-#include "../../c/tls/tls.h"                             // dj_tls_context, dj_tls_session
-#include "../../c/tls/tls_openssl.h"                     // d_tls_engine_openssl
-#include "../tcp/tcp.hpp"         // tcp_connector, tcp_acceptor
-#include "../../config/c/cfg_net.h"                    // D_INTERNAL_NET_REQUIRE_BACKENDS
+#include "../../../../c/sync/dmutex.h"   // dj_mutex_t
+#include "../../../../cpp/djinterp.hpp"  // framework root
+#include "../net_common.hpp"             // connection, open_result, io_error
+#include "../../c/net_common.h"          // D_INTERNAL_NET_HAS_INT64
+#include "../../c/tls/tls.h"             // dj_tls_context, dj_tls_session
+#include "../../c/tls/tls_openssl.h"     // d_tls_engine_openssl
+#include "../tcp/tcp.hpp"                // tcp_connector, tcp_acceptor
+#include "../../config/c/cfg_net.h"      // D_INTERNAL_NET_REQUIRE_BACKENDS
 
 
 // the kernel needs a 64-bit integer type; where there is none (ISO strict C++98

@@ -58,9 +58,9 @@ TABLE OF CONTENTS
 #include <cstddef>  // std::size_t
 #include <new>      // std::nothrow
 // djinterp
-#include "../../../../cpp/djinterp.hpp" // framework root
-#include "../net_common.hpp"   // connection, endpoint, open_result, to_c
-#include "../../c/tcp/tcp.h"                               // the C transport
+#include "../../../../cpp/djinterp.hpp"  // framework root
+#include "../net_common.hpp"  // connection, endpoint, open_result, to_c
+#include "../../c/tcp/tcp.h"             // the C transport
 
 
 NS_DJINTERP

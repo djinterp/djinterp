@@ -21,20 +21,20 @@
 #include <stddef.h>   // size_t, NULL
 #include <string.h>   // memchr, memcpy, strchr, strcmp, strcspn, strlen
 // djinterp
-#include "../../../../../../inc/djinterp/c/djinterp.h"            // framework root
-#include "../../../../../../inc/djinterp/c/util/sink_common.h"    // dj_pack_text
-#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_command.h"   // commands
-#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_common.h"    // dj_ftp_buffer
+#include "../../../../../../inc/djinterp/c/djinterp.h"  // framework root
+#include "../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_command.h"  // commands
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_common.h"  // dj_ftp_buffer
 #include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_endpoint.h"  // dj_ftp_endpoint
-#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_feature.h"   // MLST feature
-#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_listing.h"   // listing formats
-#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_options.h"   // data modes
-#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_reply.h"     // replies
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_feature.h"  // MLST feature
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_listing.h"  // listing formats
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_options.h"  // data modes
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_reply.h"  // replies
 #include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_security.h"  // PROT levels
 #include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_transfer.h"  // TYPE, ASCII
-#include "../../../../../../inc/djinterp/modules/net/c/net_common.h"        // dj_net_endpoint
-#include "../../../../../../inc/djinterp/modules/net/c/tcp/tcp.h"           // dj_tcp_listener
-#include "./ftp_client_internal.h"                          // shared helpers
+#include "../../../../../../inc/djinterp/modules/net/c/net_common.h"  // dj_net_endpoint
+#include "../../../../../../inc/djinterp/modules/net/c/tcp/tcp.h"  // dj_tcp_listener
+#include "./ftp_client_internal.h"  // shared helpers
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint16_t
 

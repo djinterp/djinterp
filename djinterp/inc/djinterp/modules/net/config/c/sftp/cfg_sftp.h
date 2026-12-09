@@ -19,7 +19,7 @@
 * path:      /inc/djinterp/modules/net/config/c/sftp/cfg_sftp.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.09.29
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -48,7 +48,7 @@ TABLE OF CONTENTS
 #define DJINTERP_CONFIG_C_NET_SFTP_CFG_SFTP_H 1
 
 // djinterp
-#include "../../../../../config/cfg_common.h" // D_CFG_NORM
+#include "../../../../../config/cfg_common.h"  // D_CFG_NORM
 
 
 //==============================================================================

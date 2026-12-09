@@ -45,9 +45,9 @@ TABLE OF CONTENTS
 #define DJINTERP_C_NET_LOG_H 1
 
 // djinterp
-#include "../../../c/djinterp.h" // framework root
-#include "../../../c/log/log.h" // the table's kit
-#include "net_common.h"       // the table
+#include "../../../c/djinterp.h"  // framework root
+#include "../../../c/log/log.h"   // the table's kit
+#include "net_common.h"           // the table
 
 
 D_EXTERN_C_BEGIN

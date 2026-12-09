@@ -15,7 +15,7 @@
 // std
 #include <string.h>  // memcmp, memset, strcmp, strlen
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // SIZE_MAX
+#include "../../../../../inc/re_std/c/cstdint/dstdint.h"            // SIZE_MAX
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 
 

@@ -29,8 +29,8 @@ TABLE OF CONTENTS
 #define DJINTERP_C_NET_CODEC_COMMON_H 1
 
 // djinterp
-#include "../../../../c/djinterp.h" // framework root
-#include "../net_common.h"      // dj_net_error
+#include "../../../../c/djinterp.h"  // framework root
+#include "../net_common.h"           // dj_net_error
 
 
 D_EXTERN_C_BEGIN

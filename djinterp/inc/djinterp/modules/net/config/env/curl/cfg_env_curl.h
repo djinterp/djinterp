@@ -13,13 +13,13 @@
 * path:      /inc/djinterp/modules/net/config/env/curl/cfg_env_curl.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #ifndef DJINTERP_CONFIG_ENV_NET_CURL_CFG_ENV_CURL_H
 #define DJINTERP_CONFIG_ENV_NET_CURL_CFG_ENV_CURL_H 1
 
 // djinterp
-#include "../../../../../config/cfg_common.h" // D_CFG_IS_BOOL, overrides, testing preset
+#include "../../../../../config/cfg_common.h"  // D_CFG_IS_BOOL, overrides, testing preset
 
 
 // D_CFG_ENV_CURL_PROBE_VERSION

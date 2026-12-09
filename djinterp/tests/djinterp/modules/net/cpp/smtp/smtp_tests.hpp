@@ -17,7 +17,7 @@
 #define DJINTERP_NET_SMTP_SMTP_TESTS_HPP 1
 
 // djinterp
-#include "../../../../../../inc/djinterp/cpp/djinterp.hpp"       // framework root
+#include "../../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // dj_test_module_spec
 #include "../../../../../../inc/djinterp/modules/net/cpp/smtp/smtp.hpp"  // the layer under test
 #if (D_MOVE_ENABLED == 1)

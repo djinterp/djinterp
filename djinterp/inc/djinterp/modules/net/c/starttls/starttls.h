@@ -86,12 +86,12 @@ TABLE OF CONTENTS
 #include <stdbool.h>                                  // bool
 #include <stddef.h>                                   // size_t
 // djinterp
-#include "../../../../c/djinterp.h"                    // framework root
-#include "../../config/c/starttls/cfg_starttls.h"                    // D_INTERNAL_STARTTLS_*
-#include "../../../../env/c/env_vendor_attributes.h"       // D_FORMAT_PRINTF
-#include "../codec/codec_line.h"                     // dj_net_line_buffer
-#include "../net_common.h"                           // dj_net_connection
-#include "../tls/tls.h"                              // dj_tls_context
+#include "../../../../c/djinterp.h"                   // framework root
+#include "../../config/c/starttls/cfg_starttls.h"     // D_INTERNAL_STARTTLS_*
+#include "../../../../env/c/env_vendor_attributes.h"  // D_FORMAT_PRINTF
+#include "../codec/codec_line.h"                      // dj_net_line_buffer
+#include "../net_common.h"                            // dj_net_connection
+#include "../tls/tls.h"                               // dj_tls_context
 
 
 D_EXTERN_C_BEGIN

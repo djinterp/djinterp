@@ -50,7 +50,7 @@ TABLE OF CONTENTS
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t
 // djinterp
-#include "../../../../../inc/djinterp/c/djinterp.h"   // framework root
+#include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../inc/djinterp/modules/net/c/net_common.h"  // dj_net_connection
 #include "../../../../../inc/djinterp/modules/net/c/tls/tls.h"  // the TLS kernel
 // re_std

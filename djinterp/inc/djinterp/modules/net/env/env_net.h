@@ -116,7 +116,7 @@ TABLE OF CONTENTS
 #define DJINTERP_ENV_NET_H 1
 
 // djinterp
-#include "../../../env/env.h" // D_ENV_ARCH_ENDIAN, D_ENV_C_HAS_*
+#include "../../../env/env.h"  // D_ENV_ARCH_ENDIAN, D_ENV_C_HAS_*
 
 
 //==============================================================================

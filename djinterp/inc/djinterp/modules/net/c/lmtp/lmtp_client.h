@@ -81,11 +81,11 @@ TABLE OF CONTENTS
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t
 // djinterp
-#include "../../../../c/djinterp.h" // framework root
-#include "../../config/c/cfg_net.h"                    // D_INTERNAL_NET_*
-#include "../net_common.h"          // dj_net_connection
-#include "../smtp/smtp_client.h"    // the kernel's client
-#include "../smtp/smtp_common.h"    // dj_smtp_error, dj_smtp_dialect
+#include "../../../../c/djinterp.h"  // framework root
+#include "../../config/c/cfg_net.h"  // D_INTERNAL_NET_*
+#include "../net_common.h"           // dj_net_connection
+#include "../smtp/smtp_client.h"     // the kernel's client
+#include "../smtp/smtp_common.h"     // dj_smtp_error, dj_smtp_dialect
 
 // 64-bit floor: as smtp_client.h's, whose client this one holds.
 #if (D_INTERNAL_NET_HAS_INT64 == 1)

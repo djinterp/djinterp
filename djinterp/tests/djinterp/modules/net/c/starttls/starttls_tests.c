@@ -12,6 +12,7 @@
 *                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "./starttls_tests.h"  // the suite
+// djinterp
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 // posix
 #include <unistd.h>  // alarm

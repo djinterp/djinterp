@@ -17,8 +17,8 @@
 // std
 #include <string.h>  // strlen
 // djinterp
-#include "../../../../../inc/djinterp/modules/net/c/net_common.h"         // d_net_endpoint_set, D_NET_HOST_MAX
-#include "./net_url_internal.h"                           // shared helpers
+#include "../../../../../inc/djinterp/modules/net/c/net_common.h"  // d_net_endpoint_set, D_NET_HOST_MAX
+#include "./net_url_internal.h"  // shared helpers
 
 
 // dj_net_url_scheme_entry

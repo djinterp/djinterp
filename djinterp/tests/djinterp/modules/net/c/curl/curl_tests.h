@@ -44,8 +44,8 @@ TABLE OF CONTENTS
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t
 // djinterp
-#include "../../../../../../inc/djinterp/modules/net/c/curl/curl.h"  // module
-#include "../../../../../../inc/djinterp/modules/net/c/tcp/tcp.h"  // peer
+#include "../../../../../../inc/djinterp/modules/net/c/curl/curl.h"    // module
+#include "../../../../../../inc/djinterp/modules/net/c/tcp/tcp.h"      // peer
 #include "../net_tests_assert.h"  // asserts
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 

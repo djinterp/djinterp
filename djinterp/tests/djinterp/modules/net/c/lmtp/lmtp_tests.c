@@ -13,6 +13,7 @@
 *                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "./lmtp_tests.h"  // the suite
+// djinterp
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 // std
 #include <stdbool.h>  // bool

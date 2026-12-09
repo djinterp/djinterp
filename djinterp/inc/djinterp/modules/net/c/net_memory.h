@@ -51,9 +51,9 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../c/djinterp.h"     // framework root
-#include "../../../c/util/sink_common.h" // dj_pack_sink
-#include "./net_common.h"           // dj_net_connection, dj_net_error
+#include "../../../c/djinterp.h"          // framework root
+#include "../../../c/util/sink_common.h"  // dj_pack_sink
+#include "./net_common.h"                 // dj_net_connection, dj_net_error
 
 
 D_EXTERN_C_BEGIN

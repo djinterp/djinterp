@@ -17,12 +17,12 @@
 #define DJINTERP_C_NET_SMTP_H 1
 
 // djinterp
-#include "../../../../c/djinterp.h"        // framework root
-#include "../../env/smtp/env_smtp.h"            // D_ENV_SMTP_* detection
-#include "./smtp_common.h"                // protocol vocabulary
-#include "./smtp_reader.h"                // the line reader
-#include "./smtp_client.h"                // client sessions
-#include "./smtp_server.h"                // server sessions
+#include "../../../../c/djinterp.h"   // framework root
+#include "../../env/smtp/env_smtp.h"  // D_ENV_SMTP_* detection
+#include "./smtp_common.h"            // protocol vocabulary
+#include "./smtp_reader.h"            // the line reader
+#include "./smtp_client.h"            // client sessions
+#include "./smtp_server.h"            // server sessions
 
 
 #endif  // DJINTERP_C_NET_SMTP_H

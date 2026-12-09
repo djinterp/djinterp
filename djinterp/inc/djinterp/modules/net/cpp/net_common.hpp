@@ -95,8 +95,8 @@ TABLE OF CONTENTS
 #include <string>   // std::string
 #include <vector>   // std::vector
 // djinterp
-#include "../../../cpp/djinterp.hpp" // framework root
-#include "../c/net_common.h"                     // the C foundation
+#include "../../../cpp/djinterp.hpp"  // framework root
+#include "../c/net_common.h"          // the C foundation
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     // std
     #include <type_traits>  // std::integral_constant, std::is_same
@@ -104,7 +104,7 @@ TABLE OF CONTENTS
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     // djinterp
-    #include "../../../cpp/container/buffer/byte_buffer.hpp" // byte_buffer
+    #include "../../../cpp/container/buffer/byte_buffer.hpp"  // byte_buffer
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t

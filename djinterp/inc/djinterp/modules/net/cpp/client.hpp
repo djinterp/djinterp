@@ -52,7 +52,7 @@ TABLE OF CONTENTS
 #include <string>  // std::string
 // djinterp
 #include "../../../c/sync/dmutex.h"  // d_thread_sleep
-#include "./net_common.hpp"    // connection, open_result, endpoint
+#include "./net_common.hpp"          // connection, open_result, endpoint
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
     // std
     #include <concepts>  // std::same_as

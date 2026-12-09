@@ -27,9 +27,8 @@
 #include <unistd.h>      // close
 // djinterp
 #include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp.h"  // d_ftp_*
-#include "./ftp_tests_fake.h"                     // the scripted transport
-#include "../../../../../../src/djinterp/modules/net/c/ftp/ftp_client_internal.h"
-                           // the client's private connection helpers
+#include "./ftp_tests_fake.h"                                      // the fake
+#include "../../../../../../src/djinterp/modules/net/c/ftp/ftp_client_internal.h"  // the client's helpers
 
 
 // g_suite

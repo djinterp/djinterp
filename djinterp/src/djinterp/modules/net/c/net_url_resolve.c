@@ -18,9 +18,9 @@
 // std
 #include <string.h>  // memcmp, memmove
 // djinterp
-#include "../../../../../inc/djinterp/modules/net/c/codec/codec_hex.h"    // d_net_hex_*
-#include "../../../../../inc/djinterp/modules/net/c/net_common.h"         // d_net_port_format, D_NET_PORT_TEXT_MAX
-#include "./net_url_internal.h"                           // shared helpers
+#include "../../../../../inc/djinterp/modules/net/c/codec/codec_hex.h"  // d_net_hex_*
+#include "../../../../../inc/djinterp/modules/net/c/net_common.h"  // d_net_port_format, D_NET_PORT_TEXT_MAX
+#include "./net_url_internal.h"  // shared helpers
 
 
 // dj_net_url_dot_rule

@@ -14,6 +14,7 @@
 *                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "./tcp_tests.h"  // corresponding header
+// djinterp
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 // std
 #include <stdlib.h>  // free, labs, malloc

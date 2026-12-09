@@ -35,10 +35,10 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../../c/djinterp.h"     // framework root
-#include "../../../../c/util/sink_common.h" // dj_pack_text
-#include "./ftp_common.h"              // dj_ftp_error, dj_ftp_buffer
-#include "./ftp_security.h"            // dj_ftp_security
+#include "../../../../c/djinterp.h"          // framework root
+#include "../../../../c/util/sink_common.h"  // dj_pack_text
+#include "./ftp_common.h"                    // dj_ftp_error, dj_ftp_buffer
+#include "./ftp_security.h"                  // dj_ftp_security
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // uint16_t
 

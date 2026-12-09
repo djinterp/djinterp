@@ -21,15 +21,15 @@
 #include <stdlib.h>   // malloc, free
 #include <string.h>   // memcpy, memmove, memset
 // djinterp
-#include "../../../../../../inc/djinterp/c/djinterp.h"            // framework root
-#include "../../../../../../inc/djinterp/c/util/sink_common.h"    // dj_pack_bytes
+#include "../../../../../../inc/djinterp/c/djinterp.h"  // framework root
+#include "../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_bytes
 #include "../../../../../../inc/djinterp/modules/net/c/sftp/sftp_common.h"  // codec
-#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_channel.h"   // dj_ssh_channel
-#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_common.h"    // dj_ssh_error
-#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_engine.h"    // dj_ssh_stream
-#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_session.h"   // dj_ssh_session
-#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_wire.h"      // dj_ssh_writer
-#include "./sftp_client_internal.h"                         // shared helpers
+#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_channel.h"  // dj_ssh_channel
+#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_common.h"  // dj_ssh_error
+#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_engine.h"  // dj_ssh_stream
+#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_session.h"  // dj_ssh_session
+#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_wire.h"  // dj_ssh_writer
+#include "./sftp_client_internal.h"  // shared helpers
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t, uint32_t,
                                                      // uint64_t, UINT32_MAX

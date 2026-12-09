@@ -35,8 +35,8 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../../c/djinterp.h" // framework root
-#include "./ssh_common.h"      // dj_ssh_error
+#include "../../../../c/djinterp.h"  // framework root
+#include "./ssh_common.h"            // dj_ssh_error
 
 
 D_EXTERN_C_BEGIN

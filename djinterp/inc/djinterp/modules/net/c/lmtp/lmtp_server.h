@@ -68,10 +68,10 @@ TABLE OF CONTENTS
 #define DJINTERP_C_NET_LMTP_SERVER_H 1
 
 // djinterp
-#include "../../../../c/djinterp.h" // framework root
-#include "../net_common.h"          // dj_net_connection
-#include "../smtp/smtp_common.h"    // dj_smtp_error, dj_smtp_dialect
-#include "../smtp/smtp_server.h"    // the kernel's session engine
+#include "../../../../c/djinterp.h"  // framework root
+#include "../net_common.h"           // dj_net_connection
+#include "../smtp/smtp_common.h"     // dj_smtp_error, dj_smtp_dialect
+#include "../smtp/smtp_server.h"     // the kernel's session engine
 
 
 D_EXTERN_C_BEGIN

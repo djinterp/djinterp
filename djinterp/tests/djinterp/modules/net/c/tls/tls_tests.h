@@ -47,11 +47,11 @@ TABLE OF CONTENTS
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t
 // djinterp
-#include "../../../../../../inc/djinterp/modules/net/c/net_memory.h"       // dj_net_pipe
-#include "../../../../../../inc/djinterp/modules/net/c/tls/tls.h"          // the kernel
+#include "../../../../../../inc/djinterp/modules/net/c/net_memory.h"  // dj_net_pipe
+#include "../../../../../../inc/djinterp/modules/net/c/tls/tls.h"  // the kernel
 #include "../../../../../../inc/djinterp/modules/net/c/tls/tls_openssl.h"  // the engine
-#include "../net_tests_pki.h"                              // certificates
-#include "../net_tests_assert.h"                        // asserts
+#include "../net_tests_pki.h"  // certificates
+#include "../net_tests_assert.h"  // asserts
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 
 

@@ -40,11 +40,11 @@ TABLE OF CONTENTS
 #include <stddef.h>  // size_t
 #include <string.h>  // memcpy
 // djinterp
-#include "../../../../../inc/djinterp/c/djinterp.h"             // framework root
+#include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../inc/djinterp/c/util/sink_common.h"     // dj_pack_text
 #include "../../../../../inc/djinterp/modules/net/c/net_common.h"  // d_net_ascii_is_*
-#include "../../../../../inc/djinterp/modules/net/c/codec/codec_hex.h"    // d_net_hex_digit
-#include "../../../../../inc/djinterp/modules/net/c/net_url.h"            // dj_net_url
+#include "../../../../../inc/djinterp/modules/net/c/codec/codec_hex.h"  // d_net_hex_digit
+#include "../../../../../inc/djinterp/modules/net/c/net_url.h"  // dj_net_url
 
 
 //==============================================================================

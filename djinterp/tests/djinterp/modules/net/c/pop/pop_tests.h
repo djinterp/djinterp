@@ -43,8 +43,8 @@ TABLE OF CONTENTS
 #include <stddef.h>   // size_t
 // djinterp
 #include "../../../../../../inc/djinterp/modules/net/c/net_memory.h"  // pipes, memory streams
-#include "../../../../../../inc/djinterp/modules/net/c/pop/pop.h"     // the kernel
-#include "../net_tests_assert.h"                   // asserts
+#include "../../../../../../inc/djinterp/modules/net/c/pop/pop.h"  // the kernel
+#include "../net_tests_assert.h"  // asserts
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 
 

@@ -24,8 +24,8 @@
 #include "../../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../../inc/djinterp/modules/net/config/c/starttls/cfg_starttls.h"  // knobs
 #include "../../../../../../inc/djinterp/modules/net/c/codec/codec_line.h"  // d_net_line_*
-#include "../../../../../../inc/djinterp/modules/net/c/net_common.h"        // connections
-#include "../../../../../../inc/djinterp/modules/net/c/tls/tls.h"           // TLS sessions
+#include "../../../../../../inc/djinterp/modules/net/c/net_common.h"  // connections
+#include "../../../../../../inc/djinterp/modules/net/c/tls/tls.h"  // TLS sessions
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
 

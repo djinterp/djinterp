@@ -20,7 +20,7 @@
 #include <string.h>   // memcmp, memcpy, strlen
 // djinterp
 #include "../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text
-#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_wire.h"    // dj_ssh_reader
+#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_wire.h"  // dj_ssh_reader
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t, uint32_t
 

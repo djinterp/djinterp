@@ -24,14 +24,14 @@
 #include <stdio.h>    // snprintf
 #include <string.h>   // memchr, memcpy, memset, strchr, strlen
 // djinterp
-#include "../../../../../../inc/djinterp/c/util/sink_common.h"      // dj_pack_bytes, dj_pack_text
+#include "../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_bytes, dj_pack_text
 #include "../../../../../../inc/djinterp/modules/net/c/codec/codec_digest.h"  // d_net_hmac, d_net_wipe
-#include "../../../../../../inc/djinterp/modules/net/c/codec/codec_hex.h"     // d_net_hex_encode
-#include "../../../../../../inc/djinterp/modules/net/c/net_common.h"          // connections
-#include "../../../../../../inc/djinterp/modules/net/c/smtp/smtp_common.h"    // replies
-#include "../../../../../../inc/djinterp/modules/net/c/smtp/smtp_reader.h"    // dj_smtp_reader
-#include "../../../../../../inc/djinterp/modules/net/c/tls/tls.h"             // TLS sessions
-#include "../../../../../../inc/djinterp/modules/net/c/tcp/tcp.h"             // connecting
+#include "../../../../../../inc/djinterp/modules/net/c/codec/codec_hex.h"  // d_net_hex_encode
+#include "../../../../../../inc/djinterp/modules/net/c/net_common.h"  // connections
+#include "../../../../../../inc/djinterp/modules/net/c/smtp/smtp_common.h"  // replies
+#include "../../../../../../inc/djinterp/modules/net/c/smtp/smtp_reader.h"  // dj_smtp_reader
+#include "../../../../../../inc/djinterp/modules/net/c/tls/tls.h"  // TLS sessions
+#include "../../../../../../inc/djinterp/modules/net/c/tcp/tcp.h"  // connecting
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t
 

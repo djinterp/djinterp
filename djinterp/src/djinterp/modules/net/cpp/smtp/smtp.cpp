@@ -33,14 +33,14 @@
 #include <string>     // std::string
 #include <vector>     // std::vector
 // djinterp
-#include "../../../../../../inc/djinterp/c/sync/dmutex.h"          // threads, lock
+#include "../../../../../../inc/djinterp/c/sync/dmutex.h"  // threads, lock
 #include "../../../../../../inc/djinterp/env/cpp/env_cpp98.h"      // exceptions
-#include "../../../../../../inc/djinterp/modules/net/cpp/net_common.hpp"       // connections
-#include "../../../../../../inc/djinterp/modules/net/c/smtp/smtp.h"          // the kernel
-#include "../../../../../../inc/djinterp/modules/net/c/tls/tls.h"            // TLS
-#include "../../../../../../inc/djinterp/modules/net/c/tls/tls_openssl.h"    // the engine
-#include "../../../../../../inc/djinterp/modules/net/c/tcp/tcp.h"            // TCP
-#include "../../../../../../inc/djinterp/modules/net/env/tcp/env_tcp.h"    // D_ENV_TCP_HAS_UNIX
+#include "../../../../../../inc/djinterp/modules/net/cpp/net_common.hpp"  // connections
+#include "../../../../../../inc/djinterp/modules/net/c/smtp/smtp.h"  // the kernel
+#include "../../../../../../inc/djinterp/modules/net/c/tls/tls.h"  // TLS
+#include "../../../../../../inc/djinterp/modules/net/c/tls/tls_openssl.h"  // the engine
+#include "../../../../../../inc/djinterp/modules/net/c/tcp/tcp.h"  // TCP
+#include "../../../../../../inc/djinterp/modules/net/env/tcp/env_tcp.h"  // D_ENV_TCP_HAS_UNIX
 
 
 NS_DJINTERP

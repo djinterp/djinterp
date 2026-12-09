@@ -34,9 +34,9 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../../../../inc/djinterp/c/djinterp.h"           // framework root
-#include "../../../../../../inc/djinterp/c/util/sink_common.h"   // dj_pack_text
-#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_fact.h"     // dj_ftp_time
+#include "../../../../../../inc/djinterp/c/djinterp.h"  // framework root
+#include "../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_fact.h"  // dj_ftp_time
 #include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_listing.h"  // dj_ftp_entry
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t

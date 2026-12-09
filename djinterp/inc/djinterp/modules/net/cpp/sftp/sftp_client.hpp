@@ -66,20 +66,20 @@ TABLE OF CONTENTS
 #include <string>     // std::string
 #include <utility>    // std::swap (C++11)
 // djinterp
-#include "../../../../cpp/djinterp.hpp" // framework root
-#include "../net_common.hpp"     // io_error
-#include "../../c/ssh/ssh_common.h"                     // dj_ssh_error
-#include "../../c/ssh/ssh_session.h"                    // dj_ssh_session
-#include "../../c/sftp/sftp_client.h"                         // the C client
-#include "../../c/sftp/sftp_common.h"                         // dj_sftp_error, records, flags
-#include "../../config/c/cfg_net.h"                    // D_INTERNAL_NET_REQUIRE_BACKENDS
+#include "../../../../cpp/djinterp.hpp"  // framework root
+#include "../net_common.hpp"             // io_error
+#include "../../c/ssh/ssh_common.h"      // dj_ssh_error
+#include "../../c/ssh/ssh_session.h"     // dj_ssh_session
+#include "../../c/sftp/sftp_client.h"    // the C client
+#include "../../c/sftp/sftp_common.h"    // dj_sftp_error, records, flags
+#include "../../config/c/cfg_net.h"      // D_INTERNAL_NET_REQUIRE_BACKENDS
 
 // the value-returning forms, from C++14: re_std's expected.hpp is not valid
 // C++11 on every compiler, its expected<void, E> declaring constexpr
 // functions that return void
 #include "../../c/net_common.h"                    // D_INTERNAL_NET_HAS_INT64
 // re_std
-#include "../../../../../re_std/cpp/cstdint/cstdint.hpp"     // uint32_t, uint64_t
+#include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // uint32_t, uint64_t
 #include "../../../../../re_std/cpp/expected/expected.hpp"  // re_std::expected
 
 // 64-bit floor: this header needs a 64-bit integer type, and compiles to

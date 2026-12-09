@@ -32,17 +32,17 @@
 * path:      /inc/djinterp/modules/net/c/lmtp/lmtp.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.11.27
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 #ifndef DJINTERP_C_NET_LMTP_H
 #define DJINTERP_C_NET_LMTP_H 1
 
 // djinterp
-#include "../../../../c/djinterp.h"             // framework root
-#include "../../env/smtp/env_smtp.h"            // D_ENV_SMTP_* detection
-#include "./lmtp_client.h"                     // client sessions
-#include "./lmtp_server.h"                     // server sessions
+#include "../../../../c/djinterp.h"   // framework root
+#include "../../env/smtp/env_smtp.h"  // D_ENV_SMTP_* detection
+#include "./lmtp_client.h"            // client sessions
+#include "./lmtp_server.h"            // server sessions
 
 
 #endif  // DJINTERP_C_NET_LMTP_H

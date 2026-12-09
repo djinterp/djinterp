@@ -17,11 +17,11 @@
 #include <stddef.h>   // size_t
 #include <string.h>   // memchr, strlen
 // djinterp
-#include "../../../../../../inc/djinterp/c/djinterp.h"            // framework root
-#include "../../../../../../inc/djinterp/c/util/sink_common.h"    // dj_pack_text
+#include "../../../../../../inc/djinterp/c/djinterp.h"  // framework root
+#include "../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text
 #include "../../../../../../inc/djinterp/modules/net/c/codec/codec_line.h"  // d_net_line_has_break
-#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_common.h"    // dj_ftp_error
-#include "./ftp_internal.h"                                 // shared helpers
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_common.h"  // dj_ftp_error
+#include "./ftp_internal.h"  // shared helpers
 
 
 //==============================================================================

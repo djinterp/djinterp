@@ -59,14 +59,14 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../../c/djinterp.h" // framework root
-#include "../net_common.h"         // dj_net_connection, dj_net_error
-#include "../ssh/ssh_channel.h"    // dj_ssh_channel
-#include "../ssh/ssh_common.h"     // dj_ssh_error
-#include "../ssh/ssh_session.h"    // dj_ssh_session
-#include "../ssh/ssh_wire.h"       // dj_ssh_writer
-#include "./sftp_common.h"         // dj_sftp_error, dj_sftp_attributes
-#include "../../config/c/cfg_net.h"                    // D_INTERNAL_NET_REQUIRE_BACKENDS
+#include "../../../../c/djinterp.h"  // framework root
+#include "../net_common.h"           // dj_net_connection, dj_net_error
+#include "../ssh/ssh_channel.h"      // dj_ssh_channel
+#include "../ssh/ssh_common.h"       // dj_ssh_error
+#include "../ssh/ssh_session.h"      // dj_ssh_session
+#include "../ssh/ssh_wire.h"         // dj_ssh_writer
+#include "./sftp_common.h"           // dj_sftp_error, dj_sftp_attributes
+#include "../../config/c/cfg_net.h"  // D_INTERNAL_NET_REQUIRE_BACKENDS
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // uint32_t, uint64_t
 

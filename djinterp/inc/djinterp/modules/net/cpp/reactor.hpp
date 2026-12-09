@@ -69,10 +69,10 @@ TABLE OF CONTENTS
 #define DJINTERP_NET_REACTOR_HPP 1
 
 // djinterp
-#include "../env/env_net.h"            // D_ENV_NET_HAS_EPOLL
-#include "./net_common.hpp"      // connection, io_error, endpoint
-#include "./tcp/tcp.hpp"         // socket_connection, tcp_acceptor
-#include "../config/c/cfg_net.h"                    // D_INTERNAL_NET_REQUIRE_BACKENDS
+#include "../env/env_net.h"       // D_ENV_NET_HAS_EPOLL
+#include "./net_common.hpp"       // connection, io_error, endpoint
+#include "./tcp/tcp.hpp"          // socket_connection, tcp_acceptor
+#include "../config/c/cfg_net.h"  // D_INTERNAL_NET_REQUIRE_BACKENDS
 
 
 // epoll is the readiness mechanism; without it there is nothing
@@ -99,7 +99,7 @@ TABLE OF CONTENTS
     #include <utility>  // std::move
 #endif  // D_MOVE_ENABLED
 // re_std
-#include "../../../../re_std/cpp/cstdint/cstdint.hpp"       // uint32_t, uint64_t
+#include "../../../../re_std/cpp/cstdint/cstdint.hpp"      // uint32_t, uint64_t
 #include "../../../../re_std/cpp/functional/function.hpp"  // re_std::function
 
 

@@ -26,13 +26,13 @@
 #include <stdlib.h>   // calloc, free, realloc
 #include <string.h>   // memchr, memcpy, strcmp, strlen
 // djinterp
-#include "../../../../../../inc/djinterp/c/util/sink_common.h"      // dj_pack_text
+#include "../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text
 #include "../../../../../../inc/djinterp/modules/net/c/codec/codec_digest.h"  // d_net_wipe
-#include "../../../../../../inc/djinterp/modules/net/c/codec/codec_line.h"    // d_net_line_is_clean
-#include "../../../../../../inc/djinterp/modules/net/c/net_common.h"          // connections
-#include "../../../../../../inc/djinterp/modules/net/c/smtp/smtp_common.h"    // replies
-#include "../../../../../../inc/djinterp/modules/net/c/smtp/smtp_reader.h"    // dj_smtp_reader
-#include "../../../../../../inc/djinterp/modules/net/c/tls/tls.h"             // TLS sessions
+#include "../../../../../../inc/djinterp/modules/net/c/codec/codec_line.h"  // d_net_line_is_clean
+#include "../../../../../../inc/djinterp/modules/net/c/net_common.h"  // connections
+#include "../../../../../../inc/djinterp/modules/net/c/smtp/smtp_common.h"  // replies
+#include "../../../../../../inc/djinterp/modules/net/c/smtp/smtp_reader.h"  // dj_smtp_reader
+#include "../../../../../../inc/djinterp/modules/net/c/tls/tls.h"  // TLS sessions
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // SIZE_MAX
 

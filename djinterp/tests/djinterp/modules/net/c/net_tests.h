@@ -19,8 +19,8 @@
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t
 // djinterp
-#include "./net_tests_assert.h"   // asserts
-#include "./net_tests_support.h"  // doubles
+#include "./net_tests_assert.h"                                     // asserts
+#include "./net_tests_support.h"                                    // doubles
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 
 

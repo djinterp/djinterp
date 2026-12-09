@@ -45,11 +45,11 @@ TABLE OF CONTENTS
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t
 // djinterp
-#include "../../../../c/djinterp.h" // framework root
-#include "./ssh_common.h"       // dj_ssh_error, dj_ssh_socket
-#include "./ssh_engine.h"       // dj_ssh_engine_vtable
-#include "./ssh_key.h"          // D_SSH_*_SIZE
-#include "./ssh_known_hosts.h"  // dj_ssh_host_match
+#include "../../../../c/djinterp.h"  // framework root
+#include "./ssh_common.h"            // dj_ssh_error, dj_ssh_socket
+#include "./ssh_engine.h"            // dj_ssh_engine_vtable
+#include "./ssh_key.h"               // D_SSH_*_SIZE
+#include "./ssh_known_hosts.h"       // dj_ssh_host_match
 
 
 D_EXTERN_C_BEGIN

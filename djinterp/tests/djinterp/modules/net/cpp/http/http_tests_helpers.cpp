@@ -17,8 +17,9 @@
 *                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/cpp/http/http.hpp"  // HTTP helpers
-#include "../../../../../../inc/djinterp/modules/net/cpp/net_url.hpp"    // URL helpers
-#include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"   // DTest's C face
+// djinterp
+#include "../../../../../../inc/djinterp/modules/net/cpp/net_url.hpp"  // URL helpers
+#include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 // std
 #include <cstddef>  // std::size_t
 #include <cstring>  // std::strcmp

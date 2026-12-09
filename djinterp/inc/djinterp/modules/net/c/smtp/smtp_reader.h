@@ -36,10 +36,10 @@ TABLE OF CONTENTS
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t
 // djinterp
-#include "../../../../c/djinterp.h" // framework root
-#include "../codec/codec_line.h"  // dj_net_line_buffer
-#include "../net_common.h"        // dj_net_connection, dj_net_error
-#include "./smtp_common.h"        // dj_smtp_error
+#include "../../../../c/djinterp.h"  // framework root
+#include "../codec/codec_line.h"     // dj_net_line_buffer
+#include "../net_common.h"           // dj_net_connection, dj_net_error
+#include "./smtp_common.h"           // dj_smtp_error
 
 
 D_EXTERN_C_BEGIN

@@ -33,10 +33,10 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../../../../inc/djinterp/c/djinterp.h"             // framework root
-#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_client.h"     // dj_ftp_client
-#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_command.h"    // dj_ftp_command
-#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_common.h"     // dj_ftp_error
+#include "../../../../../../inc/djinterp/c/djinterp.h"  // framework root
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_client.h"  // dj_ftp_client
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_command.h"  // dj_ftp_command
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_common.h"  // dj_ftp_error
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint16_t
 

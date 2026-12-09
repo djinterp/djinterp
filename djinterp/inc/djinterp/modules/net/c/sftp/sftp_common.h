@@ -84,12 +84,12 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../../c/djinterp.h"           // framework root
-#include "../../../../c/util/sink_common.h"   // dj_pack_text, dj_pack_bytes
-#include "../../config/c/sftp/cfg_sftp.h"                    // D_INTERNAL_SFTP_*
+#include "../../../../c/djinterp.h"          // framework root
+#include "../../../../c/util/sink_common.h"  // dj_pack_text, dj_pack_bytes
+#include "../../config/c/sftp/cfg_sftp.h"    // D_INTERNAL_SFTP_*
 #include "../ssh/ssh_wire.h"                 // dj_ssh_reader, dj_ssh_writer
 #include "../net_common.h"                   // dj_net_error
-#include "../../config/c/cfg_net.h"                          // D_INTERNAL_NET_REQUIRE_BACKENDS
+#include "../../config/c/cfg_net.h"          // D_INTERNAL_NET_REQUIRE_BACKENDS
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // uint8_t, uint32_t, uint64_t
 

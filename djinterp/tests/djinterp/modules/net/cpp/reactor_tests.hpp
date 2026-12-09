@@ -15,7 +15,7 @@
 #define DJINTERP_NET_REACTOR_TESTS_HPP 1
 
 // djinterp
-#include "../../../../../inc/djinterp/cpp/djinterp.hpp"     // framework root
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // dj_test_module_spec
 #include "../../../../../inc/djinterp/modules/net/cpp/reactor.hpp"  // the layer under test
 

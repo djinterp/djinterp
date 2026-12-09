@@ -21,10 +21,10 @@
 #include <stddef.h>   // size_t, NULL, offsetof
 #include <string.h>   // memchr, memcmp, memcpy, strchr, strlen
 // djinterp
-#include "../../../../../../inc/djinterp/c/djinterp.h"               // framework root
-#include "../../../../../../inc/djinterp/c/util/sink_common.h"       // d_sink_emit
-#include "../../../../../../inc/djinterp/modules/net/env/imap/env_imap.h" // D_ENV_IMAP_*
-#include "../../../../../../inc/djinterp/modules/net/c/net_common.h"   // d_net_ascii_*
+#include "../../../../../../inc/djinterp/c/djinterp.h"  // framework root
+#include "../../../../../../inc/djinterp/c/util/sink_common.h"  // d_sink_emit
+#include "../../../../../../inc/djinterp/modules/net/env/imap/env_imap.h"  // D_ENV_IMAP_*
+#include "../../../../../../inc/djinterp/modules/net/c/net_common.h"  // d_net_ascii_*
 #include "../../../../../../inc/djinterp/modules/net/c/codec/codec_base64.h"  // d_net_base64_*
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, int64_t,

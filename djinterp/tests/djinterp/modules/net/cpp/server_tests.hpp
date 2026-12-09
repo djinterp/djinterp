@@ -14,10 +14,10 @@
 #define DJINTERP_NET_SERVER_TESTS_HPP 1
 
 // djinterp
-#include "../../../../../inc/djinterp/cpp/djinterp.hpp"     // framework root
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // dj_test_module_spec
 #include "../../../../../inc/djinterp/modules/net/c/net_common.h"  // D_INTERNAL_NET_HAS_INT64
-#include "../../../../../inc/djinterp/modules/net/cpp/server.hpp"   // the layer under test
+#include "../../../../../inc/djinterp/modules/net/cpp/server.hpp"  // the layer under test
 
 
 NS_DJINTERP

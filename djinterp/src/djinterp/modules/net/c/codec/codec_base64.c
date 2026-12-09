@@ -19,9 +19,9 @@
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t, NULL
 // djinterp
-#include "../../../../../../inc/djinterp/c/djinterp.h"             // framework root
-#include "../../../../../../inc/djinterp/c/util/sink_common.h"     // dj_pack_bytes
-#include "../../../../../../inc/djinterp/modules/net/c/net_common.h"   // d_net_ascii_is_space
+#include "../../../../../../inc/djinterp/c/djinterp.h"  // framework root
+#include "../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_bytes
+#include "../../../../../../inc/djinterp/modules/net/c/net_common.h"  // d_net_ascii_is_space
 #include "../../../../../../inc/djinterp/modules/net/c/codec/codec_common.h"  // error codes
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t, uint32_t, SIZE_MAX

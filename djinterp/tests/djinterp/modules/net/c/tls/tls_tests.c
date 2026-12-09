@@ -12,6 +12,7 @@
 *                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "./tls_tests.h"  // the suite
+// djinterp
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 
 

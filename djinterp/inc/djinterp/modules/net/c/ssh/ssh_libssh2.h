@@ -25,8 +25,8 @@ TABLE OF CONTENTS
 #define DJINTERP_C_NET_SSH_LIBSSH2_H 1
 
 // djinterp
-#include "../../../../c/djinterp.h" // framework root
-#include "./ssh_engine.h"      // dj_ssh_engine_vtable
+#include "../../../../c/djinterp.h"  // framework root
+#include "./ssh_engine.h"            // dj_ssh_engine_vtable
 
 
 D_EXTERN_C_BEGIN

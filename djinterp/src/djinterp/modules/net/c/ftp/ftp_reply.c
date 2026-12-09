@@ -18,10 +18,10 @@
 #include <stddef.h>   // size_t, NULL
 #include <string.h>   // memcmp, memcpy, memset, strlen
 // djinterp
-#include "../../../../../../inc/djinterp/c/djinterp.h"             // framework root
+#include "../../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../../inc/djinterp/modules/net/c/net_common.h"  // d_net_ascii_is_digit
-#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_common.h"     // dj_ftp_error
-#include "./ftp_internal.h"                                  // shared helpers
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_common.h"  // dj_ftp_error
+#include "./ftp_internal.h"                             // shared helpers
 
 
 //==============================================================================

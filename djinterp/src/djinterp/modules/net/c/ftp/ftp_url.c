@@ -17,14 +17,14 @@
 #include <stddef.h>   // size_t
 #include <string.h>   // memchr, memset
 // djinterp
-#include "../../../../../../inc/djinterp/c/djinterp.h"             // framework root
-#include "../../../../../../inc/djinterp/c/util/sink_common.h"     // dj_pack_text
+#include "../../../../../../inc/djinterp/c/djinterp.h"  // framework root
+#include "../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text
 #include "../../../../../../inc/djinterp/modules/net/c/net_common.h"  // d_net_ascii_*
-#include "../../../../../../inc/djinterp/modules/net/c/codec/codec_line.h"   // d_net_line_is_clean
-#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_common.h"     // dj_ftp_error
-#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_security.h"   // dj_ftp_security
-#include "../../../../../../inc/djinterp/modules/net/c/net_url.h"            // d_net_url_decode, d_net_url_encode
-#include "./ftp_internal.h"                                  // shared helpers
+#include "../../../../../../inc/djinterp/modules/net/c/codec/codec_line.h"  // d_net_line_is_clean
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_common.h"  // dj_ftp_error
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_security.h"  // dj_ftp_security
+#include "../../../../../../inc/djinterp/modules/net/c/net_url.h"  // d_net_url_decode, d_net_url_encode
+#include "./ftp_internal.h"  // shared helpers
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint16_t
 

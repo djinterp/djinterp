@@ -14,6 +14,7 @@
 *                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "./pop_tests.h"  // the suite
+// djinterp
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 // std
 #include <string.h>  // memcmp

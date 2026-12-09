@@ -18,13 +18,13 @@
 #include <stddef.h>   // size_t, NULL
 #include <string.h>   // memset
 // djinterp
-#include "../../../../../../inc/djinterp/c/djinterp.h"             // framework root
-#include "../../../../../../inc/djinterp/c/util/sink_common.h"     // dj_pack_text
+#include "../../../../../../inc/djinterp/c/djinterp.h"  // framework root
+#include "../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text
 #include "../../../../../../inc/djinterp/modules/net/c/net_common.h"  // d_net_ascii_*
-#include "../../../../../../inc/djinterp/modules/net/c/codec/codec_line.h"   // d_net_line_chomp
-#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_fact.h"       // dj_ftp_time
-#include "./ftp_internal.h"                                  // text helpers
-#include "./ftp_listing_internal.h"                          // listing helpers
+#include "../../../../../../inc/djinterp/modules/net/c/codec/codec_line.h"  // d_net_line_chomp
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_fact.h"  // dj_ftp_time
+#include "./ftp_internal.h"                                     // text helpers
+#include "./ftp_listing_internal.h"  // listing helpers
 
 
 //==============================================================================

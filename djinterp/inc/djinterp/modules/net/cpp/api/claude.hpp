@@ -60,10 +60,11 @@ TABLE OF CONTENTS
 #include <string>   // std::string
 #include <vector>   // std::vector
 // djinterp - libcurl transport (pulls http.hpp: neutral vocabulary and types)
-#include "../../c/net_common.h"                    // d_net_ascii_is_space
-#include "../../c/codec/codec_hex.h"                      // d_net_hex_digit, d_net_hex_value
-#include "../../c/codec/codec_line.h"                     // d_net_line_find
-#include "../curl/curl.hpp"        // curl::perform, perform_stream, body_sink
+// djinterp
+#include "../../c/net_common.h"        // d_net_ascii_is_space
+#include "../../c/codec/codec_hex.h"   // d_net_hex_digit, d_net_hex_value
+#include "../../c/codec/codec_line.h"  // d_net_line_find
+#include "../curl/curl.hpp"  // curl::perform, perform_stream, body_sink
 // re_std
 #include "../../../../../re_std/cpp/functional/function.hpp"  // re_std::function
 

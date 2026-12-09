@@ -13,6 +13,7 @@
 *                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "./net_tests.h"  // corresponding header
+// djinterp
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 // std
 #include <string.h>  // memcmp, strcmp

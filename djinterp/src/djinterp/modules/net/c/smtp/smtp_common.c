@@ -20,10 +20,10 @@
 #include <stdio.h>    // snprintf
 #include <string.h>   // memchr, memcpy, strchr, strlen
 // djinterp
-#include "../../../../../../inc/djinterp/c/util/sink_common.h"      // dj_pack_bytes, dj_pack_text
-#include "../../../../../../inc/djinterp/modules/net/c/net_common.h"   // d_net_ascii_*
+#include "../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_bytes, dj_pack_text
+#include "../../../../../../inc/djinterp/modules/net/c/net_common.h"  // d_net_ascii_*
 #include "../../../../../../inc/djinterp/modules/net/c/codec/codec_base64.h"  // d_net_base64_*
-#include "../../../../../../inc/djinterp/modules/net/c/codec/codec_hex.h"     // d_net_hex_is_digit
+#include "../../../../../../inc/djinterp/modules/net/c/codec/codec_hex.h"  // d_net_hex_is_digit
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // SIZE_MAX
 

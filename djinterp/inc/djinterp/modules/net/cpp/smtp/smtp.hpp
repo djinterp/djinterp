@@ -97,23 +97,24 @@ TABLE OF CONTENTS
 #include <string>   // std::string
 #include <vector>   // std::vector
 // djinterp
-#include "../../../../cpp/djinterp.hpp" // framework root
-#include "../net_common.hpp"   // net::connection
-#include "../../config/c/cfg_net.h"                    // D_INTERNAL_NET_REQUIRE_BACKENDS
+#include "../../../../cpp/djinterp.hpp"  // framework root
+#include "../net_common.hpp"             // net::connection
+#include "../../config/c/cfg_net.h"      // D_INTERNAL_NET_REQUIRE_BACKENDS
 // the C kernel comes after net.hpp: in C++, GCC's <stdbool.h> defines _Bool
 // as a macro, which breaks the `_Bool` template parameter of
 // core/binary/decode.hpp (reached through net.hpp) if it is seen first
-#include "../../c/smtp/smtp.h"                                // the C SMTP kernel
-#include "../../c/net_common.h"                        // D_INTERNAL_NET_HAS_INT64
-#include "../../c/tls/tls.h"                          // dj_tls_context
-#include "../tls/tls.hpp"      // tls_lease
+// djinterp
+#include "../../c/smtp/smtp.h"   // the C SMTP kernel
+#include "../../c/net_common.h"  // D_INTERNAL_NET_HAS_INT64
+#include "../../c/tls/tls.h"     // dj_tls_context
+#include "../tls/tls.hpp"        // tls_lease
 #if (D_MOVE_ENABLED == 1)
     // std
     #include <memory>  // std::unique_ptr, for attach
 #endif  // D_MOVE_ENABLED
 // re_std
-#include "../../../../../re_std/cpp/expected/expected.hpp"      // re_std::expected
-#include "../../../../../re_std/cpp/functional/function.hpp"    // re_std::function
+#include "../../../../../re_std/cpp/expected/expected.hpp"  // re_std::expected
+#include "../../../../../re_std/cpp/functional/function.hpp"  // re_std::function
 #include "../../../../../re_std/cpp/string_view/string_view_typedefs.hpp"  // string_view
 
 // 64-bit floor: this header needs a 64-bit integer type, and compiles to

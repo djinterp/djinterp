@@ -74,13 +74,13 @@ TABLE OF CONTENTS
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t
 // djinterp
-#include "../../../../c/djinterp.h" // framework root
-#include "../net_common.h"     // dj_net_connection
-#include "../tls/tls.h"        // dj_tls_context, dj_tls_session
-#include "../tcp/tcp.h"        // dj_tcp_connection
-#include "./smtp_common.h"     // replies, capabilities, errors
-#include "./smtp_reader.h"     // dj_smtp_reader
-#include "../../config/c/cfg_net.h"                    // D_INTERNAL_NET_REQUIRE_BACKENDS
+#include "../../../../c/djinterp.h"  // framework root
+#include "../net_common.h"           // dj_net_connection
+#include "../tls/tls.h"              // dj_tls_context, dj_tls_session
+#include "../tcp/tcp.h"              // dj_tcp_connection
+#include "./smtp_common.h"           // replies, capabilities, errors
+#include "./smtp_reader.h"           // dj_smtp_reader
+#include "../../config/c/cfg_net.h"  // D_INTERNAL_NET_REQUIRE_BACKENDS
 
 // 64-bit floor: this header needs a 64-bit integer type, and compiles to
 // nothing where the build has none - ISO strict C++98 wherever int64_t is

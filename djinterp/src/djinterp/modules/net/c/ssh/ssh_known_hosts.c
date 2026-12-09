@@ -20,14 +20,14 @@
 #include <stdlib.h>   // malloc, free
 #include <string.h>   // memcmp, memcpy, strchr, strcmp
 // djinterp
-#include "../../../../../../inc/djinterp/c/djinterp.h"              // framework root
-#include "../../../../../../inc/djinterp/c/util/sink_common.h"      // dj_pack_bytes, dj_pack_text
-#include "../../../../../../inc/djinterp/modules/net/c/net_common.h"   // d_net_ascii_lower, d_net_ascii_is_blank
+#include "../../../../../../inc/djinterp/c/djinterp.h"  // framework root
+#include "../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_bytes, dj_pack_text
+#include "../../../../../../inc/djinterp/modules/net/c/net_common.h"  // d_net_ascii_lower, d_net_ascii_is_blank
 #include "../../../../../../inc/djinterp/modules/net/c/codec/codec_base64.h"  // d_net_base64_*
 #include "../../../../../../inc/djinterp/modules/net/c/codec/codec_digest.h"  // d_net_hmac
-#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_key.h"         // d_ssh_key_type, d_ssh_random
-#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_wire.h"        // d_ssh_name_list_contains
-#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_internal.h"    // d_ssh_internal_*
+#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_key.h"  // d_ssh_key_type, d_ssh_random
+#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_wire.h"  // d_ssh_name_list_contains
+#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_internal.h"  // d_ssh_internal_*
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t, SIZE_MAX
 

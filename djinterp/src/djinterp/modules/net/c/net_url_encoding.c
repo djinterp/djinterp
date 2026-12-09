@@ -15,7 +15,7 @@
 #include "../../../../../inc/djinterp/modules/net/c/net_url.h"  // corresponding header
 // djinterp
 #include "../../../../../inc/djinterp/modules/net/c/codec/codec_hex.h"  // d_net_hex_*
-#include "./net_url_internal.h"                         // shared helpers
+#include "./net_url_internal.h"  // shared helpers
 
 
 /*

@@ -29,10 +29,10 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../../c/djinterp.h"     // framework root
-#include "../../../../c/util/sink_common.h" // dj_pack_bytes, dj_pack_text
-#include "./codec_common.h"            // dj_net_codec_error
-#include "../net_common.h"             // dj_net_hex_flag, the single digits
+#include "../../../../c/djinterp.h"          // framework root
+#include "../../../../c/util/sink_common.h"  // dj_pack_bytes, dj_pack_text
+#include "./codec_common.h"                  // dj_net_codec_error
+#include "../net_common.h"  // dj_net_hex_flag, the single digits
 
 
 D_EXTERN_C_BEGIN

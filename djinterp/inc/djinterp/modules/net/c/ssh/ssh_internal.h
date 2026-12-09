@@ -38,10 +38,10 @@ TABLE OF CONTENTS
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t
 // djinterp
-#include "../../../../c/djinterp.h" // framework root
-#include "./ssh_common.h"       // dj_ssh_error
-#include "./ssh_known_hosts.h"  // dj_ssh_host_match
-#include "./ssh_session.h"      // dj_ssh_session
+#include "../../../../c/djinterp.h"  // framework root
+#include "./ssh_common.h"            // dj_ssh_error
+#include "./ssh_known_hosts.h"       // dj_ssh_host_match
+#include "./ssh_session.h"           // dj_ssh_session
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // uint32_t, uint64_t
 

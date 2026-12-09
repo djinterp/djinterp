@@ -33,10 +33,10 @@ TABLE OF CONTENTS
 // std
 #include <stdbool.h>  // bool
 // djinterp
-#include "../../../../c/djinterp.h" // framework root
-#include "./ssh_common.h"      // dj_ssh_error
-#include "./ssh_engine.h"      // fn_ssh_prompt
-#include "./ssh_session.h"     // dj_ssh_session
+#include "../../../../c/djinterp.h"  // framework root
+#include "./ssh_common.h"            // dj_ssh_error
+#include "./ssh_engine.h"            // fn_ssh_prompt
+#include "./ssh_session.h"           // dj_ssh_session
 
 
 D_EXTERN_C_BEGIN

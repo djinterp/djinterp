@@ -88,9 +88,9 @@ TABLE OF CONTENTS
 #include <utility>  // std::pair
 #include <vector>   // std::vector
 // djinterp
-#include "../../../../cpp/djinterp.hpp" // framework root
-#include "../net_common.hpp"   // NS_NET, the net C++ layer
-#include "../../c/http/http.h"                              // the C vocabulary
+#include "../../../../cpp/djinterp.hpp"  // framework root
+#include "../net_common.hpp"             // NS_NET, the net C++ layer
+#include "../../c/http/http.h"           // the C vocabulary
 
 
 NS_DJINTERP

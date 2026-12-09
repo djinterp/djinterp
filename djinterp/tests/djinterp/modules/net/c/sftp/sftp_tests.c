@@ -37,12 +37,12 @@
 #include <sys/socket.h>  // socketpair
 #include <unistd.h>      // read, write, close
 // djinterp
-#include "../../../../../../inc/djinterp/c/dstdlib.h"                   // d_getenv_copy
+#include "../../../../../../inc/djinterp/c/dstdlib.h"  // d_getenv_copy
 #include "../../../../../../inc/djinterp/modules/net/c/net_common.h"  // dj_net_connection
-#include "../../../../../../inc/djinterp/modules/net/c/sftp/sftp.h"   // d_sftp_*
-#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh.h"     // d_ssh_*
-#include "../../../../../../inc/djinterp/modules/net/c/tcp/tcp.h"     // dj_tcp_connection
-#include "../net_tests_ssh_toy.h"                     // the toy SSH engine
+#include "../../../../../../inc/djinterp/modules/net/c/sftp/sftp.h"  // d_sftp_*
+#include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh.h"    // d_ssh_*
+#include "../../../../../../inc/djinterp/modules/net/c/tcp/tcp.h"  // dj_tcp_connection
+#include "../net_tests_ssh_toy.h"  // the toy SSH engine
 
 
 // g_suite

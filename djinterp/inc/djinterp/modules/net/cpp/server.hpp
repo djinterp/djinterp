@@ -69,13 +69,13 @@ TABLE OF CONTENTS
 #include <string>   // std::string
 #include <vector>   // std::vector
 // djinterp
-#include "../../../c/sync/dmutex.h"     // d_thread_create, dj_mutex_t, dj_cond_t
-#include "../c/net_common.h"                    // d_net_ascii_lower
-#include "../c/codec/codec_hex.h"                      // d_net_hex_value
-#include "../c/codec/codec_line.h"                     // d_net_line_find
-#include "./http/http.hpp"        // request, response, headers
-#include "./net_common.hpp"       // connection, open_result, write_all
-#include "./tcp/tcp.hpp"          // tcp_acceptor, the default transport
+#include "../../../c/sync/dmutex.h"  // d_thread_create, dj_mutex_t, dj_cond_t
+#include "../c/net_common.h"         // d_net_ascii_lower
+#include "../c/codec/codec_hex.h"    // d_net_hex_value
+#include "../c/codec/codec_line.h"   // d_net_line_find
+#include "./http/http.hpp"           // request, response, headers
+#include "./net_common.hpp"          // connection, open_result, write_all
+#include "./tcp/tcp.hpp"             // tcp_acceptor, the default transport
 // re_std
 #include "../../../../re_std/cpp/functional/function.hpp"  // re_std::function
 

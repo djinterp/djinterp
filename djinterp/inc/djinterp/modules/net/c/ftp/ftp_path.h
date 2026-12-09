@@ -28,8 +28,8 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../../c/djinterp.h" // framework root
-#include "./ftp_common.h"      // dj_ftp_error, dj_ftp_buffer
+#include "../../../../c/djinterp.h"  // framework root
+#include "./ftp_common.h"            // dj_ftp_error, dj_ftp_buffer
 
 
 // Linkage: declared inside D_EXTERN_C_BEGIN / D_EXTERN_C_END so that C++

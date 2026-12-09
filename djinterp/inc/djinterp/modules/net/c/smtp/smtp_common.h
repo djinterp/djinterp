@@ -77,9 +77,9 @@ TABLE OF CONTENTS
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t
 // djinterp
-#include "../../../../c/djinterp.h" // framework root
-#include "../net_common.h"     // dj_net_error
-#include "../tls/tls.h"        // dj_tls_error
+#include "../../../../c/djinterp.h"  // framework root
+#include "../net_common.h"           // dj_net_error
+#include "../tls/tls.h"              // dj_tls_error
 
 
 D_EXTERN_C_BEGIN

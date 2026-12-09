@@ -22,12 +22,12 @@
 #include <stddef.h>   // size_t, NULL
 #include <string.h>   // memset, strlen
 // djinterp
-#include "../../../../../../inc/djinterp/c/djinterp.h"                   // framework root
-#include "../../../../../../inc/djinterp/c/util/sink_common.h"           // dj_pack_text
-#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_client.h"   // the FTP client
+#include "../../../../../../inc/djinterp/c/djinterp.h"  // framework root
+#include "../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_client.h"  // the FTP client
 #include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_options.h"  // dj_ftp_options
-#include "../../../../../../inc/djinterp/modules/net/c/net_common.h"       // dj_net_error
-#include "../../../../../../inc/djinterp/modules/net/c/tls/tls.h"          // the kernel
+#include "../../../../../../inc/djinterp/modules/net/c/net_common.h"  // dj_net_error
+#include "../../../../../../inc/djinterp/modules/net/c/tls/tls.h"  // the kernel
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t
 

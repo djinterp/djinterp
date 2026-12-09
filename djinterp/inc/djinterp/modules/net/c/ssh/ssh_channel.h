@@ -42,11 +42,11 @@ TABLE OF CONTENTS
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t
 // djinterp
-#include "../../../../c/djinterp.h" // framework root
-#include "../net_common.h"     // dj_net_connection
-#include "./ssh_common.h"      // dj_ssh_error
-#include "./ssh_engine.h"      // dj_ssh_stream
-#include "./ssh_session.h"     // dj_ssh_session
+#include "../../../../c/djinterp.h"  // framework root
+#include "../net_common.h"           // dj_net_connection
+#include "./ssh_common.h"            // dj_ssh_error
+#include "./ssh_engine.h"            // dj_ssh_stream
+#include "./ssh_session.h"           // dj_ssh_session
 
 
 D_EXTERN_C_BEGIN

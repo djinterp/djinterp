@@ -22,7 +22,7 @@
 * path:      /inc/djinterp/modules/net/env/pop/env_pop.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.25
-*                                                            revised: 2026.09.29
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -70,9 +70,9 @@ TABLE OF CONTENTS
 #define DJINTERP_ENV_NET_POP_ENV_POP_H 1
 
 // djinterp
-#include "../../../../env/env.h" // D_ENV_OS_ID, D_ENV_IS_OS_WINDOWS
-#include "../env_net.h"        // D_ENV_NET_HAS_INCLUDE, D_ENV_NET_CAN_TCP
-#include "../tls/env_tls.h"    // D_ENV_TLS_AVAILABLE
+#include "../../../../env/env.h"  // D_ENV_OS_ID, D_ENV_IS_OS_WINDOWS
+#include "../env_net.h"           // D_ENV_NET_HAS_INCLUDE, D_ENV_NET_CAN_TCP
+#include "../tls/env_tls.h"       // D_ENV_TLS_AVAILABLE
 #include "../curl/env_curl.h"  // D_ENV_CURL_AVAILABLE, D_ENV_CURL_VERSION_NUM
 
 

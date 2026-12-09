@@ -30,8 +30,8 @@ TABLE OF CONTENTS
 #define DJINTERP_C_NET_TLS_OPENSSL_H 1
 
 // djinterp
-#include "../../../../c/djinterp.h" // framework root
-#include "./tls.h"             // dj_tls_engine
+#include "../../../../c/djinterp.h"  // framework root
+#include "./tls.h"                   // dj_tls_engine
 
 
 D_EXTERN_C_BEGIN

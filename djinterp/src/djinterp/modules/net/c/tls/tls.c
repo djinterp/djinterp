@@ -19,11 +19,11 @@
 // std
 #include <string.h>  // memchr, memcmp, memcpy, memmove, memset, strlen
 // djinterp
-#include "../../../../../../inc/djinterp/modules/net/env/ssl/env_ssl.h" // D_ENV_SSL_CA_FILES
+#include "../../../../../../inc/djinterp/modules/net/env/ssl/env_ssl.h"  // D_ENV_SSL_CA_FILES
 #include "../../../../../../inc/djinterp/modules/net/c/codec/codec_base64.h"  // d_net_base64_decode
 #include "../../../../../../inc/djinterp/modules/net/c/codec/codec_digest.h"  // d_net_digest_*
-#include "../../../../../../inc/djinterp/modules/net/c/codec/codec_hex.h"     // d_net_hex_*
-#include "../../../../../../inc/djinterp/modules/net/c/net_common.h"          // connections
+#include "../../../../../../inc/djinterp/modules/net/c/codec/codec_hex.h"  // d_net_hex_*
+#include "../../../../../../inc/djinterp/modules/net/c/net_common.h"  // connections
 
 
 //==============================================================================

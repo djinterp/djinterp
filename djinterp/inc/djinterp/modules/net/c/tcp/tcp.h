@@ -68,9 +68,9 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../../c/djinterp.h"         // framework root
-#include "../../config/c/tcp/cfg_tcp.h"                    // D_INTERNAL_TCP_*
-#include "../net_common.h"                 // dj_net_connection, dj_net_endpoint
+#include "../../../../c/djinterp.h"      // framework root
+#include "../../config/c/tcp/cfg_tcp.h"  // D_INTERNAL_TCP_*
+#include "../net_common.h"               // dj_net_connection, dj_net_endpoint
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // intptr_t
 

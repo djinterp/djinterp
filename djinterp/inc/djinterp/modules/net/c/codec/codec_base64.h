@@ -40,9 +40,9 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../../c/djinterp.h"     // framework root
-#include "../../../../c/util/sink_common.h" // dj_pack_bytes, dj_pack_text
-#include "./codec_common.h"            // dj_net_codec_error
+#include "../../../../c/djinterp.h"          // framework root
+#include "../../../../c/util/sink_common.h"  // dj_pack_bytes, dj_pack_text
+#include "./codec_common.h"                  // dj_net_codec_error
 
 
 D_EXTERN_C_BEGIN

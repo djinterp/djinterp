@@ -15,9 +15,9 @@
 #define DJINTERP_NET_CLIENT_TESTS_HPP 1
 
 // djinterp
-#include "../../../../../inc/djinterp/cpp/djinterp.hpp"     // framework root
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // dj_test_module_spec
-#include "../../../../../inc/djinterp/modules/net/cpp/client.hpp"   // the layer under test
+#include "../../../../../inc/djinterp/modules/net/cpp/client.hpp"  // the layer under test
 
 
 NS_DJINTERP

@@ -36,7 +36,7 @@
 #include <unistd.h>  // close, getpid
 // djinterp
 #include "../../../../../../inc/djinterp/c/sync/dmutex.h"  // d_thread_create
-#include "./tls_test_certificate.hpp"                 // the certificate
+#include "./tls_test_certificate.hpp"                      // the certificate
 #if (D_MOVE_ENABLED == 1)
     // std
     #include <utility>  // std::move

@@ -20,13 +20,14 @@
 *                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "./ftps_tests.h"          // the suite
+// djinterp
 #include "./ftps_tests_support.h"  // the server, the toy engine
 // std
 #include <stdbool.h>  // bool, true, false
 #include <stddef.h>   // size_t
 #include <string.h>   // memcpy, memcmp
 // djinterp
-#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp.h"    // d_ftp_client_*
+#include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp.h"  // d_ftp_client_*
 #include "../../../../../../inc/djinterp/modules/net/c/ftps/ftps.h"  // d_ftps_client_*
 #include "../../../../../../inc/djinterp/modules/net/c/tls/tls.h"  // d_tls_session_info
 

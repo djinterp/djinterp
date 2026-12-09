@@ -48,8 +48,8 @@ TABLE OF CONTENTS
 #include <stddef.h>   // size_t
 // djinterp
 #include "../../../../../../inc/djinterp/modules/net/c/smtp/smtp.h"  // the kernel
-#include "../net_tests_peer.h"                       // peer, toy engine
-#include "../net_tests_assert.h"                  // asserts
+#include "../net_tests_peer.h"  // peer, toy engine
+#include "../net_tests_assert.h"  // asserts
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 
 

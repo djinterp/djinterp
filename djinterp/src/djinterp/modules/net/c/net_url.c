@@ -21,8 +21,8 @@
 #include <string.h>  // memcmp, memset, strchr
 // djinterp
 #include "../../../../../inc/djinterp/modules/net/c/net_common.h"  // d_net_ascii_is_*
-#include "../../../../../inc/djinterp/modules/net/c/codec/codec_hex.h"    // d_net_hex_is_digit
-#include "./net_url_internal.h"                           // shared helpers
+#include "../../../../../inc/djinterp/modules/net/c/codec/codec_hex.h"  // d_net_hex_is_digit
+#include "./net_url_internal.h"  // shared helpers
 
 
 /*

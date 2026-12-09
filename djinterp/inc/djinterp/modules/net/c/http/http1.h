@@ -55,9 +55,9 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../../c/djinterp.h"     // framework root
-#include "../../../../c/util/sink_common.h" // dj_pack_text
-#include "./http.h"                    // dj_http_error, methods, versions
+#include "../../../../c/djinterp.h"          // framework root
+#include "../../../../c/util/sink_common.h"  // dj_pack_text
+#include "./http.h"                          // dj_http_error, methods, versions
 
 
 D_EXTERN_C_BEGIN

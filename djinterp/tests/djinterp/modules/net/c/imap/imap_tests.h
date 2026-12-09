@@ -47,8 +47,8 @@ TABLE OF CONTENTS
 #include <stddef.h>   // size_t
 // djinterp
 #include "../../../../../../inc/djinterp/c/util/sink_common.h"  // sinks, spans
-#include "../../../../../../inc/djinterp/modules/net/c/imap/imap.h"       // the kernel
-#include "../net_tests_assert.h"                       // asserts
+#include "../../../../../../inc/djinterp/modules/net/c/imap/imap.h"  // the kernel
+#include "../net_tests_assert.h"  // asserts
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 
 
