@@ -3,19 +3,19 @@
 *
 * The built-in writer's serialization primitives.
 *   Defines what pdf_builtin_backend.h declares, byte for byte with the C++
-* helpers in pdf_builtin_backend.hpp. Every emitter follows snprintf: it
-* writes at most `_out_capacity - 1` bytes and a terminator when there is any
-* room, and returns the length the whole result needs, so a NULL buffer
-* measures. Numbers are written by d_ostream_write_double
-* (c/text/ostream_format.h), as "%g" writes them in the C locale whatever the
-* program's locale (the decimal-point ruling, stream 1), onto a stream over
-* the caller's buffer (d_ostream_init_fixed), whose contract is snprintf's.
+* helpers in pdf_builtin_backend.hpp. Every emitter follows snprintf: it writes
+* at most `_out_capacity - 1` bytes and a terminator when there is any room, and
+* returns the length the whole result needs, so a NULL buffer measures. Numbers
+* are written by d_ostream_write_double (c/text/ostream_format.h), as "%g"
+* writes them in the C locale whatever the program's locale (the decimal-point
+* ruling, stream 1), onto a stream over the caller's buffer
+* (d_ostream_init_fixed), whose contract is snprintf's.
 *
 *
 * path:      /src/djinterp/c/util/pdf/pdf_builtin_backend.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.11.05
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/pdf/pdf_builtin_backend.h"  // corresponding header
 // std
@@ -24,21 +24,25 @@
 #include <string.h>  // memcpy
 #include <time.h>    // time, localtime, gmtime, strftime
 // djinterp
-#include "../../../../../inc/djinterp/c/util/ostream/ostream.h"
-                                    // d_ostream_init_fixed, d_ostream_write
-#include "../../../../../inc/djinterp/c/text/ostream_format.h"
-                                    // d_ostream_write_double
+#include "../../../../../inc/djinterp/c/util/ostream/ostream.h"  // dj_ostream
+#include "../../../../../inc/djinterp/c/text/ostream_format.h"  // dj_ostream
+#include "../../../../../inc/djinterp/c/util/pdf/pdf_primitives.h"  // dj_pdf_color
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, int64_t
 
 
-/*
-d_internal_pdf_put
-  Appends one byte at *_length if it fits below the terminator, and counts it
-whether or not it did.
-*/
+/**
+ * @brief Appends one byte at *_length if it fits below the terminator, and
+ *        counts it whether or not it did.
+ *
+ * @param[out]    _out           the buffer; may be NULL.
+ * @param[in]     _out_capacity  its size in bytes.
+ * @param[in,out] _length        the bytes counted so far; moved on by one.
+ * @param[in]     _c             the byte.
+ */
 static
-void d_internal_pdf_put(
+void
+d_internal_pdf_put(
     char*   _out,
     size_t  _out_capacity,
     size_t* _length,
@@ -56,13 +60,17 @@ void d_internal_pdf_put(
     return;
 }
 
-/*
-d_internal_pdf_terminate
-  Terminates what was written: at the full length when it fit, at the last
-byte of the buffer when it did not.
-*/
+/**
+ * @brief Terminates what was written: at the full length when it fit, at the
+ *        last byte of the buffer when it did not.
+ *
+ * @param[out] _out           the buffer; may be NULL.
+ * @param[in]  _out_capacity  its size in bytes; 0 writes nothing.
+ * @param[in]  _length        the bytes counted.
+ */
 static
-void d_internal_pdf_terminate(
+void
+d_internal_pdf_terminate(
     char*  _out,
     size_t _out_capacity,
     size_t _length
@@ -82,7 +90,8 @@ d_pdf_escape_text
   The C++ escape: a backslash before ( ) and \, printable ASCII as itself,
 and every other byte as a three-digit octal escape.
 */
-size_t d_pdf_escape_text(
+size_t
+d_pdf_escape_text(
     const char* _text,
     size_t      _length,
     char*       _out,
@@ -92,7 +101,10 @@ size_t d_pdf_escape_text(
     size_t length = 0u;
 
     // escape each byte
-    for (size_t i = 0u; (_text != NULL) && (i < _length); ++i)
+    for (size_t i = 0u;
+         ( (_text != NULL) &&
+           (i < _length) );
+         ++i)
     {
         const unsigned char c = (unsigned char)_text[i];
 
@@ -100,50 +112,80 @@ size_t d_pdf_escape_text(
              (c == ')') ||
              (c == '\\') )
         {
-            d_internal_pdf_put(_out, _out_capacity, &length, '\\');
-            d_internal_pdf_put(_out, _out_capacity, &length, (char)c);
+            d_internal_pdf_put(_out,
+                               _out_capacity,
+                               &length,
+                               '\\');
+            d_internal_pdf_put(_out,
+                               _out_capacity,
+                               &length,
+                               (char)c);
         }
         else if ( (c >= 0x20u) &&
                   (c <= 0x7Eu) )
         {
-            d_internal_pdf_put(_out, _out_capacity, &length, (char)c);
+            d_internal_pdf_put(_out,
+                               _out_capacity,
+                               &length,
+                               (char)c);
         }
         else
         {
-            d_internal_pdf_put(_out, _out_capacity, &length, '\\');
-            d_internal_pdf_put(_out, _out_capacity, &length,
+            d_internal_pdf_put(_out,
+                               _out_capacity,
+                               &length,
+                               '\\');
+            d_internal_pdf_put(_out,
+                               _out_capacity,
+                               &length,
                                (char)('0' + ((c >> 6) & 0x3u)));
-            d_internal_pdf_put(_out, _out_capacity, &length,
+            d_internal_pdf_put(_out,
+                               _out_capacity,
+                               &length,
                                (char)('0' + ((c >> 3) & 0x7u)));
-            d_internal_pdf_put(_out, _out_capacity, &length,
+            d_internal_pdf_put(_out,
+                               _out_capacity,
+                               &length,
                                (char)('0' + (c & 0x7u)));
         }
     }
 
-    d_internal_pdf_terminate(_out, _out_capacity, length);
+    d_internal_pdf_terminate(_out,
+                             _out_capacity,
+                             length);
 
     return length;
 }
 
-/*
-d_internal_pdf_print_length
-  An snprintf result as a length, with an encoding error read as nothing.
-*/
+/**
+ * @brief An snprintf result as a length, with an encoding error read as
+ *        nothing.
+ *
+ * @param[in] _written  snprintf's result.
+ * @return the result, or 0 for a negative one.
+ */
 static
-size_t d_internal_pdf_print_length(
+size_t
+d_internal_pdf_print_length(
     int _written
 )
 {
     return (_written > 0) ? (size_t)_written : 0u;
 }
 
-/*
-d_internal_pdf_fixed
-  Opens a stream over the caller's buffer with snprintf's contract: a NULL
-buffer, or no room, only counts.
-*/
+/**
+ * @brief Opens a stream over the caller's buffer with snprintf's contract: a
+ *        NULL buffer, or no room, only counts.
+ *
+ * @param[out] _os            the stream to open.
+ * @param[out] _fixed         the fixed buffer's record, for as long as the
+ *                            stream.
+ * @param[out] _out           the caller's buffer; may be NULL.
+ * @param[in]  _out_capacity  its size in bytes.
+ */
 static
-void d_internal_pdf_fixed(
+void
+d_internal_pdf_fixed(
     struct dj_ostream*       _os,
     struct dj_ostream_fixed* _fixed,
     char*                    _out,
@@ -159,14 +201,17 @@ void d_internal_pdf_fixed(
     return;
 }
 
-/*
-d_internal_pdf_finish
-  Closes a stream opened by d_internal_pdf_fixed and returns the length the
-whole output needed, terminator excluded, which a fixed stream counts past
-its array.
-*/
+/**
+ * @brief Closes a stream opened by d_internal_pdf_fixed and returns the length
+ *        the whole output needed, terminator excluded, which a fixed stream
+ *        counts past its array.
+ *
+ * @param[in,out] _os  the stream.
+ * @return the length the output needed, without its terminator.
+ */
 static
-size_t d_internal_pdf_finish(
+size_t
+d_internal_pdf_finish(
     struct dj_ostream* _os
 )
 {
@@ -182,7 +227,8 @@ d_pdf_num
   "%g"'s bytes in the C locale, through d_ostream_write_double: 'g' with
 printf's default precision, and the decimal point always '.'.
 */
-size_t d_pdf_num(
+size_t
+d_pdf_num(
     double _value,
     char*  _out,
     size_t _out_capacity
@@ -191,18 +237,29 @@ size_t d_pdf_num(
     struct dj_ostream       os;
     struct dj_ostream_fixed fixed;
 
-    d_internal_pdf_fixed(&os, &fixed, _out, _out_capacity);
-    (void)d_ostream_write_double(&os, _value, 'g', -1);
+    d_internal_pdf_fixed(&os,
+                         &fixed,
+                         _out,
+                         _out_capacity);
+    (void)d_ostream_write_double(&os,
+                                 _value,
+                                 'g',
+                                 -1);
 
     return d_internal_pdf_finish(&os);
 }
 
-/*
-d_internal_pdf_numbers
-  Writes _count numbers as d_pdf_num writes each, a space after every one.
-*/
+/**
+ * @brief Writes _count numbers as d_pdf_num writes each, a space after every
+ *        one.
+ *
+ * @param[in,out] _os      the stream.
+ * @param[in]     _values  the numbers.
+ * @param[in]     _count   how many.
+ */
 static
-void d_internal_pdf_numbers(
+void
+d_internal_pdf_numbers(
     struct dj_ostream*  _os,
     const double* const _values,
     size_t              _count
@@ -210,8 +267,12 @@ void d_internal_pdf_numbers(
 {
     for (size_t i = 0u; i < _count; ++i)
     {
-        (void)d_ostream_write_double(_os, _values[i], 'g', -1);
-        (void)d_ostream_write_char(_os, ' ');
+        (void)d_ostream_write_double(_os,
+                                     _values[i],
+                                     'g',
+                                     -1);
+        (void)d_ostream_write_char(_os,
+                                   ' ');
     }
 
     return;
@@ -223,7 +284,8 @@ d_pdf_set_color
 "K" for cmyk, and "r g b rg" or "RG" for rgb and any other space. A missing
 colour writes nothing.
 */
-size_t d_pdf_set_color(
+size_t
+d_pdf_set_color(
     const struct dj_pdf_color* _color,
     int32_t                    _fill,
     char*                      _out,
@@ -233,7 +295,9 @@ size_t d_pdf_set_color(
     // no colour, no operator
     if (!_color)
     {
-        d_internal_pdf_terminate(_out, _out_capacity, 0u);
+        d_internal_pdf_terminate(_out,
+                                 _out_capacity,
+                                 0u);
 
         return 0u;
     }
@@ -241,7 +305,10 @@ size_t d_pdf_set_color(
     struct dj_ostream       os;
     struct dj_ostream_fixed fixed;
 
-    d_internal_pdf_fixed(&os, &fixed, _out, _out_capacity);
+    d_internal_pdf_fixed(&os,
+                         &fixed,
+                         _out,
+                         _out_capacity);
 
     switch (_color->space)
     {
@@ -249,8 +316,11 @@ size_t d_pdf_set_color(
         {
             const double v[1] = { _color->r };
 
-            d_internal_pdf_numbers(&os, v, 1u);
-            (void)d_ostream_write_cstr(&os, _fill ? "g\n" : "G\n");
+            d_internal_pdf_numbers(&os,
+                                   v,
+                                   1u);
+            (void)d_ostream_write_cstr(&os,
+                                       _fill ? "g\n" : "G\n");
 
             break;
         }
@@ -259,8 +329,11 @@ size_t d_pdf_set_color(
         {
             const double v[4] = { _color->c, _color->m, _color->y, _color->k };
 
-            d_internal_pdf_numbers(&os, v, 4u);
-            (void)d_ostream_write_cstr(&os, _fill ? "k\n" : "K\n");
+            d_internal_pdf_numbers(&os,
+                                   v,
+                                   4u);
+            (void)d_ostream_write_cstr(&os,
+                                       _fill ? "k\n" : "K\n");
 
             break;
         }
@@ -269,8 +342,11 @@ size_t d_pdf_set_color(
         {
             const double v[3] = { _color->r, _color->g, _color->b };
 
-            d_internal_pdf_numbers(&os, v, 3u);
-            (void)d_ostream_write_cstr(&os, _fill ? "rg\n" : "RG\n");
+            d_internal_pdf_numbers(&os,
+                                   v,
+                                   3u);
+            (void)d_ostream_write_cstr(&os,
+                                       _fill ? "rg\n" : "RG\n");
 
             break;
         }
@@ -286,7 +362,8 @@ does not fit the platform's time_t, or that the C library cannot break
 down, yields nothing. localtime and gmtime share static storage in C99, so
 this is not safe to call from two threads at once.
 */
-size_t d_pdf_format_date(
+size_t
+d_pdf_format_date(
     int64_t _unix_seconds,
     int32_t _use_local_time,
     char*   _out,
@@ -296,7 +373,9 @@ size_t d_pdf_format_date(
     const time_t seconds = (time_t)_unix_seconds;
     char         stamp[D_PDF_DATE_MAX + 1];
 
-    d_internal_pdf_terminate(_out, _out_capacity, 0u);
+    d_internal_pdf_terminate(_out,
+                             _out_capacity,
+                             0u);
 
     // the instant must survive the conversion to time_t
     if ((int64_t)seconds != _unix_seconds)
@@ -308,8 +387,10 @@ size_t d_pdf_format_date(
                                                    : gmtime(&seconds);
 
     if ( (!parts) ||
-         (strftime(stamp, sizeof(stamp), "D:%Y%m%d%H%M%S", parts) !=
-          D_PDF_DATE_MAX) )
+         (strftime(stamp,
+                   sizeof(stamp),
+                   "D:%Y%m%d%H%M%S",
+                   parts) != D_PDF_DATE_MAX) )
     {
         return 0u;
     }
@@ -322,19 +403,29 @@ size_t d_pdf_format_date(
                                 ? (size_t)D_PDF_DATE_MAX
                                 : (_out_capacity - 1u);
 
-        memcpy(_out, stamp, copy);
+        memcpy(_out,
+               stamp,
+               copy);
         _out[copy] = '\0';
     }
 
     return (size_t)D_PDF_DATE_MAX;
 }
 
-size_t d_pdf_creation_date(
+/*
+d_pdf_creation_date
+  d_pdf_format_date over time(NULL), in local time.
+*/
+size_t
+d_pdf_creation_date(
     char*  _out,
     size_t _out_capacity
 )
 {
-    return d_pdf_format_date((int64_t)time(NULL), 1, _out, _out_capacity);
+    return d_pdf_format_date((int64_t)time(NULL),
+                             1,
+                             _out,
+                             _out_capacity);
 }
 
 /*
@@ -345,7 +436,8 @@ d_pdf_begin_object
 left there. Returns the marker's length; a negative object number is no
 object, and returns 0.
 */
-size_t d_pdf_begin_object(
+size_t
+d_pdf_begin_object(
     char*   _out,
     size_t  _out_capacity,
     size_t  _out_length,

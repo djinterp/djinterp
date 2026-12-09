@@ -1,59 +1,94 @@
 /*******************************************************************************
 * djinterp [c][utility]                                     pdf_builtin_writer.h
 *
-* The built-in PDF backend: a struct dj_pdf_backend that writes PDF 1.4 with
-* the standard-14 fonts, through the facade or on its own.
+* The built-in PDF backend: a struct dj_pdf_backend that writes PDF 1.4 with the
+* standard-14 fonts, through the facade or on its own.
 *   It is the C++ DBuiltinPdfBackend in C, and writes the same file. Text,
 * lines, rectangles, paths, graphics state, raster images (gray, RGB, and RGBA
 * composited over white) and the information dictionary; no embedded fonts,
-* outlines, annotations or encryption, which its capabilities say. The
-* objects, their order and their bytes are the C++ writer's, call for call,
-* and a suite compares the two, raw and compressed, with the creation date,
-* the one field that is the clock's, masked.
+* outlines, annotations or encryption, which its capabilities say. The objects,
+* their order and their bytes are the C++ writer's, call for call, and a suite
+* compares the two, raw and compressed, with the creation date, the one field
+* that is the clock's, masked.
 *
-*   THE CALLER OWNS THE CONTEXT. d_pdf_builtin_init fills a table over a
-* struct dj_pdf_builtin the caller holds, on the stack or anywhere; the
-* backend allocates only what a document records, and d_pdf_builtin_dispose
-* frees that. The table's destroy slot calls d_pdf_builtin_dispose, and the
-* facade calls it only where the caller sets owns_context. The members are
-* the backend's: a caller reads none of them.
+*   The caller owns the context. d_pdf_builtin_init fills a table over a struct
+* dj_pdf_builtin the caller holds, on the stack or anywhere; the backend
+* allocates only what a document records, and d_pdf_builtin_dispose frees that.
+* The table's destroy slot calls d_pdf_builtin_dispose, and the facade calls it
+* only where the caller sets owns_context. The members are the backend's: a
+* caller reads none of them.
 *
-*   WHAT IS DRAWN IS COPIED. Text, a path's segments and an image's samples
-* are copied when they are drawn, as the C++ writer copies its strings and
-* images, so a caller's arrays need live only for the call. A copy that
-* cannot be allocated fails the call, and the document keeps what it held.
+*   What is drawn is copied. Text, a path's segments and an image's samples are
+* copied when they are drawn, as the C++ writer copies its strings and images,
+* so a caller's arrays need live only for the call. A copy that cannot be
+* allocated fails the call, and the document keeps what it held.
 *
-*   STREAMS ARE FLATEDECODE UNLESS TOLD OTHERWISE. A page's content is
-* compressed as it is; an image's samples go through PNG's predictors, a
-* filter chosen for each row, then Flate. The knobs, D_CFG_PDF_COMPRESS and
-* D_CFG_PDF_COMPRESS_LEVEL (config/c/util/pdf/cfg_pdf.h, which the C++
-* writer's knob header includes), are the defaults; struct
-* dj_pdf_builtin_options says otherwise for one backend, at init or through
-* d_pdf_builtin_set_compression. A build without zlib writes every stream
-* raw, and d_pdf_builtin_compressing says so.
+*   Streams are flatedecode unless told otherwise. A page's content is
+* compressed as it is; an image's samples go through PNG's predictors, a filter
+* chosen for each row, then Flate. The knobs, D_CFG_PDF_COMPRESS and
+* D_CFG_PDF_COMPRESS_LEVEL (config/c/util/pdf/cfg_pdf.h, which the C++ writer's
+* knob header includes), are the defaults; struct dj_pdf_builtin_options says
+* otherwise for one backend, at init or through d_pdf_builtin_set_compression. A
+* build without zlib writes every stream raw, and d_pdf_builtin_compressing says
+* so.
 *
-*   THE DOCUMENT IS WRITTEN WHOLE. save, save_to and d_pdf_builtin_write each
-* build the file in memory, as the C++ writer does, and then write it: to a
-* path through c/filesys, to a struct dj_ostream, or to the caller.
+*   The document is written whole. save, save_to and d_pdf_builtin_write each
+* build the file in memory, as the C++ writer does, and then write it: to a path
+* through c/filesys, to a struct dj_ostream, or to the caller.
+*
+* HOW TO USE
+* ----------
+*   Keep a struct dj_pdf_builtin and a struct dj_pdf_backend for as long as the
+* document, and fill both with d_pdf_builtin_init; then draw through the facade,
+* d_pdf_document_init over the table. Save with d_pdf_document_save or
+* d_pdf_document_save_to, or take the bytes with d_pdf_builtin_write, and
+* release the writer with d_pdf_builtin_dispose.
+*
+* OPTIONS
+* -------
+*   struct dj_pdf_builtin_options, from d_pdf_builtin_options_init: the
+* compression, D_PDF_COMPRESSION_BY_DEFAULT, D_PDF_COMPRESSION_FLATE or
+* D_PDF_COMPRESSION_NONE, and the zlib level, 0 for the build's.
+* d_pdf_builtin_set_compression changes both later.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_PDF_COMPRESS, whether streams are compressed by default, and
+* D_CFG_PDF_COMPRESS_LEVEL, how hard; both are in config/c/util/pdf/cfg_pdf.h.
 *
 *
 * path:      /inc/djinterp/c/util/pdf/pdf_builtin_writer.h
 * link(s):   ch-pdf.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
-#ifndef DJINTERP_C_UTIL_PDF_PDF_BUILTIN_WRITER_H
-#define DJINTERP_C_UTIL_PDF_PDF_BUILTIN_WRITER_H 1
+/*
+TABLE OF CONTENTS
+=================
+1.  OPTIONS
+    -------
+2.  LIFECYCLE
+    ---------
+3.  COMPRESSION
+    -----------
+4.  OUTPUT
+    ------
+5.  LAYOUT ASSERTIONS
+    -----------------
+*/
+
+#ifndef DJINTERP_C_UTIL_PDF_BUILTIN_WRITER_H
+#define DJINTERP_C_UTIL_PDF_BUILTIN_WRITER_H 1
 
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../djinterp.h"                        // framework root
-#include "../../../config/c/util/pdf/cfg_pdf.h"    // D_CFG_PDF_COMPRESS,
-                                                   // _LEVEL
-#include "./pdf_document.h"                        // dj_pdf_backend
-#include "./pdf_primitives.h"                      // dj_pdf_size
+#include "../../djinterp.h"                      // framework root
+#include "../../../config/c/util/pdf/cfg_pdf.h"  // D_CFG_PDF_COMPRESS,
+                                                 // _LEVEL
+#include "./pdf_document.h"                      // dj_pdf_backend
+#include "./pdf_primitives.h"                    // dj_pdf_size
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t
 
@@ -109,8 +144,19 @@ struct dj_pdf_builtin
 };
 
 
-// I.   options
-struct dj_pdf_builtin_options d_pdf_builtin_options_init(void);
+//==============================================================================
+// 1.  OPTIONS
+//==============================================================================
+
+
+/**
+ * @brief The built-in writer's default options: the build's compression, at the
+ *        default level.
+ *
+ * @return the options.
+ */
+struct dj_pdf_builtin_options
+d_pdf_builtin_options_init(void);
 
 /**
  * @brief Checks a set of options: a compression of the enum, and a level of
@@ -118,12 +164,16 @@ struct dj_pdf_builtin_options d_pdf_builtin_options_init(void);
  * @param[in] _options  the options; NULL is the default set, and valid.
  * @return 1 when valid, else 0.
  */
-int32_t d_pdf_builtin_options_valid(
+int32_t
+d_pdf_builtin_options_valid(
     const struct dj_pdf_builtin_options* _options
 );
 
 
-// II.  lifecycle
+//==============================================================================
+// 2.  LIFECYCLE
+//==============================================================================
+
 
 /**
  * @brief Makes _context an empty backend with _options, and fills _backend
@@ -135,7 +185,8 @@ int32_t d_pdf_builtin_options_valid(
  * @return 1 on success; 0, filling nothing, for a NULL argument or options
  *         d_pdf_builtin_options_valid refuses.
  */
-int32_t d_pdf_builtin_init(
+int32_t
+d_pdf_builtin_init(
     struct dj_pdf_backend*               _backend,
     struct dj_pdf_builtin*               _context,
     const struct dj_pdf_builtin_options* _options
@@ -147,12 +198,16 @@ int32_t d_pdf_builtin_init(
  *        slot calls this.
  * @param[in,out] _context  the context; NULL does nothing.
  */
-void d_pdf_builtin_dispose(
+void
+d_pdf_builtin_dispose(
     struct dj_pdf_builtin* _context
 );
 
 
-// III. compression
+//==============================================================================
+// 3.  COMPRESSION
+//==============================================================================
+
 
 /**
  * @brief Sets how the next document written is compressed.
@@ -162,31 +217,42 @@ void d_pdf_builtin_dispose(
  * @return 1 on success; 0, changing nothing, for a NULL context or a value
  *         out of range.
  */
-int32_t d_pdf_builtin_set_compression(
+int32_t
+d_pdf_builtin_set_compression(
     struct dj_pdf_builtin* _context,
     int32_t                _compression,
     int32_t                _level
 );
 
 /**
- * @brief 1 when the document's streams are written with FlateDecode: the
- *        options ask for it, or leave it to the knob and the knob does, and
- *        the build has zlib.
+ * @brief Whether the document's streams are written with FlateDecode.
+ *
+ * @param[in] _context  the context; NULL is allowed.
+ * @return 1 when the options ask for it, or leave it to the knob and the knob
+ *         does, and the build has zlib; else 0.
  */
-int32_t d_pdf_builtin_compressing(
+int32_t
+d_pdf_builtin_compressing(
     const struct dj_pdf_builtin* _context
 );
 
 /**
- * @brief The Flate level the document's streams are written at: the
- *        options', or D_CFG_PDF_COMPRESS_LEVEL's where they give 0.
+ * @brief The Flate level the document's streams are written at.
+ *
+ * @param[in] _context  the context; NULL is allowed.
+ * @return the options' level, or D_CFG_PDF_COMPRESS_LEVEL's where they give 0
+ *         or there are none.
  */
-int32_t d_pdf_builtin_level(
+int32_t
+d_pdf_builtin_level(
     const struct dj_pdf_builtin* _context
 );
 
 
-// IV.  output
+//==============================================================================
+// 4.  OUTPUT
+//==============================================================================
+
 
 /**
  * @brief The document's bytes, as save writes them: the C++ serialize.
@@ -197,16 +263,22 @@ int32_t d_pdf_builtin_level(
  * @return 1 on success; 0, with *_out NULL, for a NULL argument or no
  *         memory.
  */
-int32_t d_pdf_builtin_write(
+int32_t
+d_pdf_builtin_write(
     const struct dj_pdf_builtin* _context,
     char**                       _out,
     size_t*                      _length
 );
 
 
-// V.   layout assertions
+//==============================================================================
+// 5.  LAYOUT ASSERTIONS
+//==============================================================================
+
+
 D_STATIC_ASSERT(D_PDF_COMPRESSION_BY_DEFAULT == 0,
                 "a zeroed set of options must follow the knobs");
+
 D_STATIC_ASSERT(D_PDF_COMPRESSION_COUNT == 3,
                 "a compression was added - extend d_pdf_builtin_compressing "
                 "and the C++ DPdfCompression");
@@ -215,4 +287,4 @@ D_STATIC_ASSERT(D_PDF_COMPRESSION_COUNT == 3,
 D_EXTERN_C_END
 
 
-#endif  // DJINTERP_C_UTIL_PDF_PDF_BUILTIN_WRITER_H
+#endif  // DJINTERP_C_UTIL_PDF_BUILTIN_WRITER_H

@@ -21,7 +21,7 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
 *                                                            revised: 2026.12.02
 *******************************************************************************/
-#include "pdf_stream_tests.h"  // the suite's entry point, DTest's C face
+#include "./pdf_stream_tests.h"  // corresponding header
 // std
 #include <locale.h>  // setlocale, LC_ALL
 #include <stddef.h>  // size_t, offsetof
@@ -29,12 +29,11 @@
 #include <stdlib.h>  // rand, srand
 #include <string.h>  // strcmp, strlen, memset
 // djinterp
-#include "../../../../../inc/djinterp/c/util/pdf/pdf_builtin_backend.h"
-                                            // d_pdf_num, d_pdf_set_color
-#include "../../../../../inc/djinterp/c/util/pdf/pdf_document.h"
-                                            // dj_pdf_backend, the facade
-#include "../../../../../inc/djinterp/c/util/ostream/ostream.h"
-                                            // dj_ostream, the fixed array
+#include "../../../../../inc/djinterp/c/util/pdf/pdf_builtin_backend.h"  // D_PDF_NUM_MAX
+#include "../../../../../inc/djinterp/c/util/pdf/pdf_document.h"  // dj_pdf_color
+#include "../../../../../inc/djinterp/c/util/ostream/ostream.h"  // dj_ostream
+#include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // dj_test_suite
+#include "../../../../../inc/djinterp/c/util/pdf/pdf_primitives.h"  // dj_pdf_color
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t
 
@@ -43,7 +42,9 @@
 //   macro: one check: counts it, and prints the expression and line on
 // failure.
 #define D_TESTS_PDF_CHECK(expr)                                                \
-    d_tests_pdf_check(((expr) ? 1 : 0), #expr, __LINE__)
+    d_tests_pdf_check(((expr) ? 1 : 0),                                        \
+                      #expr,                                                   \
+                      __LINE__)
 
 // d_tests_pdf_suite
 //   the suite being built, for the checks; set by d_tests_pdf_all.
@@ -56,12 +57,15 @@ struct dj_tests_pdf_toy
     int32_t fail;
 };
 
-
-/*
-d_tests_pdf_check
-  Records one check against the open test.
-*/
-static void
+/**
+ * @brief Records one check against the open test.
+ *
+ * @param[in] _passed      the check's result; nonzero passes.
+ * @param[in] _expression  the check's text, as written.
+ * @param[in] _line        the line the check is on.
+ */
+static
+void
 d_tests_pdf_check(
     int         _passed,
     const char* _expression,
@@ -77,27 +81,37 @@ d_tests_pdf_check(
     return;
 }
 
-/*
-d_tests_pdf_open
-  Opens a group's test, with its descriptor.
-*/
-static void
+/**
+ * @brief Opens a group's test, with its descriptor.
+ *
+ * @param[in] _name        the test's name.
+ * @param[in] _descriptor  what the test checks.
+ */
+static
+void
 d_tests_pdf_open(
     const char* _name,
     const char* _descriptor
 )
 {
-    (void)d_test_suite_test(d_tests_pdf_suite, _name);
-    (void)d_test_suite_describe(d_tests_pdf_suite, _descriptor);
+    (void)d_test_suite_test(d_tests_pdf_suite,
+                            _name);
+    (void)d_test_suite_describe(d_tests_pdf_suite,
+                                _descriptor);
 
     return;
 }
 
-/*
-d_tests_pdf_num_is
-  Whether d_pdf_num writes _expected, and measures it with a NULL buffer.
-*/
-static int
+/**
+ * @brief Whether d_pdf_num writes a value as expected, and measures it with a
+ *        NULL buffer.
+ *
+ * @param[in] _value     the value.
+ * @param[in] _expected  the text expected.
+ * @return 1 when it does, else 0.
+ */
+static
+int
 d_tests_pdf_num_is(
     double      _value,
     const char* _expected
@@ -105,21 +119,33 @@ d_tests_pdf_num_is(
 {
     char buffer[D_PDF_NUM_MAX + 1];
 
-    memset(buffer, 'x', sizeof(buffer));
+    memset(buffer,
+           'x',
+           sizeof(buffer));
 
-    const size_t written  = d_pdf_num(_value, buffer, sizeof(buffer));
-    const size_t measured = d_pdf_num(_value, NULL, 0u);
+    const size_t written  = d_pdf_num(_value,
+                                      buffer,
+                                      sizeof(buffer));
+    const size_t measured = d_pdf_num(_value,
+                                      NULL,
+                                      0u);
 
-    return ( (strcmp(buffer, _expected) == 0) &&
-             (written == strlen(_expected))   &&
+    return ( (strcmp(buffer,
+                     _expected) == 0)       &&
+             (written == strlen(_expected)) &&
              (measured == written) );
 }
 
-/*
-d_tests_pdf_color_is
-  Whether d_pdf_set_color writes _expected for a colour, filled or not.
-*/
-static int
+/**
+ * @brief Whether d_pdf_set_color writes _expected for a colour, filled or not.
+ *
+ * @param[in] _color     the colour.
+ * @param[in] _fill      nonzero to fill, 0 to stroke.
+ * @param[in] _expected  the text expected.
+ * @return 1 when it does, else 0.
+ */
+static
+int
 d_tests_pdf_color_is(
     struct dj_pdf_color _color,
     int32_t             _fill,
@@ -132,22 +158,28 @@ d_tests_pdf_color_is(
                                             _fill,
                                             buffer,
                                             sizeof(buffer));
-    const size_t measured = d_pdf_set_color(&_color, _fill, NULL, 0u);
+    const size_t measured = d_pdf_set_color(&_color,
+                                            _fill,
+                                            NULL,
+                                            0u);
 
-    return ( (strcmp(buffer, _expected) == 0) &&
-             (written == strlen(_expected))   &&
+    return ( (strcmp(buffer,
+                     _expected) == 0)       &&
+             (written == strlen(_expected)) &&
              (measured == written) );
 }
 
 /*
 d_tests_pdf_numbers
+  Tests d_pdf_num against snprintf.
   Tests the following:
   - integers, fractions, signs, exponents and the specials as "%g" writes them
   - 20,000 random values, byte for byte with snprintf("%g") in the C locale
   - a NULL buffer measures; a short buffer truncates, terminates and still
     returns the whole length
 */
-static void
+static
+void
 d_tests_pdf_numbers(void)
 {
     char ours[D_PDF_NUM_MAX + 1];
@@ -158,13 +190,20 @@ d_tests_pdf_numbers(void)
                      "d_pdf_num against snprintf's %g in the C locale, and "
                      "its contract");
 
-    D_TESTS_PDF_CHECK(d_tests_pdf_num_is(0.0, "0"));
-    D_TESTS_PDF_CHECK(d_tests_pdf_num_is(1.5, "1.5"));
-    D_TESTS_PDF_CHECK(d_tests_pdf_num_is(-72.25, "-72.25"));
-    D_TESTS_PDF_CHECK(d_tests_pdf_num_is(612.0, "612"));
-    D_TESTS_PDF_CHECK(d_tests_pdf_num_is(0.000125, "0.000125"));
-    D_TESTS_PDF_CHECK(d_tests_pdf_num_is(1234567.0, "1.23457e+06"));
-    D_TESTS_PDF_CHECK(d_tests_pdf_num_is(1.0e-7, "1e-07"));
+    D_TESTS_PDF_CHECK(d_tests_pdf_num_is(0.0,
+                                         "0"));
+    D_TESTS_PDF_CHECK(d_tests_pdf_num_is(1.5,
+                                         "1.5"));
+    D_TESTS_PDF_CHECK(d_tests_pdf_num_is(-72.25,
+                                         "-72.25"));
+    D_TESTS_PDF_CHECK(d_tests_pdf_num_is(612.0,
+                                         "612"));
+    D_TESTS_PDF_CHECK(d_tests_pdf_num_is(0.000125,
+                                         "0.000125"));
+    D_TESTS_PDF_CHECK(d_tests_pdf_num_is(1234567.0,
+                                         "1.23457e+06"));
+    D_TESTS_PDF_CHECK(d_tests_pdf_num_is(1.0e-7,
+                                         "1e-07"));
 
     srand(20261105u);
 
@@ -173,10 +212,16 @@ d_tests_pdf_numbers(void)
         const double value = ((double)rand() - (RAND_MAX / 2)) /
                              (double)((rand() % 1000) + 1);
 
-        (void)snprintf(theirs, sizeof(theirs), "%g", value);
-        (void)d_pdf_num(value, ours, sizeof(ours));
+        (void)snprintf(theirs,
+                       sizeof(theirs),
+                       "%g",
+                       value);
+        (void)d_pdf_num(value,
+                        ours,
+                        sizeof(ours));
 
-        if (strcmp(ours, theirs) != 0)
+        if (strcmp(ours,
+                   theirs) != 0)
         {
             (void)d_test_suite_note(d_tests_pdf_suite,
                                     "%s against %s",
@@ -191,11 +236,20 @@ d_tests_pdf_numbers(void)
     D_TESTS_PDF_CHECK(same);
 
     // snprintf's contract
-    D_TESTS_PDF_CHECK(d_pdf_num(-72.25, NULL, 0u) == 6u);
-    memset(ours, 'x', sizeof(ours));
-    D_TESTS_PDF_CHECK(d_pdf_num(-72.25, ours, 4u) == 6u);
-    D_TESTS_PDF_CHECK(strcmp(ours, "-72") == 0);
-    D_TESTS_PDF_CHECK(d_pdf_num(-72.25, ours, 1u) == 6u);
+    D_TESTS_PDF_CHECK(d_pdf_num(-72.25,
+                                NULL,
+                                0u) == 6u);
+    memset(ours,
+           'x',
+           sizeof(ours));
+    D_TESTS_PDF_CHECK(d_pdf_num(-72.25,
+                                ours,
+                                4u) == 6u);
+    D_TESTS_PDF_CHECK(strcmp(ours,
+                             "-72") == 0);
+    D_TESTS_PDF_CHECK(d_pdf_num(-72.25,
+                                ours,
+                                1u) == 6u);
     D_TESTS_PDF_CHECK(ours[0] == '\0');
 
     return;
@@ -203,11 +257,13 @@ d_tests_pdf_numbers(void)
 
 /*
 d_tests_pdf_colors
+  Tests d_pdf_set_color.
   Tests the following:
   - gray, cmyk and rgb, filled and stroked, as the C++ operators write them
   - no colour writes nothing, and terminates
 */
-static void
+static
+void
 d_tests_pdf_colors(void)
 {
     char buffer[8];
@@ -221,15 +277,25 @@ d_tests_pdf_colors(void)
     D_TESTS_PDF_CHECK(d_tests_pdf_color_is(d_pdf_color_gray(0.25),
                                            0,
                                            "0.25 G\n"));
-    D_TESTS_PDF_CHECK(d_tests_pdf_color_is(d_pdf_color_cmyk(0.1, 0.2, 0.3, 0.4),
+    D_TESTS_PDF_CHECK(d_tests_pdf_color_is(d_pdf_color_cmyk(0.1,
+                                                            0.2,
+                                                            0.3,
+                                                            0.4),
                                            1,
                                            "0.1 0.2 0.3 0.4 k\n"));
-    D_TESTS_PDF_CHECK(d_tests_pdf_color_is(d_pdf_color_rgb(1.0, 0.5, 0.0),
+    D_TESTS_PDF_CHECK(d_tests_pdf_color_is(d_pdf_color_rgb(1.0,
+                                                           0.5,
+                                                           0.0),
                                            0,
                                            "1 0.5 0 RG\n"));
 
-    memset(buffer, 'x', sizeof(buffer));
-    D_TESTS_PDF_CHECK(d_pdf_set_color(NULL, 1, buffer, sizeof(buffer)) == 0u);
+    memset(buffer,
+           'x',
+           sizeof(buffer));
+    D_TESTS_PDF_CHECK(d_pdf_set_color(NULL,
+                                      1,
+                                      buffer,
+                                      sizeof(buffer)) == 0u);
     D_TESTS_PDF_CHECK(buffer[0] == '\0');
 
     return;
@@ -237,13 +303,15 @@ d_tests_pdf_colors(void)
 
 /*
 d_tests_pdf_locales
+  Tests numbers under a locale whose decimal point is not '.'.
   Tests the following:
   - under de_DE.UTF-8 and ps_AF.UTF-8, where "%g" writes the locale's decimal
     point, numbers and colours still write '.'
   Each locale not installed is noted and left out; with neither, the test is
 skipped, since it would otherwise check nothing.
 */
-static void
+static
+void
 d_tests_pdf_locales(void)
 {
     const char* const locales[] = { "de_DE.UTF-8", "ps_AF.UTF-8" };
@@ -255,7 +323,8 @@ d_tests_pdf_locales(void)
 
     for (size_t i = 0u; i < (sizeof(locales) / sizeof(locales[0])); ++i)
     {
-        if (setlocale(LC_ALL, locales[i]) == NULL)
+        if (setlocale(LC_ALL,
+                      locales[i]) == NULL)
         {
             (void)d_test_suite_note(d_tests_pdf_suite,
                                     "left out: locale %s not installed",
@@ -266,14 +335,19 @@ d_tests_pdf_locales(void)
 
         ++ran;
 
-        D_TESTS_PDF_CHECK(d_tests_pdf_num_is(1.5, "1.5"));
-        D_TESTS_PDF_CHECK(d_tests_pdf_num_is(-0.125, "-0.125"));
-        D_TESTS_PDF_CHECK(d_tests_pdf_color_is(d_pdf_color_rgb(0.5, 0.25, 1.0),
+        D_TESTS_PDF_CHECK(d_tests_pdf_num_is(1.5,
+                                             "1.5"));
+        D_TESTS_PDF_CHECK(d_tests_pdf_num_is(-0.125,
+                                             "-0.125"));
+        D_TESTS_PDF_CHECK(d_tests_pdf_color_is(d_pdf_color_rgb(0.5,
+                                                               0.25,
+                                                               1.0),
                                                1,
                                                "0.5 0.25 1 rg\n"));
     }
 
-    (void)setlocale(LC_ALL, "C");
+    (void)setlocale(LC_ALL,
+                    "C");
 
     if (ran == 0u)
     {
@@ -285,11 +359,14 @@ d_tests_pdf_locales(void)
     return;
 }
 
-/*
-d_tests_pdf_toy_slot
-  A slot of the toy backend that does nothing and succeeds.
-*/
-static int32_t
+/**
+ * @brief A slot of the toy backend that does nothing and succeeds.
+ *
+ * @param[in] _context  unused.
+ * @return 1.
+ */
+static
+int32_t
 d_tests_pdf_toy_slot(
     void* _context
 )
@@ -299,11 +376,15 @@ d_tests_pdf_toy_slot(
     return 1;
 }
 
-/*
-d_tests_pdf_toy_save
-  The toy backend's save: a path is never written.
-*/
-static int32_t
+/**
+ * @brief The toy backend's save, which never writes a path.
+ *
+ * @param[in] _context  unused.
+ * @param[in] _path     the path; unused.
+ * @return 0.
+ */
+static
+int32_t
 d_tests_pdf_toy_save(
     void*       _context,
     const char* _path
@@ -315,11 +396,18 @@ d_tests_pdf_toy_save(
     return 0;
 }
 
-/*
-d_tests_pdf_toy_save_to
-  The toy backend's save_to: writes a fixed document, or fails on request.
-*/
-static int32_t
+/**
+ * @brief The toy backend's save_to.
+ *
+ * @param[in,out] _context  the struct dj_tests_pdf_toy.
+ * @param[in,out] _os       the stream.
+ * @return 1 when the stream took the document; 0 when it fails.
+ *
+ * It counts its calls, and writes a fixed document unless the toy is set to
+ * fail.
+ */
+static
+int32_t
 d_tests_pdf_toy_save_to(
     void*              _context,
     struct dj_ostream* _os
@@ -334,20 +422,23 @@ d_tests_pdf_toy_save_to(
         return 0;
     }
 
-    (void)d_ostream_write_cstr(_os, "%PDF-1.4\n%%EOF\n");
+    (void)d_ostream_write_cstr(_os,
+                               "%PDF-1.4\n%%EOF\n");
 
     return d_ostream_is_ok(_os);
 }
 
 /*
 d_tests_pdf_save_to
+  Tests d_pdf_document_save_to and its slot.
   Tests the following:
   - save_to closes the document and writes the backend's bytes to a stream
   - a slot that fails is D_PDF_DOC_BACKEND_FAILED
   - a null slot, and a table from before the slot (size short of it), are
     D_PDF_DOC_UNSUPPORTED, and the slot is not called
 */
-static void
+static
+void
 d_tests_pdf_save_to(void)
 {
     struct dj_tests_pdf_toy toy     = { 0, 0 };
@@ -361,7 +452,9 @@ d_tests_pdf_save_to(void)
                      "the facade dispatches save_to, and refuses an older "
                      "table");
 
-    memset(&backend, 0, sizeof(backend));
+    memset(&backend,
+           0,
+           sizeof(backend));
     backend.size           = sizeof(backend);
     backend.context        = &toy;
     backend.begin_document = d_tests_pdf_toy_slot;
@@ -371,43 +464,58 @@ d_tests_pdf_save_to(void)
     backend.save_to        = d_tests_pdf_toy_save_to;
 
     // the bytes reach the stream
-    D_TESTS_PDF_CHECK(d_pdf_document_init(&doc, &backend));
+    D_TESTS_PDF_CHECK(d_pdf_document_init(&doc,
+                                          &backend));
     D_TESTS_PDF_CHECK(d_pdf_document_open(&doc));
-    (void)d_ostream_init_fixed(&os, &fixed, buffer, sizeof(buffer), 1);
-    D_TESTS_PDF_CHECK(d_pdf_document_save_to(&doc, &os));
+    (void)d_ostream_init_fixed(&os,
+                               &fixed,
+                               buffer,
+                               sizeof(buffer),
+                               1);
+    D_TESTS_PDF_CHECK(d_pdf_document_save_to(&doc,
+                                             &os));
     (void)d_ostream_close(&os);
-    D_TESTS_PDF_CHECK(strcmp(buffer, "%PDF-1.4\n%%EOF\n") == 0);
+    D_TESTS_PDF_CHECK(strcmp(buffer,
+                             "%PDF-1.4\n%%EOF\n") == 0);
     D_TESTS_PDF_CHECK(toy.calls == 1);
 
     // the backend fails
     toy.fail = 1;
-    (void)d_ostream_init_fixed(&os, &fixed, buffer, sizeof(buffer), 1);
-    D_TESTS_PDF_CHECK(!d_pdf_document_save_to(&doc, &os));
+    (void)d_ostream_init_fixed(&os,
+                               &fixed,
+                               buffer,
+                               sizeof(buffer),
+                               1);
+    D_TESTS_PDF_CHECK(!d_pdf_document_save_to(&doc,
+                                              &os));
     D_TESTS_PDF_CHECK(d_pdf_document_last_status(&doc) ==
                       D_PDF_DOC_BACKEND_FAILED);
 
     // a null slot
     backend.save_to = NULL;
-    D_TESTS_PDF_CHECK(!d_pdf_document_save_to(&doc, &os));
+    D_TESTS_PDF_CHECK(!d_pdf_document_save_to(&doc,
+                                              &os));
     D_TESTS_PDF_CHECK(d_pdf_document_last_status(&doc) ==
                       D_PDF_DOC_UNSUPPORTED);
 
     // a table from before the slot: it is never read
     backend.save_to = d_tests_pdf_toy_save_to;
-    backend.size    = offsetof(struct dj_pdf_backend, save_to);
+    backend.size    = offsetof(struct dj_pdf_backend,
+                               save_to);
     toy.calls       = 0;
     D_TESTS_PDF_CHECK(d_pdf_backend_is_valid(&backend));
-    D_TESTS_PDF_CHECK(!d_pdf_document_save_to(&doc, &os));
+    D_TESTS_PDF_CHECK(!d_pdf_document_save_to(&doc,
+                                              &os));
     D_TESTS_PDF_CHECK(d_pdf_document_last_status(&doc) ==
                       D_PDF_DOC_UNSUPPORTED);
     D_TESTS_PDF_CHECK(toy.calls == 0);
     (void)d_ostream_close(&os);
 
-    D_TESTS_PDF_CHECK(!d_pdf_document_save_to(NULL, &os));
+    D_TESTS_PDF_CHECK(!d_pdf_document_save_to(NULL,
+                                              &os));
 
     return;
 }
-
 
 /*
 d_tests_pdf_all
@@ -420,11 +528,13 @@ d_tests_pdf_all(
 {
     d_tests_pdf_suite = _suite;
 
-    (void)d_test_suite_module(_suite, "pdf_stream");
+    (void)d_test_suite_module(_suite,
+                              "pdf_stream");
     (void)d_test_suite_describe(_suite,
                                 "the PDF writer's numbers and save_to on the "
                                 "output stream");
-    (void)d_test_suite_block(_suite, "pdf_builtin_backend.h, pdf_document.h");
+    (void)d_test_suite_block(_suite,
+                             "pdf_builtin_backend.h, pdf_document.h");
 
     d_tests_pdf_numbers();
     d_tests_pdf_colors();

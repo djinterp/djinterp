@@ -19,9 +19,15 @@
 *                                                            revised: 2026.12.02
 *******************************************************************************/
 
-#ifndef DJINTERP_TESTS_C_UTIL_PDF_PDF_STREAM_TESTS_H
-#define DJINTERP_TESTS_C_UTIL_PDF_PDF_STREAM_TESTS_H 1
+/*
+TABLE OF CONTENTS
+=================
+1.  ENTRY POINT
+    -----------
+*/
 
+#ifndef DJINTERP_TESTS_C_UTIL_PDF_STREAM_TESTS_H
+#define DJINTERP_TESTS_C_UTIL_PDF_STREAM_TESTS_H 1
 // djinterp
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_*
 
@@ -38,7 +44,10 @@ D_EXTERN_C_BEGIN
  *
  * @param[in,out] _suite  the suite; its tests and checks are added to it.
  */
-void d_tests_pdf_all(struct dj_test_suite* _suite);
+void
+d_tests_pdf_all(
+    struct dj_test_suite* _suite
+);
 
 /**
  * @brief Adds the block for pdf_builtin_writer.h, the built-in backend, to
@@ -46,10 +55,13 @@ void d_tests_pdf_all(struct dj_test_suite* _suite);
  *
  * @param[in,out] _suite  the suite; its tests and checks are added to it.
  */
-void d_tests_pdf_writer_block(struct dj_test_suite* _suite);
+void
+d_tests_pdf_writer_block(
+    struct dj_test_suite* _suite
+);
 
 
 D_EXTERN_C_END
 
 
-#endif  // DJINTERP_TESTS_C_UTIL_PDF_PDF_STREAM_TESTS_H
+#endif  // DJINTERP_TESTS_C_UTIL_PDF_STREAM_TESTS_H

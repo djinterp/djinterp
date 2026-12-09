@@ -2,16 +2,16 @@
 * djinterp [c][utility]                                         pdf_primitives.c
 *
 * Units, geometry, page sizes, device colour and the standard-14 faces.
-*   Defines what pdf_primitives.h declares, value for value with the C++
-* tier's pdf_primitives.hpp: the page presets, face names, advance factors
-* and family matching are transcribed from it. Colour channels are stored
-* verbatim, never clamped, as the header requires.
+*   Defines what pdf_primitives.h declares, value for value with the C++ tier's
+* pdf_primitives.hpp: the page presets, face names, advance factors and family
+* matching are transcribed from it. Colour channels are stored verbatim, never
+* clamped, as the header requires.
 *
 *
 * path:      /src/djinterp/c/util/pdf/pdf_primitives.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/pdf/pdf_primitives.h"  // corresponding header
 // std
@@ -22,21 +22,36 @@
                                                           // SIZE_MAX
 
 
-double d_pdf_inches(
+/*
+d_pdf_inches
+  A multiplication by D_PDF_POINTS_PER_INCH.
+*/
+double
+d_pdf_inches(
     double _inches
 )
 {
     return _inches * D_PDF_POINTS_PER_INCH;
 }
 
-double d_pdf_millimetres(
+/*
+d_pdf_millimetres
+  A multiplication by D_PDF_POINTS_PER_MM.
+*/
+double
+d_pdf_millimetres(
     double _mm
 )
 {
     return _mm * D_PDF_POINTS_PER_MM;
 }
 
-struct dj_pdf_point d_pdf_make_point(
+/*
+d_pdf_make_point
+  Sets each field from its argument.
+*/
+struct dj_pdf_point
+d_pdf_make_point(
     double _x,
     double _y
 )
@@ -49,7 +64,12 @@ struct dj_pdf_point d_pdf_make_point(
     return point;
 }
 
-struct dj_pdf_size d_pdf_make_size(
+/*
+d_pdf_make_size
+  Sets each field from its argument.
+*/
+struct dj_pdf_size
+d_pdf_make_size(
     double _w,
     double _h
 )
@@ -62,7 +82,12 @@ struct dj_pdf_size d_pdf_make_size(
     return size;
 }
 
-struct dj_pdf_rect d_pdf_make_rect(
+/*
+d_pdf_make_rect
+  Sets each field from its argument.
+*/
+struct dj_pdf_rect
+d_pdf_make_rect(
     double _x,
     double _y,
     double _w,
@@ -84,7 +109,8 @@ d_pdf_page_size
   The C++ presets, in enum order. An unknown preset gives Letter, the C++
 page size's default.
 */
-struct dj_pdf_size d_pdf_page_size(
+struct dj_pdf_size
+d_pdf_page_size(
     int32_t _preset
 )
 {
@@ -99,10 +125,11 @@ struct dj_pdf_size d_pdf_page_size(
     };
     const int32_t preset = ( (_preset >= 0) &&
                              (_preset < (int32_t)D_PDF_PAGE_COUNT) )
-                               ? _preset
-                               : (int32_t)D_PDF_PAGE_LETTER;
+                             ? _preset
+                             : (int32_t)D_PDF_PAGE_LETTER;
 
-    return d_pdf_make_size(sizes[preset][0], sizes[preset][1]);
+    return d_pdf_make_size(sizes[preset][0],
+                           sizes[preset][1]);
 }
 
 /*
@@ -110,20 +137,25 @@ d_pdf_landscape
   Swaps the extents, exactly as the C++ does: applied twice it gives the
 portrait size back.
 */
-struct dj_pdf_size d_pdf_landscape(
+struct dj_pdf_size
+d_pdf_landscape(
     struct dj_pdf_size _size
 )
 {
-    return d_pdf_make_size(_size.height, _size.width);
+    return d_pdf_make_size(_size.height,
+                           _size.width);
 }
 
-/*
-d_internal_pdf_color
-  A colour of the given space with every channel zero; the constructors set
-the channels that space carries.
-*/
+/**
+ * @brief A colour of the given space with every channel zero; the constructors
+ *        set the channels that space carries.
+ *
+ * @param[in] _space  an enum dj_pdf_color_space value.
+ * @return the colour.
+ */
 static
-struct dj_pdf_color d_internal_pdf_color(
+struct dj_pdf_color
+d_internal_pdf_color(
     int32_t _space
 )
 {
@@ -142,7 +174,12 @@ struct dj_pdf_color d_internal_pdf_color(
     return color;
 }
 
-struct dj_pdf_color d_pdf_color_rgb(
+/*
+d_pdf_color_rgb
+  d_internal_pdf_color for RGB, then the three channels.
+*/
+struct dj_pdf_color
+d_pdf_color_rgb(
     double _r,
     double _g,
     double _b
@@ -162,7 +199,8 @@ d_pdf_color_gray
   DeviceGray, with the rgb view set to the level on all three channels, as
 the C++ device_gray does.
 */
-struct dj_pdf_color d_pdf_color_gray(
+struct dj_pdf_color
+d_pdf_color_gray(
     double _level
 )
 {
@@ -183,7 +221,8 @@ rgb-only reader still has a colour to use. The formula is the C++ colour
 module's; it computes in that module's float channels and this in double, so
 the two views agree to float precision rather than bit for bit.
 */
-struct dj_pdf_color d_pdf_color_cmyk(
+struct dj_pdf_color
+d_pdf_color_cmyk(
     double _c,
     double _m,
     double _y,
@@ -207,7 +246,8 @@ struct dj_pdf_color d_pdf_color_cmyk(
 d_pdf_color_channel_count
   0 for a space the header does not define.
 */
-int32_t d_pdf_color_channel_count(
+int32_t
+d_pdf_color_channel_count(
     int32_t _space
 )
 {
@@ -225,7 +265,8 @@ d_pdf_base_font_name
   The standard-14 PostScript names; an unknown face is named Courier, as the
 C++ default case does.
 */
-const char* d_pdf_base_font_name(
+const char*
+d_pdf_base_font_name(
     int32_t _font
 )
 {
@@ -242,8 +283,8 @@ const char* d_pdf_base_font_name(
 
     return ( (_font >= 0) &&
              (_font < (int32_t)D_PDF_FONT_COUNT) )
-        ? names[_font]
-        : names[D_PDF_FONT_COURIER];
+             ? names[_font]
+             : names[D_PDF_FONT_COURIER];
 }
 
 /*
@@ -251,13 +292,14 @@ d_pdf_font_is_monospaced
   The four Courier faces, named one by one as the C++ tests them rather than
 as a range that happens to be contiguous.
 */
-int32_t d_pdf_font_is_monospaced(
+int32_t
+d_pdf_font_is_monospaced(
     int32_t _font
 )
 {
-    return ( (_font == (int32_t)D_PDF_FONT_COURIER)              ||
-             (_font == (int32_t)D_PDF_FONT_COURIER_BOLD)         ||
-             (_font == (int32_t)D_PDF_FONT_COURIER_OBLIQUE)      ||
+    return ( (_font == (int32_t)D_PDF_FONT_COURIER)         ||
+             (_font == (int32_t)D_PDF_FONT_COURIER_BOLD)    ||
+             (_font == (int32_t)D_PDF_FONT_COURIER_OBLIQUE) ||
              (_font == (int32_t)D_PDF_FONT_COURIER_BOLD_OBLIQUE) ) ? 1 : 0;
 }
 
@@ -266,7 +308,8 @@ d_pdf_average_advance_factor
   Per em: 0.6 for Courier, Symbol and ZapfDingbats, 0.5 for Times, and 0.52
 for everything else, which is Helvetica and any unknown face.
 */
-double d_pdf_average_advance_factor(
+double
+d_pdf_average_advance_factor(
     int32_t _font
 )
 {
@@ -293,13 +336,17 @@ double d_pdf_average_advance_factor(
     }
 }
 
-/*
-d_internal_pdf_contains
-  Case-insensitive substring test over ASCII, for family matching; the
-needle is given in lower case.
-*/
+/**
+ * @brief Case-insensitive substring test over ASCII, for family matching; the
+ *        needle is given in lower case.
+ *
+ * @param[in] _haystack  the text searched; NULL contains nothing.
+ * @param[in] _needle    the text sought, in lower case.
+ * @return 1 if _haystack contains _needle, ignoring ASCII case, else 0.
+ */
 static
-int d_internal_pdf_contains(
+int
+d_internal_pdf_contains(
     const char* _haystack,
     const char* _needle
 )
@@ -344,7 +391,8 @@ naming "sans" is Helvetica, which is checked before "serif" so that
 anything else, and a NULL family, is Helvetica. Bold and italic then pick
 the face.
 */
-int32_t d_pdf_base_font_from(
+int32_t
+d_pdf_base_font_from(
     const char* _family,
     int32_t     _bold,
     int32_t     _italic
@@ -355,38 +403,57 @@ int32_t d_pdf_base_font_from(
     const int         italic = (_italic != 0);
 
     // Courier
-    if ( (d_internal_pdf_contains(family, "courier")) ||
-         (d_internal_pdf_contains(family, "mono")) )
+    if ( (d_internal_pdf_contains(family,
+                                  "courier")) ||
+         (d_internal_pdf_contains(family,
+                                  "mono")) )
     {
-        return (bold && italic) ? (int32_t)D_PDF_FONT_COURIER_BOLD_OBLIQUE
-             : bold             ? (int32_t)D_PDF_FONT_COURIER_BOLD
-             : italic           ? (int32_t)D_PDF_FONT_COURIER_OBLIQUE
-             :                    (int32_t)D_PDF_FONT_COURIER;
+        return ( (bold) &&
+                 (italic) ) ? (int32_t)D_PDF_FONT_COURIER_BOLD_OBLIQUE
+             : bold         ? (int32_t)D_PDF_FONT_COURIER_BOLD
+             : italic       ? (int32_t)D_PDF_FONT_COURIER_OBLIQUE
+             :                (int32_t)D_PDF_FONT_COURIER;
     }
 
     // Times, unless the family is sans
-    if ( (!d_internal_pdf_contains(family, "sans")) &&
-         ( (d_internal_pdf_contains(family, "times")) ||
-           (d_internal_pdf_contains(family, "serif")) ) )
+    if ( (!d_internal_pdf_contains(family,
+                                   "sans")) &&
+         ( (d_internal_pdf_contains(family,
+                                    "times")) ||
+           (d_internal_pdf_contains(family,
+                                    "serif")) ) )
     {
-        return (bold && italic) ? (int32_t)D_PDF_FONT_TIMES_BOLD_ITALIC
-             : bold             ? (int32_t)D_PDF_FONT_TIMES_BOLD
-             : italic           ? (int32_t)D_PDF_FONT_TIMES_ITALIC
-             :                    (int32_t)D_PDF_FONT_TIMES_ROMAN;
+        return ( (bold) &&
+                 (italic) ) ? (int32_t)D_PDF_FONT_TIMES_BOLD_ITALIC
+             : bold         ? (int32_t)D_PDF_FONT_TIMES_BOLD
+             : italic       ? (int32_t)D_PDF_FONT_TIMES_ITALIC
+             :                (int32_t)D_PDF_FONT_TIMES_ROMAN;
     }
 
-    return (bold && italic) ? (int32_t)D_PDF_FONT_HELVETICA_BOLD_OBLIQUE
-         : bold             ? (int32_t)D_PDF_FONT_HELVETICA_BOLD
-         : italic           ? (int32_t)D_PDF_FONT_HELVETICA_OBLIQUE
-         :                    (int32_t)D_PDF_FONT_HELVETICA;
+    return ( (bold) &&
+             (italic) ) ? (int32_t)D_PDF_FONT_HELVETICA_BOLD_OBLIQUE
+         : bold         ? (int32_t)D_PDF_FONT_HELVETICA_BOLD
+         : italic       ? (int32_t)D_PDF_FONT_HELVETICA_OBLIQUE
+         :                (int32_t)D_PDF_FONT_HELVETICA;
 }
 
-struct dj_pdf_font d_pdf_font_init(void)
+/*
+d_pdf_font_init
+  d_pdf_make_font over Courier at 10.
+*/
+struct dj_pdf_font
+d_pdf_font_init(void)
 {
-    return d_pdf_make_font((int32_t)D_PDF_FONT_COURIER, 10.0);
+    return d_pdf_make_font((int32_t)D_PDF_FONT_COURIER,
+                           10.0);
 }
 
-struct dj_pdf_font d_pdf_make_font(
+/*
+d_pdf_make_font
+  Sets the family and size, and zeroes the reserved field.
+*/
+struct dj_pdf_font
+d_pdf_make_font(
     int32_t _family,
     double  _size
 )
@@ -405,7 +472,8 @@ d_pdf_font_estimated_width
   count x size x the face's average advance: exact for Courier, an estimate
 for the proportional faces, whose true widths are pdf_metrics.h's.
 */
-double d_pdf_font_estimated_width(
+double
+d_pdf_font_estimated_width(
     const struct dj_pdf_font* _font,
     size_t                    _char_count
 )
@@ -426,12 +494,17 @@ d_pdf_paint_init
   Black stroke and fill, width 1, stroking on and filling off - the C++
 defaults.
 */
-struct dj_pdf_paint d_pdf_paint_init(void)
+struct dj_pdf_paint
+d_pdf_paint_init(void)
 {
     struct dj_pdf_paint paint;
 
-    paint.stroke     = d_pdf_color_rgb(0.0, 0.0, 0.0);
-    paint.fill       = d_pdf_color_rgb(0.0, 0.0, 0.0);
+    paint.stroke     = d_pdf_color_rgb(0.0,
+                                       0.0,
+                                       0.0);
+    paint.fill       = d_pdf_color_rgb(0.0,
+                                       0.0,
+                                       0.0);
     paint.line_width = 1.0;
     paint.do_stroke  = 1;
     paint.do_fill    = 0;
@@ -443,7 +516,8 @@ struct dj_pdf_paint d_pdf_paint_init(void)
 d_pdf_make_path
   A path over the caller's segments; nothing is copied.
 */
-struct dj_pdf_path d_pdf_make_path(
+struct dj_pdf_path
+d_pdf_make_path(
     const struct dj_pdf_path_segment* _segments,
     size_t                            _count
 )
@@ -460,7 +534,8 @@ struct dj_pdf_path d_pdf_make_path(
 d_pdf_make_image
   An image over the caller's samples; nothing is copied.
 */
-struct dj_pdf_image d_pdf_make_image(
+struct dj_pdf_image
+d_pdf_make_image(
     size_t         _width,
     size_t         _height,
     int32_t        _format,
@@ -485,7 +560,8 @@ d_pdf_image_component_count
   Samples a pixel: 1 gray, 3 RGB, 4 RGBA; 0 for a format that is none of
 them, which no image is valid in.
 */
-int32_t d_pdf_image_component_count(
+int32_t
+d_pdf_image_component_count(
     int32_t _format
 )
 {
@@ -504,7 +580,8 @@ d_pdf_image_expected_size
 into *_out. 0 when the format is unknown or the product does not fit a
 size_t, which a valid image never has.
 */
-int32_t d_pdf_image_expected_size(
+int32_t
+d_pdf_image_expected_size(
     const struct dj_pdf_image* _image,
     size_t*                    _out
 )
@@ -545,16 +622,18 @@ d_pdf_image_is_valid
   1 when the image has pixels, a known format, and samples for every one of
 them: the C++ DPdfImage::valid.
 */
-int32_t d_pdf_image_is_valid(
+int32_t
+d_pdf_image_is_valid(
     const struct dj_pdf_image* _image
 )
 {
     size_t expected = 0u;
 
-    return ( (_image) &&
-             (_image->width > 0u) &&
-             (_image->height > 0u) &&
-             (_image->samples) &&
-             (d_pdf_image_expected_size(_image, &expected)) &&
+    return ( (_image)                               &&
+             (_image->width > 0u)                   &&
+             (_image->height > 0u)                  &&
+             (_image->samples)                      &&
+             (d_pdf_image_expected_size(_image,
+                                        &expected)) &&
              (_image->length >= expected) ) ? 1 : 0;
 }
