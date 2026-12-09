@@ -15,9 +15,12 @@
 #include "./djin_tests_fixtures.h"  // the fixtures
 
 
-// D_TESTS_DJIN_FS, D_TESTS_DJIN_STRICT
-//   constant: two knobs the awk rows take their defaults from.
+// D_TESTS_DJIN_FS
+//   constant: the default of the awk rows' `fs`, the field separator.
 #define D_TESTS_DJIN_FS     " "
+
+// D_TESTS_DJIN_STRICT
+//   constant: the default of the awk rows' `strict`.
 #define D_TESTS_DJIN_STRICT 1
 
 // d_tests_djin_modes
@@ -30,16 +33,28 @@ static const struct dj_option_env_name d_tests_djin_modes[] =
 
 const struct dj_option_env_var d_tests_djin_awk_rows[4] =
 {
-    D_OPTION_ENV_TEXT_KNOB("fs", D_TESTS_DJIN_FS, "the field separator"),
-    D_OPTION_ENV_BOOL_KNOB("strict", D_TESTS_DJIN_STRICT,
+    D_OPTION_ENV_TEXT_KNOB("fs",
+                           D_TESTS_DJIN_FS,
+                           "the field separator"),
+    D_OPTION_ENV_BOOL_KNOB("strict",
+                           D_TESTS_DJIN_STRICT,
                            "refuse what POSIX leaves out"),
-    D_OPTION_ENV_CHOICE("mode", d_tests_djin_modes, 2, "the dialect"),
-    D_OPTION_ENV_INT_RANGE("depth", 64, 1, 4096, NULL)
+    D_OPTION_ENV_CHOICE("mode",
+                        d_tests_djin_modes,
+                        2,
+                        "the dialect"),
+    D_OPTION_ENV_INT_RANGE("depth",
+                           64,
+                           1,
+                           4096,
+                           NULL)
 };
 
 const struct dj_option_env_var d_tests_djin_printer_rows[1] =
 {
-    D_OPTION_ENV_TEXT("style", NULL, "how values are shown")
+    D_OPTION_ENV_TEXT("style",
+                      NULL,
+                      "how values are shown")
 };
 
 const char* const d_tests_djin_reserved[] =
@@ -49,9 +64,14 @@ const char* const d_tests_djin_reserved[] =
 
 const struct dj_djin_command d_tests_djin_awk_commands[2] =
 {
-    D_DJIN_COMMAND("run",      "run an awk program over the input",
-                   NULL, NULL),
-    D_DJIN_COMMAND("dump-ast", "print the program's tree", NULL, NULL)
+    D_DJIN_COMMAND("run",
+                   "run an awk program over the input",
+                   NULL,
+                   NULL),
+    D_DJIN_COMMAND("dump-ast",
+                   "print the program's tree",
+                   NULL,
+                   NULL)
 };
 
 /*
@@ -67,25 +87,31 @@ d_tests_djin_frame_make(
     uint32_t                        _count
 )
 {
-    struct dj_option_result result;
+    memset(_room,
+           0,
+           sizeof(*_room));
 
-    memset(_room, 0, sizeof(*_room));
+    struct dj_option_result result = D_OPTION_ENV_VIEW(_frame,
+                                                       *_room);
 
-    result = D_OPTION_ENV_VIEW(_frame, *_room);
-
+    // the frame over its storage refused
     if (!result.is_ok)
     {
         return false;
     }
 
-    result = d_option_env_set_name(_frame, _name);
+    result = d_option_env_set_name(_frame,
+                                   _name);
 
+    // its name refused
     if (!result.is_ok)
     {
         return false;
     }
 
-    result = d_option_env_declare_all(_frame, _rows, _count);
+    result = d_option_env_declare_all(_frame,
+                                      _rows,
+                                      _count);
 
     return result.is_ok;
 }

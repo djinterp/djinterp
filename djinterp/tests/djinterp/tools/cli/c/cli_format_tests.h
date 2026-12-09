@@ -45,23 +45,66 @@
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // specs
 
 
-// 1.  PAGES
-bool d_tests_cli_format_pages(void);
+/**
+ * @brief Tests the help's pages.
+ *
+ * @note PAGES on LAYOUT.
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_cli_format_pages(void);
 
-// 2.  WIDTHS
-bool d_tests_cli_format_widths(void);
+/**
+ * @brief Tests the help's widths.
+ *
+ * @note NARROW and WIDE.
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_cli_format_widths(void);
 
-// 3.  WITHOUT A PROGRAM
-bool d_tests_cli_format_bare(void);
+/**
+ * @brief Tests help without a program.
+ *
+ * @note A parser with no program: a subcommand optional, then required.
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_cli_format_bare(void);
 
-// 4.  MODES
-bool d_tests_cli_format_modes(void);
+/**
+ * @brief Tests which help is the parser's own.
+ *
+ * @note Help of every subcommand, and of a subcommand alone, is the parser's
+ *       own: the same page the parser's default step makes. The usage line
+ *       alone is the kit's.
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_cli_format_modes(void);
 
-// 5.  THE WIDTH HELP TAKES
-bool d_tests_cli_format_help_width(void);
+/**
+ * @brief Tests the width help takes.
+ *
+ * @note The fixed width off a terminal; the terminal's, held in its bounds, on
+ *       one.
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_cli_format_help_width(void);
 
-// 6.  AS JSON
-bool d_tests_cli_format_json(void);
+/**
+ * @brief Tests the JSON writer.
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_cli_format_json(void);
 
 // the suite's sections, in the order they run, and the block they make
 extern const struct dj_test_case_spec  d_tests_cli_format[];

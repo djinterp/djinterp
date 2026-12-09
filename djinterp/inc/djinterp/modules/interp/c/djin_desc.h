@@ -74,13 +74,16 @@ D_EXTERN_C_BEGIN
 // 1.  DESCRIBING A DJIN
 //==============================================================================
 
-// 1.1
+
+// 1.1    D_DJIN_DESC_SHAPE
+//------------------------------------------------------------------------------
 // D_DJIN_DESC_SHAPE
 //   constant: the shape `describe --format=json` names first, as "format":
 // MAJOR moves at any change that is not an addition, MINOR at an addition.
 #define D_DJIN_DESC_SHAPE  "djinterp.describe/1.0"
 
-// 1.2
+// 1.2    dj_djin_command_of
+//------------------------------------------------------------------------------
 // dj_djin_command_of
 //   struct: a command with the djin it is one of, for
 // d_djin_command_describer.
@@ -90,6 +93,8 @@ struct dj_djin_command_of
     const struct dj_djin_command* command;
 };
 
+// 1.3    d_djin_describer
+//------------------------------------------------------------------------------
 /**
  * @brief A djin record's facts: name, version, summary, commands, settings
  *        and its describe slot's own, as a fact describer (desc.h).
@@ -99,9 +104,14 @@ struct dj_djin_command_of
  * @return 0 when every fact was given; 1 once the sink stopped; -1 for a
  *         null argument.
  */
-int d_djin_describer(const void*          _object,
-                     struct dj_desc_sink* _sink);
+int
+d_djin_describer(
+    const void*          _object,
+    struct dj_desc_sink* _sink
+);
 
+// 1.4    d_djin_frame_describer
+//------------------------------------------------------------------------------
 /**
  * @brief A frame of the registry that no djin names: its name, then its
  *        settings, as d_djin_describer gives a djin's.
@@ -110,9 +120,14 @@ int d_djin_describer(const void*          _object,
  * @param[in,out] _sink    the sink.
  * @return as d_djin_describer.
  */
-int d_djin_frame_describer(const void*          _object,
-                           struct dj_desc_sink* _sink);
+int
+d_djin_frame_describer(
+    const void*          _object,
+    struct dj_desc_sink* _sink
+);
 
+// 1.5    d_djin_command_describer
+//------------------------------------------------------------------------------
 /**
  * @brief One of a djin's commands: the djin's name, the command's name and
  *        its summary.
@@ -121,8 +136,11 @@ int d_djin_frame_describer(const void*          _object,
  * @param[in,out] _sink    the sink.
  * @return as d_djin_describer.
  */
-int d_djin_command_describer(const void*          _object,
-                             struct dj_desc_sink* _sink);
+int
+d_djin_command_describer(
+    const void*          _object,
+    struct dj_desc_sink* _sink
+);
 
 D_EXTERN_C_END
 

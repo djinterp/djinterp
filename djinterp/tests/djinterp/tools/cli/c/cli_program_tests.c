@@ -71,16 +71,17 @@
  * @return D_CLI_EXIT_OK.
  */
 static
-int d_tests_cli_work_show(
+int
+d_tests_cli_work_show(
     struct dj_cli_program* _program,
     struct dj_arg_command* _command,
     void*                  _context
 )
 {
-    char sheet[64];
-    char out[64];
-    char define[128];
-    char level[32];
+    char sheet[64]   = {0};
+    char out[64]     = {0};
+    char define[128] = {0};
+    char level[32]   = {0};
 
     (void)_context;
 
@@ -119,13 +120,14 @@ int d_tests_cli_work_show(
  * @return D_CLI_EXIT_NO.
  */
 static
-int d_tests_cli_work_check(
+int
+d_tests_cli_work_check(
     struct dj_cli_program* _program,
     struct dj_arg_command* _command,
     void*                  _context
 )
 {
-    char sheet[64];
+    char sheet[64] = {0};
 
     (void)_context;
 
@@ -159,7 +161,8 @@ int d_tests_cli_work_check(
  * @return D_CLI_EXIT_OK.
  */
 static
-int d_tests_cli_work_named(
+int
+d_tests_cli_work_named(
     struct dj_cli_program* _program,
     struct dj_arg_command* _command,
     void*                  _context
@@ -187,7 +190,8 @@ int d_tests_cli_work_named(
  * @return D_CLI_EXIT_TROUBLE.
  */
 static
-int d_tests_cli_work_fail(
+int
+d_tests_cli_work_fail(
     struct dj_cli_program* _program,
     struct dj_arg_command* _command,
     void*                  _context
@@ -210,13 +214,14 @@ int d_tests_cli_work_fail(
  * @return D_CLI_EXIT_TROUBLE.
  */
 static
-int d_tests_cli_work_open(
+int
+d_tests_cli_work_open(
     struct dj_cli_program* _program,
     struct dj_arg_command* _command,
     void*                  _context
 )
 {
-    char file[64];
+    char file[64] = {0};
 
     (void)_context;
 
@@ -238,7 +243,8 @@ int d_tests_cli_work_open(
  * @return whether it was added.
  */
 static
-bool d_tests_cli_operand(
+bool
+d_tests_cli_operand(
     struct dj_arg_command* _command,
     const char*            _name,
     const char*            _description
@@ -251,6 +257,7 @@ bool d_tests_cli_operand(
                                                _description)
                                          : NULL;
 
+    // made: required
     if (operand != NULL)
     {
         d_arg_option_set_required(operand,
@@ -268,18 +275,19 @@ bool d_tests_cli_operand(
  * @return whether they were made.
  */
 static
-bool d_tests_cli_root_options(
+bool
+d_tests_cli_root_options(
     struct dj_arg_command* _root
 )
 {
-    struct dj_arg_option* const define = d_arg_command_add_option(
-                                            _root,
-                                            "-D,--define",
-                                            "define NAME for every command");
-    struct dj_arg_option* const level  = d_arg_command_add_option(
-                                            _root,
-                                            "--level",
-                                            "how far to go");
+    struct dj_arg_option* const define =
+        d_arg_command_add_option(_root,
+                                 "-D,--define",
+                                 "define NAME for every command");
+    struct dj_arg_option* const level  =
+        d_arg_command_add_option(_root,
+                                 "--level",
+                                 "how far to go");
 
     // made
     if ( (!define) ||
@@ -296,9 +304,9 @@ bool d_tests_cli_root_options(
                                          (int)D_ARG_MULTI_TAKE_ALL);
 
     return ( (d_arg_option_set_type_name(define,
-                                         "NAME") == D_ARG_OK)  &&
+                                         "NAME") == D_ARG_OK) &&
              (d_arg_option_set_type_name(level,
-                                         "N") == D_ARG_OK)     &&
+                                         "N") == D_ARG_OK)    &&
              (d_arg_option_set_default_text(level,
                                             "3") == D_ARG_OK) );
 }
@@ -310,18 +318,19 @@ bool d_tests_cli_root_options(
  * @return whether it was made.
  */
 static
-bool d_tests_cli_show(
+bool
+d_tests_cli_show(
     struct dj_cli_program* _program
 )
 {
-    struct dj_arg_command* const show = d_cli_program_add_command(
-                                           _program,
-                                           NULL,
-                                           "show",
-                                           "list what a sheet holds",
-                                           d_tests_cli_work_show,
-                                           NULL,
-                                           NULL);
+    struct dj_arg_command* const show =
+        d_cli_program_add_command(_program,
+                                  NULL,
+                                  "show",
+                                  "list what a sheet holds",
+                                  d_tests_cli_work_show,
+                                  NULL,
+                                  NULL);
     struct dj_arg_option* const  out  = (show != NULL)
                                        ? d_arg_command_add_option(
                                              show,
@@ -331,11 +340,11 @@ bool d_tests_cli_show(
 
     return ( (d_tests_cli_operand(show,
                                   "SHEET",
-                                  "the sheet to list"))                 &&
+                                  "the sheet to list"))                     &&
              (d_arg_command_add_flag(show,
                                      "--all",
                                      "every row, hidden ones too") != NULL) &&
-             (out != NULL)                                              &&
+             (out != NULL)                                                  &&
              (d_arg_option_set_type_name(out,
                                          "FILE") == D_ARG_OK) );
 }
@@ -347,27 +356,28 @@ bool d_tests_cli_show(
  * @return whether they were made.
  */
 static
-bool d_tests_cli_group(
+bool
+d_tests_cli_group(
     struct dj_cli_program* _program
 )
 {
-    struct dj_arg_command* const group = d_cli_program_add_command(
-                                            _program,
-                                            NULL,
-                                            "group",
-                                            "hold commands of its own",
-                                            NULL,
-                                            NULL,
-                                            NULL);
+    struct dj_arg_command* const group =
+        d_cli_program_add_command(_program,
+                                  NULL,
+                                  "group",
+                                  "hold commands of its own",
+                                  NULL,
+                                  NULL,
+                                  NULL);
 
-    return ( (group != NULL)                                    &&
+    return ( (group != NULL)                           &&
              (d_cli_program_add_command(_program,
                                         group,
                                         "one",
                                         "the group's first command",
                                         d_tests_cli_work_named,
                                         NULL,
-                                        NULL) != NULL)          &&
+                                        NULL) != NULL) &&
              (d_cli_program_add_command(_program,
                                         group,
                                         "two",
@@ -387,7 +397,8 @@ bool d_tests_cli_group(
  * @return whether it was made.
  */
 static
-bool d_tests_cli_make_commands_with(
+bool
+d_tests_cli_make_commands_with(
     struct dj_cli_program* _program,
     struct dj_arg_parser*  _parser,
     uint32_t               _flags
@@ -398,9 +409,9 @@ bool d_tests_cli_make_commands_with(
                              _parser,
                              "prog",
                              "1.2",
-                             _flags) != D_ARG_OK)                 ||
-         (!d_tests_cli_root_options(&_parser->command))           ||
-         (!d_tests_cli_show(_program))                            ||
+                             _flags) != D_ARG_OK)       ||
+         (!d_tests_cli_root_options(&_parser->command)) ||
+         (!d_tests_cli_show(_program))                  ||
          (!d_tests_cli_operand(d_cli_program_add_command(
                                    _program,
                                    NULL,
@@ -410,7 +421,7 @@ bool d_tests_cli_make_commands_with(
                                    NULL,
                                    NULL),
                                "SHEET",
-                               "the sheet to check"))             ||
+                               "the sheet to check"))   ||
          (!d_tests_cli_group(_program)) )
     {
         return false;
@@ -422,7 +433,7 @@ bool d_tests_cli_make_commands_with(
                                         "end with a usage error of its own",
                                         d_tests_cli_work_fail,
                                         NULL,
-                                        NULL) != NULL)  &&
+                                        NULL) != NULL) &&
              (d_tests_cli_operand(d_cli_program_add_command(
                                       _program,
                                       NULL,
@@ -443,7 +454,8 @@ bool d_tests_cli_make_commands_with(
  * @return whether it was made.
  */
 static
-bool d_tests_cli_make_commands(
+bool
+d_tests_cli_make_commands(
     struct dj_cli_program* _program,
     struct dj_arg_parser*  _parser
 )
@@ -461,7 +473,8 @@ bool d_tests_cli_make_commands(
  * @return whether it was made.
  */
 static
-bool d_tests_cli_make_plain(
+bool
+d_tests_cli_make_plain(
     struct dj_cli_program* _program,
     struct dj_arg_parser*  _parser
 )
@@ -481,7 +494,8 @@ bool d_tests_cli_make_plain(
  * @return whether it was made.
  */
 static
-bool d_tests_cli_make_abbreviated(
+bool
+d_tests_cli_make_abbreviated(
     struct dj_cli_program* _program,
     struct dj_arg_parser*  _parser
 )
@@ -500,7 +514,8 @@ bool d_tests_cli_make_abbreviated(
  * @return whether it was made.
  */
 static
-bool d_tests_cli_make_layout(
+bool
+d_tests_cli_make_layout(
     struct dj_cli_program* _program,
     struct dj_arg_parser*  _parser
 )
@@ -519,7 +534,8 @@ bool d_tests_cli_make_layout(
  * @return whether it was made.
  */
 static
-bool d_tests_cli_make_responding(
+bool
+d_tests_cli_make_responding(
     struct dj_cli_program* _program,
     struct dj_arg_parser*  _parser
 )
@@ -539,7 +555,8 @@ bool d_tests_cli_make_responding(
  * @return whether it was made.
  */
 static
-bool d_tests_cli_make_responding_layout(
+bool
+d_tests_cli_make_responding_layout(
     struct dj_cli_program* _program,
     struct dj_arg_parser*  _parser
 )
@@ -561,13 +578,14 @@ bool d_tests_cli_make_responding_layout(
  * @return D_CLI_EXIT_OK.
  */
 static
-int d_tests_cli_work_main(
+int
+d_tests_cli_work_main(
     struct dj_cli_program* _program,
     struct dj_arg_command* _command,
     void*                  _context
 )
 {
-    char files[128];
+    char files[128] = {0};
 
     (void)_context;
 
@@ -592,7 +610,8 @@ int d_tests_cli_work_main(
  * @return whether it was made.
  */
 static
-bool d_tests_cli_make_single(
+bool
+d_tests_cli_make_single(
     struct dj_cli_program* _program,
     struct dj_arg_parser*  _parser
 )
@@ -607,10 +626,10 @@ bool d_tests_cli_make_single(
         return false;
     }
 
-    struct dj_arg_option* const files = d_arg_command_add_option(
-                                           &_parser->command,
-                                           "FILE",
-                                           "the files to read");
+    struct dj_arg_option* const files =
+        d_arg_command_add_option(&_parser->command,
+                                 "FILE",
+                                 "the files to read");
 
     // any number of files
     if (!files)
@@ -625,7 +644,7 @@ bool d_tests_cli_make_single(
     return ( (d_arg_command_add_flag(&_parser->command,
                                      "-n,--dry-run",
                                      "say what would be done, and do "
-                                     "nothing") != NULL)          &&
+                                     "nothing") != NULL) &&
              (d_cli_program_set_main(_program,
                                      d_tests_cli_work_main,
                                      NULL,
@@ -662,7 +681,7 @@ static const char HELP_ROOT[] =
     "  1  if it did, and the answer is no\n"
     "  2  if there was trouble: the command line, a file, or the program\n";
 #else
-// Where the kit's formatter is not built (D_CFG_CLI_FORMATTER 0), the
+// where the kit's formatter is not built (D_CFG_CLI_FORMATTER 0), the
 // argument parser lays the help out itself, and this is its layout.
 static const char HELP_ROOT[] =
     "a probe of the kit\n"
@@ -715,7 +734,7 @@ static const char HELP_SHOW[] =
     "  -D, --define=NAME   define NAME for every command\n"
     "      --level=N       how far to go (default: 3)\n";
 #else
-// Where the kit's formatter is not built (D_CFG_CLI_FORMATTER 0), the
+// where the kit's formatter is not built (D_CFG_CLI_FORMATTER 0), the
 // argument parser lays the help out itself, and this is its layout.
 static const char HELP_SHOW[] =
     "list what a sheet holds\n"
@@ -759,7 +778,7 @@ static const char HELP_ONE[] =
     "  -D, --define=NAME   define NAME for every command\n"
     "      --level=N       how far to go (default: 3)\n";
 #else
-// Where the kit's formatter is not built (D_CFG_CLI_FORMATTER 0), the
+// where the kit's formatter is not built (D_CFG_CLI_FORMATTER 0), the
 // argument parser lays the help out itself, and this is its layout.
 static const char HELP_ONE[] =
     "the group's first command\n"
@@ -802,7 +821,7 @@ static const char HELP_HELP[] =
     "  -D, --define=NAME    define NAME for every command\n"
     "      --level=N        how far to go (default: 3)\n";
 #else
-// Where the kit's formatter is not built (D_CFG_CLI_FORMATTER 0), the
+// where the kit's formatter is not built (D_CFG_CLI_FORMATTER 0), the
 // argument parser lays the help out itself, and this is its layout.
 static const char HELP_HELP[] =
     "display help for a command\n"
@@ -851,7 +870,7 @@ static const char HELP_SINGLE[] =
     "  1  if it did, and the answer is no\n"
     "  2  if there was trouble: the command line, a file, or the program\n";
 #else
-// Where the kit's formatter is not built (D_CFG_CLI_FORMATTER 0), the
+// where the kit's formatter is not built (D_CFG_CLI_FORMATTER 0), the
 // argument parser lays the help out itself, and this is its layout.
 static const char HELP_SINGLE[] =
     "a probe of the kit\n"
@@ -966,15 +985,14 @@ static const struct dj_tests_cli_case COMMANDS[] =
       "" },
     { "C09", "prog group", 2,
       "",
-      D_TESTS_CLI_LAID(
-          "prog: error: group: a command is required\n"
-          "Usage: prog group [OPTION]... COMMAND [ARGUMENT]...\n"
-          "Commands: one, two\n"
-          "Try 'prog group --help' for more information.\n",
-          "prog: error: group: a command is required\n"
-          "Usage: prog group [OPTIONS] [SUBCOMMAND]\n"
-          "Commands: one, two\n"
-          "Try 'prog group --help' for more information.\n") },
+      D_TESTS_CLI_LAID("prog: error: group: a command is required\n"
+                       "Usage: prog group [OPTION]... COMMAND [ARGUMENT]...\n"
+                       "Commands: one, two\n"
+                       "Try 'prog group --help' for more information.\n",
+                       "prog: error: group: a command is required\n"
+                       "Usage: prog group [OPTIONS] [SUBCOMMAND]\n"
+                       "Commands: one, two\n"
+                       "Try 'prog group --help' for more information.\n") },
     { "C10", "prog group one", 0,
       "prog group one\n",
       "" },
@@ -983,17 +1001,16 @@ static const struct dj_tests_cli_case COMMANDS[] =
       "" },
     { "C12", "prog", 2,
       "",
-      D_TESTS_CLI_LAID(
-          "prog: error: a command is required\n"
-          "Usage: prog [OPTION]... COMMAND [ARGUMENT]...\n"
-          "Commands: show, check, group, fail, open, help"
-          D_TESTS_CLI_COMPLETION_NAMED "\n"
-          "Try 'prog --help' for more information.\n",
-          "prog: error: a command is required\n"
-          "Usage: prog [OPTIONS] [SUBCOMMAND]\n"
-          "Commands: show, check, group, fail, open, help"
-          D_TESTS_CLI_COMPLETION_NAMED "\n"
-          "Try 'prog --help' for more information.\n") },
+      D_TESTS_CLI_LAID("prog: error: a command is required\n"
+                       "Usage: prog [OPTION]... COMMAND [ARGUMENT]...\n"
+                       "Commands: show, check, group, fail, open, help"
+                       D_TESTS_CLI_COMPLETION_NAMED "\n"
+                       "Try 'prog --help' for more information.\n",
+                       "prog: error: a command is required\n"
+                       "Usage: prog [OPTIONS] [SUBCOMMAND]\n"
+                       "Commands: show, check, group, fail, open, help"
+                       D_TESTS_CLI_COMPLETION_NAMED "\n"
+                       "Try 'prog --help' for more information.\n") },
     { "C13", "prog fail", 2,
       "",
       "prog: error: fail: --x: 'abc' is not a number\n"
@@ -1303,14 +1320,15 @@ static const struct dj_tests_cli_case SLASH[] =
  * @return D_CLI_EXIT_OK.
  */
 static
-int d_tests_cli_work_pick(
+int
+d_tests_cli_work_pick(
     struct dj_cli_program* _program,
     struct dj_arg_command* _command,
     void*                  _context
 )
 {
-    char kind[32];
-    char fast[32];
+    char kind[32] = {0};
+    char fast[32] = {0};
 
     (void)_context;
 
@@ -1337,7 +1355,8 @@ int d_tests_cli_work_pick(
  * @return whether it was made.
  */
 static
-bool d_tests_cli_make_repeated(
+bool
+d_tests_cli_make_repeated(
     struct dj_cli_program* _program,
     struct dj_arg_parser*  _parser
 )
@@ -1349,14 +1368,14 @@ bool d_tests_cli_make_repeated(
         return false;
     }
 
-    struct dj_arg_command* const pick  = d_cli_program_add_command(
-                                            _program,
-                                            NULL,
-                                            "pick",
-                                            "choose a kind",
-                                            d_tests_cli_work_pick,
-                                            NULL,
-                                            NULL);
+    struct dj_arg_command* const pick  =
+        d_cli_program_add_command(_program,
+                                  NULL,
+                                  "pick",
+                                  "choose a kind",
+                                  d_tests_cli_work_pick,
+                                  NULL,
+                                  NULL);
     struct dj_arg_command* const group = (pick != NULL)
                                         ? d_arg_command_add_option_group(
                                               pick,
@@ -1364,7 +1383,7 @@ bool d_tests_cli_make_repeated(
                                               "what to choose")
                                         : NULL;
 
-    return ( (group != NULL)                                      &&
+    return ( (group != NULL)                                          &&
              (d_arg_command_add_option(group,
                                        "--kind",
                                        "the kind to choose") != NULL) &&
@@ -1421,17 +1440,16 @@ static const struct dj_tests_cli_case REPEATS[] =
       "" },
     { "T13", "prog -v --level=2 --level=5", 2,
       "",
-      D_TESTS_CLI_LAID(
-          "prog: error: a command is required\n"
-          "Usage: prog [OPTION]... COMMAND [ARGUMENT]...\n"
-          "Commands: show, check, group, fail, open, pick, help"
-          D_TESTS_CLI_COMPLETION_NAMED "\n"
-          "Try 'prog --help' for more information.\n",
-          "prog: error: a command is required\n"
-          "Usage: prog [OPTIONS] [SUBCOMMAND]\n"
-          "Commands: show, check, group, fail, open, pick, help"
-          D_TESTS_CLI_COMPLETION_NAMED "\n"
-          "Try 'prog --help' for more information.\n") }
+      D_TESTS_CLI_LAID("prog: error: a command is required\n"
+                       "Usage: prog [OPTION]... COMMAND [ARGUMENT]...\n"
+                       "Commands: show, check, group, fail, open, pick, help"
+                       D_TESTS_CLI_COMPLETION_NAMED "\n"
+                       "Try 'prog --help' for more information.\n",
+                       "prog: error: a command is required\n"
+                       "Usage: prog [OPTIONS] [SUBCOMMAND]\n"
+                       "Commands: show, check, group, fail, open, pick, help"
+                       D_TESTS_CLI_COMPLETION_NAMED "\n"
+                       "Try 'prog --help' for more information.\n") }
 };
 
 /**
@@ -1443,13 +1461,14 @@ static const struct dj_tests_cli_case REPEATS[] =
  * @return D_CLI_EXIT_OK.
  */
 static
-int d_tests_cli_work_digits(
+int
+d_tests_cli_work_digits(
     struct dj_cli_program* _program,
     struct dj_arg_command* _command,
     void*                  _context
 )
 {
-    char numbers[64];
+    char numbers[64] = {0};
 
     (void)_context;
 
@@ -1476,7 +1495,8 @@ int d_tests_cli_work_digits(
  * @return whether it was made.
  */
 static
-bool d_tests_cli_make_digits(
+bool
+d_tests_cli_make_digits(
     struct dj_cli_program* _program,
     struct dj_arg_parser*  _parser
 )
@@ -1491,10 +1511,10 @@ bool d_tests_cli_make_digits(
         return false;
     }
 
-    struct dj_arg_option* const numbers = d_arg_command_add_option(
-                                             &_parser->command,
-                                             "NUMBER",
-                                             "the numbers to print");
+    struct dj_arg_option* const numbers =
+        d_arg_command_add_option(&_parser->command,
+                                 "NUMBER",
+                                 "the numbers to print");
 
     // any number of numbers
     if (!numbers)
@@ -1559,17 +1579,16 @@ static const struct dj_tests_cli_case PLAIN[] =
       "Try 'prog --help' for more information.\n" },
     { "Q04", "prog", 2,
       "",
-      D_TESTS_CLI_LAID(
-          "prog: a command is required\n"
-          "Usage: prog [OPTION]... COMMAND [ARGUMENT]...\n"
-          "Commands: show, check, group, fail, open, help"
-          D_TESTS_CLI_COMPLETION_NAMED "\n"
-          "Try 'prog --help' for more information.\n",
-          "prog: a command is required\n"
-          "Usage: prog [OPTIONS] [SUBCOMMAND]\n"
-          "Commands: show, check, group, fail, open, help"
-          D_TESTS_CLI_COMPLETION_NAMED "\n"
-          "Try 'prog --help' for more information.\n") },
+      D_TESTS_CLI_LAID("prog: a command is required\n"
+                       "Usage: prog [OPTION]... COMMAND [ARGUMENT]...\n"
+                       "Commands: show, check, group, fail, open, help"
+                       D_TESTS_CLI_COMPLETION_NAMED "\n"
+                       "Try 'prog --help' for more information.\n",
+                       "prog: a command is required\n"
+                       "Usage: prog [OPTIONS] [SUBCOMMAND]\n"
+                       "Commands: show, check, group, fail, open, help"
+                       D_TESTS_CLI_COMPLETION_NAMED "\n"
+                       "Try 'prog --help' for more information.\n") },
     { "Q05", "prog --color=always frob", 2,
       "",
       "\033[1mprog:\033[0m 'frob' is not a command\n"
@@ -1594,15 +1613,14 @@ static const struct dj_tests_cli_case PLAIN[] =
       "Try 'prog --help' for more information.\n" },
     { "Q11", "prog group", 2,
       "",
-      D_TESTS_CLI_LAID(
-          "prog: group: a command is required\n"
-          "Usage: prog group [OPTION]... COMMAND [ARGUMENT]...\n"
-          "Commands: one, two\n"
-          "Try 'prog group --help' for more information.\n",
-          "prog: group: a command is required\n"
-          "Usage: prog group [OPTIONS] [SUBCOMMAND]\n"
-          "Commands: one, two\n"
-          "Try 'prog group --help' for more information.\n") },
+      D_TESTS_CLI_LAID("prog: group: a command is required\n"
+                       "Usage: prog group [OPTION]... COMMAND [ARGUMENT]...\n"
+                       "Commands: one, two\n"
+                       "Try 'prog group --help' for more information.\n",
+                       "prog: group: a command is required\n"
+                       "Usage: prog group [OPTIONS] [SUBCOMMAND]\n"
+                       "Commands: one, two\n"
+                       "Try 'prog group --help' for more information.\n") },
     { "Q12", "prog --help", 0,
       HELP_ROOT,
       "" }
@@ -1784,11 +1802,11 @@ static const struct dj_tests_cli_case LAYOUT[] =
       "" }
 };
 
+#if (D_INTERNAL_ARG_PARSER_RESPONSE_FILES == 1)
+
 // HELP_RESPONDING
 //   constant: RESPONDING's root help: COMMANDS', and `@FILE` before help and
-// version where the parser reads response files. HELP_SHOW_RESPONDING and
-// HELP_ONE_RESPONDING: a command's, `@FILE` after its Global options.
-#if (D_INTERNAL_ARG_PARSER_RESPONSE_FILES == 1)
+// version where the parser reads response files.
 #if (D_INTERNAL_CLI_FORMATTER == 1)
 static const char HELP_RESPONDING[] =
     "Usage: prog [OPTION]... COMMAND [ARGUMENT]...\n"
@@ -1818,7 +1836,7 @@ static const char HELP_RESPONDING[] =
     "  1  if it did, and the answer is no\n"
     "  2  if there was trouble: the command line, a file, or the program\n";
 #else
-// Where the kit's formatter is not built (D_CFG_CLI_FORMATTER 0), the
+// where the kit's formatter is not built (D_CFG_CLI_FORMATTER 0), the
 // argument parser lays the help out itself, and this is its layout.
 static const char HELP_RESPONDING[] =
     "a probe of the kit\n"
@@ -1850,6 +1868,10 @@ static const char HELP_RESPONDING[] =
     "  help                        display help for a command\n"
     D_TESTS_CLI_COMPLETION_WIDE;
 #endif
+
+// HELP_SHOW_RESPONDING
+//   constant: RESPONDING's help of `show`: COMMANDS', and `@FILE` after its
+// Global options.
 #if (D_INTERNAL_CLI_FORMATTER == 1)
 static const char HELP_SHOW_RESPONDING[] =
     "Usage: prog show [OPTION]... SHEET\n"
@@ -1872,7 +1894,7 @@ static const char HELP_SHOW_RESPONDING[] =
     "      --level=N       how far to go (default: 3)\n"
     "  @FILE               read more arguments from FILE, in its place\n";
 #else
-// Where the kit's formatter is not built (D_CFG_CLI_FORMATTER 0), the
+// where the kit's formatter is not built (D_CFG_CLI_FORMATTER 0), the
 // argument parser lays the help out itself, and this is its layout.
 static const char HELP_SHOW_RESPONDING[] =
     "list what a sheet holds\n"
@@ -1900,6 +1922,10 @@ static const char HELP_SHOW_RESPONDING[] =
     "  @FILE                       read more arguments from FILE, in its "
     "place\n";
 #endif
+
+// HELP_ONE_RESPONDING
+//   constant: RESPONDING's help of `group one`: COMMANDS', and `@FILE` after
+// its Global options.
 #if (D_INTERNAL_CLI_FORMATTER == 1)
 static const char HELP_ONE_RESPONDING[] =
     "Usage: prog group one [OPTION]...\n"
@@ -1917,7 +1943,7 @@ static const char HELP_ONE_RESPONDING[] =
     "      --level=N       how far to go (default: 3)\n"
     "  @FILE               read more arguments from FILE, in its place\n";
 #else
-// Where the kit's formatter is not built (D_CFG_CLI_FORMATTER 0), the
+// where the kit's formatter is not built (D_CFG_CLI_FORMATTER 0), the
 // argument parser lays the help out itself, and this is its layout.
 static const char HELP_ONE_RESPONDING[] =
     "the group's first command\n"
@@ -1940,11 +1966,35 @@ static const char HELP_ONE_RESPONDING[] =
     "  @FILE                       read more arguments from FILE, in its "
     "place\n";
 #endif
+
+#endif  // D_INTERNAL_ARG_PARSER_RESPONSE_FILES
+
+// D_TESTS_CLI_HELP_RESPONDING
+//   constant: the root's help on RESPONDING: HELP_RESPONDING where the
+// parser reads response files, and COMMANDS' own where it does not.
+#if (D_INTERNAL_ARG_PARSER_RESPONSE_FILES == 1)
+    #define D_TESTS_CLI_HELP_RESPONDING HELP_RESPONDING
 #else
-    #define HELP_RESPONDING      HELP_ROOT
-    #define HELP_SHOW_RESPONDING HELP_SHOW
-    #define HELP_ONE_RESPONDING  HELP_ONE
-#endif
+    #define D_TESTS_CLI_HELP_RESPONDING HELP_ROOT
+#endif  // D_INTERNAL_ARG_PARSER_RESPONSE_FILES
+
+// D_TESTS_CLI_HELP_SHOW_RESPONDING
+//   constant: show's help on RESPONDING: HELP_SHOW_RESPONDING where the
+// parser reads response files, and COMMANDS' own where it does not.
+#if (D_INTERNAL_ARG_PARSER_RESPONSE_FILES == 1)
+    #define D_TESTS_CLI_HELP_SHOW_RESPONDING HELP_SHOW_RESPONDING
+#else
+    #define D_TESTS_CLI_HELP_SHOW_RESPONDING HELP_SHOW
+#endif  // D_INTERNAL_ARG_PARSER_RESPONSE_FILES
+
+// D_TESTS_CLI_HELP_ONE_RESPONDING
+//   constant: one's help on RESPONDING: HELP_ONE_RESPONDING where the
+// parser reads response files, and COMMANDS' own where it does not.
+#if (D_INTERNAL_ARG_PARSER_RESPONSE_FILES == 1)
+    #define D_TESTS_CLI_HELP_ONE_RESPONDING HELP_ONE_RESPONDING
+#else
+    #define D_TESTS_CLI_HELP_ONE_RESPONDING HELP_ONE
+#endif  // D_INTERNAL_ARG_PARSER_RESPONSE_FILES
 
 // RESPONDING
 //   constant: what d_tests_cli_program_responses' command lines come to on
@@ -1953,22 +2003,21 @@ static const char HELP_ONE_RESPONDING[] =
 static const struct dj_tests_cli_case RESPONDING[] =
 {
     { "R01", "prog --help", 0,
-      HELP_RESPONDING,
+      D_TESTS_CLI_HELP_RESPONDING,
       "" },
     { "R02", "prog show --help", 0,
-      HELP_SHOW_RESPONDING,
+      D_TESTS_CLI_HELP_SHOW_RESPONDING,
       "" },
     { "R03", "prog help", 0,
-      HELP_RESPONDING,
+      D_TESTS_CLI_HELP_RESPONDING,
       "" },
     { "R04", "prog help show", 0,
-      HELP_SHOW_RESPONDING,
+      D_TESTS_CLI_HELP_SHOW_RESPONDING,
       "" },
     { "R05", "prog group one --help", 0,
-      HELP_ONE_RESPONDING,
+      D_TESTS_CLI_HELP_ONE_RESPONDING,
       "" }
 };
-
 
 // RESPONDING_LAYOUT
 //   constant: what d_tests_cli_program_responses' command lines come to
@@ -2029,7 +2078,6 @@ static const struct dj_tests_cli_case RESPONDING_LAYOUT[] =
 };
 #endif
 
-
 //==============================================================================
 // 1.  MAKING
 //==============================================================================
@@ -2041,7 +2089,8 @@ static const struct dj_tests_cli_case RESPONDING_LAYOUT[] =
  * @param[in,out] _context  the counter.
  */
 static
-void d_tests_cli_count_release(
+void
+d_tests_cli_count_release(
     void* _context
 )
 {
@@ -2059,7 +2108,8 @@ void d_tests_cli_count_release(
  * @return D_CLI_EXIT_OK.
  */
 static
-int d_tests_cli_work_nothing(
+int
+d_tests_cli_work_nothing(
     struct dj_cli_program* _program,
     struct dj_arg_command* _command,
     void*                  _context
@@ -2081,37 +2131,39 @@ int d_tests_cli_work_nothing(
  * @return whether every check held.
  */
 static
-bool d_tests_cli_standard_options(
+bool
+d_tests_cli_standard_options(
     const struct dj_cli_program* _program,
     const struct dj_arg_command* _root
 )
 {
-    const bool held = D_TESTS_CLI_CHECK(
-                          (_program->quiet ==
-                           d_arg_command_option(_root,
-                                                "--quiet"))         &&
-                          (_program->verbose ==
-                           d_arg_command_option(_root,
-                                                "-v"))              &&
-                          (_program->colour_option ==
-                           d_arg_command_option(_root,
-                                                "--color"))         &&
-                          (_program->colour_alias ==
-                           d_arg_command_option(_root,
-                                                "--colour"))        &&
-                          (d_arg_command_option(_root,
-                                                "--help") != NULL)  &&
-                          (d_arg_command_option(_root,
-                                                "--version") != NULL),
+    const bool held =
+        D_TESTS_CLI_CHECK(( (_program->quiet ==
+                            d_arg_command_option(_root,
+                                                 "--quiet"))         &&
+                            (_program->verbose ==
+                             d_arg_command_option(_root,
+                                                  "-v"))             &&
+                            (_program->colour_option ==
+                             d_arg_command_option(_root,
+                                                  "--color"))        &&
+                            (_program->colour_alias ==
+                             d_arg_command_option(_root,
+                                                  "--colour"))       &&
+                            (d_arg_command_option(_root,
+                                                  "--help") != NULL) &&
+                            (d_arg_command_option(_root,
+                                                  "--version") != NULL) ),
                           "M02",
                           "the standard options");
 
-    return D_TESTS_CLI_CHECK( (_program->colour_alias != NULL)      &&
-                              (strcmp(d_arg_option_group(
-                                          _program->colour_alias),
-                                      "") == 0),
-                              "M03",
-                              "--colour is hidden") && held;
+    return ( (D_TESTS_CLI_CHECK(( (_program->colour_alias != NULL) &&
+                                  (strcmp(d_arg_option_group(
+                                              _program->colour_alias),
+                                          "") == 0) ),
+                                "M03",
+                                "--colour is hidden")) &&
+             (held) );
 }
 
 /**
@@ -2122,17 +2174,18 @@ bool d_tests_cli_standard_options(
  * @return whether every check held.
  */
 static
-bool d_tests_cli_making_fields(void)
+bool
+d_tests_cli_making_fields(void)
 {
-    struct dj_cli_program program;
-    struct dj_arg_parser  parser;
-    struct dj_arg_buffer  out  = D_ARG_BUFFER_INIT;
-    struct dj_arg_buffer  err  = D_ARG_BUFFER_INIT;
-    bool                 held = d_tests_cli_start(&program,
-                                                  &parser,
-                                                  d_tests_cli_make_commands,
-                                                  &out,
-                                                  &err);
+    struct dj_cli_program program = {0};
+    struct dj_arg_parser  parser  = {0};
+    struct dj_arg_buffer  out     = D_ARG_BUFFER_INIT;
+    struct dj_arg_buffer  err     = D_ARG_BUFFER_INIT;
+    bool                  held    = d_tests_cli_start(&program,
+                                                      &parser,
+                                                      d_tests_cli_make_commands,
+                                                      &out,
+                                                      &err);
 
     // a program made, to look at
     if (!D_TESTS_CLI_CHECK(held,
@@ -2144,23 +2197,26 @@ bool d_tests_cli_making_fields(void)
 
     const struct dj_arg_command* const root = &parser.command;
 
-    held = D_TESTS_CLI_CHECK( (strcmp(program.name,
-                                      "prog") == 0)                   &&
-                              (strcmp(program.version,
-                                      "1.2") == 0)                    &&
-                              (program.flags == D_CLI_PROGRAM_COMMANDS) &&
-                              (program.verbosity == 0)                &&
-                              (program.colour == (int)D_CLI_COLOUR_AUTO) &&
-                              (program.parser == &parser),
-                              "M01",
-                              "the program's fields") && held;
-    held = d_tests_cli_standard_options(&program,
-                                        root) && held;
-    held = D_TESTS_CLI_CHECK( (program.help_command == NULL)          &&
-                              (program.completion_command == NULL),
-                              "M04",
-                              "the standard commands wait for a parse") &&
-           held;
+    held = ( (D_TESTS_CLI_CHECK(( (strcmp(
+                                       program.name,
+                                       "prog") == 0)                         &&
+                                  (strcmp(program.version,
+                                          "1.2") == 0)                       &&
+                                  (program.flags == D_CLI_PROGRAM_COMMANDS)  &&
+                                  (program.verbosity == 0)                   &&
+                                  (program.colour == (int)D_CLI_COLOUR_AUTO) &&
+                                  (program.parser == &parser) ),
+                                "M01",
+                                "the program's fields")) &&
+             (held) );
+    held = ( (d_tests_cli_standard_options(&program,
+                                           root)) &&
+             (held) );
+    held = ( (D_TESTS_CLI_CHECK(( (program.help_command == NULL) &&
+                                  (program.completion_command == NULL) ),
+                                "M04",
+                                "the standard commands wait for a parse")) &&
+             (held) );
 
     d_tests_cli_finish(&program,
                        &parser);
@@ -2177,20 +2233,20 @@ bool d_tests_cli_making_fields(void)
  * @return whether every check held.
  */
 static
-bool d_tests_cli_making_standard(void)
+bool
+d_tests_cli_making_standard(void)
 {
-    static const char* const argv[] = { "prog", "show", "s.json", NULL };
-    struct dj_cli_program     program;
-    struct dj_arg_parser      parser;
-    struct dj_arg_buffer      out    = D_ARG_BUFFER_INIT;
-    struct dj_arg_buffer      err    = D_ARG_BUFFER_INIT;
-    int                      status = -1;
-    bool                     held   = d_tests_cli_start(
-                                          &program,
-                                          &parser,
-                                          d_tests_cli_make_commands,
-                                          &out,
-                                          &err);
+    static const char* const argv[]  = { "prog", "show", "s.json", NULL };
+    struct dj_cli_program    program = {0};
+    struct dj_arg_parser     parser  = {0};
+    struct dj_arg_buffer     out     = D_ARG_BUFFER_INIT;
+    struct dj_arg_buffer     err     = D_ARG_BUFFER_INIT;
+    bool                     held    =
+        d_tests_cli_start(&program,
+                          &parser,
+                          d_tests_cli_make_commands,
+                          &out,
+                          &err);
 
     // a program made, to parse
     if (!D_TESTS_CLI_CHECK(held,
@@ -2201,6 +2257,7 @@ bool d_tests_cli_making_standard(void)
     }
 
     const size_t before = parser.command.subcommands.count;
+    int          status = -1;
     const bool   ended  = d_cli_program_parse(&program,
                                               3,
                                               argv,
@@ -2208,35 +2265,38 @@ bool d_tests_cli_making_standard(void)
     const size_t after  = parser.command.subcommands.count;
 
 #if (D_INTERNAL_ARG_PARSER_COMPLETION == 1)
-    held = D_TESTS_CLI_CHECK( (!ended)                                &&
-                              (status == -1)                          &&
-                              (after == before + 2u)                  &&
-                              (program.help_command ==
-                               parser.command.subcommands.items[before]) &&
-                              (program.completion_command ==
-                               parser.command.subcommands.items[before +
-                                                                1u]),
-                              "M05",
-                              "help and completion, last, at the first "
-                              "parse") && held;
+    held = ( (D_TESTS_CLI_CHECK(( (!ended)                                   &&
+                                  (status == -1)                             &&
+                                  (after == before + 2u)                     &&
+                                  (program.help_command ==
+                                   parser.command.subcommands.items[before]) &&
+                                  (program.completion_command ==
+                                   parser.command.subcommands.items[before +
+                                                                    1u]) ),
+                                "M05",
+                                "help and completion, last, at the first "
+                                "parse")) &&
+             (held) );
 #else
     // a parser without completion: help alone
-    held = D_TESTS_CLI_CHECK( (!ended)                                &&
-                              (status == -1)                          &&
-                              (after == before + 1u)                  &&
-                              (program.help_command ==
-                               parser.command.subcommands.items[before]) &&
-                              (program.completion_command == NULL),
-                              "M05",
-                              "help, last, at the first parse") && held;
+    held = ( (D_TESTS_CLI_CHECK(( (!ended)                                   &&
+                                  (status == -1)                             &&
+                                  (after == before + 1u)                     &&
+                                  (program.help_command ==
+                                   parser.command.subcommands.items[before]) &&
+                                  (program.completion_command == NULL) ),
+                                "M05",
+                                "help, last, at the first parse")) &&
+             (held) );
 #endif
     (void)d_cli_program_parse(&program,
                               3,
                               argv,
                               &status);
-    held = D_TESTS_CLI_CHECK(parser.command.subcommands.count == after,
-                             "M06",
-                             "the standard commands added once") && held;
+    held = ( (D_TESTS_CLI_CHECK(parser.command.subcommands.count == after,
+                                "M06",
+                                "the standard commands added once")) &&
+             (held) );
 
     d_tests_cli_finish(&program,
                        &parser);
@@ -2253,20 +2313,19 @@ bool d_tests_cli_making_standard(void)
  * @return whether every check held.
  */
 static
-bool d_tests_cli_making_single(void)
+bool
+d_tests_cli_making_single(void)
 {
     static const char* const argv[] = { "prog", NULL };
-    struct dj_cli_program     program;
-    struct dj_arg_parser      parser;
-    struct dj_arg_buffer      out    = D_ARG_BUFFER_INIT;
-    struct dj_arg_buffer      err    = D_ARG_BUFFER_INIT;
-    int                      status = -1;
-    bool                     held   = d_tests_cli_start(
-                                          &program,
-                                          &parser,
-                                          d_tests_cli_make_single,
-                                          &out,
-                                          &err);
+    struct dj_cli_program    program = {0};
+    struct dj_arg_parser     parser = {0};
+    struct dj_arg_buffer     out = D_ARG_BUFFER_INIT;
+    struct dj_arg_buffer     err = D_ARG_BUFFER_INIT;
+    bool                     held = d_tests_cli_start(&program,
+                                                      &parser,
+                                                      d_tests_cli_make_single,
+                                                      &out,
+                                                      &err);
 
     // a program made, to look at
     if (!D_TESTS_CLI_CHECK(held,
@@ -2276,20 +2335,25 @@ bool d_tests_cli_making_single(void)
         return false;
     }
 
-    held = D_TESTS_CLI_CHECK( (d_arg_command_option(&parser.command,
-                                                    "--version") == NULL) &&
-                              (strcmp(program.version,
-                                      "") == 0),
-                              "M07",
-                              "no version, no --version") && held;
+    held = ( (D_TESTS_CLI_CHECK(( (d_arg_command_option(&parser.command,
+                                                        "--version") == NULL) &&
+                                  (strcmp(program.version,
+                                          "") == 0) ),
+                                "M07",
+                                "no version, no --version")) &&
+             (held) );
+
+    int status = -1;
+
     (void)d_cli_program_parse(&program,
                               1,
                               argv,
                               &status);
-    held = D_TESTS_CLI_CHECK( (program.help_command == NULL)          &&
-                              (parser.command.subcommands.count == 0u),
-                              "M08",
-                              "no commands, no standard commands") && held;
+    held = ( (D_TESTS_CLI_CHECK(( (program.help_command == NULL) &&
+                                  (parser.command.subcommands.count == 0u) ),
+                                "M08",
+                                "no commands, no standard commands")) &&
+             (held) );
 
     d_tests_cli_finish(&program,
                        &parser);
@@ -2308,36 +2372,37 @@ bool d_tests_cli_making_single(void)
  * @return whether every check held.
  */
 static
-bool d_tests_cli_refused_contexts(
+bool
+d_tests_cli_refused_contexts(
     struct dj_cli_program* _program,
     int*                   _released
 )
 {
-    const bool held = D_TESTS_CLI_CHECK(
-                          (d_cli_program_add_command(
-                               NULL,
-                               NULL,
-                               "x",
-                               "x",
-                               d_tests_cli_work_nothing,
-                               _released,
-                               d_tests_cli_count_release) == NULL)  &&
-                          (*_released == 1),
+    const bool held =
+        D_TESTS_CLI_CHECK(( (d_cli_program_add_command(
+                                NULL,
+                                NULL,
+                                "x",
+                                "x",
+                                d_tests_cli_work_nothing,
+                                _released,
+                                d_tests_cli_count_release) == NULL) &&
+                            (*_released == 1) ),
                           "M09",
                           "a NULL program releases the context");
 
-    return D_TESTS_CLI_CHECK( (d_cli_program_add_command(
-                                   _program,
-                                   NULL,
-                                   "bad name",
-                                   "x",
-                                   d_tests_cli_work_nothing,
-                                   _released,
-                                   d_tests_cli_count_release) == NULL) &&
-                              (*_released == 2),
-                              "M10",
-                              "a refused command releases the context") &&
-           held;
+    return ( (D_TESTS_CLI_CHECK(( (d_cli_program_add_command(
+                                    _program,
+                                    NULL,
+                                    "bad name",
+                                    "x",
+                                    d_tests_cli_work_nothing,
+                                    _released,
+                                    d_tests_cli_count_release) == NULL) &&
+                                  (*_released == 2) ),
+                                "M10",
+                                "a refused command releases the context")) &&
+             (held) );
 }
 
 /**
@@ -2348,19 +2413,18 @@ bool d_tests_cli_refused_contexts(
  * @return whether every check held.
  */
 static
-bool d_tests_cli_making_contexts(void)
+bool
+d_tests_cli_making_contexts(void)
 {
-    struct dj_cli_program program;
-    struct dj_arg_parser  parser;
-    struct dj_arg_buffer  out      = D_ARG_BUFFER_INIT;
-    struct dj_arg_buffer  err      = D_ARG_BUFFER_INIT;
-    int                  released = 0;
-    bool                 held     = d_tests_cli_start(
-                                        &program,
-                                        &parser,
-                                        d_tests_cli_make_single,
-                                        &out,
-                                        &err);
+    struct dj_cli_program program = {0};
+    struct dj_arg_parser  parser  = {0};
+    struct dj_arg_buffer  out     = D_ARG_BUFFER_INIT;
+    struct dj_arg_buffer  err     = D_ARG_BUFFER_INIT;
+    bool                  held    = d_tests_cli_start(&program,
+                                                      &parser,
+                                                      d_tests_cli_make_single,
+                                                      &out,
+                                                      &err);
 
     // a program made, to give contexts to
     if (!D_TESTS_CLI_CHECK(held,
@@ -2370,32 +2434,34 @@ bool d_tests_cli_making_contexts(void)
         return false;
     }
 
+    int released = 0;
     held = d_tests_cli_refused_contexts(&program,
                                         &released);
-    held = D_TESTS_CLI_CHECK( (d_cli_program_set_main(
-                                   &program,
-                                   d_tests_cli_work_nothing,
-                                   &released,
-                                   d_tests_cli_count_release) == D_ARG_OK) &&
-                              (released == 2),
-                              "M11",
-                              "work replaced keeps the new context") && held;
-    held = D_TESTS_CLI_CHECK( (d_cli_program_set_main(
-                                   &program,
-                                   d_tests_cli_work_nothing,
-                                   &released,
-                                   d_tests_cli_count_release) == D_ARG_OK) &&
-                              (released == 3),
-                              "M12",
-                              "work replaced releases the old context") &&
-           held;
+    held = ( (D_TESTS_CLI_CHECK(( (d_cli_program_set_main(
+                                    &program,
+                                    d_tests_cli_work_nothing,
+                                    &released,
+                                    d_tests_cli_count_release) == D_ARG_OK) &&
+                                  (released == 2) ),
+                                "M11",
+                                "work replaced keeps the new context")) &&
+             (held) );
+    held = ( (D_TESTS_CLI_CHECK(( (d_cli_program_set_main(
+                                    &program,
+                                    d_tests_cli_work_nothing,
+                                    &released,
+                                    d_tests_cli_count_release) == D_ARG_OK) &&
+                                  (released == 3) ),
+                                "M12",
+                                "work replaced releases the old context")) &&
+             (held) );
 
     d_tests_cli_finish(&program,
                        &parser);
-    held = D_TESTS_CLI_CHECK(released == 4,
-                             "M13",
-                             "the program releases the context it keeps") &&
-           held;
+    held = ( (D_TESTS_CLI_CHECK(released == 4,
+                                "M13",
+                                "the program releases the context it keeps")) &&
+             (held) );
     d_arg_buffer_release(&out);
     d_arg_buffer_release(&err);
 
@@ -2413,55 +2479,59 @@ bool d_tests_cli_making_contexts(void)
  * @return whether it held.
  */
 static
-bool d_tests_cli_failed_making(
+bool
+d_tests_cli_failed_making(
     const char* _tag,
     uint32_t    _flags,
     const char* _expected
 )
 {
-    static const char* const argv[] = { "prog", "--help", NULL };
-    struct dj_cli_program     program;
-    struct dj_arg_parser      parser;
-    struct dj_arg_buffer      out    = D_ARG_BUFFER_INIT;
-    struct dj_arg_buffer      err    = D_ARG_BUFFER_INIT;
-    int                      made   = D_ARG_OK;
-    int                      status = 0;
+    static const char* const argv[]  = { "prog", "--help", NULL };
+    struct dj_cli_program    program = {0};
 
     memset(&program,
            0,
            sizeof(program));
+
+    struct dj_arg_parser parser = {0};
+
     (void)d_arg_parser_init(&parser,
                             "a probe of the kit",
                             "prog");
     (void)d_arg_command_add_flag(&parser.command,
                                  "-v",
                                  "a flag of the program's own");
-    made = d_cli_program_init(&program,
-                              &parser,
-                              "prog",
-                              "1.2",
-                              _flags);
+    const int made = d_cli_program_init(&program,
+                                        &parser,
+                                        "prog",
+                                        "1.2",
+                                        _flags);
+
+    struct dj_arg_buffer out = D_ARG_BUFFER_INIT;
+    struct dj_arg_buffer err = D_ARG_BUFFER_INIT;
+
     d_cli_program_set_output(&program,
                              d_arg_buffer_sink(&out),
                              d_arg_buffer_sink(&err));
-    status = d_cli_program_run(&program,
-                               2,
-                               argv);
+    const int status = d_cli_program_run(&program,
+                                         2,
+                                         argv);
 
     bool held = D_TESTS_CLI_CHECK(
-                    (made == (int)D_ARG_ERROR_OPTION_ALREADY_ADDED) &&
-                    (program.status == made)                     &&
-                    (program.name == NULL)                       &&
-                    (status == D_CLI_EXIT_TROUBLE)               &&
-                    (out.length == 0u),
+                    ( (made == (int)D_ARG_ERROR_OPTION_ALREADY_ADDED) &&
+                      (program.status == made)                        &&
+                      (program.name == NULL)                          &&
+                      (status == D_CLI_EXIT_TROUBLE)                  &&
+                      (out.length == 0u) ),
                     _tag,
                     "a program not made keeps why, and its run is trouble");
 
-    held = d_tests_cli_same(_tag,
-                            "err",
-                            _expected,
-                            err.data,
-                            err.length) && held;
+    held = ( (d_tests_cli_same(_tag,
+                               "err",
+                               _expected,
+                               err.data,
+                               err.length)) &&
+             (held) );
 
     d_cli_program_release(&program);
     d_arg_parser_release(&parser);
@@ -2477,7 +2547,8 @@ bool d_tests_cli_failed_making(
  * @return whether it held.
  */
 static
-bool d_tests_cli_making_failed(void)
+bool
+d_tests_cli_making_failed(void)
 {
     return d_tests_cli_failed_making("M14",
                                      D_CLI_PROGRAM_COMMANDS,
@@ -2488,20 +2559,35 @@ bool d_tests_cli_making_failed(void)
 
 /*
 d_tests_cli_program_making
-  The fields and options, the standard commands, a program of one command,
-and the contexts.
+  The fields and options, the standard commands, a program of one command, and
+the contexts.
+  Tests the following:
+  - what d_cli_program_init gives a program and its parser: the fields, the
+    standard options, `--colour` hidden, and the standard commands not yet added
+  - parses a program twice: the standard commands are added at the first parse,
+    after the program's own, and not again
+  - A program without a version has no `--version`; one without
+    D_CLI_PROGRAM_COMMANDS gets no standard commands
+  - A program whose making fails: its run is trouble, and says why
+  - the contexts a program is given: released with the program, at once when the
+    command could not be made or the program is NULL, and when work replaces
+    work
 */
-bool d_tests_cli_program_making(void)
+bool
+d_tests_cli_program_making(void)
 {
     bool held = d_tests_cli_making_fields();
 
-    held = d_tests_cli_making_standard() && held;
-    held = d_tests_cli_making_single() && held;
-    held = d_tests_cli_making_failed() && held;
+    held = ( (d_tests_cli_making_standard()) &&
+             (held) );
+    held = ( (d_tests_cli_making_single()) &&
+             (held) );
+    held = ( (d_tests_cli_making_failed()) &&
+             (held) );
 
-    return d_tests_cli_making_contexts() && held;
+    return ( (d_tests_cli_making_contexts()) &&
+             (held) );
 }
-
 
 //==============================================================================
 // 2.  ENDINGS
@@ -2518,7 +2604,8 @@ bool d_tests_cli_program_making(void)
  * @return 0: none of it taken.
  */
 static
-size_t d_tests_cli_refusing_write(
+size_t
+d_tests_cli_refusing_write(
     void*       _context,
     const void* _data,
     size_t      _size
@@ -2527,6 +2614,7 @@ size_t d_tests_cli_refusing_write(
     (void)_data;
     (void)_size;
 
+    // the errno the sink is to set
     if (_context != NULL)
     {
         errno = *(const int*)_context;
@@ -2548,30 +2636,32 @@ size_t d_tests_cli_refusing_write(
  * @return whether it held.
  */
 static
-bool d_tests_cli_unwritable(
+bool
+d_tests_cli_unwritable(
     const char* _tag,
     const char* _line,
     const int*  _reason,
     const char* _err
 )
 {
-    struct dj_arg_buffer      out    = D_ARG_BUFFER_INIT;
-    struct dj_arg_buffer      err    = D_ARG_BUFFER_INIT;
-    struct dj_tests_cli_words words;
-    struct dj_cli_program     program;
-    struct dj_arg_parser      parser;
-    const struct dj_pack_sink refuse = { d_tests_cli_refusing_write,
-                                        (void*)_reason };
-    int                      status = -1;
-    const bool               made   = (d_tests_cli_split(_line,
-                                                         &words)) &&
-                                      (d_tests_cli_start(
-                                           &program,
-                                           &parser,
-                                           d_tests_cli_make_commands,
-                                           &out,
-                                           &err));
+    struct dj_arg_buffer      out     = D_ARG_BUFFER_INIT;
+    struct dj_arg_buffer      err     = D_ARG_BUFFER_INIT;
+    struct dj_tests_cli_words words   = {0};
+    struct dj_cli_program     program = {0};
+    struct dj_arg_parser      parser  = {0};
+    const struct dj_pack_sink refuse  = { d_tests_cli_refusing_write,
+                                         (void*)_reason };
+    int                       status  = -1;
+    const bool                made    = ( (d_tests_cli_split(_line,
+                                                             &words)) &&
+                                          (d_tests_cli_start(
+                                               &program,
+                                               &parser,
+                                               d_tests_cli_make_commands,
+                                               &out,
+                                               &err)) );
 
+    // made: run, its output refused
     if (made)
     {
         d_cli_program_set_output(&program,
@@ -2584,15 +2674,16 @@ bool d_tests_cli_unwritable(
                            &parser);
     }
 
-    const bool held = D_TESTS_CLI_CHECK((made) &&
-                                        (status == D_CLI_EXIT_TROUBLE),
-                                        _tag,
-                                        "trouble, when the output refuses") &&
-                      d_tests_cli_same(_tag,
-                                       "err",
-                                       _err,
-                                       err.data,
-                                       err.length);
+    const bool held = ( (D_TESTS_CLI_CHECK(
+                             ( (made) &&
+                               (status == D_CLI_EXIT_TROUBLE) ),
+                             _tag,
+                             "trouble, when the output refuses")) &&
+                        (d_tests_cli_same(_tag,
+                                          "err",
+                                          _err,
+                                          err.data,
+                                          err.length)) );
 
     d_arg_buffer_release(&out);
     d_arg_buffer_release(&err);
@@ -2608,65 +2699,79 @@ bool d_tests_cli_unwritable(
  * @return whether every case held.
  */
 static
-bool d_tests_cli_unwritable_all(void)
+bool
+d_tests_cli_unwritable_all(void)
 {
-    static const int full = ENOSPC;
+    static const int FULL        = ENOSPC;
     char             reason[256] = "unknown error";
-    char             said[512];
-    bool             held = true;
 
     // the system's words, as the kit has them
     (void)d_strerror_r(ENOSPC,
                        reason,
                        sizeof(reason));
+
+    char said[512] = {0};
+
     (void)snprintf(said,
                    sizeof(said),
                    "prog: error: cannot write standard output: %s\n",
                    reason);
-    held = d_tests_cli_unwritable("O01",
-                                  "prog --help",
-                                  &full,
-                                  said) && held;
-    held = d_tests_cli_unwritable("O02",
-                                  "prog --version",
-                                  &full,
-                                  said) && held;
-    held = d_tests_cli_unwritable("O06",
-                                  "prog --version -v",
-                                  &full,
-                                  said) && held;
-    held = d_tests_cli_unwritable("O03",
-                                  "prog help show",
-                                  &full,
-                                  said) && held;
+
+    bool held = true;
+    held = ( (d_tests_cli_unwritable("O01",
+                                     "prog --help",
+                                     &FULL,
+                                     said)) &&
+             (held) );
+    held = ( (d_tests_cli_unwritable("O02",
+                                     "prog --version",
+                                     &FULL,
+                                     said)) &&
+             (held) );
+    held = ( (d_tests_cli_unwritable("O06",
+                                     "prog --version -v",
+                                     &FULL,
+                                     said)) &&
+             (held) );
+    held = ( (d_tests_cli_unwritable("O03",
+                                     "prog help show",
+                                     &FULL,
+                                     said)) &&
+             (held) );
 #if (D_INTERNAL_ARG_PARSER_COMPLETION == 1)
-    held = d_tests_cli_unwritable("O04",
-                                  "prog completion bash",
-                                  &full,
-                                  said) && held;
+    held = ( (d_tests_cli_unwritable("O04",
+                                     "prog completion bash",
+                                     &FULL,
+                                     said)) &&
+             (held) );
 #endif
 
-    return d_tests_cli_unwritable("O05",
-                                  "prog show --help",
-                                  NULL,
-                                  "prog: error: cannot write standard "
-                                  "output\n") && held;
+    return ( (d_tests_cli_unwritable("O05",
+                                     "prog show --help",
+                                     NULL,
+                                     "prog: error: cannot write standard "
+                                     "output\n")) &&
+             (held) );
 }
 
 /*
 d_tests_cli_program_endings
-  ENDINGS on COMMANDS; then what was asked for, to an output that refuses
-it.
+  ENDINGS on COMMANDS; then what was asked for, to an output that refuses it.
+  Tests the following:
+  - ENDINGS: what d_tests_cli_program_endings's command lines come to
+  - help, a version, the help command's help and a completion script, each to an
+    output that refuses it: with the system's reason, and without one
 */
-bool d_tests_cli_program_endings(void)
+bool
+d_tests_cli_program_endings(void)
 {
     const bool held = d_tests_cli_cases_run(ENDINGS,
                                             D_TESTS_CLI_COUNT(ENDINGS),
                                             d_tests_cli_make_commands);
 
-    return d_tests_cli_unwritable_all() && held;
+    return ( (d_tests_cli_unwritable_all()) &&
+             (held) );
 }
-
 
 //==============================================================================
 // 3.  COMMANDS
@@ -2675,14 +2780,16 @@ bool d_tests_cli_program_endings(void)
 /*
 d_tests_cli_program_commands
   COMMANDS on COMMANDS.
+  Tests the following:
+  - COMMANDS: what d_tests_cli_program_commands's command lines come to
 */
-bool d_tests_cli_program_commands(void)
+bool
+d_tests_cli_program_commands(void)
 {
     return d_tests_cli_cases_run(COMMANDS,
                                  D_TESTS_CLI_COUNT(COMMANDS),
                                  d_tests_cli_make_commands);
 }
-
 
 //==============================================================================
 // 4.  STANDARD COMMANDS
@@ -2699,22 +2806,21 @@ bool d_tests_cli_program_commands(void)
  * @return whether it did.
  */
 static
-bool d_tests_cli_completion(
+bool
+d_tests_cli_completion(
     const char* _tag,
     const char* _shell
 )
 {
-    const char* const    argv[] = { "prog", "completion", _shell, NULL };
-    struct dj_cli_program program;
-    struct dj_arg_parser  parser;
-    struct dj_arg_buffer  out    = D_ARG_BUFFER_INIT;
-    struct dj_arg_buffer  err    = D_ARG_BUFFER_INIT;
-    bool                 held   = d_tests_cli_start(
-                                      &program,
-                                      &parser,
-                                      d_tests_cli_make_commands,
-                                      &out,
-                                      &err);
+    struct dj_cli_program program = {0};
+    struct dj_arg_parser  parser  = {0};
+    struct dj_arg_buffer  out     = D_ARG_BUFFER_INIT;
+    struct dj_arg_buffer  err     = D_ARG_BUFFER_INIT;
+    bool                  held    = d_tests_cli_start(&program,
+                                                      &parser,
+                                                      d_tests_cli_make_commands,
+                                                      &out,
+                                                      &err);
 
     // a program made, to run
     if (!D_TESTS_CLI_CHECK(held,
@@ -2724,23 +2830,24 @@ bool d_tests_cli_completion(
         return false;
     }
 
-    const int status = d_cli_program_run(&program,
-                                         3,
-                                         argv);
+    const char* const argv[] = { "prog", "completion", _shell, NULL };
+    const int         status = d_cli_program_run(&program,
+                                                 3,
+                                                 argv);
 
     d_tests_cli_finish(&program,
                        &parser);
-    held = D_TESTS_CLI_CHECK( (status == D_CLI_EXIT_OK)               &&
-                              (err.length == 0u)                      &&
-                              (out.data != NULL)                      &&
-                              (strstr(out.data,
-                                      "prog") != NULL)                &&
-                              (strstr(out.data,
-                                      "show") != NULL)                &&
-                              (strstr(out.data,
-                                      "--level") != NULL),
-                              _tag,
-                              "a completion script for the shell");
+    held = D_TESTS_CLI_CHECK(( (status == D_CLI_EXIT_OK) &&
+                               (err.length == 0u)        &&
+                               (out.data != NULL)        &&
+                               (strstr(out.data,
+                                       "prog") != NULL)  &&
+                               (strstr(out.data,
+                                       "show") != NULL)  &&
+                               (strstr(out.data,
+                                       "--level") != NULL) ),
+                             _tag,
+                             "a completion script for the shell");
     d_arg_buffer_release(&out);
     d_arg_buffer_release(&err);
 
@@ -2751,27 +2858,35 @@ bool d_tests_cli_completion(
 /*
 d_tests_cli_program_standard
   STANDARD on COMMANDS, then a script for each shell.
+  Tests the following:
+  - STANDARD: what d_tests_cli_program_standard's command lines come to
+  - runs `prog completion SHELL` and checks it wrote a script that names the
+    program and its commands, and nothing on the error output
 */
-bool d_tests_cli_program_standard(void)
+bool
+d_tests_cli_program_standard(void)
 {
     bool held = d_tests_cli_cases_run(STANDARD,
                                       D_TESTS_CLI_COUNT(STANDARD),
                                       d_tests_cli_make_commands);
 
 #if (D_INTERNAL_ARG_PARSER_COMPLETION == 1)
-    held = d_tests_cli_completion("S09",
-                                  "bash") && held;
-    held = d_tests_cli_completion("S10",
-                                  "zsh") && held;
-    held = d_tests_cli_completion("S11",
-                                  "fish") && held;
-    held = d_tests_cli_completion("S12",
-                                  "powershell") && held;
+    held = ( (d_tests_cli_completion("S09",
+                                     "bash")) &&
+             (held) );
+    held = ( (d_tests_cli_completion("S10",
+                                     "zsh")) &&
+             (held) );
+    held = ( (d_tests_cli_completion("S11",
+                                     "fish")) &&
+             (held) );
+    held = ( (d_tests_cli_completion("S12",
+                                     "powershell")) &&
+             (held) );
 #endif
 
     return held;
 }
-
 
 //==============================================================================
 // 5.  STANDARD OPTIONS
@@ -2780,14 +2895,16 @@ bool d_tests_cli_program_standard(void)
 /*
 d_tests_cli_program_options
   OPTIONS on COMMANDS.
+  Tests the following:
+  - OPTIONS: what d_tests_cli_program_options's command lines come to
 */
-bool d_tests_cli_program_options(void)
+bool
+d_tests_cli_program_options(void)
 {
     return d_tests_cli_cases_run(OPTIONS,
                                  D_TESTS_CLI_COUNT(OPTIONS),
                                  d_tests_cli_make_commands);
 }
-
 
 //==============================================================================
 // 6.  FAILURES
@@ -2796,14 +2913,16 @@ bool d_tests_cli_program_options(void)
 /*
 d_tests_cli_program_failures
   FAILURES on COMMANDS.
+  Tests the following:
+  - FAILURES: what d_tests_cli_program_failures's command lines come to
 */
-bool d_tests_cli_program_failures(void)
+bool
+d_tests_cli_program_failures(void)
 {
     return d_tests_cli_cases_run(FAILURES,
                                  D_TESTS_CLI_COUNT(FAILURES),
                                  d_tests_cli_make_commands);
 }
-
 
 //==============================================================================
 // 7.  REPORTS
@@ -2818,7 +2937,8 @@ bool d_tests_cli_program_failures(void)
  * @param[in] ...       its arguments.
  */
 static
-void d_tests_cli_vreport(
+void
+d_tests_cli_vreport(
     const struct dj_cli_program* _program,
     const char*                  _format,
     ...
@@ -2848,7 +2968,8 @@ void d_tests_cli_vreport(
  * @param[in] _program  the program, parsed.
  */
 static
-void d_tests_cli_report_all(
+void
+d_tests_cli_report_all(
     const struct dj_cli_program* _program
 )
 {
@@ -2912,19 +3033,19 @@ void d_tests_cli_report_all(
  * @return whether it did.
  */
 static
-bool d_tests_cli_reports_after(
+bool
+d_tests_cli_reports_after(
     const char*          _tag,
     dj_tests_cli_make_fn _make,
     const char*          _line,
     const char*          _expected
 )
 {
-    struct dj_tests_cli_words words;
-    struct dj_cli_program     program;
-    struct dj_arg_parser      parser;
-    struct dj_arg_buffer      out    = D_ARG_BUFFER_INIT;
-    struct dj_arg_buffer      err    = D_ARG_BUFFER_INIT;
-    int                      status = 0;
+    struct dj_tests_cli_words words   = {0};
+    struct dj_cli_program     program = {0};
+    struct dj_arg_parser      parser  = {0};
+    struct dj_arg_buffer      out     = D_ARG_BUFFER_INIT;
+    struct dj_arg_buffer      err     = D_ARG_BUFFER_INIT;
 
     // the words, and the program
     if ( (!d_tests_cli_split(_line,
@@ -2940,24 +3061,26 @@ bool d_tests_cli_reports_after(
                                  "the program could not be made");
     }
 
+    int        status = 0;
     const bool parsed = (!d_cli_program_parse(&program,
                                               words.count,
                                               words.items,
                                               &status));
 
+    // parsed: every note said
     if (parsed)
     {
         d_tests_cli_report_all(&program);
     }
 
-    const bool held = D_TESTS_CLI_CHECK(parsed,
-                                        _tag,
-                                        "the command line ended the run") &&
-                      d_tests_cli_same(_tag,
-                                       "err",
-                                       _expected,
-                                       err.data,
-                                       err.length);
+    const bool held = ( (D_TESTS_CLI_CHECK(parsed,
+                                           _tag,
+                                           "the command line ended the run")) &&
+                        (d_tests_cli_same(_tag,
+                                          "err",
+                                          _expected,
+                                          err.data,
+                                          err.length)) );
 
     d_tests_cli_finish(&program,
                        &parser);
@@ -2977,7 +3100,8 @@ bool d_tests_cli_reports_after(
  * @return whether each returned D_CLI_EXIT_TROUBLE.
  */
 static
-bool d_tests_cli_report_endings(
+bool
+d_tests_cli_report_endings(
     const struct dj_cli_program* _program,
     const struct dj_arg_command* _show
 )
@@ -2987,31 +3111,37 @@ bool d_tests_cli_report_endings(
                                       "no %s",
                                       "good") == D_CLI_EXIT_TROUBLE);
 
-    trouble = (d_cli_usage_error(_program,
-                                 _show,
-                                 "--out: '%s' is a directory",
-                                 "x") == D_CLI_EXIT_TROUBLE) && trouble;
-    trouble = (d_cli_file_error(_program,
-                                "read",
-                                "a b.txt",
-                                ENOENT) == D_CLI_EXIT_TROUBLE) && trouble;
-    trouble = (d_cli_file_error(_program,
-                                "read",
-                                "-",
-                                ENOENT) == D_CLI_EXIT_TROUBLE) && trouble;
-    trouble = (d_cli_file_error(_program,
-                                "open",
-                                "-",
-                                ENOENT) == D_CLI_EXIT_TROUBLE) && trouble;
-    trouble = (d_cli_file_error(_program,
-                                "write",
-                                "-",
-                                ENOENT) == D_CLI_EXIT_TROUBLE) && trouble;
+    trouble = ( (d_cli_usage_error(_program,
+                                   _show,
+                                   "--out: '%s' is a directory",
+                                   "x") == D_CLI_EXIT_TROUBLE) &&
+                (trouble) );
+    trouble = ( (d_cli_file_error(_program,
+                                  "read",
+                                  "a b.txt",
+                                  ENOENT) == D_CLI_EXIT_TROUBLE) &&
+                (trouble) );
+    trouble = ( (d_cli_file_error(_program,
+                                  "read",
+                                  "-",
+                                  ENOENT) == D_CLI_EXIT_TROUBLE) &&
+                (trouble) );
+    trouble = ( (d_cli_file_error(_program,
+                                  "open",
+                                  "-",
+                                  ENOENT) == D_CLI_EXIT_TROUBLE) &&
+                (trouble) );
+    trouble = ( (d_cli_file_error(_program,
+                                  "write",
+                                  "-",
+                                  ENOENT) == D_CLI_EXIT_TROUBLE) &&
+                (trouble) );
 
-    return (d_cli_file_error(_program,
-                             NULL,
-                             "c.txt",
-                             ENOENT) == D_CLI_EXIT_TROUBLE) && trouble;
+    return ( (d_cli_file_error(_program,
+                               NULL,
+                               "c.txt",
+                               ENOENT) == D_CLI_EXIT_TROUBLE) &&
+             (trouble) );
 }
 
 /**
@@ -3024,21 +3154,22 @@ bool d_tests_cli_report_endings(
  * @return whether every check held.
  */
 static
-bool d_tests_cli_reports_ending(
+bool
+d_tests_cli_reports_ending(
     const char*          _tag,
     dj_tests_cli_make_fn _make,
     const char*          _expected
 )
 {
-    struct dj_cli_program program;
-    struct dj_arg_parser  parser;
-    struct dj_arg_buffer  out  = D_ARG_BUFFER_INIT;
-    struct dj_arg_buffer  err  = D_ARG_BUFFER_INIT;
-    bool                 held = d_tests_cli_start(&program,
-                                                  &parser,
-                                                  _make,
-                                                  &out,
-                                                  &err);
+    struct dj_cli_program program = {0};
+    struct dj_arg_parser  parser  = {0};
+    struct dj_arg_buffer  out     = D_ARG_BUFFER_INIT;
+    struct dj_arg_buffer  err     = D_ARG_BUFFER_INIT;
+    bool                  held    = d_tests_cli_start(&program,
+                                                      &parser,
+                                                      _make,
+                                                      &out,
+                                                      &err);
 
     // a program made, to report through
     if (!D_TESTS_CLI_CHECK(held,
@@ -3054,11 +3185,12 @@ bool d_tests_cli_reports_ending(
                                                           "show")),
                              _tag,
                              "an ending report returns trouble");
-    held = d_tests_cli_same(_tag,
-                            "err",
-                            _expected,
-                            err.data,
-                            err.length) && held;
+    held = ( (d_tests_cli_same(_tag,
+                               "err",
+                               _expected,
+                               err.data,
+                               err.length)) &&
+             (held) );
 
     d_tests_cli_finish(&program,
                        &parser);
@@ -3070,30 +3202,38 @@ bool d_tests_cli_reports_ending(
 
 /*
 d_tests_cli_program_reports
-  Every report at the default verbosity, quiet, at -vv, and in colour; then
-the ending reports.
+  Every report at the default verbosity, quiet, at -vv, and in colour; then the
+ending reports.
+  Tests the following:
+  - makes a program, parses a command line into it, then makes every report a
+    command's work can make, and compares the error output
+  - the reports that end a command, each returning D_CLI_EXIT_TROUBLE, and what
+    they write
 */
-bool d_tests_cli_program_reports(void)
+bool
+d_tests_cli_program_reports(void)
 {
     bool held = d_tests_cli_reports_after("R01",
                                           d_tests_cli_make_commands,
                                           "prog show s.json",
                                           REPORTS);
 
-    held = d_tests_cli_reports_after("R02",
-                                     d_tests_cli_make_commands,
-                                     "prog -q show s.json",
-                                     REPORTS_QUIET) && held;
-    held = d_tests_cli_reports_after("R03",
-                                     d_tests_cli_make_commands,
-                                     "prog show s.json -vv --color=always",
-                                     REPORTS_COLOURED) && held;
+    held = ( (d_tests_cli_reports_after("R02",
+                                        d_tests_cli_make_commands,
+                                        "prog -q show s.json",
+                                        REPORTS_QUIET)) &&
+             (held) );
+    held = ( (d_tests_cli_reports_after("R03",
+                                        d_tests_cli_make_commands,
+                                        "prog show s.json -vv --color=always",
+                                        REPORTS_COLOURED)) &&
+             (held) );
 
-    return d_tests_cli_reports_ending("R04",
-                                      d_tests_cli_make_commands,
-                                      REPORTS_ENDING) && held;
+    return ( (d_tests_cli_reports_ending("R04",
+                                         d_tests_cli_make_commands,
+                                         REPORTS_ENDING)) &&
+             (held) );
 }
-
 
 //==============================================================================
 // 8.  ONE COMMAND
@@ -3102,14 +3242,16 @@ bool d_tests_cli_program_reports(void)
 /*
 d_tests_cli_program_single
   SINGLE on SINGLE.
+  Tests the following:
+  - SINGLE: what d_tests_cli_program_single's command lines come to
 */
-bool d_tests_cli_program_single(void)
+bool
+d_tests_cli_program_single(void)
 {
     return d_tests_cli_cases_run(SINGLE,
                                  D_TESTS_CLI_COUNT(SINGLE),
                                  d_tests_cli_make_single);
 }
-
 
 //==============================================================================
 // 9.  SLASH
@@ -3118,14 +3260,17 @@ bool d_tests_cli_program_single(void)
 /*
 d_tests_cli_program_slash
   SLASH on COMMANDS: help where `/?` asks for it, a path elsewhere.
+  Tests the following:
+  - SLASH: what d_tests_cli_program_slash's command lines come to where `/?`
+    asks for help
 */
-bool d_tests_cli_program_slash(void)
+bool
+d_tests_cli_program_slash(void)
 {
     return d_tests_cli_cases_run(SLASH,
                                  D_TESTS_CLI_COUNT(SLASH),
                                  d_tests_cli_make_commands);
 }
-
 
 //==============================================================================
 // 10. ARGUMENTS
@@ -3142,25 +3287,28 @@ bool d_tests_cli_program_slash(void)
  * @return whether the program was made.
  */
 static
-bool d_tests_cli_taken_again(
+bool
+d_tests_cli_taken_again(
     int                _argc,
     const char* const* _argv,
     size_t*            _again
 )
 {
-    struct dj_arg_buffer  out    = D_ARG_BUFFER_INIT;
-    struct dj_arg_buffer  err    = D_ARG_BUFFER_INIT;
-    struct dj_cli_program program;
-    struct dj_arg_parser  parser;
-    int                  status = 0;
-    const bool           made   = d_tests_cli_start(&program,
-                                                    &parser,
-                                                    d_tests_cli_make_single,
-                                                    &out,
-                                                    &err);
+    struct dj_arg_buffer  out     = D_ARG_BUFFER_INIT;
+    struct dj_arg_buffer  err     = D_ARG_BUFFER_INIT;
+    struct dj_cli_program program = {0};
+    struct dj_arg_parser  parser  = {0};
+    const bool            made    = d_tests_cli_start(&program,
+                                                      &parser,
+                                                      d_tests_cli_make_single,
+                                                      &out,
+                                                      &err);
 
     *_again = 0u;
 
+    int status = 0;
+
+    // made: parsed, and the arguments taken again counted
     if (made)
     {
         (void)d_cli_program_parse(&program,
@@ -3190,7 +3338,8 @@ bool d_tests_cli_taken_again(
  *         `__argv` as it is, or the program could not be made.
  */
 static
-size_t d_tests_cli_parser_takes_again(void)
+size_t
+d_tests_cli_parser_takes_again(void)
 {
     struct dj_arg_buffer  out   = D_ARG_BUFFER_INIT;
     struct dj_arg_buffer  err   = D_ARG_BUFFER_INIT;
@@ -3198,6 +3347,7 @@ size_t d_tests_cli_parser_takes_again(void)
     struct dj_arg_parser  parser;
     size_t                count = 0u;
 
+    // made: the parser asked directly
     if (d_tests_cli_start(&program,
                           &parser,
                           d_tests_cli_make_single,
@@ -3222,30 +3372,40 @@ size_t d_tests_cli_parser_takes_again(void)
 
 /*
 d_tests_cli_program_arguments
-  Which arguments a program parses: those it is given, unless they are
-main's own - as many as the C runtime gave main, each the same text -
-which on Windows are taken again from the wide command line, in UTF-8. A
-module's arguments, or a test's, are never main's: on Windows a list as
-long as the runtime's, its first word another, is parsed as given, and the
-runtime's own list is taken again, where the build takes the wide line
-(D_CFG_ARG_PARSER_WIDE_ARGV); elsewhere nothing is. The parser is asked
-alone too, so that a failure says whose part failed: the parser's taking
-the line again, or the kit's telling main's arguments from others; the
-counts are written to standard error when either fails.
+  Which arguments a program parses: those it is given, unless they are main's
+own - as many as the C runtime gave main, each the same text - which on Windows
+are taken again from the wide command line, in UTF-8. A module's arguments, or a
+test's, are never main's: on Windows a list as long as the runtime's, its first
+word another, is parsed as given, and the runtime's own list is taken again,
+where the build takes the wide line (D_CFG_ARG_PARSER_WIDE_ARGV); elsewhere
+nothing is. The parser is asked alone too, so that a failure says whose part
+failed: the parser's taking the line again, or the kit's telling main's
+arguments from others; the counts are written to standard error when either
+fails.
+  Tests the following:
+  - A01: a list of the program's own, parsed as given
+  - parses a list on SINGLE and says whether the program took its arguments
+    again from the wide command line
+  - A02: a list as long as main's, another first word: as given
+  - how many of main's own arguments the parser alone takes again from the wide
+    command line, asked directly: what the kit's run depends on, apart from its
+    telling main's arguments from others
+  - A04: the parser alone takes main's arguments again
+  - A03: main's own arguments, taken again
 */
-bool d_tests_cli_program_arguments(void)
+bool
+d_tests_cli_program_arguments(void)
 {
     static const char* const argv[] = { "prog", "a", NULL };
     size_t                   again  = 0u;
-    bool                     held   = D_TESTS_CLI_CHECK(
-                                          (d_tests_cli_taken_again(
-                                               2,
-                                               argv,
-                                               &again)) &&
-                                          (again == 0u),
-                                          "A01",
-                                          "a list of the program's own, "
-                                          "parsed as given");
+    const bool               held   =
+        D_TESTS_CLI_CHECK(( (d_tests_cli_taken_again(2,
+                                                     argv,
+                                                     &again)) &&
+                            (again == 0u) ),
+                          "A01",
+                          "a list of the program's own, "
+                          "parsed as given");
 
 #if D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
     const char* runtime[D_TESTS_CLI_WORDS_MAX + 1];
@@ -3258,34 +3418,37 @@ bool d_tests_cli_program_arguments(void)
     }
 
     runtime[count] = NULL;
-    held = D_TESTS_CLI_CHECK(
-               (count > 0)                                    &&
-               (d_tests_cli_taken_again(count,
-                                        runtime,
-                                        &again))              &&
-               (again == 0u),
-               "A02",
-               "a list as long as main's, another first word: as given") &&
-           held;
+    held = ( (D_TESTS_CLI_CHECK(
+                ( (count > 0)                       &&
+                  (d_tests_cli_taken_again(count,
+                                           runtime,
+                                           &again)) &&
+                  (again == 0u) ),
+                "A02",
+                "a list as long as main's, another first word: as given")) &&
+             (held) );
 #endif
 
 #if ( (D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)) &&                                    \
       (D_INTERNAL_ARG_PARSER_WIDE_ARGV == 1) )
     const size_t alone = d_tests_cli_parser_takes_again();
-    const bool   own   = D_TESTS_CLI_CHECK(
-                             (alone == (size_t)__argc),
-                             "A04",
-                             "the parser alone takes main's arguments "
-                             "again");
+    const bool   own   =
+        D_TESTS_CLI_CHECK((alone == (size_t)__argc),
+                          "A04",
+                          "the parser alone takes main's arguments "
+                          "again");
 
-    held = D_TESTS_CLI_CHECK(
-               (d_tests_cli_taken_again(__argc,
-                                        (const char* const*)__argv,
-                                        &again))              &&
-               (again == (size_t)__argc),
-               "A03",
-               "main's own arguments, taken again") && held;
+    held =
+        ( (D_TESTS_CLI_CHECK(( (d_tests_cli_taken_again(
+                                    __argc,
+                                    (const char* const*)__argv,
+                                    &again)) &&
+                               (again == (size_t)__argc) ),
+                             "A03",
+                             "main's own arguments, taken again")) &&
+          (held) );
 
+    // main's arguments not taken again: said
     if ( (!own) ||
          (again != (size_t)__argc) )
     {
@@ -3297,12 +3460,12 @@ bool d_tests_cli_program_arguments(void)
                       (unsigned long)alone);
     }
 
-    held = own && held;
+    held = ( (own) &&
+             (held) );
 #endif
 
     return held;
 }
-
 
 //==============================================================================
 // 11. THE VERSION
@@ -3360,7 +3523,8 @@ static const struct dj_cli_build VERSION_SPARSE =
  * @return whether it was made.
  */
 static
-bool d_tests_cli_make_versioned(
+bool
+d_tests_cli_make_versioned(
     struct dj_cli_program* _program,
     struct dj_arg_parser*  _parser
 )
@@ -3391,7 +3555,8 @@ bool d_tests_cli_make_versioned(
  * @return whether it was made.
  */
 static
-bool d_tests_cli_make_partial(
+bool
+d_tests_cli_make_partial(
     struct dj_cli_program* _program,
     struct dj_arg_parser*  _parser
 )
@@ -3413,7 +3578,8 @@ bool d_tests_cli_make_partial(
  * @return whether it was made.
  */
 static
-bool d_tests_cli_make_sparse(
+bool
+d_tests_cli_make_sparse(
     struct dj_cli_program* _program,
     struct dj_arg_parser*  _parser
 )
@@ -3486,25 +3652,31 @@ static const struct dj_tests_cli_version_case VERSIONS[] =
  * @return whether it held.
  */
 static
-bool d_tests_cli_version_run(
+bool
+d_tests_cli_version_run(
     const struct dj_tests_cli_version_case* _case
 )
 {
-    char       out[4096];
-    char       kit[256];
-    char*      exe   = NULL;
-    const bool named = (d_cli_executable_path("prog",
-                                              &exe) == 0);
-    const bool built = (_case->build != NULL);
+    char       kit[256] = {0};
+    char*      exe      = NULL;
+    const bool named    = (d_cli_executable_path("prog",
+                                                 &exe) == 0);
+    const bool built    = (_case->build != NULL);
 
     d_tests_cli_kit_line(kit,
                          sizeof(kit));
+
+    char out[4096] = {0};
+
     (void)snprintf(out,
                    sizeof(out),
                    "prog 1.2\n%s%s%s%s%s",
-                   ( (built) && (named) ) ? "program: " : "",
-                   ( (built) && (named) ) ? exe : "",
-                   ( (built) && (named) ) ? "\n" : "",
+                   ( (built) &&
+                     (named) ) ? "program: " : "",
+                   ( (built) &&
+                     (named) ) ? exe : "",
+                   ( (built) &&
+                     (named) ) ? "\n" : "",
                    (built) ? _case->build : "",
                    (built) ? kit : "");
     d_cli_free(exe);
@@ -3528,7 +3700,8 @@ bool d_tests_cli_version_run(
  * @return whether they are.
  */
 static
-bool d_tests_cli_same_part(
+bool
+d_tests_cli_same_part(
     const char* _one,
     const char* _other
 )
@@ -3549,28 +3722,29 @@ bool d_tests_cli_same_part(
  * @return whether it held.
  */
 static
-bool d_tests_cli_version_kit(void)
+bool
+d_tests_cli_version_kit(void)
 {
     static const struct dj_cli_build here = D_CLI_BUILD_INIT;
     const struct dj_cli_build* const kit  = d_cli_kit_build();
 
-    return D_TESTS_CLI_CHECK( (kit != NULL)                           &&
-                              (d_tests_cli_same_part(kit->compiler,
-                                                     here.compiler))  &&
-                              (kit->major == here.major)              &&
-                              (kit->minor == here.minor)              &&
-                              (kit->patch == here.patch)              &&
-                              (d_tests_cli_same_part(kit->system,
-                                                     here.system))    &&
-                              (d_tests_cli_same_part(kit->machine,
-                                                     here.machine))   &&
-                              (d_tests_cli_same_part(kit->type,
-                                                     here.type))      &&
-                              (kit->language != NULL)                 &&
-                              (kit->language[0] == 'C'),
-                              "V12",
-                              "the kit's build, as this unit's compiler "
-                              "describes its own");
+    return D_TESTS_CLI_CHECK(( (kit != NULL)                          &&
+                               (d_tests_cli_same_part(kit->compiler,
+                                                      here.compiler)) &&
+                               (kit->major == here.major)             &&
+                               (kit->minor == here.minor)             &&
+                               (kit->patch == here.patch)             &&
+                               (d_tests_cli_same_part(kit->system,
+                                                      here.system))   &&
+                               (d_tests_cli_same_part(kit->machine,
+                                                      here.machine))  &&
+                               (d_tests_cli_same_part(kit->type,
+                                                      here.type))     &&
+                               (kit->language != NULL)                &&
+                               (kit->language[0] == 'C') ),
+                             "V12",
+                             "the kit's build, as this unit's compiler "
+                             "describes its own");
 }
 
 /**
@@ -3583,17 +3757,17 @@ bool d_tests_cli_version_kit(void)
  * @return whether it held.
  */
 static
-bool d_tests_cli_version_refused(void)
+bool
+d_tests_cli_version_refused(void)
 {
     static const char* const keys[]   = { NULL, "",  "a:b", "a\nb", "a\rb",
                                           "k",  "k", "k",   "k" };
     static const char* const values[] = { "v",  "v", "v",   "v",    "v",
                                           NULL, "",  "x\ny", "x\ry" };
-    struct dj_arg_buffer      out      = D_ARG_BUFFER_INIT;
-    struct dj_arg_buffer      err      = D_ARG_BUFFER_INIT;
-    struct dj_cli_program     program;
-    struct dj_arg_parser      parser;
-    bool                     held     = true;
+    struct dj_arg_buffer     out      = D_ARG_BUFFER_INIT;
+    struct dj_arg_buffer     err      = D_ARG_BUFFER_INIT;
+    struct dj_cli_program    program  = {0};
+    struct dj_arg_parser     parser   = {0};
 
     // a program to refuse them on
     if (!d_tests_cli_start(&program,
@@ -3607,34 +3781,38 @@ bool d_tests_cli_version_refused(void)
                                  "the program could not be made");
     }
 
+    bool held = true;
+
+    // each key and value that cannot go in a version
     for (size_t index = 0u; index < D_TESTS_CLI_COUNT(keys); ++index)
     {
-        held = (d_cli_program_add_build(&program,
-                                        keys[index],
-                                        values[index]) ==
-                D_ARG_ERROR_BAD_ARGUMENT) && held;
+        held = ( (d_cli_program_add_build(&program,
+                                          keys[index],
+                                          values[index]) ==
+                 D_ARG_ERROR_BAD_ARGUMENT) &&
+                 (held) );
     }
 
     d_cli_program_set_build(NULL,
                             &VERSION_BUILD);
     d_cli_program_set_build(&program,
                             NULL);
-    held = (held)                                                  &&
-           (program.build_lines == NULL)                           &&
-           (program.status == D_ARG_OK)                            &&
-           (program.build.compiler == NULL)                        &&
-           (d_cli_program_add_build(NULL,
-                                    "k",
-                                    "v") == D_ARG_ERROR_BAD_ARGUMENT) &&
-           (d_cli_program_add_build(&program,
-                                    "k",
-                                    "v") == D_ARG_OK)              &&
-           (d_cli_program_add_build(&program,
-                                    "k2",
-                                    "a: b") == D_ARG_OK)           &&
-           (program.build_lines != NULL)                           &&
-           (strcmp(program.build_lines,
-                   "k: v\nk2: a: b\n") == 0);
+    held = ( (held)                                                     &&
+             (program.build_lines == NULL)                              &&
+             (program.status == D_ARG_OK)                               &&
+             (program.build.compiler == NULL)                           &&
+             (d_cli_program_add_build(NULL,
+                                      "k",
+                                      "v") == D_ARG_ERROR_BAD_ARGUMENT) &&
+             (d_cli_program_add_build(&program,
+                                      "k",
+                                      "v") == D_ARG_OK)                 &&
+             (d_cli_program_add_build(&program,
+                                      "k2",
+                                      "a: b") == D_ARG_OK)              &&
+             (program.build_lines != NULL)                              &&
+             (strcmp(program.build_lines,
+                     "k: v\nk2: a: b\n") == 0) );
     d_tests_cli_finish(&program,
                        &parser);
     d_arg_buffer_release(&out);
@@ -3647,23 +3825,40 @@ bool d_tests_cli_version_refused(void)
 
 /*
 d_tests_cli_program_version
-  VERSIONS, each on its fixture; the kit's own build; and the lines a
-program adds, refused and kept.
+  VERSIONS, each on its fixture; the kit's own build; and the lines a program
+adds, refused and kept.
+  Tests the following:
+  - runs a case of `--version`, what it must write composed: the version's line;
+    then, with a build, the program's file as the system names it, the case's
+    lines and the kit's
+  - the kit's own build, as this unit's compiler describes its own: the same
+    compiler, version, system, machine and type - the kit is compiled by the
+    compiler that compiles the suite, and as it does - and a C level of its own,
+    which need not be the suite's
+  - what d_cli_program_add_build refuses, nothing kept and the program still
+    whole: no program, a key or a value missing or empty, a key holding a colon
+    or a line break, a value holding a line break; then two lines kept, in
+    order, a colon in a value as it is; and a build set on nothing, or from
+    nothing, changing nothing
 */
-bool d_tests_cli_program_version(void)
+bool
+d_tests_cli_program_version(void)
 {
     bool held = true;
 
+    // each version case, all run whatever fails
     for (size_t index = 0u; index < D_TESTS_CLI_COUNT(VERSIONS); ++index)
     {
-        held = d_tests_cli_version_run(&VERSIONS[index]) && held;
+        held = ( (d_tests_cli_version_run(&VERSIONS[index])) &&
+                 (held) );
     }
 
-    held = d_tests_cli_version_kit() && held;
+    held = ( (d_tests_cli_version_kit()) &&
+             (held) );
 
-    return d_tests_cli_version_refused() && held;
+    return ( (d_tests_cli_version_refused()) &&
+             (held) );
 }
-
 
 //==============================================================================
 // 12. REPEATS
@@ -3672,14 +3867,20 @@ bool d_tests_cli_program_version(void)
 /*
 d_tests_cli_program_repeats
   REPEATS on REPEATED.
+  Tests the following:
+  - REPEATS: what d_tests_cli_program_repeats's command lines come to: an option
+    that keeps one value, given it twice or more differently, said at -v (R8) -
+    at the root, through fallthrough, in a command, in an option group, a flag
+    pair, `--color` with `--colour` - and nothing where the values agree, the
+    option collects them, the parse failed, or -v was not given or -q was
 */
-bool d_tests_cli_program_repeats(void)
+bool
+d_tests_cli_program_repeats(void)
 {
     return d_tests_cli_cases_run(REPEATS,
                                  D_TESTS_CLI_COUNT(REPEATS),
                                  d_tests_cli_make_repeated);
 }
-
 
 //==============================================================================
 // 13. DIGITS
@@ -3688,14 +3889,18 @@ bool d_tests_cli_program_repeats(void)
 /*
 d_tests_cli_program_digits
   DIGITS on DIGITS.
+  Tests the following:
+  - DIGITS: what d_tests_cli_program_digits's command lines come to: `-1` the
+    option the program defines, `-5` a number, as it defines no `-5`, and `-1`
+    after `--` a number too - what a digit option costs (R6)
 */
-bool d_tests_cli_program_digits(void)
+bool
+d_tests_cli_program_digits(void)
 {
     return d_tests_cli_cases_run(DIGITS,
                                  D_TESTS_CLI_COUNT(DIGITS),
                                  d_tests_cli_make_digits);
 }
-
 
 //==============================================================================
 // 14. PLAIN ERRORS
@@ -3703,35 +3908,51 @@ bool d_tests_cli_program_digits(void)
 
 /*
 d_tests_cli_program_plain
-  PLAIN on PLAIN; every report on it at -vv, and in colour; the reports
-that end a command; and a program not made, saying why without the word.
+  PLAIN on PLAIN; every report on it at -vv, and in colour; the reports that end
+a command; and a program not made, saying why without the word.
+  Tests the following:
+  - PLAIN: what d_tests_cli_program_plain's command lines come to on PLAIN:
+    every error without its word - the parser's failures, the kit's, a command's
+    own, a file's, in colour - and a warning and a note with theirs; help as it
+    was
+  - makes a program, parses a command line into it, then makes every report a
+    command's work can make, and compares the error output
+  - the reports that end a command, each returning D_CLI_EXIT_TROUBLE, and what
+    they write
+  - A program whose making fails - its `-v` defined before the kit's - made with
+    flags: its run is trouble, says why in the shape the flags ask for, and
+    keeps why
 */
-bool d_tests_cli_program_plain(void)
+bool
+d_tests_cli_program_plain(void)
 {
     bool held = d_tests_cli_cases_run(PLAIN,
                                       D_TESTS_CLI_COUNT(PLAIN),
                                       d_tests_cli_make_plain);
 
-    held = d_tests_cli_reports_after("Q13",
-                                     d_tests_cli_make_plain,
-                                     "prog show s.json -vv",
-                                     REPORTS_PLAIN) && held;
-    held = d_tests_cli_reports_after("Q14",
-                                     d_tests_cli_make_plain,
-                                     "prog show s.json -vv --color=always",
-                                     REPORTS_PLAIN_COLOURED) && held;
-    held = d_tests_cli_reports_ending("Q15",
-                                      d_tests_cli_make_plain,
-                                      REPORTS_PLAIN_ENDING) && held;
+    held = ( (d_tests_cli_reports_after("Q13",
+                                        d_tests_cli_make_plain,
+                                        "prog show s.json -vv",
+                                        REPORTS_PLAIN)) &&
+             (held) );
+    held = ( (d_tests_cli_reports_after("Q14",
+                                        d_tests_cli_make_plain,
+                                        "prog show s.json -vv --color=always",
+                                        REPORTS_PLAIN_COLOURED)) &&
+             (held) );
+    held = ( (d_tests_cli_reports_ending("Q15",
+                                         d_tests_cli_make_plain,
+                                         REPORTS_PLAIN_ENDING)) &&
+             (held) );
 
-    return d_tests_cli_failed_making("Q16",
-                                     D_CLI_PROGRAM_COMMANDS |
-                                     D_CLI_PROGRAM_PLAIN_ERRORS,
-                                     "prog: cannot add '-v,--verbose': "
-                                     "short name '-v' already used by "
-                                     "'-v'\n") && held;
+    return ( (d_tests_cli_failed_making("Q16",
+                                        D_CLI_PROGRAM_COMMANDS |
+                                        D_CLI_PROGRAM_PLAIN_ERRORS,
+                                        "prog: cannot add '-v,--verbose': "
+                                        "short name '-v' already used by "
+                                        "'-v'\n")) &&
+             (held) );
 }
-
 
 //==============================================================================
 // 15. THE PARSER'S HELP
@@ -3740,14 +3961,18 @@ bool d_tests_cli_program_plain(void)
 /*
 d_tests_cli_program_layout
   LAYOUT on LAYOUT.
+  Tests the following:
+  - LAYOUT: what d_tests_cli_program_layout's command lines come to on LAYOUT:
+    help in the argument parser's own layout, wherever help is written; failures
+    and the version as they were
 */
-bool d_tests_cli_program_layout(void)
+bool
+d_tests_cli_program_layout(void)
 {
     return d_tests_cli_cases_run(LAYOUT,
                                  D_TESTS_CLI_COUNT(LAYOUT),
                                  d_tests_cli_make_layout);
 }
-
 
 //==============================================================================
 // 16. ABBREVIATIONS
@@ -3756,14 +3981,20 @@ bool d_tests_cli_program_layout(void)
 /*
 d_tests_cli_program_abbreviations
   ABBREVIATED on ABBREVIATED.
+  Tests the following:
+  - ABBREVIATED: what d_tests_cli_program_abbreviations's command lines come to
+    on ABBREVIATED: a unique prefix of a long name for the name, the root's, a
+    command's and a fallthrough parent's, before a value and with `=`; the
+    hidden `--colour` making `--col` no less `--color`; a prefix several names
+    begin, refused naming them; and none begun, as before
 */
-bool d_tests_cli_program_abbreviations(void)
+bool
+d_tests_cli_program_abbreviations(void)
 {
     return d_tests_cli_cases_run(ABBREVIATED,
                                  D_TESTS_CLI_COUNT(ABBREVIATED),
                                  d_tests_cli_make_abbreviated);
 }
-
 
 //==============================================================================
 // 17. NULLS
@@ -3778,78 +4009,87 @@ bool d_tests_cli_program_abbreviations(void)
  * @return whether every check held.
  */
 static
-bool d_tests_cli_nulls_running(
+bool
+d_tests_cli_nulls_running(
     struct dj_cli_program* _program,
     struct dj_arg_parser*  _parser
 )
 {
     static const char* const argv[] = { "prog", NULL };
-    int                      status = 0;
-    bool                     held   = true;
 
-    held = D_TESTS_CLI_CHECK(
-               (d_cli_program_init(NULL,
-                                   _parser,
-                                   "prog",
-                                   NULL,
-                                   0u) == D_ARG_ERROR_BAD_ARGUMENT)    &&
-               (d_cli_program_init(_program,
-                                   NULL,
-                                   "prog",
-                                   NULL,
-                                   0u) == D_ARG_ERROR_BAD_ARGUMENT)    &&
-               (d_cli_program_init(_program,
-                                   _parser,
-                                   NULL,
-                                   NULL,
-                                   0u) == D_ARG_ERROR_BAD_ARGUMENT),
-               "N01",
-               "init without a program, a parser or a name");
+    const bool held =
+        D_TESTS_CLI_CHECK(
+            ( (d_cli_program_init(NULL,
+                                  _parser,
+                                  "prog",
+                                  NULL,
+                                  0u) == D_ARG_ERROR_BAD_ARGUMENT) &&
+              (d_cli_program_init(_program,
+                                  NULL,
+                                  "prog",
+                                  NULL,
+                                  0u) == D_ARG_ERROR_BAD_ARGUMENT) &&
+              (d_cli_program_init(_program,
+                                  _parser,
+                                  NULL,
+                                  NULL,
+                                  0u) == D_ARG_ERROR_BAD_ARGUMENT) ),
+            "N01",
+            "init without a program, a parser or a name");
 
-    return D_TESTS_CLI_CHECK(
-               (d_cli_program_parse(NULL,
-                                    1,
-                                    argv,
-                                    &status))                         &&
-               (status == D_CLI_EXIT_TROUBLE)                         &&
-               (d_cli_program_parse(_program,
-                                    1,
-                                    argv,
-                                    NULL))                            &&
-               (d_cli_program_parse(_program,
-                                    1,
-                                    argv,
-                                    &status))                         &&
-               (d_cli_program_run(NULL,
-                                  1,
-                                  argv) == D_CLI_EXIT_TROUBLE)        &&
-               (d_cli_program_dispatch(NULL) == D_CLI_EXIT_TROUBLE)   &&
-               (d_cli_program_dispatch(_program) == D_CLI_EXIT_TROUBLE),
-               "N02",
-               "parsing and running nothing, or a program not made") &&
-           held;
+    int status = 0;
+
+    return ( (D_TESTS_CLI_CHECK(
+                ( (d_cli_program_parse(NULL,
+                                       1,
+                                       argv,
+                                       &status))                       &&
+                  (status == D_CLI_EXIT_TROUBLE)                       &&
+                  (d_cli_program_parse(_program,
+                                       1,
+                                       argv,
+                                       NULL))                          &&
+                  (d_cli_program_parse(_program,
+                                       1,
+                                       argv,
+                                       &status))                       &&
+                  (d_cli_program_run(NULL,
+                                     1,
+                                     argv) == D_CLI_EXIT_TROUBLE)      &&
+                  (d_cli_program_dispatch(NULL) == D_CLI_EXIT_TROUBLE) &&
+                  (d_cli_program_dispatch(_program) == D_CLI_EXIT_TROUBLE) ),
+                "N02",
+                "parsing and running nothing, or a program not made")) &&
+             (held) );
 }
 
 /*
 d_tests_cli_program_nulls
   Every call given NULL where it takes a pointer: a status, NULL, false or
 nothing at all, and nothing written.
+  Tests the following:
+  - making, parsing, running and dispatching given nothing, or a program that
+    was never made: a status, and nothing written
+  - N03: queries and settings given nothing
 */
-bool d_tests_cli_program_nulls(void)
+bool
+d_tests_cli_program_nulls(void)
 {
-    struct dj_cli_program program;
-    struct dj_arg_parser  parser;
-    struct dj_arg_buffer  path = D_ARG_BUFFER_INIT;
+    struct dj_cli_program program = {0};
 
     memset(&program,
            0,
            sizeof(program));
 
-    const bool held = d_tests_cli_nulls_running(&program,
-                                                &parser);
+    struct dj_arg_parser parser = {0};
+    const bool           held   = d_tests_cli_nulls_running(&program,
+                                                            &parser);
 
     // nothing to release, nothing to set, nothing to say
     d_cli_program_release(NULL);
+
+    struct dj_arg_buffer path = D_ARG_BUFFER_INIT;
+
     d_cli_program_set_output(NULL,
                              d_arg_buffer_sink(&path),
                              d_arg_buffer_sink(&path));
@@ -3866,28 +4106,28 @@ bool d_tests_cli_program_nulls(void)
                0,
                "x");
 
-    return D_TESTS_CLI_CHECK(
-               (d_cli_program_command(NULL) == NULL)                  &&
-               (d_cli_program_verbosity(NULL) == 0)                   &&
-               (!d_cli_program_colour(NULL,
-                                      (int)D_CLI_STREAM_ERROR))        &&
-               (d_cli_program_set_main(NULL,
-                                       d_tests_cli_work_nothing,
-                                       NULL,
-                                       NULL) ==
-                D_ARG_ERROR_BAD_ARGUMENT)                             &&
-               (d_cli_command_path(NULL,
-                                   &path) == D_ARG_ERROR_BAD_ARGUMENT) &&
-               (d_cli_command_path(&parser.command,
-                                   NULL) == D_ARG_ERROR_BAD_ARGUMENT) &&
-               (d_cli_usage_error(NULL,
-                                  NULL,
-                                  "x") == D_CLI_EXIT_TROUBLE)          &&
-               (path.length == 0u),
-               "N03",
-               "queries and settings given nothing") && held;
+    return ( (D_TESTS_CLI_CHECK(
+                ( (d_cli_program_command(NULL) == NULL)                   &&
+                  (d_cli_program_verbosity(NULL) == 0)                    &&
+                  (!d_cli_program_colour(NULL,
+                                         (int)D_CLI_STREAM_ERROR))        &&
+                  (d_cli_program_set_main(NULL,
+                                          d_tests_cli_work_nothing,
+                                          NULL,
+                                          NULL) ==
+                   D_ARG_ERROR_BAD_ARGUMENT)                              &&
+                  (d_cli_command_path(NULL,
+                                      &path) == D_ARG_ERROR_BAD_ARGUMENT) &&
+                  (d_cli_command_path(&parser.command,
+                                      NULL) == D_ARG_ERROR_BAD_ARGUMENT)  &&
+                  (d_cli_usage_error(NULL,
+                                     NULL,
+                                     "x") == D_CLI_EXIT_TROUBLE)          &&
+                  (path.length == 0u) ),
+                "N03",
+                "queries and settings given nothing")) &&
+             (held) );
 }
-
 
 //==============================================================================
 // 18. RESPONSE FILES
@@ -3897,22 +4137,30 @@ bool d_tests_cli_program_nulls(void)
 d_tests_cli_program_responses
   RESPONDING on RESPONDING; and, where response files are read,
 RESPONDING_LAYOUT on RESPONDING with the parser's own help.
+  Tests the following:
+  - RESPONDING: what d_tests_cli_program_responses' command lines come to on
+    RESPONDING: `@FILE` on every page (ruling cli-taken 84), the root's and each
+    command's, however the page is asked for
+  - RESPONDING_LAYOUT: what d_tests_cli_program_responses' command lines come to
+    with the argument parser's own help: `@FILE` last among the OPTIONS, on the
+    root's page and a command's (ruling cli-taken 84)
 */
-bool d_tests_cli_program_responses(void)
+bool
+d_tests_cli_program_responses(void)
 {
     bool held = d_tests_cli_cases_run(RESPONDING,
                                       D_TESTS_CLI_COUNT(RESPONDING),
                                       d_tests_cli_make_responding);
 
 #if (D_INTERNAL_ARG_PARSER_RESPONSE_FILES == 1)
-    held = d_tests_cli_cases_run(RESPONDING_LAYOUT,
-                                 D_TESTS_CLI_COUNT(RESPONDING_LAYOUT),
-                                 d_tests_cli_make_responding_layout) && held;
+    held = ( (d_tests_cli_cases_run(RESPONDING_LAYOUT,
+                                    D_TESTS_CLI_COUNT(RESPONDING_LAYOUT),
+                                    d_tests_cli_make_responding_layout)) &&
+             (held) );
 #endif
 
     return held;
 }
-
 
 //==============================================================================
 // THE SUITE
@@ -3991,4 +4239,3 @@ const struct dj_test_block_spec d_tests_cli_program_block =
     NULL,
     NULL
 };
-

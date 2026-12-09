@@ -105,11 +105,19 @@ extern const struct dj_arg_formatter_vtable d_cli_formatter_steps;
 //------------------------------------------------------------------------------
 // 1.2.1
 // d_cli_formatter_use
-//   setting: makes a formatter lay help out as the kit does - its steps,
-// d_cli_formatter_steps - or, without D_INTERNAL_CLI_FORMATTER, leaves it the
-// parser's own. The formatter's labels and widths are kept. Ignores NULL;
-// does not fail.
-D_CLI_API void d_cli_formatter_use(
+/**
+ * @brief Makes a formatter lay help out as the kit does, with its steps,
+ *        d_cli_formatter_steps - or, without D_INTERNAL_CLI_FORMATTER, leaves
+ *        it the parser's own.
+ *
+ * @note The formatter's labels and widths are kept. Ignores NULL; does not
+ *       fail.
+ *
+ * @param[in,out] _formatter  the formatter.
+ */
+D_CLI_API
+void
+d_cli_formatter_use(
     struct dj_arg_formatter* _formatter
 );
 
@@ -117,10 +125,18 @@ D_CLI_API void d_cli_formatter_use(
 //------------------------------------------------------------------------------
 // 1.3.1
 // d_cli_help_width
-//   query: the columns help is wrapped to now: standard output's terminal's,
-// at most D_INTERNAL_CLI_HELP_WIDTH_MAX and at least 40, when standard
-// output is a terminal; D_INTERNAL_CLI_HELP_WIDTH otherwise. Does not fail.
-D_CLI_API size_t d_cli_help_width(void);
+/**
+ * @brief Says how many columns help is wrapped to now.
+ *
+ * @note Does not fail.
+ *
+ * @return standard output's terminal's columns, at most
+ *         D_INTERNAL_CLI_HELP_WIDTH_MAX and at least 40, when standard output
+ *         is a terminal; D_INTERNAL_CLI_HELP_WIDTH otherwise.
+ */
+D_CLI_API
+size_t
+d_cli_help_width(void);
 
 D_EXTERN_C_END
 

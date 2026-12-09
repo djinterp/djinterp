@@ -41,13 +41,11 @@
 
 // 1.1    The words
 //------------------------------------------------------------------------------
-
-/**
- * @brief An option of the edit's, as its help says it: its names; the
- *        words before and after what the command changes; and the name of
- *        its value, NULL for a flag. With no words after, the words before
- *        are all of them.
- */
+// dj_cli_internal_edit_option
+//   struct: an option of the edit's, as its help says it: its names; the
+// words before and after what the command changes; and the name of its
+// value, NULL for a flag. With no words after, the words before are all of
+// them.
 struct dj_cli_internal_edit_option
 {
     const char* names;
@@ -105,7 +103,8 @@ static const struct dj_cli_internal_edit_option d_cli_internal_edit_dry =
  *         was no room.
  */
 static
-char* d_cli_internal_edit_words(
+char*
+d_cli_internal_edit_words(
     const char* _before,
     const char* _what,
     const char* _after
@@ -117,6 +116,7 @@ char* d_cli_internal_edit_words(
     char* const  words  = (char*)D_INTERNAL_CLI_MALLOC(before + what +
                                                        after + 1u);
 
+    // no memory
     if (!words)
     {
         return NULL;
@@ -138,7 +138,6 @@ char* d_cli_internal_edit_words(
 
 // 1.2    Failures
 //------------------------------------------------------------------------------
-
 /**
  * @brief Keeps why a definition failed where a run says it: a failure the
  *        parser recorded is said by every parse; a want of memory nothing
@@ -149,7 +148,8 @@ char* d_cli_internal_edit_words(
  *         D_ARG_ERROR_OUT_OF_MEMORY.
  */
 static
-int d_cli_internal_edit_refused(
+int
+d_cli_internal_edit_refused(
     struct dj_cli_program* _program
 )
 {
@@ -170,7 +170,6 @@ int d_cli_internal_edit_refused(
 
 // 1.3    An option
 //------------------------------------------------------------------------------
-
 /**
  * @brief Adds one of the edit's options to a command.
  *
@@ -184,7 +183,8 @@ int d_cli_internal_edit_refused(
  *         it.
  */
 static
-int d_cli_internal_edit_add(
+int
+d_cli_internal_edit_add(
     struct dj_cli_program*                    _program,
     struct dj_arg_command*                    _command,
     const struct dj_cli_internal_edit_option* _option,
@@ -192,9 +192,9 @@ int d_cli_internal_edit_add(
     struct dj_arg_option**                    _made
 )
 {
-    char* const          words = d_cli_internal_edit_words(_option->before,
-                                                           _what,
-                                                           _option->after);
+    char* const           words = d_cli_internal_edit_words(_option->before,
+                                                            _what,
+                                                            _option->after);
     struct dj_arg_option* made  = NULL;
 
     // a value's option, or a flag
@@ -211,6 +211,7 @@ int d_cli_internal_edit_add(
 
     D_INTERNAL_CLI_FREE(words);
 
+    // the flag refused
     if (!made)
     {
         return d_cli_internal_edit_refused(_program);
@@ -231,13 +232,13 @@ int d_cli_internal_edit_add(
 
 // 1.4    The operand and the options
 //------------------------------------------------------------------------------
-
 /*
 d_cli_edit_add_operand
   The operand, required, its help saying where the result goes by the
 program's rule.
 */
-struct dj_arg_option* d_cli_edit_add_operand(
+struct dj_arg_option*
+d_cli_edit_add_operand(
     struct dj_cli_program* _program,
     struct dj_arg_command* _command,
     struct dj_cli_edit*    _edit,
@@ -255,14 +256,14 @@ struct dj_arg_option* d_cli_edit_add_operand(
         return NULL;
     }
 
-    const bool  to_output = ( (_program->flags &
-                               D_CLI_PROGRAM_EDITS_TO_OUTPUT) != 0u );
-    char* const words     = d_cli_internal_edit_words(
-                                _what,
-                                "",
-                                (to_output)
-                                ? d_cli_internal_edit_output
-                                : d_cli_internal_edit_back);
+    const bool to_output = ( (_program->flags &
+                              D_CLI_PROGRAM_EDITS_TO_OUTPUT) != 0u );
+    char* const words =
+        d_cli_internal_edit_words(_what,
+                                  "",
+                                  (to_output)
+                                  ? d_cli_internal_edit_output
+                                  : d_cli_internal_edit_back);
     struct dj_arg_option* const operand =
         (words != NULL)
         ? d_arg_command_add_option(_command,
@@ -272,6 +273,7 @@ struct dj_arg_option* d_cli_edit_add_operand(
 
     D_INTERNAL_CLI_FREE(words);
 
+    // the operand refused
     if (!operand)
     {
         (void)d_cli_internal_edit_refused(_program);
@@ -291,7 +293,8 @@ d_cli_edit_add_options
   For B, `-i` first, the switch the rule turns on; `-o`, excluding it; and
 `-n`.
 */
-int d_cli_edit_add_options(
+int
+d_cli_edit_add_options(
     struct dj_cli_program* _program,
     struct dj_arg_command* _command,
     struct dj_cli_edit*    _edit,
@@ -318,6 +321,7 @@ int d_cli_edit_add_options(
                                  &_edit->in_place)
                            : D_ARG_OK;
 
+    // the first flag added: the second
     if (status == D_ARG_OK)
     {
         status = d_cli_internal_edit_add(_program,
@@ -347,14 +351,12 @@ int d_cli_edit_add_options(
            : status;
 }
 
-
 //==============================================================================
 // 2.  WRITING
 //==============================================================================
 
 // 2.1    What the parse left
 //------------------------------------------------------------------------------
-
 /**
  * @brief An option's value, the last its policy kept.
  *
@@ -363,15 +365,17 @@ int d_cli_edit_add_options(
  * @return whether there is one.
  */
 static
-bool d_cli_internal_edit_value(
+bool
+d_cli_internal_edit_value(
     const struct dj_arg_option* _option,
     struct dj_pack_text*        _value
 )
 {
-    size_t                          count  = 0u;
+    size_t                           count  = 0u;
     const struct dj_pack_text* const values = d_arg_option_values(_option,
-                                                                 &count);
+                                                                  &count);
 
+    // no value given
     if (count == 0u)
     {
         return false;
@@ -390,19 +394,20 @@ bool d_cli_internal_edit_value(
  * @return whether it is on.
  */
 static
-bool d_cli_internal_edit_on(
+bool
+d_cli_internal_edit_on(
     const struct dj_arg_option* _flag
 )
 {
     struct dj_pack_text value = D_PACK_TEXT_NONE;
-    bool               on    = false;
+    bool                on    = false;
 
-    return (d_cli_internal_edit_value(_flag,
-                                      &value)) &&
-           (d_arg_parse_bool(value,
-                             _flag->integer_rule,
-                             &on) == D_ARG_OK) &&
-           (on);
+    return ( (d_cli_internal_edit_value(_flag,
+                                        &value)) &&
+             (d_arg_parse_bool(value,
+                               _flag->integer_rule,
+                               &on) == D_ARG_OK) &&
+             (on) );
 }
 
 /**
@@ -412,7 +417,8 @@ bool d_cli_internal_edit_on(
  * @return whether it is.
  */
 static
-bool d_cli_internal_edit_standard(
+bool
+d_cli_internal_edit_standard(
     struct dj_pack_text _name
 )
 {
@@ -422,25 +428,25 @@ bool d_cli_internal_edit_standard(
 
 // 2.2    Where it goes
 //------------------------------------------------------------------------------
-
 /*
 d_cli_edit_target
   `-o` first, whatever the rule; then B's standard output, unless `-i`; then
 the file read, or standard output for standard input.
 */
-int d_cli_edit_target(
+int
+d_cli_edit_target(
     const struct dj_cli_program* _program,
     const struct dj_cli_edit*    _edit
 )
 {
-    struct dj_pack_text name = D_PACK_TEXT_NONE;
-
     // parameter validation
     if ( (!_program) ||
          (!_edit) )
     {
         return (int)D_CLI_EDIT_BACK;
     }
+
+    struct dj_pack_text name = D_PACK_TEXT_NONE;
 
     // -o: a file, or standard output
     if (d_cli_internal_edit_value(_edit->out,
@@ -469,17 +475,17 @@ int d_cli_edit_target(
 d_cli_edit_dry_run
   `-n`, read as a flag bound to a `bool` reads it.
 */
-bool d_cli_edit_dry_run(
+bool
+d_cli_edit_dry_run(
     const struct dj_cli_edit* _edit
 )
 {
-    return (_edit != NULL) &&
-           (d_cli_internal_edit_on(_edit->dry_run));
+    return ( (_edit != NULL) &&
+             (d_cli_internal_edit_on(_edit->dry_run)) );
 }
 
 // 2.3    Writing it
 //------------------------------------------------------------------------------
-
 /**
  * @brief Writes the result to standard output, through the program's own
  *        output, whole.
@@ -491,7 +497,8 @@ bool d_cli_edit_dry_run(
  *         standard output: REASON`, when the output took fewer.
  */
 static
-int d_cli_internal_edit_output_write(
+int
+d_cli_internal_edit_output_write(
     const struct dj_cli_program* _program,
     const void*                  _data,
     size_t                       _length
@@ -528,7 +535,8 @@ int d_cli_internal_edit_output_write(
  *         copied.
  */
 static
-int d_cli_internal_edit_file_write(
+int
+d_cli_internal_edit_file_write(
     const struct dj_cli_program* _program,
     struct dj_pack_text          _name,
     const void*                  _data,
@@ -537,6 +545,7 @@ int d_cli_internal_edit_file_write(
 {
     char* const path = (char*)D_INTERNAL_CLI_MALLOC(_name.length + 1u);
 
+    // no memory
     if (!path)
     {
         d_cli_report(_program,
@@ -547,6 +556,7 @@ int d_cli_internal_edit_file_write(
         return D_CLI_EXIT_TROUBLE;
     }
 
+    // the name, where it has one
     if (_name.length != 0u)
     {
         memcpy(path,
@@ -576,15 +586,14 @@ d_cli_edit_write
   Nothing after `-n`; else standard output, or the file - `-o`'s, or the
 one read.
 */
-int d_cli_edit_write(
+int
+d_cli_edit_write(
     const struct dj_cli_program* _program,
     const struct dj_cli_edit*    _edit,
     const void*                  _data,
     size_t                       _length
 )
 {
-    struct dj_pack_text name = D_PACK_TEXT_NONE;
-
     // parameter validation
     if ( (!_program) ||
          (!_edit)    ||
@@ -603,12 +612,15 @@ int d_cli_edit_write(
     const int place = d_cli_edit_target(_program,
                                         _edit);
 
+    // to the output, where the edit goes there
     if (place == (int)D_CLI_EDIT_OUTPUT)
     {
         return d_cli_internal_edit_output_write(_program,
                                                 _data,
                                                 _length);
     }
+
+    struct dj_pack_text name = D_PACK_TEXT_NONE;
 
     (void)d_cli_internal_edit_value((place == (int)D_CLI_EDIT_OUT)
                                     ? _edit->out

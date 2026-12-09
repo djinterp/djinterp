@@ -30,29 +30,98 @@
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // specs
 
 
-// 1.  STREAMS
-bool d_tests_cli_io_streams(void);
+/**
+ * @brief Tests the standard streams.
+ *
+ * @note The names that are a standard stream, the two sinks, and the streams
+ *       that are no terminal whatever the runner's are.
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_cli_io_streams(void);
 
-// 2.  COLOUR
-bool d_tests_cli_io_colour(void);
+/**
+ * @brief Tests the colour mode.
+ *
+ * @note The two modes that decide alone, then what refuses `auto`: NO_COLOR
+ *       with a value, TERM=dumb, a stream that is only read or none; then
+ *       `auto` itself; and a mode no word names, read as `auto`. NO_COLOR is
+ *       set again after, as the runner set it, and TERM put back.
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_cli_io_colour(void);
 
-// 3.  COLUMNS
-bool d_tests_cli_io_columns(void);
+/**
+ * @brief Tests the columns help is laid out in.
+ *
+ * @note Off a terminal, COLUMNS alone says, when it is a whole number from 1 to
+ *       10000; on one, the terminal says, whatever COLUMNS holds. COLUMNS is
+ *       put back after.
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_cli_io_columns(void);
 
-// 4.  READING
-bool d_tests_cli_io_reading(void);
+/**
+ * @brief Tests reading files.
+ *
+ * @note A file of bytes no conversion may touch, an empty one, a big one; then
+ *       one that is not there and a directory, each refused with nothing given.
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_cli_io_reading(void);
 
-// 5.  WRITING
-bool d_tests_cli_io_writing(void);
+/**
+ * @brief Tests writing files.
+ *
+ * @note The files every system writes; the modes and links of POSIX systems;
+ *       then the directory must hold what the section made and nothing else.
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_cli_io_writing(void);
 
-// 6.  WHAT NO FILE STANDS IN FOR
-bool d_tests_cli_io_special(void);
+/**
+ * @brief Tests writing to a device and a FIFO.
+ *
+ * @note A device and a FIFO are written to, not replaced: /dev/null is still
+ *       the null device after, the FIFO still a FIFO, and its reader has the
+ *       bytes. Where the system has neither, there is nothing to write.
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_cli_io_special(void);
 
-// 7.  STANDARD STREAMS
-bool d_tests_cli_io_standard(void);
+/**
+ * @brief Tests `-` as a standard stream.
+ *
+ * @note `-` read is standard input, to its end, its bytes as they are; `-`
+ *       written is standard output, through the kit's sink, its bytes as they
+ *       are - an LF never a CRLF (R18).
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_cli_io_standard(void);
 
-// 8.  NULLS
-bool d_tests_cli_io_nulls(void);
+/**
+ * @brief Tests every call given nothing.
+ *
+ * @note EINVAL for every pointer the calls need and were not given; nothing
+ *       freed, nothing standard.
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_cli_io_nulls(void);
 
 // the suite's sections, in the order they run, and the block they make
 extern const struct dj_test_case_spec  d_tests_cli_io[];

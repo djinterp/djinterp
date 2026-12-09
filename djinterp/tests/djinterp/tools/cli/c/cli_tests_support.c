@@ -45,23 +45,46 @@
 #endif
 
 
-// D_TESTS_CLI_DUP / _DUP2 / _CLOSE / _OPEN / _BINARY
-//   macros: the runtime's descriptor calls, spelled as each system spells
-// them, and the flag that keeps a Windows descriptor's bytes as they are.
+// D_TESTS_CLI_DUP
+//   macro: the runtime's dup, as each system spells it.
 #if D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
-    #define D_TESTS_CLI_DUP     _dup
-    #define D_TESTS_CLI_DUP2    _dup2
-    #define D_TESTS_CLI_CLOSE   _close
-    #define D_TESTS_CLI_OPEN    _open
-    #define D_TESTS_CLI_BINARY  _O_BINARY
+    #define D_TESTS_CLI_DUP    _dup
 #else
-    #define D_TESTS_CLI_DUP     dup
-    #define D_TESTS_CLI_DUP2    dup2
-    #define D_TESTS_CLI_CLOSE   close
-    #define D_TESTS_CLI_OPEN    open
-    #define D_TESTS_CLI_BINARY  0
+    #define D_TESTS_CLI_DUP    dup
 #endif
 
+// D_TESTS_CLI_DUP2
+//   macro: the runtime's dup2, as each system spells it.
+#if D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
+    #define D_TESTS_CLI_DUP2   _dup2
+#else
+    #define D_TESTS_CLI_DUP2   dup2
+#endif
+
+// D_TESTS_CLI_CLOSE
+//   macro: the runtime's close, as each system spells it.
+#if D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
+    #define D_TESTS_CLI_CLOSE  _close
+#else
+    #define D_TESTS_CLI_CLOSE  close
+#endif
+
+// D_TESTS_CLI_OPEN
+//   macro: the runtime's open, as each system spells it.
+#if D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
+    #define D_TESTS_CLI_OPEN   _open
+#else
+    #define D_TESTS_CLI_OPEN   open
+#endif
+
+// D_TESTS_CLI_BINARY
+//   constant: the flag that keeps a Windows descriptor's bytes as they
+// are; 0 elsewhere.
+#if D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
+    #define D_TESTS_CLI_BINARY _O_BINARY
+#else
+    #define D_TESTS_CLI_BINARY 0
+#endif
 
 //==============================================================================
 // 1.  COMMAND LINES
@@ -77,7 +100,8 @@
  * @return whether there was room.
  */
 static
-bool d_tests_cli_put(
+bool
+d_tests_cli_put(
     struct dj_tests_cli_words* _words,
     size_t*                    _used,
     char                       _byte
@@ -99,21 +123,26 @@ d_tests_cli_split
   A word starts at the first byte that is not a space outside quotes, and
 ends at the next such space; a quote toggles quoting and is not kept.
 */
-bool d_tests_cli_split(
+bool
+d_tests_cli_split(
     const char*                _line,
     struct dj_tests_cli_words* _words
 )
 {
+    memset(_words,
+           0,
+           sizeof(*_words));
+
     size_t used    = 0u;
     bool   quoted  = false;
     bool   in_word = false;
     bool   room    = true;
 
-    memset(_words,
-           0,
-           sizeof(*_words));
-
-    for (const char* at = _line; (room) && (*at != '\0'); ++at)
+    // each character, while the words have room
+    for (const char* at = _line;
+         ( (room) &&
+           (*at != '\0') );
+         ++at)
     {
         // a space outside quotes ends the word it follows
         if ( (*at == ' ') &&
@@ -134,6 +163,7 @@ bool d_tests_cli_split(
             room    = (_words->count < D_TESTS_CLI_WORDS_MAX);
             in_word = true;
 
+            // a new word, where there is room for one
             if (room)
             {
                 _words->items[_words->count++] = &_words->text[used];
@@ -148,17 +178,16 @@ bool d_tests_cli_split(
                                       *at)) ) );
     }
 
-    room = ( (room) &&
-             ( (!in_word) ||
-               (d_tests_cli_put(_words,
-                                &used,
-                                '\0')) ) );
+    room                         = ( (room) &&
+                                     ( (!in_word) ||
+                                       (d_tests_cli_put(_words,
+                                                        &used,
+                                                        '\0')) ) );
     _words->items[_words->count] = NULL;
 
     return ( (room) &&
              (!quoted) );
 }
-
 
 //==============================================================================
 // 2.  PROGRAMS
@@ -168,7 +197,8 @@ bool d_tests_cli_split(
 d_tests_cli_start
   The parser, the fixture's program, then the case's buffers and width.
 */
-bool d_tests_cli_start(
+bool
+d_tests_cli_start(
     struct dj_cli_program* _program,
     struct dj_arg_parser*  _parser,
     dj_tests_cli_make_fn   _make,
@@ -216,7 +246,8 @@ bool d_tests_cli_start(
 d_tests_cli_finish
   The program, then the parser it was over.
 */
-void d_tests_cli_finish(
+void
+d_tests_cli_finish(
     struct dj_cli_program* _program,
     struct dj_arg_parser*  _parser
 )
@@ -226,7 +257,6 @@ void d_tests_cli_finish(
 
     return;
 }
-
 
 //==============================================================================
 // 3.  CASES
@@ -240,15 +270,21 @@ void d_tests_cli_finish(
  * @param[in] _length  its length.
  */
 static
-void d_tests_cli_print_escaped(
+void
+d_tests_cli_print_escaped(
     const char* _text,
     size_t      _length
 )
 {
-    for (size_t index = 0u; (_text != NULL) && (index < _length); ++index)
+    // each byte
+    for (size_t index = 0u;
+         ( (_text != NULL) &&
+           (index < _length) );
+         ++index)
     {
         const unsigned char each = (unsigned char)_text[index];
 
+        // a line break, a quote and a backslash escaped; else as is
         if (each == '\n')
         {
             printf("\\n");
@@ -281,21 +317,27 @@ void d_tests_cli_print_escaped(
  * @param[in] _length  its length.
  */
 static
-void d_tests_cli_print_literal(
+void
+d_tests_cli_print_literal(
     const char* _text,
     size_t      _length
 )
 {
-    const char* at  = _text;
-    const char* end = (_text != NULL) ? (_text + _length) : NULL;
-
     printf("      \"");
 
-    for (; (at != NULL) && (at < end); ++at)
+    const char*       at  = _text;
+    const char* const end = (_text != NULL) ? (_text + _length) : NULL;
+
+    // each byte
+    for (;
+         ( (at != NULL) &&
+           (at < end) );
+         ++at)
     {
         d_tests_cli_print_escaped(at,
                                   1u);
 
+        // a line break ends a line of the literal, but the last
         if ( (*at == '\n') &&
              (at + 1 < end) )
         {
@@ -315,7 +357,8 @@ void d_tests_cli_print_literal(
  * @return `true` if it is set.
  */
 static
-bool d_tests_cli_dump_asked(void)
+bool
+d_tests_cli_dump_asked(void)
 {
     // a value there, whatever its length: ERANGE, with no room for it
     return (d_getenv_copy("D_TESTS_CLI_DUMP",
@@ -335,15 +378,14 @@ bool d_tests_cli_dump_asked(void)
  * @param[in] _err     its error output.
  */
 static
-void d_tests_cli_dump(
+void
+d_tests_cli_dump(
     const struct dj_tests_cli_case* _case,
     int                             _status,
     const struct dj_arg_buffer*     _out,
     const struct dj_arg_buffer*     _err
 )
 {
-    const struct dj_arg_buffer* const parts[2] = { _out, _err };
-
     // asked for by the environment alone
     if (!d_tests_cli_dump_asked())
     {
@@ -355,6 +397,9 @@ void d_tests_cli_dump(
            _case->line,
            _status);
 
+    const struct dj_arg_buffer* const parts[2] = { _out, _err };
+
+    // the output, then the error output
     for (size_t part = 0u; part < 2u; ++part)
     {
         d_tests_cli_print_literal(parts[part]->data,
@@ -374,17 +419,17 @@ d_tests_cli_case_run
 two outputs compared, the program released before the buffers it wrote
 into.
 */
-bool d_tests_cli_case_run(
+bool
+d_tests_cli_case_run(
     const struct dj_tests_cli_case* _case,
     dj_tests_cli_make_fn            _make
 )
 {
-    struct dj_tests_cli_words words;
-    struct dj_cli_program     program;
-    struct dj_arg_parser      parser;
-    struct dj_arg_buffer      out = D_ARG_BUFFER_INIT;
-    struct dj_arg_buffer      err = D_ARG_BUFFER_INIT;
-    char                      said[64];
+    struct dj_tests_cli_words words   = {0};
+    struct dj_cli_program     program = {0};
+    struct dj_arg_parser      parser  = {0};
+    struct dj_arg_buffer      out     = D_ARG_BUFFER_INIT;
+    struct dj_arg_buffer      err     = D_ARG_BUFFER_INIT;
 
     // a command line the table should not hold, or no program
     const bool made = ( (d_tests_cli_split(_case->line,
@@ -395,6 +440,7 @@ bool d_tests_cli_case_run(
                                            &out,
                                            &err)) );
 
+    // no program for the case
     if (!D_TESTS_CLI_CHECK(made,
                            _case->tag,
                            "the case's program could not be made"))
@@ -405,6 +451,8 @@ bool d_tests_cli_case_run(
     const int status = d_cli_program_run(&program,
                                          words.count,
                                          words.items);
+
+    char said[64] = {0};
 
     (void)snprintf(said,
                    sizeof(said),
@@ -444,7 +492,8 @@ bool d_tests_cli_case_run(
 d_tests_cli_cases_run
   Every case, whatever the one before came to.
 */
-bool d_tests_cli_cases_run(
+bool
+d_tests_cli_cases_run(
     const struct dj_tests_cli_case* _cases,
     size_t                          _count,
     dj_tests_cli_make_fn            _make
@@ -452,6 +501,7 @@ bool d_tests_cli_cases_run(
 {
     bool held = true;
 
+    // each case, all run whatever fails
     for (size_t index = 0u; index < _count; ++index)
     {
         held = ( (d_tests_cli_case_run(&_cases[index],
@@ -461,7 +511,6 @@ bool d_tests_cli_cases_run(
 
     return held;
 }
-
 
 //==============================================================================
 // 4.  CHECKS
@@ -478,7 +527,8 @@ bool d_tests_cli_cases_run(
  * @return whether they are the same but for such CRs.
  */
 static
-bool d_tests_cli_same_but_cr(
+bool
+d_tests_cli_same_but_cr(
     const char* _a,
     size_t      _a_length,
     const char* _b,
@@ -488,22 +538,26 @@ bool d_tests_cli_same_but_cr(
     size_t a = 0u;
     size_t b = 0u;
 
+    // each byte of the two, a CR before a LF passed over
     for (;;)
     {
+        // a CR before a LF in the one
         if ( (a + 1u < _a_length) &&
-             (_a[a] == '\r') &&
+             (_a[a] == '\r')      &&
              (_a[a + 1u] == '\n') )
         {
             ++a;
         }
 
+        // and in the other
         if ( (b + 1u < _b_length) &&
-             (_b[b] == '\r') &&
+             (_b[b] == '\r')      &&
              (_b[b + 1u] == '\n') )
         {
             ++b;
         }
 
+        // one at its end: the same only if both are
         if ( (a == _a_length) ||
              (b == _b_length) )
         {
@@ -511,6 +565,7 @@ bool d_tests_cli_same_but_cr(
                      (b == _b_length) );
         }
 
+        // a byte that differs
         if (_a[a] != _b[b])
         {
             return false;
@@ -532,7 +587,8 @@ bool d_tests_cli_same_but_cr(
  * @param[in]  _at      the byte's offset.
  */
 static
-void d_tests_cli_byte(
+void
+d_tests_cli_byte(
     char*       _room,
     size_t      _size,
     const char* _text,
@@ -543,26 +599,39 @@ void d_tests_cli_byte(
     const unsigned char each = (_at < _length) ? (unsigned char)_text[_at]
                                                : 0u;
 
+    // the end; a line break or CR escaped; another in octal; else as is
     if (_at >= _length)
     {
-        (void)snprintf(_room, _size, "the end");
+        (void)snprintf(_room,
+                       _size,
+                       "the end");
     }
     else if (each == '\n')
     {
-        (void)snprintf(_room, _size, "\"\\n\"");
+        (void)snprintf(_room,
+                       _size,
+                       "\"\\n\"");
     }
     else if (each == '\r')
     {
-        (void)snprintf(_room, _size, "\"\\r\"");
+        (void)snprintf(_room,
+                       _size,
+                       "\"\\r\"");
     }
     else if ( (each < 0x20u) ||
               (each >= 0x7fu) )
     {
-        (void)snprintf(_room, _size, "\"\\%03o\"", (unsigned int)each);
+        (void)snprintf(_room,
+                       _size,
+                       "\"\\%03o\"",
+                       (unsigned int)each);
     }
     else
     {
-        (void)snprintf(_room, _size, "\"%c\"", (char)each);
+        (void)snprintf(_room,
+                       _size,
+                       "\"%c\"",
+                       (char)each);
     }
 
     return;
@@ -576,7 +645,8 @@ before an LF, which that check passes over, a failed check of the kit's own,
 noting the byte. With D_TESTS_CLI_DUMP set, a difference prints the whole
 text too.
 */
-bool d_tests_cli_same(
+bool
+d_tests_cli_same(
     const char* _tag,
     const char* _what,
     const char* _expected,
@@ -587,11 +657,11 @@ bool d_tests_cli_same(
     const char* const actual = (_actual != NULL) ? _actual : "";
     const size_t      length = (_actual != NULL) ? _length : 0u;
     const size_t      wanted = strlen(_expected);
-    char              name[D_TESTS_CLI_NAME_MAX];
-    bool              held   = ( (wanted == length) &&
-                                 (memcmp(_expected,
-                                         actual,
-                                         length) == 0) );
+    char              name[D_TESTS_CLI_NAME_MAX] = {0};
+    bool              held = ( (wanted == length) &&
+                               (memcmp(_expected,
+                                       actual,
+                                       length) == 0) );
 
     (void)snprintf(name,
                    sizeof(name),
@@ -607,9 +677,8 @@ bool d_tests_cli_same(
                                   length)) )
     {
         size_t at = 0u;
-        char   got[8];
-        char   want[8];
 
+        // the bytes the two share at the start
         while ( (at < wanted) &&
                 (at < length) &&
                 (_expected[at] == actual[at]) )
@@ -617,8 +686,21 @@ bool d_tests_cli_same(
             ++at;
         }
 
-        d_tests_cli_byte(got, sizeof(got), actual, length, at);
-        d_tests_cli_byte(want, sizeof(want), _expected, wanted, at);
+        char got[8] = {0};
+
+        d_tests_cli_byte(got,
+                         sizeof(got),
+                         actual,
+                         length,
+                         at);
+
+        char want[8] = {0};
+
+        d_tests_cli_byte(want,
+                         sizeof(want),
+                         _expected,
+                         wanted,
+                         at);
         (void)d_test_suite_require(false,
                                    name,
                                    __FILE__,
@@ -659,12 +741,14 @@ bool d_tests_cli_same(
 d_tests_cli_check
   The verdict, already a check; a failure noted under the tag.
 */
-bool d_tests_cli_check(
+bool
+d_tests_cli_check(
     bool        _held,
     const char* _tag,
     const char* _what
 )
 {
+    // a check that failed: said
     if (!_held)
     {
         (void)D_TEST_NOTE("[%s] %s",
@@ -675,7 +759,6 @@ bool d_tests_cli_check(
     return _held;
 }
 
-
 //==============================================================================
 // 5.  THE ENVIRONMENT
 //==============================================================================
@@ -685,13 +768,14 @@ d_tests_cli_setenv
   setenv and unsetenv; on Windows _putenv, which copies its text, updates
 the wide environment as well, and removes a variable given nothing.
 */
-bool d_tests_cli_setenv(
+bool
+d_tests_cli_setenv(
     const char* _name,
     const char* _value
 )
 {
 #if D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
-    char setting[512];
+    char setting[512] = {0};
 
     // NAME=VALUE, or NAME= to remove it
     if (strlen(_name) + ((_value != NULL) ? strlen(_value) : 0u) + 2u >
@@ -716,7 +800,6 @@ bool d_tests_cli_setenv(
 #endif
 }
 
-
 //==============================================================================
 // 6.  A COMMAND'S WORK
 //==============================================================================
@@ -725,22 +808,23 @@ bool d_tests_cli_setenv(
 d_tests_cli_print
   vsnprintf into a line's room, then the program's output sink.
 */
-void d_tests_cli_print(
+void
+d_tests_cli_print(
     const struct dj_cli_program* _program,
     const char*                  _format,
     ...
 )
 {
-    char    text[512];
     va_list arguments;
 
     va_start(arguments,
              _format);
 
-    const int length = vsnprintf(text,
-                                 sizeof(text),
-                                 _format,
-                                 arguments);
+    char      text[512] = {0};
+    const int length    = vsnprintf(text,
+                                    sizeof(text),
+                                    _format,
+                                    arguments);
 
     va_end(arguments);
 
@@ -765,7 +849,8 @@ d_tests_cli_values
   The option looked up; each value appended after a `,`, cut where the room
 ends.
 */
-const char* d_tests_cli_values(
+const char*
+d_tests_cli_values(
     const struct dj_arg_command* _command,
     const char*                  _name,
     char*                        _text,
@@ -773,20 +858,25 @@ const char* d_tests_cli_values(
 )
 {
     const struct dj_arg_option* const option = d_arg_command_option(_command,
-                                                                   _name);
-    size_t                           count  = 0u;
+                                                                    _name);
+    size_t                            count  = 0u;
     const struct dj_pack_text* const  values = (option != NULL)
                                               ? d_arg_option_values(option,
                                                                     &count)
                                               : NULL;
-    size_t                           used   = 0u;
 
     (void)snprintf(_text,
                    _size,
                    "%s",
                    (option == NULL) ? "?" : "-");
 
-    for (size_t index = 0u; (index < count) && (used < _size); ++index)
+    size_t used = 0u;
+
+    // each value, while the text has room
+    for (size_t index = 0u;
+         ( (index < count) &&
+           (used < _size) );
+         ++index)
     {
         const bool empty = (values[index].length == 0u);
         const int  wrote = snprintf(_text + used,
@@ -802,7 +892,6 @@ const char* d_tests_cli_values(
     return _text;
 }
 
-
 //==============================================================================
 // 7.  FILES
 //==============================================================================
@@ -812,18 +901,20 @@ d_tests_cli_file_read
   fread in blocks, the buffer grown for each, until a short block; an error
 reading, or no room, is no file read.
 */
-char* d_tests_cli_file_read(
+char*
+d_tests_cli_file_read(
     const char* _name,
     size_t*     _length
 )
 {
-    FILE* const file  = d_file_open_stream(_name,
-                                           "rb");
-    char*       bytes = NULL;
-    size_t      size  = 0u;
-    bool        done  = false;
+    FILE* const file = d_file_open_stream(_name,
+                                          "rb");
 
     *_length = 0u;
+
+    char*  bytes = NULL;
+    size_t size  = 0u;
+    bool   done  = false;
 
     // each block, until the end
     while ( (file != NULL) &&
@@ -832,6 +923,7 @@ char* d_tests_cli_file_read(
         char* const grown = (char*)realloc(bytes,
                                            size + 4096u);
 
+        // no memory
         if (!grown)
         {
             break;
@@ -842,9 +934,9 @@ char* d_tests_cli_file_read(
                                  4096u,
                                  file);
 
-        bytes  = grown;
+        bytes = grown;
         size  += got;
-        done   = (got < 4096u);
+        done  = (got < 4096u);
     }
 
     // a block short of an error, or no file
@@ -854,6 +946,7 @@ char* d_tests_cli_file_read(
     {
         free(bytes);
 
+        // an open file closed
         if (file != NULL)
         {
             (void)d_file_close_stream(file);
@@ -873,7 +966,8 @@ char* d_tests_cli_file_read(
 d_tests_cli_file_write
   fwrite, then filesys's close, which reports what the writes deferred.
 */
-bool d_tests_cli_file_write(
+bool
+d_tests_cli_file_write(
     const char* _name,
     const char* _bytes,
     size_t      _length
@@ -883,13 +977,15 @@ bool d_tests_cli_file_write(
                                           "wb");
     bool        done = (file != NULL);
 
+    // open: written, then closed
     if (done)
     {
         done = (fwrite(_bytes,
                        1u,
                        _length,
                        file) == _length);
-        done = (d_file_close_stream(file) == 0) && done;
+        done = ( (d_file_close_stream(file) == 0) &&
+                 (done) );
     }
 
     return done;
@@ -899,27 +995,27 @@ bool d_tests_cli_file_write(
 d_tests_cli_file_holds
   The file read, its length and bytes compared.
 */
-bool d_tests_cli_file_holds(
+bool
+d_tests_cli_file_holds(
     const char* _name,
     const char* _bytes,
     size_t      _length
 )
 {
-    size_t     length = 0u;
-    char*      held   = d_tests_cli_file_read(_name,
-                                              &length);
-    const bool same   = ( (held != NULL)        &&
-                          (length == _length)   &&
-                          ( (_length == 0u) ||
-                            (memcmp(held,
-                                    _bytes,
-                                    _length) == 0) ) );
+    size_t      length = 0u;
+    char* const held   = d_tests_cli_file_read(_name,
+                                               &length);
+    const bool  same   = ( (held != NULL)      &&
+                           (length == _length) &&
+                           ( (_length == 0u) ||
+                             (memcmp(held,
+                                     _bytes,
+                                     _length) == 0) ) );
 
     free(held);
 
     return same;
 }
-
 
 //==============================================================================
 // 8.  THE STANDARD STREAMS
@@ -932,7 +1028,8 @@ bool d_tests_cli_file_holds(
  * @return stdin, stdout or stderr.
  */
 static
-FILE* d_tests_cli_stream(
+FILE*
+d_tests_cli_stream(
     int _stream
 )
 {
@@ -947,18 +1044,18 @@ d_tests_cli_redirect
 file; the stream's error and end-of-file are cleared after, so that it
 reads and writes the file afresh.
 */
-int d_tests_cli_redirect(
+int
+d_tests_cli_redirect(
     int         _stream,
     const char* _name
 )
 {
-    const int flags = (_stream == 0)
-                      ? (O_RDONLY | D_TESTS_CLI_BINARY)
-                      : (O_WRONLY | O_CREAT | O_TRUNC | D_TESTS_CLI_BINARY);
-
     (void)fflush(stdout);
     (void)fflush(stderr);
 
+    const int flags = (_stream == 0)
+                      ? (O_RDONLY | D_TESTS_CLI_BINARY)
+                      : (O_WRONLY | O_CREAT | O_TRUNC | D_TESTS_CLI_BINARY);
     const int file  = D_TESTS_CLI_OPEN(_name,
                                        flags,
                                        0644);
@@ -975,6 +1072,7 @@ int d_tests_cli_redirect(
         return -1;
     }
 
+    // a file opened: closed, the stream holding it
     if (file >= 0)
     {
         (void)D_TESTS_CLI_CLOSE(file);
@@ -989,7 +1087,8 @@ int d_tests_cli_redirect(
 d_tests_cli_restore
   Flushed, put back, cleared.
 */
-void d_tests_cli_restore(
+void
+d_tests_cli_restore(
     int _stream,
     int _saved
 )
@@ -997,6 +1096,7 @@ void d_tests_cli_restore(
     (void)fflush(stdout);
     (void)fflush(stderr);
 
+    // a stream saved: put back
     if (_saved >= 0)
     {
         (void)D_TESTS_CLI_DUP2(_saved,
@@ -1009,7 +1109,6 @@ void d_tests_cli_restore(
     return;
 }
 
-
 //==============================================================================
 // 9.  THE VERSION
 //==============================================================================
@@ -1018,16 +1117,18 @@ void d_tests_cli_restore(
 d_tests_cli_kit_line
   The kit's record, each part said as the grammar says it.
 */
-void d_tests_cli_kit_line(
+void
+d_tests_cli_kit_line(
     char*  _text,
     size_t _size
 )
 {
-    const struct dj_cli_build* const kit = d_cli_kit_build();
-    char                            version[48];
+    char version[48] = {0};
 
     version[0] = '\0';
+    const struct dj_cli_build* const kit = d_cli_kit_build();
 
+    // the kit's version, where it has one
     if (kit->major >= 0)
     {
         (void)snprintf(version,
@@ -1051,7 +1152,6 @@ void d_tests_cli_kit_line(
     return;
 }
 
-
 //==============================================================================
 // 10. THE RUNNERS
 //==============================================================================
@@ -1061,40 +1161,49 @@ d_tests_cli_take_modules
   The first argument, when it is no option, taken; the others copied into
 `_words`, main's own list left as it was.
 */
-const char* d_tests_cli_take_modules(
+const char*
+d_tests_cli_take_modules(
     int          _argc,
     char* const* _argv,
     char**       _words,
     int*         _count
 )
 {
-    const char* directory = NULL;
-    int         count     = 0;
-
+    // parameter validation
     if ( (_words == NULL) ||
          (_count == NULL) )
     {
         return NULL;
     }
 
-    if ( (_argv != NULL) &&
-         (_argc >= 2) &&
+    const char* directory = NULL;
+
+    // a first argument that is no option names the directory
+    if ( (_argv != NULL)    &&
+         (_argc >= 2)       &&
          (_argv[1] != NULL) &&
          (_argv[1][0] != '-') )
     {
         directory = _argv[1];
     }
 
+    int count = 0;
+
+    // each argument
     for (int index = 0;
-         (_argv != NULL) && (index < _argc) && (_argv[index] != NULL);
+         ( (_argv != NULL) &&
+           (index < _argc) &&
+           (_argv[index] != NULL) );
          ++index)
     {
+        // the directory's is taken
         if ( (index == 1) &&
              (directory != NULL) )
         {
             continue;
         }
 
+        // no room for more
         if (count == D_TESTS_CLI_RUNNER_MAX)
         {
             (void)fprintf(stderr,

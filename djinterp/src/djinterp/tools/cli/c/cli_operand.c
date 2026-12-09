@@ -37,7 +37,6 @@
 
 // 1.1    The prefix
 //------------------------------------------------------------------------------
-
 /**
  * @brief Whether a prefix is one R13 allows: two lowercase ASCII letters or
  *        more, so that a Windows drive is never one.
@@ -46,7 +45,8 @@
  * @return whether it is.
  */
 static
-bool d_cli_internal_operand_prefix(
+bool
+d_cli_internal_operand_prefix(
     const char* _prefix
 )
 {
@@ -55,6 +55,7 @@ bool d_cli_internal_operand_prefix(
     // lowercase letters, each
     for (; _prefix[length] != '\0'; ++length)
     {
+        // one that is not
         if ( (_prefix[length] < 'a') ||
              (_prefix[length] > 'z') )
         {
@@ -67,7 +68,6 @@ bool d_cli_internal_operand_prefix(
 
 // 1.2    The file
 //------------------------------------------------------------------------------
-
 /**
  * @brief Looks for something other than a directory with a named operand's
  *        name, and says it is there, or that there was no room to look.
@@ -79,20 +79,21 @@ bool d_cli_internal_operand_prefix(
  *         to look.
  */
 static
-int d_cli_internal_operand_file(
+int
+d_cli_internal_operand_file(
     const struct dj_cli_program* _program,
     const char*                  _word,
     const char*                  _what
 )
 {
-    uint32_t mode = 0u;
-
     errno = 0;
+    uint32_t mode = 0u;
 
     // nothing there, or nothing that can be looked at, is no file
     if (d_file_mode(_word,
                     &mode) != 0)
     {
+        // nothing there: no file
         if (errno != ENOMEM)
         {
             return D_ARG_OK;
@@ -122,13 +123,13 @@ int d_cli_internal_operand_file(
 
 // 1.3    Reading one
 //------------------------------------------------------------------------------
-
 /*
 d_cli_named_operand
   The prefix, its colon and a name of a byte or more; then the file, said
 where it is there.
 */
-int d_cli_named_operand(
+int
+d_cli_named_operand(
     const struct dj_cli_program* _program,
     const char*                  _word,
     const char*                  _prefix,
@@ -136,6 +137,7 @@ int d_cli_named_operand(
     const char**                 _name
 )
 {
+    // none named until one is
     if (_name != NULL)
     {
         *_name = NULL;

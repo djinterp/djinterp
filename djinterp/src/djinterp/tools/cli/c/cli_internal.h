@@ -62,6 +62,8 @@ TABLE OF CONTENTS
     ----
     1.  The parser's layout
          1.  d_cli_internal_parser_layout
+    2.  The exit statuses
+         1.  D_CLI_INTERNAL_EXIT_MEANINGS, d_cli_internal_exit_meanings
 */
 
 #ifndef DJINTERP_TOOLS_CLI_C_CLI_INTERNAL_H
@@ -90,42 +92,71 @@ D_EXTERN_C_BEGIN
 //------------------------------------------------------------------------------
 // 1.1.1
 // d_cli_internal_is_terminal
-//   query: whether a standard stream, a dj_cli_stream value, is a terminal.
-bool d_cli_internal_is_terminal(
+/**
+ * @brief Tells whether a standard stream is a terminal.
+ *
+ * @note Does not fail.
+ *
+ * @param[in] _stream  a dj_cli_stream value.
+ * @return true for a terminal: a console on Windows; false for anything
+ *         else, and on a system that cannot tell.
+ */
+bool
+d_cli_internal_is_terminal(
     int _stream
 );
 
 // 1.1.2
 // d_cli_internal_take_sequences
-//   setting: asks the terminal a standard stream is to take ANSI sequences,
-// and says whether it does: a Windows console with virtual terminal
-// processing turned on, which this turns on; every POSIX terminal. False
-// for a stream that is no terminal.
-bool d_cli_internal_take_sequences(
+/**
+ * @brief Asks the terminal a standard stream is to take ANSI sequences, and
+ *        says whether it does: a Windows console with virtual terminal
+ *        processing turned on, which this turns on; every POSIX terminal.
+ *
+ * @param[in] _stream  a dj_cli_stream value.
+ * @return `true` if it does; `false` for a stream that is no terminal.
+ */
+bool
+d_cli_internal_take_sequences(
     int _stream
 );
 
 // 1.1.3
 // d_cli_internal_terminal_columns
-//   query: the columns of the terminal standard output is, or 0 when it is
-// none or cannot say.
-size_t d_cli_internal_terminal_columns(void);
+/**
+ * @brief Says how many columns the terminal standard output is has.
+ *
+ * @return the columns, or 0 when it is no terminal or cannot say.
+ */
+size_t
+d_cli_internal_terminal_columns(void);
 
 // 1.2    The standard streams
 //------------------------------------------------------------------------------
 // 1.2.1
 // d_cli_internal_binary_streams
-//   setting: puts the three standard streams in binary mode where the C
-// runtime translates line ends - Windows - once; nothing elsewhere.
-void d_cli_internal_binary_streams(void);
+/**
+ * @brief Puts the three standard streams in binary mode where the C runtime
+ *        translates line ends - Windows - once; nothing elsewhere.
+ */
+void
+d_cli_internal_binary_streams(void);
 
 // 1.2.2
 // d_cli_internal_write_stream
-//   writing: writes bytes to standard output or standard error - through
-// WriteConsoleW to a Windows console, as UTF-8 converted, a sequence split
-// across two writes kept for the second; as bytes, flushed, to anything
-// else - and returns how many were taken: all, or fewer on failure.
-size_t d_cli_internal_write_stream(
+/**
+ * @brief Writes bytes to standard output or standard error: through
+ *        WriteConsoleW to a Windows console, as UTF-8 converted, a sequence
+ *        split across two writes kept for the second; as bytes, flushed, to
+ *        anything else.
+ *
+ * @param[in] _stream  D_CLI_STREAM_OUTPUT or D_CLI_STREAM_ERROR.
+ * @param[in] _data    the bytes.
+ * @param[in] _size    how many.
+ * @return how many were taken: all, or fewer on failure.
+ */
+size_t
+d_cli_internal_write_stream(
     int         _stream,
     const void* _data,
     size_t      _size
@@ -135,25 +166,39 @@ size_t d_cli_internal_write_stream(
 //------------------------------------------------------------------------------
 // 1.3.1
 // d_cli_internal_getenv
-//   lookup: an environment variable's value in UTF-8, in a block of the
-// kit's, through `_value`: NULL when the variable is unset. Returns 0;
-// or ENOMEM when there was no room for the value - or, on Windows, for its
-// name, or a value that is no UTF-16 to convert - `_value` then NULL too,
-// so that a caller can tell a variable it could not read from one not set.
-int d_cli_internal_getenv(
+/**
+ * @brief Reads an environment variable's value in UTF-8, into a block of the
+ *        kit's.
+ *
+ * @param[in]  _name   the variable's name.
+ * @param[out] _value  receives the value, the caller's to free with d_cli_free;
+                       NULL when the variable is unset or could not be read.
+ * @return 0; or ENOMEM when there was no room for the value - or, on Windows,
+ *         for its name, or a value that is no UTF-16 to convert - so that a
+ *         caller can tell a variable it could not read from one not set.
+ */
+int
+d_cli_internal_getenv(
     const char* _name,
     char**      _value
 );
 
 // 1.3.2
 // d_cli_internal_main_arguments
-//   query: whether arguments are the ones the C runtime gave main - as
-// many, each the same text - which on Windows it made from the process's
-// wide command line in the ANSI code page, so that they are the ones worth
-// taking again from that line in UTF-8. False for any others - a module's,
-// a test's, a list a program made - and everywhere but Windows, where
-// nothing is taken again.
-bool d_cli_internal_main_arguments(
+/**
+ * @brief Says whether arguments are the ones the C runtime gave main - as many,
+ *        each the same text - which on Windows it made from the process's wide
+ *        command line in the ANSI code page, so that they are worth taking
+ *        again from that line in UTF-8.
+ *
+ * @param[in] _argc  how many arguments.
+ * @param[in] _argv  the arguments.
+ * @return `true` if they are; `false` for any others - a module's, a test's, a
+ *         list a program made - and everywhere but Windows, where nothing is
+ *         taken again.
+ */
+bool
+d_cli_internal_main_arguments(
     int                _argc,
     const char* const* _argv
 );
@@ -162,9 +207,15 @@ bool d_cli_internal_main_arguments(
 //------------------------------------------------------------------------------
 // 1.4.1
 // d_cli_internal_executable
-//   lookup: d_cli_executable_path's work: 0 and the path in a block of the
-// kit's, or an errno value.
-int d_cli_internal_executable(
+/**
+ * @brief Finds the program's own file: d_cli_executable_path's work.
+ *
+ * @param[in]  _argv0  the program's name, as main was given it.
+ * @param[out] _path   receives the path, in a block of the kit's.
+ * @return 0, or an errno value.
+ */
+int
+d_cli_internal_executable(
     const char* _argv0,
     char**      _path
 );
@@ -173,12 +224,20 @@ int d_cli_internal_executable(
 //------------------------------------------------------------------------------
 // 1.5.1
 // d_cli_internal_module_open
-//   loading: opens a module into `*_module`, every symbol resolved at once
-// and its own kept to itself. D_ARG_OK; D_ARG_ERROR_FILE, `*_module` NULL
-// and the system's words appended to `_why`; or D_ARG_ERROR_OUT_OF_MEMORY
-// where there was no room for the name the system takes - Windows'
-// UTF-16.
-int d_cli_internal_module_open(
+/**
+ * @brief Opens a module, every symbol resolved at once and its own kept to
+ *        itself.
+ *
+ * @param[in]     _path    the module's file.
+ * @param[out]    _module  receives the module; NULL on failure.
+ * @param[in,out] _why     the buffer the system's words are appended to on
+                           failure.
+ * @return D_ARG_OK; D_ARG_ERROR_FILE where the system would not open it; or
+ *         D_ARG_ERROR_OUT_OF_MEMORY where there was no room for the name the
+ *         system takes - Windows' UTF-16.
+ */
+int
+d_cli_internal_module_open(
     const char*           _path,
     void**                _module,
     struct dj_arg_buffer* _why
@@ -186,15 +245,26 @@ int d_cli_internal_module_open(
 
 // 1.5.2
 // d_cli_internal_module_entry
-//   lookup: a module's D_CLI_PLUGIN_ENTRY_NAME, or NULL.
-dj_cli_plugin_entry_fn d_cli_internal_module_entry(
+/**
+ * @brief Finds a module's D_CLI_PLUGIN_ENTRY_NAME.
+ *
+ * @param[in] _module  the module.
+ * @return the entry point, or NULL.
+ */
+dj_cli_plugin_entry_fn
+d_cli_internal_module_entry(
     void* _module
 );
 
 // 1.5.3
 // d_cli_internal_module_close
-//   loading: closes a module opened above; ignores NULL.
-void d_cli_internal_module_close(
+/**
+ * @brief Closes a module d_cli_internal_module_open opened.
+ *
+ * @param[in,out] _module  the module; NULL is ignored.
+ */
+void
+d_cli_internal_module_close(
     void* _module
 );
 
@@ -208,9 +278,16 @@ void d_cli_internal_module_close(
 
 // 1.6.2
 // d_cli_internal_error_text
-//   lookup: the system's words for an errno value, written to `_buffer`, of
-// `_size` bytes, which is returned; "unknown error" where they do not fit.
-const char* d_cli_internal_error_text(
+/**
+ * @brief Writes the system's words for an errno value.
+ *
+ * @param[in]  _errnum  the errno value.
+ * @param[out] _buffer  receives the words.
+ * @param[in]  _size    its room in bytes.
+ * @return `_buffer`; "unknown error" where the words do not fit.
+ */
+const char*
+d_cli_internal_error_text(
     int    _errnum,
     char*  _buffer,
     size_t _size
@@ -218,9 +295,14 @@ const char* d_cli_internal_error_text(
 
 // 1.6.3
 // d_cli_internal_mode_kind
-//   query: what a file's mode, as d_file_mode reports it, is: 1 a regular
-// file, 2 a directory, 0 anything else.
-int d_cli_internal_mode_kind(
+/**
+ * @brief Says what a file's mode, as d_file_mode reports it, is.
+ *
+ * @param[in] _mode  the mode.
+ * @return 1 for a regular file, 2 for a directory, 0 for anything else.
+ */
+int
+d_cli_internal_mode_kind(
     uint32_t _mode
 );
 
@@ -229,18 +311,30 @@ int d_cli_internal_mode_kind(
 //------------------------------------------------------------------------------
 // 1.7.1
 // d_cli_internal_privileged
-//   query: whether the process runs with privileges its caller lacks - set-
-// user-ID, set-group-ID or capabilities - by D_ENV_CLI_PRIVILEGE's way;
-// false where the platform has none (cfg_cli.h, 1.6).
-bool d_cli_internal_privileged(void);
+/**
+ * @brief Says whether the process runs with privileges its caller lacks -
+ *        set-user-ID, set-group-ID or capabilities - by D_ENV_CLI_PRIVILEGE's
+ *        way.
+ *
+ * @return `true` if it does; `false` where the platform has none (cfg_cli.h,
+ *         1.6).
+ */
+bool
+d_cli_internal_privileged(void);
 
 #if defined(D_TESTING)
 #if (D_TESTING == 1)
 // 1.7.2
 // d_cli_internal_privileged_pretend
-//   function, testing builds: makes d_cli_internal_privileged answer
-// `_answer` - 0 or 1 - until it is given -1, the system's answer again.
-void d_cli_internal_privileged_pretend(
+/**
+ * @brief Makes d_cli_internal_privileged answer as given until it is given -1.
+ *
+ * @note Testing builds only.
+ *
+ * @param[in] _answer  1, 0, or -1 for the system's own answer again.
+ */
+void
+d_cli_internal_privileged_pretend(
     int _answer
 );
 #endif  // D_TESTING
@@ -256,9 +350,15 @@ void d_cli_internal_privileged_pretend(
 //------------------------------------------------------------------------------
 // 2.1.1
 // d_cli_internal_copy
-//   allocation: a copy of a C string, in a block of the kit's; NULL for NULL,
-// or when there is no room.
-char* d_cli_internal_copy(
+/**
+ * @brief Copies a C string into a block of the kit's.
+ *
+ * @param[in] _text  the string, or NULL.
+ * @return the copy, the caller's to free with d_cli_free; NULL for NULL, or
+ *         when there is no room.
+ */
+char*
+d_cli_internal_copy(
     const char* _text
 );
 
@@ -266,10 +366,17 @@ char* d_cli_internal_copy(
 //------------------------------------------------------------------------------
 // 2.2.1
 // d_cli_internal_lower_first
-//   query: whether a message's first letter should be lowered for the GNU
-// shape: an ASCII capital followed by a small letter - `The following`, not
-// `SHEET` or `--level`.
-bool d_cli_internal_lower_first(
+/**
+ * @brief Says whether a message's first letter should be lowered for the GNU
+ *        shape: an ASCII capital followed by a small letter - `The following`,
+ *        not `SHEET` or `--level`.
+ *
+ * @param[in] _text    the message.
+ * @param[in] _length  its length.
+ * @return `true` if it should.
+ */
+bool
+d_cli_internal_lower_first(
     const char* _text,
     size_t      _length
 );
@@ -284,14 +391,24 @@ bool d_cli_internal_lower_first(
 //------------------------------------------------------------------------------
 // 3.1.1
 // d_cli_internal_modules_said
-//   writing: appends, for each of a program's commands that is a module, in
-// the order they were added, where `--version --verbose` says it would be
-// loaded from: `NAME module: PATH`, `NAME module: not installed`, or, where
-// the kit has no loader, `NAME module: built without plugins`. `_executable`
-// is the program's file, or NULL where it is not known. Returns D_ARG_OK, its
-// failure to grow left in `_out`; or D_ARG_ERROR_OUT_OF_MEMORY when there was
-// no room to look, which says nothing of whether a module is there.
-int d_cli_internal_modules_said(
+/**
+ * @brief Appends, for each of a program's commands that is a module, in the
+ *        order they were added, where `--version --verbose` says it would be
+ *        loaded from.
+ *
+ * @note `NAME module: PATH`, `NAME module: not installed`, or, where the kit
+ *       has no loader, `NAME module: built without plugins`.
+ *
+ * @param[in]     _program     the program.
+ * @param[in]     _executable  the program's file, or NULL where it is not
+                               known.
+ * @param[in,out] _out         the buffer appended to.
+ * @return D_ARG_OK, any failure to grow left in `_out`; or
+ *         D_ARG_ERROR_OUT_OF_MEMORY when there was no room to look, which says
+ *         nothing of whether a module is there.
+ */
+int
+d_cli_internal_modules_said(
     const struct dj_cli_program* _program,
     const char*                  _executable,
     struct dj_arg_buffer*        _out
@@ -307,12 +424,18 @@ int d_cli_internal_modules_said(
 //------------------------------------------------------------------------------
 // 4.1.1
 // d_cli_internal_parser_layout
-//   setting: gives a formatter that keeps the argument parser's own layout
-// the one step the kit adds to it: on every page of a program that reads
-// response files, `@FILE` last in the OPTIONS group, laid out as an option
-// is (ruling cli-taken 84). The formatter's context must be the program.
-// Where the parser reads no response files, nothing changes.
-void d_cli_internal_parser_layout(
+/**
+ * @brief Gives a formatter that keeps the argument parser's own layout the one
+ *        step the kit adds to it: on every page of a program that reads
+ *        response files, `@FILE` last in the OPTIONS group, laid out as an
+ *        option is (ruling cli-taken 84).
+ *
+ * @note Where the parser reads no response files, nothing changes.
+ *
+ * @param[in,out] _formatter  the formatter, whose context must be the program.
+ */
+void
+d_cli_internal_parser_layout(
     struct dj_arg_formatter* _formatter
 );
 

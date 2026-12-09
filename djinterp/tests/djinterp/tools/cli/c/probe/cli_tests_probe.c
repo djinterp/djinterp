@@ -34,23 +34,50 @@
 #include "../../../../../../inc/djinterp/env/c/env_vendor_attributes.h"  // D_EXPORT
 #include "../../../../../../inc/djinterp/tools/cli/c/cli_plugin.h"  // the plugin interface
 
-
-// D_TESTS_CLI_PROBE_*
-//   constants: the kinds of module this source builds.
+// D_TESTS_CLI_PROBE_PROBE
+//   constant: a module of `prog 1.2`, made with D_CLI_PLUGIN, whose run
+// writes what the host gave it to the file its first argument names, and
+// returns the number its second argument holds.
 #define D_TESTS_CLI_PROBE_PROBE  1
+
+// D_TESTS_CLI_PROBE_OTHER
+//   constant: a module of another program, which the host must refuse.
 #define D_TESTS_CLI_PROBE_OTHER  2
+
+// D_TESTS_CLI_PROBE_OLD
+//   constant: a module of another version, which the host must refuse.
 #define D_TESTS_CLI_PROBE_OLD    3
+
+// D_TESTS_CLI_PROBE_ABI
+//   constant: a module of another interface, which the host must refuse.
 #define D_TESTS_CLI_PROBE_ABI    4
+
+// D_TESTS_CLI_PROBE_SHORT
+//   constant: a module whose record is too short for its interface, which
+// the host must refuse.
 #define D_TESTS_CLI_PROBE_SHORT  5
+
+// D_TESTS_CLI_PROBE_IDLE
+//   constant: a module with no work, which the host must refuse.
 #define D_TESTS_CLI_PROBE_IDLE   6
+
+// D_TESTS_CLI_PROBE_NULL
+//   constant: a module whose entry point returns no record, which the host
+// must refuse.
 #define D_TESTS_CLI_PROBE_NULL   7
+
+// D_TESTS_CLI_PROBE_NONE
+//   constant: a module with no entry point, which the host must refuse.
 #define D_TESTS_CLI_PROBE_NONE   8
+
+// D_TESTS_CLI_PROBE_KIT
+//   constant: a module as a program's window is one: its own copy of the
+// kit, and a program of its own made from the host.
 #define D_TESTS_CLI_PROBE_KIT    9
 
 #ifndef D_TESTS_CLI_PROBE
     #error "cli_tests_probe: D_TESTS_CLI_PROBE names no kind of probe"
 #endif
-
 
 #if (D_TESTS_CLI_PROBE == D_TESTS_CLI_PROBE_KIT)
 
@@ -62,6 +89,7 @@
 #include "../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_parser.h"  // the parser
 #include "../../../../../../inc/djinterp/tools/cli/c/cli_program.h"  // the program
 
+
 /**
  * @brief KIT's work: says hello to the name given - in capitals after
  *        `--shout` - and notes that it did at `-v`.
@@ -72,23 +100,23 @@
  * @return D_CLI_EXIT_OK.
  */
 static
-int d_tests_cli_probe_hello(
+int
+d_tests_cli_probe_hello(
     struct dj_cli_program* _program,
     struct dj_arg_command* _command,
     void*                  _context
 )
 {
     size_t                          count = 0u;
-    const struct dj_pack_text* const name  = d_arg_option_values(
-                                                d_arg_command_option(
-                                                    _command,
-                                                    "NAME"),
-                                                &count);
+    const struct dj_pack_text* const name  =
+        d_arg_option_values(d_arg_command_option(_command,
+                                                 "NAME"),
+                            &count);
     const bool                      shout = (d_arg_option_count(
                                                  d_arg_command_option(
                                                      _command,
                                                      "--shout")) > 0u);
-    char                            text[128];
+    char                            text[128] = {0};
     const int                       length =
         snprintf(text,
                  sizeof(text),
@@ -99,6 +127,7 @@ int d_tests_cli_probe_hello(
 
     (void)_context;
 
+    // the line made whole: written
     if ( (length > 0) &&
          ((size_t)length < sizeof(text)) )
     {
@@ -138,16 +167,18 @@ static const struct dj_cli_build D_TESTS_CLI_PROBE_BUILD =
  * @return whether they were made.
  */
 static
-bool d_tests_cli_probe_define(
+bool
+d_tests_cli_probe_define(
     struct dj_cli_program* _program,
     struct dj_arg_command* _root
 )
 {
-    struct dj_arg_option* const name = d_arg_command_add_option(
-                                          _root,
-                                          "NAME",
-                                          "who to say hello to");
+    struct dj_arg_option* const name =
+        d_arg_command_add_option(_root,
+                                 "NAME",
+                                 "who to say hello to");
 
+    // made: required
     if (name != NULL)
     {
         d_arg_option_set_required(name,
@@ -157,14 +188,14 @@ bool d_tests_cli_probe_define(
     d_cli_program_set_build(_program,
                             &D_TESTS_CLI_PROBE_BUILD);
 
-    return ( (name != NULL)                                      &&
+    return ( (name != NULL)                                         &&
              (d_arg_command_add_flag(_root,
                                      "--shout",
                                      "say it in capitals") != NULL) &&
              (d_cli_program_set_main(_program,
                                      d_tests_cli_probe_hello,
                                      NULL,
-                                     NULL) == D_ARG_OK)          &&
+                                     NULL) == D_ARG_OK)             &&
              (d_cli_program_add_build(_program,
                                       "probe",
                                       "kit") == D_ARG_OK) );
@@ -180,15 +211,16 @@ bool d_tests_cli_probe_define(
  * @return the program's status.
  */
 static
-int d_tests_cli_probe_kit(
+int
+d_tests_cli_probe_kit(
     const struct dj_cli_plugin_host* _host,
     int                              _argc,
     const char* const*               _argv
 )
 {
-    struct dj_arg_parser  parser;
-    struct dj_cli_program program;
-    int                  status = D_CLI_EXIT_TROUBLE;
+    struct dj_arg_parser  parser  = {0};
+    struct dj_cli_program program = {0};
+    int                   status  = D_CLI_EXIT_TROUBLE;
 
     // a parser named as the host's command
     if (d_arg_parser_init(&parser,
@@ -198,10 +230,11 @@ int d_tests_cli_probe_kit(
         return status;
     }
 
+    // the program made from the host, and its operand: run
     if ( (d_cli_program_init_plugin(&program,
                                     &parser,
                                     _host,
-                                    0u) == D_ARG_OK)          &&
+                                    0u) == D_ARG_OK) &&
          (d_tests_cli_probe_define(&program,
                                    &parser.command)) )
     {
@@ -224,13 +257,24 @@ D_CLI_PLUGIN("prog",
 
 #elif (D_TESTS_CLI_PROBE == D_TESTS_CLI_PROBE_NONE)
 
-// d_tests_cli_probe_nothing
-//   function: what NONE exports in place of an entry point.
+/**
+ * @brief What NONE exports in place of an entry point.
+ *
+ * @return 0.
+ */
 D_EXTERN_C
-D_EXPORT int d_tests_cli_probe_nothing(void);
+D_EXPORT
+int
+d_tests_cli_probe_nothing(void);
 
+/*
+d_tests_cli_probe_nothing
+  A function by another name, so that a host finds no entry point.
+*/
 D_EXTERN_C
-D_EXPORT int d_tests_cli_probe_nothing(void)
+D_EXPORT
+int
+d_tests_cli_probe_nothing(void)
 {
     return 0;
 }
@@ -246,20 +290,19 @@ D_EXPORT int d_tests_cli_probe_nothing(void)
  * @return its last part, or "(none)" for NULL.
  */
 static
-const char* d_tests_cli_probe_base(
+const char*
+d_tests_cli_probe_base(
     const char* _path
 )
 {
-    const char* slash = NULL;
-
     // nothing to name
     if (!_path)
     {
         return "(none)";
     }
 
-    slash = strrchr(_path,
-                    '/');
+    const char* const slash = strrchr(_path,
+                                      '/');
 #if D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
     {
         const char* const back = strrchr(_path,
@@ -285,12 +328,11 @@ const char* d_tests_cli_probe_base(
  * @return the stream, or NULL for no name or no file.
  */
 static
-FILE* d_tests_cli_probe_open(
+FILE*
+d_tests_cli_probe_open(
     const char* _name
 )
 {
-    FILE* report = NULL;
-
     // nowhere to write
     if (!_name)
     {
@@ -298,6 +340,7 @@ FILE* d_tests_cli_probe_open(
     }
 
 #if D_ENV_COMPILER_MSVC_FAMILY
+    // the Microsoft runtime's own open
     if (fopen_s(&report,
                 _name,
                 "wb") != 0)
@@ -305,8 +348,8 @@ FILE* d_tests_cli_probe_open(
         report = NULL;
     }
 #else
-    report = fopen(_name,
-                   "wb");
+    FILE* const report = fopen(_name,
+                               "wb");
 #endif
 
     return report;
@@ -323,7 +366,8 @@ FILE* d_tests_cli_probe_open(
  *         there is no file to write.
  */
 static
-int d_tests_cli_probe_run(
+int
+d_tests_cli_probe_run(
     const struct dj_cli_plugin_host* _host,
     int                              _argc,
     const char* const*               _argv
@@ -357,6 +401,7 @@ int d_tests_cli_probe_run(
                   : 0ul,
                   _argc);
 
+    // each argument, bracketed
     for (int index = 0; index < _argc; ++index)
     {
         (void)fprintf(report,
@@ -401,20 +446,24 @@ D_CLI_PLUGIN("prog",
 
 #else
 
-// D_TESTS_CLI_PROBE_ABI_OF / _SIZE / _RUN
-//   constants: what the hand-made record of ABI, SHORT, IDLE and NULL says.
+// D_TESTS_CLI_PROBE_ABI_OF
+//   constant: the ABI the hand-made record says: one no host knows for ABI.
 #if (D_TESTS_CLI_PROBE == D_TESTS_CLI_PROBE_ABI)
     #define D_TESTS_CLI_PROBE_ABI_OF  99u
 #else
     #define D_TESTS_CLI_PROBE_ABI_OF  D_CLI_PLUGIN_ABI
 #endif
 
+// D_TESTS_CLI_PROBE_SIZE
+//   constant: the size the hand-made record says: too small for SHORT.
 #if (D_TESTS_CLI_PROBE == D_TESTS_CLI_PROBE_SHORT)
     #define D_TESTS_CLI_PROBE_SIZE    8u
 #else
     #define D_TESTS_CLI_PROBE_SIZE    sizeof(struct dj_cli_plugin)
 #endif
 
+// D_TESTS_CLI_PROBE_RUN
+//   constant: the hand-made record's command: none for IDLE.
 #if (D_TESTS_CLI_PROBE == D_TESTS_CLI_PROBE_IDLE)
     #define D_TESTS_CLI_PROBE_RUN     NULL
 #else
@@ -422,7 +471,9 @@ D_CLI_PLUGIN("prog",
 #endif
 
 D_EXTERN_C
-D_EXPORT const struct dj_cli_plugin* d_cli_plugin_entry(void);
+D_EXPORT
+const struct dj_cli_plugin*
+d_cli_plugin_entry(void);
 
 /*
 d_cli_plugin_entry
@@ -430,7 +481,9 @@ d_cli_plugin_entry
 wrong; NULL's returns none.
 */
 D_EXTERN_C
-D_EXPORT const struct dj_cli_plugin* d_cli_plugin_entry(void)
+D_EXPORT
+const struct dj_cli_plugin*
+d_cli_plugin_entry(void)
 {
     static const struct dj_cli_plugin plugin =
     {

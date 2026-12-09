@@ -99,7 +99,7 @@ D_EXTERN_C_BEGIN
 // opened past it fails the writer (D_ARG_ERROR_BAD_ARGUMENT).
 #ifndef D_CLI_JSON_DEPTH
     #define D_CLI_JSON_DEPTH 32
-#endif
+#endif  // D_CLI_JSON_DEPTH
 
 // 1.1.2
 // dj_cli_json
@@ -130,44 +130,95 @@ struct dj_cli_json
 
 // 1.2.1
 // d_cli_json_init
-//   setup: a writer over `_out`, which it appends to; `_out` NULL fails it.
-D_CLI_API void d_cli_json_init(
+/**
+ * @brief Makes a writer over a buffer, which it appends to.
+ *
+ * @param[out]    _json  the writer.
+ * @param[in,out] _out   the buffer; NULL fails the writer.
+ */
+D_CLI_API
+void
+d_cli_json_init(
     struct dj_cli_json*   _json,
     struct dj_arg_buffer* _out
 );
 
 // 1.2.2
 // d_cli_json_object / d_cli_json_array / d_cli_json_end
-//   writing: opens an object or an array as the next value; closes the
-// innermost one, an empty one as `{}` or `[]` on its line.
-D_CLI_API void d_cli_json_object(
+/**
+ * @brief Opens an object as the next value.
+ *
+ * @param[in,out] _json  the writer.
+ */
+D_CLI_API
+void
+d_cli_json_object(
     struct dj_cli_json* _json
 );
-D_CLI_API void d_cli_json_array(
+
+/**
+ * @brief Opens an array as the next value.
+ *
+ * @param[in,out] _json  the writer.
+ */
+D_CLI_API
+void
+d_cli_json_array(
     struct dj_cli_json* _json
 );
-D_CLI_API void d_cli_json_end(
+
+/**
+ * @brief Closes the innermost object or array; an empty one as `{}` or `[]` on
+ *        its opening's line.
+ *
+ * @param[in,out] _json  the writer.
+ */
+D_CLI_API
+void
+d_cli_json_end(
     struct dj_cli_json* _json
 );
 
 // 1.2.3
 // d_cli_json_member
-//   writing: a member's name, in an object, its value to follow; NULL is
-// written as "".
-D_CLI_API void d_cli_json_member(
+/**
+ * @brief Writes a member's name, in an object, its value to follow.
+ *
+ * @param[in,out] _json  the writer.
+ * @param[in]     _name  the name; NULL is written as "".
+ */
+D_CLI_API
+void
+d_cli_json_member(
     struct dj_cli_json* _json,
     const char*         _name
 );
 
 // 1.2.4
 // d_cli_json_string / d_cli_json_text
-//   writing: text as a string, escaped, or `null` for NULL; the second of
-// `_size` bytes, which need not end in a NUL.
-D_CLI_API void d_cli_json_string(
+/**
+ * @brief Writes text as a string, escaped, or `null` for NULL.
+ *
+ * @param[in,out] _json  the writer.
+ * @param[in]     _text  the text, ended by a NUL, or NULL.
+ */
+D_CLI_API
+void
+d_cli_json_string(
     struct dj_cli_json* _json,
     const char*         _text
 );
-D_CLI_API void d_cli_json_text(
+
+/**
+ * @brief Writes `_size` bytes of text as a string, escaped, or `null` for NULL.
+ *
+ * @param[in,out] _json  the writer.
+ * @param[in]     _text  the text, which need not end in a NUL, or NULL.
+ * @param[in]     _size  how many bytes.
+ */
+D_CLI_API
+void
+d_cli_json_text(
     struct dj_cli_json* _json,
     const char*         _text,
     size_t              _size
@@ -175,32 +226,70 @@ D_CLI_API void d_cli_json_text(
 
 // 1.2.5
 // d_cli_json_integer / d_cli_json_real / d_cli_json_bool / d_cli_json_null
-//   writing: a number, a real one as the shortest text that reads back as
-// it (`null` for a value JSON has no number for: an infinity, a NaN); a
-// truth value; `null`.
-D_CLI_API void d_cli_json_integer(
+/**
+ * @brief Writes an integer.
+ *
+ * @param[in,out] _json   the writer.
+ * @param[in]     _value  the integer.
+ */
+D_CLI_API
+void
+d_cli_json_integer(
     struct dj_cli_json* _json,
     int64_t             _value
 );
-D_CLI_API void d_cli_json_real(
+
+/**
+ * @brief Writes a real number as the shortest text that reads back as it;
+ *        `null` for a value JSON has no number for, an infinity or a NaN.
+ *
+ * @param[in,out] _json   the writer.
+ * @param[in]     _value  the number.
+ */
+D_CLI_API
+void
+d_cli_json_real(
     struct dj_cli_json* _json,
     double              _value
 );
-D_CLI_API void d_cli_json_bool(
+
+/**
+ * @brief Writes a truth value, `true` or `false`.
+ *
+ * @param[in,out] _json   the writer.
+ * @param[in]     _value  the value.
+ */
+D_CLI_API
+void
+d_cli_json_bool(
     struct dj_cli_json* _json,
     bool                _value
 );
-D_CLI_API void d_cli_json_null(
+
+/**
+ * @brief Writes `null`.
+ *
+ * @param[in,out] _json  the writer.
+ */
+D_CLI_API
+void
+d_cli_json_null(
     struct dj_cli_json* _json
 );
 
 // 1.2.6
 // d_cli_json_finish
-//   writing: ends the text with a newline, once every container is closed.
-// Returns the writer's status: D_ARG_OK; the buffer's failure; or
-// D_ARG_ERROR_BAD_ARGUMENT for containers left open, too deep a nesting, a
-// value where a member's name was due, or NULL.
-D_CLI_API int d_cli_json_finish(
+/**
+ * @brief Ends the text with a newline, once every container is closed.
+ *
+ * @param[in,out] _json  the writer.
+ * @return the writer's status: D_ARG_OK; the buffer's failure; or
+ *         D_ARG_ERROR_BAD_ARGUMENT for containers left open, too deep a
+ *         nesting, a value where a member's name was due, or NULL.
+ */
+D_CLI_API
+int
+d_cli_json_finish(
     struct dj_cli_json* _json
 );
 
@@ -241,7 +330,9 @@ D_CLI_API int d_cli_json_finish(
  * @return D_ARG_OK; the buffer's failure; the hook's, when it is not
  *         D_ARG_OK; D_ARG_ERROR_BAD_ARGUMENT for a NULL program or buffer.
  */
-D_CLI_API int d_cli_help_json(
+D_CLI_API
+int
+d_cli_help_json(
     const struct dj_cli_program* _program,
     const struct dj_arg_command* _command,
     struct dj_arg_buffer*        _out
@@ -263,7 +354,9 @@ D_CLI_API int d_cli_help_json(
  * @param[in]     _context  given to the hook; the kit neither reads nor
  *                          frees it.
  */
-D_CLI_API void d_cli_program_set_help_json(
+D_CLI_API
+void
+d_cli_program_set_help_json(
     struct dj_cli_program* _program,
     dj_cli_help_json_fn    _hook,
     void*                  _context

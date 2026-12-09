@@ -28,11 +28,27 @@
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // specs
 
 
-// 1.  NAMED OPERANDS
-bool d_tests_cli_operand_named(void);
+/**
+ * @brief Tests named operands.
+ *
+ * @note NAMES, and where a name may hold a colon FILES, on NAMED, in a scratch
+ *       directory.
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_cli_operand_named(void);
 
-// 2.  NULLS
-bool d_tests_cli_operand_nulls(void);
+/**
+ * @brief Tests every call given nothing.
+ *
+ * @note Each argument given nothing; then prefixes R13 does not allow: a
+ *       letter, the empty prefix, a capital, a digit - and one it does, `ex`.
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_cli_operand_nulls(void);
 
 // the suite's sections, in the order they run, and the block they make
 extern const struct dj_test_case_spec  d_tests_cli_operand[];

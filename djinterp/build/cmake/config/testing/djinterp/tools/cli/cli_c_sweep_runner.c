@@ -33,16 +33,17 @@
 main
   Runs the sweep's sections, as one module of one block.
 */
-int main(
+int
+main(
     int    _argc,
     char** _argv
 )
 {
-    const struct dj_test_block_spec blocks[] =
+    const struct dj_test_block_spec  blocks[]                          =
     {
         d_tests_cli_sweep_block
     };
-    const struct dj_test_module_spec module =
+    const struct dj_test_module_spec module                            =
     {
         "cli_sweep",
         "the command-line kit with every allocation refused in turn",
@@ -51,10 +52,9 @@ int main(
         NULL,
         NULL
     };
-    const struct dj_test_module_spec* const modules[] = { &module };
-    char*                                   words[D_TESTS_CLI_RUNNER_MAX + 1];
-    int                                     count     = 0;
-    const char* const                       probes    =
+    char*                            words[D_TESTS_CLI_RUNNER_MAX + 1] = {0};
+    int                              count                             = 0;
+    const char* const                probes                            =
         d_tests_cli_take_modules(_argc,
                                  _argv,
                                  words,
@@ -64,6 +64,8 @@ int main(
     (void)d_tests_cli_setenv("NO_COLOR",
                              "1");
     d_tests_cli_sweep_modules(probes);
+
+    const struct dj_test_module_spec* const modules[] = { &module };
 
     return d_test_run_modules(count,
                               words,

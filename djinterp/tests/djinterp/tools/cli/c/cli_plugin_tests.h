@@ -33,39 +33,125 @@
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // specs
 
 
-// d_tests_cli_plugin_modules
-//   setting: the directory the probe modules were built in; NULL for the
-// runner's own. The runner says it before the first section.
-void d_tests_cli_plugin_modules(
+// the modules
+/**
+ * @brief Says where the probe modules were built.
+ *
+ * @note The runner says it before the first section.
+ *
+ * @param[in] _directory  the directory, or NULL for the runner's own.
+ */
+void
+d_tests_cli_plugin_modules(
     const char* _directory
 );
 
-// 1.  THE PROGRAM'S FILE
-bool d_tests_cli_plugin_executable(void);
+/**
+ * @brief Tests finding the program's own file.
+ *
+ * @note The runner's file: there, a regular file, named by an absolute path;
+ *       EINVAL when there is nowhere to put it.
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_cli_plugin_executable(void);
 
-// 2.  FINDING
-bool d_tests_cli_plugin_finding(void);
+/**
+ * @brief Tests finding modules.
+ *
+ * @note The scratch directory's modules, found by the list, then by the
+ *       program's own file.
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_cli_plugin_finding(void);
 
-// 3.  LOADING
-bool d_tests_cli_plugin_loading(void);
+/**
+ * @brief Tests loading modules.
+ *
+ * @note PROBE taken, at its version and at any; the refused probes; then a file
+ *       that is no module and one that is not there, each with the system's
+ *       words.
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_cli_plugin_loading(void);
 
-// 4.  RUNNING
-bool d_tests_cli_plugin_running(void);
+/**
+ * @brief Tests running modules.
+ *
+ * @note PROBE run three ways; each refused probe through the host; a command
+ *       whose module was never built; and PROBE through STYLED, given the flags
+ *       that shape what is read and written.
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_cli_plugin_running(void);
 
-// 5.  A PROGRAM OF ITS OWN
-bool d_tests_cli_plugin_kit(void);
+/**
+ * @brief Tests a module that is a program of its own.
+ *
+ * @note KIT's work, its note at the host's `-v`, its help, its failures in the
+ *       host's colour, and its version, plain and with its build - `-v` its
+ *       own, or the host's; through STYLED, a failure without its word, help in
+ *       the parser's layout and a prefix taken for a long name, as the host has
+ *       them; and through RESPONDING, `@FILE` in its help and its files read by
+ *       the host.
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_cli_plugin_kit(void);
 
-// 6.  THE VERSION
-bool d_tests_cli_plugin_version(void);
+/**
+ * @brief Tests the host's version lines.
+ *
+ * @note HOST's `--version`, the line alone; and its `--version --verbose`, with
+ *       the modules' directory along PROG_PLUGIN_PATH.
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_cli_plugin_version(void);
 
-// 7.  THE MODULE'S SIDE
-bool d_tests_cli_plugin_module_side(void);
+/**
+ * @brief Tests what a module takes from its host.
+ *
+ * @note The host's verbosity is where `-v` counts from, and `-q` still
+ *       silences; its colour holds until the module's own `--color`; a host
+ *       that is not one is refused; and the host's flags that shape what is
+ *       written are the module's too, where its record has them.
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_cli_plugin_module_side(void);
 
-// 8.  SETTINGS
-bool d_tests_cli_plugin_settings(void);
+/**
+ * @brief Tests the settings a program is told for its runs.
+ *
+ * @note What a program is told for its runs, over what the build says: the
+ *       versions it takes, and where it looks first.
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_cli_plugin_settings(void);
 
-// 9.  NULLS
-bool d_tests_cli_plugin_nulls(void);
+/**
+ * @brief Tests every call given nothing.
+ *
+ * @note A status, NULL or nothing for every pointer the calls need and were not
+ *       given.
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_cli_plugin_nulls(void);
 
 // the suite's sections, in the order they run, and the block they make
 extern const struct dj_test_case_spec  d_tests_cli_plugin[];

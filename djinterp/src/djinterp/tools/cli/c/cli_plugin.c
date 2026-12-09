@@ -53,7 +53,8 @@
 d_cli_executable_path
   The system's answer, through cli_system.c.
 */
-int d_cli_executable_path(
+int
+d_cli_executable_path(
     const char* _argv0,
     char**      _path
 )
@@ -68,7 +69,6 @@ int d_cli_executable_path(
                                      _path);
 }
 
-
 //==============================================================================
 // 2.  FINDING
 //==============================================================================
@@ -81,12 +81,13 @@ int d_cli_executable_path(
  * @return the separator, or NULL when the path has none.
  */
 static
-const char* d_cli_internal_directory_end(
+const char*
+d_cli_internal_directory_end(
     const char* _path
 )
 {
-    const char* slash = strrchr(_path,
-                                '/');
+    const char* const slash = strrchr(_path,
+                                      '/');
 #if D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
     const char* const back = strrchr(_path,
                                      '\\');
@@ -110,7 +111,8 @@ const char* d_cli_internal_directory_end(
  * @return the directory's length; 0 when the path names none.
  */
 static
-size_t d_cli_internal_directory_length(
+size_t
+d_cli_internal_directory_length(
     const char* _path
 )
 {
@@ -122,7 +124,7 @@ size_t d_cli_internal_directory_length(
     const bool        root   = ( (length == 0u) ||
                                  (_path[length - 1u] == ':') );
 #else
-    const bool        root   = (length == 0u);
+    const bool root = (length == 0u);
 #endif
 
     return ( (slash != NULL) &&
@@ -143,7 +145,8 @@ size_t d_cli_internal_directory_length(
  * @return D_ARG_OK, or the buffer's status when it could not grow.
  */
 static
-int d_cli_internal_join(
+int
+d_cli_internal_join(
     struct dj_arg_buffer* _path,
     const char*           _directory,
     size_t                _length,
@@ -160,7 +163,7 @@ int d_cli_internal_join(
     const bool ended  = ( (last == '/') ||
                           (last == '\\') );
 #else
-    const bool ended  = (last == '/');
+    const bool ended = (last == '/');
 #endif
 
     status = ( (status == D_ARG_OK) &&
@@ -188,7 +191,8 @@ int d_cli_internal_join(
  *         of memory (GRAMMAR.html, section 8).
  */
 static
-int d_cli_internal_try_file(
+int
+d_cli_internal_try_file(
     const char*           _directory,
     size_t                _length,
     const char*           _file,
@@ -196,16 +200,16 @@ int d_cli_internal_try_file(
 )
 {
     struct dj_arg_buffer path   = D_ARG_BUFFER_INIT;
-    uint32_t            mode   = 0u;
-    int                 status = d_cli_internal_join(&path,
-                                                     _directory,
-                                                     _length,
-                                                     _file);
-    const int           looked = (status == D_ARG_OK)
-                                 ? d_file_mode(path.data,
-                                               &mode)
-                                 : 0;
-    const int           reason = errno;
+    uint32_t             mode   = 0u;
+    int                  status = d_cli_internal_join(&path,
+                                                      _directory,
+                                                      _length,
+                                                      _file);
+    const int            looked = (status == D_ARG_OK)
+                                  ? d_file_mode(path.data,
+                                                &mode)
+                                  : 0;
+    const int            reason = errno;
 
     // a regular file of that name
     if ( (status == D_ARG_OK) &&
@@ -216,11 +220,11 @@ int d_cli_internal_try_file(
                                      path.data,
                                      path.length);
     }
-    // no memory to ask with: said as that, not as no module
     else if ( (status == D_ARG_OK) &&
               (looked != 0)        &&
               (reason == ENOMEM) )
     {
+        // no memory to ask with: said as that, not as no module
         status = D_ARG_ERROR_OUT_OF_MEMORY;
     }
     else if (status == D_ARG_OK)
@@ -249,7 +253,8 @@ int d_cli_internal_try_file(
  *         status when they could not grow.
  */
 static
-int d_cli_internal_try_directory(
+int
+d_cli_internal_try_directory(
     const char*           _directory,
     size_t                _length,
     const char*           _tagged,
@@ -266,6 +271,7 @@ int d_cli_internal_try_directory(
 
     int status = D_ARG_OK;
 
+    // the folder, a line of the folders looked in
     if (_searched != NULL)
     {
         status = d_arg_buffer_append(_searched,
@@ -314,7 +320,8 @@ int d_cli_internal_try_directory(
  * @return D_ARG_OK, or the buffers' status when they could not grow.
  */
 static
-int d_cli_internal_module_names(
+int
+d_cli_internal_module_names(
     const char*           _program,
     const char*           _name,
     const char*           _executable,
@@ -340,14 +347,14 @@ int d_cli_internal_module_names(
                                ? (slash + 1)
                                : _executable;
     const size_t      own    = strlen(_program);
-    size_t            length = strlen(file);
+    const size_t      length = strlen(file);
 
 #if D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
     // `.exe`, in any case, is not part of the tag
-    if ( (length > 4u)                          &&
-         (file[length - 4u] == '.')             &&
-         ( (file[length - 3u] | 0x20) == 'e' )  &&
-         ( (file[length - 2u] | 0x20) == 'x' )  &&
+    if ( (length > 4u)                         &&
+         (file[length - 4u] == '.')            &&
+         ( (file[length - 3u] | 0x20) == 'e' ) &&
+         ( (file[length - 2u] | 0x20) == 'x' ) &&
          ( (file[length - 1u] | 0x20) == 'e' ) )
     {
         length -= 4u;
@@ -355,10 +362,10 @@ int d_cli_internal_module_names(
 #endif
 
     // the program's name, a `-`, and something after it
-    if ( (length > own + 1u)          &&
+    if ( (length > own + 1u) &&
          (strncmp(file,
                   _program,
-                  own) == 0)          &&
+                  own) == 0) &&
          (file[own] == '-') )
     {
         status = d_arg_buffer_printf(_tagged,
@@ -384,15 +391,18 @@ int d_cli_internal_module_names(
  * @return D_ARG_OK, or the buffer's status when it could not grow.
  */
 static
-int d_cli_internal_plugin_variable(
+int
+d_cli_internal_plugin_variable(
     const char*           _program,
     struct dj_arg_buffer* _variable
 )
 {
     int status = D_ARG_OK;
 
+    // each character, upper-cased, each '-' an '_'
     for (const char* at = _program;
-         (status == D_ARG_OK) && (*at != '\0');
+         ( (status == D_ARG_OK) &&
+           (*at != '\0') );
          ++at)
     {
         const char each = ( (*at >= 'a') &&
@@ -424,7 +434,8 @@ int d_cli_internal_plugin_variable(
  * @return as d_cli_internal_try_directory; D_ARG_ERROR_FILE for no list.
  */
 static
-int d_cli_internal_try_list(
+int
+d_cli_internal_try_list(
     const char*           _list,
     const char*           _tagged,
     const char*           _plain,
@@ -434,6 +445,7 @@ int d_cli_internal_try_list(
 {
     int result = D_ARG_ERROR_FILE;
 
+    // each folder of the list
     for (const char* at = _list; at != NULL; )
     {
         const char* const end    = strchr(at,
@@ -467,7 +479,8 @@ int d_cli_internal_try_list(
  * @return its length; 0 when the text does not begin with it.
  */
 static
-size_t d_cli_internal_placeholder(
+size_t
+d_cli_internal_placeholder(
     const char* _at,
     size_t      _left,
     const char* _name
@@ -476,12 +489,12 @@ size_t d_cli_internal_placeholder(
     const size_t length = strlen(_name);
 
     // ${NAME}
-    if ( (_left >= length + 3u)               &&
-         (_at[0] == '$')                      &&
-         (_at[1] == '{')                      &&
+    if ( (_left >= length + 3u) &&
+         (_at[0] == '$')        &&
+         (_at[1] == '{')        &&
          (strncmp(_at + 2,
                   _name,
-                  length) == 0)               &&
+                  length) == 0) &&
          (_at[length + 2u] == '}') )
     {
         return length + 3u;
@@ -495,9 +508,12 @@ size_t d_cli_internal_placeholder(
                   length) == 0) )
     {
         const char next = (_left > length + 1u) ? _at[length + 1u] : '\0';
-        const bool word = ( ( (next >= 'a') && (next <= 'z') ) ||
-                            ( (next >= 'A') && (next <= 'Z') ) ||
-                            ( (next >= '0') && (next <= '9') ) ||
+        const bool word = ( ( (next >= 'a') &&
+                              (next <= 'z') ) ||
+                            ( (next >= 'A') &&
+                              (next <= 'Z') ) ||
+                            ( (next >= '0') &&
+                              (next <= '9') ) ||
                             (next == '_') );
 
         return (word) ? 0u : (length + 1u);
@@ -514,7 +530,8 @@ size_t d_cli_internal_placeholder(
  * @return `true` if it does.
  */
 static
-bool d_cli_internal_is_separator(
+bool
+d_cli_internal_is_separator(
     char _character
 )
 {
@@ -543,7 +560,8 @@ bool d_cli_internal_is_separator(
  *         could not grow.
  */
 static
-int d_cli_internal_expand(
+int
+d_cli_internal_expand(
     const char*           _entry,
     size_t                _length,
     const char*           _program,
@@ -557,6 +575,7 @@ int d_cli_internal_expand(
     int          status = D_ARG_OK;
     size_t       at     = 0u;
 
+    // each character; $ORIGIN and $PROGRAM replaced
     while ( (status == D_ARG_OK) &&
             (at < _length) )
     {
@@ -569,6 +588,7 @@ int d_cli_internal_expand(
                                                          "PROGRAM")
                             : 0u;
 
+        // $ORIGIN with no folder for the program to give it
         if ( (own > 0u) &&
              (origin == 0u) )
         {
@@ -579,21 +599,21 @@ int d_cli_internal_expand(
             status = d_arg_buffer_append(_directory,
                                          _executable,
                                          origin);
-            at    += own;
+            at     += own;
 
             // a root's separator stands for the one after it
-            at    += ( (at < _length)                                    &&
-                       (d_cli_internal_is_separator(_entry[at]))         &&
-                       (d_cli_internal_is_separator(
-                            _executable[origin - 1u])) )
-                     ? 1u
-                     : 0u;
+            at += ( (at < _length)                            &&
+                    (d_cli_internal_is_separator(_entry[at])) &&
+                    (d_cli_internal_is_separator(
+                         _executable[origin - 1u])) )
+                  ? 1u
+                  : 0u;
         }
         else if (name > 0u)
         {
             status = d_arg_buffer_append_cstr(_directory,
                                               _program);
-            at    += name;
+            at     += name;
         }
         else
         {
@@ -627,7 +647,8 @@ int d_cli_internal_expand(
  * @return as d_cli_internal_try_directory.
  */
 static
-int d_cli_internal_try_search(
+int
+d_cli_internal_try_search(
     const char*           _program,
     const char*           _executable,
     const char*           _tagged,
@@ -640,13 +661,14 @@ int d_cli_internal_try_search(
 
     int result = D_ARG_ERROR_FILE;
 
+    // each folder of the search list
     for (const char* at = list; at != NULL; )
     {
-        const char* const   end       = strchr(at,
-                                               D_ENV_CLI_PATH_LIST_SEPARATOR);
-        const size_t        length    = (end != NULL)
-                                        ? (size_t)(end - at)
-                                        : strlen(at);
+        const char* const    end       = strchr(at,
+                                                D_ENV_CLI_PATH_LIST_SEPARATOR);
+        const size_t         length    = (end != NULL)
+                                         ? (size_t)(end - at)
+                                         : strlen(at);
         struct dj_arg_buffer directory = D_ARG_BUFFER_INIT;
 
         result = d_cli_internal_expand(at,
@@ -690,7 +712,8 @@ int d_cli_internal_try_search(
  *         unset.
  */
 static
-int d_cli_internal_try_variable(
+int
+d_cli_internal_try_variable(
     const char*           _program,
     const char*           _tagged,
     const char*           _plain,
@@ -699,13 +722,11 @@ int d_cli_internal_try_variable(
 )
 {
     struct dj_arg_buffer variable = D_ARG_BUFFER_INIT;
-    char*               list     = NULL;
-    const char* const   set      = d_cli_settings_plugin_path();
-    int                 status   = (set != NULL)
-                                   ? D_ARG_OK
-                                   : d_cli_internal_plugin_variable(
-                                         _program,
-                                         &variable);
+    const char* const    set      = d_cli_settings_plugin_path();
+    int                  status   = (set != NULL)
+                                    ? D_ARG_OK
+                                    : d_cli_internal_plugin_variable(_program,
+                                                                     &variable);
 
     // the run's setting, or the variable's own value
     if (set != NULL)
@@ -720,6 +741,7 @@ int d_cli_internal_try_variable(
         return status;
     }
 
+    char* list = NULL;
     status = ( (status == D_ARG_OK) &&
                (d_cli_internal_getenv(variable.data,
                                       &list) == ENOMEM) )
@@ -755,7 +777,8 @@ int d_cli_internal_try_variable(
  *         set none.
  */
 static
-int d_cli_internal_try_variable(
+int
+d_cli_internal_try_variable(
     const char*           _program,
     const char*           _tagged,
     const char*           _plain,
@@ -781,7 +804,8 @@ int d_cli_internal_try_variable(
 d_cli_plugin_find
   d_cli_plugin_find_with, told of no directory first.
 */
-int d_cli_plugin_find(
+int
+d_cli_plugin_find(
     const char*           _program,
     const char*           _name,
     const char*           _executable,
@@ -802,7 +826,8 @@ d_cli_plugin_find_with
   The run's directories, PROGRAM_PLUGIN_PATH's, then the build's; the first
 that holds the module wins, by its tagged name before its plain one in each.
 */
-int d_cli_plugin_find_with(
+int
+d_cli_plugin_find_with(
     const char*           _program,
     const char*           _name,
     const char*           _executable,
@@ -821,12 +846,12 @@ int d_cli_plugin_find_with(
 
     struct dj_arg_buffer tagged = D_ARG_BUFFER_INIT;
     struct dj_arg_buffer plain  = D_ARG_BUFFER_INIT;
-    const int           named  = d_cli_internal_module_names(_program,
-                                                             _name,
-                                                             _executable,
-                                                             &tagged,
-                                                             &plain);
-    const char* const   by_tag = (tagged.length > 0u) ? tagged.data : NULL;
+    const int            named  = d_cli_internal_module_names(_program,
+                                                              _name,
+                                                              _executable,
+                                                              &tagged,
+                                                              &plain);
+    const char* const    by_tag = (tagged.length > 0u) ? tagged.data : NULL;
 
     // the run's directories, then the variable's
     int result = (named == D_ARG_OK)
@@ -861,7 +886,6 @@ int d_cli_plugin_find_with(
     return result;
 }
 
-
 //==============================================================================
 // 3.  LOADING
 //==============================================================================
@@ -877,7 +901,8 @@ int d_cli_plugin_find_with(
  * @return `true` if it is.
  */
 static
-bool d_cli_internal_interface_fits(
+bool
+d_cli_internal_interface_fits(
     const struct dj_cli_plugin* _plugin,
     struct dj_arg_buffer*       _why
 )
@@ -891,6 +916,7 @@ bool d_cli_internal_interface_fits(
         return false;
     }
 
+    // a record built for another interface
     if (_plugin->abi != D_CLI_PLUGIN_ABI)
     {
         (void)d_arg_buffer_printf(_why,
@@ -902,6 +928,7 @@ bool d_cli_internal_interface_fits(
         return false;
     }
 
+    // a record too short for its interface
     if (_plugin->size < (uint32_t)sizeof(struct dj_cli_plugin))
     {
         (void)d_arg_buffer_append_cstr(_why,
@@ -925,13 +952,15 @@ bool d_cli_internal_interface_fits(
  * @return `true` if it does.
  */
 static
-bool d_cli_internal_owner_fits(
+bool
+d_cli_internal_owner_fits(
     const struct dj_cli_plugin* _plugin,
     const char*                 _program,
     const char*                 _version,
     struct dj_arg_buffer*       _why
 )
 {
+    // a module of another program's
     if ( (_plugin->program == NULL) ||
          (strcmp(_plugin->program,
                  _program) != 0) )
@@ -946,6 +975,7 @@ bool d_cli_internal_owner_fits(
         return false;
     }
 
+    // a module of another version, where the version is checked
     if ( (_version != NULL) &&
          ( (_plugin->version == NULL) ||
            (strcmp(_plugin->version,
@@ -963,6 +993,7 @@ bool d_cli_internal_owner_fits(
         return false;
     }
 
+    // a module with no work
     if (_plugin->run == NULL)
     {
         (void)d_arg_buffer_append_cstr(_why,
@@ -984,7 +1015,8 @@ bool d_cli_internal_owner_fits(
  * @return `true` if the module belongs.
  */
 static
-bool d_cli_internal_belongs(
+bool
+d_cli_internal_belongs(
     const struct dj_cli_plugin* _plugin,
     const char*                 _program,
     const char*                 _version,
@@ -993,7 +1025,7 @@ bool d_cli_internal_belongs(
 {
     struct dj_arg_buffer        scratch = D_ARG_BUFFER_INIT;
     struct dj_arg_buffer* const why     = (_why != NULL) ? _why : &scratch;
-    const bool                 belongs =
+    const bool                  belongs =
         ( (d_cli_internal_interface_fits(_plugin,
                                          why)) &&
           (d_cli_internal_owner_fits(_plugin,
@@ -1019,7 +1051,8 @@ bool d_cli_internal_belongs(
  * @return as d_cli_module_load.
  */
 static
-int d_cli_internal_load(
+int
+d_cli_internal_load(
     struct dj_cli_module* _module,
     const char*           _path,
     const char*           _program,
@@ -1038,12 +1071,11 @@ int d_cli_internal_load(
         return opened;
     }
 
-    const dj_cli_plugin_entry_fn       entry  = d_cli_internal_module_entry(
-                                                   handle);
+    const dj_cli_plugin_entry_fn      entry  = d_cli_internal_module_entry(
+                                                  handle);
     const struct dj_cli_plugin* const plugin = (entry != NULL) ? entry()
-                                                              : NULL;
+                                                               : NULL;
     char* const                       path   = d_cli_internal_copy(_path);
-    int                               status = D_ARG_OK;
 
     // not a module of this interface at all; another program's, another
     // version's or another interface's; or no room for its path
@@ -1055,14 +1087,15 @@ int d_cli_internal_load(
                                        D_CLI_PLUGIN_ENTRY_NAME);
     }
 
-    status = (!entry)                     ? D_ARG_ERROR_FILE
-           : (!d_cli_internal_belongs(plugin,
-                                      _program,
-                                      _version,
-                                      _why))  ? D_ARG_ERROR_INVALID
-           : (!path)                      ? D_ARG_ERROR_OUT_OF_MEMORY
-                                          : D_ARG_OK;
+    const int status = (!entry)                     ? D_ARG_ERROR_FILE
+               : (!d_cli_internal_belongs(plugin,
+                                          _program,
+                                          _version,
+                                          _why))  ? D_ARG_ERROR_INVALID
+               : (!path)                      ? D_ARG_ERROR_OUT_OF_MEMORY
+                                              : D_ARG_OK;
 
+    // a module refused, or no memory: closed
     if (status != D_ARG_OK)
     {
         D_INTERNAL_CLI_FREE(path);
@@ -1091,7 +1124,8 @@ int d_cli_internal_load(
  * @return D_ARG_ERROR_UNSUPPORTED.
  */
 static
-int d_cli_internal_load(
+int
+d_cli_internal_load(
     struct dj_cli_module* _module,
     const char*           _path,
     const char*           _program,
@@ -1104,6 +1138,7 @@ int d_cli_internal_load(
     (void)_program;
     (void)_version;
 
+    // why, where it is asked for
     if (_why != NULL)
     {
         (void)d_arg_buffer_append_cstr(_why,
@@ -1120,7 +1155,8 @@ int d_cli_internal_load(
 d_cli_module_load
   The parameters, the module zeroed, and the build's loading.
 */
-int d_cli_module_load(
+int
+d_cli_module_load(
     struct dj_cli_module* _module,
     const char*           _path,
     const char*           _program,
@@ -1151,7 +1187,8 @@ int d_cli_module_load(
 d_cli_module_unload
   Close, free, forget.
 */
-void d_cli_module_unload(
+void
+d_cli_module_unload(
     struct dj_cli_module* _module
 )
 {
@@ -1169,7 +1206,6 @@ void d_cli_module_unload(
 
     return;
 }
-
 
 //==============================================================================
 // 4.  IN A PROGRAM
@@ -1192,7 +1228,7 @@ void d_cli_module_unload(
 
 #if (D_INTERNAL_CLI_PLUGINS == 1)
 
-// d_cli_internal_arguments
+// dj_cli_internal_arguments
 //   struct: the module's arguments as they are gathered: the command's path
 // first, then each argument the command left, each a copy.
 struct dj_cli_internal_arguments
@@ -1212,7 +1248,8 @@ struct dj_cli_internal_arguments
  * @return D_ARG_OK, or D_ARG_ERROR_OUT_OF_MEMORY.
  */
 static
-int d_cli_internal_keep_argument(
+int
+d_cli_internal_keep_argument(
     const struct dj_arg_extra* _extra,
     void*                      _context
 )
@@ -1229,6 +1266,7 @@ int d_cli_internal_keep_argument(
         void* const  grown = D_INTERNAL_CLI_REALLOC(arguments->items,
                                                     room * sizeof(char*));
 
+        // no memory
         if (!grown)
         {
             arguments->status = D_ARG_ERROR_OUT_OF_MEMORY;
@@ -1242,6 +1280,7 @@ int d_cli_internal_keep_argument(
 
     char* const copy = (char*)D_INTERNAL_CLI_MALLOC(_extra->text.length + 1u);
 
+    // no memory
     if (!copy)
     {
         arguments->status = D_ARG_ERROR_OUT_OF_MEMORY;
@@ -1249,6 +1288,7 @@ int d_cli_internal_keep_argument(
         return D_ARG_ERROR_OUT_OF_MEMORY;
     }
 
+    // the text, where there is any
     if (_extra->text.length > 0u)
     {
         memcpy(copy,
@@ -1256,7 +1296,7 @@ int d_cli_internal_keep_argument(
                _extra->text.length);
     }
 
-    copy[_extra->text.length]           = '\0';
+    copy[_extra->text.length]            = '\0';
     arguments->items[arguments->count++] = copy;
     arguments->items[arguments->count]   = NULL;
 
@@ -1269,10 +1309,12 @@ int d_cli_internal_keep_argument(
  * @param[in,out] _arguments  the arguments.
  */
 static
-void d_cli_internal_drop_arguments(
+void
+d_cli_internal_drop_arguments(
     struct dj_cli_internal_arguments* _arguments
 )
 {
+    // each argument
     for (size_t index = 0u; index < _arguments->count; ++index)
     {
         D_INTERNAL_CLI_FREE(_arguments->items[index]);
@@ -1293,13 +1335,16 @@ void d_cli_internal_drop_arguments(
  * @param[in] _searched  the directories, a line each.
  */
 static
-void d_cli_internal_looked_in(
+void
+d_cli_internal_looked_in(
     const struct dj_cli_program* _program,
     const struct dj_arg_buffer*  _searched
 )
 {
+    // each folder looked in, a note each
     for (const char* at = _searched->data;
-         (at != NULL) && (*at != '\0'); )
+         ( (at != NULL) &&
+           (*at != '\0') ); )
     {
         const char* const end    = strchr(at,
                                           '\n');
@@ -1329,7 +1374,8 @@ void d_cli_internal_looked_in(
  * @param[in] _searched  the directories, a line each.
  */
 static
-void d_cli_internal_not_found(
+void
+d_cli_internal_not_found(
     const struct dj_cli_program* _program,
     const char*                  _command,
     const char*                  _exe,
@@ -1338,11 +1384,11 @@ void d_cli_internal_not_found(
 {
     struct dj_arg_buffer tagged = D_ARG_BUFFER_INIT;
     struct dj_arg_buffer plain  = D_ARG_BUFFER_INIT;
-    const int           named  = d_cli_internal_module_names(_program->name,
-                                                             _command,
-                                                             _exe,
-                                                             &tagged,
-                                                             &plain);
+    const int            named  = d_cli_internal_module_names(_program->name,
+                                                              _command,
+                                                              _exe,
+                                                              &tagged,
+                                                              &plain);
 
     // no memory to name the files with; the files named, tagged or not
     if ( (named != D_ARG_OK) ||
@@ -1391,23 +1437,25 @@ void d_cli_internal_not_found(
  *         could not be gathered.
  */
 static
-int d_cli_internal_run_module(
+int
+d_cli_internal_run_module(
     struct dj_cli_program*      _program,
     struct dj_arg_command*      _command,
     const struct dj_cli_module* _module,
     const char*                 _exe
 )
 {
-    struct dj_arg_buffer             path      = D_ARG_BUFFER_INIT;
-    struct dj_cli_internal_arguments arguments;
-    struct dj_arg_extra              first;
+    struct dj_cli_internal_arguments arguments = {0};
 
     memset(&arguments,
            0,
            sizeof(arguments));
 
-    int status = d_cli_command_path(_command,
-                                    &path);
+    struct dj_arg_buffer path   = D_ARG_BUFFER_INIT;
+    int                  status = d_cli_command_path(_command,
+                                                     &path);
+
+    struct dj_arg_extra first = {0};
 
     first.text       = d_arg_buffer_text(&path);
     first.classifier = 0;
@@ -1428,7 +1476,7 @@ int d_cli_internal_run_module(
     // the module's own run, as the program presents itself
     if (status == D_ARG_OK)
     {
-        struct dj_cli_plugin_host host;
+        struct dj_cli_plugin_host host = {0};
 
         memset(&host,
                0,
@@ -1472,7 +1520,8 @@ int d_cli_internal_run_module(
  * @return whether it was found.
  */
 static
-bool d_cli_internal_find_module(
+bool
+d_cli_internal_find_module(
     const struct dj_cli_program* _program,
     const char*                  _name,
     const char*                  _exe,
@@ -1480,13 +1529,12 @@ bool d_cli_internal_find_module(
 )
 {
     struct dj_arg_buffer searched = D_ARG_BUFFER_INIT;
-    const int           status   = d_cli_plugin_find_with(
-                                       _program->name,
-                                       _name,
-                                       _exe,
-                                       _program->plugin_path,
-                                       _found,
-                                       &searched);
+    const int            status = d_cli_plugin_find_with(_program->name,
+                                                         _name,
+                                                         _exe,
+                                                         _program->plugin_path,
+                                                         _found,
+                                                         &searched);
 
     // no memory to look with, or to say where it looked
     if ( (status == (int)D_ARG_ERROR_OUT_OF_MEMORY) ||
@@ -1520,7 +1568,8 @@ bool d_cli_internal_find_module(
  * @return `true` if it does.
  */
 static
-bool d_cli_internal_strict_versions(
+bool
+d_cli_internal_strict_versions(
     const struct dj_cli_program* _program
 )
 {
@@ -1536,7 +1585,8 @@ bool d_cli_internal_strict_versions(
  * @param[in] _module   the module, loaded.
  */
 static
-void d_cli_internal_other_version(
+void
+d_cli_internal_other_version(
     const struct dj_cli_program* _program,
     const struct dj_cli_module*  _module
 )
@@ -1577,21 +1627,22 @@ void d_cli_internal_other_version(
  * @return whether it was loaded.
  */
 static
-bool d_cli_internal_load_module(
+bool
+d_cli_internal_load_module(
     const struct dj_cli_program* _program,
     const char*                  _path,
     struct dj_cli_module*        _module
 )
 {
-    const bool          strict = d_cli_internal_strict_versions(_program);
+    const bool           strict = d_cli_internal_strict_versions(_program);
     struct dj_arg_buffer why    = D_ARG_BUFFER_INIT;
-    const int           status = d_cli_module_load(_module,
-                                                   _path,
-                                                   _program->name,
-                                                   (strict)
-                                                   ? _program->version
-                                                   : NULL,
-                                                   &why);
+    const int            status = d_cli_module_load(_module,
+                                                    _path,
+                                                    _program->name,
+                                                    (strict)
+                                                    ? _program->version
+                                                    : NULL,
+                                                    &why);
 
     // no memory to load it with, or to say why not
     if ( (status == (int)D_ARG_ERROR_OUT_OF_MEMORY) ||
@@ -1602,18 +1653,18 @@ bool d_cli_internal_load_module(
                      (int)D_CLI_SEVERITY_ERROR,
                      "out of memory");
     }
-    // there, but not this program's
     else if (status != (int)D_ARG_OK)
     {
+        // there, but not this program's
         d_cli_report(_program,
                      (int)D_CLI_SEVERITY_ERROR,
                      "cannot load '%s': %s",
                      _path,
                      (why.data != NULL) ? why.data : "it was refused");
     }
-    // taken, though it may be another version's
     else if (!strict)
     {
+        // taken, though it may be another version's
         d_cli_internal_other_version(_program,
                                      _module);
     }
@@ -1633,16 +1684,14 @@ bool d_cli_internal_load_module(
  * @return the module's status, or D_CLI_EXIT_TROUBLE.
  */
 static
-int d_cli_internal_plugin_command(
+int
+d_cli_internal_plugin_command(
     struct dj_cli_program* _program,
     struct dj_arg_command* _command,
     void*                  _context
 )
 {
-    char*               exe    = NULL;
-    struct dj_arg_buffer found  = D_ARG_BUFFER_INIT;
-    struct dj_cli_module module = D_CLI_MODULE_INIT;
-    int                 result = D_CLI_EXIT_TROUBLE;
+    char* exe = NULL;
 
     (void)_context;
 
@@ -1657,6 +1706,10 @@ int d_cli_internal_plugin_command(
 
         return D_CLI_EXIT_TROUBLE;
     }
+
+    struct dj_arg_buffer found  = D_ARG_BUFFER_INIT;
+    struct dj_cli_module module = D_CLI_MODULE_INIT;
+    int                  result = D_CLI_EXIT_TROUBLE;
 
     // found, this program's, and run
     if ( (d_cli_internal_find_module(_program,
@@ -1694,7 +1747,8 @@ int d_cli_internal_plugin_command(
  * @return D_CLI_EXIT_TROUBLE.
  */
 static
-int d_cli_internal_plugin_command(
+int
+d_cli_internal_plugin_command(
     struct dj_cli_program* _program,
     struct dj_arg_command* _command,
     void*                  _context
@@ -1719,7 +1773,8 @@ d_cli_program_add_plugin
 its help flag removed - none falling through from the root, and parsing
 stopping at the first argument, which is kept with the rest.
 */
-struct dj_arg_command* d_cli_program_add_plugin(
+struct dj_arg_command*
+d_cli_program_add_plugin(
     struct dj_cli_program* _program,
     struct dj_arg_command* _parent,
     const char*            _name,
@@ -1759,7 +1814,8 @@ made. A want of memory is kept in the program too, as a definition's is, so
 that its runs end in trouble and say so rather than look in the wrong
 places.
 */
-int d_cli_program_set_plugin_path(
+int
+d_cli_program_set_plugin_path(
     struct dj_cli_program* _program,
     const char*            _path
 )
@@ -1776,7 +1832,7 @@ int d_cli_program_set_plugin_path(
                        : NULL;
 
     // a list given, and no room for it
-    if ( (copy == NULL) &&
+    if ( (copy == NULL)  &&
          (_path != NULL) &&
          (*_path != '\0') )
     {
@@ -1795,7 +1851,8 @@ int d_cli_program_set_plugin_path(
 d_cli_program_set_plugin_versions
   One of the three, anything else the build's.
 */
-void d_cli_program_set_plugin_versions(
+void
+d_cli_program_set_plugin_versions(
     struct dj_cli_program* _program,
     int                    _versions
 )
@@ -1819,7 +1876,8 @@ void d_cli_program_set_plugin_versions(
 d_cli_program_set_plugin_privileged
   The settings keep it: they read it when they are made.
 */
-bool d_cli_program_set_plugin_privileged(
+bool
+d_cli_program_set_plugin_privileged(
     struct dj_cli_program* _program,
     int                    _privileged
 )
@@ -1841,7 +1899,8 @@ the host's verbosity as the base -v counts from, its colour mode as the
 mode --color changes, and the host itself, whose files the version's build
 names.
 */
-int d_cli_program_init_plugin(
+int
+d_cli_program_init_plugin(
     struct dj_cli_program*           _program,
     struct dj_arg_parser*            _parser,
     const struct dj_cli_plugin_host* _host,
@@ -1849,9 +1908,9 @@ int d_cli_program_init_plugin(
 )
 {
     // parameter validation
-    if ( (!_host)                                                   ||
-         (_host->abi != D_CLI_PLUGIN_ABI)                           ||
-         (_host->size < (uint32_t)D_CLI_PLUGIN_HOST_FIRST_SIZE)     ||
+    if ( (!_host)                                               ||
+         (_host->abi != D_CLI_PLUGIN_ABI)                       ||
+         (_host->size < (uint32_t)D_CLI_PLUGIN_HOST_FIRST_SIZE) ||
          (!_host->program) )
     {
         return D_ARG_ERROR_BAD_ARGUMENT;
@@ -1885,18 +1944,15 @@ int d_cli_program_init_plugin(
         _program->verbosity_base = _host->verbosity;
         _program->verbosity      = _host->verbosity;
         _program->colour         = _host->colour;
-        _program->colour_output  = d_cli_colour_wanted(
-                                       (int)D_CLI_STREAM_OUTPUT,
-                                       _program->colour);
-        _program->colour_error   = d_cli_colour_wanted(
-                                       (int)D_CLI_STREAM_ERROR,
-                                       _program->colour);
+        _program->colour_output  = d_cli_colour_wanted((int)D_CLI_STREAM_OUTPUT,
+                                                       _program->colour);
+        _program->colour_error   = d_cli_colour_wanted((int)D_CLI_STREAM_ERROR,
+                                                       _program->colour);
         _program->host           = _host;
     }
 
     return status;
 }
-
 
 //==============================================================================
 // 5.  THE VERSION
@@ -1917,7 +1973,8 @@ int d_cli_program_init_plugin(
  *         module: D_ARG_ERROR_OUT_OF_MEMORY.
  */
 static
-int d_cli_internal_module_said(
+int
+d_cli_internal_module_said(
     const struct dj_cli_program* _program,
     const char*                  _name,
     const char*                  _executable,
@@ -1925,13 +1982,12 @@ int d_cli_internal_module_said(
 )
 {
     struct dj_arg_buffer found  = D_ARG_BUFFER_INIT;
-    const int           status = d_cli_plugin_find_with(
-                                     _program->name,
-                                     _name,
-                                     _executable,
-                                     _program->plugin_path,
-                                     &found,
-                                     NULL);
+    const int            status = d_cli_plugin_find_with(_program->name,
+                                                         _name,
+                                                         _executable,
+                                                         _program->plugin_path,
+                                                         &found,
+                                                         NULL);
 
     // found, or looked for everywhere it is looked for and not there
     if (status == D_ARG_OK)
@@ -1969,7 +2025,8 @@ int d_cli_internal_module_said(
  * @return D_ARG_OK.
  */
 static
-int d_cli_internal_module_said(
+int
+d_cli_internal_module_said(
     const struct dj_cli_program* _program,
     const char*                  _name,
     const char*                  _executable,
@@ -1993,7 +2050,8 @@ d_cli_internal_modules_said
   Each handler whose work is a plugin command's is a command that is a
 module; the first search that cannot be made ends the list.
 */
-int d_cli_internal_modules_said(
+int
+d_cli_internal_modules_said(
     const struct dj_cli_program* _program,
     const char*                  _executable,
     struct dj_arg_buffer*        _out
@@ -2001,20 +2059,22 @@ int d_cli_internal_modules_said(
 {
     int status = D_ARG_OK;
 
+    // each command, while the buffer holds
     for (size_t index = 0u;
-         (index < _program->handler_count) &&
-         (status == D_ARG_OK);
+         ( (index < _program->handler_count) &&
+           (status == D_ARG_OK) );
          ++index)
     {
         const struct dj_cli_handler* const each = &_program->handlers[index];
 
+        // a plugin's: its module said
         if (each->run == d_cli_internal_plugin_command)
         {
-            status = d_cli_internal_module_said(
-                         _program,
-                         d_arg_command_name(each->command),
-                         _executable,
-                         _out);
+            status =
+                d_cli_internal_module_said(_program,
+                                           d_arg_command_name(each->command),
+                                           _executable,
+                                           _out);
         }
     }
 
