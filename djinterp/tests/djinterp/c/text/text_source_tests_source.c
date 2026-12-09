@@ -17,6 +17,9 @@
 #include <stdio.h>   // fopen, fclose, remove; _fsopen in MSVC
 #include <stdlib.h>  // free
 #include <string.h>  // memcmp, strcmp, strlen, strstr
+// djinterp
+#include "../../../../inc/djinterp/c/text/text_source.h"  // dj_text_source
+#include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_REQUIRE
 #if defined(_MSC_VER)
     #include <share.h>  // _SH_DENYNO
 #endif
@@ -26,12 +29,17 @@
 //   constant: the file the file tests write, in the working directory.
 #define D_TESTS_TEXT_SOURCE_FILE "d_tests_text_source.tmp"
 
-
-/*
-d_tests_text_source_span
-  Whether line _line of _source spans [_start, _end).
-*/
-static bool
+/**
+ * @brief Whether line _line of _source spans [_start, _end).
+ *
+ * @param[in] _source  the source.
+ * @param[in] _line    the line's number.
+ * @param[in] _start   the offset expected of its start.
+ * @param[in] _end     the offset expected past its end.
+ * @return true when it does.
+ */
+static
+bool
 d_tests_text_source_span(
     const struct dj_text_source* _source,
     size_t                       _line,
@@ -42,16 +50,25 @@ d_tests_text_source_span(
     size_t start = 99u;
     size_t end   = 99u;
 
-    return ( (d_text_source_line(_source, _line, &start, &end)) &&
-             (start == _start)                                    &&
+    return ( (d_text_source_line(_source,
+                                 _line,
+                                 &start,
+                                 &end)) &&
+             (start == _start)          &&
              (end == _end) );
 }
 
-/*
-d_tests_text_source_at
-  Whether offset _offset of _source is line _line, column _column.
-*/
-static bool
+/**
+ * @brief Whether offset _offset of _source is line _line, column _column.
+ *
+ * @param[in] _source  the source.
+ * @param[in] _offset  the offset.
+ * @param[in] _line    the line expected.
+ * @param[in] _column  the column expected.
+ * @return true when it is.
+ */
+static
+bool
 d_tests_text_source_at(
     const struct dj_text_source* _source,
     size_t                       _offset,
@@ -62,25 +79,35 @@ d_tests_text_source_at(
     size_t line   = 99u;
     size_t column = 99u;
 
-    return ( (d_text_source_locate(_source, _offset, &line, &column)) &&
-             (line == _line)                                          &&
+    return ( (d_text_source_locate(_source,
+                                   _offset,
+                                   &line,
+                                   &column)) &&
+             (line == _line)                 &&
              (column == _column) );
 }
 
-/*
-d_tests_text_source_exists
-  Whether a file can be opened for reading: through _fsopen in MSVC, which
-deprecates fopen, and fopen elsewhere.
-*/
-static bool
+/**
+ * @brief Whether a file can be opened for reading.
+ *
+ * @param[in] _path  the file's path.
+ * @return true when it can.
+ *
+ * Through _fsopen in MSVC, which deprecates fopen, and fopen elsewhere.
+ */
+static
+bool
 d_tests_text_source_exists(
     const char* _path
 )
 {
 #if defined(_MSC_VER)
-    FILE* const handle = _fsopen(_path, "rb", _SH_DENYNO);
+    FILE* const handle = _fsopen(_path,
+                                 "rb",
+                                 _SH_DENYNO);
 #else
-    FILE* const handle = fopen(_path, "rb");
+    FILE* const handle = fopen(_path,
+                               "rb");
 #endif
 
     if (handle)
@@ -90,7 +117,6 @@ d_tests_text_source_exists(
 
     return (handle != NULL);
 }
-
 
 /*
 d_tests_text_source_new
@@ -105,21 +131,28 @@ d_tests_text_source_new(void)
 {
     char                   buffer[8] = "abcdef";
     size_t                 length    = 99u;
-    struct dj_text_source* source    = d_text_source_new(buffer, 3u);
+    struct dj_text_source* source    = d_text_source_new(buffer,
+                                                         3u);
     const char*            text;
 
     D_TEST_REQUIRE(source != NULL);
     buffer[0] = 'X';
-    text      = d_text_source_text(source, &length);
+    text      = d_text_source_text(source,
+                                   &length);
     D_TEST_EXPECT(text != buffer);
     D_TEST_EXPECT(length == 3u);
-    D_TEST_EXPECT(memcmp(text, "abc", 4u) == 0);
+    D_TEST_EXPECT(memcmp(text,
+                         "abc",
+                         4u) == 0);
     D_TEST_EXPECT(d_text_source_line_count(source) == 1u);
     d_text_source_free(source);
 
-    source = d_text_source_new("", 0u);
+    source = d_text_source_new("",
+                               0u);
     D_TEST_REQUIRE(source != NULL);
-    D_TEST_EXPECT(strcmp(d_text_source_text(source, NULL), "") == 0);
+    D_TEST_EXPECT(strcmp(d_text_source_text(source,
+                                            NULL),
+                         "") == 0);
     D_TEST_EXPECT(d_text_source_line_count(source) == 0u);
     d_text_source_free(source);
 
@@ -137,10 +170,12 @@ d_tests_text_source_borrow(void)
 {
     static const char      text[] = "one\ntwo\n";
     size_t                 length = 99u;
-    struct dj_text_source* source = d_text_source_borrow(text, 8u);
+    struct dj_text_source* source = d_text_source_borrow(text,
+                                                         8u);
 
     D_TEST_REQUIRE(source != NULL);
-    D_TEST_EXPECT(d_text_source_text(source, &length) == text);
+    D_TEST_EXPECT(d_text_source_text(source,
+                                     &length) == text);
     D_TEST_EXPECT(length == 8u);
     D_TEST_EXPECT(d_text_source_line_count(source) == 2u);
     d_text_source_free(source);
@@ -162,26 +197,37 @@ d_tests_text_source_null(void)
     struct dj_text_source* source;
     size_t                 length = 99u;
 
-    D_TEST_EXPECT(d_text_source_new(NULL, 1u) == NULL);
-    D_TEST_EXPECT(d_text_source_borrow(NULL, 1u) == NULL);
+    D_TEST_EXPECT(d_text_source_new(NULL,
+                                    1u) == NULL);
+    D_TEST_EXPECT(d_text_source_borrow(NULL,
+                                       1u) == NULL);
     D_TEST_EXPECT(d_text_source_read(NULL) == NULL);
 
-    source = d_text_source_new(NULL, 0u);
+    source = d_text_source_new(NULL,
+                               0u);
     D_TEST_REQUIRE(source != NULL);
     D_TEST_EXPECT(d_text_source_line_count(source) == 0u);
     d_text_source_free(source);
 
-    source = d_text_source_borrow(NULL, 0u);
+    source = d_text_source_borrow(NULL,
+                                  0u);
     D_TEST_REQUIRE(source != NULL);
     D_TEST_EXPECT(d_text_source_line_count(source) == 0u);
     d_text_source_free(source);
 
     d_text_source_free(NULL);
-    D_TEST_EXPECT(d_text_source_text(NULL, &length) == NULL);
+    D_TEST_EXPECT(d_text_source_text(NULL,
+                                     &length) == NULL);
     D_TEST_EXPECT(length == 0u);
     D_TEST_EXPECT(d_text_source_line_count(NULL) == 0u);
-    D_TEST_EXPECT(!d_text_source_line(NULL, 1u, NULL, NULL));
-    D_TEST_EXPECT(!d_text_source_locate(NULL, 0u, NULL, NULL));
+    D_TEST_EXPECT(!d_text_source_line(NULL,
+                                      1u,
+                                      NULL,
+                                      NULL));
+    D_TEST_EXPECT(!d_text_source_locate(NULL,
+                                        0u,
+                                        NULL,
+                                        NULL));
 
     return true;
 }
@@ -206,7 +252,8 @@ d_tests_text_source_line_count(void)
     for (at = 0u; at < (sizeof(counts) / sizeof(counts[0])); ++at)
     {
         struct dj_text_source* const source =
-            d_text_source_new(texts[at], strlen(texts[at]));
+            d_text_source_new(texts[at],
+                              strlen(texts[at]));
 
         if ( (!source) ||
              (d_text_source_line_count(source) != counts[at]) )
@@ -233,23 +280,47 @@ d_tests_text_source_line_spans
 bool
 d_tests_text_source_line_spans(void)
 {
-    struct dj_text_source* source = d_text_source_new("ab\n\ncde", 7u);
+    struct dj_text_source* source = d_text_source_new("ab\n\ncde",
+                                                      7u);
     size_t                 start  = 99u;
     size_t                 end    = 99u;
 
     D_TEST_REQUIRE(source != NULL);
-    D_TEST_EXPECT(d_tests_text_source_span(source, 1u, 0u, 2u));
-    D_TEST_EXPECT(d_tests_text_source_span(source, 2u, 3u, 3u));
-    D_TEST_EXPECT(d_tests_text_source_span(source, 3u, 4u, 7u));
-    D_TEST_EXPECT(!d_text_source_line(source, 0u, &start, &end));
-    D_TEST_EXPECT(!d_text_source_line(source, 4u, &start, &end));
-    D_TEST_EXPECT( (start == 99u) && (end == 99u) );
-    D_TEST_EXPECT(d_text_source_line(source, 2u, NULL, NULL));
+    D_TEST_EXPECT(d_tests_text_source_span(source,
+                                           1u,
+                                           0u,
+                                           2u));
+    D_TEST_EXPECT(d_tests_text_source_span(source,
+                                           2u,
+                                           3u,
+                                           3u));
+    D_TEST_EXPECT(d_tests_text_source_span(source,
+                                           3u,
+                                           4u,
+                                           7u));
+    D_TEST_EXPECT(!d_text_source_line(source,
+                                      0u,
+                                      &start,
+                                      &end));
+    D_TEST_EXPECT(!d_text_source_line(source,
+                                      4u,
+                                      &start,
+                                      &end));
+    D_TEST_EXPECT( (start == 99u) &&
+                   (end == 99u) );
+    D_TEST_EXPECT(d_text_source_line(source,
+                                     2u,
+                                     NULL,
+                                     NULL));
     d_text_source_free(source);
 
-    source = d_text_source_new("x\ny\n", 4u);
+    source = d_text_source_new("x\ny\n",
+                               4u);
     D_TEST_REQUIRE(source != NULL);
-    D_TEST_EXPECT(d_tests_text_source_span(source, 2u, 2u, 3u));
+    D_TEST_EXPECT(d_tests_text_source_span(source,
+                                           2u,
+                                           2u,
+                                           3u));
     d_text_source_free(source);
 
     return true;
@@ -265,15 +336,23 @@ d_tests_text_source_line_crlf
 bool
 d_tests_text_source_line_crlf(void)
 {
-    struct dj_text_source* source = d_text_source_new("a\r\nb\r\n", 6u);
+    struct dj_text_source* source = d_text_source_new("a\r\nb\r\n",
+                                                      6u);
 
     D_TEST_REQUIRE(source != NULL);
     D_TEST_EXPECT(d_text_source_line_count(source) == 2u);
-    D_TEST_EXPECT(d_tests_text_source_span(source, 1u, 0u, 2u));
-    D_TEST_EXPECT(d_tests_text_source_span(source, 2u, 3u, 5u));
+    D_TEST_EXPECT(d_tests_text_source_span(source,
+                                           1u,
+                                           0u,
+                                           2u));
+    D_TEST_EXPECT(d_tests_text_source_span(source,
+                                           2u,
+                                           3u,
+                                           5u));
     d_text_source_free(source);
 
-    source = d_text_source_new("a\rb", 3u);
+    source = d_text_source_new("a\rb",
+                               3u);
     D_TEST_REQUIRE(source != NULL);
     D_TEST_EXPECT(d_text_source_line_count(source) == 1u);
     d_text_source_free(source);
@@ -293,19 +372,38 @@ d_tests_text_source_locate
 bool
 d_tests_text_source_locate(void)
 {
-    struct dj_text_source* source = d_text_source_new("ab\ncd", 5u);
+    struct dj_text_source* source = d_text_source_new("ab\ncd",
+                                                      5u);
     char                   text[300];
     size_t                 line   = 99u;
     size_t                 at;
     bool                   ok = true;
 
     D_TEST_REQUIRE(source != NULL);
-    D_TEST_EXPECT(d_tests_text_source_at(source, 0u, 1u, 1u));
-    D_TEST_EXPECT(d_tests_text_source_at(source, 1u, 1u, 2u));
-    D_TEST_EXPECT(d_tests_text_source_at(source, 2u, 1u, 3u));
-    D_TEST_EXPECT(d_tests_text_source_at(source, 3u, 2u, 1u));
-    D_TEST_EXPECT(d_tests_text_source_at(source, 4u, 2u, 2u));
-    D_TEST_EXPECT(!d_text_source_locate(source, 6u, &line, NULL));
+    D_TEST_EXPECT(d_tests_text_source_at(source,
+                                         0u,
+                                         1u,
+                                         1u));
+    D_TEST_EXPECT(d_tests_text_source_at(source,
+                                         1u,
+                                         1u,
+                                         2u));
+    D_TEST_EXPECT(d_tests_text_source_at(source,
+                                         2u,
+                                         1u,
+                                         3u));
+    D_TEST_EXPECT(d_tests_text_source_at(source,
+                                         3u,
+                                         2u,
+                                         1u));
+    D_TEST_EXPECT(d_tests_text_source_at(source,
+                                         4u,
+                                         2u,
+                                         2u));
+    D_TEST_EXPECT(!d_text_source_locate(source,
+                                        6u,
+                                        &line,
+                                        NULL));
     D_TEST_EXPECT(line == 99u);
     d_text_source_free(source);
 
@@ -317,15 +415,21 @@ d_tests_text_source_locate(void)
         text[(at * 3u) + 2u] = '\n';
     }
 
-    source = d_text_source_borrow(text, 300u);
+    source = d_text_source_borrow(text,
+                                  300u);
     D_TEST_REQUIRE(source != NULL);
     D_TEST_EXPECT(d_text_source_line_count(source) == 100u);
 
     for (at = 0u; at < 100u; ++at)
     {
-        if ( (!d_tests_text_source_at(source, at * 3u, at + 1u, 1u)) ||
-             (!d_tests_text_source_at(source, (at * 3u) + 2u,
-                                      at + 1u, 3u)) )
+        if ( (!d_tests_text_source_at(source,
+                                      at * 3u,
+                                      at + 1u,
+                                      1u)) ||
+             (!d_tests_text_source_at(source,
+                                      (at * 3u) + 2u,
+                                      at + 1u,
+                                      3u)) )
         {
             ok = false;
         }
@@ -348,21 +452,36 @@ d_tests_text_source_locate_end
 bool
 d_tests_text_source_locate_end(void)
 {
-    struct dj_text_source* source = d_text_source_new("ab", 2u);
+    struct dj_text_source* source = d_text_source_new("ab",
+                                                      2u);
 
     D_TEST_REQUIRE(source != NULL);
-    D_TEST_EXPECT(d_tests_text_source_at(source, 2u, 1u, 3u));
+    D_TEST_EXPECT(d_tests_text_source_at(source,
+                                         2u,
+                                         1u,
+                                         3u));
     d_text_source_free(source);
 
-    source = d_text_source_new("ab\n", 3u);
+    source = d_text_source_new("ab\n",
+                               3u);
     D_TEST_REQUIRE(source != NULL);
-    D_TEST_EXPECT(d_tests_text_source_at(source, 3u, 2u, 1u));
+    D_TEST_EXPECT(d_tests_text_source_at(source,
+                                         3u,
+                                         2u,
+                                         1u));
     d_text_source_free(source);
 
-    source = d_text_source_new("", 0u);
+    source = d_text_source_new("",
+                               0u);
     D_TEST_REQUIRE(source != NULL);
-    D_TEST_EXPECT(d_tests_text_source_at(source, 0u, 1u, 1u));
-    D_TEST_EXPECT(!d_text_source_locate(source, 1u, NULL, NULL));
+    D_TEST_EXPECT(d_tests_text_source_at(source,
+                                         0u,
+                                         1u,
+                                         1u));
+    D_TEST_EXPECT(!d_text_source_locate(source,
+                                        1u,
+                                        NULL,
+                                        NULL));
     d_text_source_free(source);
 
     return true;
@@ -387,12 +506,19 @@ d_tests_text_source_write_read(void)
     char*                  text;
     struct dj_text_source* source;
 
-    D_TEST_REQUIRE(d_text_write(D_TESTS_TEXT_SOURCE_FILE, bytes, length,
-                                problem, sizeof(problem)));
-    text = d_text_read(D_TESTS_TEXT_SOURCE_FILE, &read_length);
+    D_TEST_REQUIRE(d_text_write(D_TESTS_TEXT_SOURCE_FILE,
+                                bytes,
+                                length,
+                                problem,
+                                sizeof(problem)));
+    text = d_text_read(D_TESTS_TEXT_SOURCE_FILE,
+                       &read_length);
     D_TEST_EXPECT(text != NULL);
     D_TEST_EXPECT(read_length == length);
-    D_TEST_EXPECT( (text) && (memcmp(text, bytes, length) == 0) &&
+    D_TEST_EXPECT( (text)                &&
+                   (memcmp(text,
+                           bytes,
+                           length) == 0) &&
                    (text[length] == '\0') );
     free(text);
 
@@ -401,10 +527,16 @@ d_tests_text_source_write_read(void)
     D_TEST_EXPECT(d_text_source_line_count(source) == 2u);
     d_text_source_free(source);
 
-    D_TEST_EXPECT(d_text_write(D_TESTS_TEXT_SOURCE_FILE, NULL, 0u,
-                               problem, sizeof(problem)));
-    text = d_text_read(D_TESTS_TEXT_SOURCE_FILE, &read_length);
-    D_TEST_EXPECT( (text) && (read_length == 0u) && (text[0] == '\0') );
+    D_TEST_EXPECT(d_text_write(D_TESTS_TEXT_SOURCE_FILE,
+                               NULL,
+                               0u,
+                               problem,
+                               sizeof(problem)));
+    text = d_text_read(D_TESTS_TEXT_SOURCE_FILE,
+                       &read_length);
+    D_TEST_EXPECT( (text)              &&
+                   (read_length == 0u) &&
+                   (text[0] == '\0') );
     free(text);
     (void)remove(D_TESTS_TEXT_SOURCE_FILE);
 
@@ -434,18 +566,32 @@ d_tests_text_source_write_replaces(void)
         big[at] = (char)('a' + (at % 26u));
     }
 
-    D_TEST_REQUIRE(d_text_write(D_TESTS_TEXT_SOURCE_FILE, big, sizeof(big),
-                                problem, sizeof(problem)));
-    text = d_text_read(D_TESTS_TEXT_SOURCE_FILE, &length);
-    D_TEST_EXPECT( (text) && (length == sizeof(big)) &&
-                   (memcmp(text, big, sizeof(big)) == 0) );
+    D_TEST_REQUIRE(d_text_write(D_TESTS_TEXT_SOURCE_FILE,
+                                big,
+                                sizeof(big),
+                                problem,
+                                sizeof(problem)));
+    text = d_text_read(D_TESTS_TEXT_SOURCE_FILE,
+                       &length);
+    D_TEST_EXPECT( (text)                  &&
+                   (length == sizeof(big)) &&
+                   (memcmp(text,
+                           big,
+                           sizeof(big)) == 0) );
     free(text);
 
-    D_TEST_REQUIRE(d_text_write(D_TESTS_TEXT_SOURCE_FILE, "short", 5u,
-                                problem, sizeof(problem)));
-    text = d_text_read(D_TESTS_TEXT_SOURCE_FILE, &length);
-    D_TEST_EXPECT( (text) && (length == 5u) &&
-                   (memcmp(text, "short", 5u) == 0) );
+    D_TEST_REQUIRE(d_text_write(D_TESTS_TEXT_SOURCE_FILE,
+                                "short",
+                                5u,
+                                problem,
+                                sizeof(problem)));
+    text = d_text_read(D_TESTS_TEXT_SOURCE_FILE,
+                       &length);
+    D_TEST_EXPECT( (text)         &&
+                   (length == 5u) &&
+                   (memcmp(text,
+                           "short",
+                           5u) == 0) );
     free(text);
     D_TEST_EXPECT(!d_tests_text_source_exists(D_TESTS_TEXT_SOURCE_FILE
                                               ".part"));
@@ -493,20 +639,36 @@ d_tests_text_source_write_fails(void)
     static const char path[] = "d_tests_text_source_no_dir/sub/file.txt";
     char              problem[160] = "";
 
-    D_TEST_EXPECT(!d_text_write(path, "x", 1u, problem, sizeof(problem)));
-    D_TEST_EXPECT(strstr(problem, "d_tests_text_source_no_dir") != NULL);
+    D_TEST_EXPECT(!d_text_write(path,
+                                "x",
+                                1u,
+                                problem,
+                                sizeof(problem)));
+    D_TEST_EXPECT(strstr(problem,
+                         "d_tests_text_source_no_dir") != NULL);
     D_TEST_EXPECT(!d_tests_text_source_exists(
                       "d_tests_text_source_no_dir/sub/file.txt.part"));
 
     problem[0] = '\0';
-    D_TEST_EXPECT(!d_text_write(NULL, "x", 1u, problem, sizeof(problem)));
+    D_TEST_EXPECT(!d_text_write(NULL,
+                                "x",
+                                1u,
+                                problem,
+                                sizeof(problem)));
     D_TEST_EXPECT(problem[0] != '\0');
 
     problem[0] = '\0';
-    D_TEST_EXPECT(!d_text_write(D_TESTS_TEXT_SOURCE_FILE, NULL, 1u,
-                                problem, sizeof(problem)));
+    D_TEST_EXPECT(!d_text_write(D_TESTS_TEXT_SOURCE_FILE,
+                                NULL,
+                                1u,
+                                problem,
+                                sizeof(problem)));
     D_TEST_EXPECT(problem[0] != '\0');
-    D_TEST_EXPECT(!d_text_write(path, "x", 1u, NULL, 0u));
+    D_TEST_EXPECT(!d_text_write(path,
+                                "x",
+                                1u,
+                                NULL,
+                                0u));
 
     return true;
 }

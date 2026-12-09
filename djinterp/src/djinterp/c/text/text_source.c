@@ -1,29 +1,27 @@
 /*******************************************************************************
 * djinterp [c][text]                                               text_source.c
 *
-*   Text source: the text, whether the source owns it, and the offset where
-* each line starts, found in one pass when the source is made. A line is
-* found from an offset by binary search over those starts.
-*   Files are opened and closed through c/filesys's streams
-* (d_file_open_stream, d_file_close_stream), which share a file as fopen does
-* on every platform, MSVC's included, and report a failed close.
+* Text source: the text, whether the source owns it, and the offset where each
+* line starts, found in one pass when the source is made.
+*   A line is found from an offset by binary search over those starts.
+*   Files are opened and closed through c/filesys's streams (d_file_open_stream,
+* d_file_close_stream), which share a file as fopen does on every platform,
+* MSVC's included, and report a failed close.
 *
 *
 * path:      /src/djinterp/c/text/text_source.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.17
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.05
 *******************************************************************************/
-#include "../../../../inc/djinterp/c/text/text_source.h"  // corresponding
-                                                          // header
+#include "../../../../inc/djinterp/c/text/text_source.h"  // corresponding header
 // std
 #include <stdio.h>   // FILE, fread, fwrite, ferror, rename, remove, snprintf
 #include <stdlib.h>  // malloc, realloc, free
 #include <string.h>  // memcpy, memchr, strlen
 // djinterp
-#include "../../../../inc/djinterp/c/dckdint.h"  // d_ckd_add, d_ckd_mul
-#include "../../../../inc/djinterp/c/filesys/file_open.h"  // d_file_open_stream,
-                                                          // d_file_close_stream
+#include "../../../../inc/djinterp/c/dckdint.h"            // d_ckd_add, d_ckd_mul
+#include "../../../../inc/djinterp/c/filesys/file_open.h"  // d_file_open_stream, d_file_close_stream
 
 
 // dj_text_source
@@ -38,13 +36,15 @@ struct dj_text_source
     size_t      lines;
 };
 
-
-/*
-d_internal_text_source_index
-  Counts the lines, then records where each starts: at 0, and after each
-newline that is not the text's last byte.
-*/
-static bool
+/**
+ * @brief Counts the lines, then records where each starts: at 0, and after each
+ *        newline that is not the text's last byte.
+ *
+ * @param[in,out] _source  the source, its text set.
+ * @return true, or false without memory.
+ */
+static
+bool
 d_internal_text_source_index(
     struct dj_text_source* _source
 )
@@ -60,7 +60,9 @@ d_internal_text_source_index(
     while (at < total)
     {
         const char* const newline =
-            (const char*)memchr(text + at, '\n', total - at);
+            (const char*)memchr(text + at,
+                                '\n',
+                                total - at);
 
         ++lines;
         at = (newline) ? (size_t)(newline - text) + 1u : total;
@@ -73,7 +75,9 @@ d_internal_text_source_index(
         return true;
     }
 
-    if (d_ckd_mul(&bytes, lines, sizeof(size_t)))
+    if (d_ckd_mul(&bytes,
+                  lines,
+                  sizeof(size_t)))
     {
         return false;
     }
@@ -90,18 +94,25 @@ d_internal_text_source_index(
         const char* newline;
 
         _source->starts[line] = at;
-        newline = (const char*)memchr(text + at, '\n', total - at);
+        newline = (const char*)memchr(text + at,
+                                      '\n',
+                                      total - at);
         at      = (newline) ? (size_t)(newline - text) + 1u : total;
     }
 
     return true;
 }
 
-/*
-d_internal_text_source_make
-  A source over _text, owned or not, with its lines indexed.
-*/
-static struct dj_text_source*
+/**
+ * @brief A source over _text, owned or not, with its lines indexed.
+ *
+ * @param[in] _text    the text.
+ * @param[in] _length  its length in bytes.
+ * @param[in] _owned   the text again when the source owns it, else NULL.
+ * @return the source; NULL without memory.
+ */
+static
+struct dj_text_source*
 d_internal_text_source_make(
     const char* _text,
     size_t      _length,
@@ -132,7 +143,6 @@ d_internal_text_source_make(
     return source;
 }
 
-
 /*
 d_text_source_new
   Copies the text, terminated, and indexes the copy.
@@ -148,8 +158,11 @@ d_text_source_new(
     size_t                 bytes;
 
     // parameter validation first
-    if ( ( (!_text) && (_length > 0u) )      ||
-         (d_ckd_add(&bytes, _length, 1u)) )
+    if ( ( (!_text) &&
+           (_length > 0u) ) ||
+         (d_ckd_add(&bytes,
+                    _length,
+                    1u)) )
     {
         return NULL;
     }
@@ -163,11 +176,15 @@ d_text_source_new(
 
     if (_length > 0u)
     {
-        memcpy(copy, _text, _length);
+        memcpy(copy,
+               _text,
+               _length);
     }
 
     copy[_length] = '\0';
-    source        = d_internal_text_source_make(copy, _length, copy);
+    source        = d_internal_text_source_make(copy,
+                                                _length,
+                                                copy);
 
     if (!source)
     {
@@ -188,12 +205,15 @@ d_text_source_borrow(
 )
 {
     // parameter validation first
-    if ( (!_text) && (_length > 0u) )
+    if ( (!_text) &&
+         (_length > 0u) )
     {
         return NULL;
     }
 
-    return d_internal_text_source_make(_text, _length, NULL);
+    return d_internal_text_source_make(_text,
+                                       _length,
+                                       NULL);
 }
 
 /*
@@ -207,14 +227,17 @@ d_text_source_read(
 {
     struct dj_text_source* source;
     size_t                 length;
-    char* const            text = d_text_read(_path, &length);
+    char* const            text = d_text_read(_path,
+                                              &length);
 
     if (!text)
     {
         return NULL;
     }
 
-    source = d_internal_text_source_make(text, length, text);
+    source = d_internal_text_source_make(text,
+                                         length,
+                                         text);
 
     if (!source)
     {
@@ -292,8 +315,8 @@ d_text_source_line(
     size_t end;
 
     // parameter validation first
-    if ( (!_source)                ||
-         (_line == 0u)             ||
+    if ( (!_source)    ||
+         (_line == 0u) ||
          (_line > _source->lines) )
     {
         return false;
@@ -346,7 +369,7 @@ d_text_source_locate(
     size_t column;
 
     // parameter validation first
-    if ( (!_source)                   ||
+    if ( (!_source) ||
          (_offset > _source->length) )
     {
         return false;
@@ -396,7 +419,6 @@ d_text_source_locate(
     return true;
 }
 
-
 /*
 d_text_read
   Reads in doubling chunks rather than asking the file's size, so that a
@@ -419,7 +441,8 @@ d_text_read(
         *_out_length = 0u;
     }
 
-    handle = (_path) ? d_file_open_stream(_path, "rb") : NULL;
+    handle = (_path) ? d_file_open_stream(_path,
+                                          "rb") : NULL;
 
     // a file that cannot be opened has no text
     if (!handle)
@@ -435,7 +458,10 @@ d_text_read(
         size_t bytes;
         char*  larger;
 
-        used += fread(&text[used], 1u, capacity - used, handle);
+        used += fread(&text[used],
+                      1u,
+                      capacity - used,
+                      handle);
 
         // a short read is the end of the file, or an error
         if (used < capacity)
@@ -449,8 +475,12 @@ d_text_read(
             break;
         }
 
-        if ( (d_ckd_mul(&grown, capacity, 2u)) ||
-             (d_ckd_add(&bytes, grown, 1u)) )
+        if ( (d_ckd_mul(&grown,
+                        capacity,
+                        2u)) ||
+             (d_ckd_add(&bytes,
+                        grown,
+                        1u)) )
         {
             free(text);
             text = NULL;
@@ -458,7 +488,8 @@ d_text_read(
             break;
         }
 
-        larger = (char*)realloc(text, bytes);
+        larger = (char*)realloc(text,
+                                bytes);
 
         if (!larger)
         {
@@ -488,11 +519,16 @@ d_text_read(
     return text;
 }
 
-/*
-d_internal_text_problem
-  Writes why a write failed, when the caller gave room for it.
-*/
-static void
+/**
+ * @brief Writes why a write failed, when the caller gave room for it.
+ *
+ * @param[out] _problem   the caller's buffer; may be NULL.
+ * @param[in]  _capacity  its size in bytes.
+ * @param[in]  _what      what failed.
+ * @param[in]  _path      the file's path.
+ */
+static
+void
 d_internal_text_problem(
     char*       _problem,
     size_t      _capacity,
@@ -500,12 +536,59 @@ d_internal_text_problem(
     const char* _path
 )
 {
-    if ( (_problem) && (_capacity > 0u) )
+    if ( (_problem) &&
+         (_capacity > 0u) )
     {
-        (void)snprintf(_problem, _capacity, "%s: %s", _what, _path);
+        (void)snprintf(_problem,
+                       _capacity,
+                       "%s: %s",
+                       _what,
+                       _path);
     }
 
     return;
+}
+
+/**
+ * @brief Writes text to a file, whole: opened, written and closed.
+ *
+ * @param[in] _path    the file's path; made or emptied.
+ * @param[in] _text    the text; may be NULL when _length is 0.
+ * @param[in] _length  its length in bytes.
+ * @return true when every byte was written and the file closed, else false.
+ *
+ * A stream that fails to close has not written what it held, so the close
+ * is part of the answer.
+ */
+static
+bool
+d_internal_text_write_file(
+    const char* _path,
+    const char* _text,
+    size_t      _length
+)
+{
+    FILE* const out = d_file_open_stream(_path,
+                                         "wb");
+    bool        ok  = (out != NULL);
+
+    if ( (ok) &&
+         (_length > 0u) )
+    {
+        ok = (fwrite(_text,
+                     1u,
+                     _length,
+                     out) == _length);
+    }
+
+    // a stream that fails to close has not written what it held
+    if ( (out) &&
+         (d_file_close_stream(out) != 0) )
+    {
+        ok = false;
+    }
+
+    return ok;
 }
 
 /*
@@ -526,12 +609,11 @@ d_text_write(
 {
     size_t span;
     char*  part;
-    FILE*  out;
-    bool   ok;
 
     // parameter validation first
     if ( (!_path) ||
-         ( (!_text) && (_length > 0u) ) )
+         ( (!_text) &&
+           (_length > 0u) ) )
     {
         d_internal_text_problem(_problem,
                                 _capacity,
@@ -541,9 +623,14 @@ d_text_write(
         return false;
     }
 
-    if (d_ckd_add(&span, strlen(_path), sizeof(".part")))
+    if (d_ckd_add(&span,
+                  strlen(_path),
+                  sizeof(".part")))
     {
-        d_internal_text_problem(_problem, _capacity, "path too long", _path);
+        d_internal_text_problem(_problem,
+                                _capacity,
+                                "path too long",
+                                _path);
 
         return false;
     }
@@ -553,38 +640,35 @@ d_text_write(
     // the temporary's name needs room of its own
     if (!part)
     {
-        d_internal_text_problem(_problem, _capacity, "out of memory", _path);
+        d_internal_text_problem(_problem,
+                                _capacity,
+                                "out of memory",
+                                _path);
 
         return false;
     }
 
-    (void)snprintf(part, span, "%s.part", _path);
-    out = d_file_open_stream(part, "wb");
-    ok  = (out != NULL);
-
-    if ( (ok) && (_length > 0u) )
-    {
-        ok = (fwrite(_text, 1u, _length, out) == _length);
-    }
-
-    // a stream that fails to close has not written what it held
-    if ( (out) &&
-         (d_file_close_stream(out) != 0) )
-    {
-        ok = false;
-    }
-
-    if (!ok)
+    (void)snprintf(part,
+                   span,
+                   "%s.part",
+                   _path);
+    if (!d_internal_text_write_file(part,
+                                    _text,
+                                    _length))
     {
         (void)remove(part);
-        d_internal_text_problem(_problem, _capacity, "cannot write", part);
+        d_internal_text_problem(_problem,
+                                _capacity,
+                                "cannot write",
+                                part);
         free(part);
 
         return false;
     }
 
     // the new file replaces the old only once it is whole
-    if (rename(part, _path) != 0)
+    if (rename(part,
+               _path) != 0)
     {
         if (remove(_path) != 0)
         {
@@ -598,7 +682,8 @@ d_text_write(
             return false;
         }
 
-        if (rename(part, _path) != 0)
+        if (rename(part,
+                   _path) != 0)
         {
             d_internal_text_problem(_problem,
                                     _capacity,

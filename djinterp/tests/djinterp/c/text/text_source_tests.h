@@ -42,27 +42,107 @@ D_EXTERN_C_BEGIN
 
 // 1.1    Lifecycle
 //------------------------------------------------------------------------------
-bool d_tests_text_source_new(void);
-bool d_tests_text_source_borrow(void);
-bool d_tests_text_source_null(void);
+/**
+ * @brief Tests a copied source.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_text_source_new(void);
+
+/**
+ * @brief Tests a borrowed source.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_text_source_borrow(void);
+
+/**
+ * @brief Tests NULL anywhere.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_text_source_null(void);
 
 // 1.2    Lines
 //------------------------------------------------------------------------------
-bool d_tests_text_source_line_count(void);
-bool d_tests_text_source_line_spans(void);
-bool d_tests_text_source_line_crlf(void);
+/**
+ * @brief Tests counting lines.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_text_source_line_count(void);
+
+/**
+ * @brief Tests each line's span.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_text_source_line_spans(void);
+
+/**
+ * @brief Tests Windows line endings.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_text_source_line_crlf(void);
 
 // 1.3    Locating
 //------------------------------------------------------------------------------
-bool d_tests_text_source_locate(void);
-bool d_tests_text_source_locate_end(void);
+/**
+ * @brief Tests telling offsets as lines and columns.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_text_source_locate(void);
+
+/**
+ * @brief Tests the text's end.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_text_source_locate_end(void);
 
 // 1.4    Files
 //------------------------------------------------------------------------------
-bool d_tests_text_source_write_read(void);
-bool d_tests_text_source_write_replaces(void);
-bool d_tests_text_source_read_missing(void);
-bool d_tests_text_source_write_fails(void);
+/**
+ * @brief Tests a round trip through a file.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_text_source_write_read(void);
+
+/**
+ * @brief Tests writing over a file.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_text_source_write_replaces(void);
+
+/**
+ * @brief Tests a file that is not there.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_text_source_read_missing(void);
+
+/**
+ * @brief Tests a write that cannot be made.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_text_source_write_fails(void);
 
 
 //==============================================================================
@@ -159,8 +239,11 @@ static const struct dj_test_module_spec d_tests_text_source_module =
     sizeof(d_tests_text_source_blocks) / sizeof(d_tests_text_source_blocks[0])
 };
 
-// d_tests_text_source_spec
-//   function: the suite's provider.
+/**
+ * @brief The suite's provider: the module spec DTest's runner reads.
+ *
+ * @return the module spec.
+ */
 D_STATIC_INLINE
 const struct dj_test_module_spec*
 d_tests_text_source_spec(void)
