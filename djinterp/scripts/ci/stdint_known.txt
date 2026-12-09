@@ -1,6 +1,5 @@
 # djinterp: files that still include <stdint.h>, <cstdint>, <inttypes.h> or <cinttypes> directly, written by
 # scripts/ci/check_stdint_includes.py --write-known; a line goes when its file is swept
-inc/djinterp/modules/parse/c/parsers/bnf/parse_bnf_common.h	stdint.h
 inc/djinterp/c/util/type_info_common.h	stdint.h
 inc/djinterp/tools/dawk/dbanner.h	stdint.h
 inc/djinterp/tools/dawk/dcascade.h	stdint.h
