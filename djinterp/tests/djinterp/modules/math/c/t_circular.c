@@ -2,8 +2,8 @@
 * djinterp [c][math]                                                t_circular.c
 *
 *   Conformance harness for c/math/circular.h, the double family's reduction
-* by pi/2, its wrapping of an angle into one turn (chunk 69, step 55) and
-* its sine and cosine (chunk 71):
+* by pi/2, its wrapping of an angle into one turn (chunk 69, step 55), its
+* sine and cosine (chunk 71) and its tangent (chunk 78):
 *   - wrap_pi and wrap_two_pi exactly the angle at 1,400 bits, rounded, at
 *     every argument of math_tests_circular_refs.h - random ones over every
 *     binade, the doubles nearest a multiple of pi/2, 242 whose angle lies
@@ -53,13 +53,28 @@
 *     value, bit for bit, and the plain sin and cos the same as they;
 *   - the sine's specials: NaN and the infinities give NaN, a zero is its
 *     own sine and its cosine 1, below 2^-26 sin x is x and below 2^-27
-*     cos x is 1.
-*   Where double is evaluated wider than double, a 32-bit x87, the wraps
-* and the sine take their fixed path alone, which must give the same bits,
-* and reduce_half_pi and its forms in doubles refuse to compile: their
-* checks, the pair path's and the first phase's are skipped, and the
-* harness says so, reduce_half_pi_fixed's kept; there the plain sin and cos
-* remain the C library's.
+*     cos x is 1;
+*   - the tangent, correctly rounded (chunk 78): tan_pure and the plain tan
+*     exactly tan x at 1,400 bits, rounded, at every argument of
+*     math_tests_tan_refs.h - random ones over every binade and [-10, 10],
+*     the doubles nearest k pi/2 and k pi/2 + pi/4, 160 at which the first
+*     phase declines and the published hardest cases, the edges - and each
+*     phase alone: the last phase's value is the reference at every
+*     argument from 2^-27, and the first phase's wherever it decides; the
+*     first phase must decline each value within 2^-69 of a midpoint. How
+*     many it decides is printed;
+*   - at two hundred thousand random arguments below 2^40 and twenty
+*     thousand over the whole range, tan_pure the last phase's value, bit
+*     for bit, and the plain tan the same as it;
+*   - the tangent's specials: NaN and the infinities give NaN, a zero is
+*     its own tangent, below 2^-27 tan x is x, and just below 2^-26 it is
+*     not.
+*   Where double is evaluated wider than double, a 32-bit x87, the wraps,
+* the sine and the tangent take their fixed path alone, which must give the
+* same bits, and reduce_half_pi and its forms in doubles refuse to compile:
+* their checks, the pair path's and the first phase's are skipped, and the
+* harness says so, reduce_half_pi_fixed's kept; there the plain sin, cos
+* and tan remain the C library's.
 *
 *   Compiled as C++ from C++14, it checks that every function is a constant
 * expression with the bits it has at run time, through each path. It needs
@@ -75,7 +90,7 @@
 * path:      /tests/djinterp/modules/math/c/t_circular.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.27
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 // std
 #include <float.h>   // DBL_MAX, DBL_MIN, DBL_EPSILON
@@ -92,6 +107,7 @@
 #include "./math_tests_random.h"         // d_tests_seed, d_tests_top ...
 #include "./math_tests_reduce_refs.h"    // g_ref_reduce
 #include "./math_tests_sincos_refs.h"    // g_ref_sincos_random ... _edges
+#include "./math_tests_tan_refs.h"       // g_ref_tan_random ... _edges
 #include "./math_tests_wrap_refs.h"      // g_ref_wrap_hardest
 
 
@@ -100,9 +116,11 @@
 static double (*volatile g_remainder)(double, double) = remainder;
 static double (*volatile g_fmod)(double, double)      = fmod;
 #if D_MATH_LIBRARY_EVERYWHERE
-// and its sin and cos, which the plain names are under D_CFG_MATH_LIBRARY 1
+// and its sin, cos and tan, which the plain names are under
+// D_CFG_MATH_LIBRARY 1
 static double (*volatile g_sin)(double)               = sin;
 static double (*volatile g_cos)(double)               = cos;
+static double (*volatile g_tan)(double)               = tan;
 #endif  // D_MATH_LIBRARY_EVERYWHERE
 
 static long g_checks   = 0;
@@ -1560,6 +1578,158 @@ d_tests_sincos_specials(void)
     return;
 }
 
+// d_tests_tan_group
+//   one group of math_tests_tan_refs.h: tan_pure and the plain tan exactly
+// the reference; the last phase alone the reference at every argument from
+// 2^-27; the first phase the reference wherever it decides, declining where
+// the reference says it must. Prints how many the first phase decides.
+static void
+d_tests_tan_group(
+    const char*                    _name,
+    const struct dj_tests_tan_ref* _refs,
+    size_t                         _count
+)
+{
+    long   first = 0;
+    long   tried = 0;
+    size_t i     = 0;
+
+    for (i = 0; i < _count; ++i)
+    {
+        const double x  = d_tests_value(&_refs[i].x);
+        const double t  = d_tests_value(&_refs[i].t);
+        const double ax = (x < 0.0) ? -x : x;
+
+        D_TESTS_EXPECT(d_tests_same_dbl(d_internal_math_tan_pure_dbl(x), t),
+                       "tan_pure the reference", x);
+#if ( (!D_MATH_DBL_EVAL_WIDE) && (!D_MATH_LIBRARY_EVERYWHERE) )
+        D_TESTS_EXPECT(d_tests_same_dbl(d_math_tan_dbl(x), t),
+                       "the plain tan the reference", x);
+#endif  // !D_MATH_DBL_EVAL_WIDE && !D_MATH_LIBRARY_EVERYWHERE
+
+        // below 2^-27 tan x is x: no phase
+        if (ax < (1.0 / 134217728.0))
+        {
+            continue;
+        }
+
+        D_TESTS_EXPECT(d_tests_same_dbl(d_internal_math_tan_last_dbl(x), t),
+                       "the tangent's last phase alone the reference", x);
+#if !D_MATH_DBL_EVAL_WIDE
+        {
+            const struct dj_internal_math_sincos_result one =
+                d_internal_math_tan_first_dbl(
+                    d_internal_math_sincos_angle_dbl(x));
+
+            ++tried;
+            first += one.decided ? 1 : 0;
+            D_TESTS_EXPECT( (!one.decided) ||
+                            (d_tests_same_dbl(one.value, t)),
+                            "the tangent's first phase, where it decides, "
+                            "the reference", x);
+            D_TESTS_EXPECT( (_refs[i].hard == 0) || (!one.decided),
+                            "the tangent's first phase declines within "
+                            "2^-69 of a midpoint", x);
+        }
+#endif  // !D_MATH_DBL_EVAL_WIDE
+    }
+
+    printf("  tan, %-7s %4lu arguments: the first phase decides %ld of "
+           "%ld\n", _name, (unsigned long)_count, first, tried);
+
+    return;
+}
+
+// d_tests_tan_refs
+//   every group of math_tests_tan_refs.h.
+static void
+d_tests_tan_refs(void)
+{
+    d_tests_tan_group("random", g_ref_tan_random,
+                      D_TESTS_COUNT(g_ref_tan_random));
+    d_tests_tan_group("near", g_ref_tan_near, D_TESTS_COUNT(g_ref_tan_near));
+    d_tests_tan_group("hard", g_ref_tan_hard, D_TESTS_COUNT(g_ref_tan_hard));
+    d_tests_tan_group("edges", g_ref_tan_edges,
+                      D_TESTS_COUNT(g_ref_tan_edges));
+
+    return;
+}
+
+// d_tests_tan_random
+//   tan_pure the last phase's value, bit for bit, at _count random arguments
+// of magnitude 2^-27 to 2^_top; the plain tan the same as it; prints how
+// many the first phase decided.
+static void
+d_tests_tan_random(
+    long   _count,
+    double _top
+)
+{
+    long decided = 0;
+    long tried   = 0;
+    long i       = 0;
+
+    for (i = 0; i < _count; ++i)
+    {
+        const double x = d_tests_log_uniform(-27.0, _top);
+        const double t = d_internal_math_tan_pure_dbl(x);
+
+        D_TESTS_EXPECT(d_tests_same_dbl(t, d_internal_math_tan_last_dbl(x)),
+                       "tan_pure the last phase's value", x);
+#if !D_MATH_DBL_EVAL_WIDE
+#if !D_MATH_LIBRARY_EVERYWHERE
+        D_TESTS_EXPECT(d_tests_same_dbl(d_math_tan_dbl(x), t),
+                       "the plain tan is tan_pure", x);
+#else
+        // under D_CFG_MATH_LIBRARY 1, the library's (S536)
+        D_TESTS_EXPECT(d_tests_same_dbl(d_math_tan_dbl(x), g_tan(x)),
+                       "the plain tan is the library's under "
+                       "D_CFG_MATH_LIBRARY 1", x);
+#endif  // !D_MATH_LIBRARY_EVERYWHERE
+        ++tried;
+        decided += d_internal_math_tan_first_dbl(
+                       d_internal_math_sincos_angle_dbl(x)).decided ? 1 : 0;
+#endif  // !D_MATH_DBL_EVAL_WIDE
+    }
+
+    printf("  tan at %ld random arguments to 2^%.0f: the first phase "
+           "decides %ld of %ld\n", _count, _top, decided, tried);
+
+    return;
+}
+
+// d_tests_tan_specials
+//   NaN and the infinities give NaN; a zero is its own tangent, of its
+// sign; below 2^-27 tan x is x, and from 2^-27 not always.
+static void
+d_tests_tan_specials(void)
+{
+    const double inf = DBL_MAX * 2.0;
+
+    D_TESTS_EXPECT( (isnan(d_internal_math_tan_pure_dbl(inf - inf))) &&
+                    (isnan(d_internal_math_tan_pure_dbl(inf))) &&
+                    (isnan(d_internal_math_tan_pure_dbl(-inf))),
+                    "the tangent of NaN and the infinities: NaN", 0);
+    D_TESTS_EXPECT( (d_tests_same_dbl(d_internal_math_tan_pure_dbl(0.0),
+                                      0.0)) &&
+                    (d_tests_same_dbl(d_internal_math_tan_pure_dbl(-0.0),
+                                      -0.0)),
+                    "a zero is its own tangent, of its sign", 0);
+    D_TESTS_EXPECT( (d_tests_same_dbl(d_internal_math_tan_pure_dbl(-1.0e-300),
+                                      -1.0e-300)) &&
+                    (d_tests_same_dbl(d_internal_math_tan_pure_dbl(DBL_MIN),
+                                      DBL_MIN)) &&
+                    (d_tests_same_dbl(d_internal_math_tan_pure_dbl(7.0e-9),
+                                      7.0e-9)),
+                    "tiny arguments: tan x is x", 0);
+    // just below 2^-26, x^3/3 passes half an ulp: tan x is the next double
+    D_TESTS_EXPECT(d_internal_math_tan_pure_dbl(1.4901161193847655e-08) >
+                   1.4901161193847655e-08,
+                   "below 2^-26 the tangent may round past x", 0);
+
+    return;
+}
+
 #if ( defined(__cplusplus) &&                                                 \
       (__cplusplus >= 201402L) )
 // the wraps as constant expressions: by the pair path, by the far pair
@@ -1600,6 +1770,17 @@ d_tests_sincos_sum(
 }
 
 static constexpr double g_csincos = d_tests_sincos_sum(3.0);
+
+// the tangent as constant expressions: up to pi/4, by the near path, the
+// pairs' path and the far path, by the last phase (the published hardest
+// tangent, which the first phase declines), and the plain tan
+static constexpr double g_ctan_small = d_internal_math_tan_pure_dbl(0.5);
+static constexpr double g_ctan_near  = d_internal_math_tan_pure_dbl(-10.0);
+static constexpr double g_ctan_pair  = d_internal_math_tan_pure_dbl(2.0e7);
+static constexpr double g_ctan_far   = d_internal_math_tan_pure_dbl(1.0e300);
+static constexpr double g_ctan_last  =
+    d_internal_math_tan_pure_dbl(2.0004333457237025e+205);
+static constexpr double g_ctan_plain = d_math_tan_dbl(1.5);
 
 #if !D_MATH_DBL_EVAL_WIDE
 // dj_tests_reduced
@@ -1709,6 +1890,25 @@ d_tests_constant_evaluation(void)
                     (d_tests_same_dbl(g_csincos, d_tests_sincos_sum(v[5]))),
                     "constant evaluation agrees with the run time: the "
                     "sine and cosine, through each path", 0);
+    {
+        volatile double w[6] = { 0.5, -10.0, 2.0e7, 1.0e300,
+                                 2.0004333457237025e+205, 1.5 };
+
+        D_TESTS_EXPECT(
+            (d_tests_same_dbl(g_ctan_small,
+                              d_internal_math_tan_pure_dbl(w[0]))) &&
+            (d_tests_same_dbl(g_ctan_near,
+                              d_internal_math_tan_pure_dbl(w[1]))) &&
+            (d_tests_same_dbl(g_ctan_pair,
+                              d_internal_math_tan_pure_dbl(w[2]))) &&
+            (d_tests_same_dbl(g_ctan_far,
+                              d_internal_math_tan_pure_dbl(w[3]))) &&
+            (d_tests_same_dbl(g_ctan_last,
+                              d_internal_math_tan_pure_dbl(w[4]))) &&
+            (d_tests_same_dbl(g_ctan_plain, d_internal_math_tan_pure_dbl(w[5]))),
+            "constant evaluation agrees with the run time: the tangent, "
+            "through each path", 0);
+    }
 #if !D_MATH_DBL_EVAL_WIDE
     {
         volatile double a = -7.5;
@@ -1802,6 +2002,10 @@ main(void)
     d_tests_sincos_random(200000L, 40.0);
     d_tests_sincos_random(20000L, 1023.99);
     d_tests_sincos_specials();
+    d_tests_tan_refs();
+    d_tests_tan_random(200000L, 40.0);
+    d_tests_tan_random(20000L, 1023.99);
+    d_tests_tan_specials();
 #if ( defined(__cplusplus) &&                                                 \
       (__cplusplus >= 201402L) )
     d_tests_constant_evaluation();

@@ -36,6 +36,12 @@
 * where they call the C library's and sin_pure and cos_pure take the last phase
 * alone. The double sine and cosine are this header's, not elementary.h's:
 * the reduction's headers include elementary.h.
+*   tan_pure is the double nearest tan x at every finite x (chunk 78, S581):
+* the sine's two pairs and their quotient, within 2^-66.8, and where that
+* cannot round, the sine's two series in fixed point and their quotient
+* in big_float.h's big float, within 2^-158.19; tan calls it as sin and
+* cos call theirs. The double tangent is this header's, which tangent.h
+* includes; tangent.h keeps the float and long double ones (S519).
 *
 * HOW TO USE
 * ----------
@@ -50,18 +56,21 @@
 * d_math_wrap_180_dbl and d_math_wrap_360_dbl in (-180, 180] and [0, 360);
 * d_internal_math_sin_pure_dbl and d_internal_math_cos_pure_dbl give sin x and
 * cos x correctly rounded, d_math_sincos_dbl both from one reduction, and
-* d_math_sin_dbl and d_math_cos_dbl are they. Double alone: the double family's
-* work in 6a (S511, chunk 71); the float and long double sine and cosine stay in
-* elementary.h.
+* d_math_sin_dbl and d_math_cos_dbl are they; d_internal_math_tan_pure_dbl gives
+* tan x correctly rounded, and d_math_tan_dbl is it (chunk 78). Double alone:
+* the double family's work in 6a (S511, chunk 71); the float and long double
+* sine and cosine stay in elementary.h, and the float and long double tangent in
+* tangent.h, which includes this header for the double one.
 *
 * OPTIONS
 * -------
 *   d_math_reduce_half_pi_with_dbl takes its path and precision at run time, by
 * values of cfg_circular.h, whatever the knobs say (S564). Elsewhere each
 * function has one body, and its path is the build's (CONFIGURATION); the
-* wraps', the sine's and the cosine's bits are the same at every setting. sin
-* and cos call sin_pure and cos_pure (ruling 12) but where math_common.h's
-* D_CFG_MATH_LIBRARY is 1, where they call the C library's.
+* wraps', the sine's, the cosine's and the tangent's bits are the same at every
+* setting. sin, cos and tan call sin_pure, cos_pure and tan_pure (ruling 12) but
+* where math_common.h's D_CFG_MATH_LIBRARY is 1, where they call the C
+* library's.
 *
 * CONFIGURATION
 * -------------
@@ -70,19 +79,19 @@
 * 2^31, and Payne and Hanek's in doubles past it, the sine reducing in three
 * parts below D_CFG_MATH_REDUCE_NEAR_LIMIT, 2^20, first; or Payne and Hanek's,
 * or the fixed path, at every x; and D_CFG_MATH_SINCOS_FIRST_PHASE, 1, or 0 for
-* the sine's and cosine's last phase alone. It compiles as C, and as C++ from
-* ISO strict C++98; its functions are constant expressions from C++14
-* (math_common.h's D_MATH_FN). Where double is evaluated wider than double, a
-* 32-bit x87, d_math_reduce_half_pi_dbl and its forms in doubles need -msse2
-* -mfpmath=sse, d_math_reduce_half_pi_fixed_dbl, the wraps and sin_pure and
-* cos_pure take their fixed path, which gives the same bits, and sin and cos
-* call the C library's (math_common.h's D_MATH_DBL_EVAL_WIDE).
+* the sine's, cosine's and tangent's last phase alone (S587). It compiles as C,
+* and as C++ from ISO strict C++98; its functions are constant expressions from
+* C++14 (math_common.h's D_MATH_FN). Where double is evaluated wider than
+* double, a 32-bit x87, d_math_reduce_half_pi_dbl and its forms in doubles need
+* -msse2 -mfpmath=sse, d_math_reduce_half_pi_fixed_dbl, the wraps and sin_pure,
+* cos_pure and tan_pure take their fixed path, which gives the same bits, and
+* sin, cos and tan call the C library's (math_common.h's D_MATH_DBL_EVAL_WIDE).
 *
 *
 * path:      /inc/djinterp/modules/math/c/circular.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.27
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -108,7 +117,12 @@ TABLE OF CONTENTS
     3.  The last phase, in fixed point
     4.  sin_pure, cos_pure and sincos
     5.  sin and cos
-4.  ONE NAME FOR EVERY FAMILY (C++)
+4.  THE TANGENT
+    -----------
+    1.  The first phase, in pairs of doubles
+    2.  The last phase, in fixed point
+    3.  tan_pure and tan
+5.  ONE NAME FOR EVERY FAMILY (C++)
 */
 
 #ifndef DJINTERP_C_MATH_CIRCULAR_H
@@ -120,6 +134,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../config/c/cfg_circular.h"  // D_CFG_MATH_REDUCE_*,
                                        // D_CFG_MATH_SINCOS_FIRST_PHASE
+#include "./big_float.h"       // d_internal_math_big_div_dbl, ..._round_dbl
 #include "./dd.h"              // dj_math_dd, d_math_dd_two_sum, ...
 #include "./exponential_d.h"   // d_internal_math_exp_fixed_*_dbl,
                                // d_internal_math_exp_pow2_dbl
@@ -2961,14 +2976,237 @@ d_math_cos_dbl(
 }
 
 
+//==============================================================================
+// 4.  THE TANGENT
+//==============================================================================
+// tan_pure is the double nearest tan x at every finite x, on the sine's
+// reduction and table (S529, S581): tan x = sin r / cos r where x's quadrant
+// is even and -cos r / sin r where it is odd. Below 2^-27 tan x rounds to x
+// (S585). The first phase takes sin r and cos r as the sine's first phase
+// gives them, each within 2^-67.28 of itself, and their quotient as a pair,
+// with its rest: within 2^-66.8 of tan x, relatively (proofs/tan_phase1.py),
+// and rounds where 2^-66 either side rounds one way (S582). The last phase,
+// where it does not, sums sin r's and cos r's series in fixed point as the
+// sine's last phase does, each within 32 units of 2^-224, and divides them in
+// big_float.h's big float: within 2^-158.19 of tan x, relatively
+// (proofs/tan_last.py), and rounds once (S583). The published searches cover
+// every double; their tables give no run past 78 like bits after the round
+// bit, Lefevre and Muller's tangent of 0x1.dffffffffff1fp-22
+// (proofs/tan_hardest.py), so each of their values lies 2^-133 or more of
+// itself from a midpoint, 25 bits past that error. Below 2^4, outside
+// [2^-25, arctan 2], the rest is known but not in those tables, and the
+// margin rests on it: a run past 103 would break it. Where
+// D_CFG_MATH_SINCOS_FIRST_PHASE is 0, and where double is evaluated wider
+// than double, a 32-bit x87, the last phase alone gives the same bits.
+
+
+#if !D_MATH_DBL_EVAL_WIDE
+// 4.1    The first phase, in pairs of doubles
+//------------------------------------------------------------------------------
+// sin r and cos r, the sine's pairs from one reduction (section 3.2); the
+// quotient q = n / d of the two, n the one on top: q's high part their high
+// parts' quotient, its low part the rest n - q d over d's high part, the rest
+// from an exact product, so that the quotient keeps the pairs' precision to
+// 2^-100. Its bound is the two pairs' and the quotient's, whether or not the
+// compiler fuses a product and a sum, which only removes a rounding.
+
+// d_internal_math_tan_first_dbl
+//   the first phase from _a: tan x, decided where the quotient and its bound
+// round alike; |x| >= 2^-27.
+D_MATH_FN struct dj_internal_math_sincos_result
+d_internal_math_tan_first_dbl(
+    struct dj_internal_math_angle_dbl _a
+)
+{
+    struct dj_internal_math_sincos_result result = { false, 0.0 };
+    // sin r with r's sign, and cos r, positive
+    const struct dj_math_dd s = d_internal_math_sincos_pair_dbl(_a.r, false,
+                                                                1.0);
+    const struct dj_math_dd c = d_internal_math_sincos_pair_dbl(_a.r, true,
+                                                                1.0);
+    // tan x = sin r / cos r in the even quadrants, -cos r / sin r in the odd
+    const bool odd = ((_a.quadrant % 2) == 1);
+    const struct dj_math_dd n = odd ? c
+                                    : s;
+    const struct dj_math_dd d = odd ? s
+                                    : c;
+    const double qh = n.high / d.high;
+    // n.high less qh d.high is exact (Sterbenz's lemma); the rest of the
+    // product and the pairs' low parts are far below it
+    const struct dj_math_dd p = d_math_dd_two_product(qh, d.high);
+    const double rest = (((n.high - p.high) - p.low) + n.low) -
+                        (qh * d.low);
+    const struct dj_math_dd q = d_math_dd_fast_two_sum(qh, rest / d.high);
+    const double sign = odd ? -1.0
+                            : 1.0;
+
+    {
+        // 2^-66 of the quotient's high part, an exact product
+        const double err  = ((q.high < 0.0) ? -q.high : q.high) *
+                            (1.0 / 73786976294838206464.0);
+        const double low  = q.high + (q.low - err);
+        const double high = q.high + (q.low + err);
+
+        if (low == high)
+        {
+            result.decided = true;
+            result.value   = sign * low;
+        }
+    }
+
+    return result;
+}
+#endif  // !D_MATH_DBL_EVAL_WIDE
+
+
+// 4.2    The last phase, in fixed point
+//------------------------------------------------------------------------------
+// t = f pi/2 from the reduction's fixed fraction f, or |x| itself up to pi/4,
+// within 3.1 units of 2^-224 (section 3.3); sin t and cos t by the sine's
+// last phase's series, within 32 units each; their quotient in the big
+// float, below the exact one by less than 2^-255 of it, and rounded once:
+// within 2^-158.19 of tan x, nearly all of it sin t's error over sin t at
+// the least |r| of any double, 2^-60.888. Its sign is r's in the even
+// quadrants, the other in the odd.
+
+// d_internal_math_tan_last_dbl
+//   the last phase: tan(_x), _x finite and |_x| >= 2^-27, rounded once.
+D_MATH_FN_COLD double
+d_internal_math_tan_last_dbl(
+    double _x
+)
+{
+    const double ax = (_x < 0.0) ? -_x : _x;
+    struct dj_internal_math_exp_fixed_dbl t = { { 0 } };
+    bool negative = (_x < 0.0);
+    int  quadrant = 0;
+
+    if (ax <= (884279719003555.0 / 1125899906842624.0))
+    {
+        // |x| is a multiple of 2^-79 here, so its fixed form is exact
+        t = d_internal_math_exp_fixed_of_dbl(ax);
+    }
+    else
+    {
+        const struct dj_internal_math_fixed_angle_dbl a =
+            d_internal_math_reduce_fixed_dbl(_x);
+
+        t        = d_internal_math_exp_fixed_mul_dbl(
+                       a.f, d_internal_math_half_pi_fixed_dbl());
+        negative = a.negative;
+        quadrant = a.quadrant;
+    }
+
+    {
+        const struct dj_internal_math_exp_fixed_dbl s =
+            d_internal_math_sincos_series_dbl(t, false);
+        const struct dj_internal_math_exp_fixed_dbl c =
+            d_internal_math_sincos_series_dbl(t, true);
+        const bool odd = ((quadrant % 2) == 1);
+        // tan r = sin t / cos t with r's sign; -cot r = -(cos t / sin t),
+        // the other
+        const struct dj_internal_math_big_dbl q =
+            d_internal_math_big_div_dbl(
+                d_internal_math_big_of_fixed_dbl(odd ? c
+                                                     : s, false, 0),
+                d_internal_math_big_of_fixed_dbl(odd ? s
+                                                     : c, false, 0));
+        const bool minus = (odd != negative);
+
+        return d_internal_math_big_round_dbl(
+                   minus ? d_internal_math_big_neg_dbl(q)
+                         : q);
+    }
+}
+
+
+// 4.3    tan_pure and tan
+//------------------------------------------------------------------------------
+// NaN and the infinities give NaN; a zero is its own tangent, of its sign.
+// The double tangent's library body is tan_pure, as the sine's is (ruling 12,
+// chunk 71); where D_CFG_MATH_LIBRARY is 1, or double is evaluated wider than
+// double, the C library's.
+
+D_MATH_FN double
+d_internal_math_tan_pure_dbl(
+    double _x
+)
+{
+    const double ax = (_x < 0.0) ? -_x : _x;
+
+    // NaN and the infinities
+    if (!(ax <= DBL_MAX))
+    {
+        return d_internal_math_nan_dbl();
+    }
+
+    // below 2^-27, x + x^3/3 lies within half an ulp of x, on x's side of
+    // the midpoint; a zero keeps its sign
+    if (ax < (1.0 / 134217728.0))
+    {
+        return _x;
+    }
+
+#if ( (!D_MATH_DBL_EVAL_WIDE) && D_CFG_MATH_SINCOS_FIRST_PHASE )
+    {
+        const struct dj_internal_math_sincos_result one =
+            d_internal_math_tan_first_dbl(d_internal_math_sincos_angle_dbl(_x));
+
+        if (one.decided)
+        {
+            return one.value;
+        }
+    }
+#endif  // !D_MATH_DBL_EVAL_WIDE && D_CFG_MATH_SINCOS_FIRST_PHASE
+
+    return d_internal_math_tan_last_dbl(_x);
+}
+
+D_MATH_FN_RT double
+d_internal_math_tan_lib_dbl(
+    double _x
+)
+{
+#if !D_MATH_DBL_EVAL_WIDE && !D_MATH_LIBRARY_EVERYWHERE
+    return d_internal_math_tan_pure_dbl(_x);
+#elif defined(__cplusplus)
+    return std::tan(_x);
+#else
+    return tan(_x);
+#endif  // !D_MATH_DBL_EVAL_WIDE && !D_MATH_LIBRARY_EVERYWHERE
+}
+
+// d_math_tan_dbl
+//   function: ours, d_internal_math_tan_pure_dbl, or the C library's body,
+// d_internal_math_tan_lib_dbl, as D_CFG_MATH_LIBRARY says (math_common.h); ours
+// in a C++ constant evaluation (S536).
+D_MATH_FN_EITHER double
+d_math_tan_dbl(
+    double _x
+)
+{
+#if D_MATH_OURS
+    return d_internal_math_tan_pure_dbl(_x);
+#else
+#ifdef D_MATH_CONSTANT_EVALUATED
+    if (D_MATH_CONSTANT_EVALUATED())
+    {
+        return d_internal_math_tan_pure_dbl(_x);
+    }
+#endif  // D_MATH_CONSTANT_EVALUATED
+    return d_internal_math_tan_lib_dbl(_x);
+#endif  // D_MATH_OURS
+}
+
+
 #ifdef __cplusplus
 
 //==============================================================================
-// 4.  ONE NAME FOR EVERY FAMILY (C++)
+// 5.  ONE NAME FOR EVERY FAMILY (C++)
 //==============================================================================
 // C++ only: the double kernels above under the names every family
-// shares, the kernel's own without its family; elementary.h gives
-// the float and long double ones (S519).
+// shares, the kernel's own without its family; elementary.h and
+// tangent.h give the float and long double ones (S519).
 
 
 D_MATH_FN double
@@ -3001,6 +3239,22 @@ d_math_cos(
 )
 {
     return d_math_cos_dbl(_x);
+}
+
+D_MATH_FN double
+d_internal_math_tan_pure(
+    double _x
+)
+{
+    return d_internal_math_tan_pure_dbl(_x);
+}
+
+D_MATH_FN_EITHER double
+d_math_tan(
+    double _x
+)
+{
+    return d_math_tan_dbl(_x);
 }
 
 #endif  // __cplusplus

@@ -13,7 +13,9 @@
 * and rounded once to the family: the correctly rounded value but where the
 * exact one lies within the kernel's error of a midpoint, and so within an
 * ulp of the library's. tan_pure reduces its argument by pi/2 exactly at every
-* finite value, as elementary.h's sine and cosine do.
+* finite value, as elementary.h's sine and cosine do. The double family's
+* tangent is circular.h's, which this header includes: correctly rounded
+* in doubles on its reduction and the sine's table (chunk 78).
 *
 * HOW TO USE
 * ----------
@@ -43,7 +45,7 @@
 * path:      /inc/djinterp/modules/math/c/tangent.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.09
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -61,7 +63,7 @@ TABLE OF CONTENTS
     3.  Two-argument arc-tangent
 3.  THE DOUBLE FAMILY (_d)
     ----------------------
-    1.  Tangent
+    1.  Tangent: circular.h's
     2.  Arc-tangent
     3.  Two-argument arc-tangent
 4.  THE LONG DOUBLE FAMILY (_ld)
@@ -83,6 +85,7 @@ TABLE OF CONTENTS
 #include <float.h>           // FLT_MAX ... LDBL_MAX, LDBL_MANT_DIG
 #include <math.h>            // tanf ... atan2l
 // djinterp
+#include "./circular.h"      // d_internal_math_tan_pure_dbl, d_math_tan_dbl
 #include "./elementary.h"    // d_internal_math_sin_cos_of_ldbl, *_atan_reduced
 #include "./float_order.h"   // d_internal_math_pow2_ldbl
 #include "./math_common.h"   // D_MATH_FN
@@ -534,70 +537,10 @@ d_math_atan2_f(
 
 // 3.1    Tangent
 //------------------------------------------------------------------------------
-// tan_pure is the tangent in pure arithmetic, a constant expression from C++14,
-// at every finite argument: the kernel's pair (section 1.1) rounded once to
-// the family (elementary.h's round_pair). NaN and an infinity give NaN; -0
-// stays -0. tan is the C library's.
-
-D_MATH_FN double
-d_internal_math_tan_pure_dbl(
-    double _x
-)
-{
-    // NaN and the infinities
-    if (!( (_x <= DBL_MAX) &&
-           (_x >= -DBL_MAX) ))
-    {
-        return d_internal_math_nan_dbl();
-    }
-
-    // zero, of either sign, is its own tangent
-    if (_x == (double)0)
-    {
-        return _x;
-    }
-
-    {
-        const struct dj_internal_math_pair_ldbl result =
-            d_internal_math_tan_of_ldbl((long double)_x);
-
-        return d_internal_math_round_pair_dbl(result.high, result.low);
-    }
-}
-
-D_MATH_FN_RT double
-d_internal_math_tan_lib_dbl(
-    double _x
-)
-{
-#ifdef __cplusplus
-    return std::tan(_x);
-#else
-    return tan(_x);
-#endif
-}
-
-// d_math_tan_dbl
-//   function: ours, d_internal_math_tan_pure_dbl, or the C library's body,
-// d_internal_math_tan_lib_dbl, as D_CFG_MATH_LIBRARY says (math_common.h); ours
-// in a C++ constant evaluation (S536).
-D_MATH_FN_EITHER double
-d_math_tan_dbl(
-    double _x
-)
-{
-#if D_MATH_OURS
-    return d_internal_math_tan_pure_dbl(_x);
-#else
-#ifdef D_MATH_CONSTANT_EVALUATED
-    if (D_MATH_CONSTANT_EVALUATED())
-    {
-        return d_internal_math_tan_pure_dbl(_x);
-    }
-#endif  // D_MATH_CONSTANT_EVALUATED
-    return d_internal_math_tan_lib_dbl(_x);
-#endif  // D_MATH_OURS
-}
+// The double family's tan_pure and tan are circular.h's, which this header
+// includes: correctly rounded in doubles on its reduction by pi/2 and the
+// sine's table, the library body calling tan_pure where ruling 12 allows (chunk
+// 78).
 
 // 3.2    Arc-tangent
 //------------------------------------------------------------------------------
@@ -1172,22 +1115,6 @@ d_math_atan2(
 )
 {
     return d_math_atan2_f(_y, _x);
-}
-
-D_MATH_FN double
-d_internal_math_tan_pure(
-    double _x
-)
-{
-    return d_internal_math_tan_pure_dbl(_x);
-}
-
-D_MATH_FN_EITHER double
-d_math_tan(
-    double _x
-)
-{
-    return d_math_tan_dbl(_x);
 }
 
 D_MATH_FN double

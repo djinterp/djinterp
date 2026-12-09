@@ -195,7 +195,7 @@ def overload(qual, ret, name, target, params):
 def overload_section(title, specs, families=("f", "d", "ld"), elsewhere=()):
     """the C++-only section: every spec, for each of <families>; a spec in
     <elsewhere> without its double overload, which the header that holds
-    the double kernel gives (circular.h, the double sin and cos)."""
+    the double kernel gives (circular.h, the double sin, cos and tan)."""
     out = ["", "", "#ifdef __cplusplus", "",
            "//" + "=" * 78,
            "// " + title,
@@ -205,8 +205,8 @@ def overload_section(title, specs, families=("f", "d", "ld"), elsewhere=()):
            "// serves float, double and long double alike (S519).", "", ""]
     if tuple(families) == ("d",):
         out[-5:-2] = ["// C++ only: the double kernels above under the names every family",
-                      "// shares, the kernel's own without its family; elementary.h gives",
-                      "// the float and long double ones (S519)."]
+                      "// shares, the kernel's own without its family; elementary.h and",
+                      "// tangent.h give the float and long double ones (S519)."]
     for suffix, ctype, prefix, prose in FAMILIES:
         if suffix not in families:
             continue

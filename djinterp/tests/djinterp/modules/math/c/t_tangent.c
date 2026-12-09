@@ -15,8 +15,11 @@
 * computation: the tangent next to its pole, the arc-tangent at its table's
 * boundaries and past 2^60, and the arguments whose long double result lands
 * on a double's rounding midpoint, where converting it would round the wrong
-* way. For long double, a million arguments each, within two ulps of tanl
-* (glibc's own is not always within one) and one of atanl.
+* way. The double tan_pure is circular.h's since chunk 78, correctly
+* rounded, which t_circular.c checks against references at 1,400 bits; it
+* keeps these checks here too. For long double, a million arguments each,
+* within two ulps of tanl (glibc's own is not always within one) and one of
+* atanl.
 *
 *   atan2_pure, the two-argument arc-tangent: for float, the correctly rounded
 * result at a million random pairs, half of them random patterns (NaN, the
@@ -44,7 +47,7 @@
 * path:      /tests/djinterp/modules/math/c/t_tangent.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.09
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 // std
 #include <float.h>   // FLT_MAX, DBL_MAX, LDBL_MAX, LDBL_MANT_DIG

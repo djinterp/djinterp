@@ -395,7 +395,7 @@ TABLE OF CONTENTS
     3.  Two-argument arc-tangent
 3.  THE DOUBLE FAMILY (_d)
     ----------------------
-    1.  Tangent
+    1.  Tangent: circular.h's
     2.  Arc-tangent
     3.  Two-argument arc-tangent
 4.  THE LONG DOUBLE FAMILY (_ld)
@@ -417,6 +417,7 @@ TABLE OF CONTENTS
 #include <float.h>           // FLT_MAX ... LDBL_MAX, LDBL_MANT_DIG
 #include <math.h>            // tanf ... atan2l
 // djinterp
+#include "./circular.h"      // d_math_tan_c_dbl, d_math_tan_dbl
 #include "./elementary.h"    // d_internal_math_sin_cos_of_ldbl, *_atan_reduced
 #include "./float_order.h"   // d_internal_math_pow2_ldbl
 #include "./math_common.h"   // D_MATH_FN
@@ -425,6 +426,18 @@ TABLE OF CONTENTS
 TANGENT_TAIL = r"""
 
 #endif  // DJINTERP_C_MATH_TANGENT_H
+"""
+
+# the double tan is circular.h's (S581): its C++ overloads too
+TANGENT_DOUBLE = ("d_math_tan_c_dbl", "d_math_tan_dbl")
+
+TANGENT_D_TAN = r"""// 3.1    Tangent
+//------------------------------------------------------------------------------
+// The double family's tan_c and tan are circular.h's, which this header
+// includes: correctly rounded in doubles on its reduction by pi/2 and the
+// sine's table, the library body calling tan_c where ruling 12 allows (chunk
+// 78).
+
 """
 
 TANGENT_OVERLOADS = [
@@ -451,9 +464,11 @@ def tangent():
         "and rounded once to the family: the correctly rounded value but where the",
         "exact one lies within the kernel's error of a midpoint, and so within an",
         "ulp of the library's. tan_c reduces its argument by pi/2 exactly at every",
-        "finite value, as elementary.h's sine and cosine do.",
+        "finite value, as elementary.h's sine and cosine do. The double family's",
+        "tangent is circular.h's, which this header includes: correctly rounded",
+        "in doubles on its reduction and the sine's table (chunk 78).",
     ]
-    text = banner("tangent.h", lines, "2026.10.09", "2026.12.03")
+    text = banner("tangent.h", lines, "2026.10.09", "2026.12.05")
     text += "\n" + TANGENT_HEAD
     text += TANGENT_KERNELS
     for i, (suffix, ctype, prefix, prose) in enumerate(FAMILIES):
@@ -463,7 +478,15 @@ def tangent():
         body = body.replace("@CATAN2@", {"float": "atan2f", "double": "atan2", "long double": "atan2l"}[ctype])
         body = body.replace("@CATAN@", {"float": "atanf", "double": "atan", "long double": "atanl"}[ctype])
         body = body.replace("@COPYSIGN@", {"float": "__builtin_copysignf", "double": "__builtin_copysign", "long double": "__builtin_copysignl"}[ctype])
+        # the double family's tangent is circular.h's, correctly rounded in
+        # doubles on its reduction and the sine's table (chunk 78): its
+        # functions give way to a word on where they are
+        if suffix == "d":
+            cut = body.index("// 3.1    Tangent")
+            end = body.index("// 3.2    Arc-tangent")
+            body = body[:cut] + TANGENT_D_TAN + body[end:]
         text += instantiate(body, suffix, ctype, prefix, prose)
-    text += overload_section("5.  ONE NAME FOR EVERY FAMILY (C++)", TANGENT_OVERLOADS)
+    text += overload_section("5.  ONE NAME FOR EVERY FAMILY (C++)", TANGENT_OVERLOADS,
+                             elsewhere=TANGENT_DOUBLE)
     text += TANGENT_TAIL
     return text

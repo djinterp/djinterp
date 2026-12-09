@@ -2,15 +2,15 @@
 * djinterp [c][math]                                              cfg_circular.h
 *
 *   Build-time configuration of the double family's reduction by pi/2, its
-* wrapping of an angle into one turn and its sine and cosine
+* wrapping of an angle into one turn and its sine, cosine and tangent
 * (c/math/circular.h): which path reduces x, how far each reaches, and
-* whether the sine and cosine try their first phase (S563). Every path keeps
-* its bound, so a knob chooses how a value is found, never which: the wraps,
-* sin and cos are the correctly rounded values at every setting, the same
-* bits, and d_math_reduce_half_pi_dbl's pair is within 2^-102 of r whichever
-* path gave it. d_math_reduce_half_pi_with_dbl takes a path and a precision
-* call by call at run time, by the values below, whatever the knobs say
-* (S564).
+* whether the sine, cosine and tangent try their first phase (S563, S587).
+* Every path keeps its bound, so a knob chooses how a value is found, never
+* which: the wraps, sin, cos and tan are the correctly rounded values at
+* every setting, the same bits, and d_math_reduce_half_pi_dbl's pair is
+* within 2^-102 of r whichever path gave it. d_math_reduce_half_pi_with_dbl
+* takes a path and a precision call by call at run time, by the values
+* below, whatever the knobs say (S564).
 *   D_CFG_MATH_REDUCE_PATH is enumerated: it names one of its values, and is
 * refused otherwise. The two limits are counts, each refused outside its
 * range; D_CFG_MATH_SINCOS_FIRST_PHASE is 0 or 1. Each is #ifndef-guarded,
@@ -29,7 +29,7 @@
 * first include of circular.h, with -D, in cfg_custom.h or in the including
 * file: -DD_CFG_MATH_REDUCE_PATH=D_CFG_MATH_REDUCE_PATH_FIXED reduces every x
 * by the fixed path, in integers alone; -DD_CFG_MATH_SINCOS_FIRST_PHASE=0
-* gives sin and cos by their last phase alone.
+* gives sin, cos and tan by their last phase alone.
 *
 * OPTIONS
 * -------
@@ -42,21 +42,22 @@
 * -------------
 *   D_CFG_MATH_REDUCE_PATH: D_CFG_MATH_REDUCE_PATH_AUTOMATIC, the default,
 * Cody and Waite's way below D_CFG_MATH_REDUCE_PAIR_LIMIT and Payne and
-* Hanek's in doubles past it, the sine and cosine reducing in three parts
-* below D_CFG_MATH_REDUCE_NEAR_LIMIT first; D_CFG_MATH_REDUCE_PATH_PAYNE_HANEK,
-* Payne and Hanek's in doubles at every x; or D_CFG_MATH_REDUCE_PATH_FIXED,
-* the fixed path at every x. D_CFG_MATH_REDUCE_PAIR_LIMIT: from 0 to 2^31,
-* 2^31 by default; D_CFG_MATH_REDUCE_NEAR_LIMIT: from 0 to 2^20, 2^20 by
-* default; 0 turns that way off. D_CFG_MATH_SINCOS_FIRST_PHASE: 1, the
-* default, or 0, the last phase alone, as where double is evaluated wider
-* than double. There, a 32-bit x87, the wraps, sin and cos take their fixed
-* path whatever the knobs say.
+* Hanek's in doubles past it, the sine, cosine and tangent reducing in three
+* parts below D_CFG_MATH_REDUCE_NEAR_LIMIT first;
+* D_CFG_MATH_REDUCE_PATH_PAYNE_HANEK, Payne and Hanek's in doubles at every
+* x; or D_CFG_MATH_REDUCE_PATH_FIXED, the fixed path at every x.
+* D_CFG_MATH_REDUCE_PAIR_LIMIT: from 0 to 2^31, 2^31 by default;
+* D_CFG_MATH_REDUCE_NEAR_LIMIT: from 0 to 2^20, 2^20 by default; 0 turns
+* that way off. D_CFG_MATH_SINCOS_FIRST_PHASE: 1, the default, or 0, the
+* last phase alone, as where double is evaluated wider than double. There, a
+* 32-bit x87, the wraps, sin, cos and tan take their fixed path whatever the
+* knobs say.
 *
 *
 * path:      /inc/djinterp/modules/math/config/c/cfg_circular.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.04
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -192,9 +193,9 @@ TABLE OF CONTENTS
 
 // 2.4
 // D_CFG_MATH_SINCOS_FIRST_PHASE
-//   knob: 1, the default, the sine and cosine try their first phase, in pairs
-// of doubles, before the last; 0, the last phase alone, in fixed point,
-// every argument at its cost.
+//   knob: 1, the default, the sine, cosine and tangent try their first
+// phase, in pairs of doubles, before the last; 0, the last phase alone, in
+// fixed point, every argument at its cost.
 #ifndef D_CFG_MATH_SINCOS_FIRST_PHASE
     #define D_CFG_MATH_SINCOS_FIRST_PHASE 1
 #endif  // D_CFG_MATH_SINCOS_FIRST_PHASE

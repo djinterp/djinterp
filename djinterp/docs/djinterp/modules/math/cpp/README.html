@@ -2256,6 +2256,36 @@ eight builds, fused among them, give the same bits (S578). A value takes
 is proposed for a chunk of its own after the interfaces' freeze (S579).
 Cut on chunk 76's tip, for the window of 2026.12.09; step 55 is done
 (S580).</p>
+<p><strong>The tangent correctly rounded.</strong> Chunk 78 (S581 to
+S590), as S529 planned it, with S523's first group; the owner's rulings
+of 2026.12.05 at 07:27 took chunk 77's decisions and were the go for it.
+The double tan_pure (<code>d_internal_math_tan_pure_dbl</code>) is the
+double nearest tan x at every finite x, <code>circular.h</code>'s now,
+beside the sine: tan x = sin r / cos r where x's quadrant is even and
+-cos r / sin r where it is odd, from the sine's reduction and table;
+<code>tangent.h</code> keeps the float and long double tangents and
+includes <code>circular.h</code> for the double one (S581). A first
+phase takes the sine's two pairs and their quotient as a pair, within
+2^-66.8, and decides all but some 1 in 5,500 random arguments (S582); a
+last phase sums the sine's two series in fixed point and divides them in
+a big float, within 2^-158.19, 25 bits inside every value the published
+searches' tables give, the hardest Lefèvre and Muller's tangent of
+0x1.dffffffffff1fp-22, 78 like bits after the round bit (S583). The big
+float is <code>modules/math/c/big_float.h</code> now, out of
+<code>stumpff.h</code>, which includes it with <code>circular.h</code>
+(S584). Below 2^-27 tan x is x (S585). The plain double tan is tan_pure,
+about twice glibc's time past pi/4 and four times within it, where
+glibc's takes 5 to 8 ns, as the sine is there; chunk 77's took five to
+seven times longer; the C library's on the x87, and under
+<code>D_CFG_MATH_LIBRARY</code> 1; a reified term's tan is the
+expression's, bit for bit (S586). <code>cfg_circular.h</code>'s knobs
+govern it as they do the sine (S587). <code>t_circular.c</code> checks
+it against <code>math_tests_tan_refs.h</code>, 1,120 arguments at 1,400
+bits, 180 of them hard, and each phase alone; nine builds, the x87 among
+them, give the same bits (S588). A cheaper first phase on [-pi/4, pi/4]
+for the sine, cosine and tangent is proposed for after the interfaces'
+freeze (S589). Cut on chunk 77's tip, for the window of 2026.12.09
+(S590).</p>
 <p><strong>Decimal text.</strong> <code>decimal.h</code> reads a decimal
 number of any length as the nearest <code>float</code>,
 <code>double</code> or <code>long double</code>, ties to even, whatever
@@ -2323,13 +2353,17 @@ is unordered with everything, as a NaN is.</p>
                        the double sin, cos and sincos correctly rounded,
                        sin&#39;s and cos&#39;s library bodies those (chunk 71);
                        each path by name, the knobs&#39; path, a precision at
-                       run time (chunk 76)
+                       run time (chunk 76); the double tan correctly
+                       rounded, tan&#39;s library body that (chunk 78)
+  big_float.h          a float of 256 bits on integers alone, which
+                       stumpff.h and the tangent share (chunks 77 and 78)
   stumpff.h            the double Stumpff functions c0 to c7, correctly
                        rounded where the bound decides, one or a batch
                        (chunk 77)
   self_test.h          the double family&#39;s start-up self-test; whether the
                        build fuses (chunk 51)
-  tangent.h            tan, atan, atan2
+  tangent.h            tan, atan, atan2; the double tan is circular.h&#39;s
+                       (chunk 78)
   hyperbolic.h         sinh, cosh, tanh, asinh, acosh, atanh
   power.h              cbrt, pow, hypot
   remainder.h          fmod, remainder, remquo
@@ -2958,13 +2992,14 @@ chunk 71's after chunk 70's (S530); chunks 70 to 73 landed in his main
 by 2026.11.29 (<code>37afdd7f</code>), and chunk 74's goes over his main
 of 2026.12.03, after the module move (<code>a3be66d2</code>, S557),
 chunk 75's after chunk 74's (S562), chunk 76's after chunk 75's (S569),
-and chunk 77's after chunk 76's (S580). From 2026.11.18 the lane's notes
-and deliveries go out once a day. From 2026.11.26 the module's documents
-are HTML pages in <code>docs/djinterp/modules/math/cpp/</code>, as the
-owner's rule on file kinds has them; the lane keeps their Markdown with
-its records and writes each page from it by pandoc and the tree's hyphen
-pass, as his conversion did, the pages of his main coming out byte for
-byte (S510).</p>
+chunk 77's after chunk 76's (S580), and chunk 78's after chunk 77's
+(S590). From 2026.11.18 the lane's notes and deliveries go out once a
+day. From 2026.11.26 the module's documents are HTML pages in
+<code>docs/djinterp/modules/math/cpp/</code>, as the owner's rule on
+file kinds has them; the lane keeps their Markdown with its records and
+writes each page from it by pandoc and the tree's hyphen pass, as his
+conversion did, the pages of his main coming out byte for byte
+(S510).</p>
 <p>Outside <code>modules/math/cpp/</code>, <code>modules/math/c/</code>
 and their tests, this lane changed:</p>
 <ul>
