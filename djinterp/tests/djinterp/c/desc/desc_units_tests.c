@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/c/desc/desc_units_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 #include "./desc_tests.h"  // corresponding header
@@ -278,9 +278,9 @@ static const struct dj_desc_field d_tests_shelf_fields[] =
 };
 #endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_FACTS
 
-// d_desc_type_dj_tests_shelf
+// dj_desc_type_dj_tests_shelf
 //   constant: the shelf's description.
-static const struct dj_desc_type d_desc_type_dj_tests_shelf =
+static const struct dj_desc_type dj_desc_type_dj_tests_shelf =
 {
     "shelf",
     "shelf",

@@ -43,7 +43,7 @@
 * path:      /inc/djinterp/c/desc/of/mem_desc.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
@@ -87,49 +87,49 @@ D_EXTERN_C_BEGIN
 // 1.  DESCRIPTIONS
 //==============================================================================
 //   Each is named for D_DESC_OF: D_DESC_OF(dj_arena) is
-// &d_desc_type_dj_arena. Each type's name is the scope of its options:
+// &dj_desc_type_dj_arena. Each type's name is the scope of its options:
 // desc.arena.ring, once d_desc_declare has declared it.
 
 // 1.1    Arenas
 //------------------------------------------------------------------------------
-// d_desc_type_dj_arena
+// dj_desc_type_dj_arena
 //   constant: an arena: "an arena with 4096 of 65536 bytes used". Its facts:
 // used, capacity, region_count, max_bytes, align, next_bytes, fixed,
 // caller_buffer, growth and source; its contents, where memory keeps them, the
 // arena's tally, under "stats".
-extern const struct dj_desc_type d_desc_type_dj_arena;
+extern const struct dj_desc_type dj_desc_type_dj_arena;
 
 // 1.2    Pools
 //------------------------------------------------------------------------------
-// d_desc_type_dj_pool
+// dj_desc_type_dj_pool
 //   constant: a pool: "a pool of 32-byte slots, with 3 of 64 slots in use". Its
 // facts: live, capacity, slot_size, policy, max_slots, free_count, block_count,
 // slots_per_block, stride, align and source; its contents, as the arena's.
-extern const struct dj_desc_type d_desc_type_dj_pool;
+extern const struct dj_desc_type dj_desc_type_dj_pool;
 
 // 1.3    Sources
 //------------------------------------------------------------------------------
-// d_desc_type_dj_mem_source
+// dj_desc_type_dj_mem_source
 //   constant: a memory source: "a memory source named malloc", or "an unset
 // memory source", for which the configured default stands in. Its facts: set,
 // name and reallocates.
-extern const struct dj_desc_type d_desc_type_dj_mem_source;
+extern const struct dj_desc_type dj_desc_type_dj_mem_source;
 
 // 1.4    Blocks
 //------------------------------------------------------------------------------
-// d_desc_type_dj_mem_block
+// dj_desc_type_dj_mem_block
 //   constant: a memory block, a view of bytes: "a memory block with 64 bytes".
 // Its fact: size.
-extern const struct dj_desc_type d_desc_type_dj_mem_block;
+extern const struct dj_desc_type dj_desc_type_dj_mem_block;
 
 // 1.5    Statistics
 //------------------------------------------------------------------------------
-// d_desc_type_dj_mem_stats
+// dj_desc_type_dj_mem_stats
 //   constant: an allocation tally: "an allocation tally with 4096 live bytes in
 // 12 allocations". Its facts: bytes_live, live_count, bytes_reserved,
 // bytes_committed, acquire_count, release_count and upstream_count, and, where
 // memory keeps peaks, peak_bytes_live and peak_live_count.
-extern const struct dj_desc_type d_desc_type_dj_mem_stats;
+extern const struct dj_desc_type dj_desc_type_dj_mem_stats;
 
 #endif  // D_INTERNAL_DESC_OF_MEMORY
 

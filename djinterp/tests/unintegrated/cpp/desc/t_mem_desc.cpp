@@ -17,7 +17,7 @@
 * path:      /tests/unintegrated/cpp/desc/t_mem_desc.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 // std
@@ -107,9 +107,9 @@ main()
     uint32_t             ring;
 
     std::printf("  units and names, from the C descriptions\n");
-    D_TESTS_CHECK(&units<dj_arena>::type() == &d_desc_type_dj_arena);
+    D_TESTS_CHECK(&units<dj_arena>::type() == &dj_desc_type_dj_arena);
     D_TESTS_CHECK(&units<dj_pool>::type() == D_DESC_OF(dj_pool));
-    D_TESTS_CHECK(&units<dj_mem_stats>::type() == &d_desc_type_dj_mem_stats);
+    D_TESTS_CHECK(&units<dj_mem_stats>::type() == &dj_desc_type_dj_mem_stats);
     D_TESTS_CHECK(std::strcmp(type_name<dj_arena>::text(), "arena") == 0);
     D_TESTS_CHECK(std::strcmp(type_name<dj_mem_stats>::text(),
                               "allocation tally") == 0);

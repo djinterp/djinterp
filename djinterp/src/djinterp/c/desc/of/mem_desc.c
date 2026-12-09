@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/desc/of/mem_desc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 #include "../../../../../inc/djinterp/c/desc/of/mem_desc.h"  // corresponding
@@ -99,7 +99,7 @@ d_internal_mem_desc_stats_contents(
         return (_sink->stopped != 0u) ? 1 : 0;
     }
 
-    stopped = d_desc_facts(&d_desc_type_dj_mem_stats, _stats, _sink);
+    stopped = d_desc_facts(&dj_desc_type_dj_mem_stats, _stats, _sink);
     d_desc_leave(_sink);
 
     return ( (stopped > 0) || (_sink->stopped != 0u) ) ? 1 : 0;
@@ -229,7 +229,7 @@ static const struct dj_desc_op D_MEM_DESC_OPS_STATS_PEAK[] =
 static const struct dj_desc_op D_MEM_DESC_OPS_TALLY[] =
     { D_DESC_T("allocation tally"), D_DESC_END };
 
-static const struct dj_desc_unit d_internal_mem_desc_stats_units[] =
+static const struct dj_desc_unit dj_internal_mem_desc_stats_units[] =
 {
 #if D_DESC_BUILT(LINE, STATE)
     D_DESC_UNIT(D_DESC_RING_LINE, D_DESC_LAYER_STATE, D_DESC_SLOT_CONDITION,
@@ -257,7 +257,7 @@ static const struct dj_desc_unit d_internal_mem_desc_stats_units[] =
 #endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS
 
 #if D_CFG_DESC_ENABLED && D_CFG_DESC_FACTS
-static const struct dj_desc_field d_internal_mem_desc_stats_fields[] =
+static const struct dj_desc_field dj_internal_mem_desc_stats_fields[] =
 {
     D_DESC_FIELD("bytes_live", "live bytes", D_DESC_LAYER_STATE, 0u,
                  D_DESC_TRUTH_OBSERVED),
@@ -283,12 +283,12 @@ static const struct dj_desc_field d_internal_mem_desc_stats_fields[] =
 };
 #endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_FACTS
 
-const struct dj_desc_type d_desc_type_dj_mem_stats =
+const struct dj_desc_type dj_desc_type_dj_mem_stats =
 {
     "mem_stats",
     "allocation tally",
-    D_DESC_UNITS_TABLE(d_internal_mem_desc_stats_units),
-    D_DESC_FIELDS_TABLE(d_internal_mem_desc_stats_fields),
+    D_DESC_UNITS_TABLE(dj_internal_mem_desc_stats_units),
+    D_DESC_FIELDS_TABLE(dj_internal_mem_desc_stats_fields),
     d_internal_mem_desc_stats_plan,
     d_internal_mem_desc_stats_read,
     NULL
@@ -353,7 +353,7 @@ static const struct dj_desc_op D_MEM_DESC_OPS_BLOCK_BYTES[] =
 static const struct dj_desc_op D_MEM_DESC_OPS_BLOCK[] =
     { D_DESC_T("memory block"), D_DESC_END };
 
-static const struct dj_desc_unit d_internal_mem_desc_block_units[] =
+static const struct dj_desc_unit dj_internal_mem_desc_block_units[] =
 {
 #if D_DESC_BUILT(LINE, STATE)
     D_DESC_UNIT(D_DESC_RING_LINE, D_DESC_LAYER_STATE, D_DESC_SLOT_CONDITION,
@@ -369,19 +369,19 @@ static const struct dj_desc_unit d_internal_mem_desc_block_units[] =
 #endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS
 
 #if D_CFG_DESC_ENABLED && D_CFG_DESC_FACTS
-static const struct dj_desc_field d_internal_mem_desc_block_fields[] =
+static const struct dj_desc_field dj_internal_mem_desc_block_fields[] =
 {
     D_DESC_FIELD("size", "bytes", D_DESC_LAYER_STATE, 0u,
                  D_DESC_TRUTH_OBSERVED)
 };
 #endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_FACTS
 
-const struct dj_desc_type d_desc_type_dj_mem_block =
+const struct dj_desc_type dj_desc_type_dj_mem_block =
 {
     "mem_block",
     "memory block",
-    D_DESC_UNITS_TABLE(d_internal_mem_desc_block_units),
-    D_DESC_FIELDS_TABLE(d_internal_mem_desc_block_fields),
+    D_DESC_UNITS_TABLE(dj_internal_mem_desc_block_units),
+    D_DESC_FIELDS_TABLE(dj_internal_mem_desc_block_fields),
     d_internal_mem_desc_block_plan,
     d_internal_mem_desc_block_read,
     NULL
@@ -496,7 +496,7 @@ static const struct dj_desc_op D_MEM_DESC_OPS_SOURCE_REALLOC[] =
 static const struct dj_desc_op D_MEM_DESC_OPS_SOURCE[] =
     { D_DESC_T("memory source"), D_DESC_END };
 
-static const struct dj_desc_unit d_internal_mem_desc_source_units[] =
+static const struct dj_desc_unit dj_internal_mem_desc_source_units[] =
 {
 #if D_DESC_BUILT(LINE, STATE)
     D_DESC_UNIT(D_DESC_RING_LINE, D_DESC_LAYER_STATE, D_DESC_SLOT_CONDITION,
@@ -523,7 +523,7 @@ static const struct dj_desc_unit d_internal_mem_desc_source_units[] =
 #endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS
 
 #if D_CFG_DESC_ENABLED && D_CFG_DESC_FACTS
-static const struct dj_desc_field d_internal_mem_desc_source_fields[] =
+static const struct dj_desc_field dj_internal_mem_desc_source_fields[] =
 {
     D_DESC_FIELD("set", "set", D_DESC_LAYER_STATE, 0u,
                  D_DESC_TRUTH_OBSERVED),
@@ -534,12 +534,12 @@ static const struct dj_desc_field d_internal_mem_desc_source_fields[] =
 };
 #endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_FACTS
 
-const struct dj_desc_type d_desc_type_dj_mem_source =
+const struct dj_desc_type dj_desc_type_dj_mem_source =
 {
     "mem_source",
     "memory source",
-    D_DESC_UNITS_TABLE(d_internal_mem_desc_source_units),
-    D_DESC_FIELDS_TABLE(d_internal_mem_desc_source_fields),
+    D_DESC_UNITS_TABLE(dj_internal_mem_desc_source_units),
+    D_DESC_FIELDS_TABLE(dj_internal_mem_desc_source_fields),
     d_internal_mem_desc_source_plan,
     d_internal_mem_desc_source_read,
     NULL
@@ -811,7 +811,7 @@ static const struct dj_desc_op D_MEM_DESC_OPS_ARENA_SOURCE[] =
 static const struct dj_desc_op D_MEM_DESC_OPS_ARENA[] =
     { D_DESC_T("arena"), D_DESC_END };
 
-static const struct dj_desc_unit d_internal_mem_desc_arena_units[] =
+static const struct dj_desc_unit dj_internal_mem_desc_arena_units[] =
 {
 #if D_DESC_BUILT(LINE, STATE)
     D_DESC_UNIT(D_DESC_RING_LINE, D_DESC_LAYER_STATE, D_DESC_SLOT_CONDITION,
@@ -856,7 +856,7 @@ static const struct dj_desc_unit d_internal_mem_desc_arena_units[] =
 #endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS
 
 #if D_CFG_DESC_ENABLED && D_CFG_DESC_FACTS
-static const struct dj_desc_field d_internal_mem_desc_arena_fields[] =
+static const struct dj_desc_field dj_internal_mem_desc_arena_fields[] =
 {
     D_DESC_FIELD("used", "bytes used", D_DESC_LAYER_STATE, 0u,
                  D_DESC_TRUTH_OBSERVED),
@@ -881,12 +881,12 @@ static const struct dj_desc_field d_internal_mem_desc_arena_fields[] =
 };
 #endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_FACTS
 
-const struct dj_desc_type d_desc_type_dj_arena =
+const struct dj_desc_type dj_desc_type_dj_arena =
 {
     "arena",
     "arena",
-    D_DESC_UNITS_TABLE(d_internal_mem_desc_arena_units),
-    D_DESC_FIELDS_TABLE(d_internal_mem_desc_arena_fields),
+    D_DESC_UNITS_TABLE(dj_internal_mem_desc_arena_units),
+    D_DESC_FIELDS_TABLE(dj_internal_mem_desc_arena_fields),
     d_internal_mem_desc_arena_plan,
     d_internal_mem_desc_arena_read,
     D_MEM_DESC_ARENA_CONTENTS
@@ -1103,7 +1103,7 @@ static const struct dj_desc_op D_MEM_DESC_OPS_POOL_SOURCE[] =
 static const struct dj_desc_op D_MEM_DESC_OPS_POOL[] =
     { D_DESC_T("pool"), D_DESC_END };
 
-static const struct dj_desc_unit d_internal_mem_desc_pool_units[] =
+static const struct dj_desc_unit dj_internal_mem_desc_pool_units[] =
 {
 #if D_DESC_BUILT(LINE, STATE)
     D_DESC_UNIT(D_DESC_RING_LINE, D_DESC_LAYER_STATE, D_DESC_SLOT_CONDITION,
@@ -1156,7 +1156,7 @@ static const struct dj_desc_unit d_internal_mem_desc_pool_units[] =
 #endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS
 
 #if D_CFG_DESC_ENABLED && D_CFG_DESC_FACTS
-static const struct dj_desc_field d_internal_mem_desc_pool_fields[] =
+static const struct dj_desc_field dj_internal_mem_desc_pool_fields[] =
 {
     D_DESC_FIELD("live", "slots in use", D_DESC_LAYER_STATE, 0u,
                  D_DESC_TRUTH_OBSERVED),
@@ -1183,12 +1183,12 @@ static const struct dj_desc_field d_internal_mem_desc_pool_fields[] =
 };
 #endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_FACTS
 
-const struct dj_desc_type d_desc_type_dj_pool =
+const struct dj_desc_type dj_desc_type_dj_pool =
 {
     "pool",
     "pool",
-    D_DESC_UNITS_TABLE(d_internal_mem_desc_pool_units),
-    D_DESC_FIELDS_TABLE(d_internal_mem_desc_pool_fields),
+    D_DESC_UNITS_TABLE(dj_internal_mem_desc_pool_units),
+    D_DESC_FIELDS_TABLE(dj_internal_mem_desc_pool_fields),
     d_internal_mem_desc_pool_plan,
     d_internal_mem_desc_pool_read,
     D_MEM_DESC_POOL_CONTENTS

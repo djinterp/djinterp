@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/desc/of/filesys_desc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 #include "../../../../../inc/djinterp/c/desc/of/filesys_desc.h"  // header
@@ -407,7 +407,7 @@ static const struct dj_desc_op D_FS_DESC_OPS_LINKS[] =
     D_DESC_UNIT(D_DESC_RING_NAME, D_DESC_LAYER_TYPE, D_DESC_SLOT_NOUN,         \
                 D_FS_DESC_KIND_BIT(kind_), 0u, (ops_))
 
-static const struct dj_desc_unit d_internal_fs_desc_stat_units[] =
+static const struct dj_desc_unit dj_internal_fs_desc_stat_units[] =
 {
 #if D_DESC_BUILT(LINE, STATE)
     D_DESC_UNIT(D_DESC_RING_LINE, D_DESC_LAYER_STATE, D_DESC_SLOT_CONDITION,
@@ -453,7 +453,7 @@ static const struct dj_desc_unit d_internal_fs_desc_stat_units[] =
     D_DESC_FIELD((key_), (label_), (layer_), (importance_),                    \
                  D_DESC_TRUTH_OBSERVED)
 
-static const struct dj_desc_field d_internal_fs_desc_stat_fields[] =
+static const struct dj_desc_field dj_internal_fs_desc_stat_fields[] =
 {
     D_FS_DESC_SEEN("kind", "kind", D_DESC_LAYER_TYPE, 0u),
     D_FS_DESC_SEEN("size", "bytes", D_DESC_LAYER_STATE, 0u),
@@ -477,24 +477,24 @@ static const struct dj_desc_field d_internal_fs_desc_stat_fields[] =
 #endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_FACTS
 
 #if D_FILE_64_IS_AVAILABLE
-const struct dj_desc_type d_desc_type_dj_stat64_t =
+const struct dj_desc_type dj_desc_type_dj_stat64_t =
 {
     "stat64",
     "file status",
-    D_DESC_UNITS_TABLE(d_internal_fs_desc_stat_units),
-    D_DESC_FIELDS_TABLE(d_internal_fs_desc_stat_fields),
+    D_DESC_UNITS_TABLE(dj_internal_fs_desc_stat_units),
+    D_DESC_FIELDS_TABLE(dj_internal_fs_desc_stat_fields),
     d_internal_fs_desc_stat64_plan,
     d_internal_fs_desc_stat64_read,
     NULL
 };
 #endif  // D_FILE_64_IS_AVAILABLE
 
-const struct dj_desc_type d_desc_type_dj_stat32_t =
+const struct dj_desc_type dj_desc_type_dj_stat32_t =
 {
     "stat32",
     "file status",
-    D_DESC_UNITS_TABLE(d_internal_fs_desc_stat_units),
-    D_DESC_FIELDS_TABLE(d_internal_fs_desc_stat_fields),
+    D_DESC_UNITS_TABLE(dj_internal_fs_desc_stat_units),
+    D_DESC_FIELDS_TABLE(dj_internal_fs_desc_stat_fields),
     d_internal_fs_desc_stat32_plan,
     d_internal_fs_desc_stat32_read,
     NULL
@@ -690,7 +690,7 @@ static const struct dj_desc_op D_FS_DESC_OPS_ENTRY_INODE[] =
     D_DESC_UNIT(D_DESC_RING_SENTENCE, D_DESC_LAYER_TYPE, D_DESC_SLOT_REMARK,   \
                 D_FS_DESC_KIND_BIT(kind_), 0u, (ops_))
 
-static const struct dj_desc_unit d_internal_fs_desc_entry_units[] =
+static const struct dj_desc_unit dj_internal_fs_desc_entry_units[] =
 {
     D_DESC_UNIT(D_DESC_RING_NAME, D_DESC_LAYER_TYPE, D_DESC_SLOT_NOUN,
                 0u, 0u, D_FS_DESC_OPS_ENTRY),
@@ -720,7 +720,7 @@ static const struct dj_desc_unit d_internal_fs_desc_entry_units[] =
 #endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS
 
 #if D_CFG_DESC_ENABLED && D_CFG_DESC_FACTS
-static const struct dj_desc_field d_internal_fs_desc_entry_fields[] =
+static const struct dj_desc_field dj_internal_fs_desc_entry_fields[] =
 {
     D_DESC_FIELD("name", "named", D_DESC_LAYER_IDENTITY, 0u,
                  D_DESC_TRUTH_OBSERVED),
@@ -732,24 +732,24 @@ static const struct dj_desc_field d_internal_fs_desc_entry_fields[] =
 #endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_FACTS
 
 #if D_FILE_64_IS_AVAILABLE
-const struct dj_desc_type d_desc_type_dj_dirent64_t =
+const struct dj_desc_type dj_desc_type_dj_dirent64_t =
 {
     "dirent64",
     "directory entry",
-    D_DESC_UNITS_TABLE(d_internal_fs_desc_entry_units),
-    D_DESC_FIELDS_TABLE(d_internal_fs_desc_entry_fields),
+    D_DESC_UNITS_TABLE(dj_internal_fs_desc_entry_units),
+    D_DESC_FIELDS_TABLE(dj_internal_fs_desc_entry_fields),
     d_internal_fs_desc_dirent64_plan,
     d_internal_fs_desc_dirent64_read,
     NULL
 };
 #endif  // D_FILE_64_IS_AVAILABLE
 
-const struct dj_desc_type d_desc_type_dj_dirent32_t =
+const struct dj_desc_type dj_desc_type_dj_dirent32_t =
 {
     "dirent32",
     "directory entry",
-    D_DESC_UNITS_TABLE(d_internal_fs_desc_entry_units),
-    D_DESC_FIELDS_TABLE(d_internal_fs_desc_entry_fields),
+    D_DESC_UNITS_TABLE(dj_internal_fs_desc_entry_units),
+    D_DESC_FIELDS_TABLE(dj_internal_fs_desc_entry_fields),
     d_internal_fs_desc_dirent32_plan,
     d_internal_fs_desc_dirent32_read,
     NULL
@@ -892,7 +892,7 @@ static const struct dj_desc_op D_FS_DESC_OPS_CODE[] =
     D_DESC_UNIT(D_DESC_RING_NAME, D_DESC_LAYER_TYPE, D_DESC_SLOT_NOUN,         \
                 1u << (level_), 0u, (ops_))
 
-static const struct dj_desc_unit d_internal_fs_desc_notice_units[] =
+static const struct dj_desc_unit dj_internal_fs_desc_notice_units[] =
 {
     D_FS_DESC_LEVEL_NOUN(D_FILE_NOTIFY_NONE,  D_FS_DESC_OPS_NOTICE),
     D_FS_DESC_LEVEL_NOUN(D_FILE_NOTIFY_ERROR, D_FS_DESC_OPS_ERROR),
@@ -923,7 +923,7 @@ static const struct dj_desc_unit d_internal_fs_desc_notice_units[] =
 #endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS
 
 #if D_CFG_DESC_ENABLED && D_CFG_DESC_FACTS
-static const struct dj_desc_field d_internal_fs_desc_notice_fields[] =
+static const struct dj_desc_field dj_internal_fs_desc_notice_fields[] =
 {
     D_DESC_FIELD("level", "level", D_DESC_LAYER_HEALTH, 0u,
                  D_DESC_TRUTH_OBSERVED),
@@ -938,12 +938,12 @@ static const struct dj_desc_field d_internal_fs_desc_notice_fields[] =
 };
 #endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_FACTS
 
-const struct dj_desc_type d_desc_type_dj_file_notice =
+const struct dj_desc_type dj_desc_type_dj_file_notice =
 {
     "file_notice",
     "filesys notice",
-    D_DESC_UNITS_TABLE(d_internal_fs_desc_notice_units),
-    D_DESC_FIELDS_TABLE(d_internal_fs_desc_notice_fields),
+    D_DESC_UNITS_TABLE(dj_internal_fs_desc_notice_units),
+    D_DESC_FIELDS_TABLE(dj_internal_fs_desc_notice_fields),
     d_internal_fs_desc_notice_plan,
     d_internal_fs_desc_notice_read,
     NULL

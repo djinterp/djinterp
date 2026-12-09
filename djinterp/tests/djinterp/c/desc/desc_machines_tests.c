@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/c/desc/desc_machines_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 #include "./desc_tests.h"  // corresponding header
@@ -164,9 +164,9 @@ static const struct dj_desc_field d_tests_box_fields[] =
 };
 #endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_FACTS
 
-// d_desc_type_dj_tests_box
+// dj_desc_type_dj_tests_box
 //   constant: the box's description.
-static const struct dj_desc_type d_desc_type_dj_tests_box =
+static const struct dj_desc_type dj_desc_type_dj_tests_box =
 {
     "box",
     "box",
@@ -308,7 +308,7 @@ d_tests_desc_machines_text(
 
     d_desc_text_init(&state, d_tests_out_init(&out), D_DESC_TEXT_REPORT, 0u);
     d_desc_sink_init(&sink, d_desc_text_machine(), &state);
-    D_TEST_CHECK(_suite, d_desc_run_facts(&sink, &d_desc_type_dj_tests_box,
+    D_TEST_CHECK(_suite, d_desc_run_facts(&sink, &dj_desc_type_dj_tests_box,
                                           &box) == 0);
     D_TEST_CHECK(_suite, d_tests_out_is(&out, D_TESTS_BOX_REPORT));
 
@@ -316,7 +316,7 @@ d_tests_desc_machines_text(
                      D_DESC_TEXT_SHOW_KEYS | D_DESC_TEXT_SHOW_TRUTH);
     state.key_width = 0u;
     d_desc_sink_init(&sink, d_desc_text_machine(), &state);
-    (void)d_desc_run_facts(&sink, &d_desc_type_dj_tests_box, &box);
+    (void)d_desc_run_facts(&sink, &dj_desc_type_dj_tests_box, &box);
     D_TEST_CHECK(_suite, d_tests_out_is(&out,
         "type: box (guaranteed)\ncount: 2 (observed)\n"
         "name: crate a (observed)\nratio: 0.5 (build)\nitems:\n"
@@ -325,7 +325,7 @@ d_tests_desc_machines_text(
     d_desc_text_init(&state, d_tests_out_init(&out), D_DESC_TEXT_LINE,
                      D_DESC_TEXT_NEWLINE);
     d_desc_sink_init(&sink, d_desc_text_machine(), &state);
-    (void)d_desc_run_facts(&sink, &d_desc_type_dj_tests_box, &box);
+    (void)d_desc_run_facts(&sink, &dj_desc_type_dj_tests_box, &box);
     D_TEST_CHECK(_suite, d_tests_out_is(&out, D_TESTS_BOX_LINE));
 
 #if D_CFG_DESC_TEXT
@@ -378,7 +378,7 @@ d_tests_desc_machines_json(
 
     d_desc_json_init(&state, d_tests_out_init(&out), 0u);
     d_desc_sink_init(&sink, d_desc_json_machine(), &state);
-    D_TEST_CHECK(_suite, d_desc_run_facts(&sink, &d_desc_type_dj_tests_box,
+    D_TEST_CHECK(_suite, d_desc_run_facts(&sink, &dj_desc_type_dj_tests_box,
                                           &box) == 0);
     D_TEST_CHECK(_suite, d_tests_out_is(&out, D_TESTS_BOX_JSON));
 
@@ -386,7 +386,7 @@ d_tests_desc_machines_json(
                      D_DESC_JSON_PRETTY | D_DESC_JSON_INTEGER_STRINGS |
                      D_DESC_JSON_NEWLINE);
     d_desc_sink_init(&sink, d_desc_json_machine(), &state);
-    (void)d_desc_run_facts(&sink, &d_desc_type_dj_tests_box, &box);
+    (void)d_desc_run_facts(&sink, &dj_desc_type_dj_tests_box, &box);
     D_TEST_CHECK(_suite, d_tests_out_is(&out,
         "{\n  \"type\": \"box\",\n  \"count\": \"2\",\n"
         "  \"name\": \"crate a\",\n  \"ratio\": 0.5,\n  \"items\": {\n"
@@ -504,7 +504,7 @@ d_tests_desc_machines_collect(
 
     d_desc_collect_init(&state, items, 8u);
     d_desc_sink_init(&sink, d_desc_collect_machine(), &state);
-    D_TEST_CHECK(_suite, d_desc_facts(&d_desc_type_dj_tests_box, &box,
+    D_TEST_CHECK(_suite, d_desc_facts(&dj_desc_type_dj_tests_box, &box,
                                       &sink) == 0);
     D_TEST_CHECK(_suite, (state.count == 7u) && (state.dropped == 0u) &&
                          (items[5].kind == D_DESC_ITEM_FACT) &&
@@ -520,7 +520,7 @@ d_tests_desc_machines_collect(
     // three kept: type, count, name; the ratio and both items counted
     d_desc_collect_init(&state, items, 3u);
     d_desc_sink_init(&sink, d_desc_collect_machine(), &state);
-    (void)d_desc_facts(&d_desc_type_dj_tests_box, &box, &sink);
+    (void)d_desc_facts(&dj_desc_type_dj_tests_box, &box, &sink);
     D_TEST_CHECK(_suite, (state.count == 3u) && (state.dropped == 3u));
     d_desc_json_init(&json, d_tests_out_init(&out), 0u);
     (void)d_desc_json_machine()->begin(&json);
@@ -538,7 +538,7 @@ d_tests_desc_machines_collect(
 
         d_desc_collect_init(&state, items, 8u);
         d_desc_sink_init(&sink, d_desc_collect_machine(), &state);
-        (void)d_desc_facts(&d_desc_type_dj_tests_box, &box, &sink);
+        (void)d_desc_facts(&dj_desc_type_dj_tests_box, &box, &sink);
         D_TEST_CHECK(_suite, (d_desc_replay(&state, &COUNTING, &levels) ==
                               0) && (levels == 0));
     }
@@ -579,33 +579,33 @@ d_tests_desc_machines_options(
         (d_desc_option_form(NULL) == (uint32_t)D_CFG_DESC_FORM)     &&
         (d_desc_option_format(NULL) == (uint32_t)D_CFG_DESC_FORMAT) &&
         (d_desc_option_text(NULL) == (uint32_t)D_CFG_DESC_TEXT_PRESET));
-    D_TEST_CHECK(_suite, (d_desc_write(NULL, &d_desc_type_dj_tests_box, &box,
+    D_TEST_CHECK(_suite, (d_desc_write(NULL, &dj_desc_type_dj_tests_box, &box,
                                        0u) == -1) &&
                          (d_desc_write(d_tests_out_init(&out), NULL, &box,
                                        0u) == -1));
 
 #if D_TESTS_DESC_DEFAULTS && D_DESC_OPTIONS_BUILT && D_TESTS_BOX_FACTS
     D_TEST_CHECK(_suite, d_desc_write(d_tests_out_init(&out),
-                                      &d_desc_type_dj_tests_box, &box,
+                                      &dj_desc_type_dj_tests_box, &box,
                                       D_DESC_CHOICE_OPTION) == 0);
     D_TEST_CHECK(_suite, d_tests_out_is(&out, "A box with 2 items\n"));
     D_TEST_CHECK(_suite, d_desc_write(d_tests_out_init(&out),
-                                      &d_desc_type_dj_tests_box, &box,
+                                      &dj_desc_type_dj_tests_box, &box,
                                       D_DESC_STYLE_FACTS) == 0);
     D_TEST_CHECK(_suite, d_tests_out_is(&out, D_TESTS_BOX_REPORT));
 
 #if (D_CFG_DESC_SCOPES >= 2)
     // the box's own scope: JSON, as facts
-    D_TEST_CHECK(_suite, d_desc_declare(&d_desc_type_dj_tests_box) == 0);
+    D_TEST_CHECK(_suite, d_desc_declare(&dj_desc_type_dj_tests_box) == 0);
     D_TEST_CHECK(_suite, d_option_env_put(d_desc_djin(),
                                           "box.format=json").is_ok &&
                          d_option_env_put(d_desc_djin(),
                                           "box.style=facts").is_ok);
-    D_TEST_CHECK(_suite, (d_desc_option_format(&d_desc_type_dj_tests_box) ==
+    D_TEST_CHECK(_suite, (d_desc_option_format(&dj_desc_type_dj_tests_box) ==
                           D_DESC_FORMAT_JSON) &&
                          (d_desc_option_format(NULL) ==
                           D_DESC_FORMAT_TEXT));
-    (void)d_desc_write(d_tests_out_init(&out), &d_desc_type_dj_tests_box,
+    (void)d_desc_write(d_tests_out_init(&out), &dj_desc_type_dj_tests_box,
                        &box, D_DESC_CHOICE_OPTION);
     D_TEST_CHECK(_suite, d_tests_out_is(&out, D_TESTS_BOX_JSON "\n"));
 #endif
@@ -639,7 +639,7 @@ d_tests_desc_machines_options(
 
     if (setlocale(LC_NUMERIC, "de_DE.UTF-8") != NULL)
     {
-        (void)d_desc_write(d_tests_out_init(&out), &d_desc_type_dj_tests_box,
+        (void)d_desc_write(d_tests_out_init(&out), &dj_desc_type_dj_tests_box,
                            &box, D_DESC_STYLE_UNITS);
         D_TEST_CHECK(_suite, d_tests_out_is(&out,
             "A box with 2 items. Its ratio is 0.5.\n"));
@@ -685,7 +685,7 @@ d_tests_desc_machines_shape(
     d_desc_json_init(&state, d_tests_out_init(&out), 0u);
     d_desc_json_shape(&state, "t.box/1");
     d_desc_sink_init(&sink, d_desc_json_machine(), &state);
-    (void)d_desc_run_facts(&sink, &d_desc_type_dj_tests_box, &box);
+    (void)d_desc_run_facts(&sink, &dj_desc_type_dj_tests_box, &box);
     D_TEST_CHECK(_suite, d_tests_out_is(&out,
         "{\"format\":\"t.box/1\",\"type\":\"box\",\"count\":2,"
         "\"name\":\"crate a\",\"ratio\":0.5,\"items\":{\"0\":\"nail\","

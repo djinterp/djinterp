@@ -10,8 +10,8 @@
 * links none of this.
 *   Each describer reads the record's fields and calls none of filesys's
 * functions, so the library needs filesys's headers and not its units.
-* Each width has its own description; d_desc_type_dj_stat_t and
-* d_desc_type_dj_dirent_t name the width filesys builds by default, as
+* Each width has its own description; dj_desc_type_dj_stat_t and
+* dj_desc_type_dj_dirent_t name the width filesys builds by default, as
 * dj_stat_t and dj_dirent_t do, so D_DESC_OF(dj_stat_t) is that width's.
 *   A status's kind and permissions come from its mode; its change and
 * creation times are none where filesys reports 0 for want of them. An
@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/c/desc/of/filesys_desc.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
@@ -92,60 +92,60 @@ D_EXTERN_C_BEGIN
 // changed_nsec, device and inode. owner, group and other are permission
 // triplets, "rwx" to "---".
 
-// d_desc_type_dj_stat64_t
+// dj_desc_type_dj_stat64_t
 //   constant: a 64-bit status's description, where filesys has 64-bit files.
 #if D_FILE_64_IS_AVAILABLE
-extern const struct dj_desc_type d_desc_type_dj_stat64_t;
+extern const struct dj_desc_type dj_desc_type_dj_stat64_t;
 #endif
 
-// d_desc_type_dj_stat32_t
+// dj_desc_type_dj_stat32_t
 //   constant: a 32-bit status's description.
-extern const struct dj_desc_type d_desc_type_dj_stat32_t;
+extern const struct dj_desc_type dj_desc_type_dj_stat32_t;
 
 // 1.2    Directory entries
 //------------------------------------------------------------------------------
 //   a directory entry: "a directory entry named src". Its facts: name, kind and
 // inode.
 
-// d_desc_type_dj_dirent64_t
+// dj_desc_type_dj_dirent64_t
 //   constant: a 64-bit directory entry's description, where filesys has 64-bit
 // files.
 #if D_FILE_64_IS_AVAILABLE
-extern const struct dj_desc_type d_desc_type_dj_dirent64_t;
+extern const struct dj_desc_type dj_desc_type_dj_dirent64_t;
 #endif
 
-// d_desc_type_dj_dirent32_t
+// dj_desc_type_dj_dirent32_t
 //   constant: a 32-bit directory entry's description.
-extern const struct dj_desc_type d_desc_type_dj_dirent32_t;
+extern const struct dj_desc_type dj_desc_type_dj_dirent32_t;
 
 // 1.3    At the default width
 //------------------------------------------------------------------------------
 //   the descriptions of the width filesys builds by default, as dj_stat_t and
 // dj_dirent_t name its records.
 
-// d_desc_type_dj_stat_t
+// dj_desc_type_dj_stat_t
 //   macro: a status's description, at the default width.
 #if (D_FILE_WIDTH == 64)
-    #define d_desc_type_dj_stat_t    d_desc_type_dj_stat64_t
+    #define dj_desc_type_dj_stat_t    dj_desc_type_dj_stat64_t
 #else
-    #define d_desc_type_dj_stat_t    d_desc_type_dj_stat32_t
+    #define dj_desc_type_dj_stat_t    dj_desc_type_dj_stat32_t
 #endif
 
-// d_desc_type_dj_dirent_t
+// dj_desc_type_dj_dirent_t
 //   macro: a directory entry's description, at the default width.
 #if (D_FILE_WIDTH == 64)
-    #define d_desc_type_dj_dirent_t  d_desc_type_dj_dirent64_t
+    #define dj_desc_type_dj_dirent_t  dj_desc_type_dj_dirent64_t
 #else
-    #define d_desc_type_dj_dirent_t  d_desc_type_dj_dirent32_t
+    #define dj_desc_type_dj_dirent_t  dj_desc_type_dj_dirent32_t
 #endif
 
 // 1.4    Notices
 //------------------------------------------------------------------------------
-// d_desc_type_dj_file_notice
+// dj_desc_type_dj_file_notice
 //   constant: a filesys notice: "a filesys error from d_file_open_stream", with
 // its message, path and error code in the sentence. Its facts: level, function,
 // path, message and error.
-extern const struct dj_desc_type d_desc_type_dj_file_notice;
+extern const struct dj_desc_type dj_desc_type_dj_file_notice;
 
 #endif  // D_INTERNAL_DESC_OF_FILESYS
 

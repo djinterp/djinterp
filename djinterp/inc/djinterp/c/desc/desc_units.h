@@ -25,7 +25,7 @@
 * ----------
 *   A type is authored as a field list (D_DESC_FIELD), units (D_DESC_UNIT, of
 * ops: D_DESC_T, D_DESC_F, D_DESC_PL, D_DESC_WORDS, D_DESC_END), a plan and a
-* reader, gathered in a dj_desc_type named d_desc_type_<name> (D_DESC_OF).
+* reader, gathered in a dj_desc_type named dj_desc_type_<name> (D_DESC_OF).
 * d_desc_units_say writes its prose to a put (d_desc_put_buffer fills a
 * caller's buffer); d_desc_facts and d_desc_run_facts give its facts to a
 * sink.
@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/c/desc/desc_units.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
@@ -411,7 +411,7 @@ typedef struct dj_ostream_value (*fn_desc_read)(const void* _object,
 //------------------------------------------------------------------------------
 // dj_desc_type
 //   struct: what desc knows of a type. Usually a const object beside the type's
-// own unit, named d_desc_type_<name> for D_DESC_OF.
+// own unit, named dj_desc_type_<name> for D_DESC_OF.
 struct dj_desc_type
 {
     const char*                 name;         // an identifier: the scope of
@@ -431,8 +431,8 @@ struct dj_desc_type
 // 2.10   Naming and tables
 //------------------------------------------------------------------------------
 // D_DESC_OF
-//   macro: a described type's dj_desc_type: d_desc_type_<name>'s address.
-#define D_DESC_OF(name) (&d_desc_type_##name)
+//   macro: a described type's dj_desc_type: dj_desc_type_<name>'s address.
+#define D_DESC_OF(name) (&dj_desc_type_##name)
 
 // D_DESC_UNITS_TABLE
 //   macro: a unit table's pointer and count for a dj_desc_type's

@@ -24,7 +24,7 @@
 * path:      /inc/djinterp/cpp/desc/of/desc_of.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
@@ -50,7 +50,7 @@ TABLE OF CONTENTS
 // 1.1
 // D_DESC_OF_UNITS
 //   macro: a described C type's units<T>, whose type() is its
-// d_desc_type_<type_>, and its type_name<T>, its noun; at namespace
+// dj_desc_type_<type_>, and its type_name<T>, its noun; at namespace
 // djinterp::desc, followed by a semicolon.
 #define D_DESC_OF_UNITS(type_)                                                 \
     template<>                                                                 \
@@ -58,10 +58,10 @@ TABLE OF CONTENTS
     {                                                                          \
         static const struct dj_desc_type& type()                               \
         {                                                                      \
-            return d_desc_type_##type_;                                        \
+            return dj_desc_type_##type_;                                       \
         }                                                                      \
     };                                                                         \
-    D_DESC_TYPE_NAME(type_, d_desc_type_##type_.noun)
+    D_DESC_TYPE_NAME(type_, dj_desc_type_##type_.noun)
 
 
 #endif  // DJINTERP_DESC_OF_HPP
