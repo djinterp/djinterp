@@ -431,6 +431,16 @@ adjunct
 adjunct at>
 === gram no: an adjunct's preposition in capitals
 adjunct At
+=== gram ok: a passive's agent's line (DS32 A)
+adjunct passive cost=0 by
+=== gram ok: prepositions that start as passive does, and stop short or run on
+adjunct p pass passives passivx
+=== gram no: passive as a preposition
+adjunct at passive
+=== gram no: passive after a cost
+adjunct cost=0 passive by
+=== gram no: a passive line that names no preposition
+adjunct passive
 === pack ok: the least a pack says
 pack test.lamp
 version 1

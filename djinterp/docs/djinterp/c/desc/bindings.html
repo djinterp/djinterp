@@ -858,7 +858,8 @@ NAME     = a construction&#39;s name, or a piece: [that], {a|b}, {is|are@1},
 WORD     = a terminal: a word or a mark, folded; &quot;a&quot; (the article);
            a word slot, {noun.sg}; a lemma, {=be.past}
 
-adjunct  = &quot;adjunct&quot; [SP &quot;cost=&quot; N] 1*(SP PREPOSITION [&quot;&gt;&quot; ROLE])
+adjunct  = &quot;adjunct&quot; [SP &quot;passive&quot;] [SP &quot;cost=&quot; N]
+           1*(SP PREPOSITION [&quot;&gt;&quot; ROLE])
 open     = &quot;open&quot; 1*(SP CAT)                 ; the categories a pack may extend</code></pre>
 <p>What the pattern elements do:</p>
 <ul>
@@ -1013,8 +1014,16 @@ none (&quot;sleep near the shelf&quot;). A phrase after a verb with frames
 that neither its frames nor an adjunct line take goes with the noun
 before it, or is not read. A relative clause's verb takes no adjunct
 (L32 B). A later line's preposition is found first, so a program may
-give one of the core's another role or cost. A pack's grammar adds no
-adjunct line; the language's are the core's.</td>
+give one of the core's another role or cost. A line that begins
+<code>adjunct passive</code> names a passive's agent (DS32 A): in a
+clause whose meaning says <code>(voice passive)</code>, of any verb,
+its phrase is the verb's, at its line's cost, before any other line's;
+in an active clause it counts for nothing. The core's is
+<code>adjunct passive cost=0 by</code>: &quot;5 was pushed onto the stack
+by the program&quot; reads the program as the one who pushed, free, and
+&quot;put the box by the door&quot; reads <em>by</em> as the line above
+says. A pack's grammar adds no adjunct line; the language's are the
+core's.</td>
 </tr>
 <tr class="odd">
 <td>G13</td>

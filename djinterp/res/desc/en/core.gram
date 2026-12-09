@@ -424,6 +424,10 @@ adjunct at in on near inside outside behind beside under above below
 adjunct between among around
 adjunct during after before until since within
 adjunct with without by for
+# a passive's agent (DS32 A): in a passive clause, of any verb, "by" is the
+# verb's, free, the active verb's subject, which no frame lists; in an active
+# one, it is an adjunct as the line above says ("put the box by the door")
+adjunct passive cost=0 by
 
 # ---- the conflicts this grammar means to have (DS3 A). Its LR tables
 # (desc_lr.h; step 4 of the parser plan) have conflicts: places where the

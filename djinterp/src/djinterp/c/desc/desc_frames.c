@@ -11,13 +11,14 @@
 * stack)), and a phrase the frame does not list is an adjunct, one any verb
 * may take (DS27 A; the grammar's adjunct lines), at its line's cost, or the
 * clause is not read so: the phrase is read with the noun before it, where
-* there is one. A relative clause's verb takes only its frame's phrases, no
-* adjunct (L32 B), each read by a PP slot, so that an adverb after it is the
-* outer clause's. A verb with no frame reads as it did, but takes no phrase in
-* a relative clause (L32 A, until its frames come). Frames are a lexicon
-* line's: a word a lexicon's source gives takes none and hides none, so the
-* session keeps each lookup of a word as a verb or a preposition while its
-* layers stay as they were.
+* there is one. A passive clause takes a passive line's phrase first, its
+* agent, at that line's cost (DS32 A). A relative clause's verb takes only its
+* frame's phrases, no adjunct (L32 B), each read by a PP slot, so that an
+* adverb after it is the outer clause's. A verb with no frame reads as it did,
+* but takes no phrase in a relative clause (L32 A, until its frames come).
+* Frames are a lexicon line's: a word a lexicon's source gives takes none and
+* hides none, so the session keeps each lookup of a word as a verb or a
+* preposition while its layers stay as they were.
 *
 *
 * path:      /src/djinterp/c/desc/desc_frames.c
@@ -330,11 +331,55 @@ d_internal_desc_frames_where(
     return 0u;
 }
 
+/**
+ * @brief Whether a clause's meaning has an item (HEAD VALUE), both symbols:
+ *        (voice passive).
+ *
+ * @param[in,out] _session  the session: its symbols.
+ * @param[in]     _clause   the clause's meaning.
+ * @param[in]     _head     the item's head.
+ * @param[in]     _value    its value.
+ * @return 1 when it has, else 0.
+ */
+static int
+d_internal_desc_frames_said(
+    struct dj_desc*            _session,
+    const struct dj_desc_term* _clause,
+    const char*                _head,
+    const char*                _value
+)
+{
+    const uint32_t head  = d_desc_symbol(_session,
+                                         _head,
+                                         strlen(_head));
+    const uint32_t value = d_desc_symbol(_session,
+                                         _value,
+                                         strlen(_value));
+
+    for (size_t i = 0; i < _clause->count; ++i)
+    {
+        const struct dj_desc_term* item = _clause->items[i];
+
+        if ( (item->kind == D_DESC_TERM_LIST) &&
+             (item->count == 2u) &&
+             (item->items[0]->kind == D_DESC_TERM_SYMBOL) &&
+             (item->items[0]->symbol == head) &&
+             (item->items[1]->kind == D_DESC_TERM_SYMBOL) &&
+             (item->items[1]->symbol == value) )
+        {
+            return 1;
+        }
+    }
+
+    return 0;
+}
+
 /*
 d_desc_frames_plan
   The clause's place (d_internal_desc_frames_where), marked relative under
-(rel ...) where a slot reads its verb; and each slot element that takes the
-category ARG or PP, by its slot, among the first 16.
+(rel ...) where a slot reads its verb, and passive where the clause says
+(voice passive); and each slot element that takes the category ARG or PP, by
+its slot, among the first 16.
 */
 void
 d_desc_frames_plan(
@@ -355,9 +400,11 @@ d_desc_frames_plan(
     const uint32_t                pp     = d_desc_symbol(_session,
                                                          "PP",
                                                          2u);
-    const unsigned                where  = d_internal_desc_frames_where(
+    const unsigned                found  = d_internal_desc_frames_where(
         _x->meaning,
         clause);
+    const unsigned                where  = (found <= D_DESC_CLAUSE_WHERE)
+                                           ? found : 0u;
 
     _x->clause  = (uint8_t)where;
     _x->phrases = 0u;
@@ -376,6 +423,15 @@ d_desc_frames_plan(
          (said->items[1]->kind == D_DESC_TERM_SLOT) )
     {
         _x->clause |= (uint8_t)D_DESC_CLAUSE_RELATIVE;
+    }
+
+    // a passive's: (voice passive) among its items (DS32 A)
+    if (d_internal_desc_frames_said(_session,
+                                    said,
+                                    "voice",
+                                    "passive"))
+    {
+        _x->clause |= (uint8_t)D_DESC_CLAUSE_PASSIVE;
     }
 
     for (size_t i = _x->lo; i < _x->hi; ++i)
@@ -430,6 +486,7 @@ struct dj_internal_desc_clause
     unsigned                         present;  // its complements
     unsigned                         count;    // how many phrases
     int                              relative; // a relative clause's
+    int                              passive;  // a passive clause's
     struct dj_internal_desc_phrase   phrases[D_INTERNAL_DESC_FRAME_PHRASES];
 };
 
@@ -718,26 +775,33 @@ d_internal_desc_frames_parts(
 }
 
 /**
- * @brief The adjunct line's phrase a preposition marks, last given first, or
- *        NULL for none.
+ * @brief The adjunct line's phrase a preposition marks in a clause: in a
+ *        passive one, a passive line's first (DS32 A); else, and in an active
+ *        one only, another line's; last given first in each.
  *
  * @param[in] _session  the session: its grammar.
  * @param[in] _marker   the preposition's symbol.
+ * @param[in] _passive  1 for a passive clause.
  * @return the adjunct, or NULL.
  */
 static const struct dj_desc_adjunct*
 d_internal_desc_frames_adjunct(
     const struct dj_desc* _session,
-    uint32_t              _marker
+    uint32_t              _marker,
+    int                   _passive
 )
 {
     const struct dj_desc_grammar* g = &_session->grammar;
 
-    for (size_t k = g->adjunct_count; k > 0u; --k)
+    for (int pass = _passive ? 1 : 0; pass >= 0; --pass)
     {
-        if (g->adjuncts[k - 1u].marker == _marker)
+        for (size_t k = g->adjunct_count; k > 0u; --k)
         {
-            return &g->adjuncts[k - 1u];
+            if ( (g->adjuncts[k - 1u].marker == _marker) &&
+                 (g->adjuncts[k - 1u].passive == (uint8_t)pass) )
+            {
+                return &g->adjuncts[k - 1u];
+            }
         }
     }
 
@@ -833,7 +897,8 @@ d_internal_desc_frames_try(
 
         const struct dj_desc_adjunct* a = _c->relative ? NULL
             : d_internal_desc_frames_adjunct(_session,
-                                             p->marker);
+                                             p->marker,
+                                             _c->passive);
 
         if (a == NULL)
         {
@@ -1033,7 +1098,8 @@ d_internal_desc_frames_blame(
         if ( !(listed & (1u << k)) &&
              ( _c->relative ||
                (d_internal_desc_frames_adjunct(_session,
-                                               _c->phrases[k].marker) ==
+                                               _c->phrases[k].marker,
+                                               _c->passive) ==
                 NULL) ) )
         {
             _why->marker = _c->phrases[k].marker;
@@ -1074,7 +1140,7 @@ d_desc_frames_fit(
 {
     struct dj_internal_desc_clause  c = { 0 };
     const unsigned                  where = _x->clause &
-                                            ~D_DESC_CLAUSE_RELATIVE;
+                                            D_DESC_CLAUSE_WHERE;
     const struct dj_desc_term*      meaning = (where == 1u)
         ? _x->meaning : _x->meaning->items[where - 2u];
     struct dj_desc_term*            made = (where == 1u)
@@ -1091,6 +1157,7 @@ d_desc_frames_fit(
     }
 
     c.relative = (_x->clause & D_DESC_CLAUSE_RELATIVE) != 0u;
+    c.passive  = (_x->clause & D_DESC_CLAUSE_PASSIVE) != 0u;
 
     if ( ( !c.relative &&
            (l == _session->layer_count) ) ||
@@ -1178,19 +1245,22 @@ d_desc_frames_fit(
 /**
  * @brief The preposition to write a role with, as a verb's frames mark it:
  *        none where a frame marks it with itself ("onto>onto"), else the first
- *        a frame marks it with ("on>surface"), else an adjunct line's, last
- *        given first, as reading finds it.
+ *        a frame marks it with ("on>surface"), else an adjunct line's, as
+ *        reading finds it: a passive line's first in a passive clause, and
+ *        none in an active one; last given first.
  *
  * @param[in,out] _session  the session: its symbols.
  * @param[in]     _frames   the verb's frames, "|" between.
  * @param[in]     _role     the role.
+ * @param[in]     _passive  1 for a passive clause.
  * @return the preposition's symbol; 0 for the role written as itself.
  */
 static uint32_t
 d_internal_desc_frames_marker(
     struct dj_desc* _session,
     const char*     _frames,
-    uint32_t        _role
+    uint32_t        _role,
+    int             _passive
 )
 {
     const char*                   role = d_desc_symbol_text(_session,
@@ -1239,14 +1309,21 @@ d_internal_desc_frames_marker(
         at = (bar != NULL) ? bar + 1 : NULL;
     }
 
-    for (size_t k = g->adjunct_count;
+    for (int pass = _passive ? 1 : 0;
          (first == 0u) &&
-         (k > 0u);
-         --k)
+         (pass >= 0);
+         --pass)
     {
-        if (g->adjuncts[k - 1u].role == _role)
+        for (size_t k = g->adjunct_count;
+             (first == 0u) &&
+             (k > 0u);
+             --k)
         {
-            first = g->adjuncts[k - 1u].marker;
+            if ( (g->adjuncts[k - 1u].role == _role) &&
+                 (g->adjuncts[k - 1u].passive == (uint8_t)pass) )
+            {
+                first = g->adjuncts[k - 1u].marker;
+            }
         }
     }
 
@@ -1302,6 +1379,7 @@ d_internal_desc_frames_with(
  * @param[in]     _frames   the clause's verb's frames, "|" between.
  * @param[in]     _clause   the clause.
  * @param[in]     _at       the item's index.
+ * @param[in]     _passive  1 for a passive clause.
  * @return the clause, copied or as it was; `NULL` when the scratch is spent.
  */
 static const struct dj_desc_term*
@@ -1309,7 +1387,8 @@ d_internal_desc_frames_unmap_item(
     struct dj_desc*            _session,
     const char*                _frames,
     const struct dj_desc_term* _clause,
-    size_t                     _at
+    size_t                     _at,
+    int                        _passive
 )
 {
     const struct dj_desc_term* item = _clause->items[_at];
@@ -1325,7 +1404,8 @@ d_internal_desc_frames_unmap_item(
     const uint32_t marker = d_internal_desc_frames_marker(
         _session,
         _frames,
-        item->items[0]->symbol);
+        item->items[0]->symbol,
+        _passive);
 
     if (marker == 0u)
     {
@@ -1370,7 +1450,7 @@ d_desc_frames_unmap(
 )
 {
     const unsigned where = _x->clause &
-                           ~D_DESC_CLAUSE_RELATIVE;
+                           D_DESC_CLAUSE_WHERE;
 
     if ( (where == 0u) ||
          (_term == NULL) ||
@@ -1410,10 +1490,12 @@ d_desc_frames_unmap(
          (i < said->count);
          ++i)
     {
-        said = d_internal_desc_frames_unmap_item(_session,
-                                                 verb->frames,
-                                                 said,
-                                                 i);
+        said = d_internal_desc_frames_unmap_item(
+            _session,
+            verb->frames,
+            said,
+            i,
+            (_x->clause & D_DESC_CLAUSE_PASSIVE) != 0u);
     }
 
     if (said == NULL)

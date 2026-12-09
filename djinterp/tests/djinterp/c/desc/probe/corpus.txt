@@ -487,6 +487,8 @@ describe the stack
 hold 5
 push 5 at the end
 push 5 onto the stack at the end
+5 was pushed onto the stack by the program
+was 5 pushed by you?
 did you push 5 onto the stack?
 what did you push onto the stack?
 

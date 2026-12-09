@@ -80,14 +80,35 @@ gram-open    = %s"open" 1*( gram-sp gram-cat ) gram-end
 
 ; ---- adjunct lines -----------------------------------------------------------
 
-; adjunct [cost=N] PREPOSITION[>ROLE] ...: the phrases any verb may take
-; besides its frames' (DS27 A), each in the role it marks (its preposition's
-; own where no role is given), on a verb at the cost given, 2 where none is;
-; a pack's own grammar adds none. The reader also refuses a cost over 255
-gram-adjunct = %s"adjunct" [ gram-sp gram-cost ] 1*( gram-sp g-adjunct )
-               gram-end
-g-adjunct    = g-adj-word [ ">" g-adj-word ]
-g-adj-word   = 1*( LCALPHA / "-" / %x80-D7FF / %xE000-10FFFF )
+; adjunct [passive] [cost=N] PREPOSITION[>ROLE] ...: the phrases any verb
+; may take besides its frames' (DS27 A), each in the role it marks (its
+; preposition's own where no role is given), on a verb at the cost given, 2
+; where none is; a pack's own grammar adds none. "passive", first, makes the
+; line a passive's agent's, the verb's in a passive clause only (DS32 A), so
+; no preposition is "passive" (g-adj-name). The reader also refuses a cost
+; over 255
+gram-adjunct = %s"adjunct" [ gram-sp %s"passive" ] [ gram-sp gram-cost ]
+               1*( gram-sp g-adjunct ) gram-end
+g-adjunct    = g-adj-name [ ">" g-adj-word ]
+g-adj-word   = 1*g-adj-char
+g-adj-char   = LCALPHA / "-" / %x80-D7FF / %xE000-10FFFF
+
+; a preposition: a word, but not "passive" - one that starts with another
+; character, or with "p" and then stops short of "assive", differs, or runs
+; on (as desc_lex.abnf keeps its keys apart)
+g-adj-name   = g-adj-but-p *g-adj-char / "p" g-adj-not-assive
+g-adj-not-assive = [ g-adj-but-a *g-adj-char / "a" g-adj-not-ssive ]
+g-adj-not-ssive  = [ g-adj-but-s *g-adj-char / "s" g-adj-not-sive ]
+g-adj-not-sive   = [ g-adj-but-s *g-adj-char / "s" g-adj-not-ive ]
+g-adj-not-ive    = [ g-adj-but-i *g-adj-char / "i" g-adj-not-ve ]
+g-adj-not-ve     = [ g-adj-but-v *g-adj-char / "v" g-adj-not-e ]
+g-adj-not-e      = [ g-adj-but-e *g-adj-char / "e" 1*g-adj-char ]
+g-adj-but-p  = %x61-6F / %x71-7A / "-" / %x80-D7FF / %xE000-10FFFF
+g-adj-but-a  = %x62-7A / "-" / %x80-D7FF / %xE000-10FFFF
+g-adj-but-s  = %x61-72 / %x74-7A / "-" / %x80-D7FF / %xE000-10FFFF
+g-adj-but-i  = %x61-68 / %x6A-7A / "-" / %x80-D7FF / %xE000-10FFFF
+g-adj-but-v  = %x61-75 / %x77-7A / "-" / %x80-D7FF / %xE000-10FFFF
+g-adj-but-e  = %x61-64 / %x66-7A / "-" / %x80-D7FF / %xE000-10FFFF
 
 ; ---- expect lines ------------------------------------------------------------
 

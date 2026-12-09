@@ -11,8 +11,9 @@
 * refused, naming the category, so every sentence reads a finite number of
 * ways. A line "expect A B on W... # why" declares a conflict the grammar
 * expects (DS3 A), for step 4's frontend to check; "open CAT..." the
-* categories a pack may add to; and "adjunct [cost=N] PREP[>ROLE]..." the
-* phrases any verb with frames may take besides its frames' (DS27 A). A
+* categories a pack may add to; and "adjunct [passive] [cost=N]
+* PREP[>ROLE]..." the phrases any verb with frames may take besides its
+* frames' (DS27 A), a passive line's in a passive clause only (DS32 A). A
 * slot's .framed mode takes a verb with frames only (desc_frames.c).
 *
 *
@@ -3348,12 +3349,16 @@ d_internal_desc_adjunct_word(
 
 /**
  * @brief One phrase of an adjunct line, PREPOSITION or PREPOSITION>ROLE, kept
- *        at the cost given.
+ *        at the cost given, a passive's where its line is (DS32 A).
  *
- * @param[in,out] _c     the compiling: the grammar's adjuncts.
- * @param[in]     _text  the item.
- * @param[in]     _size  its size in bytes.
- * @param[in]     _cost  what it costs on a verb.
+ * @note "passive" is no preposition: it says, first, that the line is a
+ *       passive's.
+ *
+ * @param[in,out] _c        the compiling: the grammar's adjuncts.
+ * @param[in]     _text     the item.
+ * @param[in]     _size     its size in bytes.
+ * @param[in]     _cost     what it costs on a verb.
+ * @param[in]     _passive  1 for a passive's line.
  * @return 0, or -1 with why.
  */
 static int
@@ -3361,7 +3366,8 @@ d_internal_desc_adjunct_item(
     struct dj_internal_desc_compile* _c,
     const char*                      _text,
     size_t                           _size,
-    unsigned                         _cost
+    unsigned                         _cost,
+    int                              _passive
 )
 {
     struct dj_desc_grammar* g = &_c->session->grammar;
@@ -3382,6 +3388,21 @@ d_internal_desc_adjunct_item(
         d_internal_desc_refuse(_c,
                                "an adjunct is PREPOSITION or "
                                "PREPOSITION>ROLE",
+                               _text,
+                               _size);
+
+        return -1;
+    }
+
+    // "passive" says what the line is, and only first
+    if ( (marker == 7u) &&
+         (memcmp(_text,
+                 "passive",
+                 7) == 0) )
+    {
+        d_internal_desc_refuse(_c,
+                               "passive is no preposition: it comes first, "
+                               "and says the line is a passive's",
                                _text,
                                _size);
 
@@ -3414,16 +3435,18 @@ d_internal_desc_adjunct_item(
     a->role   = d_desc_symbol(_c->session,
                               role,
                               role_size);
-    a->cost   = (uint8_t)_cost;
+    a->cost    = (uint8_t)_cost;
+    a->passive = (uint8_t)(_passive != 0);
 
     return 0;
 }
 
 /**
- * @brief An adjunct line: "adjunct [cost=N] PREPOSITION[>ROLE] ...", the
+ * @brief An adjunct line: "adjunct [passive] [cost=N] PREP[>ROLE] ...", the
  *        phrases any verb may take besides its frames' (DS27 A), each in the
- *        role it marks, at the cost given, D_DESC_ADJUNCT_COST by default. A
- *        pack's grammar adds none.
+ *        role it marks, at the cost given, D_DESC_ADJUNCT_COST by default; a
+ *        passive line's, a passive's agent, in a passive clause only (DS32
+ *        A). A pack's grammar adds none.
  *
  * @param[in,out] _c     the compiling: the grammar's adjuncts.
  * @param[in]     _line  the line.
@@ -3442,6 +3465,8 @@ d_internal_desc_adjunct(
     size_t     n = 0u;
     unsigned   cost = D_DESC_ADJUNCT_COST;
     unsigned   items = 0u;
+    int        passive = 0;
+    int        costed = 0;
 
     if (_c->scope != NULL)
     {
@@ -3463,13 +3488,28 @@ d_internal_desc_adjunct(
                                       &at,
                                       &start)) != 0u )
     {
+        // passive, first: the line is a passive's (DS32 A)
+        if ( (items == 0u) &&
+             !passive &&
+             !costed &&
+             (n == 7u) &&
+             (memcmp(_line + start,
+                     "passive",
+                     7) == 0) )
+        {
+            passive = 1;
+
+            continue;
+        }
+
         if ( (items == 0u) &&
              (n > 5u) &&
              (memcmp(_line + start,
                      "cost=",
                      5) == 0) )
         {
-            cost = 0u;
+            cost   = 0u;
+            costed = 1;
 
             for (size_t i = start + 5u; i < start + n; ++i)
             {
@@ -3496,7 +3536,8 @@ d_internal_desc_adjunct(
         if (d_internal_desc_adjunct_item(_c,
                                          _line + start,
                                          n,
-                                         cost) != 0)
+                                         cost,
+                                         passive) != 0)
         {
             return -1;
         }

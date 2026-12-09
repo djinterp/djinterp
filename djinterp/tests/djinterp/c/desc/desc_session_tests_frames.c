@@ -335,8 +335,8 @@ struct dj_tests_desc_line_refusal
 
 // d_tests_desc_line_refusals
 //   constant: grammar lines refused: an adjunct line with no preposition, a
-// cost past 255, an item that is no preposition or role, and a line of a
-// keyword alone, which says what it lacks.
+// cost past 255, an item that is no preposition or role, "passive" anywhere
+// but first, and a line of a keyword alone, which says what it lacks.
 static const struct dj_tests_desc_line_refusal d_tests_desc_line_refusals[] =
 {
     { "adjunct",              "an adjunct line names a preposition" },
@@ -344,6 +344,9 @@ static const struct dj_tests_desc_line_refusal d_tests_desc_line_refusals[] =
     { "adjunct cost=256 at",  "cost= is a number to 255" },
     { "adjunct at>",          "an adjunct is PREPOSITION or" },
     { "adjunct >at",          "an adjunct is PREPOSITION or" },
+    { "adjunct passive",      "an adjunct line names a preposition" },
+    { "adjunct at passive",   "passive is no preposition" },
+    { "adjunct cost=0 passive by", "passive is no preposition" },
     { "open",                 "an open line names a category" },
     { "expect",               "not expect A B" }
 };
@@ -353,6 +356,7 @@ d_tests_desc_frames_adjuncts
   The phrases any verb may take (DS27 A): adjunct lines.
   Tests the following:
   - a program's adjunct line, its role and cost, given last and found first
+  - a program's passive line, in a passive clause only, and written back
   - adjunct lines refused, and keyword lines alone, saying why
   - a pack's grammar adds no adjunct
 */
@@ -407,6 +411,45 @@ d_tests_desc_frames_adjuncts(
                  (penalty == 3u) &&
                  (strstr(out,
                          "(nearby (np shelf") != NULL));
+
+    (void)d_test_suite_test(_suite,
+                            "a program's passive line, in a passive clause "
+                            "only, and written back");
+
+    static const char* const agent = "adjunct passive cost=1 by>agent\n";
+    char                     said[512] = { 0 };
+
+    D_TEST_CHECK(_suite,
+                 d_desc_grammar(session,
+                                agent,
+                                strlen(agent),
+                                why,
+                                sizeof(why)) == 0);
+    D_TEST_CHECK(_suite,
+                 (d_tests_desc_frames_read(session,
+                                           "the box was put by you",
+                                           out,
+                                           sizeof(out),
+                                           &penalty) == D_DESC_OK) &&
+                 (penalty == 1u) &&
+                 (strstr(out,
+                         "(voice passive) (agent (pronoun you)))") != NULL));
+    D_TEST_CHECK(_suite,
+                 d_tests_desc_frames_back(session,
+                                          "the box was put by you",
+                                          said,
+                                          sizeof(said)) &&
+                 (strcmp(said,
+                         "The box was put by you.") == 0));
+    D_TEST_CHECK(_suite,
+                 (d_tests_desc_frames_read(session,
+                                           "sleep by the shelf",
+                                           out,
+                                           sizeof(out),
+                                           &penalty) == D_DESC_OK) &&
+                 (penalty == 2u) &&
+                 (strstr(out,
+                         "(by (np shelf") != NULL));
     d_desc_free(session);
     d_desc_lexicon_free(words);
 
@@ -490,7 +533,8 @@ struct dj_tests_desc_frame_reading
 //   constant: a phrase in its frame's role; an adjunct with the verb at its
 // cost, and with the noun before it free; a phrase neither lists, with the
 // noun or not read, and the phrases its verb takes said; complements taken,
-// left out, needed and not taken.
+// left out, needed and not taken; a passive's agent, the verb's and free,
+// and "by" in an active clause, an adjunct (DS32 A).
 static const struct dj_tests_desc_frame_reading d_tests_desc_frame_readings[] =
 {
     { "put the box on the shelf",     1, 0u,
@@ -517,7 +561,14 @@ static const struct dj_tests_desc_frame_reading d_tests_desc_frame_readings[] =
     { "I want that the box is open",  0, 0u,
       "'want' does not take a clause with 'that'." },
     { "I say to sleep",               0, 0u,
-      "'say' does not take 'to' and a verb." }
+      "'say' does not take 'to' and a verb." },
+    { "the box was put onto the shelf by you", 1, 0u,
+      "(voice passive) (onto (np shelf (det the))) (by (pronoun you)))" },
+    { "the box was put by the shelf", 1, 0u,
+      "(voice passive) (by (np shelf" },
+    { "sleep by the shelf",           1, 2u, "(clause sleep (by (np shelf" },
+    { "put the box by the shelf",     1, 1u,
+      "(obj (np box (det the) (by (np shelf" }
 };
 
 /*
@@ -879,6 +930,7 @@ d_tests_desc_frames_stack
   - on and to read as onto
   - a phrase its frames do not take, refused, saying which it takes
   - a complement its frames need
+  - a passive's agent, the verb's and free
   - what a thing is called, as
 */
 static void
@@ -959,6 +1011,21 @@ d_tests_desc_frames_stack(
                       "hold alone",
                       d_test_text_cstr(out),
                       d_test_text_cstr("'hold' needs an object."));
+
+    (void)d_test_suite_test(_suite,
+                            "a passive's agent, the verb's and free");
+
+    D_TEST_CHECK(_suite,
+                 (d_tests_desc_frames_read(
+                     session,
+                     "5 was pushed onto the stack by the program",
+                     out,
+                     sizeof(out),
+                     &penalty) == D_DESC_OK) &&
+                 (penalty == 0u) &&
+                 (strstr(out,
+                         "(onto (np stack (det the))) (by (np program") !=
+                  NULL));
 
     (void)d_test_suite_test(_suite,
                             "what a thing is called, as");

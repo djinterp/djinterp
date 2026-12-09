@@ -921,7 +921,8 @@ struct dj_desc_construction
                                             // clause: 0 nowhere, 1 the
                                             // meaning, 2 + i its item i;
                                             // with D_DESC_CLAUSE_RELATIVE
-                                            // for (rel ...) (4.8)
+                                            // for (rel ...), and
+                                            // D_DESC_CLAUSE_PASSIVE (4.8)
     const struct dj_desc_term*   meaning;   // the term it means
     uint32_t                     head;      // the meaning's head, if fixed
     uint8_t                      lead;      // the slot whose features the
@@ -1222,6 +1223,16 @@ d_desc_grammar_scoped(
 // adjunct (L32 B), and none without frames.
 #define D_DESC_CLAUSE_RELATIVE     0x80u
 
+// D_DESC_CLAUSE_PASSIVE
+//   constant: a construction's clause is a passive's, its meaning saying
+// (voice passive): an adjunct line marked passive applies to it (DS32 A).
+#define D_DESC_CLAUSE_PASSIVE      0x40u
+
+// D_DESC_CLAUSE_WHERE
+//   constant: the bits of a construction's clause that say where its meaning
+// writes the clause (desc_frames.c), the marks above them left out.
+#define D_DESC_CLAUSE_WHERE        0x3Fu
+
 // D_DESC_ADJUNCT_COST
 //   constant: what an adjunct line's phrase costs on a verb when the line
 // gives no cost (DS27 A): one more than a phrase after a noun (POST, cost=1),
@@ -1270,13 +1281,16 @@ struct dj_internal_desc_seen
 };
 
 // dj_desc_adjunct
-//   struct: an adjunct line's phrase: a preposition, the role it marks and
-// what it costs on a verb.
+//   struct: an adjunct line's phrase: a preposition, the role it marks, what
+// it costs on a verb, and whether its line is a passive's (DS32 A): such a
+// phrase is the verb's in a passive clause, of any verb, and nothing in an
+// active one.
 struct dj_desc_adjunct
 {
-    uint32_t   marker;  // the preposition's symbol
-    uint32_t   role;    // the role's
-    uint8_t    cost;    // added to a reading's penalty
+    uint32_t   marker;   // the preposition's symbol
+    uint32_t   role;     // the role's
+    uint8_t    cost;     // added to a reading's penalty
+    uint8_t    passive;  // 1: a passive's agent
 };
 
 // dj_desc_refusal
