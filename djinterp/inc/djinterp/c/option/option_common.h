@@ -75,7 +75,7 @@
 * path:      /inc/djinterp/c/option/option_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -106,7 +106,6 @@ TABLE OF CONTENTS
 
 // std
 #include <stddef.h>  // size_t, NULL, offsetof
-#include <string.h>  // memcmp, memcpy: kept for the units that take them
 // djinterp
 #include "../djinterp.h"                      // framework root
 #include "../meta/type_info.h"                // dj_type_info16
