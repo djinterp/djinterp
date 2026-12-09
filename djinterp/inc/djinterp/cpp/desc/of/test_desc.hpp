@@ -24,7 +24,7 @@
 * path:      /inc/djinterp/cpp/desc/of/test_desc.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -32,16 +32,20 @@ TABLE OF CONTENTS
 =================
 1.  UNITS
     -----
-    1.  dj_test_summary, dj_test_suite_options, dj_test_module_spec,
-        dj_test_block_spec, dj_test_case_spec
+    1.  DTest's types
+         1.  units<dj_test_summary>
+         2.  units<dj_test_suite_options>
+         3.  units<dj_test_module_spec>
+         4.  units<dj_test_block_spec>
+         5.  units<dj_test_case_spec>
 */
 
 #ifndef DJINTERP_DESC_OF_TEST_DESC_HPP
 #define DJINTERP_DESC_OF_TEST_DESC_HPP 1
 
 // djinterp
-#include "./desc_of.hpp"                       // D_DESC_OF_UNITS
-#include "../../../c/desc/of/test_desc.h" // the describers
+#include "./desc_of.hpp"                   // D_DESC_OF_UNITS
+#include "../../../c/desc/of/test_desc.h"  // the describers
 
 
 #if D_INTERNAL_DESC_OF_TEST
@@ -54,14 +58,32 @@ D_NAMESPACE(desc)
 // 1.  UNITS
 //==============================================================================
 
-// 1.1
-// dj_test_summary, dj_test_suite_options, dj_test_module_spec,
-// dj_test_block_spec, dj_test_case_spec
-//   traits: each type's units and name, from its C description.
+
+// 1.1    DTest's types
+//------------------------------------------------------------------------------
+// 1.1.1
+// units<dj_test_summary>
+//   trait: a run's summary's units and name, from its C description.
 D_DESC_OF_UNITS(dj_test_summary);
+
+// 1.1.2
+// units<dj_test_suite_options>
+//   trait: a run's options' units and name, from its C description.
 D_DESC_OF_UNITS(dj_test_suite_options);
+
+// 1.1.3
+// units<dj_test_module_spec>
+//   trait: a module spec's units and name, from its C description.
 D_DESC_OF_UNITS(dj_test_module_spec);
+
+// 1.1.4
+// units<dj_test_block_spec>
+//   trait: a block spec's units and name, from its C description.
 D_DESC_OF_UNITS(dj_test_block_spec);
+
+// 1.1.5
+// units<dj_test_case_spec>
+//   trait: a test spec's units and name, from its C description.
 D_DESC_OF_UNITS(dj_test_case_spec);
 
 

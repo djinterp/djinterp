@@ -8,22 +8,20 @@
 * path:      /src/djinterp/c/desc/desc_options.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.07
 *******************************************************************************/
-
 #include "../../../../inc/djinterp/c/desc/desc_options.h"  // corresponding
 
 // std
 #include <string.h>  // strcmp, strlen
 // djinterp
-#include "../../../../inc/djinterp/c/desc/desc_machines.h"  // describe's
-                                                             // choices
+#include "../../../../inc/djinterp/c/desc/desc_machines.h"  // describe's choices
 
 
 #if D_DESC_OPTIONS_BUILT
 
 //==============================================================================
-// THE SCHEMA
+// 1.  THE SCHEMA
 //==============================================================================
 
 // RINGS
@@ -53,41 +51,51 @@ static const struct dj_option_env_name LAYER_NAMES[] =
     { "all",        0x1FF                                      }
 };
 
-// STYLES, FORMS, FORMATS, TEXTS
-//   constants: the choices of describe's four variables. A variable's names
-// are a slice of its array, and the choices the knobs left out the rest, so
-// they are refused by name.
+// STYLES
+//   constant: desc.style's choices. A variable's names are a slice of its
+// array, and the choices the knobs left out the rest, so they are refused by
+// name.
 static const struct dj_option_env_name STYLES[] =
 {
     { "units", (int64_t)D_DESC_STYLE_UNITS },
     { "facts", (int64_t)D_DESC_STYLE_FACTS }
 };
 
+// FORMS
+//   constant: desc.form's choices, a slice of them built, as STYLES's are.
 static const struct dj_option_env_name FORMS[] =
 {
     { "facts", (int64_t)D_DESC_FORM_FACTS },
     { "text",  (int64_t)D_DESC_FORM_TEXT  }
 };
 
+// FORMATS
+//   constant: desc.format's choices, a slice of them built, as STYLES's are.
 static const struct dj_option_env_name FORMATS[] =
 {
     { "text", (int64_t)D_DESC_FORMAT_TEXT },
     { "json", (int64_t)D_DESC_FORMAT_JSON }
 };
 
+// TEXTS
+//   constant: desc.text's choices.
 static const struct dj_option_env_name TEXTS[] =
 {
     { "report", (int64_t)D_DESC_TEXT_REPORT },
     { "line",   (int64_t)D_DESC_TEXT_LINE   }
 };
 
-// INTEGERS, NONFINITES
-//   constants: how describe's JSON writes integers and NaN.
+// INTEGERS
+//   constant: how describe's JSON writes integers: desc.json_integers's
+// choices.
 static const struct dj_option_env_name INTEGERS[] =
 {
     { "number", 0 }, { "string", 1 }
 };
 
+// NONFINITES
+//   constant: how describe's JSON writes NaN and the infinities:
+// desc.json_nonfinite's choices.
 static const struct dj_option_env_name NONFINITES[] =
 {
     { "null", 0 }, { "string", 1 }
@@ -101,9 +109,10 @@ static const struct dj_option_env_name JSON_UTF8S[] =
     { "stream", 0 }, { "replace", 1 }, { "refuse", 2 }
 };
 
-// D_INTERNAL_DESC_*_BUILT
-//   macros: each variable's built names and its unbuilt ones, as a row's
-// names, name_count, unbuilt, unbuilt_count.
+// D_INTERNAL_DESC_STYLES_BUILT
+//   macro: desc.style's built names and its unbuilt ones, as a row's names,
+// name_count, unbuilt and unbuilt_count: units and facts as the knobs build
+// them.
 #if D_CFG_DESC_UNITS && D_CFG_DESC_FACTS
     #define D_INTERNAL_DESC_STYLES_BUILT  STYLES, 2u, NULL, 0u
 #elif D_CFG_DESC_UNITS
@@ -114,12 +123,20 @@ static const struct dj_option_env_name JSON_UTF8S[] =
     #define D_INTERNAL_DESC_STYLES_BUILT  NULL, 0u, STYLES, 2u
 #endif
 
+// D_INTERNAL_DESC_FORMS_BUILT
+//   macro: desc.form's built names and its unbuilt ones, as a row's names,
+// name_count, unbuilt and unbuilt_count: text only when D_CFG_DESC_TEXT builds
+// it.
 #if D_CFG_DESC_TEXT
     #define D_INTERNAL_DESC_FORMS_BUILT  FORMS, 2u, NULL, 0u
 #else
     #define D_INTERNAL_DESC_FORMS_BUILT  FORMS, 1u, FORMS + 1, 1u
 #endif
 
+// D_INTERNAL_DESC_FORMATS_BUILT
+//   macro: desc.format's built names and its unbuilt ones, as a row's names,
+// name_count, unbuilt and unbuilt_count: text and json as D_CFG_DESC_MACHINES
+// builds their machines.
 #if ((D_CFG_DESC_MACHINES & 0x3) == 0x3)
     #define D_INTERNAL_DESC_FORMATS_BUILT  FORMATS, 2u, NULL, 0u
 #elif ((D_CFG_DESC_MACHINES & 0x3) == 0x1)
@@ -134,8 +151,16 @@ static const struct dj_option_env_name JSON_UTF8S[] =
 //   macro: a CHOICE row of describe's, its names those built, its default a
 // knob, named in the row.
 #define D_INTERNAL_DESC_CHOICE_ROW(name, built, knob, help)                    \
-    D_OPTION_ENV_ROW(D_OPTION_ENV_KIND_CHOICE, name, built, NULL,             \
-                     (int64_t)(knob), INT64_MIN, INT64_MAX, 0.0, NULL, #knob, \
+    D_OPTION_ENV_ROW(D_OPTION_ENV_KIND_CHOICE,                                 \
+                     name,                                                     \
+                     built,                                                    \
+                     NULL,                                                     \
+                     (int64_t)(knob),                                          \
+                     INT64_MIN,                                                \
+                     INT64_MAX,                                                \
+                     0.0,                                                      \
+                     NULL,                                                     \
+                     #knob,                                                    \
                      help)
 
 // SCHEMA
@@ -143,39 +168,51 @@ static const struct dj_option_env_name JSON_UTF8S[] =
 // the knobs.
 static const struct dj_option_env_var SCHEMA[D_DESC_VARS] =
 {
-    D_OPTION_ENV_CHOICE_KNOB("ring", RINGS, D_CFG_DESC_RING,
+    D_OPTION_ENV_CHOICE_KNOB("ring",
+                             RINGS,
+                             D_CFG_DESC_RING,
                              "how much a description says: name, line, "
                              "sentence or detailed"),
-    D_OPTION_ENV_FLAGS_KNOB("layers", LAYER_NAMES, D_CFG_DESC_LAYERS,
+    D_OPTION_ENV_FLAGS_KNOB("layers",
+                            LAYER_NAMES,
+                            D_CFG_DESC_LAYERS,
                             "the layers a description shows"),
-    D_INTERNAL_DESC_CHOICE_ROW("style", D_INTERNAL_DESC_STYLES_BUILT,
+    D_INTERNAL_DESC_CHOICE_ROW("style",
+                               D_INTERNAL_DESC_STYLES_BUILT,
                                D_CFG_DESC_STYLE,
                                "how describe writes: units (prose) or facts"),
-    D_INTERNAL_DESC_CHOICE_ROW("form", D_INTERNAL_DESC_FORMS_BUILT,
+    D_INTERNAL_DESC_CHOICE_ROW("form",
+                               D_INTERNAL_DESC_FORMS_BUILT,
                                D_CFG_DESC_FORM,
                                "the describer run when there are both: "
                                "facts or text"),
-    D_INTERNAL_DESC_CHOICE_ROW("format", D_INTERNAL_DESC_FORMATS_BUILT,
+    D_INTERNAL_DESC_CHOICE_ROW("format",
+                               D_INTERNAL_DESC_FORMATS_BUILT,
                                D_CFG_DESC_FORMAT,
                                "the machine facts are written by: text or "
                                "json"),
-    D_OPTION_ENV_CHOICE_KNOB("text", TEXTS, D_CFG_DESC_TEXT_PRESET,
+    D_OPTION_ENV_CHOICE_KNOB("text",
+                             TEXTS,
+                             D_CFG_DESC_TEXT_PRESET,
                              "the text machine's preset: report or line"),
-    D_OPTION_ENV_CHOICE_KNOB("json_integers", INTEGERS,
+    D_OPTION_ENV_CHOICE_KNOB("json_integers",
+                             INTEGERS,
                              D_CFG_DESC_JSON_INTEGERS,
                              "integers in describe's JSON: number or string"),
-    D_OPTION_ENV_CHOICE_KNOB("json_nonfinite", NONFINITES,
+    D_OPTION_ENV_CHOICE_KNOB("json_nonfinite",
+                             NONFINITES,
                              D_CFG_DESC_JSON_NONFINITE,
                              "NaN and infinities in describe's JSON: null or "
                              "string"),
-    D_OPTION_ENV_CHOICE_KNOB("json_utf8", JSON_UTF8S, D_CFG_DESC_JSON_UTF8,
+    D_OPTION_ENV_CHOICE_KNOB("json_utf8",
+                             JSON_UTF8S,
+                             D_CFG_DESC_JSON_UTF8,
                              "invalid UTF-8 in describe's JSON: as the stream "
                              "says, replace, or refuse")
 };
 
-
 //==============================================================================
-// THE DJIN
+// 2.  THE DJIN
 //==============================================================================
 
 // dj_internal_desc_djin_storage
@@ -240,12 +277,21 @@ static struct dj_internal_desc_djin d_internal_desc_djin =
     }
 };
 
+/*
+d_desc_djin
+  The djin's frame, static: its variables, their schema, and the scopes its
+types declared.
+*/
 struct dj_option_env*
 d_desc_djin(void)
 {
     return &d_internal_desc_djin.frame;
 }
 
+/*
+d_desc_register
+  Adds the djin's frame to the registry given, else to the process's.
+*/
 struct dj_option_result
 d_desc_register(
     struct dj_option_env_registry* _registry
@@ -257,29 +303,34 @@ d_desc_register(
                                      &d_internal_desc_djin.frame);
 }
 
-/*
-d_internal_desc_identifier
-  Whether a name is an identifier, as a scope's must be.
-*/
-static int
+/**
+ * @brief Whether a name is an identifier, as a scope's must be.
+ *
+ * @param[in] _name  the name, or null.
+ * @return 1 when it is; else 0, for null and the empty name too.
+ */
+static
+int
 d_internal_desc_identifier(
     const char* _name
 )
 {
-    const char* at;
-
-    if ( (_name == NULL)    ||
+    if ( (_name == NULL) ||
          (_name[0] == '\0') ||
-         ((_name[0] >= '0') && (_name[0] <= '9')) )
+         ( (_name[0] >= '0') &&
+           (_name[0] <= '9') ) )
     {
         return 0;
     }
 
-    for (at = _name; *at != '\0'; ++at)
+    for (const char* at = _name; *at != '\0'; ++at)
     {
-        if ( !( ((*at >= 'a') && (*at <= 'z')) ||
-                ((*at >= 'A') && (*at <= 'Z')) ||
-                ((*at >= '0') && (*at <= '9')) ||
+        if ( !( ( (*at >= 'a') &&
+                  (*at <= 'z') ) ||
+                ( (*at >= 'A') &&
+                  (*at <= 'Z') ) ||
+                ( (*at >= '0') &&
+                  (*at <= '9') ) ||
                 (*at == '_') ) )
         {
             return 0;
@@ -289,6 +340,12 @@ d_internal_desc_identifier(
     return 1;
 }
 
+/*
+d_desc_declare
+  Adds the type's name to the djin's scopes, so that its variables may be set
+for it alone. A name already there is declared already; a name that is not an
+identifier, or one past D_CFG_DESC_SCOPES, is refused.
+*/
 int
 d_desc_declare(
     const struct dj_desc_type* _type
@@ -296,16 +353,17 @@ d_desc_declare(
 {
     struct dj_internal_desc_djin* djin  = &d_internal_desc_djin;
     uint32_t                      count = djin->frame.scope_count;
-    uint32_t                      index;
 
-    if ( (_type == NULL) || (d_internal_desc_identifier(_type->name) == 0) )
+    if ( (_type == NULL) ||
+         (d_internal_desc_identifier(_type->name) == 0) )
     {
         return -1;
     }
 
-    for (index = 0u; index < count; ++index)
+    for (uint32_t index = 0u; index < count; ++index)
     {
-        if (strcmp(djin->scopes[index], _type->name) == 0)
+        if (strcmp(djin->scopes[index],
+                   _type->name) == 0)
         {
             return 0;
         }
@@ -323,12 +381,18 @@ d_desc_declare(
                                    count + 1u).is_ok ? 0 : -1;
 }
 
-/*
-d_internal_desc_option
-  A variable in the type's scope when the type was declared, else globally;
-a value outside [0, _count) is the knob's.
-*/
-static uint32_t
+/**
+ * @brief Reads one of the djin's variables: in the type's scope when the type
+ *        was declared, else globally.
+ *
+ * @param[in] _type   the type, or null for globally.
+ * @param[in] _var    the variable's place, D_DESC_VAR_*.
+ * @param[in] _count  the variable's choices.
+ * @param[in] _knob   the knob's value, the default.
+ * @return the value; the knob's for a value outside [0, _count).
+ */
+static
+uint32_t
 d_internal_desc_option(
     const struct dj_desc_type* _type,
     uint32_t                   _var,
@@ -338,12 +402,13 @@ d_internal_desc_option(
 {
     const struct dj_option_env* frame = &d_internal_desc_djin.frame;
     uint32_t                    scope = D_OPTION_ENV_GLOBAL;
-    struct dj_option_result     found;
-    int64_t                     value;
+    struct dj_option_result     found = { 0 };
 
-    if ( (_type != NULL) && (_type->name != NULL) )
+    if ( (_type != NULL) &&
+         (_type->name != NULL) )
     {
-        found = d_option_env_find_scope(frame, _type->name,
+        found = d_option_env_find_scope(frame,
+                                        _type->name,
                                         strlen(_type->name));
 
         if (found.is_ok)
@@ -352,91 +417,164 @@ d_internal_desc_option(
         }
     }
 
-    value = d_option_env_int(frame, scope,
-                             D_OPTION_ENV_ID(frame->depth, _var));
+    int64_t value = d_option_env_int(frame,
+                                     scope,
+                                     D_OPTION_ENV_ID(frame->depth,
+                                                     _var));
 
-    return ( (value >= 0) && (value < (int64_t)_count) ) ? (uint32_t)value
+    return ( (value >= 0) &&
+             (value < (int64_t)_count) ) ? (uint32_t)value
                                                          : _knob;
 }
 
+/*
+d_desc_option_ring
+  Reads desc.ring in the type's scope, where the type was declared, else
+globally, through d_internal_desc_option; a value outside its D_DESC_RING_COUNT
+choices is D_CFG_DESC_RING's.
+*/
 uint32_t
 d_desc_option_ring(
     const struct dj_desc_type* _type
 )
 {
-    return d_internal_desc_option(_type, D_DESC_VAR_RING, D_DESC_RING_COUNT,
+    return d_internal_desc_option(_type,
+                                  D_DESC_VAR_RING,
+                                  D_DESC_RING_COUNT,
                                   (uint32_t)D_CFG_DESC_RING);
 }
 
+/*
+d_desc_option_style
+  Reads desc.style in the type's scope, where the type was declared, else
+globally, through d_internal_desc_option; a value outside its two choices is
+D_CFG_DESC_STYLE's.
+*/
 uint32_t
 d_desc_option_style(
     const struct dj_desc_type* _type
 )
 {
-    return d_internal_desc_option(_type, D_DESC_VAR_STYLE, 2u,
+    return d_internal_desc_option(_type,
+                                  D_DESC_VAR_STYLE,
+                                  2u,
                                   (uint32_t)D_CFG_DESC_STYLE);
 }
 
+/*
+d_desc_option_form
+  Reads desc.form in the type's scope, where the type was declared, else
+globally, through d_internal_desc_option; a value outside its two choices is
+D_CFG_DESC_FORM's.
+*/
 uint32_t
 d_desc_option_form(
     const struct dj_desc_type* _type
 )
 {
-    return d_internal_desc_option(_type, D_DESC_VAR_FORM, 2u,
+    return d_internal_desc_option(_type,
+                                  D_DESC_VAR_FORM,
+                                  2u,
                                   (uint32_t)D_CFG_DESC_FORM);
 }
 
+/*
+d_desc_option_format
+  Reads desc.format in the type's scope, where the type was declared, else
+globally, through d_internal_desc_option; a value outside its two choices is
+D_CFG_DESC_FORMAT's.
+*/
 uint32_t
 d_desc_option_format(
     const struct dj_desc_type* _type
 )
 {
-    return d_internal_desc_option(_type, D_DESC_VAR_FORMAT, 2u,
+    return d_internal_desc_option(_type,
+                                  D_DESC_VAR_FORMAT,
+                                  2u,
                                   (uint32_t)D_CFG_DESC_FORMAT);
 }
 
+/*
+d_desc_option_text
+  Reads desc.text in the type's scope, where the type was declared, else
+globally, through d_internal_desc_option; a value outside its two choices is
+D_CFG_DESC_TEXT_PRESET's.
+*/
 uint32_t
 d_desc_option_text(
     const struct dj_desc_type* _type
 )
 {
-    return d_internal_desc_option(_type, D_DESC_VAR_TEXT, 2u,
+    return d_internal_desc_option(_type,
+                                  D_DESC_VAR_TEXT,
+                                  2u,
                                   (uint32_t)D_CFG_DESC_TEXT_PRESET);
 }
 
+/*
+d_desc_option_json_integers
+  Reads desc.json_integers in the type's scope, where the type was declared,
+else globally, through d_internal_desc_option; a value outside its two choices
+is D_CFG_DESC_JSON_INTEGERS's.
+*/
 uint32_t
 d_desc_option_json_integers(
     const struct dj_desc_type* _type
 )
 {
-    return d_internal_desc_option(_type, D_DESC_VAR_JSON_INTEGERS, 2u,
+    return d_internal_desc_option(_type,
+                                  D_DESC_VAR_JSON_INTEGERS,
+                                  2u,
                                   (uint32_t)D_CFG_DESC_JSON_INTEGERS);
 }
 
+/*
+d_desc_option_json_nonfinite
+  Reads desc.json_nonfinite in the type's scope, where the type was declared,
+else globally, through d_internal_desc_option; a value outside its two choices
+is D_CFG_DESC_JSON_NONFINITE's.
+*/
 uint32_t
 d_desc_option_json_nonfinite(
     const struct dj_desc_type* _type
 )
 {
-    return d_internal_desc_option(_type, D_DESC_VAR_JSON_NONFINITE, 2u,
+    return d_internal_desc_option(_type,
+                                  D_DESC_VAR_JSON_NONFINITE,
+                                  2u,
                                   (uint32_t)D_CFG_DESC_JSON_NONFINITE);
 }
 
+/*
+d_desc_option_json_utf8
+  Reads desc.json_utf8 in the type's scope, where the type was declared, else
+globally, through d_internal_desc_option; a value outside its three choices is
+D_CFG_DESC_JSON_UTF8's.
+*/
 uint32_t
 d_desc_option_json_utf8(
     const struct dj_desc_type* _type
 )
 {
-    return d_internal_desc_option(_type, D_DESC_VAR_JSON_UTF8, 3u,
+    return d_internal_desc_option(_type,
+                                  D_DESC_VAR_JSON_UTF8,
+                                  3u,
                                   (uint32_t)D_CFG_DESC_JSON_UTF8);
 }
 
+/*
+d_desc_option_layers
+  Reads desc.layers globally: a type has no layers of its own. Bits past the
+nine layers are dropped.
+*/
 uint32_t
 d_desc_option_layers(void)
 {
     const struct dj_option_env* frame = &d_internal_desc_djin.frame;
 
-    return (uint32_t)d_option_env_int(frame, D_OPTION_ENV_GLOBAL,
+    return (uint32_t)d_option_env_int(frame,
+                                      D_OPTION_ENV_GLOBAL,
                                       D_OPTION_ENV_ID(frame->depth,
                                                       D_DESC_VAR_LAYERS)) &
            (uint32_t)D_DESC_LAYERS_ALL;
@@ -444,6 +582,10 @@ d_desc_option_layers(void)
 
 #else  // !D_DESC_OPTIONS_BUILT: the knobs decide alone
 
+/*
+d_desc_declare
+  Options are not built: there is nothing to declare, and any type is declared.
+*/
 int
 d_desc_declare(
     const struct dj_desc_type* _type
@@ -452,6 +594,10 @@ d_desc_declare(
     return (_type != NULL) ? 0 : -1;
 }
 
+/*
+d_desc_option_ring
+  Options are not built: it says D_CFG_DESC_RING, the knob, whatever the type.
+*/
 uint32_t
 d_desc_option_ring(
     const struct dj_desc_type* _type
@@ -462,12 +608,21 @@ d_desc_option_ring(
     return (uint32_t)D_CFG_DESC_RING;
 }
 
+/*
+d_desc_option_layers
+  Options are not built: it says D_CFG_DESC_LAYERS, the knob, whatever the
+type.
+*/
 uint32_t
 d_desc_option_layers(void)
 {
     return (uint32_t)D_CFG_DESC_LAYERS;
 }
 
+/*
+d_desc_option_style
+  Options are not built: it says D_CFG_DESC_STYLE, the knob, whatever the type.
+*/
 uint32_t
 d_desc_option_style(
     const struct dj_desc_type* _type
@@ -478,6 +633,10 @@ d_desc_option_style(
     return (uint32_t)D_CFG_DESC_STYLE;
 }
 
+/*
+d_desc_option_form
+  Options are not built: it says D_CFG_DESC_FORM, the knob, whatever the type.
+*/
 uint32_t
 d_desc_option_form(
     const struct dj_desc_type* _type
@@ -488,6 +647,11 @@ d_desc_option_form(
     return (uint32_t)D_CFG_DESC_FORM;
 }
 
+/*
+d_desc_option_format
+  Options are not built: it says D_CFG_DESC_FORMAT, the knob, whatever the
+type.
+*/
 uint32_t
 d_desc_option_format(
     const struct dj_desc_type* _type
@@ -498,6 +662,11 @@ d_desc_option_format(
     return (uint32_t)D_CFG_DESC_FORMAT;
 }
 
+/*
+d_desc_option_text
+  Options are not built: it says D_CFG_DESC_TEXT_PRESET, the knob, whatever the
+type.
+*/
 uint32_t
 d_desc_option_text(
     const struct dj_desc_type* _type
@@ -508,6 +677,11 @@ d_desc_option_text(
     return (uint32_t)D_CFG_DESC_TEXT_PRESET;
 }
 
+/*
+d_desc_option_json_integers
+  Options are not built: it says D_CFG_DESC_JSON_INTEGERS, the knob, whatever
+the type.
+*/
 uint32_t
 d_desc_option_json_integers(
     const struct dj_desc_type* _type
@@ -518,6 +692,11 @@ d_desc_option_json_integers(
     return (uint32_t)D_CFG_DESC_JSON_INTEGERS;
 }
 
+/*
+d_desc_option_json_nonfinite
+  Options are not built: it says D_CFG_DESC_JSON_NONFINITE, the knob, whatever
+the type.
+*/
 uint32_t
 d_desc_option_json_nonfinite(
     const struct dj_desc_type* _type
@@ -528,6 +707,11 @@ d_desc_option_json_nonfinite(
     return (uint32_t)D_CFG_DESC_JSON_NONFINITE;
 }
 
+/*
+d_desc_option_json_utf8
+  Options are not built: it says D_CFG_DESC_JSON_UTF8, the knob, whatever the
+type.
+*/
 uint32_t
 d_desc_option_json_utf8(
     const struct dj_desc_type* _type

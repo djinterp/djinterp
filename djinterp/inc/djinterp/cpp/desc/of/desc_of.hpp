@@ -24,7 +24,7 @@
 * path:      /inc/djinterp/cpp/desc/of/desc_of.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -32,7 +32,8 @@ TABLE OF CONTENTS
 =================
 1.  UNITS
     -----
-    1.  D_DESC_OF_UNITS
+    1.  Units from a C description
+         1.  D_DESC_OF_UNITS
 */
 
 #ifndef DJINTERP_DESC_OF_HPP
@@ -47,7 +48,10 @@ TABLE OF CONTENTS
 // 1.  UNITS
 //==============================================================================
 
-// 1.1
+
+// 1.1    Units from a C description
+//------------------------------------------------------------------------------
+// 1.1.1
 // D_DESC_OF_UNITS
 //   macro: a described C type's units<T>, whose type() is its
 // d_desc_type_<type_>, and its type_name<T>, its noun; at namespace
@@ -56,12 +60,14 @@ TABLE OF CONTENTS
     template<>                                                                 \
     struct units< type_ >                                                      \
     {                                                                          \
-        static const struct dj_desc_type& type()                               \
+        static                                                                 \
+        const struct dj_desc_type& type()                                      \
         {                                                                      \
             return d_desc_type_##type_;                                        \
         }                                                                      \
     };                                                                         \
-    D_DESC_TYPE_NAME(type_, d_desc_type_##type_.noun)
+    D_DESC_TYPE_NAME(type_,                                                    \
+                     d_desc_type_##type_.noun)
 
 
 #endif  // DJINTERP_DESC_OF_HPP

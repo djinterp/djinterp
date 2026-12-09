@@ -11,29 +11,30 @@
 * path:      /tests/djinterp/c/desc/desc_of_test_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.07
 *******************************************************************************/
-
-#include "./desc_of_tests.h"  // the describers' tests' helpers
+#include "./desc_of_tests.h"  // corresponding header
 
 // std
 #include <string.h>  // memset
 // djinterp
-#include "../../../../inc/djinterp/c/desc/of/test_desc.h"  // the describers
+#include "../../../../inc/djinterp/c/desc/of/test_desc.h"     // the describers
 #include "../../../../inc/djinterp/c/util/ostream/ostream.h"  // an ostream
 
 
 //==============================================================================
-// THE TESTS
+// 1.  THE TESTS
 //==============================================================================
 
 /*
 d_tests_desc_of_test_layout
-  Checks the following:
+  DTest's records against its types.
+  Tests the following:
   - each type against its record, and the describers' build against this
     program's, as d_tests_of_layout does
 */
-static void
+static
+void
 d_tests_desc_of_test_layout(
     struct dj_test_suite* _suite
 )
@@ -43,19 +44,26 @@ d_tests_desc_of_test_layout(
     size_t index = count;
     int    agree = d_desc_of_test_agrees(&index);
 
-    d_tests_of_layout(_suite, "DTest", D_INTERNAL_DESC_OF_TEST, rows, count,
-                      agree, index);
+    d_tests_of_layout(_suite,
+                      "DTest",
+                      D_INTERNAL_DESC_OF_TEST,
+                      rows,
+                      count,
+                      agree,
+                      index);
 
     return;
 }
 
 #if D_INTERNAL_DESC_OF_TEST
 
-/*
-d_tests_of_pass, d_tests_of_skip
-  A spec's two tests: one bound, one left unbound.
-*/
-static bool
+/**
+ * @brief The bound test of a spec's two, the other left unbound.
+ *
+ * @return true, always.
+ */
+static
+bool
 d_tests_of_pass(void)
 {
     return true;
@@ -79,30 +87,40 @@ static const struct dj_test_module_spec d_tests_of_module =
 
 /*
 d_tests_desc_of_test_summary
-  Checks the following:
+  A run's summary, its facts and prose.
+  Tests the following:
   - a summary's facts, the tests passed derived from the failed and the
     skipped
   - passing, failing and empty in prose, with the failures and skips in
     the sentence and the modules in the detail
 */
-static void
+static
+void
 d_tests_desc_of_test_summary(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_test_summary  summary;
-    struct dj_tests_of_keep keep;
-    char                    text[256];
+    struct dj_test_summary  summary = { 0 };
+    struct dj_tests_of_keep keep = { 0 };
+    char                    text[256] = { 0 };
 
-    (void)d_test_suite_test(_suite, "a run's summary");
-    memset(&summary, 0, sizeof(summary));
+    (void)d_test_suite_test(_suite,
+                            "a run's summary");
+    memset(&summary,
+           0,
+           sizeof(summary));
     summary.modules = 1u;
     summary.tests   = 30u;
     summary.checks  = 275u;
 #if D_TESTS_OF_FULL_BUILD
-    (void)d_tests_of_say(D_DESC_OF(dj_test_summary), &summary,
-                         D_DESC_RING_DETAILED, text, sizeof(text));
-    D_TESTS_OF_SAYS(_suite, "a passing run", text,
+    (void)d_tests_of_say(D_DESC_OF(dj_test_summary),
+                         &summary,
+                         D_DESC_RING_DETAILED,
+                         text,
+                         sizeof(text));
+    D_TESTS_OF_SAYS(_suite,
+                    "a passing run",
+                    text,
                     D_TESTS_OF_A "passing test summary with 30 tests and 275 "
                     "checks. It opened 1 module.");
 #endif
@@ -110,39 +128,68 @@ d_tests_desc_of_test_summary(
     summary.tests_failed  = 3u;
     summary.checks_failed = 4u;
     summary.tests_skipped = 1u;
-    D_TESTS_FACT(_suite, (d_tests_of_facts(D_DESC_OF(dj_test_summary),
-                                           &summary, &keep) == 0) &&
-                         d_tests_of_flag(&keep, "passed", 0u) &&
-                         d_tests_of_is(&keep, "tests_passed", 0u, 26u) &&
-                         d_tests_of_is(&keep, "checks_failed", 0u, 4u));
+    D_TESTS_FACT(_suite,
+                 ( (d_tests_of_facts(D_DESC_OF(dj_test_summary),
+                                     &summary,
+                                     &keep) == 0) &&
+                   (d_tests_of_flag(&keep,
+                                    "passed",
+                                    0u)) &&
+                   (d_tests_of_is(&keep,
+                                  "tests_passed",
+                                  0u,
+                                  26u)) &&
+                   (d_tests_of_is(&keep,
+                                  "checks_failed",
+                                  0u,
+                                  4u)) ));
 #if D_TESTS_OF_FULL_BUILD
-    (void)d_tests_of_say(D_DESC_OF(dj_test_summary), &summary,
-                         D_DESC_RING_SENTENCE, text, sizeof(text));
-    D_TESTS_OF_SAYS(_suite, "a failing run", text,
+    (void)d_tests_of_say(D_DESC_OF(dj_test_summary),
+                         &summary,
+                         D_DESC_RING_SENTENCE,
+                         text,
+                         sizeof(text));
+    D_TESTS_OF_SAYS(_suite,
+                    "a failing run",
+                    text,
                     D_TESTS_OF_A "failing test summary with 30 tests and 275 "
                     "checks. Its failures: 3 tests and 4 checks. It skipped "
                     "1 test.");
-    memset(&summary, 0, sizeof(summary));
-    (void)d_tests_of_say(D_DESC_OF(dj_test_summary), &summary,
-                         D_DESC_RING_DETAILED, text, sizeof(text));
-    D_TESTS_OF_SAYS(_suite, "an empty run", text,
+    memset(&summary,
+           0,
+           sizeof(summary));
+    (void)d_tests_of_say(D_DESC_OF(dj_test_summary),
+                         &summary,
+                         D_DESC_RING_DETAILED,
+                         text,
+                         sizeof(text));
+    D_TESTS_OF_SAYS(_suite,
+                    "an empty run",
+                    text,
                     D_TESTS_OF_AN "empty test summary");
 #else
     (void)text;
 #endif
 
     // a run with no test fails, as DTest's verdict has it
-    memset(&summary, 0, sizeof(summary));
-    D_TESTS_FACT(_suite, (d_tests_of_facts(D_DESC_OF(dj_test_summary),
-                                           &summary, &keep) == 0) &&
-                         d_tests_of_flag(&keep, "passed", 0u));
+    memset(&summary,
+           0,
+           sizeof(summary));
+    D_TESTS_FACT(_suite,
+                 ( (d_tests_of_facts(D_DESC_OF(dj_test_summary),
+                                     &summary,
+                                     &keep) == 0) &&
+                   (d_tests_of_flag(&keep,
+                                    "passed",
+                                    0u)) ));
 
     return;
 }
 
 /*
 d_tests_desc_of_test_summary_stop
-  Checks the following:
+  The summary of a run that stopped.
+  Tests the following:
   - a stopped run's tests not run: a fact, kept out of the tests passed,
     and failing the run even with no failure, as DTest's verdict has it
   - the expected texts rewritten, and the time when the run was timed;
@@ -150,18 +197,21 @@ d_tests_desc_of_test_summary_stop
   - in prose: failing at the line; the stop, and the texts rewritten, at
     the sentence; no failures sentence for a run that failed none
 */
-static void
+static
+void
 d_tests_desc_of_test_summary_stop(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_test_summary     summary;
-    struct dj_tests_of_keep    keep;
-    const struct dj_desc_fact* fact = NULL;
-    char                       text[256];
+    struct dj_test_summary     summary = { 0 };
+    struct dj_tests_of_keep    keep = { 0 };
+    char                       text[256] = { 0 };
 
-    (void)d_test_suite_test(_suite, "a stopped run's summary");
-    memset(&summary, 0, sizeof(summary));
+    (void)d_test_suite_test(_suite,
+                            "a stopped run's summary");
+    memset(&summary,
+           0,
+           sizeof(summary));
     summary.modules        = 1u;
     summary.tests          = 30u;
     summary.checks         = 275u;
@@ -171,20 +221,41 @@ d_tests_desc_of_test_summary_stop(
     summary.tests_not_run  = 6u;
     summary.checks_updated = 2u;
     summary.elapsed_ns     = 1500.0;
-    D_TESTS_FACT(_suite, (d_tests_of_facts(D_DESC_OF(dj_test_summary),
-                                           &summary, &keep) == 0) &&
-                         d_tests_of_flag(&keep, "passed", 0u) &&
-                         d_tests_of_is(&keep, "tests_passed", 0u, 20u) &&
-                         d_tests_of_is(&keep, "tests_not_run", 0u, 6u) &&
-                         d_tests_of_is(&keep, "checks_updated", 0u, 2u));
-    fact = d_tests_of_find(&keep, "elapsed_ns", 0u);
-    D_TESTS_FACT(_suite, (fact != NULL) &&
-                         (fact->value.kind == D_OSTREAM_VALUE_REAL) &&
-                         (fact->value.real == 1500.0));
+    D_TESTS_FACT(_suite,
+                 ( (d_tests_of_facts(D_DESC_OF(dj_test_summary),
+                                     &summary,
+                                     &keep) == 0) &&
+                   (d_tests_of_flag(&keep,
+                                    "passed",
+                                    0u)) &&
+                   (d_tests_of_is(&keep,
+                                  "tests_passed",
+                                  0u,
+                                  20u)) &&
+                   (d_tests_of_is(&keep,
+                                  "tests_not_run",
+                                  0u,
+                                  6u)) &&
+                   (d_tests_of_is(&keep,
+                                  "checks_updated",
+                                  0u,
+                                  2u)) ));
+    const struct dj_desc_fact* fact = d_tests_of_find(&keep,
+                                                      "elapsed_ns",
+                                                      0u);
+    D_TESTS_FACT(_suite,
+                 ( (fact != NULL) &&
+                   (fact->value.kind == D_OSTREAM_VALUE_REAL) &&
+                   (fact->value.real == 1500.0) ));
 #if D_TESTS_OF_FULL_BUILD
-    (void)d_tests_of_say(D_DESC_OF(dj_test_summary), &summary,
-                         D_DESC_RING_SENTENCE, text, sizeof(text));
-    D_TESTS_OF_SAYS(_suite, "a stopped run", text,
+    (void)d_tests_of_say(D_DESC_OF(dj_test_summary),
+                         &summary,
+                         D_DESC_RING_SENTENCE,
+                         text,
+                         sizeof(text));
+    D_TESTS_OF_SAYS(_suite,
+                    "a stopped run",
+                    text,
                     D_TESTS_OF_A "failing test summary with 30 tests and 275 "
                     "checks. Its failures: 3 tests and 4 checks. It stopped "
                     "early, with 6 tests not run. It skipped 1 test. It "
@@ -192,19 +263,35 @@ d_tests_desc_of_test_summary_stop(
 #endif
 
     // a stop with no failure of its own still fails; untimed, no time
-    memset(&summary, 0, sizeof(summary));
+    memset(&summary,
+           0,
+           sizeof(summary));
     summary.tests         = 5u;
     summary.checks        = 9u;
     summary.tests_not_run = 1u;
-    D_TESTS_FACT(_suite, (d_tests_of_facts(D_DESC_OF(dj_test_summary),
-                                           &summary, &keep) == 0) &&
-                         d_tests_of_flag(&keep, "passed", 0u) &&
-                         d_tests_of_is(&keep, "tests_passed", 0u, 4u) &&
-                         d_tests_of_text(&keep, "elapsed_ns", NULL));
+    D_TESTS_FACT(_suite,
+                 ( (d_tests_of_facts(D_DESC_OF(dj_test_summary),
+                                     &summary,
+                                     &keep) == 0) &&
+                   (d_tests_of_flag(&keep,
+                                    "passed",
+                                    0u)) &&
+                   (d_tests_of_is(&keep,
+                                  "tests_passed",
+                                  0u,
+                                  4u)) &&
+                   (d_tests_of_text(&keep,
+                                    "elapsed_ns",
+                                    NULL)) ));
 #if D_TESTS_OF_FULL_BUILD
-    (void)d_tests_of_say(D_DESC_OF(dj_test_summary), &summary,
-                         D_DESC_RING_SENTENCE, text, sizeof(text));
-    D_TESTS_OF_SAYS(_suite, "a stop with no failure", text,
+    (void)d_tests_of_say(D_DESC_OF(dj_test_summary),
+                         &summary,
+                         D_DESC_RING_SENTENCE,
+                         text,
+                         sizeof(text));
+    D_TESTS_OF_SAYS(_suite,
+                    "a stop with no failure",
+                    text,
                     D_TESTS_OF_A "failing test summary with 5 tests and 9 "
                     "checks. It stopped early, with 1 test not run.");
 #else
@@ -216,7 +303,8 @@ d_tests_desc_of_test_summary_stop(
 
 /*
 d_tests_desc_of_test_options
-  Checks the following:
+  A run's options, its facts and prose.
+  Tests the following:
   - the defaults: every test listed, the table on, stdout, no filter, no
     output
   - a filter is the line's; a missing table and stderr are said
@@ -224,39 +312,63 @@ d_tests_desc_of_test_options
     output by name over both, a file by its path or no report for
     D_TEST_SUITE_OUTPUT_NONE; the facts stream and output say the same
 */
-static void
+static
+void
 d_tests_desc_of_test_options(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_test_suite_options options;
-    struct dj_tests_of_keep      keep;
-    char                         text[320];
-    struct dj_ostream            os;
-    struct dj_ostream_fixed      fixed;
-    char                         room[8];
+    struct dj_test_suite_options options = { 0 };
+    struct dj_tests_of_keep      keep = { 0 };
+    char                         text[320] = { 0 };
+    struct dj_ostream            os = { 0 };
+    struct dj_ostream_fixed      fixed = { 0 };
+    char                         room[8] = { 0 };
 
-    (void)d_test_suite_test(_suite, "a run's options");
+    (void)d_test_suite_test(_suite,
+                            "a run's options");
     d_test_suite_options_init(&options);
-    D_TESTS_FACT(_suite, (d_tests_of_facts(D_DESC_OF(dj_test_suite_options),
-                                           &options, &keep) == 0) &&
-                         d_tests_of_text(&keep, "show", "tests") &&
-                         d_tests_of_flag(&keep, "table", 1u) &&
-                         d_tests_of_text(&keep, "filter", NULL) &&
-                         d_tests_of_text(&keep, "stream", "stdout") &&
-                         d_tests_of_text(&keep, "output", NULL));
+    D_TESTS_FACT(_suite,
+                 ( (d_tests_of_facts(D_DESC_OF(dj_test_suite_options),
+                                     &options,
+                                     &keep) == 0) &&
+                   (d_tests_of_text(&keep,
+                                    "show",
+                                    "tests")) &&
+                   (d_tests_of_flag(&keep,
+                                    "table",
+                                    1u)) &&
+                   (d_tests_of_text(&keep,
+                                    "filter",
+                                    NULL)) &&
+                   (d_tests_of_text(&keep,
+                                    "stream",
+                                    "stdout")) &&
+                   (d_tests_of_text(&keep,
+                                    "output",
+                                    NULL)) ));
 #if D_TESTS_OF_FULL_BUILD
-    (void)d_tests_of_say(D_DESC_OF(dj_test_suite_options), &options,
-                         D_DESC_RING_DETAILED, text, sizeof(text));
-    D_TESTS_OF_SAYS(_suite, "the defaults", text,
+    (void)d_tests_of_say(D_DESC_OF(dj_test_suite_options),
+                         &options,
+                         D_DESC_RING_DETAILED,
+                         text,
+                         sizeof(text));
+    D_TESTS_OF_SAYS(_suite,
+                    "the defaults",
+                    text,
                     D_TESTS_OF_A "test run's options. It lists every test. "
                     "It writes to stdout.");
     options.filter = "desc";
     options.table  = false;
     options.stream = stderr;
-    (void)d_tests_of_say(D_DESC_OF(dj_test_suite_options), &options,
-                         D_DESC_RING_DETAILED, text, sizeof(text));
-    D_TESTS_OF_SAYS(_suite, "a filter, no table, stderr", text,
+    (void)d_tests_of_say(D_DESC_OF(dj_test_suite_options),
+                         &options,
+                         D_DESC_RING_DETAILED,
+                         text,
+                         sizeof(text));
+    D_TESTS_OF_SAYS(_suite,
+                    "a filter, no table, stderr",
+                    text,
                     D_TESTS_OF_A "test run's options for the tests whose "
                     "path holds desc. It lists every test. It prints no "
                     "results table. It writes to stderr.");
@@ -264,41 +376,78 @@ d_tests_desc_of_test_options(
 
     // an ostream wins over the stream; an output by name over both
     d_test_suite_options_init(&options);
-    (void)d_ostream_init_fixed(&os, &fixed, room, sizeof(room), 1);
+    (void)d_ostream_init_fixed(&os,
+                               &fixed,
+                               room,
+                               sizeof(room),
+                               1);
     options.stream  = stderr;
     options.ostream = &os;
-    D_TESTS_FACT(_suite, (d_tests_of_facts(D_DESC_OF(dj_test_suite_options),
-                                           &options, &keep) == 0) &&
-                         d_tests_of_text(&keep, "stream", "ostream") &&
-                         d_tests_of_text(&keep, "output", NULL));
+    D_TESTS_FACT(_suite,
+                 ( (d_tests_of_facts(D_DESC_OF(dj_test_suite_options),
+                                     &options,
+                                     &keep) == 0) &&
+                   (d_tests_of_text(&keep,
+                                    "stream",
+                                    "ostream")) &&
+                   (d_tests_of_text(&keep,
+                                    "output",
+                                    NULL)) ));
 #if D_TESTS_OF_FULL_BUILD
-    (void)d_tests_of_say(D_DESC_OF(dj_test_suite_options), &options,
-                         D_DESC_RING_DETAILED, text, sizeof(text));
-    D_TESTS_OF_SAYS(_suite, "an ostream", text,
+    (void)d_tests_of_say(D_DESC_OF(dj_test_suite_options),
+                         &options,
+                         D_DESC_RING_DETAILED,
+                         text,
+                         sizeof(text));
+    D_TESTS_OF_SAYS(_suite,
+                    "an ostream",
+                    text,
                     D_TESTS_OF_A "test run's options. It lists every test. "
                     "It writes to an output stream of the caller's.");
 #endif
     options.output = "report.txt";
-    D_TESTS_FACT(_suite, (d_tests_of_facts(D_DESC_OF(dj_test_suite_options),
-                                           &options, &keep) == 0) &&
-                         d_tests_of_text(&keep, "stream", "file") &&
-                         d_tests_of_text(&keep, "output", "report.txt"));
+    D_TESTS_FACT(_suite,
+                 ( (d_tests_of_facts(D_DESC_OF(dj_test_suite_options),
+                                     &options,
+                                     &keep) == 0) &&
+                   (d_tests_of_text(&keep,
+                                    "stream",
+                                    "file")) &&
+                   (d_tests_of_text(&keep,
+                                    "output",
+                                    "report.txt")) ));
 #if D_TESTS_OF_FULL_BUILD
-    (void)d_tests_of_say(D_DESC_OF(dj_test_suite_options), &options,
-                         D_DESC_RING_DETAILED, text, sizeof(text));
-    D_TESTS_OF_SAYS(_suite, "a file by its path", text,
+    (void)d_tests_of_say(D_DESC_OF(dj_test_suite_options),
+                         &options,
+                         D_DESC_RING_DETAILED,
+                         text,
+                         sizeof(text));
+    D_TESTS_OF_SAYS(_suite,
+                    "a file by its path",
+                    text,
                     D_TESTS_OF_A "test run's options. It lists every test. "
                     "It writes to the file report.txt.");
 #endif
     options.output = D_TEST_SUITE_OUTPUT_NONE;
-    D_TESTS_FACT(_suite, (d_tests_of_facts(D_DESC_OF(dj_test_suite_options),
-                                           &options, &keep) == 0) &&
-                         d_tests_of_text(&keep, "stream", "none") &&
-                         d_tests_of_text(&keep, "output", NULL));
+    D_TESTS_FACT(_suite,
+                 ( (d_tests_of_facts(D_DESC_OF(dj_test_suite_options),
+                                     &options,
+                                     &keep) == 0) &&
+                   (d_tests_of_text(&keep,
+                                    "stream",
+                                    "none")) &&
+                   (d_tests_of_text(&keep,
+                                    "output",
+                                    NULL)) ));
 #if D_TESTS_OF_FULL_BUILD
-    (void)d_tests_of_say(D_DESC_OF(dj_test_suite_options), &options,
-                         D_DESC_RING_DETAILED, text, sizeof(text));
-    D_TESTS_OF_SAYS(_suite, "no report", text,
+    (void)d_tests_of_say(D_DESC_OF(dj_test_suite_options),
+                         &options,
+                         D_DESC_RING_DETAILED,
+                         text,
+                         sizeof(text));
+    D_TESTS_OF_SAYS(_suite,
+                    "no report",
+                    text,
                     D_TESTS_OF_A "test run's options. It lists every test. "
                     "It writes no report.");
 #else
@@ -311,44 +460,64 @@ d_tests_desc_of_test_options(
 
 /*
 d_tests_desc_of_test_color
-  Checks the following:
+  The options' color.
+  Tests the following:
   - color is a key, as show is: auto, always or never, by
     D_TEST_SUITE_COLOR_*; never is not read as color, nor auto as none
   - a color past D_TEST_SUITE_COLOR_*'s is none
 */
-static void
+static
+void
 d_tests_desc_of_test_color(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_test_suite_options options;
-    struct dj_tests_of_keep      keep;
+    struct dj_test_suite_options options = { 0 };
+    struct dj_tests_of_keep      keep = { 0 };
 
-    (void)d_test_suite_test(_suite, "a run's color");
+    (void)d_test_suite_test(_suite,
+                            "a run's color");
     d_test_suite_options_init(&options);
     options.color = D_TEST_SUITE_COLOR_AUTO;
-    D_TESTS_FACT(_suite, (d_tests_of_facts(D_DESC_OF(dj_test_suite_options),
-                                           &options, &keep) == 0) &&
-                         d_tests_of_text(&keep, "color", "auto"));
+    D_TESTS_FACT(_suite,
+                 ( (d_tests_of_facts(D_DESC_OF(dj_test_suite_options),
+                                     &options,
+                                     &keep) == 0) &&
+                   (d_tests_of_text(&keep,
+                                    "color",
+                                    "auto")) ));
     options.color = D_TEST_SUITE_COLOR_ALWAYS;
-    D_TESTS_FACT(_suite, (d_tests_of_facts(D_DESC_OF(dj_test_suite_options),
-                                           &options, &keep) == 0) &&
-                         d_tests_of_text(&keep, "color", "always"));
+    D_TESTS_FACT(_suite,
+                 ( (d_tests_of_facts(D_DESC_OF(dj_test_suite_options),
+                                     &options,
+                                     &keep) == 0) &&
+                   (d_tests_of_text(&keep,
+                                    "color",
+                                    "always")) ));
     options.color = D_TEST_SUITE_COLOR_NEVER;
-    D_TESTS_FACT(_suite, (d_tests_of_facts(D_DESC_OF(dj_test_suite_options),
-                                           &options, &keep) == 0) &&
-                         d_tests_of_text(&keep, "color", "never"));
+    D_TESTS_FACT(_suite,
+                 ( (d_tests_of_facts(D_DESC_OF(dj_test_suite_options),
+                                     &options,
+                                     &keep) == 0) &&
+                   (d_tests_of_text(&keep,
+                                    "color",
+                                    "never")) ));
     options.color = 7;
-    D_TESTS_FACT(_suite, (d_tests_of_facts(D_DESC_OF(dj_test_suite_options),
-                                           &options, &keep) == 0) &&
-                         d_tests_of_text(&keep, "color", NULL));
+    D_TESTS_FACT(_suite,
+                 ( (d_tests_of_facts(D_DESC_OF(dj_test_suite_options),
+                                     &options,
+                                     &keep) == 0) &&
+                   (d_tests_of_text(&keep,
+                                    "color",
+                                    NULL)) ));
 
     return;
 }
 
 /*
 d_tests_desc_of_test_settings
-  Checks the following:
+  The run's settings, as facts and prose.
+  Tests the following:
   - the run's settings as facts: timing, the time unit and repeat_until as
     DTest's own words, the stop, max_failures, repeat and update; a time
     unit or a repeat_until past DTest's constants, and a max_failures of
@@ -357,16 +526,18 @@ d_tests_desc_of_test_settings
     which wins over max_failures, or after that many; repeated, and until
     a failure; updating
 */
-static void
+static
+void
 d_tests_desc_of_test_settings(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_test_suite_options options;
-    struct dj_tests_of_keep      keep;
-    char                         text[512];
+    struct dj_test_suite_options options = { 0 };
+    struct dj_tests_of_keep      keep = { 0 };
+    char                         text[512] = { 0 };
 
-    (void)d_test_suite_test(_suite, "a run's settings");
+    (void)d_test_suite_test(_suite,
+                            "a run's settings");
     d_test_suite_options_init(&options);
     options.show            = D_TEST_SUITE_SHOW_TESTS;
     options.table           = true;
@@ -377,19 +548,42 @@ d_tests_desc_of_test_settings(
     options.repeat          = 5u;
     options.repeat_until    = D_TEST_SUITE_REPEAT_UNTIL_FAILURE;
     options.update          = true;
-    D_TESTS_FACT(_suite, (d_tests_of_facts(D_DESC_OF(dj_test_suite_options),
-                                           &options, &keep) == 0) &&
-                         d_tests_of_flag(&keep, "timing", 1u) &&
-                         d_tests_of_text(&keep, "time_unit", "ms") &&
-                         d_tests_of_flag(&keep, "stop_on_failure", 0u) &&
-                         d_tests_of_is(&keep, "max_failures", 0u, 3u) &&
-                         d_tests_of_is(&keep, "repeat", 0u, 5u) &&
-                         d_tests_of_text(&keep, "repeat_until", "failure") &&
-                         d_tests_of_flag(&keep, "update", 1u));
+    D_TESTS_FACT(_suite,
+                 ( (d_tests_of_facts(D_DESC_OF(dj_test_suite_options),
+                                     &options,
+                                     &keep) == 0) &&
+                   (d_tests_of_flag(&keep,
+                                    "timing",
+                                    1u)) &&
+                   (d_tests_of_text(&keep,
+                                    "time_unit",
+                                    "ms")) &&
+                   (d_tests_of_flag(&keep,
+                                    "stop_on_failure",
+                                    0u)) &&
+                   (d_tests_of_is(&keep,
+                                  "max_failures",
+                                  0u,
+                                  3u)) &&
+                   (d_tests_of_is(&keep,
+                                  "repeat",
+                                  0u,
+                                  5u)) &&
+                   (d_tests_of_text(&keep,
+                                    "repeat_until",
+                                    "failure")) &&
+                   (d_tests_of_flag(&keep,
+                                    "update",
+                                    1u)) ));
 #if D_TESTS_OF_FULL_BUILD
-    (void)d_tests_of_say(D_DESC_OF(dj_test_suite_options), &options,
-                         D_DESC_RING_SENTENCE, text, sizeof(text));
-    D_TESTS_OF_SAYS(_suite, "every setting", text,
+    (void)d_tests_of_say(D_DESC_OF(dj_test_suite_options),
+                         &options,
+                         D_DESC_RING_SENTENCE,
+                         text,
+                         sizeof(text));
+    D_TESTS_OF_SAYS(_suite,
+                    "every setting",
+                    text,
                     D_TESTS_OF_A "test run's options. It lists every test. "
                     "It times each test. It stops after 3 failing tests. It "
                     "runs up to 5 times, and stops after a run with a "
@@ -405,9 +599,14 @@ d_tests_desc_of_test_settings(
     options.repeat_until    = D_TEST_SUITE_REPEAT_ALL;
     options.update          = false;
 #if D_TESTS_OF_FULL_BUILD
-    (void)d_tests_of_say(D_DESC_OF(dj_test_suite_options), &options,
-                         D_DESC_RING_SENTENCE, text, sizeof(text));
-    D_TESTS_OF_SAYS(_suite, "a stop and a repeat", text,
+    (void)d_tests_of_say(D_DESC_OF(dj_test_suite_options),
+                         &options,
+                         D_DESC_RING_SENTENCE,
+                         text,
+                         sizeof(text));
+    D_TESTS_OF_SAYS(_suite,
+                    "a stop and a repeat",
+                    text,
                     D_TESTS_OF_A "test run's options. It lists every test. "
                     "It stops after the first failing test. It runs 2 "
                     "times.");
@@ -417,9 +616,14 @@ d_tests_desc_of_test_settings(
     options.stop_on_failure = false;
     options.repeat          = 1u;
 #if D_TESTS_OF_FULL_BUILD
-    (void)d_tests_of_say(D_DESC_OF(dj_test_suite_options), &options,
-                         D_DESC_RING_SENTENCE, text, sizeof(text));
-    D_TESTS_OF_SAYS(_suite, "a stop after one failure", text,
+    (void)d_tests_of_say(D_DESC_OF(dj_test_suite_options),
+                         &options,
+                         D_DESC_RING_SENTENCE,
+                         text,
+                         sizeof(text));
+    D_TESTS_OF_SAYS(_suite,
+                    "a stop after one failure",
+                    text,
                     D_TESTS_OF_A "test run's options. It lists every test. "
                     "It stops after 1 failing test.");
 #else
@@ -430,73 +634,131 @@ d_tests_desc_of_test_settings(
     options.time_unit    = D_TEST_SUITE_TIME_AUTO;
     options.repeat_until = D_TEST_SUITE_REPEAT_ALL;
     options.max_failures = 0u;
-    D_TESTS_FACT(_suite, (d_tests_of_facts(D_DESC_OF(dj_test_suite_options),
-                                           &options, &keep) == 0) &&
-                         d_tests_of_text(&keep, "time_unit", "auto") &&
-                         d_tests_of_text(&keep, "repeat_until", "all") &&
-                         d_tests_of_text(&keep, "max_failures", NULL));
+    D_TESTS_FACT(_suite,
+                 ( (d_tests_of_facts(D_DESC_OF(dj_test_suite_options),
+                                     &options,
+                                     &keep) == 0) &&
+                   (d_tests_of_text(&keep,
+                                    "time_unit",
+                                    "auto")) &&
+                   (d_tests_of_text(&keep,
+                                    "repeat_until",
+                                    "all")) &&
+                   (d_tests_of_text(&keep,
+                                    "max_failures",
+                                    NULL)) ));
     options.time_unit    = D_TEST_SUITE_TIME_NS;
-    D_TESTS_FACT(_suite, (d_tests_of_facts(D_DESC_OF(dj_test_suite_options),
-                                           &options, &keep) == 0) &&
-                         d_tests_of_text(&keep, "time_unit", "ns"));
+    D_TESTS_FACT(_suite,
+                 ( (d_tests_of_facts(D_DESC_OF(dj_test_suite_options),
+                                     &options,
+                                     &keep) == 0) &&
+                   (d_tests_of_text(&keep,
+                                    "time_unit",
+                                    "ns")) ));
     options.time_unit    = 9;
     options.repeat_until = 7;
-    D_TESTS_FACT(_suite, (d_tests_of_facts(D_DESC_OF(dj_test_suite_options),
-                                           &options, &keep) == 0) &&
-                         d_tests_of_text(&keep, "time_unit", NULL) &&
-                         d_tests_of_text(&keep, "repeat_until", NULL));
+    D_TESTS_FACT(_suite,
+                 ( (d_tests_of_facts(D_DESC_OF(dj_test_suite_options),
+                                     &options,
+                                     &keep) == 0) &&
+                   (d_tests_of_text(&keep,
+                                    "time_unit",
+                                    NULL)) &&
+                   (d_tests_of_text(&keep,
+                                    "repeat_until",
+                                    NULL)) ));
 
     return;
 }
 
 /*
 d_tests_desc_of_test_specs
-  Checks the following:
+  Module, block and test specs, their facts and prose.
+  Tests the following:
   - a module's facts count its blocks and, across them, its tests; its
     contents are each block, keyed by its name, with the block's tests'
     names a level further down
   - a module's, a block's and a test's prose; a test without its
     function is unbound
 */
-static void
+static
+void
 d_tests_desc_of_test_specs(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_tests_of_keep    keep;
-    const struct dj_desc_fact* fact;
-    char                       text[256];
+    struct dj_tests_of_keep    keep = { 0 };
+    char                       text[256] = { 0 };
 
-    (void)d_test_suite_test(_suite, "a module's, a block's and a test's spec");
-    D_TESTS_FACT(_suite, (d_tests_of_facts(D_DESC_OF(dj_test_module_spec),
-                                           &d_tests_of_module, &keep) == 0) &&
-                         d_tests_of_text(&keep, "name", "dtime") &&
-                         d_tests_of_is(&keep, "block_count", 0u, 1u) &&
-                         d_tests_of_is(&keep, "test_count", 0u, 2u) &&
-                         d_tests_of_is(&keep, "test_count", 1u, 2u));
-    fact = d_tests_of_find(&keep, "test", 2u);
-    D_TESTS_FACT(_suite, (fact != NULL) && (fact->value.text != NULL) &&
-                         (strcmp(fact->value.text, "d_tests_one") == 0) &&
-                         (keep.enters == 2u));
+    (void)d_test_suite_test(_suite,
+                            "a module's, a block's and a test's spec");
+    D_TESTS_FACT(_suite,
+                 ( (d_tests_of_facts(D_DESC_OF(dj_test_module_spec),
+                                     &d_tests_of_module,
+                                     &keep) == 0) &&
+                   (d_tests_of_text(&keep,
+                                    "name",
+                                    "dtime")) &&
+                   (d_tests_of_is(&keep,
+                                  "block_count",
+                                  0u,
+                                  1u)) &&
+                   (d_tests_of_is(&keep,
+                                  "test_count",
+                                  0u,
+                                  2u)) &&
+                   (d_tests_of_is(&keep,
+                                  "test_count",
+                                  1u,
+                                  2u)) ));
+    const struct dj_desc_fact* fact = d_tests_of_find(&keep,
+                                                      "test",
+                                                      2u);
+    D_TESTS_FACT(_suite,
+                 ( (fact != NULL) &&
+                   (fact->value.text != NULL) &&
+                   (strcmp(fact->value.text,
+                           "d_tests_one") == 0) &&
+                   (keep.enters == 2u) ));
 #if D_TESTS_OF_FULL_BUILD
-    (void)d_tests_of_say(D_DESC_OF(dj_test_module_spec), &d_tests_of_module,
-                         D_DESC_RING_DETAILED, text, sizeof(text));
-    D_TESTS_OF_SAYS(_suite, "a module", text,
+    (void)d_tests_of_say(D_DESC_OF(dj_test_module_spec),
+                         &d_tests_of_module,
+                         D_DESC_RING_DETAILED,
+                         text,
+                         sizeof(text));
+    D_TESTS_OF_SAYS(_suite,
+                    "a module",
+                    text,
                     D_TESTS_OF_A "test module named dtime, with 1 block. Its "
                     "descriptor is \"dtime's suite\". Its blocks hold 2 "
                     "tests.");
-    (void)d_tests_of_say(D_DESC_OF(dj_test_block_spec), &d_tests_of_blocks[0],
-                         D_DESC_RING_LINE, text, sizeof(text));
-    D_TESTS_OF_SAYS(_suite, "a block", text,
+    (void)d_tests_of_say(D_DESC_OF(dj_test_block_spec),
+                         &d_tests_of_blocks[0],
+                         D_DESC_RING_LINE,
+                         text,
+                         sizeof(text));
+    D_TESTS_OF_SAYS(_suite,
+                    "a block",
+                    text,
                     D_TESTS_OF_A "test block named register, with 2 tests");
-    (void)d_tests_of_say(D_DESC_OF(dj_test_case_spec), &d_tests_of_cases[0],
-                         D_DESC_RING_SENTENCE, text, sizeof(text));
-    D_TESTS_OF_SAYS(_suite, "a test", text,
+    (void)d_tests_of_say(D_DESC_OF(dj_test_case_spec),
+                         &d_tests_of_cases[0],
+                         D_DESC_RING_SENTENCE,
+                         text,
+                         sizeof(text));
+    D_TESTS_OF_SAYS(_suite,
+                    "a test",
+                    text,
                     D_TESTS_OF_A "test named d_tests_one. Its descriptor is "
                     "\"#1: one holds\".");
-    (void)d_tests_of_say(D_DESC_OF(dj_test_case_spec), &d_tests_of_cases[1],
-                         D_DESC_RING_SENTENCE, text, sizeof(text));
-    D_TESTS_OF_SAYS(_suite, "an unbound test", text,
+    (void)d_tests_of_say(D_DESC_OF(dj_test_case_spec),
+                         &d_tests_of_cases[1],
+                         D_DESC_RING_SENTENCE,
+                         text,
+                         sizeof(text));
+    D_TESTS_OF_SAYS(_suite,
+                    "an unbound test",
+                    text,
                     D_TESTS_OF_AN "unbound test named d_tests_two");
 #else
     (void)text;
@@ -507,27 +769,29 @@ d_tests_desc_of_test_specs(
 
 /*
 d_tests_desc_of_test_declare
-  Checks the following:
+  DTest's types declared to desc.
+  Tests the following:
   - each type's name is an identifier, so it declares to desc
 */
-static void
+static
+void
 d_tests_desc_of_test_declare(
     struct dj_test_suite* _suite
 )
 {
-    (void)d_test_suite_test(_suite, "each type declares by its name");
+    (void)d_test_suite_test(_suite,
+                            "each type declares by its name");
     D_TEST_CHECK(_suite,
-                 (d_desc_declare(D_DESC_OF(dj_test_summary)) == 0)       &&
-                 (d_desc_declare(D_DESC_OF(dj_test_suite_options)) == 0) &&
-                 (d_desc_declare(D_DESC_OF(dj_test_module_spec)) == 0)   &&
-                 (d_desc_declare(D_DESC_OF(dj_test_block_spec)) == 0)    &&
-                 (d_desc_declare(D_DESC_OF(dj_test_case_spec)) == 0));
+                 ( (d_desc_declare(D_DESC_OF(dj_test_summary)) == 0) &&
+                   (d_desc_declare(D_DESC_OF(dj_test_suite_options)) == 0) &&
+                   (d_desc_declare(D_DESC_OF(dj_test_module_spec)) == 0) &&
+                   (d_desc_declare(D_DESC_OF(dj_test_block_spec)) == 0) &&
+                   (d_desc_declare(D_DESC_OF(dj_test_case_spec)) == 0) ));
 
     return;
 }
 
 #endif  // D_INTERNAL_DESC_OF_TEST
-
 
 /*
 d_tests_desc_of_test
@@ -539,7 +803,8 @@ d_tests_desc_of_test(
     struct dj_test_suite* _suite
 )
 {
-    (void)d_test_suite_block(_suite, "desc_of_test");
+    (void)d_test_suite_block(_suite,
+                             "desc_of_test");
 
     d_tests_desc_of_test_layout(_suite);
 #if D_INTERNAL_DESC_OF_TEST

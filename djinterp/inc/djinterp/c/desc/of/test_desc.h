@@ -39,7 +39,7 @@
 * path:      /inc/djinterp/c/desc/of/test_desc.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -47,27 +47,25 @@ TABLE OF CONTENTS
 =================
 1.  DESCRIPTIONS
     ------------
-    1.  d_desc_type_dj_test_summary
-    2.  d_desc_type_dj_test_suite_options
-    3.  d_desc_type_dj_test_module_spec
-    4.  d_desc_type_dj_test_block_spec
-    5.  d_desc_type_dj_test_case_spec
+    1.  Runs
+         1.  d_desc_type_dj_test_summary
+         2.  d_desc_type_dj_test_suite_options
+    2.  Specs
+         1.  d_desc_type_dj_test_module_spec
+         2.  d_desc_type_dj_test_block_spec
+         3.  d_desc_type_dj_test_case_spec
 2.  RECORDS
     -------
-    1.  dj_test_desc_*_record
 3.  LAYOUT
     ------
-    1.  d_desc_of_test_layout_here
-    2.  d_desc_of_test_layout
-    3.  d_desc_of_test_agrees
 */
 
 #ifndef DJINTERP_C_DESC_OF_TEST_DESC_H
 #define DJINTERP_C_DESC_OF_TEST_DESC_H 1
 
 // djinterp
-#include "./desc_of.h"                       // the layout row, the knobs
-#include "../../../modules/test/c/test_suite.h" // DTest's C types
+#include "./desc_of.h"                           // the layout row, the knobs
+#include "../../../modules/test/c/test_suite.h"  // DTest's C types
 
 
 D_EXTERN_C_BEGIN
@@ -79,7 +77,10 @@ D_EXTERN_C_BEGIN
 // 1.  DESCRIPTIONS
 //==============================================================================
 
-// 1.1
+
+// 1.1    Runs
+//------------------------------------------------------------------------------
+// 1.1.1
 // d_desc_type_dj_test_summary
 //   constant: a run's summary: "a passing test summary with 30 tests and
 // 275 checks", its failures and skips in the sentence. Its facts: passed,
@@ -87,7 +88,7 @@ D_EXTERN_C_BEGIN
 // and modules.
 extern const struct dj_desc_type d_desc_type_dj_test_summary;
 
-// 1.2
+// 1.1.2
 // d_desc_type_dj_test_suite_options
 //   constant: a run's options: what it lists, its table, its filter and
 // where it writes, by DTest's order: an output by name, then an ostream,
@@ -96,21 +97,24 @@ extern const struct dj_desc_type d_desc_type_dj_test_summary;
 // the file's path when the run writes to one.
 extern const struct dj_desc_type d_desc_type_dj_test_suite_options;
 
-// 1.3
+
+// 1.2    Specs
+//------------------------------------------------------------------------------
+// 1.2.1
 // d_desc_type_dj_test_module_spec
 //   constant: a suite header's spec: "a test module named dtime with 1
 // block". Its facts: name, descriptor, block_count and test_count; its
 // contents, each block, keyed by its name.
 extern const struct dj_desc_type d_desc_type_dj_test_module_spec;
 
-// 1.4
+// 1.2.2
 // d_desc_type_dj_test_block_spec
 //   constant: a block's spec: "a test block named register with 7 tests".
 // Its facts: name, descriptor and test_count; its contents, each test's
 // name.
 extern const struct dj_desc_type d_desc_type_dj_test_block_spec;
 
-// 1.5
+// 1.2.3
 // d_desc_type_dj_test_case_spec
 //   constant: a test's spec: "a test named d_tests_dtime_clocks", or "an
 // unbound test" without its function. Its facts: name, descriptor and
@@ -125,10 +129,14 @@ extern const struct dj_desc_type d_desc_type_dj_test_case_spec;
 //==============================================================================
 // 2.  RECORDS
 //==============================================================================
-//   Each described type as its describer knows it, as memory's are
+// Each described type as its describer knows it, as memory's are
 // (mem_desc.h). A pointer the describer does not follow is a void*, and
 // a function pointer is fn_test_case or fn_test_hook, the type's own.
 
+
+// dj_test_desc_summary_record
+//   struct: struct dj_test_summary as its describer knows it, the fields it
+// reads, in its order.
 struct dj_test_desc_summary_record
 {
     size_t modules;
@@ -142,6 +150,9 @@ struct dj_test_desc_summary_record
     double elapsed_ns;
 };
 
+// dj_test_desc_options_record
+//   struct: struct dj_test_suite_options as its describer knows it, the fields
+// it reads, in its order.
 struct dj_test_desc_options_record
 {
     int           show;
@@ -167,6 +178,9 @@ struct dj_test_desc_options_record
     const char*   report_junit;
 };
 
+// dj_test_desc_case_record
+//   struct: struct dj_test_case_spec as its describer knows it, the fields it
+// reads, in its order.
 struct dj_test_desc_case_record
 {
     const char*   name;
@@ -175,6 +189,9 @@ struct dj_test_desc_case_record
     unsigned long timeout_ms;
 };
 
+// dj_test_desc_block_record
+//   struct: struct dj_test_block_spec as its describer knows it, the fields it
+// reads, in its order.
 struct dj_test_desc_block_record
 {
     const char*  name;
@@ -187,6 +204,9 @@ struct dj_test_desc_block_record
     fn_test_hook after_each;
 };
 
+// dj_test_desc_module_record
+//   struct: struct dj_test_module_spec as its describer knows it, the fields it
+// reads, in its order.
 struct dj_test_desc_module_record
 {
     const char*  name;
@@ -204,9 +224,14 @@ struct dj_test_desc_module_record
 // 3.  LAYOUT
 //==============================================================================
 
-// a row of each record, the field named once
+
+// D_TEST_DESC_ROW
+//   macro: the layout row of one field of a type and its record, the field
+// named once.
 #define D_TEST_DESC_ROW(type_, record_, field_)                                \
-    D_DESC_OF_LAYOUT_FIELD(type_, dj_test_desc_##record_##_record, field_)
+    D_DESC_OF_LAYOUT_FIELD(type_,                                              \
+                           dj_test_desc_##record_##_record,                    \
+                           field_)
 
 /**
  * @brief DTest's layout rows as the caller is built: each described type's
@@ -217,7 +242,8 @@ struct dj_test_desc_module_record
  *                    are not built. May be null.
  * @return the rows' count; 0 when DTest's describers are not built.
  */
-D_INLINE size_t
+D_INLINE
+size_t
 d_desc_of_test_layout_here(
     const struct dj_desc_of_layout** _rows
 )
@@ -306,7 +332,10 @@ d_desc_of_test_layout_here(
  * @param[out] _rows  as d_desc_of_test_layout_here.
  * @return as d_desc_of_test_layout_here.
  */
-size_t d_desc_of_test_layout(const struct dj_desc_of_layout** _rows);
+size_t
+d_desc_of_test_layout(
+    const struct dj_desc_of_layout** _rows
+);
 
 /**
  * @brief Whether the library lays DTest's described types out as the
@@ -315,7 +344,8 @@ size_t d_desc_of_test_layout(const struct dj_desc_of_layout** _rows);
  * @param[out] _index  set to the first row the two differ in; may be null.
  * @return 1 when they agree, or neither has DTest's describers; else 0.
  */
-D_INLINE int
+D_INLINE
+int
 d_desc_of_test_agrees(
     size_t* _index
 )
@@ -325,7 +355,11 @@ d_desc_of_test_agrees(
     size_t built_count = d_desc_of_test_layout(&built);
     size_t here_count  = d_desc_of_test_layout_here(&here);
 
-    return d_desc_of_agree(built, built_count, here, here_count, _index);
+    return d_desc_of_agree(built,
+                           built_count,
+                           here,
+                           here_count,
+                           _index);
 }
 
 

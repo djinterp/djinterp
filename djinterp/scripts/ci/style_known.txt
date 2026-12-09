@@ -438,7 +438,6 @@ inc/djinterp/cpp/container/tree/tree_container.hpp	H	1
 inc/djinterp/cpp/container/tree/tree_path.hpp	H	1
 inc/djinterp/cpp/container/write_only_container.hpp	H	1
 inc/djinterp/cpp/container/write_only_container.hpp	R	1
-inc/djinterp/cpp/desc/desc_units.hpp	H	1
 inc/djinterp/cpp/event/event.hpp	H	1
 inc/djinterp/cpp/event/event_common.hpp	H	1
 inc/djinterp/cpp/event/event_dispatcher.hpp	H	1

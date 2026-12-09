@@ -41,7 +41,7 @@
 * path:      /inc/djinterp/c/desc/of/desc_of.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -49,14 +49,14 @@ TABLE OF CONTENTS
 =================
 1.  LAYOUTS
     -------
-    1.  dj_desc_of_layout
-    2.  D_DESC_OF_LAYOUT_SIZE
-    3.  D_DESC_OF_LAYOUT_FIELD
-    4.  fn_desc_of_layout
+    1.  Rows
+         1.  dj_desc_of_layout
+         2.  D_DESC_OF_LAYOUT_SIZE
+         3.  D_DESC_OF_LAYOUT_FIELD
+    2.  A module's layout
+         1.  fn_desc_of_layout
 2.  CHECKING
     --------
-    1.  d_desc_of_holds
-    2.  d_desc_of_agree
 */
 
 #ifndef DJINTERP_C_DESC_OF_H
@@ -78,7 +78,10 @@ D_EXTERN_C_BEGIN
 // 1.  LAYOUTS
 //==============================================================================
 
-// 1.1
+
+// 1.1    Rows
+//------------------------------------------------------------------------------
+// 1.1.1
 // dj_desc_of_layout
 //   struct: one row of a describer's layout check: a type's size, or the
 // offset and width of one field its describer reads, as the describer's
@@ -94,25 +97,30 @@ struct dj_desc_of_layout
     size_t      actual_width;    // the type's; 0: a size row
 };
 
-// 1.2
+// 1.1.2
 // D_DESC_OF_LAYOUT_SIZE
 //   macro: the row of a layout table that checks a type's size against its
 // record's. Both are struct tags.
 #define D_DESC_OF_LAYOUT_SIZE(type_, record_)                                  \
     { #type_, NULL, sizeof(struct record_), sizeof(struct type_), 0u, 0u }
 
-// 1.3
+// 1.1.3
 // D_DESC_OF_LAYOUT_FIELD
 //   macro: the row of a layout table that checks one field a describer
 // reads: its offset and its width, in the record and in the type. The field
 // has the same name in both.
 #define D_DESC_OF_LAYOUT_FIELD(type_, record_, field_)                         \
     { #type_, #field_,                                                         \
-      offsetof(struct record_, field_), offsetof(struct type_, field_),        \
+      offsetof(struct record_,                                                 \
+               field_), offsetof(struct type_,                                 \
+                                 field_),                                      \
       sizeof(((const struct record_*)0)->field_),                              \
       sizeof(((const struct type_*)0)->field_) }
 
-// 1.4
+
+// 1.2    A module's layout
+//------------------------------------------------------------------------------
+// 1.2.1
 // fn_desc_of_layout
 //   function pointer: a module's layout table, d_desc_of_mem_layout's kind:
 // it sets *_rows to the module's rows and returns their count; 0 and null
@@ -124,6 +132,7 @@ typedef size_t (*fn_desc_of_layout)(const struct dj_desc_of_layout** _rows);
 // 2.  CHECKING
 //==============================================================================
 
+
 /**
  * @brief Whether every row of a layout table holds: each recorded size,
  *        offset and width is the type's.
@@ -134,14 +143,15 @@ typedef size_t (*fn_desc_of_layout)(const struct dj_desc_of_layout** _rows);
  *                     _count; may be null.
  * @return 1 when every row holds; 0 otherwise.
  */
-D_INLINE int
+D_INLINE
+int
 d_desc_of_holds(
     const struct dj_desc_of_layout* _rows,
     size_t                          _count,
     size_t*                         _index
 )
 {
-    size_t index;
+    size_t index = 0u;
 
     for (index = 0u; index < _count; ++index)
     {
@@ -173,7 +183,8 @@ d_desc_of_holds(
  *                           be null.
  * @return 1 when they agree; 0 otherwise.
  */
-D_INLINE int
+D_INLINE
+int
 d_desc_of_agree(
     const struct dj_desc_of_layout* _built,
     size_t                          _built_count,
@@ -183,15 +194,17 @@ d_desc_of_agree(
 )
 {
     size_t count = (_built_count < _here_count) ? _built_count : _here_count;
-    size_t index;
+    size_t index = 0u;
 
     for (index = 0u; index < count; ++index)
     {
-        if ( (strcmp(_built[index].type, _here[index].type) != 0)       ||
+        if ( (strcmp(_built[index].type,
+                     _here[index].type) != 0)       ||
              ((_built[index].field == NULL) !=
               (_here[index].field == NULL))                            ||
              ( (_built[index].field != NULL) &&
-               (strcmp(_built[index].field, _here[index].field) != 0) ) ||
+               (strcmp(_built[index].field,
+                       _here[index].field) != 0) ) ||
              (_built[index].actual != _here[index].actual)              ||
              (_built[index].actual_width != _here[index].actual_width) )
         {
@@ -204,7 +217,8 @@ d_desc_of_agree(
         *_index = index;
     }
 
-    return ( (index == count) && (_built_count == _here_count) ) ? 1 : 0;
+    return ( (index == count) &&
+             (_built_count == _here_count) ) ? 1 : 0;
 }
 
 

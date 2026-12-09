@@ -11,10 +11,10 @@
 * path:      /src/djinterp/c/desc/of/filesys_desc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.07
 *******************************************************************************/
+#include "../../../../../inc/djinterp/c/desc/of/filesys_desc.h"  // corresponding header
 
-#include "../../../../../inc/djinterp/c/desc/of/filesys_desc.h"  // header
 
 #if D_INTERNAL_DESC_OF_FILESYS
 
@@ -31,15 +31,49 @@
     typedef int32_t  dj_fs_desc_signed;
 #endif
 
-// kinds, by number: their facts' words, and the plan's bit is 1 << kind
-#define D_FS_DESC_KIND_UNKNOWN    0u
-#define D_FS_DESC_KIND_REGULAR    1u
+// D_FS_DESC_KIND_UNKNOWN
+//   constant: the kind of a file the platform does not name, which indexes
+// its words in the facts and gives its plan bit, 1 << kind.
+#define D_FS_DESC_KIND_UNKNOWN  0u
+
+// D_FS_DESC_KIND_REGULAR
+//   constant: a regular file's kind, which indexes its words in the facts and
+// gives its plan bit, 1 << kind.
+#define D_FS_DESC_KIND_REGULAR  1u
+
+// D_FS_DESC_KIND_DIRECTORY
+//   constant: a directory's kind, which indexes its words in the facts and
+// gives its plan bit, 1 << kind.
 #define D_FS_DESC_KIND_DIRECTORY  2u
-#define D_FS_DESC_KIND_LINK       3u
+
+// D_FS_DESC_KIND_LINK
+//   constant: a symbolic link's kind, which indexes its words in the facts and
+// gives its plan bit, 1 << kind.
+#define D_FS_DESC_KIND_LINK  3u
+
+// D_FS_DESC_KIND_CHARACTER
+//   constant: a character device's kind, which indexes its words in the facts
+// and gives its plan bit, 1 << kind.
 #define D_FS_DESC_KIND_CHARACTER  4u
-#define D_FS_DESC_KIND_BLOCK      5u
-#define D_FS_DESC_KIND_FIFO       6u
-#define D_FS_DESC_KIND_SOCKET     7u
+
+// D_FS_DESC_KIND_BLOCK
+//   constant: a block device's kind, which indexes its words in the facts and
+// gives its plan bit, 1 << kind.
+#define D_FS_DESC_KIND_BLOCK  5u
+
+// D_FS_DESC_KIND_FIFO
+//   constant: a FIFO's kind, which indexes its words in the facts and gives its
+// plan bit, 1 << kind.
+#define D_FS_DESC_KIND_FIFO  6u
+
+// D_FS_DESC_KIND_SOCKET
+//   constant: a socket's kind, which indexes its words in the facts and gives
+// its plan bit, 1 << kind.
+#define D_FS_DESC_KIND_SOCKET  7u
+
+// D_FS_DESC_KIND_BIT
+//   macro: a kind's plan bit, 1 << kind, which the status's and the entry's
+// plans set beside their own.
 #define D_FS_DESC_KIND_BIT(kind_) (1u << (kind_))
 
 static const char* const D_FS_DESC_KIND_KEYS[] =
@@ -54,11 +88,14 @@ static const char* const D_FS_DESC_PERMS[] =
     "---", "--x", "-w-", "-wx", "r--", "r-x", "rw-", "rwx"
 };
 
-/*
-d_internal_fs_desc_unsigned
-  An unsigned number as a stream value, whatever its width.
-*/
-static struct dj_ostream_value
+/**
+ * @brief An unsigned number as a stream value, whatever its width.
+ *
+ * @param[in] _value  the number.
+ * @return the number as an unsigned stream value.
+ */
+static
+struct dj_ostream_value
 d_internal_fs_desc_unsigned(
     dj_fs_desc_unsigned _value
 )
@@ -71,12 +108,15 @@ d_internal_fs_desc_unsigned(
     return value;
 }
 
-/*
-d_internal_fs_desc_signed
-  A signed number as a stream value: its magnitude, taken in unsigned
-arithmetic, which the least value survives, and its sign.
-*/
-static struct dj_ostream_value
+/**
+ * @brief A signed number as a stream value: its magnitude, taken in unsigned
+ *        arithmetic, which the least value survives, and its sign.
+ *
+ * @param[in] _value  the number.
+ * @return the number as a signed stream value.
+ */
+static
+struct dj_ostream_value
 d_internal_fs_desc_signed(
     dj_fs_desc_signed _value
 )
@@ -90,31 +130,65 @@ d_internal_fs_desc_signed(
     return value;
 }
 
-/*
-d_internal_fs_desc_mode_kind
-  A mode's kind, by filesys's S_IS* tests.
-*/
-static unsigned
+/**
+ * @brief A mode's kind, by filesys's S_IS* tests.
+ *
+ * @param[in] _mode  the mode.
+ * @return the kind, D_FS_DESC_KIND_*; unknown when no test holds.
+ */
+static
+unsigned
 d_internal_fs_desc_mode_kind(
     uint32_t _mode
 )
 {
-    if (S_ISREG(_mode))  { return D_FS_DESC_KIND_REGULAR; }
-    if (S_ISDIR(_mode))  { return D_FS_DESC_KIND_DIRECTORY; }
-    if (S_ISLNK(_mode))  { return D_FS_DESC_KIND_LINK; }
-    if (S_ISCHR(_mode))  { return D_FS_DESC_KIND_CHARACTER; }
-    if (S_ISBLK(_mode))  { return D_FS_DESC_KIND_BLOCK; }
-    if (S_ISFIFO(_mode)) { return D_FS_DESC_KIND_FIFO; }
-    if (S_ISSOCK(_mode)) { return D_FS_DESC_KIND_SOCKET; }
+    if (S_ISREG(_mode))
+    {
+        return D_FS_DESC_KIND_REGULAR;
+    }
+
+    if (S_ISDIR(_mode))
+    {
+        return D_FS_DESC_KIND_DIRECTORY;
+    }
+
+    if (S_ISLNK(_mode))
+    {
+        return D_FS_DESC_KIND_LINK;
+    }
+
+    if (S_ISCHR(_mode))
+    {
+        return D_FS_DESC_KIND_CHARACTER;
+    }
+
+    if (S_ISBLK(_mode))
+    {
+        return D_FS_DESC_KIND_BLOCK;
+    }
+
+    if (S_ISFIFO(_mode))
+    {
+        return D_FS_DESC_KIND_FIFO;
+    }
+
+    if (S_ISSOCK(_mode))
+    {
+        return D_FS_DESC_KIND_SOCKET;
+    }
 
     return D_FS_DESC_KIND_UNKNOWN;
 }
 
-/*
-d_internal_fs_desc_entry_kind
-  An entry's kind, by its d_type.
-*/
-static unsigned
+/**
+ * @brief An entry's kind, by its d_type.
+ *
+ * @param[in] _type  the entry's d_type.
+ * @return the kind, D_FS_DESC_KIND_*; unknown for a type filesys does not
+ *         name.
+ */
+static
+unsigned
 d_internal_fs_desc_entry_kind(
     unsigned _type
 )
@@ -132,34 +206,94 @@ d_internal_fs_desc_entry_kind(
     }
 }
 
-
 //==============================================================================
 // 2.  THE FILE'S STATUS
 //==============================================================================
 
-// the fields, in the field list's order
-#define D_FS_DESC_STAT_KIND           0u
-#define D_FS_DESC_STAT_SIZE           1u
-#define D_FS_DESC_STAT_MODE           2u
-#define D_FS_DESC_STAT_OWNER          3u
-#define D_FS_DESC_STAT_GROUP          4u
-#define D_FS_DESC_STAT_OTHER          5u
-#define D_FS_DESC_STAT_LINKS          6u
-#define D_FS_DESC_STAT_UID            7u
-#define D_FS_DESC_STAT_GID            8u
-#define D_FS_DESC_STAT_MODIFIED       9u
-#define D_FS_DESC_STAT_ACCESSED       10u
-#define D_FS_DESC_STAT_CHANGED        11u
-#define D_FS_DESC_STAT_CREATED        12u
-#define D_FS_DESC_STAT_MODIFIED_NSEC  13u
-#define D_FS_DESC_STAT_ACCESSED_NSEC  14u
-#define D_FS_DESC_STAT_CHANGED_NSEC   15u
-#define D_FS_DESC_STAT_DEVICE         16u
-#define D_FS_DESC_STAT_INODE          17u
+// D_FS_DESC_STAT_KIND
+//   constant: a status's kind, field 0 of its field list.
+#define D_FS_DESC_STAT_KIND  0u
 
-// the plan's bits beside the kind's
-#define D_FS_DESC_STAT_IF_EMPTY       (1u << 8)
-#define D_FS_DESC_STAT_IF_INODE       (1u << 9)
+// D_FS_DESC_STAT_SIZE
+//   constant: a status's size in bytes, field 1 of its field list.
+#define D_FS_DESC_STAT_SIZE  1u
+
+// D_FS_DESC_STAT_MODE
+//   constant: a status's mode, field 2 of its field list.
+#define D_FS_DESC_STAT_MODE  2u
+
+// D_FS_DESC_STAT_OWNER
+//   constant: a status's owner's permissions, field 3 of its field list.
+#define D_FS_DESC_STAT_OWNER  3u
+
+// D_FS_DESC_STAT_GROUP
+//   constant: a status's group's permissions, field 4 of its field list.
+#define D_FS_DESC_STAT_GROUP  4u
+
+// D_FS_DESC_STAT_OTHER
+//   constant: a status's others' permissions, field 5 of its field list.
+#define D_FS_DESC_STAT_OTHER  5u
+
+// D_FS_DESC_STAT_LINKS
+//   constant: a status's hard links, field 6 of its field list.
+#define D_FS_DESC_STAT_LINKS  6u
+
+// D_FS_DESC_STAT_UID
+//   constant: a status's user id, field 7 of its field list.
+#define D_FS_DESC_STAT_UID  7u
+
+// D_FS_DESC_STAT_GID
+//   constant: a status's group id, field 8 of its field list.
+#define D_FS_DESC_STAT_GID  8u
+
+// D_FS_DESC_STAT_MODIFIED
+//   constant: a status's time modified, field 9 of its field list.
+#define D_FS_DESC_STAT_MODIFIED  9u
+
+// D_FS_DESC_STAT_ACCESSED
+//   constant: a status's time accessed, field 10 of its field list.
+#define D_FS_DESC_STAT_ACCESSED  10u
+
+// D_FS_DESC_STAT_CHANGED
+//   constant: a status's time changed, field 11 of its field list.
+#define D_FS_DESC_STAT_CHANGED  11u
+
+// D_FS_DESC_STAT_CREATED
+//   constant: a status's time created, field 12 of its field list.
+#define D_FS_DESC_STAT_CREATED  12u
+
+// D_FS_DESC_STAT_MODIFIED_NSEC
+//   constant: a status's time modified's nanoseconds, field 13 of its field
+// list.
+#define D_FS_DESC_STAT_MODIFIED_NSEC  13u
+
+// D_FS_DESC_STAT_ACCESSED_NSEC
+//   constant: a status's time accessed's nanoseconds, field 14 of its field
+// list.
+#define D_FS_DESC_STAT_ACCESSED_NSEC  14u
+
+// D_FS_DESC_STAT_CHANGED_NSEC
+//   constant: a status's time changed's nanoseconds, field 15 of its field
+// list.
+#define D_FS_DESC_STAT_CHANGED_NSEC  15u
+
+// D_FS_DESC_STAT_DEVICE
+//   constant: a status's device, field 16 of its field list.
+#define D_FS_DESC_STAT_DEVICE  16u
+
+// D_FS_DESC_STAT_INODE
+//   constant: a status's inode, field 17 of its field list.
+#define D_FS_DESC_STAT_INODE  17u
+
+// D_FS_DESC_STAT_IF_EMPTY
+//   constant: a status's plan bit for an empty regular file, at the line; above
+// the kinds' bits.
+#define D_FS_DESC_STAT_IF_EMPTY  (1u << 8)
+
+// D_FS_DESC_STAT_IF_INODE
+//   constant: a status's plan bit for a known inode, at the detail; above the
+// kinds' bits.
+#define D_FS_DESC_STAT_IF_INODE  (1u << 9)
 
 // dj_fs_desc_status
 //   struct: a status at the widest width filesys builds.
@@ -202,12 +336,16 @@ struct dj_fs_desc_status
         (out_)->ino           = (dj_fs_desc_unsigned)(in_)->st_ino;            \
     } while (0)
 
-/*
-d_internal_fs_desc_status_plan
-  The kind at every ring, for the noun; emptiness at the line; the inode at
-the detail.
-*/
-static uint32_t
+/**
+ * @brief A status's plan: the kind at every ring, for the noun; emptiness at
+ *        the line; the inode at the detail.
+ *
+ * @param[in] _status  the status, at either width.
+ * @param[in] _ring    the ring in force.
+ * @return the plan's bits: the units that apply at the ring, and the kind's.
+ */
+static
+uint32_t
 d_internal_fs_desc_status_plan(
     const struct dj_fs_desc_status* _status,
     uint32_t                        _ring
@@ -223,7 +361,8 @@ d_internal_fs_desc_status_plan(
         bits |= D_FS_DESC_STAT_IF_EMPTY;
     }
 
-    if ( (_ring >= D_DESC_RING_DETAILED) && (_status->ino != 0u) )
+    if ( (_ring >= D_DESC_RING_DETAILED) &&
+         (_status->ino != 0u) )
     {
         bits |= D_FS_DESC_STAT_IF_INODE;
     }
@@ -231,12 +370,16 @@ d_internal_fs_desc_status_plan(
     return bits;
 }
 
-/*
-d_internal_fs_desc_status_read
-  Reads one field; a change or creation time of 0, which filesys reports
-for want of one, is none.
-*/
-static struct dj_ostream_value
+/**
+ * @brief Reads one of a status's fields; a change or creation time of 0, which
+ *        filesys reports for want of one, is none.
+ *
+ * @param[in] _status  the status, at either width.
+ * @param[in] _field   the field's index in the field list.
+ * @return the field's value; none for a field the record does not have.
+ */
+static
+struct dj_ostream_value
 d_internal_fs_desc_status_read(
     const struct dj_fs_desc_status* _status,
     uint32_t                        _field
@@ -248,7 +391,7 @@ d_internal_fs_desc_status_read(
     {
         case D_FS_DESC_STAT_KIND:
             return d_ostream_value_text(
-                D_FS_DESC_KIND_KEYS[d_internal_fs_desc_mode_kind(mode)]);
+                       D_FS_DESC_KIND_KEYS[d_internal_fs_desc_mode_kind(mode)]);
         case D_FS_DESC_STAT_SIZE:
             return d_internal_fs_desc_unsigned(_status->size);
         case D_FS_DESC_STAT_MODE:
@@ -293,65 +436,97 @@ d_internal_fs_desc_status_read(
 }
 
 #if D_FILE_64_IS_AVAILABLE
-/*
-d_internal_fs_desc_stat64_plan, d_internal_fs_desc_stat64_read
-  The plan and the reader of a 64-bit status.
-*/
-static uint32_t
+/**
+ * @brief A 64-bit status's plan, as any status's.
+ *
+ * @param[in] _object  the status described, a dj_stat64_t.
+ * @param[in] _ring    the ring in force.
+ * @return the plan's bits: the units that apply at the ring, and the kind's.
+ */
+static
+uint32_t
 d_internal_fs_desc_stat64_plan(
     const void* _object,
     uint32_t    _ring
 )
 {
-    struct dj_fs_desc_status status;
+    struct dj_fs_desc_status status = { 0 };
 
-    D_FS_DESC_STATUS_FROM(&status, (const struct dj_stat64_t*)_object);
+    D_FS_DESC_STATUS_FROM(&status,
+                          (const struct dj_stat64_t*)_object);
 
-    return d_internal_fs_desc_status_plan(&status, _ring);
+    return d_internal_fs_desc_status_plan(&status,
+                                          _ring);
 }
 
-static struct dj_ostream_value
+/**
+ * @brief Reads one of a 64-bit status's fields, as any status's.
+ *
+ * @param[in] _object  the status described, a dj_stat64_t.
+ * @param[in] _field   the field's index in the field list.
+ * @return the field's value; none for a field the record does not have.
+ */
+static
+struct dj_ostream_value
 d_internal_fs_desc_stat64_read(
     const void* _object,
     uint32_t    _field
 )
 {
-    struct dj_fs_desc_status status;
+    struct dj_fs_desc_status status = { 0 };
 
-    D_FS_DESC_STATUS_FROM(&status, (const struct dj_stat64_t*)_object);
+    D_FS_DESC_STATUS_FROM(&status,
+                          (const struct dj_stat64_t*)_object);
 
-    return d_internal_fs_desc_status_read(&status, _field);
+    return d_internal_fs_desc_status_read(&status,
+                                          _field);
 }
 #endif  // D_FILE_64_IS_AVAILABLE
 
-/*
-d_internal_fs_desc_stat32_plan, d_internal_fs_desc_stat32_read
-  The plan and the reader of a 32-bit status.
-*/
-static uint32_t
+/**
+ * @brief A 32-bit status's plan, as any status's.
+ *
+ * @param[in] _object  the status described, a dj_stat32_t.
+ * @param[in] _ring    the ring in force.
+ * @return the plan's bits: the units that apply at the ring, and the kind's.
+ */
+static
+uint32_t
 d_internal_fs_desc_stat32_plan(
     const void* _object,
     uint32_t    _ring
 )
 {
-    struct dj_fs_desc_status status;
+    struct dj_fs_desc_status status = { 0 };
 
-    D_FS_DESC_STATUS_FROM(&status, (const struct dj_stat32_t*)_object);
+    D_FS_DESC_STATUS_FROM(&status,
+                          (const struct dj_stat32_t*)_object);
 
-    return d_internal_fs_desc_status_plan(&status, _ring);
+    return d_internal_fs_desc_status_plan(&status,
+                                          _ring);
 }
 
-static struct dj_ostream_value
+/**
+ * @brief Reads one of a 32-bit status's fields, as any status's.
+ *
+ * @param[in] _object  the status described, a dj_stat32_t.
+ * @param[in] _field   the field's index in the field list.
+ * @return the field's value; none for a field the record does not have.
+ */
+static
+struct dj_ostream_value
 d_internal_fs_desc_stat32_read(
     const void* _object,
     uint32_t    _field
 )
 {
-    struct dj_fs_desc_status status;
+    struct dj_fs_desc_status status = { 0 };
 
-    D_FS_DESC_STATUS_FROM(&status, (const struct dj_stat32_t*)_object);
+    D_FS_DESC_STATUS_FROM(&status,
+                          (const struct dj_stat32_t*)_object);
 
-    return d_internal_fs_desc_status_read(&status, _field);
+    return d_internal_fs_desc_status_read(&status,
+                                          _field);
 }
 
 #if D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS
@@ -404,14 +579,22 @@ static const struct dj_desc_op D_FS_DESC_OPS_LINKS[] =
 // D_FS_DESC_NOUN
 //   macro: the noun unit of a kind.
 #define D_FS_DESC_NOUN(kind_, ops_)                                            \
-    D_DESC_UNIT(D_DESC_RING_NAME, D_DESC_LAYER_TYPE, D_DESC_SLOT_NOUN,         \
-                D_FS_DESC_KIND_BIT(kind_), 0u, (ops_))
+    D_DESC_UNIT(D_DESC_RING_NAME,                                              \
+                D_DESC_LAYER_TYPE,                                             \
+                D_DESC_SLOT_NOUN,                                              \
+                D_FS_DESC_KIND_BIT(kind_),                                     \
+                0u,                                                            \
+                (ops_))
 
 static const struct dj_desc_unit d_internal_fs_desc_stat_units[] =
 {
 #if D_DESC_BUILT(LINE, STATE)
-    D_DESC_UNIT(D_DESC_RING_LINE, D_DESC_LAYER_STATE, D_DESC_SLOT_CONDITION,
-                D_FS_DESC_STAT_IF_EMPTY, 0u, D_FS_DESC_OPS_EMPTY),
+    D_DESC_UNIT(D_DESC_RING_LINE,
+                D_DESC_LAYER_STATE,
+                D_DESC_SLOT_CONDITION,
+                D_FS_DESC_STAT_IF_EMPTY,
+                0u,
+                D_FS_DESC_OPS_EMPTY),
 #endif
     D_FS_DESC_NOUN(D_FS_DESC_KIND_UNKNOWN,   D_FS_DESC_OPS_FILE),
     D_FS_DESC_NOUN(D_FS_DESC_KIND_REGULAR,   D_FS_DESC_OPS_REGULAR),
@@ -422,25 +605,43 @@ static const struct dj_desc_unit d_internal_fs_desc_stat_units[] =
     D_FS_DESC_NOUN(D_FS_DESC_KIND_FIFO,      D_FS_DESC_OPS_FIFO),
     D_FS_DESC_NOUN(D_FS_DESC_KIND_SOCKET,    D_FS_DESC_OPS_SOCKET),
 #if D_DESC_BUILT(LINE, STATE)
-    D_DESC_UNIT(D_DESC_RING_LINE, D_DESC_LAYER_STATE, D_DESC_SLOT_WITH,
+    D_DESC_UNIT(D_DESC_RING_LINE,
+                D_DESC_LAYER_STATE,
+                D_DESC_SLOT_WITH,
                 D_FS_DESC_KIND_BIT(D_FS_DESC_KIND_REGULAR),
-                D_FS_DESC_STAT_IF_EMPTY, D_FS_DESC_OPS_BYTES),
+                D_FS_DESC_STAT_IF_EMPTY,
+                D_FS_DESC_OPS_BYTES),
 #endif
 #if D_DESC_BUILT(SENTENCE, POLICY)
-    D_DESC_UNIT(D_DESC_RING_SENTENCE, D_DESC_LAYER_POLICY,
-                D_DESC_SLOT_REMARK, 0u, 0u, D_FS_DESC_OPS_PERMS),
+    D_DESC_UNIT(D_DESC_RING_SENTENCE,
+                D_DESC_LAYER_POLICY,
+                D_DESC_SLOT_REMARK,
+                0u,
+                0u,
+                D_FS_DESC_OPS_PERMS),
 #endif
 #if D_DESC_BUILT(DETAILED, IDENTITY)
-    D_DESC_UNIT(D_DESC_RING_DETAILED, D_DESC_LAYER_IDENTITY,
-                D_DESC_SLOT_REMARK, 0u, 0u, D_FS_DESC_OPS_OWNERS),
+    D_DESC_UNIT(D_DESC_RING_DETAILED,
+                D_DESC_LAYER_IDENTITY,
+                D_DESC_SLOT_REMARK,
+                0u,
+                0u,
+                D_FS_DESC_OPS_OWNERS),
 #endif
 #if D_DESC_BUILT(DETAILED, STATE)
-    D_DESC_UNIT(D_DESC_RING_DETAILED, D_DESC_LAYER_STATE,
-                D_DESC_SLOT_REMARK, 0u, 0u, D_FS_DESC_OPS_LINKS),
+    D_DESC_UNIT(D_DESC_RING_DETAILED,
+                D_DESC_LAYER_STATE,
+                D_DESC_SLOT_REMARK,
+                0u,
+                0u,
+                D_FS_DESC_OPS_LINKS),
 #endif
 #if D_DESC_BUILT(DETAILED, IDENTITY)
-    D_DESC_UNIT(D_DESC_RING_DETAILED, D_DESC_LAYER_IDENTITY,
-                D_DESC_SLOT_REMARK, D_FS_DESC_STAT_IF_INODE, 0u,
+    D_DESC_UNIT(D_DESC_RING_DETAILED,
+                D_DESC_LAYER_IDENTITY,
+                D_DESC_SLOT_REMARK,
+                D_FS_DESC_STAT_IF_INODE,
+                0u,
                 D_FS_DESC_OPS_STAT_INODE),
 #endif
 };
@@ -450,7 +651,10 @@ static const struct dj_desc_unit d_internal_fs_desc_stat_units[] =
 // D_FS_DESC_SEEN
 //   macro: a field list's row of a status's state now.
 #define D_FS_DESC_SEEN(key_, label_, layer_, importance_)                      \
-    D_DESC_FIELD((key_), (label_), (layer_), (importance_),                    \
+    D_DESC_FIELD((key_),                                                       \
+                 (label_),                                                     \
+                 (layer_),                                                     \
+                 (importance_),                                                \
                  D_DESC_TRUTH_OBSERVED)
 
 static const struct dj_desc_field d_internal_fs_desc_stat_fields[] =
@@ -500,17 +704,30 @@ const struct dj_desc_type d_desc_type_dj_stat32_t =
     NULL
 };
 
-
 //==============================================================================
 // 3.  THE DIRECTORY ENTRY
 //==============================================================================
 
-#define D_FS_DESC_ENTRY_NAME      0u
-#define D_FS_DESC_ENTRY_KIND      1u
-#define D_FS_DESC_ENTRY_INODE     2u
+// D_FS_DESC_ENTRY_NAME
+//   constant: an entry's name, field 0 of its field list.
+#define D_FS_DESC_ENTRY_NAME  0u
 
-// the plan's bits beside the kind's
+// D_FS_DESC_ENTRY_KIND
+//   constant: an entry's kind, field 1 of its field list.
+#define D_FS_DESC_ENTRY_KIND  1u
+
+// D_FS_DESC_ENTRY_INODE
+//   constant: an entry's inode, field 2 of its field list.
+#define D_FS_DESC_ENTRY_INODE  2u
+
+// D_FS_DESC_ENTRY_IF_NAMED
+//   constant: an entry's plan bit for a name, at the line; above the kinds'
+// bits.
 #define D_FS_DESC_ENTRY_IF_NAMED  (1u << 8)
+
+// D_FS_DESC_ENTRY_IF_INODE
+//   constant: an entry's plan bit for a known inode, at the detail; above the
+// kinds' bits.
 #define D_FS_DESC_ENTRY_IF_INODE  (1u << 9)
 
 // dj_fs_desc_entry
@@ -533,11 +750,16 @@ struct dj_fs_desc_entry
         (out_)->type = (unsigned)(in_)->d_type;                                \
     } while (0)
 
-/*
-d_internal_fs_desc_entry_plan
-  The kind at the sentence; the name at the line; the inode at the detail.
-*/
-static uint32_t
+/**
+ * @brief An entry's plan: the kind at the sentence; the name at the line; the
+ *        inode at the detail.
+ *
+ * @param[in] _entry  the entry, at either width.
+ * @param[in] _ring   the ring in force.
+ * @return the plan's bits: the units that apply at the ring, and the kind's.
+ */
+static
+uint32_t
 d_internal_fs_desc_entry_plan(
     const struct dj_fs_desc_entry* _entry,
     uint32_t                       _ring
@@ -545,7 +767,8 @@ d_internal_fs_desc_entry_plan(
 {
     uint32_t bits = 0u;
 
-    if ( (_ring >= D_DESC_RING_LINE) && (_entry->name[0] != '\0') )
+    if ( (_ring >= D_DESC_RING_LINE) &&
+         (_entry->name[0] != '\0') )
     {
         bits |= D_FS_DESC_ENTRY_IF_NAMED;
     }
@@ -556,7 +779,8 @@ d_internal_fs_desc_entry_plan(
                     d_internal_fs_desc_entry_kind(_entry->type));
     }
 
-    if ( (_ring >= D_DESC_RING_DETAILED) && (_entry->ino != 0u) )
+    if ( (_ring >= D_DESC_RING_DETAILED) &&
+         (_entry->ino != 0u) )
     {
         bits |= D_FS_DESC_ENTRY_IF_INODE;
     }
@@ -564,11 +788,15 @@ d_internal_fs_desc_entry_plan(
     return bits;
 }
 
-/*
-d_internal_fs_desc_entry_read
-  Reads one field; an empty name is none.
-*/
-static struct dj_ostream_value
+/**
+ * @brief Reads one of an entry's fields; an empty name is none.
+ *
+ * @param[in] _entry  the entry, at either width.
+ * @param[in] _field  the field's index in the field list.
+ * @return the field's value; none for a field the record does not have.
+ */
+static
+struct dj_ostream_value
 d_internal_fs_desc_entry_read(
     const struct dj_fs_desc_entry* _entry,
     uint32_t                       _field
@@ -582,8 +810,8 @@ d_internal_fs_desc_entry_read(
                        : d_ostream_value_none();
         case D_FS_DESC_ENTRY_KIND:
             return d_ostream_value_text(
-                D_FS_DESC_KIND_KEYS[d_internal_fs_desc_entry_kind(
-                                        _entry->type)]);
+                       D_FS_DESC_KIND_KEYS[d_internal_fs_desc_entry_kind(
+                                               _entry->type)]);
         case D_FS_DESC_ENTRY_INODE:
             return d_internal_fs_desc_unsigned(_entry->ino);
         default:
@@ -592,65 +820,97 @@ d_internal_fs_desc_entry_read(
 }
 
 #if D_FILE_64_IS_AVAILABLE
-/*
-d_internal_fs_desc_dirent64_plan, d_internal_fs_desc_dirent64_read
-  The plan and the reader of a 64-bit entry.
-*/
-static uint32_t
+/**
+ * @brief A 64-bit entry's plan, as any entry's.
+ *
+ * @param[in] _object  the entry described, a dj_dirent64_t.
+ * @param[in] _ring    the ring in force.
+ * @return the plan's bits: the units that apply at the ring, and the kind's.
+ */
+static
+uint32_t
 d_internal_fs_desc_dirent64_plan(
     const void* _object,
     uint32_t    _ring
 )
 {
-    struct dj_fs_desc_entry entry;
+    struct dj_fs_desc_entry entry = { 0 };
 
-    D_FS_DESC_ENTRY_FROM(&entry, (const struct dj_dirent64_t*)_object);
+    D_FS_DESC_ENTRY_FROM(&entry,
+                         (const struct dj_dirent64_t*)_object);
 
-    return d_internal_fs_desc_entry_plan(&entry, _ring);
+    return d_internal_fs_desc_entry_plan(&entry,
+                                         _ring);
 }
 
-static struct dj_ostream_value
+/**
+ * @brief Reads one of a 64-bit entry's fields, as any entry's.
+ *
+ * @param[in] _object  the entry described, a dj_dirent64_t.
+ * @param[in] _field   the field's index in the field list.
+ * @return the field's value; none for a field the record does not have.
+ */
+static
+struct dj_ostream_value
 d_internal_fs_desc_dirent64_read(
     const void* _object,
     uint32_t    _field
 )
 {
-    struct dj_fs_desc_entry entry;
+    struct dj_fs_desc_entry entry = { 0 };
 
-    D_FS_DESC_ENTRY_FROM(&entry, (const struct dj_dirent64_t*)_object);
+    D_FS_DESC_ENTRY_FROM(&entry,
+                         (const struct dj_dirent64_t*)_object);
 
-    return d_internal_fs_desc_entry_read(&entry, _field);
+    return d_internal_fs_desc_entry_read(&entry,
+                                         _field);
 }
 #endif  // D_FILE_64_IS_AVAILABLE
 
-/*
-d_internal_fs_desc_dirent32_plan, d_internal_fs_desc_dirent32_read
-  The plan and the reader of a 32-bit entry.
-*/
-static uint32_t
+/**
+ * @brief A 32-bit entry's plan, as any entry's.
+ *
+ * @param[in] _object  the entry described, a dj_dirent32_t.
+ * @param[in] _ring    the ring in force.
+ * @return the plan's bits: the units that apply at the ring, and the kind's.
+ */
+static
+uint32_t
 d_internal_fs_desc_dirent32_plan(
     const void* _object,
     uint32_t    _ring
 )
 {
-    struct dj_fs_desc_entry entry;
+    struct dj_fs_desc_entry entry = { 0 };
 
-    D_FS_DESC_ENTRY_FROM(&entry, (const struct dj_dirent32_t*)_object);
+    D_FS_DESC_ENTRY_FROM(&entry,
+                         (const struct dj_dirent32_t*)_object);
 
-    return d_internal_fs_desc_entry_plan(&entry, _ring);
+    return d_internal_fs_desc_entry_plan(&entry,
+                                         _ring);
 }
 
-static struct dj_ostream_value
+/**
+ * @brief Reads one of a 32-bit entry's fields, as any entry's.
+ *
+ * @param[in] _object  the entry described, a dj_dirent32_t.
+ * @param[in] _field   the field's index in the field list.
+ * @return the field's value; none for a field the record does not have.
+ */
+static
+struct dj_ostream_value
 d_internal_fs_desc_dirent32_read(
     const void* _object,
     uint32_t    _field
 )
 {
-    struct dj_fs_desc_entry entry;
+    struct dj_fs_desc_entry entry = { 0 };
 
-    D_FS_DESC_ENTRY_FROM(&entry, (const struct dj_dirent32_t*)_object);
+    D_FS_DESC_ENTRY_FROM(&entry,
+                         (const struct dj_dirent32_t*)_object);
 
-    return d_internal_fs_desc_entry_read(&entry, _field);
+    return d_internal_fs_desc_entry_read(&entry,
+                                         _field);
 }
 
 #if D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS
@@ -687,16 +947,27 @@ static const struct dj_desc_op D_FS_DESC_OPS_ENTRY_INODE[] =
 // D_FS_DESC_NAMES
 //   macro: the sentence's unit of an entry's kind.
 #define D_FS_DESC_NAMES(kind_, ops_)                                           \
-    D_DESC_UNIT(D_DESC_RING_SENTENCE, D_DESC_LAYER_TYPE, D_DESC_SLOT_REMARK,   \
-                D_FS_DESC_KIND_BIT(kind_), 0u, (ops_))
+    D_DESC_UNIT(D_DESC_RING_SENTENCE,                                          \
+                D_DESC_LAYER_TYPE,                                             \
+                D_DESC_SLOT_REMARK,                                            \
+                D_FS_DESC_KIND_BIT(kind_),                                     \
+                0u,                                                            \
+                (ops_))
 
 static const struct dj_desc_unit d_internal_fs_desc_entry_units[] =
 {
-    D_DESC_UNIT(D_DESC_RING_NAME, D_DESC_LAYER_TYPE, D_DESC_SLOT_NOUN,
-                0u, 0u, D_FS_DESC_OPS_ENTRY),
+    D_DESC_UNIT(D_DESC_RING_NAME,
+                D_DESC_LAYER_TYPE,
+                D_DESC_SLOT_NOUN,
+                0u,
+                0u,
+                D_FS_DESC_OPS_ENTRY),
 #if D_DESC_BUILT(LINE, IDENTITY)
-    D_DESC_UNIT(D_DESC_RING_LINE, D_DESC_LAYER_IDENTITY,
-                D_DESC_SLOT_COMPLEMENT, D_FS_DESC_ENTRY_IF_NAMED, 0u,
+    D_DESC_UNIT(D_DESC_RING_LINE,
+                D_DESC_LAYER_IDENTITY,
+                D_DESC_SLOT_COMPLEMENT,
+                D_FS_DESC_ENTRY_IF_NAMED,
+                0u,
                 D_FS_DESC_OPS_NAMED),
 #endif
 #if D_DESC_BUILT(SENTENCE, TYPE)
@@ -712,8 +983,11 @@ static const struct dj_desc_unit d_internal_fs_desc_entry_units[] =
     D_FS_DESC_NAMES(D_FS_DESC_KIND_SOCKET, D_FS_DESC_OPS_NAMES_SOCKET),
 #endif
 #if D_DESC_BUILT(DETAILED, IDENTITY)
-    D_DESC_UNIT(D_DESC_RING_DETAILED, D_DESC_LAYER_IDENTITY,
-                D_DESC_SLOT_REMARK, D_FS_DESC_ENTRY_IF_INODE, 0u,
+    D_DESC_UNIT(D_DESC_RING_DETAILED,
+                D_DESC_LAYER_IDENTITY,
+                D_DESC_SLOT_REMARK,
+                D_FS_DESC_ENTRY_IF_INODE,
+                0u,
                 D_FS_DESC_OPS_ENTRY_INODE),
 #endif
 };
@@ -722,11 +996,20 @@ static const struct dj_desc_unit d_internal_fs_desc_entry_units[] =
 #if D_CFG_DESC_ENABLED && D_CFG_DESC_FACTS
 static const struct dj_desc_field d_internal_fs_desc_entry_fields[] =
 {
-    D_DESC_FIELD("name", "named", D_DESC_LAYER_IDENTITY, 0u,
+    D_DESC_FIELD("name",
+                 "named",
+                 D_DESC_LAYER_IDENTITY,
+                 0u,
                  D_DESC_TRUTH_OBSERVED),
-    D_DESC_FIELD("kind", "kind", D_DESC_LAYER_TYPE, 1u,
+    D_DESC_FIELD("kind",
+                 "kind",
+                 D_DESC_LAYER_TYPE,
+                 1u,
                  D_DESC_TRUTH_OBSERVED),
-    D_DESC_FIELD("inode", "inode", D_DESC_LAYER_IDENTITY, 3u,
+    D_DESC_FIELD("inode",
+                 "inode",
+                 D_DESC_LAYER_IDENTITY,
+                 3u,
                  D_DESC_TRUTH_OBSERVED)
 };
 #endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_FACTS
@@ -755,22 +1038,50 @@ const struct dj_desc_type d_desc_type_dj_dirent32_t =
     NULL
 };
 
-
 //==============================================================================
 // 4.  THE NOTICE
 //==============================================================================
 
-#define D_FS_DESC_NOTICE_LEVEL        0u
-#define D_FS_DESC_NOTICE_FUNCTION     1u
-#define D_FS_DESC_NOTICE_PATH         2u
-#define D_FS_DESC_NOTICE_MESSAGE      3u
-#define D_FS_DESC_NOTICE_ERROR        4u
+// D_FS_DESC_NOTICE_LEVEL
+//   constant: a notice's level, field 0 of its field list.
+#define D_FS_DESC_NOTICE_LEVEL  0u
 
-// the plan's bits: the level's is 1 << level, then these
+// D_FS_DESC_NOTICE_FUNCTION
+//   constant: a notice's function, where it came from, field 1 of its field
+// list.
+#define D_FS_DESC_NOTICE_FUNCTION  1u
+
+// D_FS_DESC_NOTICE_PATH
+//   constant: a notice's path, field 2 of its field list.
+#define D_FS_DESC_NOTICE_PATH  2u
+
+// D_FS_DESC_NOTICE_MESSAGE
+//   constant: a notice's message, field 3 of its field list.
+#define D_FS_DESC_NOTICE_MESSAGE  3u
+
+// D_FS_DESC_NOTICE_ERROR
+//   constant: a notice's error code, field 4 of its field list.
+#define D_FS_DESC_NOTICE_ERROR  4u
+
+// D_FS_DESC_NOTICE_IF_FUNCTION
+//   constant: a notice's plan bit for a function, at the line; above the
+// levels' bits, 1 << level.
 #define D_FS_DESC_NOTICE_IF_FUNCTION  (1u << 5)
-#define D_FS_DESC_NOTICE_IF_PATH      (1u << 6)
-#define D_FS_DESC_NOTICE_IF_MESSAGE   (1u << 7)
-#define D_FS_DESC_NOTICE_IF_CODE      (1u << 8)
+
+// D_FS_DESC_NOTICE_IF_PATH
+//   constant: a notice's plan bit for a path, at the sentence; above the
+// levels' bits.
+#define D_FS_DESC_NOTICE_IF_PATH  (1u << 6)
+
+// D_FS_DESC_NOTICE_IF_MESSAGE
+//   constant: a notice's plan bit for a message, at the sentence; above the
+// levels' bits.
+#define D_FS_DESC_NOTICE_IF_MESSAGE  (1u << 7)
+
+// D_FS_DESC_NOTICE_IF_CODE
+//   constant: a notice's plan bit for an error code, at the sentence; above the
+// levels' bits.
+#define D_FS_DESC_NOTICE_IF_CODE  (1u << 8)
 
 // the levels' words, enum dj_file_notify_level's order
 static const char* const D_FS_DESC_LEVEL_KEYS[] =
@@ -778,11 +1089,15 @@ static const char* const D_FS_DESC_LEVEL_KEYS[] =
     "none", "error", "warning", "info", "trace"
 };
 
-/*
-d_internal_fs_desc_level
-  A notice's level, or none for a level filesys does not have.
-*/
-static unsigned
+/**
+ * @brief A notice's level.
+ *
+ * @param[in] _notice  the notice.
+ * @return the level's name as a stream value; none for a level filesys does
+ *         not have.
+ */
+static
+unsigned
 d_internal_fs_desc_level(
     const struct dj_file_notice* _notice
 )
@@ -793,12 +1108,16 @@ d_internal_fs_desc_level(
                : (unsigned)D_FILE_NOTIFY_NONE;
 }
 
-/*
-d_internal_fs_desc_notice_plan
-  The level at every ring, for the noun; where it came from at the line;
-what it says at the sentence.
-*/
-static uint32_t
+/**
+ * @brief A notice's plan: the level at every ring, for the noun; where it came
+ *        from at the line; what it says at the sentence.
+ *
+ * @param[in] _object  the notice described.
+ * @param[in] _ring    the ring in force.
+ * @return the plan's bits: the units that apply at the ring, and the level's.
+ */
+static
+uint32_t
 d_internal_fs_desc_notice_plan(
     const void* _object,
     uint32_t    _ring
@@ -808,7 +1127,8 @@ d_internal_fs_desc_notice_plan(
         (const struct dj_file_notice*)_object;
     uint32_t bits = 1u << d_internal_fs_desc_level(notice);
 
-    if ( (_ring >= D_DESC_RING_LINE) && (notice->function != NULL) )
+    if ( (_ring >= D_DESC_RING_LINE) &&
+         (notice->function != NULL) )
     {
         bits |= D_FS_DESC_NOTICE_IF_FUNCTION;
     }
@@ -824,11 +1144,15 @@ d_internal_fs_desc_notice_plan(
     return bits;
 }
 
-/*
-d_internal_fs_desc_notice_read
-  Reads one field; a string filesys left null is none.
-*/
-static struct dj_ostream_value
+/**
+ * @brief Reads one of a notice's fields; a string filesys left null is none.
+ *
+ * @param[in] _object  the notice described.
+ * @param[in] _field   the field's index in the field list.
+ * @return the field's value; none for a field the record does not have.
+ */
+static
+struct dj_ostream_value
 d_internal_fs_desc_notice_read(
     const void* _object,
     uint32_t    _field
@@ -841,7 +1165,7 @@ d_internal_fs_desc_notice_read(
     {
         case D_FS_DESC_NOTICE_LEVEL:
             return d_ostream_value_text(
-                D_FS_DESC_LEVEL_KEYS[d_internal_fs_desc_level(notice)]);
+                       D_FS_DESC_LEVEL_KEYS[d_internal_fs_desc_level(notice)]);
         case D_FS_DESC_NOTICE_FUNCTION:
             return d_ostream_value_text(notice->function);
         case D_FS_DESC_NOTICE_PATH:
@@ -889,8 +1213,12 @@ static const struct dj_desc_op D_FS_DESC_OPS_CODE[] =
 // D_FS_DESC_LEVEL_NOUN
 //   macro: the noun unit of a level.
 #define D_FS_DESC_LEVEL_NOUN(level_, ops_)                                     \
-    D_DESC_UNIT(D_DESC_RING_NAME, D_DESC_LAYER_TYPE, D_DESC_SLOT_NOUN,         \
-                1u << (level_), 0u, (ops_))
+    D_DESC_UNIT(D_DESC_RING_NAME,                                              \
+                D_DESC_LAYER_TYPE,                                             \
+                D_DESC_SLOT_NOUN,                                              \
+                1u << (level_),                                                \
+                0u,                                                            \
+                (ops_))
 
 static const struct dj_desc_unit d_internal_fs_desc_notice_units[] =
 {
@@ -900,23 +1228,35 @@ static const struct dj_desc_unit d_internal_fs_desc_notice_units[] =
     D_FS_DESC_LEVEL_NOUN(D_FILE_NOTIFY_INFO,  D_FS_DESC_OPS_NOTE),
     D_FS_DESC_LEVEL_NOUN(D_FILE_NOTIFY_TRACE, D_FS_DESC_OPS_TRACE),
 #if D_DESC_BUILT(LINE, PROVENANCE)
-    D_DESC_UNIT(D_DESC_RING_LINE, D_DESC_LAYER_PROVENANCE,
-                D_DESC_SLOT_COMPLEMENT, D_FS_DESC_NOTICE_IF_FUNCTION, 0u,
+    D_DESC_UNIT(D_DESC_RING_LINE,
+                D_DESC_LAYER_PROVENANCE,
+                D_DESC_SLOT_COMPLEMENT,
+                D_FS_DESC_NOTICE_IF_FUNCTION,
+                0u,
                 D_FS_DESC_OPS_FROM),
 #endif
 #if D_DESC_BUILT(SENTENCE, STATE)
-    D_DESC_UNIT(D_DESC_RING_SENTENCE, D_DESC_LAYER_STATE,
-                D_DESC_SLOT_REMARK, D_FS_DESC_NOTICE_IF_MESSAGE, 0u,
+    D_DESC_UNIT(D_DESC_RING_SENTENCE,
+                D_DESC_LAYER_STATE,
+                D_DESC_SLOT_REMARK,
+                D_FS_DESC_NOTICE_IF_MESSAGE,
+                0u,
                 D_FS_DESC_OPS_SAYS),
 #endif
 #if D_DESC_BUILT(SENTENCE, IDENTITY)
-    D_DESC_UNIT(D_DESC_RING_SENTENCE, D_DESC_LAYER_IDENTITY,
-                D_DESC_SLOT_REMARK, D_FS_DESC_NOTICE_IF_PATH, 0u,
+    D_DESC_UNIT(D_DESC_RING_SENTENCE,
+                D_DESC_LAYER_IDENTITY,
+                D_DESC_SLOT_REMARK,
+                D_FS_DESC_NOTICE_IF_PATH,
+                0u,
                 D_FS_DESC_OPS_PATH),
 #endif
 #if D_DESC_BUILT(SENTENCE, HEALTH)
-    D_DESC_UNIT(D_DESC_RING_SENTENCE, D_DESC_LAYER_HEALTH,
-                D_DESC_SLOT_REMARK, D_FS_DESC_NOTICE_IF_CODE, 0u,
+    D_DESC_UNIT(D_DESC_RING_SENTENCE,
+                D_DESC_LAYER_HEALTH,
+                D_DESC_SLOT_REMARK,
+                D_FS_DESC_NOTICE_IF_CODE,
+                0u,
                 D_FS_DESC_OPS_CODE),
 #endif
 };
@@ -925,15 +1265,30 @@ static const struct dj_desc_unit d_internal_fs_desc_notice_units[] =
 #if D_CFG_DESC_ENABLED && D_CFG_DESC_FACTS
 static const struct dj_desc_field d_internal_fs_desc_notice_fields[] =
 {
-    D_DESC_FIELD("level", "level", D_DESC_LAYER_HEALTH, 0u,
+    D_DESC_FIELD("level",
+                 "level",
+                 D_DESC_LAYER_HEALTH,
+                 0u,
                  D_DESC_TRUTH_OBSERVED),
-    D_DESC_FIELD("function", "from", D_DESC_LAYER_PROVENANCE, 1u,
+    D_DESC_FIELD("function",
+                 "from",
+                 D_DESC_LAYER_PROVENANCE,
+                 1u,
                  D_DESC_TRUTH_OBSERVED),
-    D_DESC_FIELD("path", "path", D_DESC_LAYER_IDENTITY, 1u,
+    D_DESC_FIELD("path",
+                 "path",
+                 D_DESC_LAYER_IDENTITY,
+                 1u,
                  D_DESC_TRUTH_OBSERVED),
-    D_DESC_FIELD("message", "says", D_DESC_LAYER_STATE, 0u,
+    D_DESC_FIELD("message",
+                 "says",
+                 D_DESC_LAYER_STATE,
+                 0u,
                  D_DESC_TRUTH_OBSERVED),
-    D_DESC_FIELD("error", "error code", D_DESC_LAYER_HEALTH, 1u,
+    D_DESC_FIELD("error",
+                 "error code",
+                 D_DESC_LAYER_HEALTH,
+                 1u,
                  D_DESC_TRUTH_OBSERVED)
 };
 #endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_FACTS
@@ -950,7 +1305,6 @@ const struct dj_desc_type d_desc_type_dj_file_notice =
 };
 
 #endif  // D_INTERNAL_DESC_OF_FILESYS
-
 
 //==============================================================================
 // 5.  LAYOUT
