@@ -562,6 +562,8 @@ d_tests_text_template_render_alloc
   - handles contraction (value shorter than marked key)
   - returns ERROR_NULL_PARAM for NULL result pointer
   - allocates function binding result
+  - renders a template of 40 bindings, past str_interp's first size and its
+    old limit of 32
 */
 bool
 d_tests_text_template_render_alloc(
@@ -581,6 +583,10 @@ d_tests_text_template_render_alloc(
     bool                        test_contraction;
     bool                        test_null_result;
     bool                        test_fn_alloc;
+    bool                        test_many;
+    size_t                      i;
+    char                        key[4];
+    char                        value[3];
 
     /* --- correct result --- */
     tmpl = d_text_template_new();
@@ -770,6 +776,48 @@ d_tests_text_template_render_alloc(
         d_text_template_free(tmpl);
     }
 
+    /* --- 40 bindings, K00 to K39, each bound to its number --- */
+    tmpl = d_text_template_new();
+    test_many = (tmpl != NULL);
+    result = NULL;
+    if (tmpl)
+    {
+        for (i = 0; i < 40u; i++)
+        {
+            key[0]   = 'K';
+            key[1]   = (char)('0' + (i / 10));
+            key[2]   = (char)('0' + (i % 10));
+            key[3]   = '\0';
+            value[0] = key[1];
+            value[1] = key[2];
+            value[2] = '\0';
+
+            test_many = ( (d_text_template_bind_string(
+                               tmpl,
+                               key,
+                               value) == D_TEXT_TEMPLATE_SUCCESS) &&
+                          (test_many) );
+        }
+
+        err = d_text_template_render_alloc(tmpl,
+                                           "%K00%-%K31%-%K32%-%K39%",
+                                           &result);
+        test_many = ( (test_many)                       &&
+                      (err == D_TEXT_TEMPLATE_SUCCESS) &&
+                      (result != NULL)                 &&
+                      (d_strequals(result,
+                                   d_strnlen(result,
+                                             256),
+                                   "00-31-32-39",
+                                   11)) );
+        if (result)
+        {
+            free(result);
+        }
+
+        d_text_template_free(tmpl);
+    }
+
     /* --- build result tree --- */
     d_test_suite_test(_suite,
                       "d_text_template_render_alloc");
@@ -814,6 +862,10 @@ d_tests_text_template_render_alloc(
                      "fn_alloc",
                      test_fn_alloc,
                      "allocates function binding result");
+    D_TEST_CHECK_MSG(_suite,
+                     "many",
+                     test_many,
+                     "renders 40 bindings, past the old limit of 32");
 
     return true;
 }

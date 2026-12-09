@@ -38,13 +38,16 @@
 *
 * CONFIGURATION
 * -------------
-*   None: the D_TEXT_TEMPLATE_DEFAULT_* values are constants.
+*   What a new template starts with, in config/c/text/cfg_text_template.h:
+* D_CFG_TEXT_TEMPLATE_DEPTH (16), D_CFG_TEXT_TEMPLATE_CAPACITY (8), and
+* D_CFG_TEXT_TEMPLATE_PREFIX and D_CFG_TEXT_TEMPLATE_SUFFIX ("%" and "%"),
+* each the D_TEXT_TEMPLATE_DEFAULT_* of its name.
 *
 *
 * path:      /inc/djinterp/c/text/text_template.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.26
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -82,6 +85,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../djinterp.h"   // framework root
 #include "./str_interp.h"  // struct dj_str_interp_context
+#include "../../config/c/text/cfg_text_template.h"  // D_CFG_TEXT_TEMPLATE_*
 
 
 //==============================================================================
@@ -92,24 +96,30 @@ TABLE OF CONTENTS
 // D_TEXT_TEMPLATE_DEFAULT_NESTING_DEPTH
 //   constant: a new template's limit on nested expansion, shared by every way
 // of nesting - template, function and list bindings - where each level of a
-// list's iteration that renders a sub-template counts as one.
-// d_text_template_set_max_depth sets a template's own.
-#define D_TEXT_TEMPLATE_DEFAULT_NESTING_DEPTH 16
+// list's iteration that renders a sub-template counts as one: the knob
+// D_CFG_TEXT_TEMPLATE_DEPTH, 16 unless set. d_text_template_set_max_depth sets
+// a template's own.
+#define D_TEXT_TEMPLATE_DEFAULT_NESTING_DEPTH                                 \
+    D_CFG_NORM(D_CFG_TEXT_TEMPLATE_DEPTH)
 
 // D_TEXT_TEMPLATE_DEFAULT_BINDING_CAPACITY
-//   constant: the slots a new template's binding array starts with. The array
-// grows past it, so it is a hint, not a limit.
-#define D_TEXT_TEMPLATE_DEFAULT_BINDING_CAPACITY 8
+//   constant: the slots a new template's binding array starts with, the knob
+// D_CFG_TEXT_TEMPLATE_CAPACITY, 8 unless set. The array grows past it, so it is
+// a hint, not a limit.
+#define D_TEXT_TEMPLATE_DEFAULT_BINDING_CAPACITY                              \
+    D_CFG_NORM(D_CFG_TEXT_TEMPLATE_CAPACITY)
 
 // D_TEXT_TEMPLATE_DEFAULT_PREFIX
-//   constant: a new template's prefix marker, until
-// d_text_template_set_markers sets its own.
-#define D_TEXT_TEMPLATE_DEFAULT_PREFIX "%"
+//   constant: a new template's prefix marker, the knob
+// D_CFG_TEXT_TEMPLATE_PREFIX, "%" unless set, until d_text_template_set_markers
+// sets its own.
+#define D_TEXT_TEMPLATE_DEFAULT_PREFIX D_CFG_TEXT_TEMPLATE_PREFIX
 
 // D_TEXT_TEMPLATE_DEFAULT_SUFFIX
-//   constant: a new template's suffix marker, until
-// d_text_template_set_markers sets its own.
-#define D_TEXT_TEMPLATE_DEFAULT_SUFFIX "%"
+//   constant: a new template's suffix marker, the knob
+// D_CFG_TEXT_TEMPLATE_SUFFIX, "%" unless set, until d_text_template_set_markers
+// sets its own.
+#define D_TEXT_TEMPLATE_DEFAULT_SUFFIX D_CFG_TEXT_TEMPLATE_SUFFIX
 
 
 //==============================================================================

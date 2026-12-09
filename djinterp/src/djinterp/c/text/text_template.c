@@ -24,6 +24,13 @@
 #include "../../../../inc/djinterp/c/string_fn.h"        // d_strdup
 
 
+// the markers' knobs, D_CFG_TEXT_TEMPLATE_PREFIX and _SUFFIX: each a string
+// literal of at least one character, as d_text_template_set_markers requires
+D_STATIC_ASSERT(sizeof(D_TEXT_TEMPLATE_DEFAULT_PREFIX) > 1,
+                "D_CFG_TEXT_TEMPLATE_PREFIX must not be empty");
+D_STATIC_ASSERT(sizeof(D_TEXT_TEMPLATE_DEFAULT_SUFFIX) > 1,
+                "D_CFG_TEXT_TEMPLATE_SUFFIX must not be empty");
+
 //==============================================================================
 // 1.  FORWARD DECLARATIONS FOR INTERNAL HELPERS
 //==============================================================================

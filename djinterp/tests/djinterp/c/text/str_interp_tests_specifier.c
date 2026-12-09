@@ -33,7 +33,8 @@ d_tests_str_interp_add_specifier
   - returns ERROR_NULL_PARAM for NULL context
   - returns ERROR_NULL_PARAM for NULL name
   - returns ERROR_NULL_PARAM for NULL value
-  - returns ERROR_TOO_MANY_SPECIFIERS at capacity
+  - adds names past the table's first size and the old limit of 32: the
+    table grows, and the first name and the last are both found
 */
 bool
 d_tests_str_interp_add_specifier(
@@ -50,7 +51,7 @@ d_tests_str_interp_add_specifier(
     bool                         test_null_ctx;
     bool                         test_null_name;
     bool                         test_null_value;
-    bool                         test_too_many;
+    bool                         test_grows;
     size_t                       i;
     char                         name_buf[32];
 
@@ -61,7 +62,7 @@ d_tests_str_interp_add_specifier(
     test_name_match       = false;
     test_value_match      = false;
     test_duplicate_updates = false;
-    test_too_many         = false;
+    test_grows            = false;
 
     if (ctx)
     {
@@ -97,9 +98,10 @@ d_tests_str_interp_add_specifier(
                                                 "Hola",
                                                 4)) );
 
-        // test 9: fill to capacity, then try one more
+        // test 9: 40 names, past the first size and the old limit of 32,
+        // then one more
         d_str_interp_context_clear(ctx);
-        for (i = 0; i < D_STR_INTERP_MAX_SPECIFIERS; i++)
+        for (i = 0; i < 40u; i++)
         {
             d_memset(name_buf,
                      0,
@@ -117,7 +119,16 @@ d_tests_str_interp_add_specifier(
         err = d_str_interp_add_specifier(ctx,
                                          "overflow",
                                          "boom");
-        test_too_many = (err == D_STR_INTERP_ERROR_TOO_MANY_SPECIFIERS);
+        test_grows = ( (err == D_STR_INTERP_SUCCESS)                    &&
+                       (ctx->specifier_count == 41u)                    &&
+                       (ctx->specifier_capacity >= 41u)                 &&
+                       (d_str_interp_has_specifier(ctx,
+                                                   "s00"))              &&
+                       (d_strequals(d_str_interp_get_specifier(ctx,
+                                                               "overflow"),
+                                    4,
+                                    "boom",
+                                    4)) );
 
         d_str_interp_context_free(ctx);
     }
@@ -189,9 +200,9 @@ d_tests_str_interp_add_specifier(
                      test_null_value,
                      "ERROR_NULL_PARAM for NULL value");
     D_TEST_CHECK_MSG(_suite,
-                     "too_many",
-                     test_too_many,
-                     "ERROR_TOO_MANY_SPECIFIERS at capacity");
+                     "grows",
+                     test_grows,
+                     "41 names: the table grows past its first size");
 
     return true;
 }

@@ -167,12 +167,13 @@ d_tests_str_interp_context_free(
         d_str_interp_context_free(ctx);
     }
 
-    // test 4: frees context with many specifiers (near limit)
+    // test 4: frees context with many specifiers, 40, past the table's first
+    // size, so that it has grown
     ctx = d_str_interp_context_new();
     test_many_specs = false;
     if (ctx)
     {
-        for (i = 0; i < D_STR_INTERP_MAX_SPECIFIERS; i++)
+        for (i = 0; i < 40u; i++)
         {
             /* build a unique name for each specifier */
             d_memset(name_buf,
@@ -188,7 +189,7 @@ d_tests_str_interp_context_free(
                                        "v");
         }
 
-        test_many_specs = (ctx->specifier_count == D_STR_INTERP_MAX_SPECIFIERS);
+        test_many_specs = (ctx->specifier_count == 40u);
         d_str_interp_context_free(ctx);
     }
 

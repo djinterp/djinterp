@@ -17,17 +17,29 @@
 #include <stdlib.h>  // malloc
 #include <stddef.h>  // NULL
 #include <string.h>  // memset
+// djinterp
+#include "../../../../inc/djinterp/c/dckdint.h"  // d_ckd_mul: the table's size
 
 
 /*
 d_str_interp_context_new
-  One malloc for the context, whose specifier table is a fixed array inside it,
-zeroed with the count.
+  The table's size is checked before anything is allocated; then the context
+and its table of D_STR_INTERP_DEFAULT_CAPACITY slots, zeroed, the context freed
+if the table cannot be had.
 */
 struct dj_str_interp_context*
 d_str_interp_context_new(void)
 {
     struct dj_str_interp_context* context;
+    size_t                        bytes = 0;
+
+    // the table's size, checked before anything is allocated
+    if (d_ckd_mul(&bytes,
+                  (size_t)D_STR_INTERP_DEFAULT_CAPACITY,
+                  sizeof(struct dj_str_interp_specifier)))
+    {
+        return NULL;
+    }
 
     context = malloc(sizeof(struct dj_str_interp_context));
 
@@ -37,13 +49,21 @@ d_str_interp_context_new(void)
         return NULL;
     }
 
-    // initialize context
-    context->specifier_count = 0;
+    context->specifiers = malloc(bytes);
+    if (!context->specifiers)
+    {
+        free(context);
 
-    // zero out the specifiers array
+        return NULL;
+    }
+
+    // zero out the table
     memset(context->specifiers,
            0,
-           sizeof(context->specifiers));
+           bytes);
+
+    context->specifier_count    = 0;
+    context->specifier_capacity = (size_t)D_STR_INTERP_DEFAULT_CAPACITY;
 
     return context;
 }
@@ -75,6 +95,7 @@ d_str_interp_context_free(
             }
         }
 
+        free(_context->specifiers);
         free(_context);
     }
 
@@ -219,11 +240,72 @@ d_str_interp_add_specifier(
                                         value_len);
 }
 
+/**
+ * @brief Ensures the context's table has room for one more specifier: where it
+ *        is full, doubles it by allocating a new table, copying the specifiers
+ *        in use, zeroing the rest and freeing the old one.
+ *
+ * @param[in,out] _context  the context whose table to grow if it is full.
+ * @return D_STR_INTERP_SUCCESS when there is room;
+ *         D_STR_INTERP_ERROR_TOO_MANY_SPECIFIERS when the table's size cannot
+ *         double in a size_t; D_STR_INTERP_ERROR_ALLOCATION_FAILED when the new
+ *         table cannot be allocated, the old one kept as it was.
+ */
+static
+enum dj_str_interp_error
+d_internal_interp_ensure_capacity(
+    struct dj_str_interp_context* _context
+)
+{
+    size_t                          new_capacity = 0;
+    size_t                          bytes        = 0;
+    struct dj_str_interp_specifier* table;
+
+    // check if there is room
+    if (_context->specifier_count < _context->specifier_capacity)
+    {
+        return D_STR_INTERP_SUCCESS;
+    }
+
+    // double the table, and its size in bytes, both checked
+    if ( (d_ckd_mul(&new_capacity,
+                    _context->specifier_capacity,
+                    2)) ||
+         (d_ckd_mul(&bytes,
+                    new_capacity,
+                    sizeof(struct dj_str_interp_specifier))) )
+    {
+        return D_STR_INTERP_ERROR_TOO_MANY_SPECIFIERS;
+    }
+
+    table = malloc(bytes);
+    if (!table)
+    {
+        return D_STR_INTERP_ERROR_ALLOCATION_FAILED;
+    }
+
+    // copy the specifiers in use, then zero the new slots; both sizes are
+    // below bytes, since the count was the old capacity, half the new one
+    memcpy(table,
+           _context->specifiers,
+           _context->specifier_count * sizeof(struct dj_str_interp_specifier));
+    memset(table + _context->specifier_count,
+           0,
+           (new_capacity - _context->specifier_count)
+           * sizeof(struct dj_str_interp_specifier));
+
+    free(_context->specifiers);
+    _context->specifiers         = table;
+    _context->specifier_capacity = new_capacity;
+
+    return D_STR_INTERP_SUCCESS;
+}
+
 /*
 d_str_interp_add_specifier_n
-  A name already there is an update of its value. Otherwise, while the table has
-room, the name and the value are each copied into an allocation of their own,
-NUL-terminated, and the specifier appended.
+  A name already there is an update of its value. Otherwise the table is grown
+if it is full, the name and the value are each copied into an allocation of
+their own, NUL-terminated, and the specifier appended.
 */
 enum dj_str_interp_error
 d_str_interp_add_specifier_n(
@@ -238,6 +320,7 @@ d_str_interp_add_specifier_n(
     char*                          name_copy;
     char*                          value_copy;
     int                            existing;
+    enum dj_str_interp_error       room;
 
     // validate parameters
     if ( (!_context) ||
@@ -259,10 +342,11 @@ d_str_interp_add_specifier_n(
                    _value);
     }
 
-    // check if we have room for more specifiers
-    if (_context->specifier_count >= D_STR_INTERP_MAX_SPECIFIERS)
+    // grow the table if it is full
+    room = d_internal_interp_ensure_capacity(_context);
+    if (room != D_STR_INTERP_SUCCESS)
     {
-        return D_STR_INTERP_ERROR_TOO_MANY_SPECIFIERS;
+        return room;
     }
 
     // allocate and copy name

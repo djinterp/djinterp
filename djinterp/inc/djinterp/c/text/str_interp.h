@@ -8,9 +8,10 @@
 * begins the other, the longer wins. Marker-aware parsing - a prefix and a
 * suffix around each name, and nesting - is text_template.h's, built on this.
 *
-*   A context holds at most D_STR_INTERP_MAX_SPECIFIERS names, in a table inside
-* it; each name and value is copied into an allocation of its own when it is
-* added.
+*   A context's names are in a table it allocates, which starts with
+* D_STR_INTERP_DEFAULT_CAPACITY slots and doubles as it fills, so a context
+* holds as many names as memory allows; each name and value is copied into an
+* allocation of its own when it is added.
 *
 * HOW TO USE
 * ----------
@@ -27,13 +28,14 @@
 *
 * CONFIGURATION
 * -------------
-*   None: D_STR_INTERP_MAX_SPECIFIERS is a constant.
+*   D_CFG_STR_INTERP_CAPACITY (8), in config/c/text/cfg_text_template.h: the
+* table's first size.
 *
 *
 * path:      /inc/djinterp/c/text/str_interp.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.01.02
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -64,6 +66,7 @@ TABLE OF CONTENTS
 #include <stddef.h>  // size_t
 // djinterp
 #include "../djinterp.h"  // framework root
+#include "../../config/c/text/cfg_text_template.h"  // D_CFG_STR_INTERP_CAPACITY
 
 
 //==============================================================================
@@ -71,9 +74,12 @@ TABLE OF CONTENTS
 //==============================================================================
 
 
-// D_STR_INTERP_MAX_SPECIFIERS
-//   constant: maximum number of specifiers that can be registered at once.
-#define D_STR_INTERP_MAX_SPECIFIERS 32
+// D_STR_INTERP_DEFAULT_CAPACITY
+//   constant: the slots a new context's table starts with, the knob
+// D_CFG_STR_INTERP_CAPACITY, 8 unless set. The table doubles as it fills, so
+// it is a hint, not a limit.
+#define D_STR_INTERP_DEFAULT_CAPACITY                                         \
+    D_CFG_NORM(D_CFG_STR_INTERP_CAPACITY)
 
 
 //==============================================================================
@@ -123,11 +129,15 @@ struct dj_str_interp_specifier
 // marker or delimiter awareness.
 struct dj_str_interp_context
 {
-    // array of registered specifiers
-    struct dj_str_interp_specifier specifiers[D_STR_INTERP_MAX_SPECIFIERS];
+    // the table of registered specifiers, allocated with the context; its
+    // first specifier_count slots are in use
+    struct dj_str_interp_specifier* specifiers;
 
     // number of currently registered specifiers
-    size_t                        specifier_count;
+    size_t                          specifier_count;
+
+    // the slots the table has; doubled when a name is added to a full table
+    size_t                          specifier_capacity;
 };
 
 
@@ -183,7 +193,8 @@ d_str_interp_context_clear(
  *                          (null-terminated).
  * @return D_STR_INTERP_SUCCESS on success, or an appropriate error code: -
  *         D_STR_INTERP_ERROR_NULL_PARAM if any parameter is NULL, -
- *         D_STR_INTERP_ERROR_TOO_MANY_SPECIFIERS if limit reached, -
+ *         D_STR_INTERP_ERROR_TOO_MANY_SPECIFIERS if the table is full and
+ *         its size cannot double in a size_t, -
  *         D_STR_INTERP_ERROR_ALLOCATION_FAILED if memory allocation fails.
  */
 enum dj_str_interp_error
@@ -205,7 +216,8 @@ d_str_interp_add_specifier(
  * @param[in]     _value_length  the length of the value string.
  * @return D_STR_INTERP_SUCCESS on success, or an appropriate error code: -
  *         D_STR_INTERP_ERROR_NULL_PARAM if any parameter is NULL, -
- *         D_STR_INTERP_ERROR_TOO_MANY_SPECIFIERS if limit reached, -
+ *         D_STR_INTERP_ERROR_TOO_MANY_SPECIFIERS if the table is full and
+ *         its size cannot double in a size_t, -
  *         D_STR_INTERP_ERROR_ALLOCATION_FAILED if memory allocation fails.
  */
 enum dj_str_interp_error
