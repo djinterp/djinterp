@@ -18,21 +18,29 @@
 #include <stdbool.h>  // bool
 
 
-/*
-d_internal_ascii_code
-  The character as an unsigned code, so that a negative char - a high byte
-on a signed-char platform - lands at 0x80 or above, outside every ASCII
-range, rather than below them.
-*/
+/**
+ * @brief The character as an unsigned code, so that a negative char - a high
+ *        byte on a signed-char platform - lands at 0x80 or above, outside every
+ *        ASCII range, rather than below them.
+ *
+ * @param[in] _c  the character.
+ * @return its code, 0 to 255.
+ */
 static
-unsigned int d_internal_ascii_code(
+unsigned int
+d_internal_ascii_code(
     char _c
 )
 {
     return (unsigned int)(unsigned char)_c;
 }
 
-bool d_ascii_char_is_numeric(
+/*
+d_ascii_char_is_numeric
+  A range test of the character's code, 0x30 to 0x39.
+*/
+bool
+d_ascii_char_is_numeric(
     char _c
 )
 {
@@ -42,17 +50,29 @@ bool d_ascii_char_is_numeric(
              (code <= 0x39u) );
 }
 
-bool d_ascii_char_is_alphabetical(
+/*
+d_ascii_char_is_alphabetical
+  Range tests of the code: 0x41 to 0x5A, and 0x61 to 0x7A.
+*/
+bool
+d_ascii_char_is_alphabetical(
     char _c
 )
 {
     const unsigned int code = d_internal_ascii_code(_c);
 
-    return ( ( (code >= 0x41u) && (code <= 0x5Au) ) ||
-             ( (code >= 0x61u) && (code <= 0x7Au) ) );
+    return ( ( (code >= 0x41u) &&
+               (code <= 0x5Au) ) ||
+             ( (code >= 0x61u) &&
+               (code <= 0x7Au) ) );
 }
 
-bool d_ascii_char_is_alphanumeric(
+/*
+d_ascii_char_is_alphanumeric
+  d_ascii_char_is_alphabetical or d_ascii_char_is_numeric.
+*/
+bool
+d_ascii_char_is_alphanumeric(
     char _c
 )
 {
@@ -65,24 +85,36 @@ d_ascii_char_is_whitespace
   The six characters isspace accepts in the "C" locale: space, and \t \n \v
 \f \r, which are 0x09 to 0x0D.
 */
-bool d_ascii_char_is_whitespace(
+bool
+d_ascii_char_is_whitespace(
     char _c
 )
 {
     const unsigned int code = d_internal_ascii_code(_c);
 
     return ( (code == 0x20u) ||
-             ( (code >= 0x09u) && (code <= 0x0Du) ) );
+             ( (code >= 0x09u) &&
+               (code <= 0x0Du) ) );
 }
 
-bool d_ascii_char_is_null(
+/*
+d_ascii_char_is_null
+  A comparison of the code with 0.
+*/
+bool
+d_ascii_char_is_null(
     char _c
 )
 {
     return (d_internal_ascii_code(_c) == 0x00u);
 }
 
-bool d_ascii_char_is_control(
+/*
+d_ascii_char_is_control
+  A range test of the code, and a comparison with 0x7F.
+*/
+bool
+d_ascii_char_is_control(
     char _c
 )
 {
@@ -96,7 +128,8 @@ bool d_ascii_char_is_control(
 d_ascii_char_is_printable
   Space counts, as it does for isprint; DEL (0x7F) does not.
 */
-bool d_ascii_char_is_printable(
+bool
+d_ascii_char_is_printable(
     char _c
 )
 {
@@ -111,33 +144,42 @@ d_ascii_char_is_punctuation
   Every printable character that is neither a space nor alphanumeric: the
 four runs 0x21-0x2F, 0x3A-0x40, 0x5B-0x60 and 0x7B-0x7E.
 */
-bool d_ascii_char_is_punctuation(
+bool
+d_ascii_char_is_punctuation(
     char _c
 )
 {
     const unsigned int code = d_internal_ascii_code(_c);
 
-    return ( (code > 0x20u)                       &&
-             (code <= 0x7Eu)                      &&
+    return ( (code > 0x20u)  &&
+             (code <= 0x7Eu) &&
              (!d_ascii_char_is_alphanumeric(_c)) );
 }
 
-bool d_ascii_char_is_hex_digit(
+/*
+d_ascii_char_is_hex_digit
+  d_ascii_char_is_numeric, or range tests of the code for A-F and a-f.
+*/
+bool
+d_ascii_char_is_hex_digit(
     char _c
 )
 {
     const unsigned int code = d_internal_ascii_code(_c);
 
-    return ( (d_ascii_char_is_numeric(_c))              ||
-             ( (code >= 0x41u) && (code <= 0x46u) )     ||
-             ( (code >= 0x61u) && (code <= 0x66u) ) );
+    return ( (d_ascii_char_is_numeric(_c)) ||
+             ( (code >= 0x41u) &&
+               (code <= 0x46u) )           ||
+             ( (code >= 0x61u) &&
+               (code <= 0x66u) ) );
 }
 
 /*
 d_ascii_char_to_upper
   Only a-z move, by the 0x20 that separates the two cases in ASCII.
 */
-char d_ascii_char_to_upper(
+char
+d_ascii_char_to_upper(
     char _c
 )
 {
@@ -157,7 +199,8 @@ char d_ascii_char_to_upper(
 d_ascii_char_to_lower
   Only A-Z move, by the 0x20 that separates the two cases in ASCII.
 */
-char d_ascii_char_to_lower(
+char
+d_ascii_char_to_lower(
     char _c
 )
 {

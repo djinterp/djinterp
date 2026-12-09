@@ -14,6 +14,9 @@
 
 // std
 #include <ctype.h>  // the "C" locale's classes
+// djinterp
+#include "../../../../../inc/djinterp/c/text/symbol/ascii.h"        // d_ascii_char_is_numeric
+#include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // d_test_suite_require
 
 
 // dj_tests_ascii_class
@@ -25,18 +28,20 @@ struct dj_tests_ascii_class
     int         (*reference)(int); // <ctype.h>'s, or the suite's own
 };
 
-/*
-d_tests_ascii_is_null
-  The reference for the null class, which <ctype.h> lacks.
-*/
-static int
+/**
+ * @brief The reference for the null class, which <ctype.h> lacks.
+ *
+ * @param[in] _c  the character, as <ctype.h> takes it.
+ * @return 1 for the null character, else 0.
+ */
+static
+int
 d_tests_ascii_is_null(
     int _c
 )
 {
     return (_c == 0);
 }
-
 
 /*
 d_tests_ascii_classes
@@ -75,13 +80,15 @@ d_tests_ascii_classes(void)
             const bool mine      = classes[k].mine((char)byte);
             const bool reference = (classes[k].reference(byte) != 0);
 
-            agrees = ( (agrees) && (mine == reference) );
+            agrees = ( (agrees) &&
+                       (mine == reference) );
         }
 
-        ok = d_test_suite_require(agrees,
-                                  classes[k].name,
-                                  __FILE__,
-                                  __LINE__) && ok;
+        ok = ( (d_test_suite_require(agrees,
+                                     classes[k].name,
+                                     __FILE__,
+                                     __LINE__)) &&
+               (ok) );
     }
 
     return ok;
@@ -112,8 +119,10 @@ d_tests_ascii_case(void)
                    (unsigned char)tolower(byte)) );
     }
 
-    ok = D_TEST_EXPECT(upper) && ok;
-    ok = D_TEST_EXPECT(lower) && ok;
+    ok = ( (D_TEST_EXPECT(upper)) &&
+           (ok) );
+    ok = ( (D_TEST_EXPECT(lower)) &&
+           (ok) );
 
     return ok;
 }
@@ -130,15 +139,22 @@ d_tests_ascii_fixed(void)
 {
     bool ok = true;
 
-    ok = D_TEST_EXPECT(d_ascii_char_to_upper('q') == 'Q') && ok;
-    ok = D_TEST_EXPECT(d_ascii_char_to_lower('Q') == 'q') && ok;
-    ok = D_TEST_EXPECT(d_ascii_char_to_upper('7') == '7') && ok;
-    ok = D_TEST_EXPECT(d_ascii_char_to_upper((char)0xE9) == (char)0xE9) &&
-         ok;
-    ok = D_TEST_EXPECT(d_ascii_char_is_numeric('7')) && ok;
-    ok = D_TEST_EXPECT(d_ascii_char_is_hex_digit('7')) && ok;
-    ok = D_TEST_EXPECT(!d_ascii_char_is_hex_digit('g')) && ok;
-    ok = D_TEST_EXPECT(d_ascii_char_is_whitespace('\t')) && ok;
+    ok = ( (D_TEST_EXPECT(d_ascii_char_to_upper('q') == 'Q')) &&
+           (ok) );
+    ok = ( (D_TEST_EXPECT(d_ascii_char_to_lower('Q') == 'q')) &&
+           (ok) );
+    ok = ( (D_TEST_EXPECT(d_ascii_char_to_upper('7') == '7')) &&
+           (ok) );
+    ok = ( (D_TEST_EXPECT(d_ascii_char_to_upper((char)0xE9) == (char)0xE9)) &&
+           (ok) );
+    ok = ( (D_TEST_EXPECT(d_ascii_char_is_numeric('7'))) &&
+           (ok) );
+    ok = ( (D_TEST_EXPECT(d_ascii_char_is_hex_digit('7'))) &&
+           (ok) );
+    ok = ( (D_TEST_EXPECT(!d_ascii_char_is_hex_digit('g'))) &&
+           (ok) );
+    ok = ( (D_TEST_EXPECT(d_ascii_char_is_whitespace('\t'))) &&
+           (ok) );
 
     return ok;
 }

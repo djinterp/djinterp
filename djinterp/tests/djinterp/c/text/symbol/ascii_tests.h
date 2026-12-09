@@ -34,9 +34,29 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 
 
-bool d_tests_ascii_classes(void);
-bool d_tests_ascii_case(void);
-bool d_tests_ascii_fixed(void);
+/**
+ * @brief Tests the classes.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_ascii_classes(void);
+
+/**
+ * @brief Tests case.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_ascii_case(void);
+
+/**
+ * @brief Tests fixed points.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_ascii_fixed(void);
 
 
 //==============================================================================
@@ -79,8 +99,11 @@ static const struct dj_test_module_spec d_tests_ascii_module =
     sizeof(d_tests_ascii_blocks) / sizeof(d_tests_ascii_blocks[0])
 };
 
-// d_tests_ascii_spec
-//   function: the suite's provider.
+/**
+ * @brief The suite's provider: the module spec DTest's runner reads.
+ *
+ * @return the module spec.
+ */
 D_STATIC_INLINE
 const struct dj_test_module_spec*
 d_tests_ascii_spec(void)

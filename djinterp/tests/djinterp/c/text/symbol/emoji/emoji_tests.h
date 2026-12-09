@@ -36,10 +36,37 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 
 
-bool d_tests_emoji_encode(void);
-bool d_tests_emoji_utf8(void);
-bool d_tests_emoji_seq(void);
-bool d_tests_emoji_capacity(void);
+/**
+ * @brief Tests d_text_emoji_utf8_encode.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_emoji_encode(void);
+
+/**
+ * @brief Tests d_text_emoji_utf8 and D_EMOJI_UTF8.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_emoji_utf8(void);
+
+/**
+ * @brief Tests d_text_emoji_utf8_seq and D_EMOJI_SEQ.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_emoji_seq(void);
+
+/**
+ * @brief Tests D_EMOJI_SEQ_CAPACITY, and the two buffers.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_emoji_capacity(void);
 
 
 //==============================================================================
@@ -87,8 +114,11 @@ static const struct dj_test_module_spec d_tests_emoji_module =
     sizeof(d_tests_emoji_blocks) / sizeof(d_tests_emoji_blocks[0])
 };
 
-// d_tests_emoji_spec
-//   function: the suite's provider.
+/**
+ * @brief The suite's provider: the module spec DTest's runner reads.
+ *
+ * @return the module spec.
+ */
 D_STATIC_INLINE
 const struct dj_test_module_spec*
 d_tests_emoji_spec(void)

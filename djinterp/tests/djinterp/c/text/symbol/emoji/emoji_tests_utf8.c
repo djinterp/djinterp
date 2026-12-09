@@ -15,6 +15,10 @@
 
 // std
 #include <string.h>  // memcmp, strcmp, strlen
+// djinterp
+#include "../../../../../../inc/djinterp/c/text/symbol/emoji/emoji.h"    // d_text_emoji_utf8_encode
+#include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"    // d_test_suite_require
+#include "../../../../../../inc/djinterp/env/c/env_vendor_attributes.h"  // D_THREAD_LOCAL_AVAILABLE
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // UINT32_MAX
 
@@ -35,7 +39,6 @@ struct dj_tests_emoji_case
 #define D_TESTS_EMOJI_NO_TLS                                                  \
     "the build has no thread-local storage, so d_text_emoji_utf8 and "        \
     "d_text_emoji_utf8_seq are not built"
-
 
 /*
 d_tests_emoji_encode
@@ -74,20 +77,29 @@ d_tests_emoji_encode(void)
     {
         // a buffer that shows any stray write
         char         out[4] = { 'x', 'x', 'x', 'x' };
-        const size_t n      = d_text_emoji_utf8_encode(cases[i].cp, out);
+        const size_t n      = d_text_emoji_utf8_encode(cases[i].cp,
+                                                       out);
         const bool   right  =
             (cases[i].length == 0u)
-                ? ( (n == 0u) && (memcmp(out, "xxxx", 4u) == 0) )
+                ? ( (n == 0u) &&
+                    (memcmp(out,
+                            "xxxx",
+                            4u) == 0) )
                 : ( (n == cases[i].length) &&
-                    (memcmp(out, cases[i].bytes, n) == 0) );
+                    (memcmp(out,
+                            cases[i].bytes,
+                            n) == 0) );
 
-        ok = d_test_suite_require(right,
-                                  cases[i].name,
-                                  __FILE__,
-                                  __LINE__) && ok;
+        ok = ( (d_test_suite_require(right,
+                                     cases[i].name,
+                                     __FILE__,
+                                     __LINE__)) &&
+               (ok) );
     }
 
-    ok = D_TEST_EXPECT(d_text_emoji_utf8_encode(0x41u, NULL) == 0u) && ok;
+    ok = ( (D_TEST_EXPECT(d_text_emoji_utf8_encode(0x41u,
+                                                   NULL) == 0u)) &&
+           (ok) );
 
     return ok;
 }
@@ -110,19 +122,27 @@ d_tests_emoji_utf8(void)
     const char* kept;
     bool        ok = true;
 
-    ok = D_TEST_EXPECT( (grinning != NULL) &&
-                        (strcmp(grinning, D_EMOJI_FACE_GRINNING) == 0) ) &&
-         ok;
-    ok = D_TEST_EXPECT(strcmp(D_EMOJI_UTF8(0x1F4BB),
-                              D_EMOJI_OBJECT_LAPTOP_COMPUTER) == 0) && ok;
+    ok = ( (D_TEST_EXPECT( (grinning != NULL) &&
+                           (strcmp(grinning,
+                                   D_EMOJI_FACE_GRINNING) == 0) )) &&
+           (ok) );
+    ok = ( (D_TEST_EXPECT(strcmp(D_EMOJI_UTF8(0x1F4BB),
+                                 D_EMOJI_OBJECT_LAPTOP_COMPUTER) == 0)) &&
+           (ok) );
 
     nul = d_text_emoji_utf8(0x0u);
-    ok  = D_TEST_EXPECT( (nul != NULL) && (nul[0] == '\0') ) && ok;
+    ok  = ( (D_TEST_EXPECT( (nul != NULL) &&
+                            (nul[0] == '\0') )) &&
+            (ok) );
 
     kept = d_text_emoji_utf8(0x1F600u);
-    ok   = D_TEST_EXPECT(d_text_emoji_utf8(0xDC00u) == NULL) && ok;
-    ok   = D_TEST_EXPECT(d_text_emoji_utf8(0x110000u) == NULL) && ok;
-    ok   = D_TEST_EXPECT(strcmp(kept, D_EMOJI_FACE_GRINNING) == 0) && ok;
+    ok   = ( (D_TEST_EXPECT(d_text_emoji_utf8(0xDC00u) == NULL)) &&
+             (ok) );
+    ok   = ( (D_TEST_EXPECT(d_text_emoji_utf8(0x110000u) == NULL)) &&
+             (ok) );
+    ok   = ( (D_TEST_EXPECT(strcmp(kept,
+                                   D_EMOJI_FACE_GRINNING) == 0)) &&
+             (ok) );
 
     return ok;
 #else
@@ -150,26 +170,50 @@ d_tests_emoji_seq(void)
     const char*           kept;
     bool                  ok = true;
 
-    ok = D_TEST_EXPECT(strcmp(D_EMOJI_SEQ(0x1F9D1u, 0x200Du, 0x1F4BBu),
-                              D_EMOJI_PROFESSION_TECHNOLOGIST) == 0) && ok;
-    ok = D_TEST_EXPECT(strcmp(D_EMOJI_SEQ(0x1F9D1u, 0x200Du, 0x2695u,
-                                          0xFE0Fu),
-                              D_EMOJI_PROFESSION_HEALTH_WORKER) == 0) && ok;
+    ok = ( (D_TEST_EXPECT(strcmp(D_EMOJI_SEQ(0x1F9D1u,
+                                             0x200Du,
+                                             0x1F4BBu),
+                                 D_EMOJI_PROFESSION_TECHNOLOGIST) == 0)) &&
+           (ok) );
+    ok = ( (D_TEST_EXPECT(strcmp(D_EMOJI_SEQ(0x1F9D1u,
+                                             0x200Du,
+                                             0x2695u,
+                                             0xFE0Fu),
+                                 D_EMOJI_PROFESSION_HEALTH_WORKER) == 0)) &&
+           (ok) );
 
     // kiss: woman, man, light and medium-light skin tones
-    kiss = D_EMOJI_SEQ(0x1F469u, 0x1F3FBu, 0x200Du,  0x2764u, 0xFE0Fu,
-                       0x200Du,  0x1F48Bu, 0x200Du,  0x1F468u, 0x1F3FCu);
-    ok   = D_TEST_EXPECT( (kiss != NULL) && (strlen(kiss) == 35u) ) && ok;
+    kiss = D_EMOJI_SEQ(0x1F469u,
+                       0x1F3FBu,
+                       0x200Du,
+                       0x2764u,
+                       0xFE0Fu,
+                       0x200Du,
+                       0x1F48Bu,
+                       0x200Du,
+                       0x1F468u,
+                       0x1F3FCu);
+    ok   = ( (D_TEST_EXPECT( (kiss != NULL) &&
+                             (strlen(kiss) == 35u) )) &&
+             (ok) );
 
-    empty = d_text_emoji_utf8_seq(NULL, 0u);
-    ok    = D_TEST_EXPECT( (empty != NULL) && (empty[0] == '\0') ) && ok;
+    empty = d_text_emoji_utf8_seq(NULL,
+                                  0u);
+    ok    = ( (D_TEST_EXPECT( (empty != NULL) &&
+                              (empty[0] == '\0') )) &&
+              (ok) );
 
-    kept = D_EMOJI_SEQ(0x1F600u, 0x1F600u);
-    ok   = D_TEST_EXPECT(d_text_emoji_utf8_seq(NULL, 1u) == NULL) && ok;
-    ok   = D_TEST_EXPECT(d_text_emoji_utf8_seq(bad, 3u) == NULL) && ok;
-    ok   = D_TEST_EXPECT(strcmp(kept,
-                                "\xF0\x9F\x98\x80\xF0\x9F\x98\x80") == 0) &&
-           ok;
+    kept = D_EMOJI_SEQ(0x1F600u,
+                       0x1F600u);
+    ok   = ( (D_TEST_EXPECT(d_text_emoji_utf8_seq(NULL,
+                                                  1u) == NULL)) &&
+             (ok) );
+    ok   = ( (D_TEST_EXPECT(d_text_emoji_utf8_seq(bad,
+                                                  3u) == NULL)) &&
+             (ok) );
+    ok   = ( (D_TEST_EXPECT(strcmp(kept,
+                                   "\xF0\x9F\x98\x80\xF0\x9F\x98\x80") == 0)) &&
+             (ok) );
 
     return ok;
 #else
@@ -201,18 +245,25 @@ d_tests_emoji_capacity(void)
         fill[i] = 0x41u;
     }
 
-    full = d_text_emoji_utf8_seq(fill, D_EMOJI_SEQ_CAPACITY - 1u);
-    ok   = D_TEST_EXPECT( (full != NULL) &&
-                          (strlen(full) == D_EMOJI_SEQ_CAPACITY - 1u) ) &&
-           ok;
-    ok   = D_TEST_EXPECT(d_text_emoji_utf8_seq(fill,
-                                               D_EMOJI_SEQ_CAPACITY) ==
-                         NULL) && ok;
+    full = d_text_emoji_utf8_seq(fill,
+                                 D_EMOJI_SEQ_CAPACITY - 1u);
+    ok   = ( (D_TEST_EXPECT( (full != NULL) &&
+                             (strlen(full) == D_EMOJI_SEQ_CAPACITY - 1u) )) &&
+             (ok) );
+    ok   = ( (D_TEST_EXPECT(d_text_emoji_utf8_seq(
+                                fill,
+                                D_EMOJI_SEQ_CAPACITY) == NULL)) &&
+             (ok) );
 
     single = d_text_emoji_utf8(0x1F600u);
-    pair   = D_EMOJI_SEQ(0x41u, 0x42u);
-    ok     = D_TEST_EXPECT(strcmp(single, D_EMOJI_FACE_GRINNING) == 0) && ok;
-    ok     = D_TEST_EXPECT(strcmp(pair, "AB") == 0) && ok;
+    pair   = D_EMOJI_SEQ(0x41u,
+                         0x42u);
+    ok     = ( (D_TEST_EXPECT(strcmp(single,
+                                     D_EMOJI_FACE_GRINNING) == 0)) &&
+               (ok) );
+    ok     = ( (D_TEST_EXPECT(strcmp(pair,
+                                     "AB") == 0)) &&
+               (ok) );
 
     return ok;
 #else

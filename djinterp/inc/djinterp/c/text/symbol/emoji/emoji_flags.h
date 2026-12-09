@@ -1,35 +1,94 @@
 /*******************************************************************************
 * djinterp [c][text]                                               emoji_flags.h
 *
-* Emoji flag sequences.
-*   This header defines UTF-8 string constants for flag emoji using regional
-* indicator letter pairs (ISO 3166-1 alpha-2), plus a small builder macro for
-* composing flags from two regional indicator codepoints.
+* Flag emoji as UTF-8 string literals, built from regional indicator pairs.
+*   Each D_EMOJI_FLAG_* pairs two of unicode.h's regional indicator letters,
+* those of its region's ISO 3166-1 alpha-2 code, through D_EMOJI_FLAG; the flags
+* run in the order of their codes. A font with no flag for a pair shows the two
+* letters.
+*
+* HOW TO USE
+* ----------
+*   Pass a flag wherever a string is wanted, as printf("%s\n",
+* D_EMOJI_FLAG_FRANCE). D_EMOJI_FLAG puts its pair in parentheses, so a flag
+* does not concatenate with other string literals. Build a flag the table lacks
+* with D_EMOJI_FLAG(D_UNICODE_RI_F, D_UNICODE_RI_R).
+*
+* OPTIONS
+* -------
+*   None.
+*
+* CONFIGURATION
+* -------------
+*   None.
 *
 *
 * path:      /inc/djinterp/c/text/symbol/emoji/emoji_flags.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.08
-*                                                            revised: 2026.09.20
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
-#ifndef DJINTERP_C_TEXT_SYMBOL_EMOJI_EMOJI_FLAGS_H
-#define DJINTERP_C_TEXT_SYMBOL_EMOJI_EMOJI_FLAGS_H 1
+/*
+TABLE OF CONTENTS
+=================
+1.  THE BUILDER
+    -----------
+2.  FLAGS
+    -----
+    1.  Codes from A
+    2.  Codes from B
+    3.  Codes from C
+    4.  Codes from D
+    5.  Codes from E
+    6.  Codes from F
+    7.  Codes from G
+    8.  Codes from H
+    9.  Codes from I
+    10. Codes from J
+    11. Codes from K
+    12. Codes from L
+    13. Codes from M
+    14. Codes from N
+    15. Codes from O
+    16. Codes from P
+    17. Codes from Q
+    18. Codes from R
+    19. Codes from S
+    20. Codes from T
+    21. Codes from U
+    22. Codes from V
+    23. Codes from W
+    24. Codes from X
+    25. Codes from Y
+*/
+
+#ifndef DJINTERP_C_TEXT_SYMBOL_EMOJI_FLAGS_H
+#define DJINTERP_C_TEXT_SYMBOL_EMOJI_FLAGS_H 1
 
 // djinterp
-#include "../../unicode/unicode.h"
+#include "../../unicode/unicode.h"  // D_UNICODE_RI_A, D_UNICODE_RI_C
+
+
+//==============================================================================
+// 1.  THE BUILDER
+//==============================================================================
 
 
 // D_EMOJI_FLAG
-//   macro: constructs an emoji flag sequence from two regional indicator letters.
+//   macro: the flag of two regional indicator letters, D_UNICODE_RI_A to
+// D_UNICODE_RI_Z.
 #define D_EMOJI_FLAG(L1, L2)  \
     (L1 L2)
 
 
-// flags (pairs exactly as listed)
+//==============================================================================
+// 2.  FLAGS
+//==============================================================================
 
-// A
 
+// 2.1    Codes from A
+//------------------------------------------------------------------------------
 // D_EMOJI_FLAG_ASCENSION_ISLAND
 //   constant: emoji flag for Ascension Island (ac).
 #define D_EMOJI_FLAG_ASCENSION_ISLAND                   \
@@ -106,7 +165,7 @@
     D_EMOJI_FLAG(D_UNICODE_RI_A, D_UNICODE_RI_W)  // AW
 
 // D_EMOJI_FLAG_ALAND_ISLANDS
-//   constant: emoji flag for �land Islands (ax).
+//   constant: emoji flag for Aland Islands (ax).
 #define D_EMOJI_FLAG_ALAND_ISLANDS                      \
     D_EMOJI_FLAG(D_UNICODE_RI_A, D_UNICODE_RI_X)  // AX
 
@@ -116,8 +175,8 @@
     D_EMOJI_FLAG(D_UNICODE_RI_A, D_UNICODE_RI_Z)  // AZ
 
 
-// B
-
+// 2.2    Codes from B
+//------------------------------------------------------------------------------
 // D_EMOJI_FLAG_BOSNIA_AND_HERZEGOVINA
 //   constant: emoji flag for Bosnia and Herzegovina (ba).
 #define D_EMOJI_FLAG_BOSNIA_AND_HERZEGOVINA             \
@@ -164,7 +223,7 @@
     D_EMOJI_FLAG(D_UNICODE_RI_B, D_UNICODE_RI_J)  // BJ
 
 // D_EMOJI_FLAG_SAINT_BARTHELEMY
-//   constant: emoji flag for Saint Barth�lemy (bl).
+//   constant: emoji flag for Saint Barthelemy (bl).
 #define D_EMOJI_FLAG_SAINT_BARTHELEMY                   \
     D_EMOJI_FLAG(D_UNICODE_RI_B, D_UNICODE_RI_L)  // BL
 
@@ -224,8 +283,8 @@
     D_EMOJI_FLAG(D_UNICODE_RI_B, D_UNICODE_RI_Z)  // BZ
 
 
-// C
-
+// 2.3    Codes from C
+//------------------------------------------------------------------------------
 // D_EMOJI_FLAG_CANADA
 //   constant: emoji flag for Canada (ca).
 #define D_EMOJI_FLAG_CANADA                             \
@@ -257,7 +316,7 @@
     D_EMOJI_FLAG(D_UNICODE_RI_C, D_UNICODE_RI_H)  // CH
 
 // D_EMOJI_FLAG_COTE_DIVOIRE
-//   constant: emoji flag for C�te d�Ivoire (ci).
+//   constant: emoji flag for Cote d'Ivoire (ci).
 #define D_EMOJI_FLAG_COTE_DIVOIRE                       \
     D_EMOJI_FLAG(D_UNICODE_RI_C, D_UNICODE_RI_I)  // CI
 
@@ -307,7 +366,7 @@
     D_EMOJI_FLAG(D_UNICODE_RI_C, D_UNICODE_RI_V)  // CV
 
 // D_EMOJI_FLAG_CURACAO
-//   constant: emoji flag for Cura�ao (cw).
+//   constant: emoji flag for Curacao (cw).
 #define D_EMOJI_FLAG_CURACAO                            \
     D_EMOJI_FLAG(D_UNICODE_RI_C, D_UNICODE_RI_W)  // CW
 
@@ -327,8 +386,8 @@
     D_EMOJI_FLAG(D_UNICODE_RI_C, D_UNICODE_RI_Z)  // CZ
 
 
-// D
-
+// 2.4    Codes from D
+//------------------------------------------------------------------------------
 // D_EMOJI_FLAG_GERMANY
 //   constant: emoji flag for Germany (de).
 #define D_EMOJI_FLAG_GERMANY                            \
@@ -365,8 +424,8 @@
     D_EMOJI_FLAG(D_UNICODE_RI_D, D_UNICODE_RI_Z)  // DZ
 
 
-// E
-
+// 2.5    Codes from E
+//------------------------------------------------------------------------------
 // D_EMOJI_FLAG_CEUTA_AND_MELILLA
 //   constant: emoji flag for Ceuta and Melilla (ea).
 #define D_EMOJI_FLAG_CEUTA_AND_MELILLA                  \
@@ -413,8 +472,8 @@
     D_EMOJI_FLAG(D_UNICODE_RI_E, D_UNICODE_RI_U)  // EU
 
 
-// F
-
+// 2.6    Codes from F
+//------------------------------------------------------------------------------
 // D_EMOJI_FLAG_FINLAND
 //   constant: emoji flag for Finland (fi).
 #define D_EMOJI_FLAG_FINLAND                            \
@@ -446,8 +505,8 @@
     D_EMOJI_FLAG(D_UNICODE_RI_F, D_UNICODE_RI_R)  // FR
 
 
-// G
-
+// 2.7    Codes from G
+//------------------------------------------------------------------------------
 // D_EMOJI_FLAG_GABON
 //   constant: emoji flag for Gabon (ga).
 #define D_EMOJI_FLAG_GABON                              \
@@ -520,7 +579,7 @@
 
 // D_EMOJI_FLAG_SOUTH_GEORGIA_SANDWICH_ISLANDS
 //   constant: emoji flag for South Georgia and the South Sandwich Islands
-//             (gs).
+// (gs).
 #define D_EMOJI_FLAG_SOUTH_GEORGIA_SANDWICH_ISLANDS     \
     D_EMOJI_FLAG(D_UNICODE_RI_G, D_UNICODE_RI_S)  // GS
 
@@ -545,8 +604,8 @@
     D_EMOJI_FLAG(D_UNICODE_RI_G, D_UNICODE_RI_Y)  // GY
 
 
-// H
-
+// 2.8    Codes from H
+//------------------------------------------------------------------------------
 // D_EMOJI_FLAG_HONG_KONG
 //   constant: emoji flag for Hong Kong (hk).
 #define D_EMOJI_FLAG_HONG_KONG                          \
@@ -578,8 +637,8 @@
     D_EMOJI_FLAG(D_UNICODE_RI_H, D_UNICODE_RI_U)  // HU
 
 
-// I
-
+// 2.9    Codes from I
+//------------------------------------------------------------------------------
 // D_EMOJI_FLAG_CANARY_ISLANDS
 //   constant: emoji flag for Canary Islands (ic).
 #define D_EMOJI_FLAG_CANARY_ISLANDS                     \
@@ -636,8 +695,8 @@
     D_EMOJI_FLAG(D_UNICODE_RI_I, D_UNICODE_RI_T)  // IT
 
 
-// J
-
+// 2.10    Codes from J
+//------------------------------------------------------------------------------
 // D_EMOJI_FLAG_JERSEY
 //   constant: emoji flag for Jersey (je).
 #define D_EMOJI_FLAG_JERSEY                             \
@@ -659,8 +718,8 @@
     D_EMOJI_FLAG(D_UNICODE_RI_J, D_UNICODE_RI_P)  // JP
 
 
-// K
-
+// 2.11    Codes from K
+//------------------------------------------------------------------------------
 // D_EMOJI_FLAG_KENYA
 //   constant: emoji flag for Kenya (ke).
 #define D_EMOJI_FLAG_KENYA                              \
@@ -717,8 +776,8 @@
     D_EMOJI_FLAG(D_UNICODE_RI_K, D_UNICODE_RI_Z)  // KZ
 
 
-// L
-
+// 2.12    Codes from L
+//------------------------------------------------------------------------------
 // D_EMOJI_FLAG_LEBANON
 //   constant: emoji flag for Lebanon (lb).
 #define D_EMOJI_FLAG_LEBANON                            \
@@ -770,8 +829,8 @@
     D_EMOJI_FLAG(D_UNICODE_RI_L, D_UNICODE_RI_Y)  // LY
 
 
-// M
-
+// 2.13    Codes from M
+//------------------------------------------------------------------------------
 // D_EMOJI_FLAG_MOROCCO
 //   constant: emoji flag for Morocco (ma).
 #define D_EMOJI_FLAG_MOROCCO                            \
@@ -888,8 +947,8 @@
     D_EMOJI_FLAG(D_UNICODE_RI_M, D_UNICODE_RI_Z)  // MZ
 
 
-// N
-
+// 2.14    Codes from N
+//------------------------------------------------------------------------------
 // D_EMOJI_FLAG_NEW_CALEDONIA
 //   constant: emoji flag for New Caledonia (nc).
 #define D_EMOJI_FLAG_NEW_CALEDONIA                      \
@@ -946,16 +1005,16 @@
     D_EMOJI_FLAG(D_UNICODE_RI_N, D_UNICODE_RI_Z)  // NZ
 
 
-// O
-
+// 2.15    Codes from O
+//------------------------------------------------------------------------------
 // D_EMOJI_FLAG_OMAN
 //   constant: emoji flag for Oman (om).
 #define D_EMOJI_FLAG_OMAN                               \
     D_EMOJI_FLAG(D_UNICODE_RI_O, D_UNICODE_RI_M)  // OM
 
 
-// P
-
+// 2.16    Codes from P
+//------------------------------------------------------------------------------
 // D_EMOJI_FLAG_PANAMA
 //   constant: emoji flag for Panama (pa).
 #define D_EMOJI_FLAG_PANAMA                             \
@@ -1027,18 +1086,18 @@
     D_EMOJI_FLAG(D_UNICODE_RI_P, D_UNICODE_RI_Y)  // PY
 
 
-// Q
-
+// 2.17    Codes from Q
+//------------------------------------------------------------------------------
 // D_EMOJI_FLAG_QATAR
 //   constant: emoji flag for Qatar (qa).
 #define D_EMOJI_FLAG_QATAR                              \
     D_EMOJI_FLAG(D_UNICODE_RI_Q, D_UNICODE_RI_A)  // QA
 
 
-// R
-
+// 2.18    Codes from R
+//------------------------------------------------------------------------------
 // D_EMOJI_FLAG_REUNION
-//   constant: emoji flag for R�union (re).
+//   constant: emoji flag for Reunion (re).
 #define D_EMOJI_FLAG_REUNION                            \
     D_EMOJI_FLAG(D_UNICODE_RI_R, D_UNICODE_RI_E)  // RE
 
@@ -1063,8 +1122,8 @@
     D_EMOJI_FLAG(D_UNICODE_RI_R, D_UNICODE_RI_W)  // RW
 
 
-// S
-
+// 2.19    Codes from S
+//------------------------------------------------------------------------------
 // D_EMOJI_FLAG_SAUDI_ARABIA
 //   constant: emoji flag for Saudi Arabia (sa).
 #define D_EMOJI_FLAG_SAUDI_ARABIA                       \
@@ -1146,7 +1205,7 @@
     D_EMOJI_FLAG(D_UNICODE_RI_S, D_UNICODE_RI_S)  // SS
 
 // D_EMOJI_FLAG_SAO_TOME_PRINCIPE
-//   constant: emoji flag for S�o Tom� and Pr�ncipe (st).
+//   constant: emoji flag for Sao Tome and Principe (st).
 #define D_EMOJI_FLAG_SAO_TOME_PRINCIPE                  \
     D_EMOJI_FLAG(D_UNICODE_RI_S, D_UNICODE_RI_T)  // ST
 
@@ -1171,8 +1230,8 @@
     D_EMOJI_FLAG(D_UNICODE_RI_S, D_UNICODE_RI_Z)  // SZ
 
 
-// T
-
+// 2.20    Codes from T
+//------------------------------------------------------------------------------
 // D_EMOJI_FLAG_TRISTAN_DA_CUNHA
 //   constant: emoji flag for Tristan da Cunha (ta).
 #define D_EMOJI_FLAG_TRISTAN_DA_CUNHA                   \
@@ -1259,8 +1318,8 @@
     D_EMOJI_FLAG(D_UNICODE_RI_T, D_UNICODE_RI_Z)  // TZ
 
 
-// U
-
+// 2.21    Codes from U
+//------------------------------------------------------------------------------
 // D_EMOJI_FLAG_UKRAINE
 //   constant: emoji flag for Ukraine (ua).
 #define D_EMOJI_FLAG_UKRAINE                            \
@@ -1297,8 +1356,8 @@
     D_EMOJI_FLAG(D_UNICODE_RI_U, D_UNICODE_RI_Z)  // UZ
 
 
-// V
-
+// 2.22    Codes from V
+//------------------------------------------------------------------------------
 // D_EMOJI_FLAG_VATICAN_CITY
 //   constant: emoji flag for Vatican City (va).
 #define D_EMOJI_FLAG_VATICAN_CITY                       \
@@ -1335,8 +1394,8 @@
     D_EMOJI_FLAG(D_UNICODE_RI_V, D_UNICODE_RI_U)  // VU
 
 
-// W
-
+// 2.23    Codes from W
+//------------------------------------------------------------------------------
 // D_EMOJI_FLAG_WALLIS_AND_FUTUNA
 //   constant: emoji flag for Wallis and Futuna (wf).
 #define D_EMOJI_FLAG_WALLIS_AND_FUTUNA                  \
@@ -1348,16 +1407,16 @@
     D_EMOJI_FLAG(D_UNICODE_RI_W, D_UNICODE_RI_S)  // WS
 
 
-// X
-
+// 2.24    Codes from X
+//------------------------------------------------------------------------------
 // D_EMOJI_FLAG_KOSOVO
 //   constant: emoji flag for Kosovo (xk).
 #define D_EMOJI_FLAG_KOSOVO                             \
     D_EMOJI_FLAG(D_UNICODE_RI_X, D_UNICODE_RI_K)  // XK
 
 
-// Y
-
+// 2.25    Codes from Y
+//------------------------------------------------------------------------------
 // D_EMOJI_FLAG_YEMEN
 //   constant: emoji flag for Yemen (ye).
 #define D_EMOJI_FLAG_YEMEN                              \
@@ -1387,4 +1446,4 @@
     D_EMOJI_FLAG(D_UNICODE_RI_Z, D_UNICODE_RI_W)  // ZW
 
 
-#endif  // DJINTERP_C_TEXT_SYMBOL_EMOJI_EMOJI_FLAGS_H
+#endif  // DJINTERP_C_TEXT_SYMBOL_EMOJI_FLAGS_H
