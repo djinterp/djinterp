@@ -9,6 +9,9 @@
 # and so whether a report asked for colour on a terminal has it.
 #   Its units are test_sources.cmake's first list, kept beside this file
 # with what the face calls, for the builds that compile the face themselves.
+#   djinterp_c_test_sync: test.sync's C face, the managed threads and the
+# runs on them, over c/sync. A library of its own, so a suite that never
+# starts a thread links no thread library through DTest.
 # =============================================================================
 
 include("${CMAKE_CURRENT_LIST_DIR}/test_sources.cmake")
@@ -21,3 +24,15 @@ djinterp_add_library(djinterp_c_test
         djinterp_c_filesys)
 
 target_compile_definitions(djinterp_c_test PUBLIC D_TESTING=1)
+
+djinterp_add_library(djinterp_c_test_sync
+    SOURCES
+        "${DJINTERP_SRC_ROOT}/djinterp/modules/test/c/sync/test_thread.c"
+        "${DJINTERP_SRC_ROOT}/djinterp/modules/test/c/sync/test_concurrent.c"
+        "${DJINTERP_SRC_ROOT}/djinterp/modules/test/c/sync/test_stress.c"
+        "${DJINTERP_SRC_ROOT}/djinterp/modules/test/c/sync/test_race.c"
+        "${DJINTERP_SRC_ROOT}/djinterp/modules/test/c/sync/test_invariant.c"
+        "${DJINTERP_SRC_ROOT}/djinterp/modules/test/c/sync/test_deadlock.c"
+    LINKS
+        djinterp_c_test
+        djinterp_c_sync)

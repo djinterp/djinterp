@@ -91,6 +91,7 @@ TABLE OF CONTENTS
 #include "../test_object.hpp"               // DBasicTest
 #include "./test_thread.hpp"                // DTestThread
 #include "./test_concurrent.hpp"            // DConcurrentRunner
+#include "../../c/sync/test_race.h"          // the reports' counts
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint64_t
 
@@ -111,7 +112,7 @@ using djinterp::DAtomicSize;
 
 // DRaceProbeReport
 //   struct: what a race probe found.
-struct DRaceProbeReport
+struct DRaceProbeReport : dj_test_race_probe_report
 {
     using size_type = std::size_t;
 
@@ -119,10 +120,7 @@ struct DRaceProbeReport
      * @brief Makes a report of no runs.
      */
     DRaceProbeReport()
-        : runs_performed(0),
-          runs_with_race_evidence(0),
-          total_thread_iterations(0),
-          any_evidence(false)
+        : dj_test_race_probe_report()
     {}
 
     /**
@@ -181,10 +179,8 @@ struct DRaceProbeReport
         return test;
     }
 
-    size_type runs_performed;           // the runs made
-    size_type runs_with_race_evidence;  // those that showed a race
-    size_type total_thread_iterations;  // the iterations, in all
-    bool      any_evidence;             // whether any run showed one
+    // the counts are the C face's: runs_performed,
+    // runs_with_race_evidence, total_thread_iterations, any_evidence
 };
 
 // DRaceProbe
@@ -462,7 +458,7 @@ private:
 
 // DAtomicityObserverReport
 //   struct: what an observation of atomicity found.
-struct DAtomicityObserverReport
+struct DAtomicityObserverReport : dj_test_observer_report
 {
     using size_type = std::size_t;
 
@@ -470,9 +466,7 @@ struct DAtomicityObserverReport
      * @brief Makes a report of no observations.
      */
     DAtomicityObserverReport()
-        : total_observations(0),
-          allowed_state_observations(0),
-          forbidden_state_observations(0)
+        : dj_test_observer_report()
     {}
 
     /**
@@ -513,9 +507,8 @@ struct DAtomicityObserverReport
         return test;
     }
 
-    size_type total_observations;            // the snapshots taken
-    size_type allowed_state_observations;    // those of allowed states
-    size_type forbidden_state_observations;  // those of others
+    // the counts are the C face's: total_observations,
+    // allowed_state_observations, forbidden_state_observations
 };
 
 // DAtomicityObserver
@@ -952,7 +945,7 @@ private:
 
 // DConsistencyCheckReport
 //   struct: what an analysis of sequential consistency found.
-struct DConsistencyCheckReport
+struct DConsistencyCheckReport : dj_test_consistency_report
 {
     using size_type = std::size_t;
 
@@ -960,11 +953,10 @@ struct DConsistencyCheckReport
      * @brief Makes a report of nothing examined: consistent.
      */
     DConsistencyCheckReport()
-        : events_examined(0),
-          ordering_violations(0),
-          interval_violations(0),
-          consistent(true)
-    {}
+        : dj_test_consistency_report()
+    {
+        consistent = true;
+    }
 
     /**
      * @brief Turns the report into a DBasicTest for a test tree.
@@ -993,10 +985,8 @@ struct DConsistencyCheckReport
         return test;
     }
 
-    size_type events_examined;      // the events looked at
-    size_type ordering_violations;  // those out of their thread's order
-    size_type interval_violations;  // those that ended before they began
-    bool      consistent;           // whether there were none of either
+    // the counts are the C face's: events_examined, ordering_violations,
+    // interval_violations, consistent
 };
 
 // DConsistencyCheck
