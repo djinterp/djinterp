@@ -69,7 +69,7 @@
 * path:      /tests/djinterp/cpp/sync/lock_policy_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.14
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -100,7 +100,7 @@ I.    TEST DECLARATIONS
 #include <type_traits>
 // djinterp
 //   The core comes first: lock_policy.hpp opens with a LIVE guard -
-//     #ifndef DJINTERP_ENV_ENV_H
+//     #ifndef DJINTERP_ENV_H
 //         #error "lock_policy.hpp requires env.h to be included first"
 //   - and does NOT include the environment itself, so it cannot be the first
 // djinterp header in a TU.  tests_header_requires_the_environment_first records

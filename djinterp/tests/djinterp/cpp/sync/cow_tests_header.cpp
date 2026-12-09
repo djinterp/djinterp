@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/cpp/sync/cow_tests_header.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.11.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 // djinterp [test]                              cow_tests_header.cpp
 //   Section: the header contract.  The claims about the FILE rather than about
@@ -76,7 +76,7 @@ tests_header_cannot_be_included_first
   cow.hpp is not self-sufficient: it must not be the first djinterp header in a
   translation unit.
   Tests the following:
-  - DJINTERP_ENV_ENV_H is defined here - it has to be, or lock_policy.hpp's
+  - DJINTERP_ENV_H is defined here - it has to be, or lock_policy.hpp's
     live #error would have fired and this TU would not exist
   - and it was NOT cow.hpp that defined it.  cow.hpp's include list opens with
     ./lock_policy.hpp, which demands env.h and does not include it; cow.hpp
@@ -95,7 +95,7 @@ bool tests_header_cannot_be_included_first()
 {
     // lock_policy.hpp errors out without this; that the TU built at all is the
     // proof that SOMETHING defined it before cow.hpp was reached
-#if defined(DJINTERP_ENV_ENV_H)
+#if defined(DJINTERP_ENV_H)
     const bool environment_is_in = true;
 #else
     const bool environment_is_in = false;
@@ -183,7 +183,7 @@ tests_header_gates_are_commented_out
   the banner says C++98/03 is "unavailable"; nothing in the file enforces it.
   Tests the following:
   - the C++11 gate at the top of cow.hpp (#if D_ENV_LANG_IS_CPP11_OR_HIGHER) is
-    COMMENTED OUT, as are the __cplusplus and DJINTERP_ENV_ENV_H guards
+    COMMENTED OUT, as are the __cplusplus and DJINTERP_ENV_H guards
   - so a C++98 compile of cow.hpp does not stop at a clean #error.  It fails
     somewhere inside std::atomic, or on the first `= delete`, or on a variadic
     template - a cascade rather than a diagnosis

@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/cpp/sync/rcu_tests_header.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 // djinterp [test]                       rcu_tests_header.cpp
 // Section: the header contract.  The claims about the FILE - the include guard,
@@ -73,7 +73,7 @@ bool tests_header_is_idempotent()
 tests_header_requires_environment_first
   rcu.hpp cannot be the first djinterp header in a TU.
   Tests the following:
-  - DJINTERP_ENV_ENV_H is defined here - which it must be, because rcu.hpp
+  - DJINTERP_ENV_H is defined here - which it must be, because rcu.hpp
     keeps a LIVE `#error "rcu.hpp requires env.h to be included first"` and does
     NOT include the core itself, so the core had to come first for this TU to
     compile at all
@@ -85,7 +85,7 @@ tests_header_requires_environment_first
 */
 bool tests_header_requires_environment_first()
 {
-#if defined(DJINTERP_ENV_ENV_H)
+#if defined(DJINTERP_ENV_H)
     return true;
 #else
     return false;

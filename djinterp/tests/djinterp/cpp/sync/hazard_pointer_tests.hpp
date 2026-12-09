@@ -66,7 +66,7 @@
 * path:      /tests/djinterp/cpp/sync/hazard_pointer_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.14
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -106,7 +106,7 @@ II.   TEST DECLARATIONS
 #include <type_traits>
 // djinterp
 //   The core comes first: hazard_pointer.hpp opens with a LIVE guard -
-//     #ifndef DJINTERP_ENV_ENV_H
+//     #ifndef DJINTERP_ENV_H
 //         #error "hazard_pointer.hpp requires env.h to be included first"
 //   - so it cannot be the first djinterp header in a TU.  Unlike cow.hpp's
 // silent version of this, the guard here is honest: it diagnoses the mistake

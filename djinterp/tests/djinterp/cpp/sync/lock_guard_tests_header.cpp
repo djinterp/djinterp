@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/cpp/sync/lock_guard_tests_header.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 // djinterp [test]                      lock_guard_tests_header.cpp
 //   Section: the header contract.  The claims about the FILE rather than about
@@ -78,7 +78,7 @@ bool tests_header_is_idempotent()
 tests_header_is_self_sufficient
   lock_guard.hpp can be the FIRST djinterp header in a translation unit.
   Tests the following:
-  - DJINTERP_ENV_ENV_H is defined here - lock_policy.hpp's LIVE #error would
+  - DJINTERP_ENV_H is defined here - lock_policy.hpp's LIVE #error would
     have fired otherwise, since lock_guard.hpp pulls it in
   - and lock_policy.hpp itself is present, by its guard
   This is the crucial difference from cow.hpp.  Both headers have their own
@@ -92,7 +92,7 @@ tests_header_is_self_sufficient
 */
 bool tests_header_is_self_sufficient()
 {
-#if defined(DJINTERP_ENV_ENV_H)
+#if defined(DJINTERP_ENV_H)
     const bool environment_is_in = true;
 #else
     const bool environment_is_in = false;
@@ -165,7 +165,7 @@ bool tests_header_provides_the_std_facilities()
 tests_header_precondition_guards_are_commented_out
   the "include env.h first" guards in lock_guard.hpp are inert.
   Tests the following:
-  - the environment is in scope regardless (checked via DJINTERP_ENV_ENV_H) -
+  - the environment is in scope regardless (checked via DJINTERP_ENV_H) -
     but NOT because lock_guard.hpp enforced it: its own #ifndef/#error blocks
     are
     commented out
@@ -181,7 +181,7 @@ bool tests_header_precondition_guards_are_commented_out()
 {
     // the environment is present (or this TU would not have compiled through
     // lock_policy.hpp's live #error)
-#if defined(DJINTERP_ENV_ENV_H)
+#if defined(DJINTERP_ENV_H)
     const bool environment_present = true;
 #else
     const bool environment_present = false;

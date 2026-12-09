@@ -9,7 +9,7 @@
 *   cow.hpp cannot be the first djinterp header in a translation unit.  Its
 * first include is ./lock_policy.hpp, and lock_policy.hpp opens with
 *
-*     #ifndef DJINTERP_ENV_ENV_H
+*     #ifndef DJINTERP_ENV_H
 *         #error "lock_policy.hpp requires env.h to be included first"
 *
 * - a live guard - while cow.hpp never includes ../djinterp.hpp, which is what
@@ -61,7 +61,7 @@
 * path:      /tests/djinterp/cpp/sync/cow_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.14
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*

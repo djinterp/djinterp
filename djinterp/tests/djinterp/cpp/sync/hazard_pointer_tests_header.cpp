@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/cpp/sync/hazard_pointer_tests_header.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 // djinterp [test]                    hazard_pointer_tests_header.cpp
 //   Section: the header contract.  The claims about the FILE rather than about
@@ -83,7 +83,7 @@ bool tests_header_is_idempotent()
 tests_header_requires_the_environment_first
   the header is not self-sufficient, and says so cleanly.
   Tests the following:
-  - DJINTERP_ENV_ENV_H is defined here - it must be, or the header's LIVE
+  - DJINTERP_ENV_H is defined here - it must be, or the header's LIVE
     #error would have fired and this TU would not exist
   - so the header's precondition is a real, enforced guard, not a comment
   This is the honest version of the include-order trap.  cow.hpp had the same
@@ -95,7 +95,7 @@ tests_header_requires_the_environment_first
 */
 bool tests_header_requires_the_environment_first()
 {
-#if defined(DJINTERP_ENV_ENV_H)
+#if defined(DJINTERP_ENV_H)
     const bool environment_is_in = true;
 #else
     const bool environment_is_in = false;

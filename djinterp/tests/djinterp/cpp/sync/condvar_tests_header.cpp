@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/cpp/sync/condvar_tests_header.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 // djinterp [test]                          condvar_tests_header.cpp
 //   Section: the header contract.  The claims about the FILE rather than about
@@ -75,12 +75,12 @@ tests_header_inherits_its_guards_from_lock_policy
   the header's own precondition guards are COMMENTED OUT; the protection it
   still has is inherited.
   Tests the following:
-  - condvar.hpp's `#ifndef __cplusplus` and `#ifndef DJINTERP_ENV_ENV_H`
+  - condvar.hpp's `#ifndef __cplusplus` and `#ifndef DJINTERP_ENV_H`
     blocks are commented out at the top of the file, so it asserts neither
   - lock_policy.hpp, which it includes, asserts BOTH - and is live
   - condvar.hpp includes ../djinterp.hpp (hence env.h) BEFORE ./lock_policy.hpp,
     so that live precondition is satisfied by construction:
-    DJINTERP_ENV_ENV_H
+    DJINTERP_ENV_H
     is defined here, and this TU compiled at all
   - the ordering is the load-bearing part.  Swap those two includes and
     lock_policy.hpp's #error fires; this test is what says so out loud.
@@ -95,7 +95,7 @@ bool tests_header_inherits_its_guards_from_lock_policy()
 
     // lock_policy.hpp errors out without this; that the TU built proves
     // condvar.hpp brought it in first
-#if defined(DJINTERP_ENV_ENV_H)
+#if defined(DJINTERP_ENV_H)
     const bool environment_first = true;
 #else
     const bool environment_first = false;

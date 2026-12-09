@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/cpp/sync/sync_common_tests_header.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 // djinterp [test]                sync_common_tests_header.cpp
 //   Section: the header contract.  The claims about the FILE - the include
@@ -67,7 +67,7 @@ bool tests_header_is_idempotent()
 tests_header_can_stand_first
   sync_common.hpp does NOT need another djinterp header ahead of it.
   Tests the following:
-  - DJINTERP_ENV_ENV_H is defined by the time the suite's own header has
+  - DJINTERP_ENV_H is defined by the time the suite's own header has
     been processed, and the ONLY djinterp include in sync_common_tests.hpp is
     sync_common.hpp itself - so the core arrived through sync_common.hpp's own
     `#include "../djinterp.hpp"`
@@ -78,7 +78,7 @@ tests_header_can_stand_first
 */
 bool tests_header_can_stand_first()
 {
-#if defined(DJINTERP_ENV_ENV_H)
+#if defined(DJINTERP_ENV_H)
     return true;
 #else
     return false;

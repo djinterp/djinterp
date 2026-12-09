@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/cpp/sync/lock_policy_c_tests_header.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 // djinterp [test]                   lock_policy_c_tests_header.cpp
 // Section: the header contract.  The claims about the FILE - the include guard,
@@ -75,7 +75,7 @@ bool tests_header_is_idempotent()
 tests_header_is_self_sufficient
   the header can be the first djinterp header in a TU.
   Tests the following:
-  - DJINTERP_ENV_ENV_H is defined here - lock_policy_c.hpp includes
+  - DJINTERP_ENV_H is defined here - lock_policy_c.hpp includes
     ../djinterp.hpp itself
   - and the base DThreadSafetyLevel is available - it includes
     ./lock_policy.hpp itself, AFTER the core, so lock_policy.hpp's live
@@ -87,7 +87,7 @@ tests_header_is_self_sufficient
 */
 bool tests_header_is_self_sufficient()
 {
-#if defined(DJINTERP_ENV_ENV_H)
+#if defined(DJINTERP_ENV_H)
     const bool environment_in = true;
 #else
     const bool environment_in = false;

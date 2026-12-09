@@ -11,7 +11,7 @@
 * path:      /src/djinterp/env/env.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.16
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 #include "../../../inc/djinterp/env/env.h"  // corresponding header
@@ -118,6 +118,8 @@
                        __VERSION__);
             #endif  // __VERSION__
         #endif  // D_ENV_COMPILER_GCC
+
+        return;
     }
 
     // D_ENV_COMPILER_STATIC_ASSERT

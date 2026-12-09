@@ -50,7 +50,7 @@
 * path:      /inc/djinterp/env/util/compress/env_compress_link.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.04
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -75,8 +75,7 @@ TABLE OF CONTENTS
 #define DJINTERP_ENV_UTIL_COMPRESS_ENV_COMPRESS_LINK_H 1
 
 // djinterp
-#include "../../../config/env/util/compress/cfg_env_compress_link.h"
-                // D_CFG_ENV_AUTOLINK, its library names, its liblzma switch
+#include "../../../config/env/util/compress/cfg_env_compress_link.h"  // its options
 
 
 //==============================================================================
