@@ -3,13 +3,15 @@
 One module of scripts/gen_c_math_float.py, which runs them all; see it."""
 
 from .banner_sections import PART
+from .layout import guard_of as layout_guard_of
 from .common import (NO_CONTRACT_CLOSE, NO_CONTRACT_OPEN, banner, re,
                      textwrap)
 
 # the counts of parts, as a banner's prose spells them
 NUMBERS = {2: "two", 3: "three", 4: "four", 5: "five", 6: "six",
            7: "seven", 8: "eight", 9: "nine", 10: "ten", 11: "eleven",
-           12: "twelve"}
+           12: "twelve", 13: "thirteen", 14: "fourteen", 15: "fifteen",
+           16: "sixteen"}
 
 
 # -----------------------------------------------------------------------------
@@ -27,27 +29,105 @@ NUMBERS = {2: "two", 3: "three", 4: "four", 5: "five", 6: "six",
 # the families, the C++ names.
 
 SPLITS = {
+    "elementary.h": [
+        ("exact_arithmetic.h", None,
+         "exact sums and products, and each family's helpers: pairs, "
+         "rounding, NaN, the wide words (core/, 2026.12.05)",
+         {"also": [r"^// 2\.  THE FLOAT", r"^// 3\.  THE DOUBLE",
+                   r"^// 4\.  THE LONG DOUBLE"]}),
+        ("sqrt.h", r"^// 2\.2    Square root",
+         "the square root, every family (core/, 2026.12.05)",
+         {"also": [r"^// 3\.2    Square root", r"^// 4\.2    Square root"]}),
+        ("trigonometric_kernels.h", r"^// 1\.2    ",
+         "the long double kernels the circular functions share: the digits "
+         "of 2/pi, the reduction by pi/2, the sine and cosine of the reduced "
+         "argument, the arc-tangent of the unit interval, the arc-sine and "
+         "arc-cosine"),
+        ("asin_acos.h", r"^// 2\.3    Arc-sine",
+         "the arc-sine and arc-cosine, every family",
+         {"also": [r"^// 3\.3    Arc-sine", r"^// 4\.3    Arc-sine"]}),
+        ("sin_cos.h", r"^// 2\.4    Sine and cosine",
+         "the float and long double sine and cosine (the double's are "
+         "circular.h's)",
+         {"also": [r"^// 3\.4    Sine and cosine",
+                   r"^// 4\.4    Sine and cosine"]}),
+        ("elementary_cpp.h", r"^// 5\.  ONE NAME",
+         "one name for every family (C++)"),
+    ],
+    "circular.h": [
+        ("reduction.h", None,
+         "the double reduction by pi/2: Payne and Hanek's in fixed point "
+         "and in doubles, Cody and Waite's, the fixed path as doubles, each "
+         "path alone and the caller's choice"),
+        ("wrap.h", r"^// 2\.  THE WRAPPING",
+         "the wrapping into a turn, in radians and in degrees"),
+        ("sin_table.h", r"^// 3\.  THE SINE AND COSINE",
+         "the double sine and cosine's table"),
+        ("sin_cos_dbl.h", r"^// 3\.2    ",
+         "the double sine and cosine, correctly rounded: the first phase in "
+         "pairs of doubles, the last in fixed point, sin_pure, cos_pure, "
+         "sincos, sin and cos"),
+        ("tan_dbl.h", r"^// 4\.  THE TANGENT",
+         "the double tangent, correctly rounded"),
+        ("circular_cpp.h", r"^// 5\.  ONE NAME",
+         "one name for every family (C++)"),
+    ],
+    "interval_float.h": [
+        ("interval_float_f.h", None, "the float family"),
+        ("interval_float_dbl.h", r"^// 2\.  THE DOUBLE", "the double family"),
+        ("interval_float_ldbl.h", r"^// 3\.  THE LONG DOUBLE",
+         "the long double family"),
+        ("interval_float_cpp.h", r"^// 4\.  ONE NAME",
+         "one name for every family (C++)"),
+    ],
     "decomp.h": [
         ("decomp_f.h", None,
-         "the float family's LU, QR, SVD, symmetric eigensolver and Cholesky"),
-        ("decomp_f_eigensystem_pure.h", r"^// 1\.3    ",
+         "the float family's LU, QR, SVD, symmetric eigensolver and Cholesky",
+         {"drop": ["complex_number.h"]}),
+        ("decomp_f_hessenberg_pure.h", r"^// 1\.3    ",
+         "the float family's balancing and Hessenberg form in pure arithmetic, "
+         "the general eigensolver's first half"),
+        ("decomp_f_eigensystem_pure.h",
+         r"^// d_internal_decomp_standard_pair_pure_f$",
          "the float family's general eigensolver in pure arithmetic"),
-        ("decomp_f_eigensystem.h", r"^// d_internal_decomp_rotation_of_f$",
+        ("decomp_f_hessenberg.h", r"^// d_internal_decomp_rotation_of_f$",
+         "the float family's balancing and Hessenberg form on the C library, "
+         "and their names"),
+        ("decomp_f_eigensystem.h",
+         r"^// d_internal_decomp_standard_pair_lib_f$",
          "the float family's general eigensolver on the C library, and its "
          "names"),
-        ("decomp_d.h", r"^// 2\.  THE DOUBLE",
-         "the double family's LU, QR, SVD, symmetric eigensolver and Cholesky"),
-        ("decomp_d_eigensystem_pure.h", r"^// 2\.3    ",
+        ("decomp_dbl.h", r"^// 2\.  THE DOUBLE",
+         "the double family's LU, QR, SVD, symmetric eigensolver and Cholesky",
+         {"drop": ["complex_number.h"]}),
+        ("decomp_dbl_hessenberg_pure.h", r"^// 2\.3    ",
+         "the double family's balancing and Hessenberg form in pure arithmetic, "
+         "the general eigensolver's first half"),
+        ("decomp_dbl_eigensystem_pure.h",
+         r"^// d_internal_decomp_standard_pair_pure_dbl$",
          "the double family's general eigensolver in pure arithmetic"),
-        ("decomp_d_eigensystem.h", r"^// d_internal_decomp_rotation_of_dbl$",
+        ("decomp_dbl_hessenberg.h", r"^// d_internal_decomp_rotation_of_dbl$",
+         "the double family's balancing and Hessenberg form on the C library, "
+         "and their names"),
+        ("decomp_dbl_eigensystem.h",
+         r"^// d_internal_decomp_standard_pair_lib_dbl$",
          "the double family's general eigensolver on the C library, and its "
          "names"),
-        ("decomp_ld.h", r"^// 3\.  THE LONG DOUBLE",
+        ("decomp_ldbl.h", r"^// 3\.  THE LONG DOUBLE",
          "the long double family's LU, QR, SVD, symmetric eigensolver and "
-         "Cholesky"),
-        ("decomp_ld_eigensystem_pure.h", r"^// 3\.3    ",
+         "Cholesky",
+         {"drop": ["complex_number.h"]}),
+        ("decomp_ldbl_hessenberg_pure.h", r"^// 3\.3    ",
+         "the long double family's balancing and Hessenberg form in pure arithmetic, "
+         "the general eigensolver's first half"),
+        ("decomp_ldbl_eigensystem_pure.h",
+         r"^// d_internal_decomp_standard_pair_pure_ldbl$",
          "the long double family's general eigensolver in pure arithmetic"),
-        ("decomp_ld_eigensystem.h", r"^// d_internal_decomp_rotation_of_ldbl$",
+        ("decomp_ldbl_hessenberg.h", r"^// d_internal_decomp_rotation_of_ldbl$",
+         "the long double family's balancing and Hessenberg form on the C library, "
+         "and their names"),
+        ("decomp_ldbl_eigensystem.h",
+         r"^// d_internal_decomp_standard_pair_lib_ldbl$",
          "the long double family's general eigensolver on the C library, and its "
          "names"),
         ("decomp_cpp.h", r"^// 4\.  ONE NAME",
@@ -57,18 +137,30 @@ SPLITS = {
         ("complex_matrix_f.h", None,
          "the float family's products, LU, determinant, inverse, solution and "
          "Hermitian eigensystems"),
-        ("complex_matrix_f_eigensystem.h", r"^// 1\.3    ",
-         "the float family's general eigensolver"),
-        ("complex_matrix_d.h", r"^// 2\.  THE DOUBLE",
+        ("complex_matrix_f_eigensystem_pure.h", r"^// 1\.3    ",
+         "the float family's general eigensolver in pure arithmetic"),
+        ("complex_matrix_f_eigensystem.h",
+         r"^// d_internal_complex_matrix_abs_lib_f$",
+         "the float family's general eigensolver on the C library, and its "
+         "names"),
+        ("complex_matrix_dbl.h", r"^// 2\.  THE DOUBLE",
          "the double family's products, LU, determinant, inverse, solution "
          "and Hermitian eigensystems"),
-        ("complex_matrix_d_eigensystem.h", r"^// 2\.3    ",
-         "the double family's general eigensolver"),
-        ("complex_matrix_ld.h", r"^// 3\.  THE LONG DOUBLE",
+        ("complex_matrix_dbl_eigensystem_pure.h", r"^// 2\.3    ",
+         "the double family's general eigensolver in pure arithmetic"),
+        ("complex_matrix_dbl_eigensystem.h",
+         r"^// d_internal_complex_matrix_abs_lib_dbl$",
+         "the double family's general eigensolver on the C library, and its "
+         "names"),
+        ("complex_matrix_ldbl.h", r"^// 3\.  THE LONG DOUBLE",
          "the long double family's products, LU, determinant, inverse, "
          "solution and Hermitian eigensystems"),
-        ("complex_matrix_ld_eigensystem.h", r"^// 3\.3    ",
-         "the long double family's general eigensolver"),
+        ("complex_matrix_ldbl_eigensystem_pure.h", r"^// 3\.3    ",
+         "the long double family's general eigensolver in pure arithmetic"),
+        ("complex_matrix_ldbl_eigensystem.h",
+         r"^// d_internal_complex_matrix_abs_lib_ldbl$",
+         "the long double family's general eigensolver on the C library, and its "
+         "names"),
         ("complex_matrix_cpp.h", r"^// 4\.  ONE NAME",
          "one name for every family (C++)"),
     ],
@@ -76,11 +168,27 @@ SPLITS = {
         ("complex_arith.h", None,
          "the complex types and their arithmetic, every family"),
         ("complex_kernels_pure.h", r"^// 3\.  THE KERNELS",
-         "the functions' kernels in pure arithmetic, in long double"),
-        ("complex_kernels_lib.h", r"^// 3\.2    ",
-         "the functions' kernels on the C library, in each family's type"),
-        ("complex_functions.h", r"^// 4\.  THE FUNCTIONS",
-         "C99's complex functions, every family, and C99's _Complex"),
+         "the functions' kernels in pure arithmetic, in long double: exp, "
+         "log, sqrt and pow"),
+        ("complex_kernels_pure_functions.h",
+         r"^// d_internal_complex_cosh_sinh_times_pure_ldbl$",
+         "the functions' kernels in pure arithmetic, in long double: the "
+         "hyperbolic functions, the inverse circular and hyperbolic "
+         "functions, tan, atan, log1p, expm1 and exp2"),
+        ("complex_kernels_lib_f.h", r"^// 3\.2    ",
+         "the functions' kernels on the C library, in float"),
+        ("complex_kernels_lib_dbl.h", r"^// 3\.3    ",
+         "the functions' kernels on the C library, in double"),
+        ("complex_kernels_lib_ldbl.h", r"^// 3\.4    ",
+         "the functions' kernels on the C library, in long double"),
+        ("complex_functions_f.h", r"^// 4\.  THE FUNCTIONS",
+         "C99's complex functions, the float family"),
+        ("complex_functions_dbl.h", r"^// 4\.2    ",
+         "C99's complex functions, the double family"),
+        ("complex_functions_ldbl.h", r"^// 4\.3    ",
+         "C99's complex functions, the long double family"),
+        ("complex_functions_c99.h", r"^// 5\.  C99",
+         "C99's _Complex, every family (C only)"),
         ("complex_cpp.h", r"^// 6\.  ONE NAME",
          "one name for every family (C++)"),
     ],
@@ -88,30 +196,30 @@ SPLITS = {
         ("quaternion_kernels.h", None,
          "the kernels every family shares"),
         ("quaternion_f.h", r"^// 2\.  THE FLOAT", "the float family"),
-        ("quaternion_d.h", r"^// 3\.  THE DOUBLE", "the double family"),
-        ("quaternion_ld.h", r"^// 4\.  THE LONG DOUBLE", "the long double family"),
+        ("quaternion_dbl.h", r"^// 3\.  THE DOUBLE", "the double family"),
+        ("quaternion_ldbl.h", r"^// 4\.  THE LONG DOUBLE", "the long double family"),
         ("quaternion_cpp.h", r"^// 5\.  ONE NAME",
          "one name for every family (C++)"),
     ],
     "vector.h": [
         ("vector_f.h", None,
          "the compensated sums' arithmetic and the float family"),
-        ("vector_d.h", r"^// 3\.  THE DOUBLE", "the double family"),
-        ("vector_ld.h", r"^// 4\.  THE LONG DOUBLE", "the long double family"),
+        ("vector_dbl.h", r"^// 3\.  THE DOUBLE", "the double family"),
+        ("vector_ldbl.h", r"^// 4\.  THE LONG DOUBLE", "the long double family"),
         ("vector_cpp.h", r"^// 5\.  ONE NAME",
          "one name for every family (C++)"),
     ],
     "coord.h": [
         ("coord_f.h", None, "the float family"),
-        ("coord_d.h", r"^// 2\.  THE DOUBLE", "the double family"),
-        ("coord_ld.h", r"^// 3\.  THE LONG DOUBLE", "the long double family"),
+        ("coord_dbl.h", r"^// 2\.  THE DOUBLE", "the double family"),
+        ("coord_ldbl.h", r"^// 3\.  THE LONG DOUBLE", "the long double family"),
         ("coord_cpp.h", r"^// 4\.  ONE NAME",
          "one name for every family, and for every level and any type (C++)"),
     ],
     "matrix.h": [
         ("matrix_f.h", None, "the float family"),
-        ("matrix_d.h", r"^// 2\.  THE DOUBLE", "the double family"),
-        ("matrix_ld.h", r"^// 3\.  THE LONG DOUBLE", "the long double family"),
+        ("matrix_dbl.h", r"^// 2\.  THE DOUBLE", "the double family"),
+        ("matrix_ldbl.h", r"^// 3\.  THE LONG DOUBLE", "the long double family"),
         ("matrix_cpp.h", r"^// 4\.  ONE NAME",
          "one name for every family (C++)"),
     ],
@@ -119,13 +227,24 @@ SPLITS = {
         ("exponential_kernels.h", None,
          "the long double kernels every family shares"),
         ("exponential_f.h", r"^// 2\.  THE FLOAT", "the float family"),
-        ("exponential_d.h", r"^// 3\.  THE DOUBLE",
+        ("fixed_point.h", r"^// d_internal_math_exp_pow2_dbl$",
+         "the double family's fixed point, 2^e exact and a double times "
+         "2^e, which the big float and the circular functions use too "
+         "(precision/, 2026.12.05)",
+         {"also": [r"^// d_internal_math_exp_times_pow2_dbl$",
+                   r"^// D_INTERNAL_MATH_EXP_DIGITS_A_DBL, "
+                   r"D_INTERNAL_MATH_EXP_DIGITS_B_DBL$"],
+          "drop": ["elementary.h", "exponential_kernels.h"]}),
+        ("exponential_dbl.h", r"^// 3\.  THE DOUBLE",
          "the double family's helpers and exponential, its correctly rounded "
-         "and fast exp among them"),
-        ("exponential_d_log.h", r"^// 3\.3    Natural logarithm",
+         "and fast exp among them",
+         {"also": [r"^// dj_internal_math_exp_arg_dbl$",
+                   r"^// d_internal_math_exp_side_dbl$",
+                   r"^// d_internal_math_exp_phase3_dbl$"]}),
+        ("exponential_dbl_log.h", r"^// 3\.3    Natural logarithm",
          "the double family's logarithms, its correctly rounded and fast log "
          "among them, and exp2 and expm1 with them (S502)"),
-        ("exponential_ld.h", r"^// 4\.  THE LONG DOUBLE",
+        ("exponential_ldbl.h", r"^// 4\.  THE LONG DOUBLE",
          "the long double family"),
         ("exponential_cpp.h", r"^// 5\.  ONE NAME",
          "one name for every family (C++)"),
@@ -134,7 +253,7 @@ SPLITS = {
 
 PART_CREATED = "2026.11.21"
 # a part made after PART_CREATED: its own date
-PART_CREATED_AT = {"exponential_d_log.h": "2026.11.25"}
+PART_CREATED_AT = {"exponential_dbl_log.h": "2026.11.25"}
 PART_DATE = "2026.12.03"
 SPLIT_DATE = "2026.11.28"
 # a split header revised since SPLIT_DATE: its own date
@@ -189,7 +308,8 @@ def names_used(text):
 
 
 def guard_of(name):
-    return "DJINTERP_C_MATH_" + re.sub(r"\W", "_", name[:-2]).upper() + "_H"
+    """a header's include guard, from its path (layout.guard_of)"""
+    return layout_guard_of(name)
 
 
 def part_contents(piece):
@@ -221,6 +341,23 @@ def part_contents(piece):
             "\n".join(rows) + "\n*/\n\n")
 
 
+def drop_includes(block, names):
+    """an include block without the includes of the headers named, each
+    with the comment lines that continue it"""
+    if not names:
+        return block
+    out, skipping = [], False
+    for line in block.split("\n"):
+        m = re.match(r'\s*#\s*include\s+"\./([^"]+)"', line)
+        if m:
+            skipping = m.group(1) in names
+        elif not re.match(r"\s+//", line):
+            skipping = False
+        if not skipping:
+            out.append(line)
+    return "\n".join(out)
+
+
 def split_header(name, text, spec):
     """{file: text}: the header of <name>, which includes its parts, and
     each part, from the generated <text> and the parts' <spec>."""
@@ -232,21 +369,49 @@ def split_header(name, text, spec):
     define = "#define %s 1\n" % guard
     includes = head[head.index(define) + len(define):].strip("\n") + "\n"
     lines = body.split("\n")
-    # where each part begins: its heading, with the rule above a section's
-    starts = [0]
-    for part, pattern, _ in spec[1:]:
-        rx = re.compile(pattern)
-        at = next(i for i in range(starts[-1] + 1, len(lines))
-                  if rx.search(lines[i]))
+    opts = [(entry[3] if len(entry) > 3 else {}) for entry in spec]
+    spec = [entry[:3] for entry in spec]
+
+    def back_up(at):
+        """a heading's line, moved up over the rule above a section's, the
+        blank lines before it, and a C++ section's #ifdef"""
         if (at > 0) and lines[at - 1].startswith("//===="):
             at -= 1
-        # the blank lines before it, and a C++ section's #ifdef
         while (at > 0) and ((lines[at - 1].strip() == "") or
                             (lines[at - 1] == "#ifdef __cplusplus")):
             at -= 1
-        starts.append(at)
-    starts.append(len(lines))
-    slices = ["\n".join(lines[a:b]) for a, b in zip(starts, starts[1:])]
+        return at
+    if not any(o.get("also") for o in opts):
+        # where each part begins: its heading, with the rule above a
+        # section's
+        starts = [0]
+        for part, pattern, _ in spec[1:]:
+            rx = re.compile(pattern)
+            at = next(i for i in range(starts[-1] + 1, len(lines))
+                      if rx.search(lines[i]))
+            starts.append(back_up(at))
+        starts.append(len(lines))
+        slices = ["\n".join(lines[a:b]) for a, b in zip(starts, starts[1:])]
+    else:
+        # a part gathered from several slices (2026.12.05): each heading,
+        # the part's own and those it also takes, begins a slice that runs
+        # to the next heading of any part; a part is its slices in their
+        # order in the text, and the parts' order is the spec's, each using
+        # only names of the parts before it (asserted below)
+        cuts = [(0, 0)]
+        for k, ((part, pattern, _), o) in enumerate(zip(spec, opts)):
+            for p in ([pattern] if pattern else []) + o.get("also", []):
+                rx = re.compile(p)
+                found = [i for i in range(len(lines)) if rx.search(lines[i])]
+                assert len(found) == 1, "%s: %s matches %d lines" % (
+                    part, p, len(found))
+                cuts.append((back_up(found[0]), k))
+        cuts.sort()
+        bounds = [c[0] for c in cuts[1:]] + [len(lines)]
+        gathered = [[] for _ in spec]
+        for (at, k), end in zip(cuts, bounds):
+            gathered[k].append("\n".join(lines[at:end]))
+        slices = ["\n".join(g) for g in gathered]
     # gcc's diagnostic block, as the header sets a section's aside
     push = re.search(r"(?m)^#if \( defined\(__GNUC__\) &&[^\n]*\n"
                      r"[^\n]*\n    #pragma GCC diagnostic push\n"
@@ -256,6 +421,12 @@ def split_header(name, text, spec):
                     r"[^\n]*\n    #pragma GCC diagnostic pop\n#endif\n", body)
     files = {}
     defined = []
+    every = [names_defined(p) for p in slices]
+    for k, piece in enumerate(slices):
+        later = set().union(*every[k + 1:]) - every[k]
+        early = names_used(piece) & later
+        assert not early, "%s uses names of a later part: %s" % (
+            spec[k][0], sorted(early)[:8])
     depth_note = "the preprocessor's #if and #endif balance in each part"
     for k, ((part, _, what), piece) in enumerate(zip(spec, slices)):
         code = strip_c_comments(piece)
@@ -288,6 +459,7 @@ def split_header(name, text, spec):
         ]
         guard_p = guard_of(part)
         own = "".join('#include "./%s"\n' % d for d in deps)
+        mine = drop_includes(includes, opts[k].get("drop", ()))
         if own:
             own = "// the parts before this one whose names it uses\n" + own
         files[part] = (
@@ -297,7 +469,7 @@ def split_header(name, text, spec):
                    tuple(t % {"header": name, "count": NUMBERS[len(spec)]}
                          for t in PART)) + "\n\n" + part_contents(piece) +
             "#ifndef %s\n#define %s 1\n\n" % (guard_p, guard_p) +
-            includes + own + NO_CONTRACT_OPEN + lead + "\n\n" +
+            mine + own + NO_CONTRACT_OPEN + lead + "\n\n" +
             piece.strip("\n") + "\n" + tail + NO_CONTRACT_CLOSE +
             "#endif  // %s\n" % guard_p)
     # the header of the name: its banner and contents, then the parts

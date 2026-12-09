@@ -30,11 +30,11 @@ TABLE OF CONTENTS
     4.  The square root
 */
 
-#ifndef DJINTERP_C_MATH_DD_H
-#define DJINTERP_C_MATH_DD_H 1
+#ifndef DJINTERP_C_MATH_PRECISION_DD_H
+#define DJINTERP_C_MATH_PRECISION_DD_H 1
 
 // djinterp
-#include "./elementary.h"    // d_math_sqrt_c_dbl
+#include "./sqrt.h"          // d_math_sqrt_c_dbl
 #include "./float_order.h"   // d_internal_math_veltkamp_dbl
 #include "./math_common.h"   // D_MATH_FN, D_MATH_DBL_FMA
 """
@@ -383,7 +383,7 @@ d_math_dd_sqrt(
 """
 
 DD_TAIL = r"""
-#endif  // DJINTERP_C_MATH_DD_H
+#endif  // DJINTERP_C_MATH_PRECISION_DD_H
 """
 
 

@@ -107,7 +107,7 @@ TABLE OF CONTENTS
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
 // djinterp
 // struct dj_complex_*, d_complex_make and
-#include "../c/complex_number.h"
+#include "../c/complex/complex_number.h"
                                            // the one name of every function
 #include "./math_common.hpp"               // NS_MATH
 #include "./number_traits.hpp"             // number_traits, common_number

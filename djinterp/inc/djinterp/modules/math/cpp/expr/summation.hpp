@@ -66,11 +66,11 @@ TABLE OF CONTENTS
 // std
 #include <string>  // std::string
 // djinterp
-#include "../../c/math_common.h"                     // dj_math_imax
-#include "../math_common.hpp"           // NS_MATH
-#include "./evaluate.hpp"               // expr_bindings
-#include "./expr_common.hpp"            // expr_result, expr_floating
-#include "./term.hpp"                   // expr_term
+#include "../../c/core/math_common.h"                // dj_math_imax
+#include "../math_common.hpp"                        // NS_MATH
+#include "./evaluate.hpp"                            // expr_bindings
+#include "./expr_common.hpp"                         // expr_result, expr_floating
+#include "./term.hpp"                                // expr_term
 
 
 NS_DJINTERP

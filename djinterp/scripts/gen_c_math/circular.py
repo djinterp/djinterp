@@ -257,8 +257,8 @@ TABLE OF CONTENTS
 5.  ONE NAME FOR EVERY FAMILY (C++)
 */
 
-#ifndef DJINTERP_C_MATH_CIRCULAR_H
-#define DJINTERP_C_MATH_CIRCULAR_H 1
+#ifndef DJINTERP_C_MATH_REAL_TRIGONOMETRIC_CIRCULAR_H
+#define DJINTERP_C_MATH_REAL_TRIGONOMETRIC_CIRCULAR_H 1
 
 // std
 #include <float.h>             // DBL_MAX
@@ -268,7 +268,7 @@ TABLE OF CONTENTS
                                        // D_CFG_MATH_SINCOS_FIRST_PHASE
 #include "./big_float.h"       // d_internal_math_big_div_dbl, ..._round_dbl
 #include "./dd.h"              // dj_math_dd, d_math_dd_two_sum, ...
-#include "./exponential_d.h"   // d_internal_math_exp_fixed_*_dbl,
+#include "./fixed_point.h"       // d_internal_math_exp_fixed_*_dbl,
                                // d_internal_math_exp_pow2_dbl
 #include "./float_order.h"     // d_internal_math_binade_of_dbl
 #include "./math_common.h"     // D_MATH_FN, D_MATH_DBL_EVAL_WIDE
@@ -2367,7 +2367,7 @@ d_math_tan_dbl(
 
 CIRCULAR_TAIL = r"""
 
-#endif  // DJINTERP_C_MATH_CIRCULAR_H
+#endif  // DJINTERP_C_MATH_REAL_TRIGONOMETRIC_CIRCULAR_H
 """
 
 

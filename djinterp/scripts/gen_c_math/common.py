@@ -52,7 +52,8 @@ def banner(filename, lines, created_on=DATE, revised_on=DATE,
                              "(banner_sections.py)" % filename)
         sections = SECTIONS[filename]
     lines = list(lines) + banner_sections(sections)
-    path = "/" + CORE + "/" + filename
+    from .layout import path_of
+    path = "/" + path_of(filename)
     title = "* djinterp [c][math]"
     head = title + " " * (80 - len(title) - len(filename)) + filename
     body = "\n".join(("*" + (" " + l if l else "")).rstrip() for l in lines)
@@ -82,7 +83,7 @@ def banner(filename, lines, created_on=DATE, revised_on=DATE,
 # one, in any family's text and in a name built by hand (family_name); then
 # the module's short words go whole (S535, S537, S538): vec as vector, mat
 # as matrix, cmat as complex_matrix, cplx as complex, quat as quaternion,
-# eigen as eigensystem. A file's name keeps its family (exponential_d.h).
+# eigen as eigensystem. A file's name keeps its family (exponential_dbl.h).
 FAMILY_TAG = {"f": "f", "d": "dbl", "ld": "ldbl"}
 FAMILY_INFIX = re.compile(
     r"\b(d|dj)_(internal_)?(math|vec|mat|quat|coord|isect|plane|decomp|cplx|"

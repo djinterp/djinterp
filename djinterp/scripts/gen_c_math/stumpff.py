@@ -97,8 +97,8 @@ TABLE OF CONTENTS
     3.  stumpff and stumpff_each
 */
 
-#ifndef DJINTERP_C_MATH_STUMPFF_H
-#define DJINTERP_C_MATH_STUMPFF_H 1
+#ifndef DJINTERP_C_MATH_REAL_STUMPFF_H
+#define DJINTERP_C_MATH_REAL_STUMPFF_H 1
 
 // std
 #include <float.h>             // DBL_MIN
@@ -108,7 +108,7 @@ TABLE OF CONTENTS
 #include "./circular.h"        // d_internal_math_reduce_fixed_dbl,
                                // d_internal_math_sincos_series_dbl
 #include "./dd.h"              // dj_math_dd, d_math_dd_two_sum, ...
-#include "./exponential_d.h"   // d_internal_math_exp_fixed_*_dbl,
+#include "./fixed_point.h"       // d_internal_math_exp_fixed_*_dbl,
                                // d_internal_math_exp_series_dbl
 #include "./float_order.h"     // d_internal_math_binade_of_dbl
 #include "./math_common.h"     // D_MATH_FN, D_MATH_FN_KERNEL,
@@ -928,7 +928,7 @@ d_math_stumpff_each_dbl(
 
 STUMPFF_TAIL = r"""
 
-#endif  // DJINTERP_C_MATH_STUMPFF_H
+#endif  // DJINTERP_C_MATH_REAL_STUMPFF_H
 """
 
 

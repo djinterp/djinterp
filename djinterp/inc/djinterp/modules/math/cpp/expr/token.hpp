@@ -73,7 +73,7 @@ TABLE OF CONTENTS
 #include <string>   // std::string
 #include <vector>   // std::vector
 // djinterp
-#include "../../c/decimal.h"                     // d_math_decimal_length, _to_*
+#include "../../c/number/decimal.h"              // d_math_decimal_length, _to_*
 #include "../math_common.hpp"                    // NS_MATH
 #include "./expr_common.hpp"                     // expr_result, expr_syntax
 

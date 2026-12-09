@@ -92,12 +92,12 @@ TABLE OF CONTENTS
 // std
 #include <cstddef>                                // std::size_t
 // djinterp
-#include "../../../../cpp/djinterp.hpp"           // framework root
-#include "../../c/decomp.h"                       // the C core: d_decomp_*
-#include "./decomposition.hpp"                    // lu, qr, cholesky
-#include "./linalg_common.hpp"                    // linalg_family_of
-#include "./matrix.hpp"                           // matrix
-#include "./vector.hpp"                           // vector
+#include "../../../../cpp/djinterp.hpp"            // framework root
+#include "../../c/linear_algebra/decomp/decomp.h"  // the C core: d_decomp_*
+#include "./decomposition.hpp"                     // lu, qr, cholesky
+#include "./linalg_common.hpp"                     // linalg_family_of
+#include "./matrix.hpp"                            // matrix
+#include "./vector.hpp"                            // vector
 
 
 NS_DJINTERP

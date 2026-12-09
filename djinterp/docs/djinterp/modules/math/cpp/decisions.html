@@ -165,8 +165,8 @@
   </style>
 </head>
 <body>
-<h1 id="djinterp-math-the-lanes-decisions-s1-to-s590">djinterp math: the
-lane's decisions, S1 to S590</h1>
+<h1 id="djinterp-math-the-lanes-decisions-s1-to-s601">djinterp math: the
+lane's decisions, S1 to S601</h1>
 <p>Every decision the math lane has taken, in the words of the record
 that took it, with the alternative it set aside. The numbers run across
 the lane's records from S1 (slice 3, 2026.10.08); each record's section
@@ -266,13 +266,20 @@ a chunk of its own after the interfaces' freeze. S572 to S580 are chunk
 rounded once, which stand by his rulings of 2026.12.05 at 07:27, each as
 recommended, S579 as A, their first phase in a chunk of its own after
 the interfaces' freeze. S581 to S590 are chunk 78's, the double tangent
-correctly rounded on the sine's reduction and table, open. His word of
-2026.11.14 on the language's names, which kept them flat in
-<code>djinterp::math</code>, is S397's. Where a later decision changes
-an earlier one, the later one says so; the earlier one stays here as it
-was taken.</p>
+correctly rounded on the sine's reduction and table, open; S591 to S601
+are chunk 79's, the C core's layout, nine submodules a folder each and
+its largest headers split, open. His word of 2026.11.14 on the
+language's names, which kept them flat in <code>djinterp::math</code>,
+is S397's. Where a later decision changes an earlier one, the later one
+says so; the earlier one stays here as it was taken.</p>
 <p>A decision names files and functions as they were when it was taken.
-Chunk 73 dropped <code>_c</code> (S547): an earlier decision's
+Chunk 79 put the C core's headers in nine submodules' folders and gave
+the family files <code>_dbl</code> and <code>_ldbl</code> (S591, S594):
+an earlier decision's <code>exponential_d.h</code> is
+<code>real/exponential/exponential_dbl.h</code>, <code>dd.h</code>
+<code>precision/dd.h</code>, and
+<code>scripts/ci/math_layout.py --map</code> maps each. Chunk 73 dropped
+<code>_c</code> (S547): an earlier decision's
 <code>d_math_exp_c_dbl</code> is ours,
 <code>d_internal_math_exp_pure_dbl</code>, beside the one name
 <code>d_math_exp_dbl</code>, and a name that had only a <code>_c</code>
@@ -309,8 +316,8 @@ review recommends, judged on accuracy and functionality, the best
 solution rather than the cheapest. A review ends "Taken" where the path
 taken is the one it recommends, or "Ruled" where the owner ruled it; it
 ends in a flag where the path taken is not the one it recommends, or has
-a significant drawback. The 28 flagged decisions, the outstanding ones,
-come first, in eight groups by what they concern, the most urgent first
+a significant drawback. The 29 flagged decisions, the outstanding ones,
+come first, in nine groups by what they concern, the most urgent first
 in each (section 1); then every decision, by record (section 2).</p>
 <p>The questions put to the owner before the S numbers began, M0 to M3,
 C1 to C6 and N1 to N6, are in the consolidation's record
@@ -319,9 +326,9 @@ the notes that followed it; his rulings on them are the roadmap's
 principles and items (<code>roadmap.html</code>). From chunk 34 on, each
 chunk's delivery brings this file, its own decisions added at the end.
 This file is made by
-<code>_handoffs/math98_chunk78_2026.12.05/tools/decisions_c78.py</code>.</p>
+<code>_handoffs/math98_chunk79_2026.12.05/tools/decisions_c79.py</code>.</p>
 <h2 id="1-outstanding-decisions">1. Outstanding decisions</h2>
-<p>The 28 flagged decisions: those whose review recommends what is not
+<p>The 29 flagged decisions: those whose review recommends what is not
 yet done, or names a significant drawback of what was. Each gives when
 it is due, by the roadmap's steps, its flag and its review's
 recommendation; the decision itself and its whole review are in its
@@ -546,6 +553,14 @@ Minor: the arguments nearest a midpoint not searched; none known.
 Recommended: as taken; a search for the doubles whose s lies nearest a
 multiple of pi/2, if the claim is to be proven. Ruled 2026.12.05
 (07:27): A, as recommended.</li>
+</ul>
+<h3 id="19-the-c-cores-layout">1.9 The C core's layout</h3>
+<ul>
+<li>S596. When: at the next step that touches <code>tangent.h</code> or
+the exponential's helpers; minor. Minor; the plan's two files and the
+infinity helpers, at the next step that touches <code>tangent.h</code>
+or the exponential's helpers. Recommended: as taken now, the two files
+when a step next touches <code>tangent.h</code>.</li>
 </ul>
 <h2 id="2-every-decision-by-record">2. Every decision, by record</h2>
 <h3 id="s1-to-s3-slice-3-20261008">S1 to S3: slice 3, 2026.10.08</h3>
@@ -17214,6 +17229,301 @@ the tangent past the freeze.</li>
 2026.12.09, before the interfaces' freeze, the window checking the five
 zips in order. Against: a zip that needs four before it. The
 alternative: waiting for them in main. Recommended: as taken. Taken.</p>
+</blockquote>
+<h3 id="s591-to-s601-chunk-79-20261205">S591 to S601: chunk 79,
+2026.12.05</h3>
+<p>The record:
+<code>_handoffs/math98_chunk79_2026.12.05/README.md</code>.</p>
+<p>Chunk 79's decisions, S591 to S601: the C core's layout, as the
+layout plan of 2026.12.05 put it (the doc "Math C core: submodules,
+splits and folders", decisions 163 to 169 on the decisions page). The
+owner's "Let's do the split" of 2026.12.05 at 14:13, after the plan, was
+the go for it, read as taking 163 to 169 each as recommended, 166 as B;
+chunk 78's decisions, S581 to S590, stay open, his word not a bare
+"continue". The chunk is cut on chunk 78's tip, for the window of
+2026.12.09, after chunk 78's zip and before the interfaces' freeze of
+2026.12.11. The roadmap's count does not move: the layout is no step of
+it.</p>
+<p><strong>S591. The C core's headers live in nine submodules, a folder
+each under <code>math/c/</code>, as decision 163 put them:
+<code>core</code>, <code>precision</code>, <code>real</code>,
+<code>complex</code>, <code>linear_algebra</code>,
+<code>quaternion</code>, <code>geometry</code>, <code>number</code> and
+<code>interval</code>, with subfolders in <code>real</code>
+(<code>exponential</code>, <code>trigonometric</code>) and
+<code>linear_algebra</code> (<code>vector</code>, <code>matrix</code>,
+<code>decomp</code>, <code>complex_matrix</code>), as 165 put them; 16
+folders, 105 C headers and 11 C++ parts. Each includes only headers of
+its own submodule and of those before it: core, precision, real,
+complex, linear_algebra, quaternion; geometry rests on real and
+linear_algebra, number and interval on core alone. Math stays one
+module, as the owner ruled on 2026.11.21: one set of knobs, one test
+run.</strong> The knobs' headers stay flat in <code>config/c/</code>,
+which <code>dconfig.h</code> includes.</p>
+<ul>
+<li>Alternative: seven submodules, precision in core and interval in
+number.</li>
+<li>Alternative: fifteen, real's and linear_algebra's subfolders
+submodules of their own.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, a header found by what a caller
+uses it for, each submodule resting only on those before it, so that an
+include reads no submodule it does not need; math one module still, as
+ruled. Against: every path changes once. The alternatives: seven
+submodules, core holding arithmetic past double that most of its callers
+never read; fifteen, several of two or three headers. Recommended: as
+taken. Taken.</p>
+</blockquote>
+<p><strong>S592. The layout in one chunk, not three: decision 168
+planned the moves before the interfaces' freeze and the splits the week
+after, as chunks L1 to L3; the owner's "Let's do the split" asked for it
+now, so the moves and the splits are one chunk, two commits in the
+lane's scratch (the moves, then the splits), one zip, before the freeze.
+Every public path is then settled before the freeze, and no path changes
+after it.</strong> The speed chunks planned after the freeze (S568,
+S579, S589) are cut on this one.</p>
+<ul>
+<li>Alternative: three chunks as 168 planned, the splits after the
+freeze: two more windows touching every header.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, every public path settled before
+the interfaces' freeze, in one window, the owner's go asking for it now.
+Against: one zip touching every header, last in a window of six. The
+alternative: three chunks, two more windows touching every header, one
+after the freeze. Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S593. The generator places the headers:
+<code>scripts/gen_c_math/layout.py</code> holds the folder of each
+header by its name, a name being unique across the folders. The
+generator's texts include a math header by its name alone,
+<code>"./&lt;name&gt;"</code>, and a knob's as
+<code>"../config/c/&lt;name&gt;"</code>, as when every header sat in
+<code>math/c/</code>; the driver writes each header to its folder and
+turns those includes into paths from the header's own folder last, each
+block of commented includes realigned; the banners' path lines follow
+the table. A header's guard derives from its path as
+<code>check_style.py</code>'s rule G derives it
+(<code>DJINTERP_C_MATH_PRECISION_DD_H</code>, repeated words merged),
+and the generator's own sources name the new guards.</strong> A text
+names no folder, so a header moves by one line of the table. The
+hand-written headers, <code>math_common.h</code> and the six of number/
+and <code>interval.h</code>, moved with <code>git mv</code> and were
+rewritten once by the same rules.</p>
+<ul>
+<li>Alternative: each generator module writing paths: a header's
+includes in every text that includes it, rewritten on each move.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, a header moved by one line of a
+table, its guard and banner derived as the style rules derive them, the
+generator's texts naming no folder. Against: a post-pass between the
+texts and the files. The alternative: each module writing paths, every
+move rewriting them in each text that includes the header. Recommended:
+as taken. Taken.</p>
+</blockquote>
+<p><strong>S594. The files take the family as their names do,
+<code>_dbl</code> and <code>_ldbl</code>, as decision 166 recommended
+(B): <code>exponential_d.h</code> is
+<code>real/exponential/exponential_dbl.h</code>, holding
+<code>d_math_exp_dbl</code>; 21 files renamed, their parts' names with
+them. <code>decomp</code>, <code>coord</code> and <code>isect</code>
+keep their words, as decision 109 ruled on 2026.11.28. A new part is
+named for its header and what it holds.</strong></p>
+<ul>
+<li>Alternative: <code>_d</code> and <code>_ld</code> kept, as chunk 72
+left them.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, each file named as the functions
+in it, at the one time every path changes anyway. Against: a longer tag
+in 21 file names. The alternative: <code>_d</code> and <code>_ld</code>
+kept, file and names disagreeing. Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S595. The two moves, as decision 163 put them, by the
+generator's split: <code>elementary.h</code> in six parts,
+<code>core/exact_arithmetic.h</code> (its exact sums and products and
+each family's helpers, the NaN helpers among them),
+<code>core/sqrt.h</code> (the square root, every family), and in
+<code>real/trigonometric/</code> <code>trigonometric_kernels.h</code>
+(the long double kernels the circle shares), <code>asin_acos.h</code>,
+<code>sin_cos.h</code> (the float and long double sine and cosine) and
+<code>real/elementary_cpp.h</code>; <code>exponential.h</code>'s double
+fixed point, its digits, 2^e exact and a double times 2^e,
+<code>precision/fixed_point.h</code>. <code>dd.h</code> includes
+<code>core/sqrt.h</code>, <code>remainder.h</code>
+<code>core/exact_arithmetic.h</code>, and <code>big_float.h</code>,
+<code>circular.h</code> and <code>stumpff.h</code>
+<code>precision/fixed_point.h</code>; <code>elementary.h</code> and
+<code>exponential.h</code> include their parts, so a caller of either
+has every name it had.</strong> <code>split.py</code> gathers a part
+from slices of its header in several places (a family's helpers from
+each family's section), asserts that no part uses a name a later part
+defines, and drops a header's include from a part that needs it not; the
+NaN helpers stay with the helpers they sit among, in
+<code>exact_arithmetic.h</code>, not in <code>float_order.h</code> as
+the plan put them, that being another of the generator's texts.</p>
+<ul>
+<li>Alternative: the moves by hand in the generator's modules: the same
+text in a new module each, the helpers' three families copied
+apart.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the order one way with every
+name where it was, the moves made by the split the generator already
+had, now asserting that no part uses a later one's names. Against: a
+part gathered from three places in its header, its families' sections
+not each a file of their own; the NaN helpers in
+<code>exact_arithmetic.h</code>, not <code>float_order.h</code>. The
+alternative: the text moved by hand into new modules. Recommended: as
+taken. Taken.</p>
+</blockquote>
+<p><strong>S596. The circle in <code>real/trigonometric/</code>:
+<code>circular.h</code> in six parts, <code>reduction.h</code>,
+<code>wrap.h</code>, <code>sin_table.h</code>,
+<code>sin_cos_dbl.h</code>, <code>tan_dbl.h</code> and
+<code>circular_cpp.h</code>, beside <code>elementary.h</code>'s three;
+<code>tangent.h</code> whole (1,211 lines). The plan's
+<code>tan.h</code> and <code>atan.h</code>, each function's three
+families in one file, would join texts of two of the generator's
+outputs, which its split cannot; they are left, as is the plan's move of
+the infinity helpers out of the exponential (geometry rests on real
+through <code>coord.h</code> anyway).</strong> The double's parts carry
+<code>_dbl</code> where <code>elementary.h</code>'s carry the float and
+long double of the same function.</p>
+<ul>
+<li>Alternative: a pass joining two outputs' texts, for
+<code>tan.h</code> and <code>atan.h</code>: the generator's order of
+outputs reworked for two files.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the circle's parts by function
+in one folder, each named for what it holds. Against: the plan's
+<code>tan.h</code> and <code>atan.h</code>, a function's three families
+in one file, left, and the infinity helpers left in the exponential,
+<code>isect.h</code> reading it. The alternative: a pass joining two of
+the generator's outputs. Recommended: as taken now, the two files when a
+step next touches <code>tangent.h</code>. <strong>Flag:</strong> minor;
+the plan's two files and the infinity helpers, at the next step that
+touches <code>tangent.h</code> or the exponential's helpers.</p>
+</blockquote>
+<p><strong>S597. The largest headers split, as decision 164 put it, each
+at the joint its code has: <code>complex_kernels_lib.h</code> and
+<code>complex_functions.h</code> by family (C99's <code>_Complex</code>
+a part of its own), <code>complex_kernels_pure.h</code> in two (exp,
+log, sqrt and pow; the hyperbolic, inverse, tan, atan, log1p, expm1 and
+exp2), <code>interval_float.h</code> by family with its C++ names, and
+the nine eigensolvers in two each: the decompositions' at the standard
+pair (<code>decomp_&lt;family&gt;_hessenberg_pure.h</code> and
+<code>_hessenberg.h</code>, balancing and the Hessenberg form, before
+<code>_eigensystem_pure.h</code> and <code>_eigensystem.h</code>), the
+complex matrices' between the pure arithmetic and the C library
+(<code>complex_matrix_&lt;family&gt;_eigensystem_pure.h</code>). No
+header passes 3,000 lines; the largest is <code>real/power.h</code>,
+2,988; <code>complex_kernels_lib.h</code> and <code>elementary.h</code>,
+past the limit of 4,000 before, are gone into parts.</strong> The plan
+named the eigensolvers' first halves <code>_schur</code>; they hold the
+balancing and the Hessenberg form, and are named so. The decompositions'
+family parts no longer include <code>complex_number.h</code>, which only
+their eigensolvers use.</p>
+<ul>
+<li>Alternative: every header over 2,000 lines by function: about forty
+headers recut, S436's per-family parts undone.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, no header past 3,000 lines, each
+cut where its code has a joint, room for every one to grow before the
+limit. Against: 17 headers cut into 46 files. The alternative: every
+header over 2,000 lines by function, S436's parts undone. Recommended:
+as taken. Taken.</p>
+</blockquote>
+<p><strong>S598. No header forwards from its old path, as decision 167
+recommended: <code>scripts/ci/math_layout.py</code> holds the old
+headers and maps each to its new path (the two the splits took apart to
+their umbrella, <code>complex_number.h</code>); <code>--map</code>
+prints the map, <code>--rewrite</code> rewrites another tree's includes
+and mentions by it, and <code>--move</code> moved the tests here.
+Nothing outside math in the tree includes a C header of it.</strong> The
+plan named a map file and a shell script; one Python tool resolves a
+relative include from both files' places, which a shell script would
+not. Run on chunk 78's faces, it gives this tree's, byte for byte.</p>
+<ul>
+<li>Alternative: forwarding headers at the old paths through
+v0.9.0.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, one path for each header from
+this chunk, a tool that works out a relative include again as the tree's
+own moves did, checked on chunk 78's faces. Against: code outside the
+tree runs it once. The alternative: forwarding headers, two paths for
+every header in every search, removed again in January. Recommended: as
+taken. Taken.</p>
+</blockquote>
+<p><strong>S599. The umbrellas, as decision 169 put them:
+<code>c/dmath.h</code> includes every submodule, named as
+<code>re_std</code>'s <code>dstdint.h</code>, a <code>math.h</code>
+standing in for the C library's with the folder on an include path;
+<code>core/core.h</code>, <code>precision/precision.h</code>,
+<code>real/real.h</code>, <code>linear_algebra/linear_algebra.h</code>,
+<code>geometry/geometry.h</code> and <code>number/number.h</code>
+include their folders, written by the generator;
+<code>complex_number.h</code>, <code>interval.h</code>,
+<code>interval_float.h</code> and the subfolders' own headers play the
+part where they are.</strong></p>
+<ul>
+<li>Alternative: <code>c/math.h</code>, as <code>net.h</code> is
+named.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, one include for all of math and
+one for each submodule, none named as a C library header. Against: eight
+headers of includes alone. The alternative: <code>c/math.h</code>, named
+as the C library's. Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S600. The C tests in their headers' folders, as decision 165
+put them:
+<code>tests/djinterp/modules/math/c/&lt;submodule&gt;/t_*.c</code>, the
+shared references staying put; <code>check_math_tests.sh</code> finds
+them without <code>-maxdepth 1</code>; each keeps its name.</strong> The
+punch list <code>crt_known.txt</code> follows the paths.</p>
+<ul>
+<li>Alternative: the tests left flat.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, a header and its test by the
+same path. Against: 74 include lines rewritten. The alternative: the
+tests flat, apart from the layout they test. Recommended: as taken.
+Taken.</p>
+</blockquote>
+<p><strong>S601. How the chunk proves itself: each of the 31 C harnesses
+and 46 face tests compiled before and after, by gcc at C99 and g++ at
+C++20, -O2, and disassembled. After the moves the disassemblies are the
+same byte for byte, 77 of 77. After the splits 64 are the same function
+by function, instruction by instruction, the addresses aside; in 13 the
+same functions take other stack slots, registers or orders of
+instructions, the compiler's choices where a translation unit defines
+the same functions in another order. Each test's preprocessed text
+holds, after the splits, only definitions it held before, word for word:
+15 the same text, 56 the same definitions in another order, 6 fewer,
+reading fewer headers. Every one of the 116 headers compiles alone as
+C99 and as ISO strict C++98, and <code>dmath.h</code> at C++20; the
+generator's <code>--check</code> holds; no include goes against the
+submodules' order; and the smoke tier passes.</strong></p>
+<ul>
+<li>Alternative: the full tier again: the code unchanged, its builds
+would repeat chunk 78's.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the moves shown to change no
+byte of code, the splits to move text and change none, every definition
+in each test word for word as before, every header compiling alone at
+both languages' floors, and each test run. Against: after the splits 13
+objects differ in the compiler's allocation and order, shown equal by
+their source, not by their bytes; the objects compared for two
+compilers, not every configuration of the full tier. The alternative:
+the full tier again over unchanged code. Recommended: as taken.
+Taken.</p>
 </blockquote>
 </body>
 </html>

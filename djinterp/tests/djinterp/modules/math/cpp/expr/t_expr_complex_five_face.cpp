@@ -97,7 +97,7 @@ namespace
 #include <string>   // std::string
 // djinterp
 // d_math_steps_ldbl
-#include "../../../../../../inc/djinterp/modules/math/c/float_order.h"
+#include "../../../../../../inc/djinterp/modules/math/c/core/float_order.h"
 // the kind
 #include "../../../../../../inc/djinterp/modules/math/cpp/expr/complex_kind.hpp"
 // the tables

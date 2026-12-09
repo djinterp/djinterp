@@ -83,7 +83,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../cpp/djinterp.hpp"             // framework root
 // d_math_sqrt, d_internal_math_sqrt_pure
-#include "../c/elementary.h"
+#include "../c/real/elementary.h"
 #include "./math_common.hpp"                     // NS_MATH
 // re_std
 // is_arithmetic

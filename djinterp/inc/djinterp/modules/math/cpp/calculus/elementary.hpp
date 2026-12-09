@@ -87,9 +87,9 @@ TABLE OF CONTENTS
 #include <cstddef>
 #include <type_traits>
 // djinterp
-#include "../../c/exponential.h"                     // d_internal_math_log_pure
+#include "../../c/real/exponential/exponential.h"    // d_internal_math_log_pure
 // d_internal_math_atan_pure
-#include "../../c/tangent.h"
+#include "../../c/real/trigonometric/tangent.h"
 #include "../expression.hpp"
 #include "../constants.hpp"
 

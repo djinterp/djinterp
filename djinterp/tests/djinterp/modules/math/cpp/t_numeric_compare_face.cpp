@@ -33,7 +33,7 @@
 #include "../../../../../inc/djinterp/modules/math/cpp/numeric_compare.hpp"
 // djinterp
 // the C core's exact
-#include "../../../../../inc/djinterp/modules/math/c/literal.h"
+#include "../../../../../inc/djinterp/modules/math/c/number/literal.h"
                                                     // reading, a reference
 // std
 #include <cstdio>   // std::printf, std::sprintf

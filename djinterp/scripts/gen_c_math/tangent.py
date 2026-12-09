@@ -407,8 +407,8 @@ TABLE OF CONTENTS
     -------------------------------
 */
 
-#ifndef DJINTERP_C_MATH_TANGENT_H
-#define DJINTERP_C_MATH_TANGENT_H 1
+#ifndef DJINTERP_C_MATH_REAL_TRIGONOMETRIC_TANGENT_H
+#define DJINTERP_C_MATH_REAL_TRIGONOMETRIC_TANGENT_H 1
 
 // std
 #ifdef __cplusplus
@@ -425,7 +425,7 @@ TABLE OF CONTENTS
 
 TANGENT_TAIL = r"""
 
-#endif  // DJINTERP_C_MATH_TANGENT_H
+#endif  // DJINTERP_C_MATH_REAL_TRIGONOMETRIC_TANGENT_H
 """
 
 # the double tan is circular.h's (S581): its C++ overloads too

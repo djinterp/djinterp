@@ -402,8 +402,8 @@ TABLE OF CONTENTS
     -------------------------------
 */
 
-#ifndef DJINTERP_C_MATH_REMAINDER_H
-#define DJINTERP_C_MATH_REMAINDER_H 1
+#ifndef DJINTERP_C_MATH_CORE_REMAINDER_H
+#define DJINTERP_C_MATH_CORE_REMAINDER_H 1
 
 // std
 #ifdef __cplusplus
@@ -413,13 +413,13 @@ TABLE OF CONTENTS
 #include <math.h>            // fmodf ... remquol
 #include <stddef.h>          // NULL
 // djinterp
-#include "./elementary.h"    // d_internal_math_nan_*
+#include "./exact_arithmetic.h"  // d_internal_math_nan_*
 #include "./math_common.h"   // D_MATH_FN
 """
 
 REMAINDER_TAIL = r"""
 
-#endif  // DJINTERP_C_MATH_REMAINDER_H
+#endif  // DJINTERP_C_MATH_CORE_REMAINDER_H
 """
 
 REMAINDER_OVERLOADS = [

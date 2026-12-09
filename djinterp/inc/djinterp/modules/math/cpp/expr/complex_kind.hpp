@@ -163,8 +163,8 @@ TABLE OF CONTENTS
 #include <string>     // std::string
 // djinterp
 // struct dj_complex_*, ours of abs and arg
-#include "../../c/complex_number.h"
-#include "../../c/value.h"                     // dj_math_boxed_kind, holders
+#include "../../c/complex/complex_number.h"
+#include "../../c/number/value.h"              // dj_math_boxed_kind, holders
 #include "../complex.hpp"                      // math::complex<T>,
                                                // complex_number.h's face
 #include "../math_common.hpp"                  // NS_MATH

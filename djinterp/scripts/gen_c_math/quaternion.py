@@ -3535,7 +3535,7 @@ def quaternion():
          'is 0 staying 0.'),
         (True,
          'The bounds, in steps (float_order.h) of each part from the part '
-         'correctly rounded, as tests/djinterp/modules/math/c/t_quaternion.c checks them '
+         'correctly rounded, as tests/djinterp/modules/math/c/quaternion/t_quaternion.c checks them '
          'at the points of math_tests_quaternion_refs.h, computed by mpmath: '
          'points exact in float, which every family takes, at the ends of '
          "each family's range, and at double's and long double's full "

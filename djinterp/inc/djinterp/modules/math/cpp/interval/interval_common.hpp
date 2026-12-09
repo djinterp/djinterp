@@ -94,7 +94,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../../cpp/djinterp.hpp"  // framework root
 // the C core: dj_interval_imax,
-#include "../../c/interval_float.h"
+#include "../../c/interval/interval_float.h"
 #if (defined(__cplusplus))
     #include "../../../../../re_std/cpp/cfloat/cfloat.hpp"
 #endif

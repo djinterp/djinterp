@@ -650,13 +650,14 @@ functions keeping <code>d_</code>.</p>
 clang++, plain and testing, at every rung from that one to C++26. Every
 header not on the ladder's known list
 (<code>scripts/ci/ladder_known.txt</code>) passes all of them.</p>
-<p>Tests: 29 C harnesses (<code>tests/djinterp/modules/math/c/</code>)
-and 46 face tests (<code>tests/djinterp/modules/math/cpp/</code>), one
-of them for <code>parse/expression/</code>, one for the lazy type (chunk
-60), five for the compile-time core (chunks 53, 56 and 58), one for the
-bridge from it to the language, <code>reify</code> (chunk 59), and eight
-for <code>expr/</code>: four its complex numbers', two its quaternions'
-and one its compiled terms' (section 3). In the full matrix (section 5)
+<p>Tests: 29 C harnesses (<code>tests/djinterp/modules/math/c/</code>,
+each in its header's submodule folder since chunk 79) and 46 face tests
+(<code>tests/djinterp/modules/math/cpp/</code>), one of them for
+<code>parse/expression/</code>, one for the lazy type (chunk 60), five
+for the compile-time core (chunks 53, 56 and 58), one for the bridge
+from it to the language, <code>reify</code> (chunk 59), and eight for
+<code>expr/</code>: four its complex numbers', two its quaternions' and
+one its compiled terms' (section 3). In the full matrix (section 5)
 every harness and face test passes in every configuration.</p>
 <hr />
 <h2 id="2-architecture">2. Architecture</h2>
@@ -2286,6 +2287,36 @@ them, give the same bits (S588). A cheaper first phase on [-pi/4, pi/4]
 for the sine, cosine and tangent is proposed for after the interfaces'
 freeze (S589). Cut on chunk 77's tip, for the window of 2026.12.09
 (S590).</p>
+<p><strong>The C core's layout.</strong> Chunk 79 (S591 to S601) carried
+out the layout plan of 2026.12.05 at the owner's "Let's do the split",
+decisions 163 to 169 as recommended, in one chunk before the interfaces'
+freeze (S592). The C core's headers live in nine submodules, a folder
+each under <code>modules/math/c/</code>: <code>core</code>,
+<code>precision</code>, <code>real</code> (with
+<code>exponential/</code> and <code>trigonometric/</code>),
+<code>complex</code>, <code>linear_algebra</code> (with
+<code>vector/</code>, <code>matrix/</code>, <code>decomp/</code> and
+<code>complex_matrix/</code>), <code>quaternion</code>,
+<code>geometry</code>, <code>number</code> and <code>interval</code>,
+each including only its own and those before it (S591);
+<code>c/dmath.h</code> includes them all, and each folder has an
+umbrella (S599). The generator places each header by one table,
+<code>scripts/gen_c_math/layout.py</code>, its texts naming headers
+alone and the paths written last, each guard derived from its path
+(S593); the family files are named <code>_dbl</code> and
+<code>_ldbl</code>, as their functions are (S594).
+<code>elementary.h</code>'s exact arithmetic and square root are
+<code>core/</code>'s, the double fixed point <code>precision/</code>'s,
+so that no submodule includes a later one (S595); the circle's parts are
+<code>real/trigonometric/</code>'s (S596); the complex kernels and
+functions, the intervals of floats and the eigensolvers are split where
+their code has a joint, and no header passes 3,000 lines (S597). No
+header forwards from its old path:
+<code>scripts/ci/math_layout.py</code> maps each and rewrites another
+tree's includes (S598). The tests sit in their headers' folders (S600).
+The moves change no byte of any test's code; after the splits each
+test's preprocessed text holds only definitions it held, word for word,
+and every header compiles alone in C99 and ISO strict C++98 (S601).</p>
 <p><strong>Decimal text.</strong> <code>decimal.h</code> reads a decimal
 number of any length as the nearest <code>float</code>,
 <code>double</code> or <code>long double</code>, ties to even, whatever
@@ -2323,68 +2354,78 @@ precision of its own. A text that is not a number, or a fraction over 0,
 is unordered with everything, as a NaN is.</p>
 <hr />
 <h2 id="3-layout">3. Layout</h2>
-<pre><code>inc/djinterp/modules/math/c/            the C core
-  math_common.h        kernel qualifiers, widest integers, evaluation width
-  float_order.h        next_up, next_down, advance, steps between values
-  interval.h           integer intervals (hand-written)
-  interval_float.h     floating-point intervals
-  rational.h           exact rationals, correct rounding to float (hand-written)
-  value.h              the generic value: kinds, tower, errors, boxed kinds
+<pre><code>inc/djinterp/modules/math/c/            the C core, nine submodules (2026.12.05)
+  dmath.h              the umbrella: every submodule
+  core/                core.h (umbrella)
+    math_common.h      kernel qualifiers, widest integers, evaluation width
                        (hand-written)
-  wide.h               signed integers of 256 bits in limbs (hand-written)
-  value_wide.h         the wide integer as a boxed kind of the value
-                       (hand-written)
-  decimal.h            decimal text to float, double, long double (hand-written)
-  literal.h            number literals read as exact values (hand-written)
-  elementary.h         sqrt, sin, cos, asin, acos, exact helpers; the
-                       double sin and cos are circular.h&#39;s (chunk 71)
-  exponential.h        exp, log, exp2, log2, log10, log1p, expm1; the
-                       double exp_c and log_c correctly rounded in double
-                       arithmetic (chunks 51 and 52), the double exp&#39;s
-                       and log&#39;s library bodies those (chunks 63 and
-                       66); the double
-                       exp_fast and log_fast within 0.511 and 0.53 of an
-                       ulp (chunks 65 and 67), or the C library&#39;s, by a
-                       knob or at run time (chunk 68); in parts
-  dd.h                 pairs of doubles: exact sums and products, proven
-                       bounds (chunk 51)
-  circular.h           the double reduction by pi/2, and an angle wrapped
-                       into one turn, in radians and degrees (chunk 69);
-                       the double sin, cos and sincos correctly rounded,
-                       sin&#39;s and cos&#39;s library bodies those (chunk 71);
-                       each path by name, the knobs&#39; path, a precision at
-                       run time (chunk 76); the double tan correctly
-                       rounded, tan&#39;s library body that (chunk 78)
-  big_float.h          a float of 256 bits on integers alone, which
-                       stumpff.h and the tangent share (chunks 77 and 78)
-  stumpff.h            the double Stumpff functions c0 to c7, correctly
-                       rounded where the bound decides, one or a batch
-                       (chunk 77)
-  self_test.h          the double family&#39;s start-up self-test; whether the
-                       build fuses (chunk 51)
-  tangent.h            tan, atan, atan2; the double tan is circular.h&#39;s
-                       (chunk 78)
-  hyperbolic.h         sinh, cosh, tanh, asinh, acosh, atanh
-  power.h              cbrt, pow, hypot
-  remainder.h          fmod, remainder, remquo
-  nearest_integer.h    floor, ceil, trunc, round (whole range)
-  scalar.h             abs, copysign, is_finite, min, max, min_num,
+    float_order.h      next_up, next_down, advance, steps between values
+    exact_arithmetic.h exact sums and products; each family&#39;s helpers:
+                       pairs, rounding, NaN, wide words
+    sqrt.h             the square root, every family
+    scalar.h           abs, copysign, is_finite, min, max, min_num,
                        max_num, clamp, lerp, ldexp, frexp (chunk 64)
-  vector.h, matrix.h, quaternion.h vectors, matrices, quaternions
-                       (each in parts: S436)
-  decomp.h             LU, QR, Cholesky, SVD, symmetric Jacobi eigen,
-                       balancing, Hessenberg form, real Schur form,
+    nearest_integer.h  floor, ceil, trunc, round (whole range)
+    remainder.h        fmod, remainder, remquo
+  precision/           precision.h (umbrella)
+    dd.h               pairs of doubles: exact sums and products, proven
+                       bounds (chunk 51)
+    fixed_point.h      the double family&#39;s fixed point, 2^e exact, a
+                       double times 2^e
+    big_float.h        a float of 256 bits on integers alone, which the
+                       Stumpff functions and the tangent share (chunks 77
+                       and 78)
+  real/                real.h (umbrella)
+    elementary.h       umbrella of sqrt, asin, acos, sin and cos and the
+                       exact helpers, its parts in core/ and trigonometric/
+    power.h            cbrt, pow, hypot
+    hyperbolic.h       sinh, cosh, tanh, asinh, acosh, atanh
+    stumpff.h          the double Stumpff functions c0 to c7, correctly
+                       rounded where the bound decides (chunk 77)
+    self_test.h        the double family&#39;s start-up self-test
+    exponential/       exponential.h (umbrella): exp, log, exp2, log2,
+                       log10, log1p, expm1; its kernels and its families&#39;
+                       parts, the double exp and log correctly rounded
+                       (chunks 51, 52, 63, 66), exp_fast and log_fast
+                       (chunks 65, 67, 68)
+    trigonometric/     circular.h (umbrella): the double reduction by pi/2
+                       (reduction.h), the wraps into a turn (wrap.h), the
+                       double sin, cos and sincos (sin_table.h,
+                       sin_cos_dbl.h) and tan (tan_dbl.h), correctly
+                       rounded (chunks 69, 71, 76, 78); tangent.h: tan,
+                       atan, atan2; sin_cos.h, asin_acos.h and
+                       trigonometric_kernels.h, elementary.h&#39;s parts
+  complex/             complex_number.h (umbrella): the arithmetic, C99&#39;s
+                       22 functions and exp2, log2, log10, log1p and
+                       expm1 of a complex number, kernels in pure
+                       arithmetic and on the C library, per family
+  linear_algebra/      linear_algebra.h (umbrella)
+    vector/            vector.h: fixed-size vectors (in parts)
+    matrix/            matrix.h: fixed-size matrices (in parts)
+    decomp/            decomp.h: LU, QR, Cholesky, SVD, symmetric Jacobi
+                       eigen, balancing, Hessenberg form, real Schur form,
                        general eigenvalues and vectors (in parts)
-  coord.h              coordinate conversions (in parts)
-  isect.h, plane.h     ray intersections, planar polygons
-  complex_number.h               complex numbers: the arithmetic, C99&#39;s 22
-                       functions, and exp2, log2, log10, log1p and
-                       expm1 of a complex number (in parts)
-  complex_matrix.h               complex matrices: LU, inverse, solution,
-                       Hermitian and general eigenvalues and vectors
-                       (in parts)
-  decomp_*.h, cmat_*.h, cplx_*.h, quat_*.h, vec_*.h, coord_*.h, mat_*.h,
-  exponential_*.h      the eight headers&#39; parts, each standing alone
+    complex_matrix/    complex_matrix.h: LU, inverse, solution, Hermitian
+                       and general eigenvalues and vectors (in parts)
+  quaternion/          quaternion.h: quaternions (in parts)
+  geometry/            geometry.h (umbrella); coord.h, coordinate
+                       conversions (in parts); isect.h, ray intersections;
+                       plane.h, planar polygons
+  number/              number.h (umbrella), each hand-written:
+    rational.h         exact rationals, correct rounding to float
+    decimal.h          decimal text to float, double, long double
+    wide.h             signed integers of 256 bits in limbs
+    literal.h          number literals read as exact values
+    value.h            the generic value: kinds, tower, errors, boxed kinds
+    value_wide.h       the wide integer as a boxed kind of the value
+  interval/            interval.h, integer intervals (hand-written);
+                       interval_float.h, floating-point intervals (in
+                       parts)
+  A part is named for its header and what it holds (_f, _dbl, _ldbl, _cpp
+  for one name for every family in C++), and stands alone. A submodule
+  includes only those before it: core, precision, real, complex,
+  linear_algebra, quaternion; geometry rests on real and linear_algebra,
+  number and interval on core alone. No header passes 3,000 lines.
 
 inc/djinterp/modules/math/cpp/          the C++ faces
   math_common.hpp      NS_MATH and the environment
@@ -2443,7 +2484,9 @@ inc/djinterp/modules/math/config/cpp/expr/
 inc/djinterp/modules/parse/cpp/expression/
                        the expression core the language is built on
 
-tests/djinterp/modules/math/c/t_*.c     C harnesses, one per core header
+tests/djinterp/modules/math/c/&lt;submodule&gt;/t_*.c
+                       C harnesses, one per core header, each in its
+                       header&#39;s folder
 tests/djinterp/modules/math/c/math_tests_*.h
                        their shared random numbers, exact reference and
                        mpmath&#39;s references
@@ -2453,6 +2496,9 @@ tests/djinterp/modules/math/cpp/**/t_*_face.cpp
 scripts/gen_c_math_float.py             the generator, which runs
 scripts/gen_c_math/                     its modules (S439)
 scripts/ci/check_math_tests.sh          the tests: smoke, full and fused tiers
+scripts/ci/math_layout.py               the C core&#39;s layout: its map of old
+                                        paths to new, and the rewrite of
+                                        another tree&#39;s includes by it
 scripts/ci/ladder.py                    the C and C++ ladders
                                         (+ ladder_known.txt, the known list)
 scripts/ci/check_style.py               the guides&#39; measurable rules
@@ -2993,8 +3039,9 @@ by 2026.11.29 (<code>37afdd7f</code>), and chunk 74's goes over his main
 of 2026.12.03, after the module move (<code>a3be66d2</code>, S557),
 chunk 75's after chunk 74's (S562), chunk 76's after chunk 75's (S569),
 chunk 77's after chunk 76's (S580), and chunk 78's after chunk 77's
-(S590). From 2026.11.18 the lane's notes and deliveries go out once a
-day. From 2026.11.26 the module's documents are HTML pages in
+(S590), and chunk 79's after chunk 78's (S592). From 2026.11.18 the
+lane's notes and deliveries go out once a day. From 2026.11.26 the
+module's documents are HTML pages in
 <code>docs/djinterp/modules/math/cpp/</code>, as the owner's rule on
 file kinds has them; the lane keeps their Markdown with its records and
 writes each page from it by pandoc and the tree's hyphen pass, as his

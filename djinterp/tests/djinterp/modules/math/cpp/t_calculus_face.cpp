@@ -32,12 +32,12 @@
                                                                     // tested
                                                                     // umbrella
 // djinterp
-#include "../../../../../inc/djinterp/modules/math/c/elementary.h"   // sqrt_c,
-                                                       // sin_c, cos_c
-#include "../../../../../inc/djinterp/modules/math/c/exponential.h"  // exp_c,
-                                                       // log_c
-#include "../../../../../inc/djinterp/modules/math/c/tangent.h"      // tan_c,
-                                                       // atan_c
+#include "../../../../../inc/djinterp/modules/math/c/real/elementary.h"               // sqrt_c,
+                                                                                      // sin_c, cos_c
+#include "../../../../../inc/djinterp/modules/math/c/real/exponential/exponential.h"  // exp_c,
+                                                                                      // log_c
+#include "../../../../../inc/djinterp/modules/math/c/real/trigonometric/tangent.h"    // tan_c,
+                                                                                      // atan_c
 // std
 #include <cstddef>  // std::size_t
 #include <cstdio>   // std::printf

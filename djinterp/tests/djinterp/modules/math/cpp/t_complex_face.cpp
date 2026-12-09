@@ -37,7 +37,7 @@
 #include "../../../../../inc/djinterp/modules/math/cpp/complex.hpp"  // tested
 // djinterp
 // d_complex_matrix_*: the references
-#include "../../../../../inc/djinterp/modules/math/c/complex_matrix.h"
+#include "../../../../../inc/djinterp/modules/math/c/linear_algebra/complex_matrix/complex_matrix.h"
 // solve
 #include "../../../../../inc/djinterp/modules/math/cpp/linear_algebra/solve.hpp"
 // det, inv

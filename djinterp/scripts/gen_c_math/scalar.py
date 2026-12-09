@@ -491,8 +491,8 @@ TABLE OF CONTENTS
     -------------------------------
 */
 
-#ifndef DJINTERP_C_MATH_SCALAR_H
-#define DJINTERP_C_MATH_SCALAR_H 1
+#ifndef DJINTERP_C_MATH_CORE_SCALAR_H
+#define DJINTERP_C_MATH_CORE_SCALAR_H 1
 
 // std
 #ifdef __cplusplus
@@ -508,7 +508,7 @@ TABLE OF CONTENTS
 
 SCALAR_TAIL = r"""
 
-#endif  // DJINTERP_C_MATH_SCALAR_H
+#endif  // DJINTERP_C_MATH_CORE_SCALAR_H
 """
 
 SCALAR_OVERLOADS = [

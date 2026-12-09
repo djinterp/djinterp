@@ -708,6 +708,13 @@ d_internal_math_atan_reduced_ldbl(
 // its root's low part from the residual q - s^2, so that s is as precise as
 // the rest; then the quotient is a pair too.
 
+// the kernel takes its root in long double, the long double family's
+// (section 4.2; core/sqrt.h, which comes before this part)
+D_MATH_FN long double
+d_math_sqrt_c_ldbl(
+    long double _x
+);
+
 // d_internal_math_cathetus_ldbl
 //   sqrt(1 - _a^2) as high + low, for 0 <= _a <= 1: the other leg of a right
 // triangle whose hypotenuse is 1 and one leg _a.
@@ -1719,7 +1726,7 @@ ELEMENTARY_D_SINCOS = r"""// 3.4    Sine and cosine
 // The double family's sin_c, cos_c, sin and cos, and sincos_c, are
 // circular.h's: correctly rounded in doubles on its reduction by pi/2, the
 // library bodies calling them where ruling 12 allows (chunk 71). That
-// header's reduction takes dd.h and exponential_d.h, which include this one,
+// header's reduction takes dd.h and exponential_dbl.h, which include this one,
 // so the double sine cannot be here; include circular.h for it.
 """
 
@@ -1757,8 +1764,8 @@ TABLE OF CONTENTS
     -------------------------------
 */
 
-#ifndef DJINTERP_C_MATH_ELEMENTARY_H
-#define DJINTERP_C_MATH_ELEMENTARY_H 1
+#ifndef DJINTERP_C_MATH_REAL_ELEMENTARY_H
+#define DJINTERP_C_MATH_REAL_ELEMENTARY_H 1
 
 // std
 #ifdef __cplusplus
@@ -1770,19 +1777,11 @@ TABLE OF CONTENTS
 #include "./float_order.h"   // d_math_next_up_*,
                              // d_internal_math_binade_of_*
 #include "./math_common.h"   // D_MATH_FN
-
-
-// the arc-sine's and arc-cosine's kernel (section 1.6) takes its root in
-// long double, the long double family's (section 4.2)
-D_MATH_FN long double
-d_math_sqrt_c_ldbl(
-    long double _x
-);
 """
 
 ELEMENTARY_TAIL = r"""
 
-#endif  // DJINTERP_C_MATH_ELEMENTARY_H
+#endif  // DJINTERP_C_MATH_REAL_ELEMENTARY_H
 """
 
 # the double sin and cos are circular.h's (S524): their C++ overloads too

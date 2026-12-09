@@ -75,7 +75,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../../cpp/djinterp.hpp"           // framework root
 // d_coord_polar_to_cartesian_auto
-#include "../../c/coord.h"
+#include "../../c/geometry/coord.h"
 #include "../coordinate/coordinate.hpp"           // the coordinate systems
 #include "../linear_algebra/vector.hpp"           // linalg::vector
 // cartesian_lerp, cartesian_distance

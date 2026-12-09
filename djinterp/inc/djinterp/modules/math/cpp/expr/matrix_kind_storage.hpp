@@ -79,9 +79,9 @@ TABLE OF CONTENTS
 #include <vector>   // std::vector
 // djinterp
 // d_complex_matrix_determinant,
-#include "../../c/complex_matrix.h"
+#include "../../c/linear_algebra/complex_matrix/complex_matrix.h"
                                                 // _inverse, _solve
-#include "../../c/value.h"                      // dj_math_boxed_kind,
+#include "../../c/number/value.h"               // dj_math_boxed_kind,
                                                 // d_math_value_cmp
 #include "../linear_algebra/linalg_common.hpp"  // linalg_kernel
 #include "../math_common.hpp"                   // NS_MATH

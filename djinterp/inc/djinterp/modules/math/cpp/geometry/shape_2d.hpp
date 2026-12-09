@@ -67,7 +67,7 @@ TABLE OF CONTENTS
 #include <cstddef>                                // std::size_t
 // djinterp
 #include "../../../../cpp/djinterp.hpp"           // framework root
-#include "../../c/plane.h"                        // the C core: d_plane_*
+#include "../../c/geometry/plane.h"               // the C core: d_plane_*
 #include "../coordinate/coordinate.hpp"           // the coordinate systems
 // linalg::internal:: linalg_family_of
 #include "../linear_algebra/linalg_common.hpp"

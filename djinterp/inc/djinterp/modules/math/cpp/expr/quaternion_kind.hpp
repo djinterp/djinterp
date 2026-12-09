@@ -163,7 +163,7 @@ TABLE OF CONTENTS
 #include <string>   // std::string
 #include <vector>   // std::vector
 // djinterp
-#include "../../c/value.h"                     // dj_math_boxed_kind, holders
+#include "../../c/number/value.h"              // dj_math_boxed_kind, holders
 #include "../math_common.hpp"                  // NS_MATH
 #include "../quaternion.hpp"                   // quaternion<T>, quaternion.h's
                                                // face

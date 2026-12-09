@@ -192,8 +192,8 @@ TABLE OF CONTENTS
     -------------------------------
 */
 
-#ifndef DJINTERP_C_MATH_PLANE_H
-#define DJINTERP_C_MATH_PLANE_H 1
+#ifndef DJINTERP_C_MATH_GEOMETRY_PLANE_H
+#define DJINTERP_C_MATH_GEOMETRY_PLANE_H 1
 
 // std
 #include <stddef.h>          // size_t
@@ -203,7 +203,7 @@ TABLE OF CONTENTS
 
 PLANE_TAIL = r"""
 
-#endif  // DJINTERP_C_MATH_PLANE_H
+#endif  // DJINTERP_C_MATH_GEOMETRY_PLANE_H
 """
 
 _PC = lambda n: ("const @T@*", n)

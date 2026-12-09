@@ -2331,8 +2331,8 @@ TABLE OF CONTENTS
     -------------------------------
 */
 
-#ifndef DJINTERP_C_MATH_VECTOR_H
-#define DJINTERP_C_MATH_VECTOR_H 1
+#ifndef DJINTERP_C_MATH_LINEAR_ALGEBRA_VECTOR_H
+#define DJINTERP_C_MATH_LINEAR_ALGEBRA_VECTOR_H 1
 
 // std
 #include <float.h>           // DBL_MAX_EXP ... LDBL_MIN_EXP: the scaling
@@ -2347,7 +2347,7 @@ TABLE OF CONTENTS
 
 VEC_TAIL = r"""
 
-#endif  // DJINTERP_C_MATH_VECTOR_H
+#endif  // DJINTERP_C_MATH_LINEAR_ALGEBRA_VECTOR_H
 """
 
 _A = ("const @T@*", "_a")

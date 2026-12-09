@@ -198,8 +198,8 @@ TABLE OF CONTENTS
     -------------------------------
 */
 
-#ifndef DJINTERP_C_MATH_ISECT_H
-#define DJINTERP_C_MATH_ISECT_H 1
+#ifndef DJINTERP_C_MATH_GEOMETRY_ISECT_H
+#define DJINTERP_C_MATH_GEOMETRY_ISECT_H 1
 
 // std
 #include <stddef.h>          // size_t
@@ -211,7 +211,7 @@ TABLE OF CONTENTS
 
 ISECT_TAIL = r"""
 
-#endif  // DJINTERP_C_MATH_ISECT_H
+#endif  // DJINTERP_C_MATH_GEOMETRY_ISECT_H
 """
 
 _IC = lambda n: ("const @T@*", n)

@@ -601,8 +601,8 @@ TABLE OF CONTENTS
     -------------------------------
 */
 
-#ifndef DJINTERP_C_MATH_FLOAT_ORDER_H
-#define DJINTERP_C_MATH_FLOAT_ORDER_H 1
+#ifndef DJINTERP_C_MATH_CORE_FLOAT_ORDER_H
+#define DJINTERP_C_MATH_CORE_FLOAT_ORDER_H 1
 
 // std
 #include <float.h>           // FLT_MANT_DIG ... LDBL_EPSILON
@@ -613,7 +613,7 @@ TABLE OF CONTENTS
 
 FLOAT_ORDER_TAIL = r"""
 
-#endif  // DJINTERP_C_MATH_FLOAT_ORDER_H
+#endif  // DJINTERP_C_MATH_CORE_FLOAT_ORDER_H
 """
 
 

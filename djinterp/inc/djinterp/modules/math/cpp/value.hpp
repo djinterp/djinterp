@@ -106,7 +106,7 @@ TABLE OF CONTENTS
 #include <limits>                // std::numeric_limits
 // djinterp
 #include "../../../cpp/djinterp.hpp"        // framework root
-#include "../c/value.h"                     // dj_math_value and its operations
+#include "../c/number/value.h"              // dj_math_value and its operations
 #include "./math_common.hpp"                // NS_MATH
 #include "./number_traits.hpp"              // number_traits, common_number,
                                             // number

@@ -72,7 +72,7 @@ SECTIONS = {
         "zero sees gaps the order does not know."),
     "interval_float.h": (
         "Include it from C or C++, or through the C++ interval templates "
-        "with a floating-point value type. Make an interval with "
+        "with a floating-point value type; it includes its four parts. Make an interval with "
         "d_interval_make_dbl, its bounds, their openness and its step, then "
         "ask it what it contains and how it meets another, as interval.h's "
         "integer families do; _f and _ld beside it.",
@@ -81,7 +81,8 @@ SECTIONS = {
         "expression from C++14; it assumes subnormals, as float_order.h "
         "does."),
     "elementary.h": (
-        "Include it from C or C++. d_math_sqrt_dbl, _asin, _acos, _sin and "
+        "Include it from C or C++; it includes its six parts. "
+        "d_math_sqrt_dbl, _asin, _acos, _sin and "
         "_cos each call their pure body, d_math_sqrt_c_dbl and its kin, "
         "which compute in pure arithmetic, or their library body, which "
         "calls the C library. " + FAMILY,
@@ -89,7 +90,7 @@ SECTIONS = {
         LEVELS + " A long double wider than the reduction by pi/2 was "
         "written for is refused at compile time."),
     "exponential.h": (
-        "Include it from C or C++; it includes its six parts. "
+        "Include it from C or C++; it includes its seven parts. "
         "d_math_exp_dbl, _log, _exp2, _log2, _log10, _log1p and _expm1 each "
         "call their pure body, which computes in pure arithmetic, or their "
         "library body, which calls the C library, but for the double exp "
@@ -148,7 +149,8 @@ SECTIONS = {
         "program's configuration picks changes nothing.",
         LEVELS),
     "circular.h": (
-        "Include it from C or C++. d_math_reduce_half_pi_dbl gives x's "
+        "Include it from C or C++; it includes its six parts. "
+        "d_math_reduce_half_pi_dbl gives x's "
         "quadrant and its remainder by pi/2 as a dj_math_dd pair (dd.h); "
         "d_math_reduce_half_pi_cody_waite_dbl and "
         "d_math_reduce_half_pi_payne_hanek_dbl the same by one path alone, "
@@ -288,7 +290,7 @@ SECTIONS = {
         NONE_RUN,
         PURE),
     "decomp.h": (
-        "Include it from C or C++; it includes its ten parts. Matrices "
+        "Include it from C or C++; it includes its sixteen parts. Matrices "
         "are the caller's row-major arrays: d_decomp_lu_dbl, _cholesky, "
         "_qr, the substitutions, the SVD and the eigensolvers, with _f and "
         "_ld beside them; linear_algebra/decomposition.hpp, solve.hpp, "
@@ -299,7 +301,7 @@ SECTIONS = {
         "which its name calls.",
         LEVELS),
     "complex_number.h": (
-        "Include it from C or C++; it includes its five parts. A complex "
+        "Include it from C or C++; it includes its eleven parts. A complex "
         "number is struct dj_complex_dbl (and _f, _ld), the real part first: "
         "d_complex_add_dbl and the arithmetic, then C99's 22 functions, "
         "d_complex_exp_dbl, _log, _sqrt, _pow and the rest; complex.hpp is its "
@@ -312,7 +314,7 @@ SECTIONS = {
         "32-bit x87, their exact steps are taken in long double "
         "(D_MATH_FLT_EVAL_WIDE, D_MATH_DBL_EVAL_WIDE)."),
     "complex_matrix.h": (
-        "Include it from C or C++; it includes its seven parts. Matrices "
+        "Include it from C or C++; it includes its ten parts. Matrices "
         "are the caller's row-major arrays of struct dj_complex_dbl (and _f, "
         "_ld): d_complex_matrix_lu_dbl, _determinant, _inverse, _solve, "
         "_hermitian_eigen and _eigen, with _f and _ld beside them; the "

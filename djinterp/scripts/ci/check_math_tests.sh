@@ -2,10 +2,10 @@
 #*******************************************************************************
 # djinterp [ci]                                              check_math_tests.sh
 #
-# Builds and runs the math module's tests: every C harness in
-# tests/djinterp/modules/math/c/ (t_*.c) and every face test under
-# tests/djinterp/modules/math/cpp/ (t_*_face.cpp), found afresh on each run, so
-# a new test is in the next run. Each test prints "<name>: <n> checks, <m>
+# Builds and runs the math module's tests: every C harness under
+# tests/djinterp/modules/math/c/ (t_*.c, each in its submodule's folder) and
+# every face test under tests/djinterp/modules/math/cpp/ (t_*_face.cpp),
+# found afresh on each run, so a new test is in the next run. Each test prints "<name>: <n> checks, <m>
 # failures" last. A build passes when it compiles (warnings are errors), exits
 # 0, and its last line ends in ", 0 failures".
 #   Three tiers:
@@ -57,7 +57,7 @@
 # path:      /scripts/ci/check_math_tests.sh
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14
-#                                                            revised: 2026.11.16
+#                                                            revised: 2026.12.05
 #*******************************************************************************
 set -u
 export LC_ALL=C
@@ -115,7 +115,7 @@ fused=""
 [[ "$(uname -m)" == x86_64 ]] && fused="-march=x86-64-v3"
 
 # the tests, and the names asked for
-find tests/djinterp/modules/math/c -maxdepth 1 -name 't_*.c' | sort > "$tmp/harnesses"
+find tests/djinterp/modules/math/c -name 't_*.c' | sort > "$tmp/harnesses"
 find tests/djinterp/modules/math/cpp -name 't_*_face.cpp' | sort > "$tmp/faces"
 for name in ${names[@]+"${names[@]}"}; do
     if ! grep -q -E "/${name}\.(c|cpp)\$" "$tmp/harnesses" "$tmp/faces"; then

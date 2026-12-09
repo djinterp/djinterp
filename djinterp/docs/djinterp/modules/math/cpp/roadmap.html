@@ -299,18 +299,20 @@ and a precision, a pair, three doubles or the fixed form (chunk 76); and
 the Stumpff functions c0 to c7, correctly rounded where the bound
 decides, close it (chunk 77, step 55 of 62). The double tangent is
 correctly rounded at every double, on the sine's reduction and table,
-and the plain tan is that (chunk 78). The double family's names carried
-no <code>_d_</code> (chunk 70); every family's names end in their
-family's tag, <code>_f</code>, <code>_dbl</code> or <code>_ldbl</code>,
-the module's words whole (chunk 72); each function has one name, its
-body ours or the C library's by the knob <code>D_CFG_MATH_LIBRARY</code>
-where it has two (chunk 73). The double sine and cosine are correctly
-rounded at every finite x, in two phases with proven bounds, and the
-plain sin and cos are they; the reduction's far path is six times faster
-(chunk 71). <code>reify</code> (chunk 59) makes a compile-time
-expression a term of the run-time language, which prints, simplifies and
-evaluates it by name. Linear algebra has an opt-in lazy type from C++11
-(chunk 60), each element the eager bits.</p>
+and the plain tan is that (chunk 78). The C core's headers live in nine
+submodules, a folder each, its largest headers split, none past 3,000
+lines (chunk 79). The double family's names carried no <code>_d_</code>
+(chunk 70); every family's names end in their family's tag,
+<code>_f</code>, <code>_dbl</code> or <code>_ldbl</code>, the module's
+words whole (chunk 72); each function has one name, its body ours or the
+C library's by the knob <code>D_CFG_MATH_LIBRARY</code> where it has two
+(chunk 73). The double sine and cosine are correctly rounded at every
+finite x, in two phases with proven bounds, and the plain sin and cos
+are they; the reduction's far path is six times faster (chunk 71).
+<code>reify</code> (chunk 59) makes a compile-time expression a term of
+the run-time language, which prints, simplifies and evaluates it by
+name. Linear algebra has an opt-in lazy type from C++11 (chunk 60), each
+element the eager bits.</p>
 <p>The framework's shared expression core,
 <code>parse/expression/</code>, has a term type, folds, a parser, a
 renderer and a compile-time term. P0 (chunk 27) fixed what stopped each
@@ -2126,10 +2128,14 @@ and chunk 77, step 55's last, gave the Stumpff functions c0 to c7 in a
 big float of 256 bits rounded once (S572 to S580), which stand by his
 rulings of 2026.12.05 at 07:27, each as recommended, S579 as A; and
 chunk 78 the double tangent correctly rounded, as S529 planned it (S581
-to S590). The work rulings 12 to 15 make is Phase 9, below, in ruling
-15's order. The outstanding decisions of <code>decisions.html</code>, its
-section 1, by group and urgency, and the suggestions of
-<code>comparison.html</code>'s section 9 are the owner's to take or leave
-before then.</p>
+to S590); and chunk 79, at his "Let's do the split" of 2026.12.05, the
+layout plan of that day, decisions 163 to 169 as recommended: the C core
+in nine submodules, a folder each, the family files named
+<code>_dbl</code> and <code>_ldbl</code>, its largest headers split, no
+definition changed (S591 to S601). The work rulings 12 to 15 make is
+Phase 9, below, in ruling 15's order. The outstanding decisions of
+<code>decisions.html</code>, its section 1, by group and urgency, and the
+suggestions of <code>comparison.html</code>'s section 9 are the owner's to
+take or leave before then.</p>
 </body>
 </html>

@@ -120,7 +120,7 @@ namespace
 #include <vector>   // std::vector
 // djinterp
 // a boxed kind
-#include "../../../../../../inc/djinterp/modules/math/c/value_wide.h"
+#include "../../../../../../inc/djinterp/modules/math/c/number/value_wide.h"
 // the folds
 #include "../../../../../../inc/djinterp/modules/math/cpp/expr/evaluate.hpp"
 // the tables

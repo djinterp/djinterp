@@ -1423,8 +1423,8 @@ TABLE OF CONTENTS
     -------------------------------
 */
 
-#ifndef DJINTERP_C_MATH_POWER_H
-#define DJINTERP_C_MATH_POWER_H 1
+#ifndef DJINTERP_C_MATH_REAL_POWER_H
+#define DJINTERP_C_MATH_REAL_POWER_H 1
 
 // std
 #ifdef __cplusplus
@@ -1444,7 +1444,7 @@ TABLE OF CONTENTS
 
 POWER_TAIL = r"""
 
-#endif  // DJINTERP_C_MATH_POWER_H
+#endif  // DJINTERP_C_MATH_REAL_POWER_H
 """
 
 POWER_OVERLOADS = [
