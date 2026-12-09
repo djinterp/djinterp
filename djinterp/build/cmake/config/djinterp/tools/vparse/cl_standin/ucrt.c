@@ -1,5 +1,5 @@
 /*******************************************************************************
-* vparse [cl_standin]                                                     ucrt.c
+* djinterp [c][tools]                                                     ucrt.c
 *
 * What the Universal CRT has and MinGW-w64's msvcrt does not, for the stand-in
 * for cl to link.
@@ -19,10 +19,11 @@
 *   djinterp's argument parser reads the environment through _dupenv_s under
 * cl, and is the reason this file exists.
 *
+*
 * path:      /build/cmake/config/djinterp/tools/vparse/cl_standin/ucrt.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.10.16
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 // std
 #include <errno.h>   // EINVAL, ENOMEM
@@ -45,7 +46,8 @@
  *
  * getenv's value is read once and copied at once, so the copy is whole.
  */
-int _dupenv_s(
+int
+_dupenv_s(
     char**      _buffer,
     size_t*     _count,
     const char* _name
