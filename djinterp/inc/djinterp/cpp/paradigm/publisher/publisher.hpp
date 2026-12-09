@@ -30,7 +30,7 @@
 * may be overridden with a raw function pointer or any custom functor for
 * tighter control.
 *   Contents:
-*   - pubsub_status            delivery outcome codes
+*   - DPubSubStatus            delivery outcome codes
 *   - subscription_token       opaque per-broker registration id
 *   - subscription             RAII handle (lazy revoke)
 *   - scoped_subscription      single-handle RAII guard (move-only)
@@ -134,19 +134,22 @@ NS_DJINTERP
 // 1.  STATUS CODES
 //==============================================================================
 
-// pubsub_status
+// DPubSubStatus
 //   typedef: classifies the outcome of a publish operation.
-typedef re_std::int32_t pubsub_status;
+typedef re_std::int32_t DPubSubStatus;
+
+// old name, until 0.9.0-rc.1
+typedef DPubSubStatus pubsub_status;
 
 // DPubSubStatus*
 //   constants: standard publish status codes.  Derived brokers may
 // define additional codes at or above DPubSubStatusUserBase.
-constexpr pubsub_status DPubSubStatusOk             =  0;
-constexpr pubsub_status DPubSubStatusNoSubscribers  =  1;
-constexpr pubsub_status DPubSubStatusTopicNotFound  =  2;
-constexpr pubsub_status DPubSubStatusTokenNotFound  =  3;
-constexpr pubsub_status DPubSubStatusRejected       =  4;
-constexpr pubsub_status DPubSubStatusUserBase       = 64;
+constexpr DPubSubStatus DPubSubStatusOk             =  0;
+constexpr DPubSubStatus DPubSubStatusNoSubscribers  =  1;
+constexpr DPubSubStatus DPubSubStatusTopicNotFound  =  2;
+constexpr DPubSubStatus DPubSubStatusTokenNotFound  =  3;
+constexpr DPubSubStatus DPubSubStatusRejected       =  4;
+constexpr DPubSubStatus DPubSubStatusUserBase       = 64;
 
 
 //==============================================================================
@@ -1198,7 +1201,7 @@ using subscriber_registry = DSubscriberRegistry<Topic, Handler>;
 //         delivers one message to one handler.  Default: invoke the
 //         handler synchronously.  Override for queuing, error
 //         isolation, transformation, and the like.
-//     - do_publish(topic, payload) -> pubsub_status
+//     - do_publish(topic, payload) -> DPubSubStatus
 //         routes one message to its subscribers.  Default: consult
 //         should_publish, then dispatch every live subscriber through
 //         do_deliver.  Override to change routing wholesale (priority
@@ -1227,7 +1230,7 @@ public:
     using subscription_type = DSubscription;
     using message_type      = DPubsubMessage<Topic, Payload>;
     using registry_type     = DSubscriberRegistry<Topic, Handler>;
-    using status_type       = pubsub_status;
+    using status_type       = DPubSubStatus;
     using size_type         = std::size_t;
 
     // --------------------------------------------------------

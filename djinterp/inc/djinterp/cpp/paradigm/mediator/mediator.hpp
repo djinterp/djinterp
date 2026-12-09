@@ -73,7 +73,7 @@ TABLE OF CONTENTS
 3.  CLASSIC MEDIATOR (C++11+)
     -------------------------
     1.  colleague_id
-    2.  mediator_base
+    2.  DMediatorBase
     3.  colleague_base
     4.  concrete_mediator
 
@@ -337,18 +337,18 @@ using DColleagueId = std::size_t;
 // old name, until 0.9.0-rc.1
 using colleague_id = DColleagueId;
 
-// mediator_base
+// DMediatorBase
 //   class: abstract base for classic mediators. Concrete mediators
 // override receive() to implement routing logic.
-class mediator_base
+class DMediatorBase
 {
 public:
-    // ~mediator_base
+    // ~DMediatorBase
     /**
      * @brief Destroys the object; virtual, so a derived one is destroyed
      *        through this base.
      */
-    virtual ~mediator_base()
+    virtual ~DMediatorBase()
     {}
 
     // receive
@@ -366,6 +366,9 @@ public:
         const re_std::any& _event
     ) = 0;
 };
+
+// old name, until 0.9.0-rc.1
+using mediator_base = DMediatorBase;
 
 // DColleagueBase
 //   class: abstract base for participants in classic mediation.
@@ -398,7 +401,7 @@ public:
      * @param[in] _id        the colleague's id.
      */
     void set_mediator(
-        mediator_base* _mediator,
+        DMediatorBase* _mediator,
         DColleagueId   _id
     ) noexcept
     {
@@ -462,13 +465,13 @@ protected:
      *
      * @return it, or `nullptr` when unbound.
      */
-    mediator_base* mediator() const noexcept
+    DMediatorBase* mediator() const noexcept
     {
         return m_mediator;
     }
 
 private:
-    mediator_base* m_mediator;
+    DMediatorBase* m_mediator;
     DColleagueId   m_id;
 };
 
@@ -479,7 +482,7 @@ using colleague_base = DColleagueBase;
 //   class: a generic concrete mediator that manages a dynamic set
 // of colleagues. receive() broadcasts the event to all registered
 // colleagues except the sender.
-class DConcreteMediator : public mediator_base
+class DConcreteMediator : public DMediatorBase
 {
 public:
     // add_colleague

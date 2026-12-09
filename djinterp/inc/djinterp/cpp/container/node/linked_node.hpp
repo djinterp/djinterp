@@ -136,7 +136,7 @@ NS_END  // internal
 // indexed connections stored in a fixed std::array.
 template<typename    Type,
          std::size_t NumLinks,
-         typename    LinkType = self*>
+         typename    LinkType = DSelf*>
 class DLinkedNode
 {
 public:

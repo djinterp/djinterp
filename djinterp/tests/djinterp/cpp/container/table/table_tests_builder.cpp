@@ -80,7 +80,7 @@ using with_split = DTableBuilder< DColumns<t1, t2, t3>,
                                        z1 > >;
 
 using with_cells = DTableBuilder< DColumns<t1, t2, t3>,
-                                  DRow< cell<a1>, b1, cell<c1> > >;
+                                  DRow< DCell<a1>, b1, DCell<c1> > >;
 
 using homo = DTableBuilder< DColumns<int, int, int>, DRows<a1,b1,c1> >;
 
@@ -207,7 +207,7 @@ bool tests_table_builder_cell_wrapper()
     D_TBL_CHECK(with_cells::height == 1);  // one row
     D_TBL_CHECK(!with_cells::has_merges);  // no merges
     // cell unwraps
-    D_TBL_CHECK(std::is_same<cell_value_t<cell<a1>>, a1>::value);
+    D_TBL_CHECK(std::is_same<cell_value_t<DCell<a1>>, a1>::value);
     // merged unwraps
     D_TBL_CHECK(std::is_same<cell_value_t<DMergedCell<1,2,b2>>, b2>::value);
     // bare entry is its own value

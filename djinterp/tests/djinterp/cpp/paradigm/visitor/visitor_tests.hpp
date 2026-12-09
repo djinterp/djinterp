@@ -168,8 +168,8 @@ public:
 
 // shape_namer
 //   fixture: a TOTAL visitor - it handles every element in the closed set,
-// which is what concrete_visitor's pure-virtual visit()s require of it.
-class shape_namer : public concrete_visitor<std::string,
+// which is what DConcreteVisitor's pure-virtual visit()s require of it.
+class shape_namer : public DConcreteVisitor<std::string,
                                             classic_circle,
                                             classic_rect,
                                             classic_tri>
@@ -201,7 +201,7 @@ public:
 //   fixture: a stateful total visitor.  Visitors accumulate across a traversal;
 // that is most of the point of the pattern, so it is worth a fixture that can
 // actually show it.
-class shape_counter : public concrete_visitor<std::string,
+class shape_counter : public DConcreteVisitor<std::string,
                                               classic_circle,
                                               classic_rect,
                                               classic_tri>
@@ -247,7 +247,7 @@ public:
 // set {classic_circle}.  Handing it an element outside that set violates the
 // classic form's closed-set contract, and the suite requires that to be
 // reported rather than silently absorbed.
-class circle_only_visitor : public concrete_visitor<std::string, classic_circle>
+class circle_only_visitor : public DConcreteVisitor<std::string, classic_circle>
 {
 public:
     std::string visit(
@@ -289,7 +289,7 @@ public:
 
 // dot_counter
 //   fixture: a void-returning visitor that mutates both itself and the element.
-class dot_counter : public concrete_visitor<void, dot>
+class dot_counter : public DConcreteVisitor<void, dot>
 {
 public:
     int count;
@@ -361,7 +361,7 @@ public:
 // acyclic form this is legitimate, not an error - which is exactly the contract
 // the suite has to pin, since under the classic form the same shape of visitor
 // is a bug.
-class round_visitor : public acyclic_visitor,
+class round_visitor : public DAcyclicVisitor,
                       public DVisitorOf<acyclic_circle>,
                       public DVisitorOf<acyclic_rect>
 {
@@ -394,7 +394,7 @@ public:
 // blind_visitor
 //   fixture: an acyclic visitor that handles NOTHING.  Every element falls
 // through to the default.
-class blind_visitor : public acyclic_visitor
+class blind_visitor : public DAcyclicVisitor
 {};
 
 // scored_node
@@ -412,7 +412,7 @@ public:
 // scorer
 //   fixture: handles scored_node and returns a distinctive value, so a default
 // return is impossible to confuse with a real one.
-class scorer : public acyclic_visitor,
+class scorer : public DAcyclicVisitor,
                public DVisitorOf<scored_node, int>
 {
 public:

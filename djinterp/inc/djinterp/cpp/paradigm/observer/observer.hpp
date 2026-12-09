@@ -413,21 +413,21 @@ using scoped_connections = DScopedConnections;
 //   Lifetime:   no connection handle.  connect() replaces.  disconnect() nulls.
 //
 //   Stateless lambdas decay to function pointers and work out of the box:
-//     delegate<void(int)> d;
+//     DDelegate<void(int)> d;
 //     d.connect([](int x) { printf("%d\n", x); });   // fine - decays to fn_ptr
 //
 //   Capturing lambdas require explicit Callable override:
-//     delegate<void(int), std::function<void(int)>> d;
+//     DDelegate<void(int), std::function<void(int)>> d;
 //     d.connect([&](int x) { obj.handle(x); });      // fine - std::function
 
 // primary template (unspecialised)
 template<typename Signature,
          typename Callable = typename sig_decompose<Signature>::fn_ptr_type>
-class delegate;
+class DDelegate;
 
 // partial specialisation that decomposes R(Args...)
 template<typename Ret, typename... Args, typename Callable>
-class delegate<Ret(Args...), Callable>
+class DDelegate<Ret(Args...), Callable>
 {
 public:
     // ---- type aliases -------------------------------------------------------
@@ -438,9 +438,9 @@ public:
     static constexpr std::size_t capacity = 1;
 
     // ---- construction -------------------------------------------------------
-    delegate() = default;
+    DDelegate() = default;
 
-    // delegate (callable)
+    // DDelegate (callable)
     /**
      * @brief Constructs a delegate holding a callable.
      *
@@ -448,7 +448,7 @@ public:
      *
      * Implicit by design, so a callable can be assigned to a delegate.
      */
-    delegate(
+    DDelegate(
         Callable _fn
     )
         : m_fn(std::move(_fn))
@@ -625,6 +625,11 @@ public:
 private:
     Callable m_fn{};
 };
+
+// old name, until 0.9.0-rc.1
+template<typename Signature,
+         typename Callable = typename sig_decompose<Signature>::fn_ptr_type>
+using delegate = DDelegate<Signature, Callable>;
 
 
 //==============================================================================
@@ -1586,11 +1591,15 @@ D_CONSTEXPR_INLINE_VAR std::size_t observable_arity_v =
 // 8.  CONVENIENCE ALIASES
 //==============================================================================
 
-// observer_ptr<Sig>
+// DObserverPtr<Sig>
 //   Just a renamed delegate - one fn_ptr, 8 bytes, zero overhead.
 //   Named to communicate intent: "I'm a single observation point."
 template<typename Signature>
-using observer_ptr = delegate<Signature>;
+using DObserverPtr = DDelegate<Signature>;
+
+// old name, until 0.9.0-rc.1
+template<typename Signature>
+using observer_ptr = DObserverPtr<Signature>;
 
 
 NS_END  // djinterp

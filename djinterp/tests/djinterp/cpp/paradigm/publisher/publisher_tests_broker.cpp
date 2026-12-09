@@ -104,7 +104,7 @@ bool tests_broker_publish_delivers()
     DSubscription s1 = b.subscribe("t", recorder(&first));
     DSubscription s2 = b.subscribe("t", recorder(&second));
 
-    pubsub_status st = b.publish("t", 21);
+    DPubSubStatus st = b.publish("t", 21);
 
     bool ok = true;
 
@@ -160,7 +160,7 @@ bool tests_broker_publish_no_subscribers()
 
     DSubscription s = b.subscribe("known", recorder(&log));
 
-    pubsub_status st = b.publish("unknown", 1);
+    DPubSubStatus st = b.publish("unknown", 1);
 
     bool ok = true;
 
@@ -208,7 +208,7 @@ bool tests_broker_publish_message()
 
     DSubscription s = b.subscribe("t", recorder(&log));
 
-    pubsub_status st = b.publish(DPubsubMessage<std::string, int>("t", 8));
+    DPubSubStatus st = b.publish(DPubsubMessage<std::string, int>("t", 8));
 
     bool ok = true;
 
@@ -231,7 +231,7 @@ bool tests_broker_operator_call()
 
     DSubscription s = b.subscribe("t", recorder(&log));
 
-    pubsub_status st = b("t", 4);
+    DPubSubStatus st = b("t", 4);
 
     bool ok = true;
 
@@ -425,7 +425,7 @@ bool tests_broker_lazy_revoke_skipped()
 
     dead.unsubscribe();                    // lazy revoke
 
-    pubsub_status st = b.publish("t", 6);
+    DPubSubStatus st = b.publish("t", 6);
 
     bool ok = true;
 
@@ -463,7 +463,7 @@ bool tests_broker_lazy_revoke_all_dead()
     ok = ok && (b.empty());
     ok = ok && (!b.has_subscribers("t"));
 
-    pubsub_status st = b.publish("t", 1);
+    DPubSubStatus st = b.publish("t", 1);
 
     ok = ok && (st == DPubSubStatusNoSubscribers);
     ok = ok && (log.empty());

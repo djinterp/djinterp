@@ -68,7 +68,7 @@ namespace
     // late_visitor
     //   fixture: a visitor for the late element, likewise introduced without
     // touching anything that already existed.
-    class late_visitor : public acyclic_visitor,
+    class late_visitor : public DAcyclicVisitor,
                          public DVisitorOf<late_element>
     {
     public:
@@ -103,12 +103,12 @@ tests_acyclic_visitor_is_polymorphic
 */
 bool tests_acyclic_visitor_is_polymorphic()
 {
-    static_assert(std::is_polymorphic<acyclic_visitor>::value,
+    static_assert(std::is_polymorphic<DAcyclicVisitor>::value,
                   "dynamic_cast requires a polymorphic source");
-    static_assert(std::has_virtual_destructor<acyclic_visitor>::value,
+    static_assert(std::has_virtual_destructor<DAcyclicVisitor>::value,
                   "and destruction through the root must be well-defined");
 
-    static_assert(!std::is_abstract<acyclic_visitor>::value,
+    static_assert(!std::is_abstract<DAcyclicVisitor>::value,
                   "the root names no element type, so it is constructible");
     static_assert(!std::is_abstract<blind_visitor>::value,
                   "and a visitor handling nothing is legitimate");
@@ -136,7 +136,7 @@ bool tests_visitor_of_is_abstract()
                   "and the dynamic_cast target must be polymorphic");
 
     static_assert(
-        !std::is_base_of<acyclic_visitor, DVisitorOf<acyclic_circle>>::value,
+        !std::is_base_of<DAcyclicVisitor, DVisitorOf<acyclic_circle>>::value,
         "the per-type interface is INDEPENDENT of the root - a visitor "
         "mixes in whichever subset it wants");
 
@@ -483,7 +483,7 @@ bool tests_acyclic_visitor_is_decoupled_from_the_element_set()
 {
     // the root names no element type: that is the whole trick
     static_assert(!std::is_base_of<DVisitorOf<acyclic_circle>,
-                                   acyclic_visitor>::value,
+                                   DAcyclicVisitor>::value,
                   "the root knows no element type");
 
     late_element late;

@@ -40,7 +40,7 @@ bool tests_override_with_on_both()
 
     // the inherited hooks are untouched
     D_OV_CHECK(ok, std::is_same_v<h::base_only,  ov_base>);
-    D_OV_CHECK(ok, std::is_same_v<h::delta_only, dropped>);
+    D_OV_CHECK(ok, std::is_same_v<h::delta_only, DDropped>);
     D_OV_CHECK(ok, std::is_same_v<h::delta_only,
                                   DKeepBase::on_delta_only<ov_delta>>);
 
@@ -106,7 +106,7 @@ bool tests_override_with_on_base_only()
     using h = ov_hooks<p, ov_base, ov_delta>;
 
     // the replaced hook drops
-    D_OV_CHECK(ok, std::is_same_v<h::base_only, dropped>);
+    D_OV_CHECK(ok, std::is_same_v<h::base_only, DDropped>);
     D_OV_CHECK(ok, is_dropped_v<h::base_only>);
 
     // the inherited hooks are untouched
@@ -163,7 +163,7 @@ bool tests_override_with_on_delta_only()
     using h = ov_hooks<p, ov_base, ov_delta>;
 
     // the replaced hook now drops
-    D_OV_CHECK(ok, std::is_same_v<h::delta_only, dropped>);
+    D_OV_CHECK(ok, std::is_same_v<h::delta_only, DDropped>);
 
     // the inherited hooks are untouched
     D_OV_CHECK(ok, std::is_same_v<h::base_only, ov_base>);

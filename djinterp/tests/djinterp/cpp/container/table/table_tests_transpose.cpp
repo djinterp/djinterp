@@ -145,10 +145,10 @@ bool tests_table_transpose_normalized()
 {
     // row-major normalizes to the column-wise declaration
     D_TBL_CHECK(std::is_same<rowmajor::normalized_decls_type,
-                type_list< DColumns<T1,T2,T3>, DRow<a1,b1,c1>, DRow<a2,b2,c2> >>::value);
+                internal::type_list< DColumns<T1,T2,T3>, DRow<a1,b1,c1>, DRow<a2,b2,c2> >>::value);
     // column-major normalizes to itself
     D_TBL_CHECK(std::is_same<colmajor::normalized_decls_type,
-                type_list< DColumns<T1,T2,T3>, DRow<a1,b1,c1>, DRow<a2,b2,c2> >>::value);
+                internal::type_list< DColumns<T1,T2,T3>, DRow<a1,b1,c1>, DRow<a2,b2,c2> >>::value);
 
     return true;
 }

@@ -389,7 +389,7 @@ bool tests_static_visitor_has_no_vtable()
     // have vtables, because they must
     static_assert(std::is_polymorphic<DVisitorBase<void> >::value,
                   "the classic root is polymorphic");
-    static_assert(std::is_polymorphic<acyclic_visitor>::value,
+    static_assert(std::is_polymorphic<DAcyclicVisitor>::value,
                   "and so is the acyclic root");
 
     return true;

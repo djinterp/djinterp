@@ -72,7 +72,7 @@ I.    declarators                (columns / rows / row / column / cell /
 
       merged_cell / split_cell)
 
-II.   type_list                  (the fold's accumulator)
+II.   type_list (internal)       (the fold's accumulator)
       ---------------------------------------------------
 
 III.  cell traits                (cell_rows / cell_cols / cell_value_t)
@@ -200,15 +200,19 @@ struct DColumn
 template<typename... Cells>
 using column = DColumn<Cells...>;
 
-// cell
+// DCell
 //   type: one atomic cell holding Value - the trivial layout cell (Gamma_0,
 // span 1x1). Superfluous inside a row<> (a bare entry is already a cell) and
 // accepted for symmetry with the merged / split forms.
 template<typename Value>
-struct cell
+struct DCell
 {
     using value_type = Value;
 };
+
+// old name, until 0.9.0-rc.1
+template<typename Value>
+using cell = DCell<Value>;
 
 // DMergedCell
 //   type: a cell spanning Rows x Cols atomic positions and holding one value
@@ -266,17 +270,17 @@ using split_cell = DSplitCell<Rows, Cols, Pieces, Content>;
 // II.  type_list
 // ===========================================================================
 
-// type_list
-//   type: the fold's accumulator - a bare list of types (the collected
-// merges, the collected column types). Kept local so the DSL's fold does not
-// drag in the full tuple algebra.
-template<typename... Types>
-struct type_list
-{
-    static D_CONSTEXPR std::size_t size = sizeof...(Types);
-};
-
 NS_INTERNAL
+
+    // type_list
+    //   type: the fold's accumulator - a bare list of types (the collected
+    // merges, the collected column types). Kept local so the DSL's fold does
+    // not drag in the full tuple algebra.
+    template<typename... Types>
+    struct type_list
+    {
+        static D_CONSTEXPR std::size_t size = sizeof...(Types);
+    };
 
     // list_cat
     //   trait: concatenate two type_lists.
@@ -393,7 +397,7 @@ struct cell_value
 };
 
 template<typename Value>
-struct cell_value<cell<Value>>
+struct cell_value<DCell<Value>>
 {
     using type = Value;
 };

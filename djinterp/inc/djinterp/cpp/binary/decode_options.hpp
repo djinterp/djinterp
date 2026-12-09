@@ -129,7 +129,7 @@ NS_INTERNAL
             return false;
         }
 
-        byte tmp[8] = {0};
+        DByte tmp[8] = {0};
 
         // too few bytes left
         if (!_reader.take(tmp,
@@ -188,7 +188,7 @@ NS_INTERNAL
 
         for (;;)
         {
-            byte b = 0;
+            DByte b = 0;
 
             // the bytes ran out
             if (!_reader.take(&b,
@@ -406,7 +406,7 @@ decode_leaf(
     DByteReader& _reader
 )
 {
-    byte b = 0;
+    DByte b = 0;
 
     // no byte left
     if (!_reader.take(&b,

@@ -35,7 +35,7 @@ bool tests_override_identity_t()
     // the basic contract
     D_OV_CHECK(ok, std::is_same_v<identity_t<ov_base>::type, ov_base>);
     D_OV_CHECK(ok, std::is_same_v<identity_t<int>::type, int>);
-    D_OV_CHECK(ok, std::is_same_v<identity_t<dropped>::type, dropped>);
+    D_OV_CHECK(ok, std::is_same_v<identity_t<DDropped>::type, dropped>);
 
     // qualifiers and non-object types survive intact - no decay
     D_OV_CHECK(ok, std::is_same_v<identity_t<const int>::type, const int>);
@@ -92,11 +92,11 @@ bool tests_override_always_drop()
     bool ok = true;
 
     // always the sentinel, whatever the argument
-    D_OV_CHECK(ok, std::is_same_v<always_drop<ov_base>::type, dropped>);
-    D_OV_CHECK(ok, std::is_same_v<always_drop<int>::type, dropped>);
-    D_OV_CHECK(ok, std::is_same_v<always_drop<void>::type, dropped>);
-    D_OV_CHECK(ok, std::is_same_v<always_drop<dropped>::type, dropped>);
-    D_OV_CHECK(ok, std::is_same_v<always_drop<int(int)>::type, dropped>);
+    D_OV_CHECK(ok, std::is_same_v<always_drop<ov_base>::type, DDropped>);
+    D_OV_CHECK(ok, std::is_same_v<always_drop<int>::type, DDropped>);
+    D_OV_CHECK(ok, std::is_same_v<always_drop<void>::type, DDropped>);
+    D_OV_CHECK(ok, std::is_same_v<always_drop<DDropped>::type, dropped>);
+    D_OV_CHECK(ok, std::is_same_v<always_drop<int(int)>::type, DDropped>);
 
     // and the sentinel it yields is the one the filter recognises
     D_OV_CHECK(ok, is_dropped_v<always_drop<ov_base>::type>);
@@ -107,7 +107,7 @@ bool tests_override_always_drop()
     // it is the exact opposite of identity_t everywhere but at `dropped`
     D_OV_CHECK(ok, !std::is_same_v<always_drop<ov_base>::type,
                                    identity_t<ov_base>::type>);
-    D_OV_CHECK(ok, std::is_same_v<always_drop<dropped>::type,
+    D_OV_CHECK(ok, std::is_same_v<always_drop<DDropped>::type,
                                   identity_t<dropped>::type>);
 
     // accepted as a unary metafunction slot, and it makes a hook drop

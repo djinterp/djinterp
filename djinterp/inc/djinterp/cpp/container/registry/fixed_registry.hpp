@@ -149,12 +149,12 @@ template<typename    Record,
          typename... Options>
 class DFixedRegistry
     : private DRegistry<Record, KeyProj, ValueProj, KeyCompare,
-                       UniqueKeys, KeyDisjoint, reject_rekey,
+                       UniqueKeys, KeyDisjoint, DRejectRekey,
                        SizeType, DifferenceType, Options...>
 {
 private:
     using base = DRegistry<Record, KeyProj, ValueProj, KeyCompare,
-                          UniqueKeys, KeyDisjoint, reject_rekey,
+                          UniqueKeys, KeyDisjoint, DRejectRekey,
                           SizeType, DifferenceType, Options...>;
 
 public:
@@ -281,7 +281,7 @@ public:
         Mutate          _mutate
     )
     {
-        return base::template update<reject_rekey>(
+        return base::template update<DRejectRekey>(
             _k, static_cast<Mutate&&>(_mutate));
     }
 };

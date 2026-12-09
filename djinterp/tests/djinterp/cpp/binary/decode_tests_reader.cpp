@@ -35,7 +35,7 @@ bool tests_decode_reader_construction()
     D_DE_CHECK(_empty.exhausted());
 
     // raw range over three bytes
-    const byte _raw[3] = { 0x01, 0x02, 0x03 };
+    const DByte _raw[3] = { 0x01, 0x02, 0x03 };
     DByteReader _r(_raw, 3);
     D_DE_CHECK(_r.good());
     D_DE_CHECK(_r.remaining() == 3);
@@ -73,32 +73,32 @@ bool tests_decode_reader_take()
 
     // partial take of two bytes
     DByteReader _r(_bytes);
-    byte _out[2] = { 0, 0 };
+    DByte _out[2] = { 0, 0 };
     D_DE_CHECK(_r.take(_out, 2));
-    D_DE_CHECK(_out[0] == static_cast<byte>(0x10));
-    D_DE_CHECK(_out[1] == static_cast<byte>(0x20));
+    D_DE_CHECK(_out[0] == static_cast<DByte>(0x10));
+    D_DE_CHECK(_out[1] == static_cast<DByte>(0x20));
     D_DE_CHECK(_r.remaining() == 2);
     D_DE_CHECK(!_r.exhausted());
     D_DE_CHECK(_r.good());
 
     // take the remaining two - now exhausted, still good
-    byte _rest[2] = { 0, 0 };
+    DByte _rest[2] = { 0, 0 };
     D_DE_CHECK(_r.take(_rest, 2));
-    D_DE_CHECK(_rest[0] == static_cast<byte>(0x30));
-    D_DE_CHECK(_rest[1] == static_cast<byte>(0x40));
+    D_DE_CHECK(_rest[0] == static_cast<DByte>(0x30));
+    D_DE_CHECK(_rest[1] == static_cast<DByte>(0x40));
     D_DE_CHECK(_r.remaining() == 0);
     D_DE_CHECK(_r.exhausted());
     D_DE_CHECK(_r.good());
 
     // take of zero bytes always succeeds and changes nothing
-    byte _none[1] = { 0 };
+    DByte _none[1] = { 0 };
     D_DE_CHECK(_r.take(_none, 0));
     D_DE_CHECK(_r.good());
     D_DE_CHECK(_r.remaining() == 0);
 
     // underflow: request more than remains -> false, nothing consumed, bad
     DByteReader _u(_bytes);
-    byte _big[8] = { 0, 0, 0, 0, 0, 0, 0, 0 };
+    DByte _big[8] = { 0, 0, 0, 0, 0, 0, 0, 0 };
     D_DE_CHECK(!_u.take(_big, 8));
     D_DE_CHECK(!_u.good());
     D_DE_CHECK(_u.remaining() == 4);   // cursor did not advance
@@ -120,12 +120,12 @@ bool tests_decode_reader_sticky_bad()
     DByteReader _r(_bytes);
 
     // fail once by over-reading
-    byte _big[5] = { 0, 0, 0, 0, 0 };
+    DByte _big[5] = { 0, 0, 0, 0, 0 };
     D_DE_CHECK(!_r.take(_big, 5));
     D_DE_CHECK(!_r.good());
 
     // a read that WOULD have fit is refused because the flag is sticky
-    byte _one[1] = { 0 };
+    DByte _one[1] = { 0 };
     D_DE_CHECK(!_r.take(_one, 1));
     D_DE_CHECK(!_r.good());
     D_DE_CHECK(_r.remaining() == 4);

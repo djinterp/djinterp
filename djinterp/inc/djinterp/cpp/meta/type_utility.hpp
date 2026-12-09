@@ -42,7 +42,7 @@ TABLE OF CONTENTS
          2.  repeat_type
          3.  repeat_type_t
     6.  Self-reference resolution
-         1.  self
+         1.  DSelf
          2.  is_self
          3.  is_self_v
          4.  resolve_self
@@ -385,10 +385,13 @@ using repeat_type_t = typename repeat_type<Type, NumTimes>::type;
 // 1.6    Self-reference resolution
 //------------------------------------------------------------------------------
 // 1.6.1
-// self
+// DSelf
 //   type: self-reference marker for recursive type definitions.
-struct self
+struct DSelf
 {};
+
+// old name, until 0.9.0-rc.1
+typedef DSelf self;
 
 // 1.6.2
 // is_self
@@ -403,7 +406,7 @@ struct self
     // is_self<self>
     //   trait: specialization recognizing the self marker.
     template<>
-    struct is_self<self> : std::true_type
+    struct is_self<DSelf> : std::true_type
     {};
 #endif
 
@@ -440,7 +443,7 @@ struct resolve_self
 // resolve_self<self, ResolveTo>
 //   trait: base case - self resolves to ResolveTo.
 template<typename ResolveTo>
-struct resolve_self<self, ResolveTo>
+struct resolve_self<DSelf, ResolveTo>
 {
     typedef ResolveTo type;
 };
@@ -448,7 +451,7 @@ struct resolve_self<self, ResolveTo>
 // resolve_self<self*, ResolveTo>
 //   trait: raw pointer specialization.
 template<typename ResolveTo>
-struct resolve_self<self*, ResolveTo>
+struct resolve_self<DSelf*, ResolveTo>
 {
     typedef ResolveTo* type;
 };
@@ -458,7 +461,7 @@ struct resolve_self<self*, ResolveTo>
     // resolve_self<std::unique_ptr<self>, ResolveTo>
     //   trait: smart pointer specialization for unique_ptr.
     template<typename ResolveTo>
-    struct resolve_self<std::unique_ptr<self>, ResolveTo>
+    struct resolve_self<std::unique_ptr<DSelf>, ResolveTo>
     {
         typedef std::unique_ptr<ResolveTo> type;
     };
@@ -466,7 +469,7 @@ struct resolve_self<self*, ResolveTo>
     // resolve_self<std::shared_ptr<self>, ResolveTo>
     //   trait: smart pointer specialization for shared_ptr.
     template<typename ResolveTo>
-    struct resolve_self<std::shared_ptr<self>, ResolveTo>
+    struct resolve_self<std::shared_ptr<DSelf>, ResolveTo>
     {
         typedef std::shared_ptr<ResolveTo> type;
     };
@@ -474,7 +477,7 @@ struct resolve_self<self*, ResolveTo>
     // resolve_self<std::weak_ptr<self>, ResolveTo>
     //   trait: smart pointer specialization for weak_ptr.
     template<typename ResolveTo>
-    struct resolve_self<std::weak_ptr<self>, ResolveTo>
+    struct resolve_self<std::weak_ptr<DSelf>, ResolveTo>
     {
         typedef std::weak_ptr<ResolveTo> type;
     };

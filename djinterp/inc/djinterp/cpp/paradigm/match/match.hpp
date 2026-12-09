@@ -27,7 +27,7 @@
 * skip extraction entirely. A handler's result must be convertible to the
 * matcher's Output.
 *   Outcomes. apply() yields maybe<Output> (nothing == no clause matched);
-* apply_result() yields result<Output, match_status> (err == no match) for
+* apply_result() yields result<Output, DMatchStatus> (err == no match) for
 * callers that want a typed reason. A void-returning (side-effecting) matcher
 * uses a unit Output type, per result.hpp's convention.
 *   Not here. Mapping a matcher across a collection is a filter/range concern;
@@ -118,19 +118,22 @@ NS_DJINTERP
 // 1.  STATUS CODES
 //==============================================================================
 
-// match_status
+// DMatchStatus
 //   typedef: classifies the outcome of a match operation.  Mirrors
 // DPatternStatus / DParseStatus so the three status vocabularies read
 // alike.
-typedef re_std::int32_t match_status;
+typedef re_std::int32_t DMatchStatus;
+
+// old name, until 0.9.0-rc.1
+typedef DMatchStatus match_status;
 
 // DMatchStatus*
 //   constants: standard match status codes.  Callers may define
 // additional codes at or above DMatchStatusUserBase.
-constexpr match_status DMatchStatusOk          =  0;
-constexpr match_status DMatchStatusNoMatch     =  1;
-constexpr match_status DMatchStatusGuardFailed =  2;
-constexpr match_status DMatchStatusUserBase    = 64;
+constexpr DMatchStatus DMatchStatusOk          =  0;
+constexpr DMatchStatus DMatchStatusNoMatch     =  1;
+constexpr DMatchStatus DMatchStatusGuardFailed =  2;
+constexpr DMatchStatus DMatchStatusUserBase    = 64;
 
 
 //==============================================================================
@@ -571,7 +574,7 @@ class DMatcher
 public:
     using input_type  = Input;
     using output_type = Output;
-    using status_type = match_status;
+    using status_type = DMatchStatus;
 
     // DMatcher
     /**

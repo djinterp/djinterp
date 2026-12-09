@@ -132,7 +132,7 @@ NS_CONTAINER
     // Specialised below for the unweighted case so the entry collapses to a
     // bare vertex ID at the type system level.
     template<typename VertexId,
-             typename EdgeProperty = no_property>
+             typename EdgeProperty = DNoProperty>
     struct DAdjacencyEntry
     {
         using vertex_id_type   = VertexId;
@@ -172,7 +172,7 @@ NS_CONTAINER
 
     // old name, until 0.9.0-rc.1
     template<typename VertexId,
-             typename EdgeProperty = no_property>
+             typename EdgeProperty = DNoProperty>
     using adjacency_entry = DAdjacencyEntry<VertexId, EdgeProperty>;
 
     // adjacency_entry<V, no_property>
@@ -180,10 +180,10 @@ NS_CONTAINER
     // graphs so an adjacency container of `std::vector<V>` (the cheapest
     // layout) is the natural representation.
     template<typename VertexId>
-    struct DAdjacencyEntry<VertexId, no_property>
+    struct DAdjacencyEntry<VertexId, DNoProperty>
     {
         using vertex_id_type     = VertexId;
-        using edge_property_type = no_property;
+        using edge_property_type = DNoProperty;
 
         vertex_id_type neighbor;
 
@@ -263,9 +263,9 @@ NS_CONTAINER
     //   specialization: collapses the property field for graphs whose vertices
     // carry no payload.
     template<typename AdjacencyContainer>
-    struct DVertexEntry<no_property, AdjacencyContainer>
+    struct DVertexEntry<DNoProperty, AdjacencyContainer>
     {
-        using vertex_property_type = no_property;
+        using vertex_property_type = DNoProperty;
         using adjacency_container  = AdjacencyContainer;
 
         adjacency_container out_adjacency;
@@ -303,9 +303,9 @@ NS_CONTAINER
     // adjacency_entry instance internally without forcing the user to
     // know about the entry shape.
 
-    template<typename VertexProperty                               = no_property,
-             typename EdgeProperty                                 = no_property,
-             typename GraphProperty                                = no_property,
+    template<typename VertexProperty                               = DNoProperty,
+             typename EdgeProperty                                 = DNoProperty,
+             typename GraphProperty                                = DNoProperty,
              typename VertexId                                     = default_graph_id_t,
              DGraphDirection   Direction                           = DGraphDirection::directed,
              DEdgeMultiplicity Multiplicity                        = DEdgeMultiplicity::simple,
@@ -414,10 +414,10 @@ NS_CONTAINER
               (LoopPolicy == DLoopPolicy::require) );
 
         static D_CONSTEXPR bool is_weighted_graph =
-            !std::is_same<EdgeProperty, no_property>::value;
+            !std::is_same<EdgeProperty, DNoProperty>::value;
 
         static D_CONSTEXPR bool is_vertex_propertied =
-            !std::is_same<VertexProperty, no_property>::value;
+            !std::is_same<VertexProperty, DNoProperty>::value;
 
         static D_CONSTEXPR vertex_id_type npos =
             djinterp::container::invalid_id<vertex_id_type>();
@@ -531,7 +531,7 @@ NS_CONTAINER
 
         template<typename Prop = VertexProperty>
         typename std::enable_if<
-            !std::is_same<Prop, no_property>::value,
+            !std::is_same<Prop, DNoProperty>::value,
             vertex_descriptor_type>::type
         add_vertex(Prop _property)
         {
@@ -551,7 +551,7 @@ NS_CONTAINER
         // simple-graph or no-self-loop policy.
         template<typename Prop = EdgeProperty>
         typename std::enable_if<
-            std::is_same<Prop, no_property>::value,
+            std::is_same<Prop, DNoProperty>::value,
             bool>::type
         add_edge(vertex_descriptor_type _u,
                  vertex_descriptor_type _v)
@@ -565,7 +565,7 @@ NS_CONTAINER
         //   method: connects two vertices, attaching an edge property.
         template<typename Prop = EdgeProperty>
         typename std::enable_if<
-            !std::is_same<Prop, no_property>::value,
+            !std::is_same<Prop, DNoProperty>::value,
             bool>::type
         add_edge(vertex_descriptor_type _u,
                  vertex_descriptor_type _v,
@@ -722,7 +722,7 @@ NS_CONTAINER
         // for graphs whose vertices carry no property.
         template<typename Prop = VertexProperty>
         typename std::enable_if<
-            !std::is_same<Prop, no_property>::value,
+            !std::is_same<Prop, DNoProperty>::value,
             Prop&>::type
         vertex_property(vertex_descriptor_type _v)
         {
@@ -731,7 +731,7 @@ NS_CONTAINER
 
         template<typename Prop = VertexProperty>
         typename std::enable_if<
-            !std::is_same<Prop, no_property>::value,
+            !std::is_same<Prop, DNoProperty>::value,
             const Prop&>::type
         vertex_property(vertex_descriptor_type _v) const
         {
@@ -1060,9 +1060,9 @@ NS_CONTAINER
     };
 
     // old name, until 0.9.0-rc.1
-    template<typename VertexProperty                               = no_property,
-             typename EdgeProperty                                 = no_property,
-             typename GraphProperty                                = no_property,
+    template<typename VertexProperty                               = DNoProperty,
+             typename EdgeProperty                                 = DNoProperty,
+             typename GraphProperty                                = DNoProperty,
              typename VertexId                                     = default_graph_id_t,
              DGraphDirection   Direction                           = DGraphDirection::directed,
              DEdgeMultiplicity Multiplicity                        = DEdgeMultiplicity::simple,
@@ -1084,9 +1084,9 @@ NS_CONTAINER
 
     // DSimpleGraph
     //   alias: undirected, simple, no self-loops.
-    template<typename VP         = no_property,
-             typename EP         = no_property,
-             typename GP         = no_property,
+    template<typename VP         = DNoProperty,
+             typename EP         = DNoProperty,
+             typename GP         = DNoProperty,
              typename VertexId   = default_graph_id_t>
     using DSimpleGraph =
         DGraph<VP, EP, GP, VertexId,
@@ -1095,17 +1095,17 @@ NS_CONTAINER
               DLoopPolicy::disallow>;
 
     // old name, until 0.9.0-rc.1
-    template<typename VP         = no_property,
-             typename EP         = no_property,
-             typename GP         = no_property,
+    template<typename VP         = DNoProperty,
+             typename EP         = DNoProperty,
+             typename GP         = DNoProperty,
              typename VertexId   = default_graph_id_t>
     using simple_graph = DSimpleGraph<VP, EP, GP, VertexId>;
 
     // DDigraph
     //   alias: directed, simple, no self-loops.
-    template<typename VP         = no_property,
-             typename EP         = no_property,
-             typename GP         = no_property,
+    template<typename VP         = DNoProperty,
+             typename EP         = DNoProperty,
+             typename GP         = DNoProperty,
              typename VertexId   = default_graph_id_t>
     using DDigraph =
         DGraph<VP, EP, GP, VertexId,
@@ -1114,17 +1114,17 @@ NS_CONTAINER
               DLoopPolicy::disallow>;
 
     // old name, until 0.9.0-rc.1
-    template<typename VP         = no_property,
-             typename EP         = no_property,
-             typename GP         = no_property,
+    template<typename VP         = DNoProperty,
+             typename EP         = DNoProperty,
+             typename GP         = DNoProperty,
              typename VertexId   = default_graph_id_t>
     using digraph = DDigraph<VP, EP, GP, VertexId>;
 
     // DPseudograph
     //   alias: undirected, simple, self-loops allowed.
-    template<typename VP         = no_property,
-             typename EP         = no_property,
-             typename GP         = no_property,
+    template<typename VP         = DNoProperty,
+             typename EP         = DNoProperty,
+             typename GP         = DNoProperty,
              typename VertexId   = default_graph_id_t>
     using DPseudograph =
         DGraph<VP, EP, GP, VertexId,
@@ -1133,17 +1133,17 @@ NS_CONTAINER
               DLoopPolicy::allow>;
 
     // old name, until 0.9.0-rc.1
-    template<typename VP         = no_property,
-             typename EP         = no_property,
-             typename GP         = no_property,
+    template<typename VP         = DNoProperty,
+             typename EP         = DNoProperty,
+             typename GP         = DNoProperty,
              typename VertexId   = default_graph_id_t>
     using pseudograph = DPseudograph<VP, EP, GP, VertexId>;
 
     // DMultigraph
     //   alias: undirected, multi, no self-loops.
-    template<typename VP         = no_property,
-             typename EP         = no_property,
-             typename GP         = no_property,
+    template<typename VP         = DNoProperty,
+             typename EP         = DNoProperty,
+             typename GP         = DNoProperty,
              typename VertexId   = default_graph_id_t>
     using DMultigraph =
         DGraph<VP, EP, GP, VertexId,
@@ -1152,17 +1152,17 @@ NS_CONTAINER
               DLoopPolicy::disallow>;
 
     // old name, until 0.9.0-rc.1
-    template<typename VP         = no_property,
-             typename EP         = no_property,
-             typename GP         = no_property,
+    template<typename VP         = DNoProperty,
+             typename EP         = DNoProperty,
+             typename GP         = DNoProperty,
              typename VertexId   = default_graph_id_t>
     using multigraph = DMultigraph<VP, EP, GP, VertexId>;
 
     // DMultidigraph
     //   alias: directed, multi, no self-loops.
-    template<typename VP         = no_property,
-             typename EP         = no_property,
-             typename GP         = no_property,
+    template<typename VP         = DNoProperty,
+             typename EP         = DNoProperty,
+             typename GP         = DNoProperty,
              typename VertexId   = default_graph_id_t>
     using DMultidigraph =
         DGraph<VP, EP, GP, VertexId,
@@ -1171,18 +1171,18 @@ NS_CONTAINER
               DLoopPolicy::disallow>;
 
     // old name, until 0.9.0-rc.1
-    template<typename VP         = no_property,
-             typename EP         = no_property,
-             typename GP         = no_property,
+    template<typename VP         = DNoProperty,
+             typename EP         = DNoProperty,
+             typename GP         = DNoProperty,
              typename VertexId   = default_graph_id_t>
     using multidigraph = DMultidigraph<VP, EP, GP, VertexId>;
 
     // DMultipseudograph
     //   alias: undirected, multi, self-loops allowed. The most permissive
     // undirected graph.
-    template<typename VP         = no_property,
-             typename EP         = no_property,
-             typename GP         = no_property,
+    template<typename VP         = DNoProperty,
+             typename EP         = DNoProperty,
+             typename GP         = DNoProperty,
              typename VertexId   = default_graph_id_t>
     using DMultipseudograph =
         DGraph<VP, EP, GP, VertexId,
@@ -1191,17 +1191,17 @@ NS_CONTAINER
               DLoopPolicy::allow>;
 
     // old name, until 0.9.0-rc.1
-    template<typename VP         = no_property,
-             typename EP         = no_property,
-             typename GP         = no_property,
+    template<typename VP         = DNoProperty,
+             typename EP         = DNoProperty,
+             typename GP         = DNoProperty,
              typename VertexId   = default_graph_id_t>
     using multipseudograph = DMultipseudograph<VP, EP, GP, VertexId>;
 
     // DWeightedGraph
     //   alias: undirected, simple, weighted (W = double by default).
     template<typename Weight     = double,
-             typename VP         = no_property,
-             typename GP         = no_property,
+             typename VP         = DNoProperty,
+             typename GP         = DNoProperty,
              typename VertexId   = default_graph_id_t>
     using DWeightedGraph =
         DGraph<VP, Weight, GP, VertexId,
@@ -1211,16 +1211,16 @@ NS_CONTAINER
 
     // old name, until 0.9.0-rc.1
     template<typename Weight     = double,
-             typename VP         = no_property,
-             typename GP         = no_property,
+             typename VP         = DNoProperty,
+             typename GP         = DNoProperty,
              typename VertexId   = default_graph_id_t>
     using weighted_graph = DWeightedGraph<Weight, VP, GP, VertexId>;
 
     // DWeightedDigraph
     //   alias: directed, simple, weighted.
     template<typename Weight     = double,
-             typename VP         = no_property,
-             typename GP         = no_property,
+             typename VP         = DNoProperty,
+             typename GP         = DNoProperty,
              typename VertexId   = default_graph_id_t>
     using DWeightedDigraph =
         DGraph<VP, Weight, GP, VertexId,
@@ -1230,17 +1230,17 @@ NS_CONTAINER
 
     // old name, until 0.9.0-rc.1
     template<typename Weight     = double,
-             typename VP         = no_property,
-             typename GP         = no_property,
+             typename VP         = DNoProperty,
+             typename GP         = DNoProperty,
              typename VertexId   = default_graph_id_t>
     using weighted_digraph = DWeightedDigraph<Weight, VP, GP, VertexId>;
 
     // DTournament
     //   alias: directed, simple, every pair connected. The "tournament"
     // semantics are a runtime invariant; the template enforces only direction.
-    template<typename VP         = no_property,
-             typename EP         = no_property,
-             typename GP         = no_property,
+    template<typename VP         = DNoProperty,
+             typename EP         = DNoProperty,
+             typename GP         = DNoProperty,
              typename VertexId   = default_graph_id_t>
     using DTournament =
         DGraph<VP, EP, GP, VertexId,
@@ -1249,9 +1249,9 @@ NS_CONTAINER
               DLoopPolicy::disallow>;
 
     // old name, until 0.9.0-rc.1
-    template<typename VP         = no_property,
-             typename EP         = no_property,
-             typename GP         = no_property,
+    template<typename VP         = DNoProperty,
+             typename EP         = DNoProperty,
+             typename GP         = DNoProperty,
              typename VertexId   = default_graph_id_t>
     using tournament = DTournament<VP, EP, GP, VertexId>;
 
@@ -1259,48 +1259,48 @@ NS_CONTAINER
     //   alias: directed, simple, no self-loops. Acyclicity is a runtime
     // invariant, asserted by the user; the template selects the most
     // permissive acyclic-friendly representation.
-    template<typename VP         = no_property,
-             typename EP         = no_property,
-             typename GP         = no_property,
+    template<typename VP         = DNoProperty,
+             typename EP         = DNoProperty,
+             typename GP         = DNoProperty,
              typename VertexId   = default_graph_id_t>
     using DDag = DDigraph<VP, EP, GP, VertexId>;
 
     // old name, until 0.9.0-rc.1
-    template<typename VP         = no_property,
-             typename EP         = no_property,
-             typename GP         = no_property,
+    template<typename VP         = DNoProperty,
+             typename EP         = DNoProperty,
+             typename GP         = DNoProperty,
              typename VertexId   = default_graph_id_t>
     using dag = DDag<VP, EP, GP, VertexId>;
 
     // DTreeGraph
     //   alias: undirected, simple, no self-loops. Connectedness and acyclicity
     // are runtime invariants.
-    template<typename VP         = no_property,
-             typename EP         = no_property,
-             typename GP         = no_property,
+    template<typename VP         = DNoProperty,
+             typename EP         = DNoProperty,
+             typename GP         = DNoProperty,
              typename VertexId   = default_graph_id_t>
     using DTreeGraph = DSimpleGraph<VP, EP, GP, VertexId>;
 
     // old name, until 0.9.0-rc.1
-    template<typename VP         = no_property,
-             typename EP         = no_property,
-             typename GP         = no_property,
+    template<typename VP         = DNoProperty,
+             typename EP         = DNoProperty,
+             typename GP         = DNoProperty,
              typename VertexId   = default_graph_id_t>
     using tree_graph = DTreeGraph<VP, EP, GP, VertexId>;
 
     // DForest
     //   alias: identical instantiation to tree_graph; the distinction is
     // semantic (not necessarily connected).
-    template<typename VP         = no_property,
-             typename EP         = no_property,
-             typename GP         = no_property,
+    template<typename VP         = DNoProperty,
+             typename EP         = DNoProperty,
+             typename GP         = DNoProperty,
              typename VertexId   = default_graph_id_t>
     using DForest = DSimpleGraph<VP, EP, GP, VertexId>;
 
     // old name, until 0.9.0-rc.1
-    template<typename VP         = no_property,
-             typename EP         = no_property,
-             typename GP         = no_property,
+    template<typename VP         = DNoProperty,
+             typename EP         = DNoProperty,
+             typename GP         = DNoProperty,
              typename VertexId   = default_graph_id_t>
     using forest = DForest<VP, EP, GP, VertexId>;
 
@@ -1308,30 +1308,30 @@ NS_CONTAINER
     //   alias: undirected, simple, no self-loops. Bipartiteness is a runtime
     // invariant; the user may attach a 2-coloring as the vertex property.
     template<typename Part       = re_std::uint8_t,
-             typename EP         = no_property,
-             typename GP         = no_property,
+             typename EP         = DNoProperty,
+             typename GP         = DNoProperty,
              typename VertexId   = default_graph_id_t>
     using DBipartiteGraph = DSimpleGraph<Part, EP, GP, VertexId>;
 
     // old name, until 0.9.0-rc.1
     template<typename Part       = re_std::uint8_t,
-             typename EP         = no_property,
-             typename GP         = no_property,
+             typename EP         = DNoProperty,
+             typename GP         = DNoProperty,
              typename VertexId   = default_graph_id_t>
     using bipartite_graph = DBipartiteGraph<Part, EP, GP, VertexId>;
 
     // DLabeledGraph
     //   alias: simple graph whose edges carry a label.
     template<typename Label      = std::size_t,
-             typename VP         = no_property,
-             typename GP         = no_property,
+             typename VP         = DNoProperty,
+             typename GP         = DNoProperty,
              typename VertexId   = default_graph_id_t>
     using DLabeledGraph = DSimpleGraph<VP, Label, GP, VertexId>;
 
     // old name, until 0.9.0-rc.1
     template<typename Label      = std::size_t,
-             typename VP         = no_property,
-             typename GP         = no_property,
+             typename VP         = DNoProperty,
+             typename GP         = DNoProperty,
              typename VertexId   = default_graph_id_t>
     using labeled_graph = DLabeledGraph<Label, VP, GP, VertexId>;
 
@@ -1339,14 +1339,14 @@ NS_CONTAINER
     //   alias: simple graph with both vertex and edge properties.
     template<typename VP,
              typename EP,
-             typename GP         = no_property,
+             typename GP         = DNoProperty,
              typename VertexId   = default_graph_id_t>
     using DPropertyGraph = DSimpleGraph<VP, EP, GP, VertexId>;
 
     // old name, until 0.9.0-rc.1
     template<typename VP,
              typename EP,
-             typename GP         = no_property,
+             typename GP         = DNoProperty,
              typename VertexId   = default_graph_id_t>
     using property_graph = DPropertyGraph<VP, EP, GP, VertexId>;
 

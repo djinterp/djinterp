@@ -67,7 +67,7 @@ TABLE OF CONTENTS
 1.  THE MEDIUM
     ----------
     1.  Types
-         1.  byte
+         1.  DByte
          2.  DByteString
          3.  DEncodeLengthType
 2.  BYTE-SINK DETECTION
@@ -132,15 +132,18 @@ NS_DJINTERP
 // 1.1    Types
 //------------------------------------------------------------------------------
 // 1.1.1
-// byte
+// DByte
 //   type: one octet of the binary medium - the unit into which B* is grouped.
-using byte = unsigned char;
+using DByte = unsigned char;
+
+// old name, until 0.9.0-rc.1
+using byte = DByte;
 
 // 1.1.2
 // DByteString
 //   type: a finite run of bytes - the concrete realisation of the model's B*,
 // the flat structureless form a value is folded into.
-using DByteString = std::vector<byte>;
+using DByteString = std::vector<DByte>;
 
 // byte_string
 //   type: DByteString's old name, until 0.9.0-rc.1.
@@ -180,7 +183,7 @@ struct has_push_back_byte : std::false_type
 // well-formed.
 template<typename Sink>
 struct has_push_back_byte<Sink,
-    D_VOID_T<decltype(std::declval<Sink&>().push_back(std::declval<byte>()))>>
+    D_VOID_T<decltype(std::declval<Sink&>().push_back(std::declval<DByte>()))>>
     : std::true_type
 {};
 
@@ -252,7 +255,8 @@ NS_INTERNAL
             const std::size_t shift = ((_width - 1) - i) * 8;
 
             _sink.push_back(
-                static_cast<byte>((_value >> shift) & static_cast<byte>(0xFF)));
+                static_cast<DByte>(
+                    (_value >> shift) & static_cast<DByte>(0xFF)));
         }
 
         return;
@@ -398,7 +402,7 @@ encode_into(
     const Type& _value
 )
 {
-    _sink.push_back(_value ? static_cast<byte>(1) : static_cast<byte>(0));
+    _sink.push_back(_value ? static_cast<DByte>(1) : static_cast<DByte>(0));
 
     return;
 }

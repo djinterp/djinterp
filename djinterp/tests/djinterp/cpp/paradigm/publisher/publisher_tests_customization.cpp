@@ -164,7 +164,7 @@ namespace
             : published(0)
         {}
 
-        pubsub_status
+        DPubSubStatus
         do_publish(const std::string& /*_topic*/,
                    const int&         /*_payload*/)
         {
@@ -192,7 +192,7 @@ bool tests_bus_default_hooks()
 
     DSubscription s = b.subscribe("t", recorder(&log));
 
-    pubsub_status st = b.publish("t", 11);
+    DPubSubStatus st = b.publish("t", 11);
 
     bool ok = true;
 
@@ -234,7 +234,7 @@ bool tests_bus_typedefs()
     static_assert(std::is_same<string_bus::message_type,
                                DPubsubMessage<std::string, int> >::value,
                   "message_type");
-    static_assert(std::is_same<string_bus::status_type, pubsub_status>::value,
+    static_assert(std::is_same<string_bus::status_type, DPubSubStatus>::value,
                   "status_type");
 
     return ( std::is_same<string_bus::topic_type, std::string>::value &&
@@ -257,7 +257,7 @@ bool tests_bus_fn_ptr_handler()
 
     g_fn_total = 0;
 
-    pubsub_status st = b.publish("t", 5);
+    DPubSubStatus st = b.publish("t", 5);
 
     bool ok = true;
 
@@ -310,8 +310,8 @@ bool tests_bus_nonstring_topic()
 
     DSubscription s = b.subscribe(7, int_accumulate(&total));
 
-    pubsub_status hit  = b.publish(7, 5);
-    pubsub_status miss = b.publish(8, 5);   // a different topic value
+    DPubSubStatus hit  = b.publish(7, 5);
+    DPubSubStatus miss = b.publish(8, 5);   // a different topic value
 
     bool ok = true;
 
@@ -337,8 +337,8 @@ bool tests_hook_should_publish_veto()
 
     DSubscription s = vb.subscribe("t", recorder(&log));
 
-    pubsub_status allowed = vb.publish("t", 5);
-    pubsub_status vetoed  = vb.publish("t", -1);   // non-positive -> vetoed
+    DPubSubStatus allowed = vb.publish("t", 5);
+    DPubSubStatus vetoed  = vb.publish("t", -1);   // non-positive -> vetoed
 
     bool ok = true;
 
@@ -365,7 +365,7 @@ bool tests_hook_should_publish_state()
     DSubscription s = vb.subscribe("t", recorder(&log));
 
     vb.open = false;
-    pubsub_status closed = vb.publish("t", 5);
+    DPubSubStatus closed = vb.publish("t", 5);
 
     bool ok = true;
 
@@ -375,7 +375,7 @@ bool tests_hook_should_publish_state()
     ok = ok && (vb.subscriber_count("t") == 1);
 
     vb.open = true;
-    pubsub_status reopened = vb.publish("t", 5);
+    DPubSubStatus reopened = vb.publish("t", 5);
 
     ok = ok && (reopened == DPubSubStatusOk);
     ok = ok && (log.size() == 1 && log[0].payload == 5);
@@ -401,7 +401,7 @@ bool tests_hook_do_deliver_override()
     DSubscription s1 = db.subscribe("t", recorder(&first));
     DSubscription s2 = db.subscribe("t", recorder(&second));
 
-    pubsub_status st = db.publish("t", 5);
+    DPubSubStatus st = db.publish("t", 5);
 
     bool ok = true;
 
@@ -431,7 +431,7 @@ bool tests_hook_do_publish_override()
 
     DSubscription s = cb.subscribe("t", recorder(&log));
 
-    pubsub_status st = cb.publish("t", 5);
+    DPubSubStatus st = cb.publish("t", 5);
 
     bool ok = true;
 

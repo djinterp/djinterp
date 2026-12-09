@@ -19,7 +19,7 @@
 *   Naming:
 *   visitor_base         - abstract visitor interface
 *   visitable_base       - abstract element interface
-*   acyclic_visitor      - type-erased acyclic visitor base
+*   DAcyclicVisitor      - type-erased acyclic visitor base
 *   visitor_of           - acyclic per-type visitor interface
 *   static_visitor       - CRTP-based compile-time visitor
 *   variant_visitor      - std::visit wrapper with overload support
@@ -65,7 +65,7 @@ TABLE OF CONTENTS
 
 3.  ACYCLIC VISITOR (C++11+)
     ------------------------
-    1.  acyclic_visitor
+    1.  DAcyclicVisitor
     2.  visitor_of
     3.  acyclic_visitable
     4.  D_ACYCLIC_VISITABLE  (macro)
@@ -296,7 +296,7 @@ using visitable_base = DVisitableBase<ReturnType>;
     )                                                                        \
     {                                                                        \
         return dynamic_cast<                                                 \
-            ::djinterp::visitor_of_impl<ReturnType,                         \
+            ::djinterp::internal::visitor_of_impl<ReturnType,               \
                 typename ::djinterp::clean_t<                                \
                     decltype(*this)>>&>(_visitor)                            \
             .visit(*this);                                                   \
@@ -309,44 +309,43 @@ using visitable_base = DVisitableBase<ReturnType>;
 //   (internal): variadic-aware per-type visitor interface, used by
 // D_VISITABLE. Not for direct use.
 
-// visitor_of_impl
-//   class: per-type visitor interface. Given a return type and a single
-// element type, provides the virtual visit() overload.
-//
-//   Declared BEFORE the overload-set chain below, because that chain now
-// INHERITS it: visitor_of_impl<R, X> must be a base of the visitor for every
-// element type X in the set, since that is the subobject D_VISITABLE recovers
-// in order to dispatch. Previously the chain declared its own visit() overloads
-// and left visitor_of_impl unrelated to everything, so D_VISITABLE's cast had
-// no subobject to find.
-template<typename ReturnType,
-         typename ElementType>
-class visitor_of_impl
-{
-public:
-    // ~visitor_of_impl
-    /**
-     * @brief Destroys the object; virtual, so a derived one is destroyed
-     *        through this base.
-     */
-    virtual ~visitor_of_impl()
-    {}
-
-    // visit
-    /**
-     * @brief Visits one element of the type this interface is for.
-     *
-     * @param[in,out] _element  the element.
-     * @return the visit's result.
-     */
-    virtual
-    ReturnType visit(
-        ElementType& _element
-    ) = 0;
-};
-
-
 NS_INTERNAL
+
+    // visitor_of_impl
+    //   class: per-type visitor interface. Given a return type and a single
+    // element type, provides the virtual visit() overload.
+    //
+    //   Declared BEFORE the overload-set chain below, because that chain
+    // INHERITS it: visitor_of_impl<R, X> must be a base of the visitor for
+    // every element type X in the set, since that is the subobject D_VISITABLE
+    // recovers in order to dispatch. Previously the chain declared its own
+    // visit() overloads and left visitor_of_impl unrelated to everything, so
+    // D_VISITABLE's cast had no subobject to find.
+    template<typename ReturnType,
+             typename ElementType>
+    class visitor_of_impl
+    {
+    public:
+        // ~visitor_of_impl
+        /**
+         * @brief Destroys the object; virtual, so a derived one is destroyed
+         *        through this base.
+         */
+        virtual ~visitor_of_impl()
+        {}
+
+        // visit
+        /**
+         * @brief Visits one element of the type this interface is for.
+         *
+         * @param[in,out] _element  the element.
+         * @return the visit's result.
+         */
+        virtual
+        ReturnType visit(
+            ElementType& _element
+        ) = 0;
+    };
 
     // visitor_of_base
     //   trait: recursive base for building visit() overload sets.  TERMINAL
@@ -397,13 +396,13 @@ NS_INTERNAL
 NS_END  // internal
 
 
-// concrete_visitor
+// DConcreteVisitor
 //   class: convenience base that composes visitor_base with visit()
 // overloads for all specified element types. Derive from this and
 // implement each visit() overload.
 //
 // Usage:
-//   class my_visitor : public concrete_visitor<void, circle, rect>
+//   class my_visitor : public DConcreteVisitor<void, circle, rect>
 //   {
 //   public:
 //       void visit(circle&) override { ... }
@@ -411,13 +410,18 @@ NS_END  // internal
 //   };
 template<typename    ReturnType,
          typename... ElementTypes>
-class concrete_visitor : public DVisitorBase<ReturnType>,
+class DConcreteVisitor : public DVisitorBase<ReturnType>,
                          public internal::visitor_of_base<ReturnType,
                                                           ElementTypes...>
 {
 public:
     typedef ReturnType return_type;
 };
+
+// old name, until 0.9.0-rc.1
+template<typename    ReturnType,
+         typename... ElementTypes>
+using concrete_visitor = DConcreteVisitor<ReturnType, ElementTypes...>;
 
 
 //==============================================================================
@@ -430,24 +434,27 @@ public:
 // the visitor base, at the cost of a runtime dynamic_cast per visit.
 
 // -----------------------------------------------------------------------------
-// acyclic_visitor
+// DAcyclicVisitor
 // -----------------------------------------------------------------------------
 
-// acyclic_visitor
+// DAcyclicVisitor
 //   class: type-erased base for acyclic visitors. Concrete visitors
-// inherit from both acyclic_visitor and one or more visitor_of<T>
+// inherit from both DAcyclicVisitor and one or more DVisitorOf<T>
 // instantiations.
-class acyclic_visitor
+class DAcyclicVisitor
 {
 public:
-    // ~acyclic_visitor
+    // ~DAcyclicVisitor
     /**
      * @brief Destroys the object; virtual, so a derived one is destroyed
      *        through this base.
      */
-    virtual ~acyclic_visitor()
+    virtual ~DAcyclicVisitor()
     {}
 };
+
+// old name, until 0.9.0-rc.1
+using acyclic_visitor = DAcyclicVisitor;
 
 // -----------------------------------------------------------------------------
 // visitor_of
@@ -535,7 +542,7 @@ public:
      */
     virtual
     ReturnType accept(
-        acyclic_visitor& _visitor
+        DAcyclicVisitor& _visitor
     ) = 0;
 };
 
@@ -556,7 +563,7 @@ using acyclic_visitable = DAcyclicVisitable<ReturnType>;
 //   };
 #define D_ACYCLIC_VISITABLE(ThisType, ReturnType)                           \
     virtual ReturnType accept(                                              \
-        ::djinterp::acyclic_visitor& _visitor                                \
+        ::djinterp::DAcyclicVisitor& _visitor                                \
     ) override                                                               \
     {                                                                        \
         typedef ::djinterp::DVisitorOf<ThisType, ReturnType> target_type;   \
@@ -980,7 +987,7 @@ concept visitor_for =
 template<typename    Visitor,
          typename... Elements>
 concept acyclic_visitor_for =
-    ( std::derived_from<Visitor, acyclic_visitor> &&
+    ( std::derived_from<Visitor, DAcyclicVisitor> &&
       (std::derived_from<Visitor, DVisitorOf<Elements>>  && ...) );
 
 // constrained_accept

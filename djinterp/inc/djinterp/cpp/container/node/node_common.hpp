@@ -209,7 +209,7 @@ public:
     using allocator_type = NodeAllocator;
 
     // Resolve self* to the actual type
-    using link_type = resolve_self_t<self*, self_type>;
+    using link_type = resolve_self_t<DSelf*, self_type>;
 
     // Rebind the allocator for the links
     using edge_allocator = typename std::allocator_traits<

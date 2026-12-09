@@ -44,7 +44,7 @@ tests_delegate_default_state
 */
 bool tests_delegate_default_state()
 {
-    delegate<void(int)> d;
+    DDelegate<void(int)> d;
 
     return (!d.connected() && d.count() == 0);
 }
@@ -58,7 +58,7 @@ tests_delegate_connect_replace
 */
 bool tests_delegate_connect_replace()
 {
-    delegate<void(int)> d;
+    DDelegate<void(int)> d;
 
     d.connect(&bump);
     bool ok = (d.connected() && d.count() == 1);
@@ -80,7 +80,7 @@ tests_delegate_disconnect
 */
 bool tests_delegate_disconnect()
 {
-    delegate<void(int)> d(&bump);
+    DDelegate<void(int)> d(&bump);
 
     d.disconnect();
 
@@ -95,7 +95,7 @@ tests_delegate_disconnect_all
 */
 bool tests_delegate_disconnect_all()
 {
-    delegate<void(int)> d(&bump);
+    DDelegate<void(int)> d(&bump);
 
     d.disconnect_all();
 
@@ -111,7 +111,7 @@ tests_delegate_notify_void
 */
 bool tests_delegate_notify_void()
 {
-    delegate<void(int)> d;
+    DDelegate<void(int)> d;
 
     g_sum = 0;
     d.notify(9);                 // unconnected: no-op
@@ -133,7 +133,7 @@ tests_delegate_notify_nonvoid
 */
 bool tests_delegate_notify_nonvoid()
 {
-    delegate<int(int)> d;
+    DDelegate<int(int)> d;
 
     bool ok = (d.notify(21) == 0);   // R{} == 0 when unconnected
 
@@ -151,7 +151,7 @@ tests_delegate_operator_call
 */
 bool tests_delegate_operator_call()
 {
-    delegate<void(int)> d(&bump);
+    DDelegate<void(int)> d(&bump);
 
     g_sum = 0;
     d(7);
@@ -167,7 +167,7 @@ tests_delegate_get
 */
 bool tests_delegate_get()
 {
-    delegate<void(int)> d;
+    DDelegate<void(int)> d;
 
     bool ok = (d.get() == nullptr);
 
@@ -185,7 +185,7 @@ tests_delegate_implicit_ctor
 */
 bool tests_delegate_implicit_ctor()
 {
-    delegate<void(int)> d(&bump);
+    DDelegate<void(int)> d(&bump);
 
     return (d.connected());
 }
@@ -198,9 +198,9 @@ tests_delegate_capacity
 */
 bool tests_delegate_capacity()
 {
-    static_assert(delegate<void(int)>::capacity == 1, "single slot");
+    static_assert(DDelegate<void(int)>::capacity == 1, "single slot");
 
-    return (delegate<void(int)>::capacity == 1);
+    return (DDelegate<void(int)>::capacity == 1);
 }
 
 /*
@@ -213,7 +213,7 @@ bool tests_delegate_stdfunction_captures()
 {
     int local = 0;
 
-    delegate<void(int), std::function<void(int)> > d;
+    DDelegate<void(int), std::function<void(int)> > d;
     d.connect([&](int _x) { local += _x; });
     d.notify(4);
     d(6);
@@ -229,7 +229,7 @@ tests_delegate_multi_arg
 */
 bool tests_delegate_multi_arg()
 {
-    delegate<void(int, int)> d(&add_pair);
+    DDelegate<void(int, int)> d(&add_pair);
 
     g_sum = 0;
     d.notify(3, 4);
@@ -247,14 +247,15 @@ tests_observer_ptr_alias
 bool tests_observer_ptr_alias()
 {
     static_assert(
-        std::is_same<observer_ptr<void(int)>, delegate<void(int)>>::value,
-        "observer_ptr is delegate");
+        std::is_same<DObserverPtr<void(int)>, DDelegate<void(int)>>::value,
+        "DObserverPtr is DDelegate");
 
-    observer_ptr<void(int)> d(&bump);
+    DObserverPtr<void(int)> d(&bump);
     g_sum = 0;
     d.notify(5);
 
-    return (std::is_same<observer_ptr<void(int)>, delegate<void(int)>>::value &&
+    return (std::is_same<DObserverPtr<void(int)>,
+                         DDelegate<void(int)>>::value &&
             g_sum == 5);
 }
 
