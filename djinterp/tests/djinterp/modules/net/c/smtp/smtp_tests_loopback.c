@@ -260,8 +260,8 @@ enum dj_smtp_error
 d_tests_smtp_deliver(
     struct dj_smtp_client*               _client,
     const struct dj_smtp_client_options* _options,
-    bool                                _authenticate,
-    const char*                         _message
+    bool                                 _authenticate,
+    const char*                          _message
 )
 {
     static const char* const        RECIPIENTS[] = { "bob@example.com",
@@ -316,7 +316,7 @@ static
 void
 d_tests_smtp_options(
     struct dj_smtp_client_options* _options,
-    unsigned int                  _port,
+    unsigned int                   _port,
     enum dj_smtp_security          _security,
     const struct dj_tls_context*   _tls
 )
@@ -463,7 +463,7 @@ d_tests_smtp_tls_round(
     struct dj_smtp_client*       _client,
     const struct dj_tls_context* _contexts,
     enum dj_smtp_security        _security,
-    const char*                 _name
+    const char*                  _name
 )
 {
     const bool                   implicit = (_security ==
@@ -1213,7 +1213,7 @@ delivers; not, the client will not send her secret, INSECURE.
 static
 bool
 d_tests_smtp_insecure_round(
-    bool              _allowed,
+    bool               _allowed,
     enum dj_smtp_error _expected
 )
 {

@@ -293,7 +293,7 @@ static
 enum dj_tls_error
 d_internal_tls_openssl_outcome(
     const struct dj_internal_tls_openssl_session* _session,
-    int                                          _result
+    int                                           _result
 )
 {
     const int error = SSL_get_error(_session->library,
@@ -485,7 +485,7 @@ pin. The library refuses a version it was built without.
 static
 enum dj_tls_error
 d_internal_tls_openssl_set_versions(
-    SSL_CTX*                 _library,
+    SSL_CTX*                  _library,
     const struct dj_tls_plan* _plan
 )
 {
@@ -551,7 +551,7 @@ PEM" error, which ends every such loop, is cleared.
 static
 enum dj_tls_error
 d_internal_tls_openssl_load_pem_anchors(
-    SSL_CTX*           _library,
+    SSL_CTX*            _library,
     struct dj_pack_text _pem
 )
 {
@@ -771,7 +771,7 @@ A named source that does not load is CONFIG.
 static
 enum dj_tls_error
 d_internal_tls_openssl_load_anchors(
-    SSL_CTX*                   _library,
+    SSL_CTX*                    _library,
     const struct dj_tls_config* _config,
     const struct dj_tls_plan*   _plan
 )
@@ -823,7 +823,7 @@ context's certificate and each later certificate as a link of its chain.
 static
 enum dj_tls_error
 d_internal_tls_openssl_use_pem_chain(
-    SSL_CTX*           _library,
+    SSL_CTX*            _library,
     struct dj_pack_text _pem
 )
 {
@@ -887,7 +887,7 @@ the parsed key is released once the context holds its own reference.
 static
 enum dj_tls_error
 d_internal_tls_openssl_use_pem_key(
-    SSL_CTX*           _library,
+    SSL_CTX*            _library,
     struct dj_pack_text _pem
 )
 {
@@ -929,7 +929,7 @@ and then checks that the key belongs to the certificate.
 static
 enum dj_tls_error
 d_internal_tls_openssl_use_identity(
-    SSL_CTX*                   _library,
+    SSL_CTX*                    _library,
     const struct dj_tls_config* _config
 )
 {
@@ -1044,7 +1044,7 @@ defaults.
 static
 enum dj_tls_error
 d_internal_tls_openssl_set_ciphers(
-    SSL_CTX*                   _library,
+    SSL_CTX*                    _library,
     const struct dj_tls_config* _config
 )
 {
@@ -1267,7 +1267,7 @@ enum dj_tls_error
 d_internal_tls_openssl_context_create(
     const struct dj_tls_config* _config,
     const struct dj_tls_plan*   _plan,
-    void**                     _out_context
+    void**                      _out_context
 )
 {
     // parameter validation
@@ -1329,7 +1329,7 @@ static
 enum dj_tls_error
 d_internal_tls_openssl_session_attach(
     struct dj_internal_tls_openssl_session* _session,
-    const char*                            _sni
+    const char*                             _sni
 )
 {
     SSL* const library  = SSL_new(_session->context->library);

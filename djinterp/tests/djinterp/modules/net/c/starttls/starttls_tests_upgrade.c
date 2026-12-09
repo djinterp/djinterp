@@ -66,8 +66,8 @@ static
 struct dj_tests_starttls_outcome
 d_tests_starttls_negotiation(
     enum dj_starttls_policy _policy,
-    bool                   _offered,
-    const char*            _reply,
+    bool                    _offered,
+    const char*             _reply,
     enum dj_starttls_error  _request,
     enum dj_starttls_error  _reply_status
 )
@@ -131,8 +131,8 @@ d_tests_starttls_ended(
     const struct dj_tests_starttls_outcome* _outcome,
     enum dj_starttls_error                  _status,
     enum dj_starttls_state                  _state,
-    bool                                   _satisfied,
-    const char*                            _sent
+    bool                                    _satisfied,
+    const char*                             _sent
 )
 {
     return ( (_outcome->status == _status)       &&
@@ -834,8 +834,8 @@ static
 enum dj_starttls_error
 d_tests_starttls_leftover_case(
     const struct dj_tests_starttls_leftover* _case,
-    int*                                    _creates,
-    size_t*                                 _discarded
+    int*                                     _creates,
+    size_t*                                  _discarded
 )
 {
     struct dj_tests_starttls_smtp    smtp    =
@@ -1128,9 +1128,9 @@ static
 enum dj_starttls_error
 d_tests_starttls_failing(
     struct dj_tests_net_toy*         _toy,
-    bool                            _answers,
+    bool                             _answers,
     struct dj_tests_starttls_forget* _forget,
-    const char**                    _detail
+    const char**                     _detail
 )
 {
     struct dj_tests_starttls_smtp    smtp    =
@@ -1285,8 +1285,8 @@ void
 d_tests_starttls_alerting(
     struct dj_tests_net_toy* _toy,
     enum dj_tls_error        _status,
-    int32_t                 _sent,
-    int32_t                 _received
+    int32_t                  _sent,
+    int32_t                  _received
 )
 {
     _toy->handshake_status = _status;
@@ -1306,9 +1306,9 @@ static
 bool
 d_tests_starttls_failed_as(
     enum dj_starttls_error _status,
-    const char*           _detail,
+    const char*            _detail,
     enum dj_starttls_error _expected,
-    const char*           _described
+    const char*            _described
 )
 {
     return ( (_status == _expected) &&

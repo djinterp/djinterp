@@ -201,8 +201,8 @@ reads as a valid, shorter list.
 static
 enum dj_pop_error
 d_internal_pop_copy_text(
-    char*              _dest,
-    size_t             _capacity,
+    char*               _dest,
+    size_t              _capacity,
     struct dj_pack_text _text
 )
 {
@@ -362,8 +362,8 @@ static
 enum dj_pop_error
 d_internal_pop_emit(
     struct dj_pack_sink _sink,
-    const void*        _data,
-    size_t             _size
+    const void*         _data,
+    size_t              _size
 )
 {
     // nothing to push, or a discarding sink
@@ -692,7 +692,7 @@ d_pop_command_expects_body
 bool
 d_pop_command_expects_body(
     enum dj_pop_command _command,
-    size_t             _arg_count
+    size_t              _arg_count
 )
 {
     const struct dj_pop_command_info* info = d_pop_command_info_of(_command);
@@ -968,9 +968,9 @@ static
 enum dj_pop_error
 d_internal_pop_parse_period(
     struct dj_pack_text _params,
-    bool               _allow_never,
-    int32_t*           _out_value,
-    int32_t*           _out_per_user
+    bool                _allow_never,
+    int32_t*            _out_value,
+    int32_t*            _out_per_user
 )
 {
     struct dj_pack_text       rest  = _params;
@@ -1245,7 +1245,7 @@ enum dj_pop_error
 d_internal_pop_command_measure(
     const struct dj_pop_command_line* _command,
     struct dj_pack_text*              _out_keyword,
-    size_t*                          _out_size
+    size_t*                           _out_size
 )
 {
     const struct dj_pop_command_info* info = d_pop_command_info_of(
@@ -1342,9 +1342,9 @@ for.
 enum dj_pop_error
 d_pop_command_format(
     const struct dj_pop_command_line* _command,
-    char*                            _out,
-    size_t                           _capacity,
-    size_t*                          _out_size
+    char*                             _out,
+    size_t                            _capacity,
+    size_t*                           _out_size
 )
 {
     // parameter validation
@@ -1512,7 +1512,7 @@ static
 enum dj_pop_error
 d_internal_pop_response_parts(
     const struct dj_pop_response* _response,
-    const char**                 _out_token,
+    const char**                  _out_token,
     struct dj_pack_text*          _out_code
 )
 {
@@ -1639,9 +1639,9 @@ challenge "+ "); other indicators carry one only when text or a code follows.
 enum dj_pop_error
 d_pop_response_format(
     const struct dj_pop_response* _response,
-    char*                        _out,
-    size_t                       _capacity,
-    size_t*                      _out_size
+    char*                         _out,
+    size_t                        _capacity,
+    size_t*                       _out_size
 )
 {
     // parameter validation
@@ -1712,8 +1712,8 @@ them and some servers pad.
 enum dj_pop_error
 d_pop_parse_decimal(
     struct dj_pack_text _text,
-    uint64_t           _maximum,
-    uint64_t*          _out
+    uint64_t            _maximum,
+    uint64_t*           _out
 )
 {
     // parameter validation
@@ -1767,9 +1767,9 @@ static
 enum dj_pop_error
 d_internal_pop_parse_pair(
     struct dj_pack_text _text,
-    uint64_t           _first_min,
-    uint32_t*          _out_first,
-    uint64_t*          _out_second
+    uint64_t            _first_min,
+    uint32_t*           _out_first,
+    uint64_t*           _out_second
 )
 {
     struct dj_pack_text       rest   = _text;
@@ -1921,9 +1921,9 @@ d_pop_maildrop_format
 enum dj_pop_error
 d_pop_maildrop_format(
     const struct dj_pop_maildrop* _maildrop,
-    char*                        _out,
-    size_t                       _capacity,
-    size_t*                      _out_size
+    char*                         _out,
+    size_t                        _capacity,
+    size_t*                       _out_size
 )
 {
     // parameter validation
@@ -1956,9 +1956,9 @@ d_pop_scan_listing_format
 enum dj_pop_error
 d_pop_scan_listing_format(
     const struct dj_pop_scan_listing* _listing,
-    char*                            _out,
-    size_t                           _capacity,
-    size_t*                          _out_size
+    char*                             _out,
+    size_t                            _capacity,
+    size_t*                           _out_size
 )
 {
     // parameter validation
@@ -1998,9 +1998,9 @@ hand gets the same checks as one produced by the parser.
 enum dj_pop_error
 d_pop_uid_listing_format(
     const struct dj_pop_uid_listing* _listing,
-    char*                           _out,
-    size_t                          _capacity,
-    size_t*                         _out_size
+    char*                            _out,
+    size_t                           _capacity,
+    size_t*                          _out_size
 )
 {
     // parameter validation
@@ -2147,7 +2147,7 @@ static
 enum dj_internal_pop_decode_action
 d_internal_pop_decode_step(
     struct dj_pop_body_decoder* _decoder,
-    char                       _c
+    char                        _c
 )
 {
     const bool lf_ends = ( (_c == '\n') &&
@@ -2245,8 +2245,8 @@ enum dj_pop_error
 d_internal_pop_decode_flush(
     struct dj_pop_body_decoder* _decoder,
     struct dj_pack_sink         _sink,
-    const char*                _run,
-    size_t                     _length
+    const char*                 _run,
+    size_t                      _length
 )
 {
     const enum dj_pop_error status = d_internal_pop_emit(_sink,
@@ -2271,10 +2271,10 @@ writes as its line structure allows.
 enum dj_pop_error
 d_pop_body_decode(
     struct dj_pop_body_decoder* _decoder,
-    const void*                _data,
-    size_t                     _size,
+    const void*                 _data,
+    size_t                      _size,
     struct dj_pack_sink         _sink,
-    size_t*                    _consumed
+    size_t*                     _consumed
 )
 {
     // parameter validation
@@ -2368,8 +2368,8 @@ enum dj_pop_error
 d_internal_pop_encode_emit(
     struct dj_pop_body_encoder* _encoder,
     struct dj_pack_sink         _sink,
-    const char*                _data,
-    size_t                     _length
+    const char*                 _data,
+    size_t                      _length
 )
 {
     const enum dj_pop_error status = d_internal_pop_emit(_sink,
@@ -2396,8 +2396,8 @@ CRLF text.
 enum dj_pop_error
 d_pop_body_encode(
     struct dj_pop_body_encoder* _encoder,
-    const void*                _data,
-    size_t                     _size,
+    const void*                 _data,
+    size_t                      _size,
     struct dj_pack_sink         _sink
 )
 {
@@ -2870,7 +2870,7 @@ enum dj_pop_error
 d_pop_apop_digest(
     struct dj_pack_text _timestamp,
     struct dj_pack_text _secret,
-    char               _out[D_POP_APOP_DIGEST_LENGTH + 1]
+    char                _out[D_POP_APOP_DIGEST_LENGTH + 1]
 )
 {
     // parameter validation
@@ -2950,7 +2950,7 @@ enum dj_pop_error
 d_pop_apop_digest(
     struct dj_pack_text _timestamp,
     struct dj_pack_text _secret,
-    char               _out[D_POP_APOP_DIGEST_LENGTH + 1]
+    char                _out[D_POP_APOP_DIGEST_LENGTH + 1]
 )
 {
     (void)_timestamp;

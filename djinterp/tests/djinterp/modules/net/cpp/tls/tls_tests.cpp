@@ -535,7 +535,7 @@ NS_INTERNAL
         watch_context(
             const struct dj_tls_config* _config,
             const struct dj_tls_plan*   _plan,
-            void**                     _out_context
+            void**                      _out_context
         )
         {
             watching().contexts += 1;

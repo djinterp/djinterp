@@ -54,7 +54,7 @@ static
 bool
 d_tests_tls_view_is(
     struct dj_net_io_result _result,
-    size_t                 _count,
+    size_t                  _count,
     enum dj_net_error       _error
 )
 {

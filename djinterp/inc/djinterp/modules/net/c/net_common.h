@@ -32,7 +32,7 @@
 * path:      /inc/djinterp/modules/net/c/net_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -581,7 +581,7 @@ d_net_error_string(
 D_STATIC_INLINE
 struct dj_net_io_result
 d_net_io_result_make(
-    size_t           _count,
+    size_t            _count,
     enum dj_net_error _error
 )
 {

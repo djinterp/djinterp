@@ -367,10 +367,10 @@ other.
 enum dj_net_error
 d_net_pipe_init(
     struct dj_net_pipe* _pipe,
-    void*              _buffer_a,
-    size_t             _capacity_a,
-    void*              _buffer_b,
-    size_t             _capacity_b
+    void*               _buffer_a,
+    size_t              _capacity_a,
+    void*               _buffer_b,
+    size_t              _capacity_b
 )
 {
     // parameter validation
@@ -438,7 +438,7 @@ void
 d_net_pipe_set_chunk(
     struct dj_net_pipe*   _pipe,
     enum dj_net_pipe_side _side,
-    size_t               _chunk
+    size_t                _chunk
 )
 {
     // a pipe and a real end, or nothing to change

@@ -161,7 +161,7 @@ d_tests_pop_command
 struct dj_pop_command_line
 d_tests_pop_command(
     enum dj_pop_command _command,
-    const char*        _argument
+    const char*         _argument
 )
 {
     struct dj_pop_command_line line = { .command = _command };
@@ -184,7 +184,7 @@ d_tests_pop_response
 struct dj_pop_response
 d_tests_pop_response(
     enum dj_pop_indicator _indicator,
-    const char*          _text
+    const char*           _text
 )
 {
     struct dj_pop_response response = { .indicator = _indicator };

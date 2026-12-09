@@ -73,7 +73,7 @@ d_tests_ssh_is
 bool
 d_tests_ssh_is(
     struct dj_net_io_result _result,
-    size_t                 _count,
+    size_t                  _count,
     enum dj_net_error       _error
 )
 {

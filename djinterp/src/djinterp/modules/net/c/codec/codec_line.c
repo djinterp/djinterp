@@ -241,7 +241,7 @@ full buffer, which no caller reads more into.
 enum dj_net_line_found
 d_net_line_buffer_find(
     struct dj_net_line_buffer* _buffer,
-    const char*               _storage,
+    const char*                _storage,
     struct dj_net_line*        _out
 )
 {

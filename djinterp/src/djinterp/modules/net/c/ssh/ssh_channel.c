@@ -39,8 +39,8 @@ D_STATIC
 enum dj_ssh_error
 d_ssh_internal_channel_open(
     struct dj_ssh_session* _session,
-    const char*           _host,
-    unsigned int          _port,
+    const char*            _host,
+    unsigned int           _port,
     struct dj_ssh_channel* _channel
 )
 {
@@ -140,8 +140,8 @@ D_STATIC
 enum dj_ssh_error
 d_ssh_internal_channel_request(
     struct dj_ssh_channel* _channel,
-    const char*           _type,
-    const char*           _value
+    const char*            _type,
+    const char*            _value
 )
 {
     const enum dj_ssh_error ready = d_ssh_internal_channel_ready(_channel);
@@ -199,8 +199,8 @@ d_ssh_channel_open_tcpip
 enum dj_ssh_error
 d_ssh_channel_open_tcpip(
     struct dj_ssh_session* _session,
-    const char*           _host,
-    unsigned int          _port,
+    const char*            _host,
+    unsigned int           _port,
     struct dj_ssh_channel* _channel
 )
 {
@@ -227,9 +227,9 @@ d_ssh_channel_request_pty
 enum dj_ssh_error
 d_ssh_channel_request_pty(
     struct dj_ssh_channel* _channel,
-    const char*           _term,
-    unsigned int          _columns,
-    unsigned int          _rows
+    const char*            _term,
+    unsigned int           _columns,
+    unsigned int           _rows
 )
 {
     if ( (!_channel) ||
@@ -273,7 +273,7 @@ d_ssh_channel_exec
 enum dj_ssh_error
 d_ssh_channel_exec(
     struct dj_ssh_channel* _channel,
-    const char*           _command
+    const char*            _command
 )
 {
     if ( (!_channel) ||
@@ -295,7 +295,7 @@ d_ssh_channel_subsystem
 enum dj_ssh_error
 d_ssh_channel_subsystem(
     struct dj_ssh_channel* _channel,
-    const char*           _name
+    const char*            _name
 )
 {
     if ( (!_channel) ||
@@ -341,9 +341,9 @@ enum dj_ssh_error
 d_ssh_channel_read(
     struct dj_ssh_channel* _channel,
     enum dj_ssh_stream     _stream,
-    void*                 _buffer,
-    size_t                _capacity,
-    size_t*               _received
+    void*                  _buffer,
+    size_t                 _capacity,
+    size_t*                _received
 )
 {
     if (_received)
@@ -397,8 +397,8 @@ is treated as a stalled transport rather than looped on forever.
 enum dj_ssh_error
 d_ssh_channel_write(
     struct dj_ssh_channel* _channel,
-    const void*           _data,
-    size_t                _size
+    const void*            _data,
+    size_t                 _size
 )
 {
     if ( (!_channel) ||

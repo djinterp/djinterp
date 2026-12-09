@@ -26,7 +26,7 @@ d_ftp_protection_from_code
 */
 bool
 d_ftp_protection_from_code(
-    char                   _code,
+    char                    _code,
     enum dj_ftp_protection* _out
 )
 {

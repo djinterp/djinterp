@@ -34,7 +34,7 @@ enum dj_tls_error
 d_tests_tls_counting_create(
     const struct dj_tls_config* _config,
     const struct dj_tls_plan*   _plan,
-    void**                     _out_context
+    void**                      _out_context
 )
 {
     ++d_tests_tls_creates;
@@ -71,7 +71,7 @@ d_tests_tls_refused_as(
     const struct dj_tls_engine* _engine,
     const struct dj_tls_config* _config,
     enum dj_tls_error           _expected,
-    int                        _asked
+    int                         _asked
 )
 {
     struct dj_tls_context context = { .engine = d_tls_engine_openssl(),

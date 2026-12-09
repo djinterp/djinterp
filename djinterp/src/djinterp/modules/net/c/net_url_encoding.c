@@ -57,9 +57,9 @@ enum dj_net_url_error
 d_net_url_encode(
     struct dj_pack_text  _text,
     enum dj_net_url_part _part,
-    char*               _buffer,
-    size_t              _capacity,
-    size_t*             _length
+    char*                _buffer,
+    size_t               _capacity,
+    size_t*              _length
 )
 {
     const dj_net_url_allows keeps = d_net_url_part_class(_part);
@@ -109,9 +109,9 @@ d_net_url_decode
 enum dj_net_url_error
 d_net_url_decode(
     struct dj_pack_text _text,
-    char*              _buffer,
-    size_t             _capacity,
-    size_t*            _length
+    char*               _buffer,
+    size_t              _capacity,
+    size_t*             _length
 )
 {
     // parameter validation

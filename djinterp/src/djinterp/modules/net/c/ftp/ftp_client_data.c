@@ -115,7 +115,7 @@ D_STATIC
 enum dj_ftp_error
 d_ftp_internal_client_epsv(
     struct dj_ftp_client* _client,
-    uint16_t*            _out_port
+    uint16_t*             _out_port
 )
 {
     struct dj_ftp_endpoint  offered = { .family = D_FTP_FAMILY_NONE };
@@ -574,7 +574,7 @@ enum dj_ftp_error
 d_ftp_internal_client_begin(
     struct dj_ftp_client*                  _client,
     const struct dj_ftp_internal_transfer* _transfer,
-    bool*                                 _out_started
+    bool*                                  _out_started
 )
 {
     const enum dj_ftp_data_mode mode   = _client->options.data_mode;
@@ -670,8 +670,8 @@ enum dj_ftp_error
 d_ftp_internal_client_deliver(
     const struct dj_ftp_internal_transfer* _transfer,
     struct dj_ftp_ascii_state*             _ascii,
-    const char*                           _data,
-    size_t                                _size
+    const char*                            _data,
+    size_t                                 _size
 )
 {
     // binary data passes straight through
@@ -826,8 +826,8 @@ D_STATIC
 enum dj_ftp_error
 d_ftp_internal_client_write_data(
     struct dj_ftp_client* _client,
-    const char*          _data,
-    size_t               _size
+    const char*           _data,
+    size_t                _size
 )
 {
     // a round that produced nothing sends nothing
@@ -860,8 +860,8 @@ enum dj_ftp_error
 d_ftp_internal_client_transmit(
     struct dj_ftp_client*      _client,
     struct dj_ftp_ascii_state* _ascii,
-    const char*               _data,
-    size_t                    _size
+    const char*                _data,
+    size_t                     _size
 )
 {
     // binary data goes as it is
@@ -1105,9 +1105,9 @@ d_ftp_client_retrieve
 enum dj_ftp_error
 d_ftp_client_retrieve(
     struct dj_ftp_client* _client,
-    const char*          _path,
+    const char*           _path,
     dj_ftp_sink_fn        _sink,
-    void*                _context
+    void*                 _context
 )
 {
     // parameter validation
@@ -1146,9 +1146,9 @@ d_ftp_client_store
 enum dj_ftp_error
 d_ftp_client_store(
     struct dj_ftp_client* _client,
-    const char*          _path,
+    const char*           _path,
     dj_ftp_source_fn      _source,
-    void*                _context
+    void*                 _context
 )
 {
     // parameter validation
@@ -1189,9 +1189,9 @@ CR LF as it comes.
 enum dj_ftp_error
 d_ftp_client_list(
     struct dj_ftp_client*       _client,
-    const char*                _path,
+    const char*                 _path,
     dj_ftp_sink_fn              _sink,
-    void*                      _context,
+    void*                       _context,
     enum dj_ftp_listing_format* _out_format
 )
 {

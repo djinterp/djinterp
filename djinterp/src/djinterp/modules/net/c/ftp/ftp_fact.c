@@ -187,8 +187,8 @@ the calendar's verdict on the whole.
 */
 enum dj_ftp_error
 d_ftp_time_parse(
-    const char*        _text,
-    size_t             _length,
+    const char*         _text,
+    size_t              _length,
     struct dj_ftp_time* _out
 )
 {
@@ -234,7 +234,7 @@ d_ftp_time_format
 enum dj_ftp_error
 d_ftp_time_format(
     const struct dj_ftp_time* _time,
-    bool                     _with_millisecond,
+    bool                      _with_millisecond,
     struct dj_ftp_buffer*     _out
 )
 {
@@ -288,7 +288,7 @@ second counts as the first second of the next minute.
 enum dj_ftp_error
 d_ftp_time_to_unix(
     const struct dj_ftp_time* _time,
-    int64_t*                 _out_seconds
+    int64_t*                  _out_seconds
 )
 {
     // parameter validation
@@ -318,7 +318,7 @@ non-negative time of day.
 */
 enum dj_ftp_error
 d_ftp_time_from_unix(
-    int64_t            _seconds,
+    int64_t             _seconds,
     struct dj_ftp_time* _out
 )
 {

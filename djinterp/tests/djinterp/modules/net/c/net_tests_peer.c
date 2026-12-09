@@ -627,7 +627,7 @@ enum dj_tls_error
 d_tests_net_toy_context_create(
     const struct dj_tls_config* _config,
     const struct dj_tls_plan*   _plan,
-    void**                     _out_context
+    void**                      _out_context
 )
 {
     (void)_config;
@@ -1097,7 +1097,7 @@ d_tests_net_toy_context(
     struct dj_tls_context*   _out,
     struct dj_tests_net_toy* _toy,
     enum dj_tls_role         _role,
-    bool                    _verify
+    bool                     _verify
 )
 {
     static const char CERT_PEM[] = "-----BEGIN CERTIFICATE-----\n"

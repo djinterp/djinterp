@@ -163,8 +163,8 @@ then N, T, or C, in either case.
 D_STATIC
 enum dj_ftp_error
 d_ftp_internal_type_control(
-    struct dj_pack_text          _text,
-    enum dj_ftp_format_control*  _out
+    struct dj_pack_text         _text,
+    enum dj_ftp_format_control* _out
 )
 {
     // exactly one space and one letter
@@ -206,8 +206,8 @@ only on success.
 */
 enum dj_ftp_error
 d_ftp_type_parse(
-    const char*        _text,
-    size_t             _length,
+    const char*         _text,
+    size_t              _length,
     struct dj_ftp_type* _out
 )
 {
@@ -267,7 +267,7 @@ d_ftp_structure_from_code
 */
 bool
 d_ftp_structure_from_code(
-    char                  _code,
+    char                   _code,
     enum dj_ftp_structure* _out
 )
 {
@@ -307,7 +307,7 @@ d_ftp_mode_from_code
 */
 bool
 d_ftp_mode_from_code(
-    char                      _code,
+    char                       _code,
     enum dj_ftp_transfer_mode* _out
 )
 {
@@ -378,9 +378,9 @@ split across chunks - is passed through rather than doubled.
 enum dj_ftp_error
 d_ftp_ascii_to_network(
     struct dj_ftp_ascii_state* _state,
-    const char*               _data,
-    size_t                    _length,
-    size_t*                   _out_used,
+    const char*                _data,
+    size_t                     _length,
+    size_t*                    _out_used,
     struct dj_ftp_buffer*      _out
 )
 {
@@ -474,9 +474,9 @@ held CR survives across calls in the state.
 enum dj_ftp_error
 d_ftp_ascii_from_network(
     struct dj_ftp_ascii_state* _state,
-    const char*               _data,
-    size_t                    _length,
-    size_t*                   _out_used,
+    const char*                _data,
+    size_t                     _length,
+    size_t*                    _out_used,
     struct dj_ftp_buffer*      _out
 )
 {

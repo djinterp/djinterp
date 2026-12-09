@@ -53,7 +53,7 @@ bool
 d_tests_smtp_world_open(
     struct dj_tests_smtp_world* _world,
     enum dj_tls_role            _role,
-    bool                       _verify
+    bool                        _verify
 )
 {
     const struct dj_tests_net_toy toy = { .create_status = D_TLS_OK };
@@ -154,7 +154,7 @@ static
 enum dj_smtp_error
 d_tests_smtp_upgrade(
     struct dj_tests_smtp_world* _world,
-    const char*                _name
+    const char*                 _name
 )
 {
     const enum dj_smtp_error opened =
@@ -983,7 +983,7 @@ take NULL for both places too.
 static
 bool
 d_tests_smtp_judged(
-    bool              _by_engine,
+    bool               _by_engine,
     enum dj_smtp_error _result,
     enum dj_smtp_error _status,
     enum dj_tls_error  _tls_status,

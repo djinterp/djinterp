@@ -320,7 +320,7 @@ d_http_status_parse
 enum dj_http_error
 d_http_status_parse(
     struct dj_pack_text _text,
-    unsigned int*      _out
+    unsigned int*       _out
 )
 {
     // parameter validation

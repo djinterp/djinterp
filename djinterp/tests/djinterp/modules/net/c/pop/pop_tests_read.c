@@ -42,7 +42,7 @@ d_tests_pop_line_is(
     struct dj_pop_reader*     _reader,
     struct dj_net_connection* _connection,
     enum dj_pop_error         _status,
-    const char*              _text
+    const char*               _text
 )
 {
     struct dj_pack_text     line   = { NULL, 0u };

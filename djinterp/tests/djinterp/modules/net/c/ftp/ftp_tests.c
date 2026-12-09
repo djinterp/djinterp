@@ -133,9 +133,9 @@ static
 enum dj_ftp_status
 feed(
     struct dj_ftp_reply_parser* _p,
-    const char*                _s,
-    size_t                     _n,
-    size_t*                    _used,
+    const char*                 _s,
+    size_t                      _n,
+    size_t*                     _used,
     struct dj_ftp_reply*        _r
 )
 {
@@ -1100,7 +1100,7 @@ P
 static
 enum dj_ftp_line_result
 P(
-    const char*               _l,
+    const char*                _l,
     enum dj_ftp_listing_format _fm,
     const struct dj_ftp_time*  _now,
     struct dj_ftp_entry*       _e

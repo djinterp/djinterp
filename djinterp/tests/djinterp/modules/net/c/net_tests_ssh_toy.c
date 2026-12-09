@@ -90,8 +90,8 @@ static
 enum dj_ssh_error
 d_tests_ssh_toy_create(
     const struct dj_ssh_algorithms* _algorithms,
-    unsigned int                   _timeout_ms,
-    void**                         _handle
+    unsigned int                    _timeout_ms,
+    void**                          _handle
 )
 {
     (void)_algorithms;
@@ -109,7 +109,7 @@ d_tests_ssh_toy_handshake
 static
 enum dj_ssh_error
 d_tests_ssh_toy_handshake(
-    void*        _handle,
+    void*         _handle,
     dj_ssh_socket _socket
 )
 {
@@ -429,9 +429,9 @@ static
 enum dj_ssh_error
 d_tests_ssh_toy_script_read(
     struct dj_tests_ssh_toy_channel* _channel,
-    void*                           _buffer,
-    size_t                          _capacity,
-    size_t*                         _received
+    void*                            _buffer,
+    size_t                           _capacity,
+    size_t*                          _received
 )
 {
     const size_t left  = _channel->input_size - _channel->input_taken;
@@ -467,11 +467,11 @@ standard error has ended; standard output is relayed or scripted.
 static
 enum dj_ssh_error
 d_tests_ssh_toy_channel_read(
-    void*             _channel,
+    void*              _channel,
     enum dj_ssh_stream _stream,
-    void*             _buffer,
-    size_t            _capacity,
-    size_t*           _received
+    void*              _buffer,
+    size_t             _capacity,
+    size_t*            _received
 )
 {
     struct dj_tests_ssh_toy_channel* const channel =
@@ -586,9 +586,9 @@ static
 enum dj_ssh_error
 d_tests_ssh_toy_script_write(
     struct dj_tests_ssh_toy_channel* _channel,
-    const void*                     _data,
-    size_t                          _size,
-    size_t*                         _sent
+    const void*                      _data,
+    size_t                           _size,
+    size_t*                          _sent
 )
 {
     const size_t output_room = sizeof(_channel->output) -

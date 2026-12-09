@@ -171,9 +171,9 @@ explicit port is 1 to 65535, and an empty one means the scheme's default
 D_STATIC
 enum dj_ftp_error
 d_ftp_internal_url_host(
-    const char*       _text,
-    size_t            _start,
-    size_t            _end,
+    const char*        _text,
+    size_t             _start,
+    size_t             _end,
     struct dj_ftp_url* _out
 )
 {
@@ -209,8 +209,8 @@ d_ftp_internal_url_path
 D_STATIC
 enum dj_ftp_error
 d_ftp_internal_url_path(
-    const char*       _text,
-    size_t            _length,
+    const char*        _text,
+    size_t             _length,
     struct dj_ftp_url* _out
 )
 {
@@ -282,9 +282,9 @@ the way browsers and curl read it, then the host and port.
 D_STATIC
 enum dj_ftp_error
 d_ftp_internal_url_authority(
-    const char*       _text,
-    size_t            _start,
-    size_t            _end,
+    const char*        _text,
+    size_t             _start,
+    size_t             _end,
     struct dj_ftp_url* _out
 )
 {
@@ -322,9 +322,9 @@ to the first '/', and the path that follows that '/'.
 D_STATIC
 enum dj_ftp_error
 d_ftp_internal_url_rest(
-    const char*       _text,
-    size_t            _length,
-    size_t            _authority,
+    const char*        _text,
+    size_t             _length,
+    size_t             _authority,
     struct dj_ftp_url* _out
 )
 {
@@ -358,8 +358,8 @@ everything else has parsed.
 */
 enum dj_ftp_error
 d_ftp_url_parse(
-    const char*       _text,
-    size_t            _length,
+    const char*        _text,
+    size_t             _length,
     struct dj_ftp_url* _out
 )
 {
@@ -440,8 +440,8 @@ refusal leaves the buffer as it was.
 */
 enum dj_ftp_error
 d_ftp_percent_decode(
-    const char*          _text,
-    size_t               _length,
+    const char*           _text,
+    size_t                _length,
     struct dj_ftp_buffer* _out
 )
 {
@@ -518,9 +518,9 @@ the text lands whole or not at all.
 */
 enum dj_ftp_error
 d_ftp_percent_encode(
-    const char*          _text,
-    size_t               _length,
-    bool                 _keep_slashes,
+    const char*           _text,
+    size_t                _length,
+    bool                  _keep_slashes,
     struct dj_ftp_buffer* _out
 )
 {

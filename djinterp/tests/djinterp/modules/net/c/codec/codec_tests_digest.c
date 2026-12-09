@@ -274,7 +274,7 @@ bool
 d_tests_codec_digest_matches(
     enum dj_net_digest_kind _kind,
     struct dj_pack_bytes    _data,
-    const char*            _expected
+    const char*             _expected
 )
 {
     uint8_t    digest[D_NET_DIGEST_MAX_SIZE] = { 0 };
@@ -499,8 +499,8 @@ static
 bool
 d_tests_codec_pieces_match(
     enum dj_net_digest_kind _kind,
-    const uint8_t*         _data,
-    size_t                 _length
+    const uint8_t*          _data,
+    size_t                  _length
 )
 {
     static const size_t       SIZES[] = { 1, 0, 7, 64, 13, 63, 65, 3, 128, 56 };
@@ -813,9 +813,9 @@ static
 bool
 d_tests_codec_mac_of(
     enum dj_net_digest_kind _kind,
-    const uint8_t*         _key,
-    size_t                 _size,
-    uint8_t*               _mac
+    const uint8_t*          _key,
+    size_t                  _size,
+    uint8_t*                _mac
 )
 {
     const struct dj_pack_bytes key     = { _key,
@@ -839,8 +839,8 @@ static
 bool
 d_tests_codec_key_digested(
     enum dj_net_digest_kind _kind,
-    const uint8_t*         _key,
-    size_t                 _length
+    const uint8_t*          _key,
+    size_t                  _length
 )
 {
     const size_t              size                          =
@@ -877,7 +877,7 @@ static
 bool
 d_tests_codec_key_padded(
     enum dj_net_digest_kind _kind,
-    const uint8_t*         _key
+    const uint8_t*          _key
 )
 {
     const size_t size                            = d_net_digest_size(_kind);

@@ -539,7 +539,7 @@ static
 enum dj_net_error
 d_tcp_os_await_accept(
     struct dj_tcp_listener* _listener,
-    int                    _wait_ms
+    int                     _wait_ms
 )
 {
     struct pollfd watched[2] =
@@ -604,7 +604,7 @@ static
 enum dj_net_error
 d_tcp_os_await_connect(
     dj_tcp_socket _socket,
-    int          _wait_ms
+    int           _wait_ms
 )
 {
     struct pollfd watched = { .fd      = d_tcp_os_handle(_socket),
@@ -647,8 +647,8 @@ static
 enum dj_net_error
 d_tcp_os_unix_address(
     const struct dj_net_endpoint* _endpoint,
-    struct sockaddr_storage*     _address,
-    socklen_t*                   _length
+    struct sockaddr_storage*      _address,
+    socklen_t*                    _length
 )
 {
     const struct dj_pack_text path  = d_net_endpoint_host(_endpoint);
@@ -1331,7 +1331,7 @@ static
 enum dj_net_error
 d_tcp_os_await_accept(
     struct dj_tcp_listener* _listener,
-    int                    _wait_ms
+    int                     _wait_ms
 )
 {
     // an unlimited wait is accept's own
@@ -1369,7 +1369,7 @@ static
 enum dj_net_error
 d_tcp_os_await_connect(
     dj_tcp_socket _socket,
-    int          _wait_ms
+    int           _wait_ms
 )
 {
     const SOCKET   handle   = d_tcp_os_handle(_socket);
@@ -1414,8 +1414,8 @@ static
 enum dj_net_error
 d_tcp_os_unix_address(
     const struct dj_net_endpoint* _endpoint,
-    struct sockaddr_storage*     _address,
-    socklen_t*                   _length
+    struct sockaddr_storage*      _address,
+    socklen_t*                    _length
 )
 {
     (void)_endpoint;
@@ -1710,8 +1710,8 @@ d_tcp_endpoint_numeric
 static
 bool
 d_tcp_endpoint_numeric(
-    int                    _family,
-    const void*            _address,
+    int                     _family,
+    const void*             _address,
     dj_net_port             _port,
     enum dj_net_protocol    _protocol,
     struct dj_net_endpoint* _out
@@ -1749,8 +1749,8 @@ bool
 d_tcp_endpoint_from(
     const struct sockaddr_storage* _address,
     socklen_t                      _length,
-    enum dj_net_protocol            _protocol,
-    struct dj_net_endpoint*         _out
+    enum dj_net_protocol           _protocol,
+    struct dj_net_endpoint*        _out
 )
 {
     const enum dj_net_protocol ip = (_protocol == D_NET_PROTOCOL_UDP)
@@ -1889,7 +1889,7 @@ report the outcome.
 static
 enum dj_net_error
 d_tcp_connect_once(
-    dj_tcp_socket           _socket,
+    dj_tcp_socket          _socket,
     const struct sockaddr* _address,
     socklen_t              _length,
     int                    _wait_ms
@@ -1926,7 +1926,7 @@ after, as every socket here is.
 static
 enum dj_net_error
 d_tcp_connect_socket(
-    dj_tcp_socket           _socket,
+    dj_tcp_socket          _socket,
     const struct sockaddr* _address,
     socklen_t              _length,
     long                   _timeout_ms
@@ -1970,8 +1970,8 @@ static
 enum dj_net_error
 d_tcp_resolve(
     const struct dj_net_endpoint* _endpoint,
-    bool                         _passive,
-    struct addrinfo**            _out
+    bool                          _passive,
+    struct addrinfo**             _out
 )
 {
     // the port as text, as getaddrinfo takes it
@@ -2004,7 +2004,7 @@ static
 enum dj_net_error
 d_tcp_connect_address(
     struct dj_tcp_connection*    _connection,
-    const struct addrinfo*      _entry,
+    const struct addrinfo*       _entry,
     const struct dj_tcp_options* _options
 )
 {
@@ -2209,7 +2209,7 @@ static
 enum dj_net_error
 d_tcp_limit(
     struct dj_tcp_connection* _connection,
-    long                     _timeout_ms
+    long                      _timeout_ms
 )
 {
     // no limit asked for, none to set
@@ -2484,7 +2484,7 @@ writes know what an expired wait looks like.
 enum dj_net_error
 d_tcp_connection_set_timeout(
     struct dj_tcp_connection* _connection,
-    long                     _timeout_ms
+    long                      _timeout_ms
 )
 {
     // parameter validation
@@ -2581,7 +2581,7 @@ d_tcp_bind_listen
 static
 enum dj_net_error
 d_tcp_bind_listen(
-    dj_tcp_socket           _socket,
+    dj_tcp_socket          _socket,
     const struct sockaddr* _address,
     socklen_t              _length,
     int                    _backlog
@@ -2611,7 +2611,7 @@ static
 enum dj_net_error
 d_tcp_bind_address(
     struct dj_tcp_listener*      _listener,
-    const struct addrinfo*      _entry,
+    const struct addrinfo*       _entry,
     const struct dj_tcp_options* _options
 )
 {
@@ -2920,7 +2920,7 @@ static
 enum dj_net_error
 d_tcp_refused(
     const struct dj_tcp_listener* _listener,
-    int                          _wait_ms
+    int                           _wait_ms
 )
 {
     const enum dj_net_error failed = d_tcp_os_error();
@@ -2950,7 +2950,7 @@ enum dj_net_error
 d_tcp_accept_wait(
     struct dj_tcp_listener*   _listener,
     struct dj_tcp_connection* _connection,
-    long                     _wait_ms
+    long                      _wait_ms
 )
 {
     d_tcp_connection_init(_connection);
@@ -3291,7 +3291,7 @@ enum dj_net_error
 d_tcp_accept_wait(
     struct dj_tcp_listener*   _listener,
     struct dj_tcp_connection* _connection,
-    long                     _wait_ms
+    long                      _wait_ms
 )
 {
     (void)_wait_ms;
@@ -3309,7 +3309,7 @@ d_tcp_connection_set_timeout
 enum dj_net_error
 d_tcp_connection_set_timeout(
     struct dj_tcp_connection* _connection,
-    long                     _timeout_ms
+    long                      _timeout_ms
 )
 {
     (void)_timeout_ms;

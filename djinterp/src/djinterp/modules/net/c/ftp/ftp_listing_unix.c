@@ -98,7 +98,7 @@ Block and character devices, pipes, sockets, and Solaris doors are OTHER.
 D_STATIC
 bool
 d_ftp_internal_unix_type(
-    char                   _character,
+    char                    _character,
     enum dj_ftp_entry_type* _out_type
 )
 {
@@ -207,7 +207,7 @@ bool
 d_ftp_internal_unix_mode(
     struct dj_pack_text     _field,
     enum dj_ftp_entry_type* _out_type,
-    uint32_t*              _out_mode
+    uint32_t*               _out_mode
 )
 {
     enum dj_ftp_entry_type type = D_FTP_ENTRY_OTHER;

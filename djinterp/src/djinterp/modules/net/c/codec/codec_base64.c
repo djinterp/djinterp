@@ -188,10 +188,10 @@ refused untouched but for the NUL that leaves it an empty string.
 enum dj_net_codec_error
 d_net_base64_encode(
     struct dj_pack_bytes _data,
-    unsigned int        _flags,
-    char*               _text,
-    size_t              _capacity,
-    size_t*             _length
+    unsigned int         _flags,
+    char*                _text,
+    size_t               _capacity,
+    size_t*              _length
 )
 {
     // parameter validation
@@ -407,10 +407,10 @@ text is acceptable, how many octets it holds, and so whether they fit.
 enum dj_net_codec_error
 d_net_base64_decode(
     struct dj_pack_text _text,
-    unsigned int       _flags,
-    void*              _data,
-    size_t             _capacity,
-    size_t*            _size
+    unsigned int        _flags,
+    void*               _data,
+    size_t              _capacity,
+    size_t*             _size
 )
 {
     // parameter validation

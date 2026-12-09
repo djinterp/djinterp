@@ -181,7 +181,7 @@ enum dj_tls_error
 toy_context_create(
     const struct dj_tls_config* _c,
     const struct dj_tls_plan*   _plan,
-    void**                     _out
+    void**                      _out
 )
 {
     struct dj_tests_ftps_toy_context* x = calloc(1,
@@ -714,9 +714,9 @@ static
 enum dj_tls_error
 sc_tread(
     struct dj_tests_ftps_connection* _c,
-    void*                           _b,
-    size_t                          _cap,
-    size_t*                         _n
+    void*                            _b,
+    size_t                           _cap,
+    size_t*                          _n
 )
 {
     struct dj_net_io_result r = d_net_connection_read(&_c->tcp.base,
@@ -740,9 +740,9 @@ static
 enum dj_tls_error
 sc_read(
     struct dj_tests_ftps_connection* _c,
-    void*                           _b,
-    size_t                          _cap,
-    size_t*                         _n
+    void*                            _b,
+    size_t                           _cap,
+    size_t*                          _n
 )
 {
     if (_c->secured)

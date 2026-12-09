@@ -152,7 +152,7 @@ bool
 d_tests_starttls_answers(
     const struct dj_starttls_options* _options,
     const enum dj_starttls_error*     _expected,
-    size_t                           _count,
+    size_t                            _count,
     struct dj_net_connection*         _connection
 )
 {
@@ -1408,9 +1408,9 @@ D_STARTTLS_ERROR_STATE for a failure that did not end the session.
 static
 bool
 d_tests_starttls_long_line(
-    size_t                 _count,
-    size_t                 _chunk,
-    size_t                 _buffer_bytes,
+    size_t                  _count,
+    size_t                  _chunk,
+    size_t                  _buffer_bytes,
     enum dj_starttls_error* _status
 )
 {
@@ -1821,7 +1821,7 @@ bytes report `_expected`, leaving the session in `_state`.
 static
 bool
 d_tests_starttls_ends(
-    const char*           _text,
+    const char*            _text,
     enum dj_starttls_error _expected,
     enum dj_starttls_state _state
 )

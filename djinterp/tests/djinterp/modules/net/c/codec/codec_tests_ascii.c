@@ -199,8 +199,8 @@ static
 bool
 d_tests_codec_trims_to(
     struct dj_pack_text (*_trim)(struct dj_pack_text _text),
-    const char* _text,
-    const char* _expected
+    const char*         _text,
+    const char*         _expected
 )
 {
     const struct dj_pack_text text    = d_tests_codec_text(_text);
@@ -271,8 +271,8 @@ static
 bool
 d_tests_codec_trims_to_end(
     struct dj_pack_text (*_trim)(struct dj_pack_text _text),
-    const char* _text,
-    size_t      _length
+    const char*         _text,
+    size_t              _length
 )
 {
     const struct dj_pack_text text    = { _text,

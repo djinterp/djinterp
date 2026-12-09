@@ -207,8 +207,8 @@ dialect, detecting it first when asked to.
 */
 enum dj_ftp_line_result
 d_ftp_listing_parse(
-    const char*               _line,
-    size_t                    _length,
+    const char*                _line,
+    size_t                     _length,
     enum dj_ftp_listing_format _format,
     const struct dj_ftp_time*  _now,
     struct dj_ftp_entry*       _out

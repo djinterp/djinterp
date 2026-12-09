@@ -413,7 +413,7 @@ D_STATIC
 enum dj_ftp_internal_line
 d_ftp_internal_reply_open(
     struct dj_ftp_reply_parser* _parser,
-    size_t                     _count
+    size_t                      _count
 )
 {
     const char* const prefix = _parser->prefix;
@@ -574,7 +574,7 @@ D_STATIC
 enum dj_ftp_internal_line
 d_ftp_internal_reply_step(
     struct dj_ftp_reply_parser* _parser,
-    unsigned char              _byte
+    unsigned char               _byte
 )
 {
     // Telnet command sequences, CR, and NUL are not reply text
@@ -637,9 +637,9 @@ after a completing LF is what lets pipelined replies come back one per call.
 enum dj_ftp_status
 d_ftp_reply_parser_feed(
     struct dj_ftp_reply_parser* _parser,
-    const char*                _data,
-    size_t                     _length,
-    size_t*                    _out_used,
+    const char*                 _data,
+    size_t                      _length,
+    size_t*                     _out_used,
     struct dj_ftp_reply*        _out
 )
 {
@@ -805,8 +805,8 @@ early or forge a second one.
 */
 enum dj_ftp_error
 d_ftp_reply_format(
-    unsigned             _code,
-    const char*          _text,
+    unsigned              _code,
+    const char*           _text,
     struct dj_ftp_buffer* _out
 )
 {

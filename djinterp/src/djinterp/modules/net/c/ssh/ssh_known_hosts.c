@@ -341,9 +341,9 @@ buffers are allocated once and reused for every line of every file.
 enum dj_ssh_error
 d_ssh_internal_scan_init(
     struct dj_ssh_internal_scan* _scan,
-    const char*                 _name,
-    const unsigned char*        _key,
-    size_t                      _key_size
+    const char*                  _name,
+    const unsigned char*         _key,
+    size_t                       _key_size
 )
 {
     memset(_scan,
@@ -595,7 +595,7 @@ silently hiding an entry that might have mattered.
 enum dj_ssh_error
 d_ssh_internal_scan_file(
     struct dj_ssh_internal_scan* _scan,
-    const char*                 _path
+    const char*                  _path
 )
 {
     if (!_path)
@@ -673,11 +673,11 @@ the system's, so both agree on what every line means.
 */
 enum dj_ssh_error
 d_ssh_known_hosts_check(
-    const char*            _path,
-    const char*            _host,
-    unsigned int           _port,
-    const unsigned char*   _key,
-    size_t                 _key_size,
+    const char*             _path,
+    const char*             _host,
+    unsigned int            _port,
+    const unsigned char*    _key,
+    size_t                  _key_size,
     enum dj_ssh_host_match* _match
 )
 {

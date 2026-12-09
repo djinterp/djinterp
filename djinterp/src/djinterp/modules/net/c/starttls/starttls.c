@@ -146,7 +146,7 @@ D_STATIC
 enum dj_starttls_error
 d_starttls_internal_tls_error(
     enum dj_tls_error _status,
-    bool             _handshake,
+    bool              _handshake,
     enum dj_net_error _cause
 )
 {
@@ -251,7 +251,7 @@ enum dj_starttls_error
 d_starttls_internal_tls_outcome(
     struct dj_starttls_session* _session,
     enum dj_tls_error           _status,
-    bool                       _handshake
+    bool                        _handshake
 )
 {
     const enum dj_net_error cause =
@@ -290,9 +290,9 @@ D_STATIC
 enum dj_starttls_error
 d_starttls_internal_read_plain(
     struct dj_starttls_session* _session,
-    void*                      _buffer,
-    size_t                     _capacity,
-    size_t*                    _received
+    void*                       _buffer,
+    size_t                      _capacity,
+    size_t*                     _received
 )
 {
     const struct dj_net_io_result result =
@@ -329,9 +329,9 @@ D_STATIC
 enum dj_starttls_error
 d_starttls_internal_read(
     struct dj_starttls_session* _session,
-    void*                      _buffer,
-    size_t                     _capacity,
-    size_t*                    _received
+    void*                       _buffer,
+    size_t                      _capacity,
+    size_t*                     _received
 )
 {
     enum dj_starttls_error status = D_STARTTLS_OK;
@@ -378,8 +378,8 @@ D_STATIC
 enum dj_starttls_error
 d_starttls_internal_write_all(
     struct dj_starttls_session* _session,
-    const void*                _data,
-    size_t                     _size
+    const void*                 _data,
+    size_t                      _size
 )
 {
     enum dj_starttls_error status = D_STARTTLS_OK;
@@ -474,8 +474,8 @@ enum dj_starttls_error
 d_starttls_internal_take_line(
     struct dj_starttls_session* _session,
     const struct dj_net_line*   _line,
-    const char**               _out,
-    size_t*                    _length
+    const char**                _out,
+    size_t*                     _length
 )
 {
     // a bare LF, where CR LF is required
@@ -517,8 +517,8 @@ D_STATIC
 enum dj_starttls_error
 d_starttls_internal_send_text_line(
     struct dj_starttls_session* _session,
-    const char*                _text,
-    size_t                     _length
+    const char*                 _text,
+    size_t                      _length
 )
 {
     const struct dj_pack_text text = { _text,
@@ -577,9 +577,9 @@ D_STATIC
 enum dj_starttls_error
 d_starttls_internal_send_long_line(
     struct dj_starttls_session* _session,
-    size_t                     _measured,
-    const char*                _format,
-    va_list                    _arguments
+    size_t                      _measured,
+    const char*                 _format,
+    va_list                     _arguments
 )
 {
     // the line and its CRLF must fit the session's line limit
@@ -729,7 +729,7 @@ D_STATIC
 enum dj_starttls_error
 d_starttls_internal_drain(
     struct dj_starttls_session* _session,
-    size_t                     _count
+    size_t                      _count
 )
 {
     size_t remaining = _count;
@@ -1049,8 +1049,8 @@ session.
 enum dj_starttls_error
 d_starttls_send(
     struct dj_starttls_session* _session,
-    const void*                _data,
-    size_t                     _size
+    const void*                 _data,
+    size_t                      _size
 )
 {
     if ( (!_session) ||
@@ -1083,9 +1083,9 @@ so byte and line reads can be mixed freely - as an IMAP literal requires.
 enum dj_starttls_error
 d_starttls_recv(
     struct dj_starttls_session* _session,
-    void*                      _buffer,
-    size_t                     _capacity,
-    size_t*                    _received
+    void*                       _buffer,
+    size_t                      _capacity,
+    size_t*                     _received
 )
 {
     if ( (!_session)  ||
@@ -1140,8 +1140,8 @@ means the payload the protocol announced was cut short, which is fatal.
 enum dj_starttls_error
 d_starttls_recv_exact(
     struct dj_starttls_session* _session,
-    void*                      _buffer,
-    size_t                     _size
+    void*                       _buffer,
+    size_t                      _size
 )
 {
     if ( (!_session) ||
@@ -1202,7 +1202,7 @@ checked by the shared line writer.
 enum dj_starttls_error
 d_starttls_send_line(
     struct dj_starttls_session* _session,
-    const char*                _line
+    const char*                 _line
 )
 {
     if ( (!_session) ||
@@ -1301,8 +1301,8 @@ can act on, so it is fatal.
 enum dj_starttls_error
 d_starttls_recv_line(
     struct dj_starttls_session* _session,
-    const char**               _line,
-    size_t*                    _length
+    const char**                _line,
+    size_t*                     _length
 )
 {
     if ( (!_session) ||
@@ -1367,8 +1367,8 @@ enum dj_starttls_error
 d_starttls_negotiate(
     struct dj_starttls_session*          _session,
     const struct dj_starttls_negotiator* _negotiator,
-    void*                               _context,
-    bool                                _offered
+    void*                                _context,
+    bool                                 _offered
 )
 {
     if ( (!_session)             ||

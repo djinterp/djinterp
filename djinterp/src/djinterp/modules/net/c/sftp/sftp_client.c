@@ -188,8 +188,8 @@ D_STATIC
 enum dj_sftp_error
 d_sftp_internal_client_send(
     struct dj_sftp_client* _client,
-    bool                  _built,
-    size_t                _mark
+    bool                   _built,
+    size_t                 _mark
 )
 {
     // a failed build, or a packet past the limit
@@ -221,7 +221,7 @@ D_STATIC
 enum dj_sftp_error
 d_sftp_internal_client_reply(
     struct dj_sftp_client* _client,
-    uint32_t              _id,
+    uint32_t               _id,
     struct dj_sftp_packet* _out
 )
 {
@@ -289,7 +289,7 @@ D_STATIC
 enum dj_sftp_error
 d_sftp_internal_client_done(
     struct dj_sftp_client* _client,
-    uint32_t              _id
+    uint32_t               _id
 )
 {
     struct dj_sftp_packet    packet = { 0u, 0u, { NULL, 0u, 0u, false } };
@@ -312,8 +312,8 @@ D_STATIC
 enum dj_sftp_error
 d_sftp_internal_client_answer(
     struct dj_sftp_client* _client,
-    uint32_t              _id,
-    uint8_t               _type,
+    uint32_t               _id,
+    uint8_t                _type,
     struct dj_sftp_packet* _out
 )
 {
@@ -343,9 +343,9 @@ D_STATIC
 enum dj_sftp_error
 d_sftp_internal_client_path(
     struct dj_sftp_client* _client,
-    uint8_t               _type,
-    const char*           _path,
-    uint32_t*             _out_id
+    uint8_t                _type,
+    const char*            _path,
+    uint32_t*              _out_id
 )
 {
     size_t     mark  = 0u;
@@ -370,10 +370,10 @@ D_STATIC
 enum dj_sftp_error
 d_sftp_internal_client_path_attributes(
     struct dj_sftp_client*           _client,
-    uint8_t                         _type,
-    const char*                     _path,
+    uint8_t                          _type,
+    const char*                      _path,
     const struct dj_sftp_attributes* _attributes,
-    uint32_t*                       _out_id
+    uint32_t*                        _out_id
 )
 {
     size_t     mark  = 0u;
@@ -400,10 +400,10 @@ D_STATIC
 enum dj_sftp_error
 d_sftp_internal_client_handle_request(
     struct dj_sftp_client*       _client,
-    uint8_t                     _type,
-    const char*                 _extension,
+    uint8_t                      _type,
+    const char*                  _extension,
     const struct dj_sftp_handle* _handle,
-    uint32_t*                   _out_id
+    uint32_t*                    _out_id
 )
 {
     size_t     mark  = 0u;
@@ -431,9 +431,9 @@ enum dj_sftp_error
 d_sftp_internal_client_read_request(
     struct dj_sftp_client*       _client,
     const struct dj_sftp_handle* _handle,
-    uint64_t                    _offset,
-    uint32_t                    _length,
-    uint32_t*                   _out_id
+    uint64_t                     _offset,
+    uint32_t                     _length,
+    uint32_t*                    _out_id
 )
 {
     size_t     mark  = 0u;
@@ -462,9 +462,9 @@ enum dj_sftp_error
 d_sftp_internal_client_write_request(
     struct dj_sftp_client*       _client,
     const struct dj_sftp_handle* _handle,
-    uint64_t                    _offset,
+    uint64_t                     _offset,
     struct dj_pack_bytes         _data,
-    uint32_t*                   _out_id
+    uint32_t*                    _out_id
 )
 {
     size_t     mark  = 0u;
@@ -494,7 +494,7 @@ D_STATIC
 enum dj_sftp_error
 d_sftp_internal_client_handle(
     struct dj_sftp_client* _client,
-    uint32_t              _id,
+    uint32_t               _id,
     struct dj_sftp_handle* _out
 )
 {
@@ -518,7 +518,7 @@ D_STATIC
 enum dj_sftp_error
 d_sftp_internal_client_attributes(
     struct dj_sftp_client*     _client,
-    uint32_t                  _id,
+    uint32_t                   _id,
     struct dj_sftp_attributes* _out
 )
 {
@@ -550,9 +550,9 @@ D_STATIC
 enum dj_sftp_error
 d_sftp_internal_client_single_name(
     struct dj_sftp_client* _client,
-    uint32_t              _id,
-    char*                 _out,
-    size_t                _capacity
+    uint32_t               _id,
+    char*                  _out,
+    size_t                 _capacity
 )
 {
     struct dj_sftp_packet packet = { 0u, 0u, { NULL, 0u, 0u, false } };
@@ -613,8 +613,8 @@ pointers it needs, and the client open.
 enum dj_sftp_error
 d_sftp_internal_client_ready(
     const struct dj_sftp_client* _client,
-    const void*                 _first,
-    const void*                 _second
+    const void*                  _first,
+    const void*                  _second
 )
 {
     // parameter validation
@@ -1030,9 +1030,9 @@ d_sftp_client_realpath
 enum dj_sftp_error
 d_sftp_client_realpath(
     struct dj_sftp_client* _client,
-    const char*           _path,
-    char*                 _out,
-    size_t                _capacity
+    const char*            _path,
+    char*                  _out,
+    size_t                 _capacity
 )
 {
     uint32_t          id    = 0u;
@@ -1070,7 +1070,7 @@ d_sftp_client_stat
 enum dj_sftp_error
 d_sftp_client_stat(
     struct dj_sftp_client*     _client,
-    const char*               _path,
+    const char*                _path,
     struct dj_sftp_attributes* _out
 )
 {
@@ -1100,7 +1100,7 @@ d_sftp_client_lstat
 enum dj_sftp_error
 d_sftp_client_lstat(
     struct dj_sftp_client*     _client,
-    const char*               _path,
+    const char*                _path,
     struct dj_sftp_attributes* _out
 )
 {
@@ -1131,7 +1131,7 @@ express is the caller's error, not a failed write.
 enum dj_sftp_error
 d_sftp_client_setstat(
     struct dj_sftp_client*           _client,
-    const char*                     _path,
+    const char*                      _path,
     const struct dj_sftp_attributes* _attributes
 )
 {
@@ -1168,7 +1168,7 @@ d_sftp_client_remove
 enum dj_sftp_error
 d_sftp_client_remove(
     struct dj_sftp_client* _client,
-    const char*           _path
+    const char*            _path
 )
 {
     uint32_t          id    = 0u;
@@ -1197,9 +1197,9 @@ name; it replaces the target as rename(2) does, atomically.
 enum dj_sftp_error
 d_sftp_client_rename(
     struct dj_sftp_client* _client,
-    const char*           _from,
-    const char*           _to,
-    bool                  _replace
+    const char*            _from,
+    const char*            _to,
+    bool                   _replace
 )
 {
     uint32_t          id    = 0u;
@@ -1250,9 +1250,9 @@ d_sftp_client_readlink
 enum dj_sftp_error
 d_sftp_client_readlink(
     struct dj_sftp_client* _client,
-    const char*           _path,
-    char*                 _out,
-    size_t                _capacity
+    const char*            _path,
+    char*                  _out,
+    size_t                 _capacity
 )
 {
     uint32_t          id    = 0u;
@@ -1291,8 +1291,8 @@ which the OpenSSH PROTOCOL file records and every deployed server follows.
 enum dj_sftp_error
 d_sftp_client_symlink(
     struct dj_sftp_client* _client,
-    const char*           _target,
-    const char*           _link
+    const char*            _target,
+    const char*            _link
 )
 {
     uint32_t          id    = 0u;
@@ -1329,7 +1329,7 @@ d_sftp_client_mkdir
 enum dj_sftp_error
 d_sftp_client_mkdir(
     struct dj_sftp_client*           _client,
-    const char*                     _path,
+    const char*                      _path,
     const struct dj_sftp_attributes* _attributes
 )
 {
@@ -1366,7 +1366,7 @@ d_sftp_client_rmdir
 enum dj_sftp_error
 d_sftp_client_rmdir(
     struct dj_sftp_client* _client,
-    const char*           _path
+    const char*            _path
 )
 {
     uint32_t          id    = 0u;
@@ -1398,7 +1398,7 @@ d_sftp_internal_client_entries(
     struct dj_sftp_client*       _client,
     const struct dj_sftp_handle* _handle,
     dj_sftp_entry_fn             _callback,
-    void*                       _context
+    void*                        _context
 )
 {
     struct dj_sftp_packet packet = { 0u, 0u, { NULL, 0u, 0u, false } };
@@ -1465,9 +1465,9 @@ listing, so a callback that stops early leaks nothing on the server.
 enum dj_sftp_error
 d_sftp_client_list(
     struct dj_sftp_client* _client,
-    const char*           _path,
+    const char*            _path,
     dj_sftp_entry_fn       _callback,
-    void*                 _context
+    void*                  _context
 )
 {
     struct dj_sftp_handle handle = { 0 };
@@ -1534,8 +1534,8 @@ sent.
 enum dj_sftp_error
 d_sftp_client_open_file(
     struct dj_sftp_client*           _client,
-    const char*                     _path,
-    uint32_t                        _flags,
+    const char*                      _path,
+    uint32_t                         _flags,
     const struct dj_sftp_attributes* _attributes,
     struct dj_sftp_handle*           _out
 )
@@ -1622,10 +1622,10 @@ enum dj_sftp_error
 d_sftp_client_read(
     struct dj_sftp_client*       _client,
     const struct dj_sftp_handle* _handle,
-    uint64_t                    _offset,
-    void*                       _buffer,
-    size_t                      _capacity,
-    size_t*                     _out_read
+    uint64_t                     _offset,
+    void*                        _buffer,
+    size_t                       _capacity,
+    size_t*                      _out_read
 )
 {
     struct dj_sftp_packet packet = { 0u, 0u, { NULL, 0u, 0u, false } };

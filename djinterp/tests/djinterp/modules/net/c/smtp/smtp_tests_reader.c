@@ -33,7 +33,7 @@ bool
 d_tests_smtp_line_is(
     struct dj_smtp_reader* _reader,
     enum dj_smtp_error     _status,
-    const char*           _expected
+    const char*            _expected
 )
 {
     char                    line[16] = { 0 };
@@ -201,9 +201,9 @@ length, and whether the line after it is still found.
 static
 bool
 d_tests_smtp_edge_line(
-    size_t            _capacity,
+    size_t             _capacity,
     enum dj_smtp_error _status,
-    size_t            _length
+    size_t             _length
 )
 {
     static char              line[D_SMTP_READER_BUFFER + 8u] = { 0 };
@@ -244,9 +244,9 @@ line after it is still found.
 static
 bool
 d_tests_smtp_spilled_line(
-    size_t            _capacity,
+    size_t             _capacity,
     enum dj_smtp_error _status,
-    size_t            _length
+    size_t             _length
 )
 {
     static char              bytes[D_SMTP_READER_BUFFER] = { 0 };
@@ -439,10 +439,10 @@ read with `_status`, giving up `_held` and holding nothing more, and keep
 static
 bool
 d_tests_smtp_reader_cause(
-    const char*       _script,
-    bool              _lies,
+    const char*        _script,
+    bool               _lies,
     enum dj_smtp_error _status,
-    const char*       _held,
+    const char*        _held,
     enum dj_net_error  _cause
 )
 {

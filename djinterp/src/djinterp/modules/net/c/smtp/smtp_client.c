@@ -113,8 +113,8 @@ static
 enum dj_smtp_error
 d_internal_smtp_send(
     struct dj_smtp_client* _client,
-    const void*           _data,
-    size_t                _length
+    const void*            _data,
+    size_t                 _length
 )
 {
     const enum dj_net_error written =
@@ -144,7 +144,7 @@ enum dj_smtp_error
 d_internal_smtp_compose(
     struct dj_smtp_buffer*     _buffer,
     const struct dj_pack_text* _parts,
-    size_t                    _count
+    size_t                     _count
 )
 {
     const size_t saved = _buffer->length;
@@ -228,9 +228,9 @@ static
 enum dj_smtp_error
 d_internal_smtp_exchange(
     struct dj_smtp_client* _client,
-    const char*           _line,
-    size_t                _length,
-    unsigned int          _class
+    const char*            _line,
+    size_t                 _length,
+    unsigned int           _class
 )
 {
     const enum dj_smtp_error sent = d_internal_smtp_send(_client,
@@ -261,8 +261,8 @@ static
 enum dj_smtp_error
 d_internal_smtp_command(
     struct dj_smtp_client* _client,
-    const char*           _line,
-    unsigned int          _class
+    const char*            _line,
+    unsigned int           _class
 )
 {
     return d_internal_smtp_exchange(_client,
@@ -341,7 +341,7 @@ static
 enum dj_smtp_error
 d_internal_smtp_set_helo(
     struct dj_smtp_client* _client,
-    const char*           _domain
+    const char*            _domain
 )
 {
     if (!_domain)
@@ -375,7 +375,7 @@ enum dj_smtp_error
 d_smtp_client_attach(
     struct dj_smtp_client*    _client,
     struct dj_net_connection* _connection,
-    bool                     _secure
+    bool                      _secure
 )
 {
     struct dj_smtp_client_attach_options options = { .secure = false };
@@ -514,7 +514,7 @@ static
 enum dj_smtp_error
 d_internal_smtp_greet(
     struct dj_smtp_client* _client,
-    bool                  _extended
+    bool                   _extended
 )
 {
     char                              storage[D_SMTP_COMMAND_LINE_MAX] = { 0 };
@@ -575,7 +575,7 @@ READY says hello again, as after STARTTLS.
 enum dj_smtp_error
 d_smtp_client_hello(
     struct dj_smtp_client* _client,
-    const char*           _domain
+    const char*            _domain
 )
 {
     // parameter validation first
@@ -700,7 +700,7 @@ enum dj_smtp_error
 d_internal_smtp_secure(
     struct dj_smtp_client*       _client,
     const struct dj_tls_context* _tls,
-    const char*                 _server_name
+    const char*                  _server_name
 )
 {
     const char* const        name   = (_server_name) ? _server_name : "";
@@ -756,7 +756,7 @@ enum dj_smtp_error
 d_smtp_client_starttls(
     struct dj_smtp_client*       _client,
     const struct dj_tls_context* _tls,
-    const char*                 _server_name
+    const char*                  _server_name
 )
 {
     // parameter validation first
@@ -832,10 +832,10 @@ static
 enum dj_smtp_error
 d_internal_smtp_auth_respond(
     struct dj_smtp_client* _client,
-    const char*           _prefix,
-    const void*           _data,
-    size_t                _length,
-    unsigned int          _class
+    const char*            _prefix,
+    const void*            _data,
+    size_t                 _length,
+    unsigned int           _class
 )
 {
     char                 storage[D_SMTP_LINE_MAX] = { 0 };
@@ -1286,8 +1286,8 @@ static
 enum dj_smtp_error
 d_internal_smtp_mail_parameters(
     const struct dj_smtp_envelope* _envelope,
-    bool                          _sized,
-    size_t                        _size,
+    bool                           _sized,
+    size_t                         _size,
     struct dj_smtp_buffer*         _line
 )
 {
@@ -1337,7 +1337,7 @@ enum dj_smtp_error
 d_internal_smtp_build_mail(
     const struct dj_smtp_client*   _client,
     const struct dj_smtp_envelope* _envelope,
-    size_t                        _size,
+    size_t                         _size,
     struct dj_smtp_buffer*         _line
 )
 {
@@ -1395,8 +1395,8 @@ d_internal_smtp_build_rcpt
 static
 enum dj_smtp_error
 d_internal_smtp_build_rcpt(
-    const char*           _recipient,
-    bool                  _utf8,
+    const char*            _recipient,
+    bool                   _utf8,
     struct dj_smtp_buffer* _line
 )
 {
@@ -1431,7 +1431,7 @@ enum dj_smtp_error
 d_smtp_client_mail(
     struct dj_smtp_client*         _client,
     const struct dj_smtp_envelope* _envelope,
-    size_t                        _size
+    size_t                         _size
 )
 {
     // parameter validation first
@@ -1484,7 +1484,7 @@ Each recipient accepted is counted: LMTP answers the data once for each.
 enum dj_smtp_error
 d_smtp_client_rcpt(
     struct dj_smtp_client* _client,
-    const char*           _recipient
+    const char*            _recipient
 )
 {
     // parameter validation first
@@ -1778,8 +1778,8 @@ d_smtp_client_data
 enum dj_smtp_error
 d_smtp_client_data(
     struct dj_smtp_client* _client,
-    const char*           _message,
-    size_t                _length
+    const char*            _message,
+    size_t                 _length
 )
 {
     return d_smtp_client_data_replies(_client,
@@ -1937,7 +1937,7 @@ enum dj_smtp_error
 d_internal_smtp_open_serial(
     struct dj_smtp_client*         _client,
     const struct dj_smtp_envelope* _envelope,
-    size_t                        _size,
+    size_t                         _size,
     struct dj_smtp_send_report*    _report
 )
 {
@@ -2033,7 +2033,7 @@ enum dj_smtp_error
 d_internal_smtp_send_batch(
     struct dj_smtp_client*         _client,
     const struct dj_smtp_envelope* _envelope,
-    size_t                        _size
+    size_t                         _size
 )
 {
     char                 batch_storage[D_INTERNAL_SMTP_CHUNK] = { 0 };
@@ -2097,7 +2097,7 @@ static
 enum dj_smtp_error
 d_internal_smtp_read_pipelined(
     struct dj_smtp_client*            _client,
-    size_t                           _count,
+    size_t                            _count,
     struct dj_smtp_send_report*       _report,
     struct dj_internal_smtp_pipeline* _tally
 )
@@ -2149,7 +2149,7 @@ enum dj_smtp_error
 d_internal_smtp_open_pipelined(
     struct dj_smtp_client*         _client,
     const struct dj_smtp_envelope* _envelope,
-    size_t                        _size,
+    size_t                         _size,
     struct dj_smtp_send_report*    _report
 )
 {
@@ -2220,7 +2220,7 @@ enum dj_smtp_error
 d_internal_smtp_check_envelope(
     const struct dj_smtp_client*   _client,
     const struct dj_smtp_envelope* _envelope,
-    size_t                        _size
+    size_t                         _size
 )
 {
     char                 storage[D_SMTP_LINE_MAX] = { 0 };
@@ -2258,8 +2258,8 @@ enum dj_smtp_error
 d_smtp_client_send(
     struct dj_smtp_client*         _client,
     const struct dj_smtp_envelope* _envelope,
-    const char*                   _message,
-    size_t                        _length,
+    const char*                    _message,
+    size_t                         _length,
     struct dj_smtp_send_report*    _report
 )
 {

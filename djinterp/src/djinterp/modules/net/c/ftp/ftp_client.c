@@ -53,9 +53,9 @@ D_STATIC
 enum dj_ftp_io
 d_ftp_internal_client_plain_read(
     struct dj_ftp_connection* _connection,
-    void*                    _buffer,
-    size_t                   _capacity,
-    size_t*                  _out_read
+    void*                     _buffer,
+    size_t                    _capacity,
+    size_t*                   _out_read
 )
 {
     const struct dj_net_io_result result =
@@ -86,8 +86,8 @@ D_STATIC
 enum dj_ftp_io
 d_ftp_internal_client_plain_write(
     struct dj_ftp_connection* _connection,
-    const void*              _data,
-    size_t                   _size
+    const void*               _data,
+    size_t                    _size
 )
 {
     const unsigned char* const bytes = (const unsigned char*)_data;
@@ -134,9 +134,9 @@ enum dj_ftp_io
 d_ftp_internal_client_read(
     struct dj_ftp_client*     _client,
     struct dj_ftp_connection* _connection,
-    void*                    _buffer,
-    size_t                   _capacity,
-    size_t*                  _out_read
+    void*                     _buffer,
+    size_t                    _capacity,
+    size_t*                   _out_read
 )
 {
     // without the layer, the connection itself
@@ -165,8 +165,8 @@ enum dj_ftp_io
 d_ftp_internal_client_write(
     struct dj_ftp_client*     _client,
     struct dj_ftp_connection* _connection,
-    const void*              _data,
-    size_t                   _size
+    const void*               _data,
+    size_t                    _size
 )
 {
     // without the layer, the connection itself
@@ -336,8 +336,8 @@ enum dj_ftp_error
 d_ftp_internal_client_dial(
     struct dj_ftp_client*     _client,
     struct dj_ftp_connection* _connection,
-    const char*              _host,
-    uint16_t                 _port,
+    const char*               _host,
+    uint16_t                  _port,
     enum dj_ftp_error         _lost
 )
 {
@@ -557,7 +557,7 @@ enum dj_ftp_error
 d_ftp_internal_client_send(
     struct dj_ftp_client* _client,
     enum dj_ftp_command   _command,
-    const char*          _argument
+    const char*           _argument
 )
 {
     char                line[D_FTP_CLIENT_LINE_SIZE] = { 0 };
@@ -602,7 +602,7 @@ enum dj_ftp_error
 d_ftp_internal_client_exchange(
     struct dj_ftp_client* _client,
     enum dj_ftp_command   _command,
-    const char*          _argument
+    const char*           _argument
 )
 {
     enum dj_ftp_error error = d_ftp_internal_client_send(_client,
@@ -904,8 +904,8 @@ misconfigured one fails here instead of verifying less than asked.
 enum dj_ftp_error
 d_ftp_client_connect(
     struct dj_ftp_client* _client,
-    const char*          _host,
-    uint16_t             _port
+    const char*           _host,
+    uint16_t              _port
 )
 {
     // parameter validation
@@ -1244,7 +1244,7 @@ enum dj_ftp_error
 d_ftp_client_command(
     struct dj_ftp_client* _client,
     enum dj_ftp_command   _command,
-    const char*          _argument
+    const char*           _argument
 )
 {
     // parameter validation

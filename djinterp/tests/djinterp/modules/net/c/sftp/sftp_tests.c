@@ -1515,10 +1515,10 @@ static
 void
 fc_make(
     struct dj_tests_sftp_failing* _f,
-    const unsigned char*         _data,
-    size_t                       _size,
+    const unsigned char*          _data,
+    size_t                        _size,
     enum dj_net_error             _read_error,
-    size_t                       _budget,
+    size_t                        _budget,
     enum dj_net_error             _write_error
 )
 {
@@ -1545,7 +1545,7 @@ static
 void
 fc_open_fails(
     enum dj_net_error  _read_error,
-    size_t            _budget,
+    size_t             _budget,
     enum dj_net_error  _write_error,
     enum dj_sftp_error _expected,
     enum dj_net_error  _cause
@@ -1980,7 +1980,7 @@ on_entry
 static
 enum dj_sftp_error
 on_entry(
-    void*                     _c,
+    void*                      _c,
     const struct dj_sftp_name* _e
 )
 {
@@ -2739,7 +2739,7 @@ on_real_entry
 static
 enum dj_sftp_error
 on_real_entry(
-    void*                     _c,
+    void*                      _c,
     const struct dj_sftp_name* _e
 )
 {

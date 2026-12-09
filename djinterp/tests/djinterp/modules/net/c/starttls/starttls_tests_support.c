@@ -34,7 +34,7 @@ static
 enum dj_starttls_error
 d_tests_starttls_smtp_request(
     struct dj_starttls_session* _session,
-    void*                      _context
+    void*                       _context
 )
 {
     struct dj_tests_starttls_smtp* smtp = _context;
@@ -59,7 +59,7 @@ static
 enum dj_starttls_error
 d_tests_starttls_smtp_reply(
     struct dj_starttls_session* _session,
-    void*                      _context,
+    void*                       _context,
     enum dj_starttls_reply*     _reply
 )
 {

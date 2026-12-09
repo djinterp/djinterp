@@ -199,7 +199,7 @@ and the TLS and net errors behind it.
 static
 void
 report(
-    const char*                _label,
+    const char*                 _label,
     const struct dj_ftp_client* _c,
     enum dj_ftp_error           _e
 )

@@ -102,8 +102,8 @@ static
 enum dj_smtp_error
 d_internal_smtp_send(
     struct dj_internal_smtp_session* _session,
-    const void*                     _data,
-    size_t                          _length
+    const void*                      _data,
+    size_t                           _length
 )
 {
     const enum dj_net_error written =
@@ -129,9 +129,9 @@ static
 enum dj_smtp_error
 d_internal_smtp_respond(
     struct dj_internal_smtp_session* _session,
-    unsigned int                    _code,
-    const char*                     _status,
-    const char*                     _text
+    unsigned int                     _code,
+    const char*                      _status,
+    const char*                      _text
 )
 {
     char                 text_storage[D_SMTP_REPLY_TEXT_MAX]  = { 0 };
@@ -189,9 +189,9 @@ static
 enum dj_smtp_error
 d_internal_smtp_fault(
     struct dj_internal_smtp_session* _session,
-    unsigned int                    _code,
-    const char*                     _status,
-    const char*                     _text
+    unsigned int                     _code,
+    const char*                      _status,
+    const char*                      _text
 )
 {
     _session->errors += 1;
@@ -272,9 +272,9 @@ static
 enum dj_smtp_error
 d_internal_smtp_join(
     struct dj_smtp_buffer* _buffer,
-    const char*           _first,
-    const char*           _second,
-    const char*           _third
+    const char*            _first,
+    const char*            _second,
+    const char*            _third
 )
 {
     const char* const parts[3] = { _first, _second, _third };
@@ -428,7 +428,7 @@ enum dj_smtp_error
 d_internal_smtp_on_hello(
     struct dj_internal_smtp_session* _session,
     const struct dj_smtp_command*    _command,
-    bool                            _extended
+    bool                             _extended
 )
 {
     const size_t             length   = _command->argument_length;
@@ -603,8 +603,8 @@ empty initial response (RFC 4954 section 4), and anything else is base64.
 static
 enum dj_smtp_error
 d_internal_smtp_sasl_decode(
-    const char*           _text,
-    size_t                _length,
+    const char*            _text,
+    size_t                 _length,
     struct dj_smtp_buffer* _buffer
 )
 {
@@ -633,7 +633,7 @@ static
 enum dj_smtp_error
 d_internal_smtp_sasl_read(
     struct dj_internal_smtp_session* _session,
-    const char*                     _challenge,
+    const char*                      _challenge,
     struct dj_smtp_buffer*           _buffer
 )
 {
@@ -713,8 +713,8 @@ static
 enum dj_smtp_error
 d_internal_smtp_verify(
     struct dj_internal_smtp_session* _session,
-    const char*                     _user,
-    const char*                     _secret
+    const char*                      _user,
+    const char*                      _secret
 )
 {
     const struct dj_smtp_server_handler* handler = _session->handler;
@@ -804,8 +804,8 @@ static
 enum dj_smtp_error
 d_internal_smtp_auth_plain(
     struct dj_internal_smtp_session* _session,
-    const char*                     _initial,
-    size_t                          _length
+    const char*                      _initial,
+    size_t                           _length
 )
 {
     char                 storage[D_SMTP_LINE_MAX] = { 0 };
@@ -841,8 +841,8 @@ static
 enum dj_smtp_error
 d_internal_smtp_auth_login(
     struct dj_internal_smtp_session* _session,
-    const char*                     _initial,
-    size_t                          _length
+    const char*                      _initial,
+    size_t                           _length
 )
 {
     char                 user_storage[D_INTERNAL_SMTP_USER_MAX] = { 0 };

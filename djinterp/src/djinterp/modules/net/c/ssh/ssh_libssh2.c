@@ -192,7 +192,7 @@ D_STATIC
 enum dj_ssh_error
 d_ssh_internal_libssh2_fail(
     struct dj_ssh_internal_libssh2* _engine,
-    int                            _code
+    int                             _code
 )
 {
     char* message = NULL;
@@ -259,8 +259,8 @@ D_STATIC
 enum dj_ssh_error
 d_ssh_internal_libssh2_prefer(
     struct dj_ssh_internal_libssh2* _engine,
-    int                            _method,
-    const char*                    _list
+    int                             _method,
+    const char*                     _list
 )
 {
     if (!_list)
@@ -303,7 +303,7 @@ D_STATIC
 enum dj_ssh_error
 d_ssh_internal_libssh2_prefer_kex(
     struct dj_ssh_internal_libssh2* _engine,
-    const char*                    _list
+    const char*                     _list
 )
 {
     enum dj_ssh_error status =
@@ -419,8 +419,8 @@ D_STATIC
 enum dj_ssh_error
 d_ssh_internal_libssh2_create(
     const struct dj_ssh_algorithms* _algorithms,
-    unsigned int                   _timeout_ms,
-    void**                         _handle
+    unsigned int                    _timeout_ms,
+    void**                          _handle
 )
 {
     *_handle = NULL;
@@ -475,7 +475,7 @@ libssh2 classifies it.
 D_STATIC
 enum dj_ssh_error
 d_ssh_internal_libssh2_handshake(
-    void*        _handle,
+    void*         _handle,
     dj_ssh_socket _socket
 )
 {
@@ -684,8 +684,8 @@ D_STATIC
 enum dj_ssh_error
 d_ssh_internal_libssh2_try_identities(
     struct dj_ssh_internal_libssh2* _engine,
-    LIBSSH2_AGENT*                 _agent,
-    const char*                    _user
+    LIBSSH2_AGENT*                  _agent,
+    const char*                     _user
 )
 {
     struct libssh2_agent_publickey* previous = NULL;
@@ -1077,11 +1077,11 @@ d_ssh_internal_libssh2_channel_read
 D_STATIC
 enum dj_ssh_error
 d_ssh_internal_libssh2_channel_read(
-    void*             _channel,
+    void*              _channel,
     enum dj_ssh_stream _stream,
-    void*             _buffer,
-    size_t            _capacity,
-    size_t*           _received
+    void*              _buffer,
+    size_t             _capacity,
+    size_t*            _received
 )
 {
     struct dj_ssh_internal_libssh2_channel* const wrapper = _channel;

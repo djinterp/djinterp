@@ -784,7 +784,7 @@ bool
 d_net_digest_compute(
     enum dj_net_digest_kind _kind,
     struct dj_pack_bytes    _data,
-    uint8_t*               _out
+    uint8_t*                _out
 )
 {
     struct dj_net_digest digest = { 0 };
@@ -809,10 +809,10 @@ D_STATIC
 bool
 d_internal_net_hmac_pass(
     enum dj_net_digest_kind _kind,
-    const uint8_t*         _key,
-    uint8_t                _pad,
+    const uint8_t*          _key,
+    uint8_t                 _pad,
     struct dj_pack_bytes    _data,
-    uint8_t*               _out
+    uint8_t*                _out
 )
 {
     uint8_t             padded[D_NET_DIGEST_BLOCK_SIZE] = { 0 };
@@ -851,7 +851,7 @@ d_net_hmac(
     enum dj_net_digest_kind _kind,
     struct dj_pack_bytes    _key,
     struct dj_pack_bytes    _data,
-    uint8_t*               _out
+    uint8_t*                _out
 )
 {
     // parameter validation

@@ -132,7 +132,7 @@ d_tests_http1_request(
     struct dj_pack_text      _text,
     struct dj_http1_request* _out,
     struct dj_http1_field*   _items,
-    size_t*                 _consumed
+    size_t*                  _consumed
 )
 {
     struct dj_http1_parser parser = { .line = 0u };
@@ -160,7 +160,7 @@ d_tests_http1_response(
     struct dj_pack_text       _text,
     struct dj_http1_response* _out,
     struct dj_http1_field*    _items,
-    size_t*                  _consumed
+    size_t*                   _consumed
 )
 {
     struct dj_http1_parser parser = { .line = 0u };

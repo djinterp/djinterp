@@ -67,7 +67,7 @@ enum dj_smtp_error
 d_tests_smtp_pipelined_run(
     struct dj_smtp_client*      _client,
     struct dj_tests_net_peer*   _peer,
-    const char*                _message,
+    const char*                 _message,
     struct dj_smtp_send_report* _report
 )
 {

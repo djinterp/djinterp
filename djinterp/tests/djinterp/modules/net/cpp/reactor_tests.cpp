@@ -50,8 +50,8 @@ NS_INTERNAL
     struct remover
     {
         remover(
-            net::reactor*      _reactor,
-            int*               _calls,
+            net::reactor*           _reactor,
+            int*                    _calls,
             net::event_mask::value* _seen
         )
             : owner(_reactor),

@@ -165,7 +165,7 @@ d_internal_smtp_close(
     struct dj_smtp_reader*        _reader,
     struct dj_internal_smtp_line* _line,
     const struct dj_net_line*     _found,
-    size_t*                      _length
+    size_t*                       _length
 )
 {
     d_internal_smtp_keep(_line,
@@ -190,9 +190,9 @@ was held of the line, which is terminated and reported.
 enum dj_smtp_error
 d_smtp_reader_line(
     struct dj_smtp_reader* _reader,
-    char*                 _line,
-    size_t                _capacity,
-    size_t*               _length
+    char*                  _line,
+    size_t                 _capacity,
+    size_t*                _length
 )
 {
     // parameter validation first

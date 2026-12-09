@@ -1016,8 +1016,8 @@ endpoint as UNSUPPORTED, as tcp.h says, leaving no path behind.
 static
 bool
 d_tests_tcp_unix_refused(
-    const char*             _test,
-    struct dj_test_suite*   _suite
+    const char*           _test,
+    struct dj_test_suite* _suite
 )
 {
     struct dj_tcp_listener   listener   = { .socket = D_TCP_SOCKET_INVALID };

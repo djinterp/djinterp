@@ -573,8 +573,8 @@ bool
 d_tests_starttls_pair_of(
     struct dj_tls_context* _client_tls,
     struct dj_tls_context* _server_tls,
-    const char*           _cert_file,
-    const char*           _key_file,
+    const char*            _cert_file,
+    const char*            _key_file,
     enum dj_tls_version    _min_version
 )
 {

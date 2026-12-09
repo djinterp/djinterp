@@ -244,7 +244,7 @@ d_ftp_command_format
 enum dj_ftp_error
 d_ftp_command_format(
     enum dj_ftp_command   _command,
-    const char*          _argument,
+    const char*           _argument,
     struct dj_ftp_buffer* _out
 )
 {
@@ -268,8 +268,8 @@ lands whole or not at all.
 */
 enum dj_ftp_error
 d_ftp_command_format_raw(
-    const char*          _verb,
-    const char*          _argument,
+    const char*           _verb,
+    const char*           _argument,
     struct dj_ftp_buffer* _out
 )
 {
@@ -334,8 +334,8 @@ of spaces - a file name, say - survives intact after that one separator.
 */
 enum dj_ftp_error
 d_ftp_command_parse(
-    const char*                _line,
-    size_t                     _length,
+    const char*                 _line,
+    size_t                      _length,
     struct dj_ftp_command_line* _out
 )
 {

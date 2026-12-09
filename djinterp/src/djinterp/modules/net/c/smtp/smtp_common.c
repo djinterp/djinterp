@@ -370,8 +370,8 @@ anything, so a failed append leaves the buffer exactly as it was.
 enum dj_smtp_error
 d_smtp_buffer_append(
     struct dj_smtp_buffer* _buffer,
-    const void*           _data,
-    size_t                _length
+    const void*            _data,
+    size_t                 _length
 )
 {
     // parameter validation first
@@ -410,7 +410,7 @@ before it is measured.
 enum dj_smtp_error
 d_smtp_buffer_append_text(
     struct dj_smtp_buffer* _buffer,
-    const char*           _text
+    const char*            _text
 )
 {
     // parameter validation first
@@ -432,7 +432,7 @@ appends the digits.
 enum dj_smtp_error
 d_smtp_buffer_append_number(
     struct dj_smtp_buffer* _buffer,
-    size_t                _value
+    size_t                 _value
 )
 {
     char      digits[32] = { 0 };
@@ -606,8 +606,8 @@ from the first line, and requires later lines to repeat that code.
 enum dj_smtp_error
 d_smtp_reply_feed(
     struct dj_smtp_reply* _reply,
-    const char*          _line,
-    size_t               _length
+    const char*           _line,
+    size_t                _length
 )
 {
     // parameter validation first
@@ -822,10 +822,10 @@ static
 enum dj_smtp_error
 d_internal_smtp_reply_append(
     struct dj_smtp_buffer* _buffer,
-    const char*           _head,
-    size_t                _head_size,
-    const char*           _text,
-    size_t                _length
+    const char*            _head,
+    size_t                 _head_size,
+    const char*            _text,
+    size_t                 _length
 )
 {
     enum dj_smtp_error result = (_head_size > 0)
@@ -859,9 +859,9 @@ buffer back to its length on entry, so callers never send half a reply.
 enum dj_smtp_error
 d_smtp_reply_format(
     struct dj_smtp_buffer*       _buffer,
-    unsigned int                _code,
+    unsigned int                 _code,
     const struct dj_smtp_status* _status,
-    const char*                 _text
+    const char*                  _text
 )
 {
     // parameter validation first
@@ -1609,8 +1609,8 @@ leading and trailing spaces removed.
 */
 enum dj_smtp_error
 d_smtp_command_parse(
-    const char*            _line,
-    size_t                 _length,
+    const char*             _line,
+    size_t                  _length,
     struct dj_smtp_command* _command
 )
 {
@@ -1740,10 +1740,10 @@ parameters, separated from the path by at least one space, or none.
 static
 enum dj_smtp_error
 d_internal_smtp_path_store(
-    const char*         _argument,
-    size_t              _length,
-    size_t              _address,
-    size_t              _close,
+    const char*          _argument,
+    size_t               _length,
+    size_t               _address,
+    size_t               _close,
     struct dj_smtp_path* _path
 )
 {
@@ -1779,9 +1779,9 @@ inside it is skipped. What follows the brackets is the parameters.
 */
 enum dj_smtp_error
 d_smtp_path_parse(
-    const char*         _argument,
-    size_t              _length,
-    const char*         _keyword,
+    const char*          _argument,
+    size_t               _length,
+    const char*          _keyword,
     struct dj_smtp_path* _path
 )
 {
@@ -1907,8 +1907,8 @@ buffer is as it was.
 enum dj_smtp_error
 d_smtp_buffer_append_base64(
     struct dj_smtp_buffer* _buffer,
-    const void*           _data,
-    size_t                _length
+    const void*            _data,
+    size_t                 _length
 )
 {
     // parameter validation first
@@ -1956,8 +1956,8 @@ the whole text before writing, so a refusal leaves the buffer untouched.
 enum dj_smtp_error
 d_smtp_buffer_append_from_base64(
     struct dj_smtp_buffer* _buffer,
-    const char*           _text,
-    size_t                _length
+    const char*            _text,
+    size_t                 _length
 )
 {
     // parameter validation first

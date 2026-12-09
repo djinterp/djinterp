@@ -238,8 +238,8 @@ parameters; the reply's own "Features:" and "End" lines match no name.
 */
 enum dj_ftp_error
 d_ftp_features_parse(
-    const char*            _text,
-    size_t                 _length,
+    const char*             _text,
+    size_t                  _length,
     struct dj_ftp_features* _out
 )
 {

@@ -470,8 +470,8 @@ bool
 d_tests_ssh_view_write_fails(
     enum dj_ssh_error _status,
     enum dj_net_error _reported,
-    bool             _fatal,
-    bool             _eof
+    bool              _fatal,
+    bool              _eof
 )
 {
     struct dj_tests_ssh_fixture fixture = { .channel.exit_status = 0 };

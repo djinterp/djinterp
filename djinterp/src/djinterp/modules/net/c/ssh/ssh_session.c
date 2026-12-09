@@ -209,7 +209,7 @@ enum dj_ssh_error
 d_ssh_internal_copy_strings(
     struct dj_ssh_session*       _session,
     const struct dj_ssh_options* _options,
-    const char*                 _known_hosts
+    const char*                  _known_hosts
 )
 {
     const struct dj_ssh_algorithms* const lists = &_options->algorithms;
@@ -405,7 +405,7 @@ enum dj_ssh_error
 d_ssh_internal_fail(
     struct dj_ssh_session* _session,
     enum dj_ssh_error      _status,
-    const char*           _detail
+    const char*            _detail
 )
 {
     _session->state = D_SSH_STATE_FAILED;
@@ -484,10 +484,10 @@ D_STATIC
 enum dj_ssh_error
 d_ssh_internal_scan_host(
     const struct dj_ssh_session* _session,
-    const unsigned char*        _key,
-    size_t                      _key_size,
+    const unsigned char*         _key,
+    size_t                       _key_size,
     enum dj_ssh_host_match*      _match,
-    char*                       _types
+    char*                        _types
 )
 {
     // filled before it is read, so left uninitialized (#111)
@@ -798,7 +798,7 @@ D_STATIC
 enum dj_ssh_error
 d_ssh_internal_accept_new(
     struct dj_ssh_session* _session,
-    const char**          _detail
+    const char**           _detail
 )
 {
     bool accept   = (_session->policy == D_SSH_HOST_KEY_ACCEPT_NEW);
@@ -853,7 +853,7 @@ D_STATIC
 enum dj_ssh_error
 d_ssh_internal_verify(
     struct dj_ssh_session* _session,
-    const char**          _detail
+    const char**           _detail
 )
 {
     // filled before it is read, so left uninitialized (#111)
@@ -992,7 +992,7 @@ d_ssh_init(
     struct dj_ssh_session*       _session,
     const struct dj_ssh_options* _options,
     dj_ssh_socket                _socket,
-    bool                        _owns
+    bool                         _owns
 )
 {
     if (!_session)
@@ -1111,7 +1111,7 @@ engine's session is released and an owned socket closed.
 enum dj_ssh_error
 d_ssh_disconnect(
     struct dj_ssh_session* _session,
-    const char*           _reason
+    const char*            _reason
 )
 {
     if (!_session)

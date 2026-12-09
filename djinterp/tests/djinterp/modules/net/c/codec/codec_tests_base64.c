@@ -58,10 +58,10 @@ was written.
 static
 bool
 d_tests_codec_decodes(
-    const char*            _text,
-    unsigned int           _flags,
+    const char*             _text,
+    unsigned int            _flags,
     enum dj_net_codec_error _expected,
-    const char*            _plain
+    const char*             _plain
 )
 {
     const struct dj_pack_text text       = { _text,

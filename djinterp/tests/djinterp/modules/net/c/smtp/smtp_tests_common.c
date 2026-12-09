@@ -127,7 +127,7 @@ static
 enum dj_smtp_error
 d_tests_smtp_feed(
     struct dj_smtp_reply* _reply,
-    const char*          _text
+    const char*           _text
 )
 {
     const char*       cursor = _text;

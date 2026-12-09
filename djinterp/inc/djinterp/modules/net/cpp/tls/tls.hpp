@@ -352,7 +352,7 @@ public:
     // `_engine` when first needed
     explicit
     tls_context(
-        role::value           _role,
+        role::value            _role,
         const ::dj_tls_engine* _engine = ::d_tls_engine_openssl()
     )
         : m_engine(_engine),

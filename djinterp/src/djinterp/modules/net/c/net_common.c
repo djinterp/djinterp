@@ -794,8 +794,8 @@ d_net_endpoint_format_parts(
     struct dj_pack_text  _host,
     dj_net_port          _port,
     enum dj_net_protocol _protocol,
-    char*               _buffer,
-    size_t              _capacity
+    char*                _buffer,
+    size_t               _capacity
 )
 {
     const size_t host_length = (d_net_text_is_valid(_host)) ? _host.length
@@ -1190,9 +1190,9 @@ alongside a failure are reported rather than lost.
 enum dj_net_error
 d_net_read_exactly(
     struct dj_net_connection* _connection,
-    void*                    _buffer,
-    size_t                   _size,
-    size_t*                  _out_read
+    void*                     _buffer,
+    size_t                    _size,
+    size_t*                   _out_read
 )
 {
     d_net_set_count(_out_read,
@@ -1245,9 +1245,9 @@ reporting why would repeat forever, so it ends the loop as CLOSED.
 enum dj_net_error
 d_net_write_all(
     struct dj_net_connection* _connection,
-    const void*              _data,
-    size_t                   _size,
-    size_t*                  _out_written
+    const void*               _data,
+    size_t                    _size,
+    size_t*                   _out_written
 )
 {
     d_net_set_count(_out_written,
@@ -1301,7 +1301,7 @@ enum dj_net_error
 d_net_read_all(
     struct dj_net_connection* _connection,
     struct dj_pack_sink       _sink,
-    size_t*                  _out_total
+    size_t*                   _out_total
 )
 {
     d_net_set_count(_out_total,
@@ -1356,7 +1356,7 @@ enum dj_net_error
 d_net_pump(
     struct dj_net_connection* _source,
     struct dj_net_connection* _sink,
-    size_t*                  _out_total
+    size_t*                   _out_total
 )
 {
     d_net_set_count(_out_total,
@@ -1415,9 +1415,9 @@ payload is never copied.
 enum dj_net_error
 d_net_write_frame(
     struct dj_net_connection* _connection,
-    const void*              _data,
-    size_t                   _size,
-    size_t                   _max
+    const void*               _data,
+    size_t                    _size,
+    size_t                    _max
 )
 {
     // parameter validation
@@ -1484,9 +1484,9 @@ any of the payload, then reads the payload straight into the buffer.
 enum dj_net_error
 d_net_read_frame(
     struct dj_net_connection* _connection,
-    void*                    _buffer,
-    size_t                   _capacity,
-    size_t*                  _out_length
+    void*                     _buffer,
+    size_t                    _capacity,
+    size_t*                   _out_length
 )
 {
     d_net_set_count(_out_length,
@@ -1541,7 +1541,7 @@ enum dj_net_error
 d_net_read_to_sink(
     struct dj_net_connection* _connection,
     struct dj_pack_sink       _sink,
-    size_t                   _length
+    size_t                    _length
 )
 {
     unsigned char chunk[D_NET_IO_CHUNK] = { 0 };
@@ -1587,8 +1587,8 @@ enum dj_net_error
 d_net_read_frame_sink(
     struct dj_net_connection* _connection,
     struct dj_pack_sink       _sink,
-    size_t                   _max,
-    size_t*                  _out_length
+    size_t                    _max,
+    size_t*                   _out_length
 )
 {
     d_net_set_count(_out_length,
@@ -1753,7 +1753,7 @@ D_STATIC
 struct dj_pack_text
 d_internal_net_ascii_trim(
     struct dj_pack_text _text,
-    bool (*_trimmed)(char _c)
+    bool                (*_trimmed)(char _c)
 )
 {
     struct dj_pack_text text = _text;

@@ -75,7 +75,7 @@ static
 enum dj_http_error
 d_http1_too_long(
     const struct dj_http1_parser* _parser,
-    size_t                       _line
+    size_t                        _line
 )
 {
     return (_line + _parser->start_line_max + 2u <= _parser->head_max + 1u)
@@ -93,8 +93,8 @@ static
 enum dj_http_error
 d_http1_limits_hold(
     const struct dj_http1_parser* _parser,
-    size_t                       _open,
-    size_t                       _total
+    size_t                        _open,
+    size_t                        _total
 )
 {
     // the start line, still open, already past its limit
@@ -122,9 +122,9 @@ enum dj_http_error
 d_http1_scan_line(
     struct dj_http1_parser* _parser,
     struct dj_pack_text     _data,
-    size_t                 _lf,
-    bool                   _skip,
-    size_t*                _end
+    size_t                  _lf,
+    bool                    _skip,
+    size_t*                 _end
 )
 {
     const size_t raw = _lf - _parser->line;
@@ -188,8 +188,8 @@ enum dj_http_error
 d_http1_scan(
     struct dj_http1_parser* _parser,
     struct dj_pack_text     _data,
-    bool                   _skip,
-    size_t*                _end
+    bool                    _skip,
+    size_t*                 _end
 )
 {
     // each complete line from where the scan stopped
@@ -313,7 +313,7 @@ static
 enum dj_http_error
 d_http1_parse_fields(
     struct dj_pack_text     _data,
-    size_t                 _pos,
+    size_t                  _pos,
     struct dj_http1_fields* _fields
 )
 {
@@ -637,7 +637,7 @@ d_http1_parse_request(
     struct dj_http1_parser*  _parser,
     struct dj_pack_text      _data,
     struct dj_http1_request* _out,
-    size_t*                 _consumed
+    size_t*                  _consumed
 )
 {
     // parameter validation
@@ -708,7 +708,7 @@ d_http1_parse_response(
     struct dj_http1_parser*   _parser,
     struct dj_pack_text       _data,
     struct dj_http1_response* _out,
-    size_t*                  _consumed
+    size_t*                   _consumed
 )
 {
     // parameter validation

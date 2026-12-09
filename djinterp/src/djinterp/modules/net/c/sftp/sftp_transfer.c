@@ -124,8 +124,8 @@ D_STATIC
 enum dj_sftp_error
 d_sftp_internal_client_acknowledge(
     struct dj_sftp_client* _client,
-    uint32_t*             _ids,
-    size_t*               _outstanding,
+    uint32_t*              _ids,
+    size_t*                _outstanding,
     enum dj_sftp_error*    _failure
 )
 {
@@ -248,9 +248,9 @@ enum dj_sftp_error
 d_sftp_internal_client_upload(
     struct dj_sftp_client*       _client,
     const struct dj_sftp_handle* _handle,
-    uint64_t                    _offset,
+    uint64_t                     _offset,
     dj_sftp_source_fn            _source,
-    void*                       _context
+    void*                        _context
 )
 {
     struct dj_sftp_internal_upload upload = { 0 };
@@ -346,9 +346,9 @@ enum dj_sftp_error
 d_sftp_client_write(
     struct dj_sftp_client*       _client,
     const struct dj_sftp_handle* _handle,
-    uint64_t                    _offset,
-    const void*                 _data,
-    size_t                      _size
+    uint64_t                     _offset,
+    const void*                  _data,
+    size_t                       _size
 )
 {
     struct dj_sftp_internal_memory memory = { _data, _size, 0u };
@@ -399,7 +399,7 @@ until the server has reported the file's end.
 D_STATIC
 enum dj_sftp_error
 d_sftp_internal_download_fill(
-    struct dj_sftp_client*           _client,
+    struct dj_sftp_client*            _client,
     struct dj_sftp_internal_download* _download
 )
 {
@@ -645,7 +645,7 @@ D_STATIC
 enum dj_sftp_error
 d_sftp_internal_download_advance(
     struct dj_sftp_internal_download* _download,
-    bool*                            _out_finished
+    bool*                             _out_finished
 )
 {
     // for as long as the head has nothing left to wait for
@@ -817,7 +817,7 @@ d_sftp_internal_client_download(
     struct dj_sftp_client*       _client,
     const struct dj_sftp_handle* _handle,
     dj_sftp_sink_fn              _sink,
-    void*                       _context
+    void*                        _context
 )
 {
     struct dj_sftp_internal_download download = { 0 };
@@ -863,9 +863,9 @@ whatever happened; its error counts only when the download succeeded.
 enum dj_sftp_error
 d_sftp_client_get(
     struct dj_sftp_client* _client,
-    const char*           _path,
+    const char*            _path,
     dj_sftp_sink_fn        _sink,
-    void*                 _context
+    void*                  _context
 )
 {
     struct dj_sftp_handle handle = { 0 };
@@ -917,10 +917,10 @@ is the last word on whether the data reached the disk.
 enum dj_sftp_error
 d_sftp_client_put(
     struct dj_sftp_client*           _client,
-    const char*                     _path,
+    const char*                      _path,
     const struct dj_sftp_attributes* _attributes,
     dj_sftp_source_fn                _source,
-    void*                           _context
+    void*                            _context
 )
 {
     struct dj_sftp_handle handle = { 0 };

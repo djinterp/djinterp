@@ -34,7 +34,7 @@ d_ftp_pathname_quote
 */
 enum dj_ftp_error
 d_ftp_pathname_quote(
-    const char*          _path,
+    const char*           _path,
     struct dj_ftp_buffer* _out
 )
 {
@@ -101,8 +101,8 @@ inside is one literal quote.
 */
 enum dj_ftp_error
 d_ftp_pathname_unquote(
-    const char*          _text,
-    size_t               _length,
+    const char*           _text,
+    size_t                _length,
     struct dj_ftp_buffer* _out
 )
 {
@@ -284,8 +284,8 @@ skips the base. Clamping ".." at the root is the whole security property.
 */
 enum dj_ftp_error
 d_ftp_path_resolve(
-    const char*          _base,
-    const char*          _path,
+    const char*           _base,
+    const char*           _path,
     struct dj_ftp_buffer* _out
 )
 {

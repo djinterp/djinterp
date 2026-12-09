@@ -299,9 +299,9 @@ enum dj_net_url_error
 d_net_url_resolve(
     const struct dj_net_url* _base,
     const struct dj_net_url* _reference,
-    char*                   _buffer,
-    size_t                  _capacity,
-    size_t*                 _length
+    char*                    _buffer,
+    size_t                   _capacity,
+    size_t*                  _length
 )
 {
     // parameter validation
@@ -557,9 +557,9 @@ where they cannot climb above a root.
 enum dj_net_url_error
 d_net_url_normalize(
     const struct dj_net_url* _url,
-    char*                   _buffer,
-    size_t                  _capacity,
-    size_t*                 _length
+    char*                    _buffer,
+    size_t                   _capacity,
+    size_t*                  _length
 )
 {
     // parameter validation

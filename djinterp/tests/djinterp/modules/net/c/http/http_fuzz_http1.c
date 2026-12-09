@@ -77,9 +77,9 @@ enum dj_http_error
 d_fuzz_http1_parse(
     struct dj_http1_parser*  _parser,
     struct dj_pack_text      _data,
-    bool                    _request,
+    bool                     _request,
     struct dj_http1_request* _out,
-    size_t*                 _consumed
+    size_t*                  _consumed
 )
 {
     struct dj_http1_response response = { .fields = _out->fields };
@@ -154,9 +154,9 @@ static
 enum dj_http_error
 d_fuzz_http1_pieces(
     const struct dj_fuzz_http1_setup* _setup,
-    bool                             _request,
+    bool                              _request,
     struct dj_http1_request*          _out,
-    size_t*                          _fed
+    size_t*                           _fed
 )
 {
     const struct dj_pack_text message = _setup->message;

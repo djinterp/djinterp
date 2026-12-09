@@ -64,10 +64,10 @@ static
 enum dj_net_url_error
 d_net_url_scan(
     struct dj_pack_text   _part,
-    size_t               _offset,
+    size_t                _offset,
     dj_net_url_allows     _allows,
     enum dj_net_url_error _refusal,
-    size_t*              _error_at
+    size_t*               _error_at
 )
 {
     // each character, an escape taken whole
@@ -396,8 +396,8 @@ enum dj_net_url_error
 d_net_url_take_scheme(
     struct dj_pack_text _text,
     struct dj_net_url*  _out,
-    size_t*            _pos,
-    size_t*            _error_at
+    size_t*             _pos,
+    size_t*             _error_at
 )
 {
     const size_t colon = d_net_url_find(_text,
@@ -449,9 +449,9 @@ enum dj_net_url_error
 d_net_url_take_port(
     struct dj_pack_text _text,
     struct dj_net_url*  _out,
-    size_t             _colon,
-    size_t             _end,
-    size_t*            _error_at
+    size_t              _colon,
+    size_t              _end,
+    size_t*             _error_at
 )
 {
     unsigned long value = 0u;
@@ -503,9 +503,9 @@ enum dj_net_url_error
 d_net_url_take_literal(
     struct dj_pack_text _text,
     struct dj_net_url*  _out,
-    size_t             _start,
-    size_t             _end,
-    size_t*            _error_at
+    size_t              _start,
+    size_t              _end,
+    size_t*             _error_at
 )
 {
     const size_t close = d_net_url_find_char(_text,
@@ -557,9 +557,9 @@ enum dj_net_url_error
 d_net_url_take_host(
     struct dj_pack_text _text,
     struct dj_net_url*  _out,
-    size_t             _start,
-    size_t             _end,
-    size_t*            _error_at
+    size_t              _start,
+    size_t              _end,
+    size_t*             _error_at
 )
 {
     // a bracketed literal
@@ -614,9 +614,9 @@ enum dj_net_url_error
 d_net_url_take_authority_body(
     struct dj_pack_text _text,
     struct dj_net_url*  _out,
-    size_t             _first,
-    size_t             _end,
-    size_t*            _error_at
+    size_t              _first,
+    size_t              _end,
+    size_t*             _error_at
 )
 {
     const size_t first = _first;
@@ -670,8 +670,8 @@ enum dj_net_url_error
 d_net_url_take_authority(
     struct dj_pack_text _text,
     struct dj_net_url*  _out,
-    size_t*            _pos,
-    size_t*            _error_at
+    size_t*             _pos,
+    size_t*             _error_at
 )
 {
     const size_t start = *_pos;
@@ -708,8 +708,8 @@ enum dj_net_url_error
 d_net_url_take_rest(
     struct dj_pack_text _text,
     struct dj_net_url*  _out,
-    size_t             _pos,
-    size_t*            _error_at
+    size_t              _pos,
+    size_t*             _error_at
 )
 {
     const size_t         path_end = d_net_url_find(_text,
@@ -775,7 +775,7 @@ enum dj_net_url_error
 d_net_url_parse(
     struct dj_pack_text _text,
     struct dj_net_url*  _out,
-    size_t*            _error_at
+    size_t*             _error_at
 )
 {
     // parameter validation
@@ -843,7 +843,7 @@ enum dj_net_url_error
 d_net_url_parse_authority(
     struct dj_pack_text _text,
     struct dj_net_url*  _out,
-    size_t*            _error_at
+    size_t*             _error_at
 )
 {
     // parameter validation
@@ -906,9 +906,9 @@ empty one.
 enum dj_net_url_error
 d_net_url_format(
     const struct dj_net_url* _url,
-    char*                   _buffer,
-    size_t                  _capacity,
-    size_t*                 _length
+    char*                    _buffer,
+    size_t                   _capacity,
+    size_t*                  _length
 )
 {
     // parameter validation

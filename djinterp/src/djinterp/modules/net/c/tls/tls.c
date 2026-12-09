@@ -1384,8 +1384,8 @@ parse goes through scratch storage, so a failure leaves _out untouched.
 enum dj_tls_error
 d_tls_ip_parse(
     struct dj_pack_text _text,
-    uint8_t            _out[D_TLS_IP_MAX],
-    size_t*            _out_length
+    uint8_t             _out[D_TLS_IP_MAX],
+    size_t*             _out_length
 )
 {
     uint8_t address[D_TLS_IP_MAX] = { 0 };
@@ -1685,10 +1685,10 @@ is written.
 enum dj_tls_error
 d_tls_alpn_encode(
     const struct dj_pack_text* _protocols,
-    size_t                    _count,
-    void*                     _out,
-    size_t                    _capacity,
-    size_t*                   _out_size
+    size_t                     _count,
+    void*                      _out,
+    size_t                     _capacity,
+    size_t*                    _out_size
 )
 {
     unsigned char*   out    = (unsigned char*)_out;
@@ -1761,7 +1761,7 @@ remaining length, so it cannot overflow however large the offset.
 enum dj_tls_error
 d_tls_alpn_next(
     struct dj_pack_bytes _list,
-    size_t*             _offset,
+    size_t*              _offset,
     struct dj_pack_text* _out_protocol
 )
 {
@@ -2095,7 +2095,7 @@ damaged bundle terminates.
 enum dj_tls_error
 d_tls_pem_next(
     struct dj_pack_text      _text,
-    size_t*                 _offset,
+    size_t*                  _offset,
     struct dj_tls_pem_block* _out
 )
 {
@@ -2174,9 +2174,9 @@ and reports the size even for a buffer too small; a malformed body leaves
 enum dj_tls_error
 d_tls_pem_decode(
     struct dj_pack_text _body,
-    void*              _out,
-    size_t             _capacity,
-    size_t*            _out_size
+    void*               _out,
+    size_t              _capacity,
+    size_t*             _out_size
 )
 {
     // parameter validation
@@ -2247,7 +2247,7 @@ d_tls_fingerprint_compute
 enum dj_tls_error
 d_tls_fingerprint_compute(
     struct dj_pack_bytes _der,
-    uint8_t             _out[D_TLS_FINGERPRINT_LENGTH]
+    uint8_t              _out[D_TLS_FINGERPRINT_LENGTH]
 )
 {
     // parameter validation
@@ -2313,7 +2313,7 @@ refused rather than half-read.
 enum dj_tls_error
 d_tls_fingerprint_parse(
     struct dj_pack_text _text,
-    uint8_t            _out[D_TLS_FINGERPRINT_LENGTH]
+    uint8_t             _out[D_TLS_FINGERPRINT_LENGTH]
 )
 {
     uint8_t            digest[D_TLS_FINGERPRINT_LENGTH] = { 0 };
@@ -2596,7 +2596,7 @@ d_tls_config_add_pin
 enum dj_tls_error
 d_tls_config_add_pin(
     struct dj_tls_config* _config,
-    const uint8_t        _fingerprint[D_TLS_FINGERPRINT_LENGTH]
+    const uint8_t         _fingerprint[D_TLS_FINGERPRINT_LENGTH]
 )
 {
     // parameter validation
@@ -2828,8 +2828,8 @@ static
 enum dj_tls_error
 d_internal_tls_engine_status(
     enum dj_tls_error _status,
-    bool             _may_want,
-    bool             _may_close
+    bool              _may_want,
+    bool              _may_close
 )
 {
     if ( (_status == D_TLS_OK)                               ||
@@ -3291,8 +3291,8 @@ static
 enum dj_tls_error
 d_internal_tls_sniff_input(
     struct dj_tls_session* _session,
-    const unsigned char*  _data,
-    size_t                _size
+    const unsigned char*   _data,
+    size_t                 _size
 )
 {
     size_t take = D_TLS_RECORD_HEADER_SIZE - _session->sniff_length;
@@ -3800,9 +3800,9 @@ static
 enum dj_tls_error
 d_internal_tls_read(
     struct dj_tls_session* _session,
-    void*                 _buffer,
-    size_t                _capacity,
-    size_t*               _out_read
+    void*                  _buffer,
+    size_t                 _capacity,
+    size_t*                _out_read
 )
 {
     const struct dj_tls_engine* engine = _session->context->engine;
@@ -3882,9 +3882,9 @@ static
 enum dj_tls_error
 d_internal_tls_write(
     struct dj_tls_session* _session,
-    const void*           _data,
-    size_t                _size,
-    size_t*               _out_written
+    const void*            _data,
+    size_t                 _size,
+    size_t*                _out_written
 )
 {
     const struct dj_tls_engine* engine = _session->context->engine;
@@ -4187,9 +4187,9 @@ the end of the stream even once this end has closed too.
 enum dj_tls_error
 d_tls_session_read(
     struct dj_tls_session* _session,
-    void*                 _buffer,
-    size_t                _capacity,
-    size_t*               _out_read
+    void*                  _buffer,
+    size_t                 _capacity,
+    size_t*                _out_read
 )
 {
     enum dj_tls_error status = D_TLS_OK;
@@ -4245,9 +4245,9 @@ a session never holds more than one write's worth unsent.
 enum dj_tls_error
 d_tls_session_write(
     struct dj_tls_session* _session,
-    const void*           _data,
-    size_t                _size,
-    size_t*               _out_written
+    const void*            _data,
+    size_t                 _size,
+    size_t*                _out_written
 )
 {
     enum dj_tls_error status = D_TLS_OK;
@@ -4308,9 +4308,9 @@ meets the blockage on its next write and reports it there.
 enum dj_tls_error
 d_tls_session_write_all(
     struct dj_tls_session* _session,
-    const void*           _data,
-    size_t                _size,
-    size_t*               _out_written
+    const void*            _data,
+    size_t                 _size,
+    size_t*                _out_written
 )
 {
     const unsigned char* data   = (const unsigned char*)_data;

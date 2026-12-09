@@ -210,9 +210,9 @@ d_tests_url_parse_cstr
 static
 enum dj_net_url_error
 d_tests_url_parse_cstr(
-    const char*       _text,
+    const char*        _text,
     struct dj_net_url* _out,
-    size_t*           _at
+    size_t*            _at
 )
 {
     return d_net_url_parse(d_tests_url_cstr(_text),
@@ -386,8 +386,8 @@ presence given.
 static
 bool
 d_tests_url_authority_ok(
-    const char*         _text,
-    const char*         _host,
+    const char*          _text,
+    const char*          _host,
     dj_net_port          _port,
     enum dj_net_url_host _kind
 )
@@ -411,9 +411,9 @@ d_tests_url_authority_refused
 static
 bool
 d_tests_url_authority_refused(
-    const char*          _text,
+    const char*           _text,
     enum dj_net_url_error _error,
-    size_t               _at
+    size_t                _at
 )
 {
     struct dj_net_url url   = { .port = 0u };
@@ -559,8 +559,8 @@ kind _kind.
 static
 size_t
 d_tests_url_count_valid(
-    const char* const*  _hosts,
-    size_t              _count,
+    const char* const*   _hosts,
+    size_t               _count,
     enum dj_net_url_host _kind
 )
 {
@@ -882,9 +882,9 @@ d_tests_url_encodes_to
 static
 bool
 d_tests_url_encodes_to(
-    const char*         _raw,
+    const char*          _raw,
     enum dj_net_url_part _part,
-    const char*         _expected
+    const char*          _expected
 )
 {
     size_t length = 0u;

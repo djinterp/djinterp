@@ -138,7 +138,7 @@ enum dj_smtp_error
 d_tests_smtp_open(
     struct dj_smtp_client*    _client,
     struct dj_net_connection* _connection,
-    bool                     _secure
+    bool                      _secure
 )
 {
     d_smtp_client_init(_client);
@@ -268,7 +268,7 @@ d_tests_smtp_serve(
     struct dj_net_connection*           _connection,
     const struct dj_smtp_server_config* _config,
     struct dj_tests_smtp_inbox*         _inbox,
-    bool                               _with_auth
+    bool                                _with_auth
 )
 {
     struct dj_smtp_server_handler handler = { .context = NULL };

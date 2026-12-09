@@ -33,10 +33,10 @@ buffer too small is refused untouched but for the NUL that leaves it empty.
 enum dj_net_codec_error
 d_net_hex_encode(
     struct dj_pack_bytes _data,
-    unsigned int        _flags,
-    char*               _text,
-    size_t              _capacity,
-    size_t*             _length
+    unsigned int         _flags,
+    char*                _text,
+    size_t               _capacity,
+    size_t*              _length
 )
 {
     // parameter validation
@@ -94,9 +94,9 @@ or a buffer too small leaves the buffer as it was.
 enum dj_net_codec_error
 d_net_hex_decode(
     struct dj_pack_text _text,
-    void*              _data,
-    size_t             _capacity,
-    size_t*            _size
+    void*               _data,
+    size_t              _capacity,
+    size_t*             _size
 )
 {
     // parameter validation

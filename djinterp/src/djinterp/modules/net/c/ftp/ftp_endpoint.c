@@ -367,8 +367,8 @@ parentheses, after '=', or bare, and some put other digits before it.
 */
 enum dj_ftp_error
 d_ftp_parse_pasv(
-    const char*            _text,
-    size_t                 _length,
+    const char*             _text,
+    size_t                  _length,
     struct dj_ftp_endpoint* _out
 )
 {
@@ -419,8 +419,8 @@ delimiter again; the closing ')' is not required, since some servers omit it.
 */
 enum dj_ftp_error
 d_ftp_parse_epsv(
-    const char*            _text,
-    size_t                 _length,
+    const char*             _text,
+    size_t                  _length,
     struct dj_ftp_endpoint* _out
 )
 {
@@ -485,8 +485,8 @@ d_ftp_parse_port
 */
 enum dj_ftp_error
 d_ftp_parse_port(
-    const char*            _text,
-    size_t                 _length,
+    const char*             _text,
+    size_t                  _length,
     struct dj_ftp_endpoint* _out
 )
 {
@@ -569,7 +569,7 @@ D_STATIC
 enum dj_ftp_error
 d_ftp_internal_eprt_store(
     const struct dj_pack_text* _fields,
-    uint64_t                  _protocol,
+    uint64_t                   _protocol,
     struct dj_ftp_endpoint*    _out
 )
 {
@@ -611,8 +611,8 @@ into exactly three fields: protocol, address, and port.
 */
 enum dj_ftp_error
 d_ftp_parse_eprt(
-    const char*            _text,
-    size_t                 _length,
+    const char*             _text,
+    size_t                  _length,
     struct dj_ftp_endpoint* _out
 )
 {

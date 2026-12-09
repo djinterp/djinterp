@@ -656,8 +656,8 @@ the version - so the header is read the same way for all of them.
 */
 enum dj_sftp_error
 d_sftp_packet_parse(
-    const void*           _data,
-    size_t                _size,
+    const void*            _data,
+    size_t                 _size,
     struct dj_sftp_packet* _out
 )
 {
@@ -700,7 +700,7 @@ older than it send neither, so each is read only if bytes remain.
 enum dj_sftp_error
 d_sftp_read_status(
     struct dj_ssh_reader* _reader,
-    uint32_t*            _out_code,
+    uint32_t*             _out_code,
     struct dj_pack_text*  _out_message
 )
 {
@@ -882,7 +882,7 @@ OpenSSH extensions) is not needed to use them.
 enum dj_sftp_error
 d_sftp_read_extensions(
     struct dj_ssh_reader* _reader,
-    uint32_t*            _out_extensions
+    uint32_t*             _out_extensions
 )
 {
     // parameter validation

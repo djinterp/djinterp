@@ -61,7 +61,7 @@ static
 bool
 d_tests_net_phrase_is(
     enum dj_net_error _error,
-    const char*      _expected
+    const char*       _expected
 )
 {
     return (strcmp(d_net_error_string(_error),

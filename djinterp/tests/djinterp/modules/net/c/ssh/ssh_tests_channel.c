@@ -234,8 +234,8 @@ static
 bool
 d_tests_ssh_refused_read(
     struct dj_ssh_channel* _channel,
-    void*                 _buffer,
-    size_t                _capacity,
+    void*                  _buffer,
+    size_t                 _capacity,
     enum dj_ssh_stream     _stream,
     enum dj_ssh_error      _expected
 )

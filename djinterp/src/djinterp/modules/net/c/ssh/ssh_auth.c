@@ -205,7 +205,7 @@ enum dj_ssh_error
 d_ssh_internal_try_methods(
     struct dj_ssh_session*           _session,
     const struct dj_ssh_credentials* _credentials,
-    const char*                     _methods
+    const char*                      _methods
 )
 {
     const struct dj_ssh_engine_vtable* const engine = _session->engine;
