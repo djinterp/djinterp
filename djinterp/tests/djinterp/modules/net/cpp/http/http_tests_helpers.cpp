@@ -256,7 +256,9 @@ split_urls()
 
 /*
 tests_http_helpers_names
-  The names to_string gives, and "" for an extension method.
+  Names.
+  Tests the following:
+  - DELETE's name, "" for an extension method, and HTTP/1.1's
 */
 static
 bool
@@ -275,8 +277,10 @@ tests_http_helpers_names()
 
 /*
 tests_http_helpers_lenient
-  Methods found by name without regard to case; no extension method is
-found.
+  Lenient method names.
+  Tests the following:
+  - a method found by name without regard to case
+  - no extension method found
 */
 static
 bool
@@ -296,7 +300,10 @@ tests_http_helpers_lenient()
 
 /*
 tests_http_helpers_tokens
-  Every method and scheme token, in any mix of case.
+  Every method and scheme token.
+  Tests the following:
+  - each method's token, in any mix of case, yields that method
+  - each scheme's token likewise, and other tokens yield unknown
 */
 static
 bool
@@ -311,7 +318,10 @@ tests_http_helpers_tokens()
 
 /*
 tests_http_helpers_statuses
-  The status classes, none below 100, and reason phrases.
+  Classes and phrases.
+  Tests the following:
+  - 404 a client error, 200 successful, and 99 none
+  - reason phrases by status and by code
 */
 static
 bool
@@ -334,7 +344,9 @@ tests_http_helpers_statuses()
 
 /*
 tests_http_helpers_tables
-  The constant namespaces hold http.h's literals.
+  Constant tables.
+  Tests the following:
+  - Accept, Content-Type and application/json as http.h has them
 */
 static
 bool
@@ -353,7 +365,10 @@ tests_http_helpers_tables()
 
 /*
 tests_http_helpers_headers
-  Header names match without regard to case.
+  Header lookup.
+  Tests the following:
+  - header names matching in any mix of ASCII case, and only so
+  - set_header replacing the first match in place, or appending
 */
 static
 bool
@@ -365,7 +380,12 @@ tests_http_helpers_headers()
 
 /*
 tests_http_helpers_urls
-  URLs split as RFC 3986 reads them.
+  URL splitting.
+  Tests the following:
+  - split_url reading IP literals and zones, userinfo, ports, queries and
+    fragments as RFC 3986 does
+  - a URL that does not parse, or has no authority, refused, the output left
+    alone
 */
 static
 bool

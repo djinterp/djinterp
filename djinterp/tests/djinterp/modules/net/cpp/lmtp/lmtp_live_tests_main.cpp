@@ -21,7 +21,9 @@
 
 /*
 tests_lmtp_live_without_int64
-  A run with nothing to test: one test, skipped, saying why.
+  Without a 64-bit integer type: nothing to test.
+  Tests the following:
+  - one test, skipped, saying why
 */
 static
 bool

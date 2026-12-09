@@ -156,8 +156,20 @@ start(
 
 /*
 tests_ftp_client_plain
-  Plain FTP: login, both callback styles, strings, listings, commands, quit.
-It runs past 75 lines because one session runs through every check.
+  Plain FTP: login, both callback styles, strings, listings, commands, quit. It
+  runs past 75 lines because one session runs through every check.
+  Tests the following:
+  - connect, unsecured and not yet logged in, then login
+  - hello.txt into a string, and big.bin into a callback, its size and checksum
+    right
+  - uploads from a temporary string, a non-const one and a const one, the last
+    arriving whole
+  - an MLSD listing that names hello.txt
+  - SIZE answered 213 with 24, DELE NOT_IMPLEMENTED, and PASV refused as an
+    argument
+  - a const, temporary sink refusing the data stops the transfer as LOCAL_ERROR,
+    and the session goes on
+  - QUIT disconnecting
 */
 static
 bool
@@ -248,7 +260,11 @@ tests_ftp_client_plain(void)
 
 /*
 tests_ftp_client_secure
-  Explicit FTPS with PROT P, through the toy engine: nothing in the clear.
+  Explicit FTPS, PROT P, through the toy engine.
+  Tests the following:
+  - connect securing the control connection, then login under protection P
+  - hello.txt back whole, and QUIT
+  - the server saw TLS data, no plain data, and no user in the clear
 */
 static
 bool
@@ -298,6 +314,8 @@ tests_ftp_client_secure(void)
 /*
 tests_ftp_client_active
   Active mode: the server connects back to the client's TCP listener.
+  Tests the following:
+  - connect, login, hello.txt back whole, and QUIT
 */
 static
 bool
@@ -327,8 +345,18 @@ tests_ftp_client_active(void)
 
 /*
 tests_ftp_client_errors
-  Errors are values: compared, switched on, converted, and described. It runs
-past 75 lines because each kind of error gets its own short check.
+  Errors as values: compared, switched on, converted, and described. It runs
+  past 75 lines because each kind of error gets its own short check.
+  Tests the following:
+  - login before connect BAD_SEQUENCE, an empty host refused, and a refused port
+    CONNECT with its net error, which a switch takes
+  - a wrong password LOGIN_DENIED, and close disconnecting
+  - error_string as d_ftp_error_string's, and to_net as d_ftp_error_to_net for
+    every error
+  - errors, security, protection and data modes to C and back
+  - a value-initialized error none
+  - the options' setters reaching the C options: ASCII, no UTF8, no peer
+    verification
 */
 static
 bool
@@ -416,7 +444,12 @@ tests_ftp_client_errors(void)
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 /*
 tests_ftp_client_lambdas
-  C++11: lambdas written in place, and the tier's compile-time guarantees.
+  C++11 lambdas and guarantees.
+  Tests the following:
+  - at compile time, a client cannot be copied, and an error is a plain
+    enumeration scoped in a struct
+  - big.bin counted by a lambda written in place, its size whole
+  - an upload from a lambda that fills each buffer, arriving whole
 */
 static
 bool
@@ -535,8 +568,9 @@ main(
 
 /*
 tests_ftp_client_without_int64
-  Below the 64-bit floor the clients compile to nothing, and so do the
-tests: one test, skipped, saying why.
+  Below the 64-bit floor the clients compile to nothing, and so do the tests.
+  Tests the following:
+  - one test, skipped, saying why
 */
 static
 bool

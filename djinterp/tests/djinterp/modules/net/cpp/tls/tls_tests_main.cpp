@@ -19,7 +19,9 @@
 
 /*
 tests_tls_without_int64
-  A run with nothing to test: one test, skipped, saying why.
+  Without a 64-bit integer type: nothing to test.
+  Tests the following:
+  - one test, skipped, saying why
 */
 static
 bool
@@ -62,7 +64,9 @@ tests_tls_without_int64_spec()
 
 /*
 tests_tls_without_engine
-  A run with nothing to test: one test, skipped, saying why.
+  Without an OpenSSL-family engine: nothing to test.
+  Tests the following:
+  - one test, skipped, saying why
 */
 static
 bool

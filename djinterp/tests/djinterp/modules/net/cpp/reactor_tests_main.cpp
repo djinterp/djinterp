@@ -20,7 +20,9 @@
 
 /*
 tests_reactor_without_epoll
-  A run with nothing to test: one test, skipped, saying why.
+  Without epoll: nothing to test.
+  Tests the following:
+  - one test, skipped, saying why
 */
 static
 bool

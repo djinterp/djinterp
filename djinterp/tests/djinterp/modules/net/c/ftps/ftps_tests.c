@@ -133,11 +133,17 @@ unsecured(
 
 /*
 t_adapter_tls
-  Checks d_ftps_client_init, d_ftps_client_tls_config,
-d_ftp_internal_client_failure, d_ftp_internal_client_read,
-d_ftp_internal_client_secure, d_ftp_internal_client_write,
-  It runs past 75 lines because one fixture's state runs through every
-check, and no cut leaves both halves whole.
+  The TLS adapter: securing a connection, and judging failures under TLS. It
+  runs past 75 lines because one fixture's state runs through every check, and
+  no cut leaves both halves whole.
+  Tests the following:
+  - skipped without the TLS engine
+  - a handshake whose transport times out: TIMED_OUT, no session, the TLS status
+    TRANSPORT, and the net error kept
+  - a handshake whose peer hangs up: TLS, its status TRUNCATED
+  - under TLS, a read's transport failure judged TIMED_OUT, with its net error
+  - under TLS, a write cut short by a reset judged CLOSED, the net error
+    CONNECTION_RESET
 */
 static
 void

@@ -148,9 +148,23 @@ feed(
 
 /*
 t_replies
-  Checks d_ftp_reply_parser_feed, d_ftp_reply_parser_init,
-  It runs past 75 lines because one fixture's state runs through every
-check, and no cut leaves both halves whole.
+  Replies: d_ftp_reply_parser_init and d_ftp_reply_parser_feed. It runs past 75
+  lines because one fixture's state runs through every check, and no cut leaves
+  both halves whole.
+  Tests the following:
+  - a one-line reply, every byte used
+  - a multi-line reply, its lines joined by newlines, fed whole or a byte at a
+    time
+  - two replies in one feed, taken one at a time
+  - Telnet commands dropped, and IAC IAC kept as one 0xff
+  - a last line ended by a bare LF, and a code with no text
+  - a line within a multi-line reply that starts with another code, kept as text
+  - a reply cut between feeds, pending until its line ends
+  - text past the parser's storage truncated, and the storage terminated
+  - a line without a code failing the parser until it is reset, and a code out
+    of range failing
+  - a parser without storage, which keeps the code alone
+  - a null parser refused
 */
 static
 void
@@ -342,8 +356,17 @@ t_replies(void)
 
 /*
 t_replies_2
-  t_replies, continued: d_ftp_buffer_init, d_ftp_error_from_reply,
-d_ftp_reply_category_of, d_ftp_reply_class_of, d_ftp_reply_format
+  Replies, continued: d_ftp_reply_format, d_ftp_error_from_reply, and a code's
+  class and category.
+  Tests the following:
+  - a one-line reply, and a multi-line one whose first and last lines carry the
+    code, a line starting with a digit set off by a space
+  - text holding a CRLF and a code, which cannot pass for a reply of its own
+  - a code's standard text when none is given; a code without one, or out of
+    range, refused
+  - a buffer too small, left empty and terminated
+  - codes to errors: 530, 226, 550, 599, 99, 632, 452 and 535
+  - 150's class and 530's category
 */
 static
 void
@@ -416,8 +439,12 @@ t_replies_2(void)
 
 /*
 t_replies_3
-  t_replies, continued: d_ftp_error_string, d_ftp_reply_is_valid,
-d_ftp_reply_text
+  Replies, continued: which codes are valid, their standard texts, and the
+  errors' strings.
+  Tests the following:
+  - 553 valid; 599, 700 and 99 not
+  - a standard text for 227, and none for 299
+  - a string for every error
 */
 static
 void
@@ -439,7 +466,12 @@ t_replies_3(void)
 
 /*
 t_commands
-  Checks d_ftp_command_format, d_ftp_command_format_raw.
+  Commands: d_ftp_command_format and d_ftp_command_format_raw.
+  Tests the following:
+  - a command with an argument, without one, and with an empty one
+  - an argument holding CRLF refused, the buffer left empty, and an unknown
+    command refused
+  - a raw verb, and a verb that does not start with a letter refused
 */
 static
 void
@@ -489,9 +521,15 @@ t_commands(void)
 
 /*
 t_commands_2
-  t_commands, continued: d_ftp_command_lookup, d_ftp_command_name,
-d_ftp_command_parse, d_ftp_command_policy, d_ftp_command_uses_data,
-d_ftp_telnet_strip
+  Commands, continued: parsing a command line, and the command table.
+  Tests the following:
+  - a lower-case verb with an argument holding spaces, a verb alone, and an
+    unknown verb kept as written
+  - an empty line, and a verb broken by a tab, MALFORMED
+  - Telnet's IP and DM stripped from a line
+  - lookup in any case; CDUP taking no argument; LIST using a data connection,
+    and MLST not
+  - every command's name, and none for an unknown value
 */
 static
 void
@@ -554,8 +592,13 @@ t_commands_2(void)
 
 /*
 t_commands_3
-  t_commands, continued: d_ftp_mode_from_code, d_ftp_protection_from_code,
-d_ftp_structure_from_code, d_ftp_type_format, d_ftp_type_parse
+  Commands, continued: TYPE, and the codes of STRU, MODE and PROT.
+  Tests the following:
+  - TYPE written as A, A N and L 8, and a local type without a byte size refused
+  - TYPE read in any case: A N, I and L 36; an unknown type UNSUPPORTED, an
+    unknown format MALFORMED
+  - STRU R, MODE Z and PROT P from their codes in lower case, and an unknown
+    PROT refused
 */
 static
 void
@@ -623,10 +666,17 @@ t_commands_3(void)
 
 /*
 t_endpoints
-  Checks d_ftp_parse_eprt, d_ftp_parse_epsv, d_ftp_parse_pasv,
-d_ftp_parse_port.
-  It runs past 75 lines because one fixture's state runs through every
-check, and no cut leaves both halves whole.
+  Endpoints: d_ftp_parse_pasv, d_ftp_parse_epsv, d_ftp_parse_port and
+  d_ftp_parse_eprt. It runs past 75 lines because one fixture's state runs
+  through every check, and no cut leaves both halves whole.
+  Tests the following:
+  - PASV's six numbers in parentheses, without them, and after an equals sign; a
+    number past 255 refused
+  - EPSV's port with the usual delimiter and with another; port 0, or no closing
+    delimiter, refused
+  - PORT's six numbers, and seven refused
+  - EPRT for IPv4 and IPv6; an unknown family PROTOCOL_UNSUPPORTED, a short
+    address or an extra field MALFORMED
 */
 static
 void
@@ -714,8 +764,12 @@ t_endpoints(void)
 
 /*
 t_endpoints_2
-  t_endpoints, continued: d_ftp_format_eprt, d_ftp_format_epsv,
-d_ftp_format_pasv, d_ftp_format_port
+  Endpoints, continued: d_ftp_format_port, d_ftp_format_pasv, d_ftp_format_eprt
+  and d_ftp_format_epsv.
+  Tests the following:
+  - an IPv4 endpoint as PORT, PASV and EPRT, and its port as EPSV
+  - an IPv6 endpoint as EPRT, and refused as PORT
+  - an address that is not one refused
 */
 static
 void
@@ -782,7 +836,14 @@ t_endpoints_2(void)
 
 /*
 t_paths_time
-  Checks d_ftp_path_resolve, d_ftp_pathname_quote, d_ftp_pathname_unquote.
+  Paths and times: d_ftp_pathname_quote, d_ftp_pathname_unquote and
+  d_ftp_path_resolve.
+  Tests the following:
+  - a pathname quoted, its quote doubled; unquoted from a reply's text, with and
+    without a doubled quote
+  - text without quotes, or with one unclosed, refused, the buffer left empty
+  - resolving .., . and repeated slashes, an absolute path, .. at the root, and
+    no current directory
 */
 static
 void
@@ -852,7 +913,10 @@ t_paths_time(void)
 
 /*
 t_paths_time_2
-  t_paths_time, continued: d_ftp_path_resolve
+  Paths and times, continued: d_ftp_path_resolve.
+  Tests the following:
+  - a path that climbs past the root stops at it
+  - a path holding a line break refused
 */
 static
 void
@@ -874,8 +938,13 @@ t_paths_time_2(void)
 
 /*
 t_paths_time_3
-  t_paths_time, continued: d_ftp_time_format, d_ftp_time_from_unix,
-d_ftp_time_parse, d_ftp_time_to_unix
+  Paths and times, continued: MDTM's times, and Unix seconds.
+  Tests the following:
+  - a time read whole, and with a fraction amid spaces
+  - the 30th of February, a digit short, and a bare point refused
+  - a time written with and without its milliseconds
+  - times to Unix seconds and back: the epoch, 1 March 2000, the second before
+    the epoch, and second 1,000,000,000
 */
 static
 void
@@ -957,8 +1026,13 @@ t_paths_time_3(void)
 
 /*
 t_paths_time_4
-  t_paths_time, continued: d_ftp_features_parse, d_ftp_parse_size,
-d_ftp_time_from_unix, d_ftp_time_to_unix
+  Paths and times, continued: the round trip through Unix seconds, SIZE, and
+  FEAT.
+  Tests the following:
+  - every 7,777,777th second within 5,000,000,000 of the epoch, either side,
+    survives the round trip
+  - SIZE amid spaces, and at UINT64_MAX; one more, or a stray letter, refused
+  - FEAT's features as flags, with MLST's facts and LANG's languages kept
 */
 static
 void
@@ -1041,8 +1115,22 @@ P(
 
 /*
 t_listings
-  It runs past 75 lines because one fixture's state runs through every
-check, and no cut leaves both halves whole.
+  Listings: d_ftp_listing_parse, through P. It runs past 75 lines because one
+  fixture's state runs through every check, and no cut leaves both halves whole.
+  Tests the following:
+  - a Unix line: type, mode, size, owner, group, a name with a space, and a time
+    whose year comes from now
+  - without now, the time left unknown
+  - a directory with a year; a date without one put in the past year when it
+    lies ahead of now, but not within a day
+  - a symlink and its target, a device without a size, an owner without a group,
+    an ISO date, setuid and sticky bits, and a trailing space kept
+  - total lines and empty ones skipped, and the 30th of February MALFORMED
+  - DOS lines: a directory, a size with a comma, a two-digit year, midnight, and
+    an hour past 12 refused
+  - MLSD lines: a file in UTC with its facts, a directory, the current
+    directory, and a Unix symlink with its mode
+  - an unknown line refused under AUTO, and taken whole under NAMES
 */
 static
 void
@@ -1251,8 +1339,19 @@ t_listings(void)
 
 /*
 t_urls_ascii
-  It runs past 75 lines because one fixture's state runs through every
-check, and no cut leaves both halves whole.
+  URLs and ASCII: d_ftp_url_parse and d_ftp_url_port. It runs past 75 lines
+  because one fixture's state runs through every check, and no cut leaves both
+  halves whole.
+  Tests the following:
+  - a URL with user, password, host, port, path and type code
+  - FTPS with an IPv6 literal and its default port, a bare host, FTPES in upper
+    case with a user alone, and a password holding @
+  - another scheme UNSUPPORTED; no authority, no host, port 0, a space in the
+    path, or an unknown type MALFORMED
+  - an empty port taking the default
+  - hosts and ports as net_url has them: an IPv6 zone escaped and not, a bad
+    literal, a bad character or escape, leading zeros, a port past 65535 or
+    holding a letter
 */
 static
 void
@@ -1381,7 +1480,12 @@ t_urls_ascii(void)
 
 /*
 t_urls_ascii_2
-  t_urls_ascii, continued: d_ftp_percent_decode, d_ftp_scheme_security
+  URLs and ASCII, continued: a scheme's security, and percent-decoding.
+  Tests the following:
+  - FTPS implicit, FTPES explicit, FTP none
+  - an escape decoded; an escaped CR and LF refused, the buffer left empty
+  - a bad escape, a short one, and an escaped NUL refused
+  - a raw CR or NUL refused as well
 */
 static
 void
@@ -1429,8 +1533,10 @@ t_urls_ascii_2(void)
 
 /*
 t_urls_ascii_3
-  t_urls_ascii, continued: d_ftp_buffer_init, d_ftp_percent_decode,
-d_ftp_percent_encode
+  URLs and ASCII, continued: percent-coding into a small buffer.
+  Tests the following:
+  - a decode that fails, or does not fit, leaves the buffer empty and terminated
+  - an encode that does not fit leaves it so too, and one that fits is whole
 */
 static
 void
@@ -1475,8 +1581,13 @@ t_urls_ascii_3(void)
 
 /*
 t_urls_ascii_4
-  t_urls_ascii, continued: d_ftp_buffer_init, d_ftp_percent_decode,
-d_ftp_percent_encode
+  URLs and ASCII, continued: percent-coding appended to what a buffer holds.
+  Tests the following:
+  - decodes appended in turn
+  - a decode that fails or does not fit, and an encode that does not fit, leave
+    what was there
+  - an encode that fits, appended
+  - a null source or buffer refused, decoding and encoding
 */
 static
 void
@@ -1547,7 +1658,10 @@ t_urls_ascii_4(void)
 
 /*
 t_urls_ascii_5
-  t_urls_ascii, continued: d_ftp_percent_encode
+  URLs and ASCII, continued: percent-encoding.
+  Tests the following:
+  - a path's spaces escaped and its slashes kept, leading and trailing ones too
+  - outside a path, slashes and high bytes escaped as well, in upper-case hex
 */
 static
 void
@@ -1579,10 +1693,16 @@ t_urls_ascii_5(void)
 
 /*
 t_urls_ascii_6
-  t_urls_ascii, continued: d_ftp_ascii_finish, d_ftp_ascii_from_network,
-d_ftp_ascii_init, d_ftp_ascii_to_network, d_ftp_buffer_init
-  It runs past 75 lines because one fixture's state runs through every
-check, and no cut leaves both halves whole.
+  URLs and ASCII, continued: d_ftp_ascii_to_network, d_ftp_ascii_from_network
+  and d_ftp_ascii_finish. It runs past 75 lines because one fixture's state runs
+  through every check, and no cut leaves both halves whole.
+  Tests the following:
+  - LF out as CRLF, a CRLF left as it is, and a CR split from its LF across
+    calls
+  - CRLF in as LF, CR NUL as CR, and a CRLF split across calls
+  - a CR at the end held until finish writes it
+  - a CR before anything else kept
+  - no half line end written when only part fits: one LF of two used
 */
 static
 void
@@ -1683,8 +1803,14 @@ t_urls_ascii_6(void)
 
 /*
 t_urls_ascii_7
-  t_urls_ascii, continued: d_ftp_buffer_init, d_ftp_command_format,
-d_ftp_options_init, d_net_line_next
+  URLs and ASCII, continued: the options' defaults, a buffer without storage,
+  and line splitting.
+  Tests the following:
+  - options: no user, security required, data private and passive, TYPE I,
+    PASV's address ignored, the peer and host verified, 30 seconds to connect
+    and 60 for a reply
+  - a buffer given no storage has no capacity, and a command into it is refused
+  - d_net_line_next splitting CRLF and LF lines, an empty one among them
 */
 static
 void
@@ -1730,7 +1856,10 @@ t_urls_ascii_7(void)
 
 /*
 t_errors_to_net
-  Checks d_ftp_error_to_net.
+  Errors to net: d_ftp_error_to_net.
+  Tests the following:
+  - each FTP error in MAP to its net error
+  - an unknown value to UNKNOWN
 */
 static
 void
@@ -1786,7 +1915,9 @@ static struct dj_ftp_client g_cl;
 
 /*
 t_adapter_plain
-  Checks d_ftp_client_init.
+  The plain adapter: d_ftp_client_init.
+  Tests the following:
+  - a client initialized without options, the one t_adapter_plain_2 checks
 */
 static
 void
@@ -1800,10 +1931,18 @@ t_adapter_plain(void)
 
 /*
 t_adapter_plain_2
-  t_adapter_plain, continued: d_ftp_internal_client_failure,
-d_ftp_internal_client_read, d_ftp_internal_client_write
-  It runs past 75 lines because one fixture's state runs through every
-check, and no cut leaves both halves whole.
+  The plain adapter, continued: the client's reads, writes and failures. It runs
+  past 75 lines because one fixture's state runs through every check, and no cut
+  leaves both halves whole.
+  Tests the following:
+  - a read's bytes, the end of the stream, and a failure with its error kept
+  - a write made whole through short ones; a departed peer CLOSED, any other
+    failure or a stall TRANSPORT
+  - judging a failure: the transport's timeout first, then a stream that ended
+    or broke, then the layer's own
+  - truncation lost on the control connection, and a TLS error on the data
+    connection with the layer's status
+  - a security failure TLS, with the layer's status
 */
 static
 void
@@ -1956,10 +2095,10 @@ t_adapter_plain_2(void)
 
 /*
 t_errors_from_net
-  d_ftp_error_from_net.
+  Errors from net: d_ftp_error_from_net.
   Tests the following:
-  - each of net.h's errors, and an unknown value, maps to its FTP error
-  - the round trip through d_ftp_error_to_net holds for every transport error
+  - each of net.h's errors, and an unknown value, to its FTP error
+  - the round trip through d_ftp_error_to_net for every transport error
 */
 static
 void
@@ -2017,10 +2156,11 @@ t_errors_from_net(void)
 
 /*
 t_timeouts
-  Phase 3's finding: the control connection is bounded by
-response_timeout_ms. A listener that never greets - the kernel completes
-the handshake from its backlog, and no 220 comes - and connect must give
-up near the limit rather than wait for ever.
+  Timeouts: the control connection bounded by response_timeout_ms.
+  Tests the following:
+  - a listener that never greets, the kernel completing the handshake from its
+    backlog: connect gives up with TIMED_OUT near its 300 ms, after 250 ms and
+    within 5 s
 */
 static
 void

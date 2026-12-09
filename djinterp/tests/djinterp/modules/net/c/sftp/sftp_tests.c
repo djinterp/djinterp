@@ -86,9 +86,20 @@ d_tests_sftp_held(
 
 /*
 t_codec
-  The codec.
-  It runs past 75 lines because one fixture's state runs through every
-check, and no cut leaves both halves whole.
+  The codec. It runs past 75 lines because one fixture's state runs through
+  every check, and no cut leaves both halves whole.
+  Tests the following:
+  - attributes written and read back the same, a regular file's; permissions
+    telling a directory, but not without their flag
+  - undefined flag bits refused, the record left empty; extended pairs skipped,
+    their flag dropped; attributes with extended pairs not written
+  - a packet begun and ended; framed whole, short, empty and too large; parsed,
+    and a short one refused
+  - a status with its message and without, and statuses to errors
+  - a handle of 256 bytes read, and one of 257 refused
+  - extensions: known names set their bits, unknown ones skipped, and a cut list
+    refused
+  - every error's string, and MESSAGE_TOO_LARGE's
 */
 static
 void
@@ -1620,7 +1631,12 @@ fc_replies(
 
 /*
 t_failing
-  Checks its scenario.
+  Failing connections: opening over a connection that fails.
+  Tests the following:
+  - a read that times out TRANSPORT; a stream that ends too soon or is reset
+    CONNECTION_LOST; no memory OUT_OF_MEMORY; a protocol failure TRANSPORT
+  - a write aborted CONNECTION_LOST, and one denied TRANSPORT
+  - each with its net error, and the connection still the caller's
 */
 static
 void
@@ -1667,9 +1683,21 @@ t_failing(void)
 
 /*
 t_failing_2
-  t_failing, continued: its checks
-  It runs past 75 lines because one fixture's state runs through every
-check, and no cut leaves both halves whole.
+  Failing connections, continued: an open client's stream. It runs past 75 lines
+  because one fixture's state runs through every check, and no cut leaves both
+  halves whole.
+  Tests the following:
+  - a stream failing beneath a request: TRANSPORT and its net error, which close
+    keeps, the connection left open
+  - a new open forgets the cause; a second open STATE; a stream that ends
+    CONNECTION_LOST
+  - the version and extensions are the session's, gone when it closes; its last
+    status stays until a new session starts
+  - a client open over a connection opens no channel besides
+  - a buffer filled and emptied many times over, a partial packet moved to its
+    front, each read held to the room left, a status message cut to fit
+  - initialization makes any client a closed one, its diagnostics clear, and a
+    null client is ignored
 */
 static
 void
@@ -2165,7 +2193,11 @@ fake_transfer_round(
 
 /*
 t_fake
-  Checks its scenario.
+  The in-process server.
+  Tests the following:
+  - fake_transfer_round's four rounds: replies in order and in reverse batches,
+    reads whole and short
+  - a server without the limits extension leaves the default chunk sizes
 */
 static
 void
@@ -2201,9 +2233,13 @@ t_fake(void)
 
 /*
 t_fake_2
-  t_fake, continued: its checks
-  It runs past 75 lines because one fixture's state runs through every
-check, and no cut leaves both halves whole.
+  The in-process server, continued: refusals. It runs past 75 lines because one
+  fixture's state runs through every check, and no cut leaves both halves whole.
+  Tests the following:
+  - a version-2 server refused, the client left closed without a buffer
+  - a reply to another request, attributes that cannot be read, and a length
+    past the limit, each PROTOCOL
+  - a client not open refused as STATE, and a null one as an argument
 */
 static
 void
@@ -2302,7 +2338,12 @@ t_fake_2(void)
 
 /*
 t_fake_3
-  t_fake, continued: its checks
+  The in-process server, continued: arguments.
+  Tests the following:
+  - a get without a sink refused
+  - opening over no connection, a bare one, or one that cannot close refused, as
+    is a null client, the client left closed
+  - a closed client closed twice
 */
 static
 void
@@ -2385,11 +2426,21 @@ toy_stop(void)
 
 /*
 t_over_ssh
-  Checks d_sftp_client_close, d_sftp_client_get, d_sftp_client_mkdir,
-d_sftp_client_open, d_sftp_client_put, d_sftp_client_stat, d_ssh_disconnect,
-and more.
-  It runs past 75 lines because one fixture's state runs through every
-check, and no cut leaves both halves whole.
+  Over SSH: SFTP on a channel of the toy SSH server. It runs past 75 lines
+  because one fixture's state runs through every check, and no cut leaves both
+  halves whole.
+  Tests the following:
+  - a whole session: the sftp subsystem asked for, the extensions and read size
+    taken, 100,000 bytes up and back the same, a second open refused, and a
+    close that sends EOF, closes and frees the channel
+  - the stream failing beneath a request: TRANSPORT, the channel's status
+    beneath the connection's error, the same on every later request, the session
+    failed; close frees the channel without closing it
+  - the channel's output ending: CONNECTION_LOST, the session still
+    authenticated
+  - a write the server timed out on: TRANSPORT with TIMED_OUT
+  - the session ending under the client: CONNECTION_LOST, the channel gone with
+    the session
 */
 static
 void
@@ -2550,7 +2601,9 @@ t_over_ssh(void)
 
 /*
 t_over_ssh_2
-  t_over_ssh, continued: its checks
+  Over SSH, continued.
+  Tests the following:
+  - the last scenario's server stopped
 */
 static
 void
@@ -2620,7 +2673,14 @@ toy_refused(
 
 /*
 t_ssh_refusals
-  Checks d_sftp_client_init, d_sftp_client_open.
+  SSH refusals: refusals before any SFTP is spoken.
+  Tests the following:
+  - no sftp subsystem UNSUPPORTED, a transport failure on its request TRANSPORT
+  - no channel UNSUPPORTED, a channel that timed out TRANSPORT
+  - each releasing the channel and leaving the client closed
+  - a session not authenticated: TRANSPORT, its SSH status STATE, no channel
+    owned
+  - a null client or session refused as an argument
 */
 static
 void
@@ -2706,11 +2766,21 @@ t_setting(
 
 /*
 t_real
-  Checks d_sftp_attributes_is_regular, d_sftp_attributes_is_symlink,
-d_sftp_client_close, d_sftp_client_close_file, d_sftp_client_fsync,
-d_sftp_client_get, d_sftp_client_init, and more.
-  It runs past 75 lines because one fixture's state runs through every
-check, and no cut leaves both halves whole.
+  A real server: a whole session over the default SSH engine. It runs past 75
+  lines because one fixture's state runs through every check, and no cut leaves
+  both halves whole.
+  Tests the following:
+  - skipped unless SFTP_TEST_PORT, _USER, _KEY, _DIR and _KNOWN_HOSTS are set
+  - connect, the host key's type and fingerprint, and authentication by key
+  - a directory made, and a second make refused
+  - 1 MiB up with mode 0600, its attributes, and back the same; the directory's
+    listing finds it
+  - realpath absolute; a symlink read back, lstat seeing a link and stat a file
+  - setstat's mode; a rename onto a file refused unless told to overwrite
+  - a file opened to read and write: a write at an offset read back, fsync, EOF
+    past the end, and close
+  - the link, the file and the directory removed; a missing file NO_SUCH_FILE
+  - close releasing the channel, and disconnect
 */
 static
 void
@@ -2999,7 +3069,9 @@ t_real(void)
 
 /*
 t_real_2
-  t_real, continued: its checks
+  A real server, continued.
+  Tests the following:
+  - the SSH library cleaned up
 */
 static
 void
@@ -3012,7 +3084,10 @@ t_real_2(void)
 
 /*
 t_sftp_errors_to_net
-  Checks d_sftp_error_to_net.
+  SFTP errors to net: d_sftp_error_to_net.
+  Tests the following:
+  - each SFTP error in MAP to its net error
+  - an unknown value to UNKNOWN
 */
 static
 void
@@ -3053,7 +3128,10 @@ t_sftp_errors_to_net(void)
 
 /*
 t_sftp_errors_from_net
-  Checks d_sftp_error_from_net.
+  SFTP errors from net: d_sftp_error_from_net.
+  Tests the following:
+  - each net error in MAP to its SFTP error
+  - an unknown value to TRANSPORT
 */
 static
 void
@@ -3100,7 +3178,10 @@ t_sftp_errors_from_net(void)
 
 /*
 t_ssh_errors_to_net
-  Checks d_ssh_error_to_net.
+  SSH errors to net: d_ssh_error_to_net.
+  Tests the following:
+  - each SSH error in MAP to its net error
+  - an unknown value to UNKNOWN
 */
 static
 void

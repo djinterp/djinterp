@@ -186,8 +186,14 @@ private:
 
 /*
 tests_sftp_client_failing
-  A stream that fails beneath the client: the error, net_error() behind it, no
-SSH status without a channel, and the connection left to its owner.
+  A failing stream: the client over a stream that fails beneath it.
+  Tests the following:
+  - a stream timing out: TRANSPORT, net_error() TIMED_OUT, no SSH status without
+    a channel, and the client closed
+  - a stream ended CONNECTION_LOST with CLOSED, and one reset CONNECTION_LOST
+    with CONNECTION_RESET
+  - no connection refused as an argument
+  - each connection left to its owner, never closed
 */
 static
 bool
@@ -505,9 +511,12 @@ t_session(
 
 /*
 tests_sftp_client_server
-  Against OpenSSH's sftp-server, a child over a socket pair: the client opens
-over the adapter, runs the session in a fresh directory, and closes, leaving
-the connection to its owner. Skipped where sftp-server is not installed.
+  OpenSSH's sftp-server, a child over a socket pair.
+  Tests the following:
+  - skipped where sftp-server is not installed
+  - the client opening over the adapter, version 3
+  - t_session's whole session in a fresh directory
+  - close leaving the connection to its owner, still open
 */
 static
 bool
@@ -607,8 +616,9 @@ main(
 
 /*
 tests_sftp_client_without_int64
-  Below the 64-bit floor the clients compile to nothing, and so do the
-tests: one test, skipped, saying why.
+  Below the 64-bit floor the clients compile to nothing, and so do the tests.
+  Tests the following:
+  - one test, skipped, saying why
 */
 static
 bool

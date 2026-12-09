@@ -18,7 +18,9 @@
 
 /*
 tests_claude_without_libcurl
-  A run with nothing to test: one test, skipped, saying why.
+  Without libcurl: nothing to test.
+  Tests the following:
+  - one test, skipped, saying why
 */
 static
 bool
