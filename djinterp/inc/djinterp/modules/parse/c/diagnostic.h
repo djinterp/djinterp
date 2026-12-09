@@ -62,7 +62,7 @@
 * path:      /inc/djinterp/modules/parse/c/diagnostic.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -74,16 +74,16 @@ TABLE OF CONTENTS
          1.  dj_parse_severity
     2.  Domains
          1.  Domain identifiers
-              a. D_PARSE_DIAG_DOMAIN_CORE
-              b. D_PARSE_DIAG_DOMAIN_MACHINE
-              c. D_PARSE_DIAG_DOMAIN_PROGRAM
-              d. D_PARSE_DIAG_DOMAIN_LEX
-              e. D_PARSE_DIAG_DOMAIN_EXPR
-              f. D_PARSE_DIAG_DOMAIN_JSON
-              g. D_PARSE_DIAG_DOMAIN_PARSEGEN
-              h. D_PARSE_DIAG_DOMAIN_TOOLS
-              i. D_PARSE_DIAG_DOMAIN_AWK
-              j. D_PARSE_DIAG_DOMAIN_USER
+              1.  D_PARSE_DIAG_DOMAIN_CORE
+              2.  D_PARSE_DIAG_DOMAIN_MACHINE
+              3.  D_PARSE_DIAG_DOMAIN_PROGRAM
+              4.  D_PARSE_DIAG_DOMAIN_LEX
+              5.  D_PARSE_DIAG_DOMAIN_EXPR
+              6.  D_PARSE_DIAG_DOMAIN_JSON
+              7.  D_PARSE_DIAG_DOMAIN_PARSEGEN
+              8.  D_PARSE_DIAG_DOMAIN_TOOLS
+              9.  D_PARSE_DIAG_DOMAIN_AWK
+              10. D_PARSE_DIAG_DOMAIN_USER
     3.  Core codes
          1.  dj_parse_diag_code
          2.  D_PARSE_CORE_CODES
@@ -95,8 +95,8 @@ TABLE OF CONTENTS
     2.  The diagnostic record
          1.  dj_parse_diagnostic
          2.  Diagnostic flags
-              a. D_PARSE_DIAG_FLAG_CONTINUATION
-              b. D_PARSE_DIAG_FLAG_INCOMPLETE
+              1.  D_PARSE_DIAG_FLAG_CONTINUATION
+              2.  D_PARSE_DIAG_FLAG_INCOMPLETE
          3.  D_PARSE_DIAG_NO_MESSAGE
          4.  D_PARSE_DIAG_NO_FACTS
     3.  Facts
@@ -112,16 +112,16 @@ TABLE OF CONTENTS
          2.  dj_parse_diag_stream_fn
          3.  dj_parse_diag_sink
          4.  Sink flags
-              a. D_PARSE_DIAG_SINK_OWNS_ITEMS
-              b. D_PARSE_DIAG_SINK_OWNS_TEXT
-              c. D_PARSE_DIAG_SINK_TRUNCATED
-              d. D_PARSE_DIAG_SINK_OWNS_FACTS
+              1.  D_PARSE_DIAG_SINK_OWNS_ITEMS
+              2.  D_PARSE_DIAG_SINK_OWNS_TEXT
+              3.  D_PARSE_DIAG_SINK_TRUNCATED
+              4.  D_PARSE_DIAG_SINK_OWNS_FACTS
          5.  What a diagnostic carries
-              a. D_PARSE_DIAG_CARRY_TEXT
-              b. D_PARSE_DIAG_CARRY_FACTS
+              1.  D_PARSE_DIAG_CARRY_TEXT
+              2.  D_PARSE_DIAG_CARRY_FACTS
          6.  What a streaming hook asks for
-              a. D_PARSE_DIAG_STREAM_TEXT
-              b. D_PARSE_DIAG_STREAM_FACTS
+              1.  D_PARSE_DIAG_STREAM_TEXT
+              2.  D_PARSE_DIAG_STREAM_FACTS
     6.  Settings
          1.  dj_parse_diag_settings
          2.  dj_parse_diag_settings_fn
@@ -141,20 +141,20 @@ TABLE OF CONTENTS
 #define DJINTERP_C_PARSE_DIAGNOSTIC_H 1
 
 // std
-#include <stddef.h>                        // size_t
-#include <string.h>                        // memset
+#include <stddef.h>  // size_t
+#include <string.h>  // memset, for the units that took it from here
 // djinterp
-#include "../../../c/djinterp.h"         // framework root
-#include "../config/c/cfg_parse.h"                      // D_INTERNAL_PARSE_DIAG_* knobs
+#include "../../../c/djinterp.h"    // framework root
+#include "../config/c/cfg_parse.h"  // D_INTERNAL_PARSE_DIAG_* knobs
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // uint32_t, uint8_t, uint16_t,
-                                              // int32_t
+#include "../../../../re_std/c/cstdint/dstdint.h"  // uint32_t, uint8_t,
+                                                   // uint16_t, int32_t
 
 
 //==============================================================================
 // 1.  CLASSIFICATION
 //==============================================================================
-// What a diagnostic is, who emitted it, and which of that emitter's conditions
+// what a diagnostic is, who emitted it, and which of that emitter's conditions
 // it reports. The three together are the stable identity of a message; the
 // text is for humans and may be reworded freely.
 
@@ -180,42 +180,63 @@ enum dj_parse_severity
 // 1.2    Domains
 //------------------------------------------------------------------------------
 // 1.2.1
+// Domain identifiers
+
+// 1.2.1.1
 // D_PARSE_DIAG_DOMAIN_CORE
 //   constant: diagnostics emitted by the diagnostic facility itself.
 #define D_PARSE_DIAG_DOMAIN_CORE        0u
+
+// 1.2.1.2
 // D_PARSE_DIAG_DOMAIN_MACHINE
 //   constant: diagnostics emitted by the execution substrate (machine.h).
 #define D_PARSE_DIAG_DOMAIN_MACHINE     1u
+
+// 1.2.1.3
 // D_PARSE_DIAG_DOMAIN_PROGRAM
 //   constant: diagnostics emitted while verifying or reading a program
 // (program.h).
 #define D_PARSE_DIAG_DOMAIN_PROGRAM     2u
+
+// 1.2.1.4
 // D_PARSE_DIAG_DOMAIN_LEX
 //   constant: diagnostics emitted by the C and C++ scanner and literal decoder
 // (lex/lex_scan.h, lex/lex_literal.h). Codes are enum dj_lex_error.
 #define D_PARSE_DIAG_DOMAIN_LEX         3u
+
+// 1.2.1.5
 // D_PARSE_DIAG_DOMAIN_EXPR
 //   constant: diagnostics emitted by expression core v2 (expr/signature.h,
 // expr/parse.h). Codes are enum dj_parse_expr_diag.
 #define D_PARSE_DIAG_DOMAIN_EXPR        4u
+
+// 1.2.1.6
 // D_PARSE_DIAG_DOMAIN_JSON
 //   constant: diagnostics emitted by the JSON reader and its tree
 // (json/json.h, json/json_tree.h). Codes are enum dj_parse_json_diag.
 #define D_PARSE_DIAG_DOMAIN_JSON        5u
+
+// 1.2.1.7
 // D_PARSE_DIAG_DOMAIN_PARSEGEN
 //   constant: the first domain reserved for the generator subsystem. parsegen
 // numbers its frontends, families, passes, and backends upward from here,
 // below D_PARSE_DIAG_DOMAIN_TOOLS.
 #define D_PARSE_DIAG_DOMAIN_PARSEGEN    64u
+
+// 1.2.1.8
 // D_PARSE_DIAG_DOMAIN_TOOLS
 //   constant: the first domain reserved for djinterp's tools. A tool takes
 // the domains it needs upward from here, below D_PARSE_DIAG_DOMAIN_USER, and
 // each is listed after this one; a domain once listed is never reassigned.
 #define D_PARSE_DIAG_DOMAIN_TOOLS       512u
+
+// 1.2.1.9
 // D_PARSE_DIAG_DOMAIN_AWK
 //   constant: diagnostics emitted by dawk's scanner (tools/dawk). Codes are
 // enum dj_awk_scan_diag (dscan.h).
 #define D_PARSE_DIAG_DOMAIN_AWK         512u
+
+// 1.2.1.10
 // D_PARSE_DIAG_DOMAIN_USER
 //   constant: the first domain djinterp will never claim. Application code
 // numbers its own emitters upward from here.
@@ -350,11 +371,16 @@ D_STATIC_ASSERT(sizeof(struct dj_parse_diagnostic) == 36u,
                 "dj_parse_diagnostic must stay nine 32-bit words");
 
 // 2.2.2
+// Diagnostic flags
+
+// 2.2.2.1
 // D_PARSE_DIAG_FLAG_CONTINUATION
 //   constant: this diagnostic elaborates the one before it - the "note:
 // declared here" that follows an error - rather than standing alone. A
 // renderer indents it; a caller counting problems skips it.
 #define D_PARSE_DIAG_FLAG_CONTINUATION  0x01u
+
+// 2.2.2.2
 // D_PARSE_DIAG_FLAG_INCOMPLETE
 //   constant: the text ended before what this diagnostic reports could
 // close - an open bracket, string or block, or no value at all yet - so more
@@ -484,12 +510,12 @@ struct dj_parse_diag_event
 
 // 2.5    The sink
 //------------------------------------------------------------------------------
-// 2.5.1
 // dj_parse_diag_sink (forward)
 //   struct: declared ahead of the hooks so the tag they name is the file's
 // tag and not one scoped to their prototypes.
 struct dj_parse_diag_sink;
 
+// 2.5.1
 // dj_parse_diag_hook
 //   type: called once per accepted diagnostic, after storage is attempted, so
 // a caller that wants diagnostics streamed rather than collected sees every
@@ -523,59 +549,84 @@ typedef void (*dj_parse_diag_stream_fn)(
 struct dj_parse_diag_sink
 {
     struct dj_parse_diagnostic* items;
-    uint32_t                   count;
-    uint32_t                   capacity;
-    char*                      text;
-    uint32_t                   text_used;
-    uint32_t                   text_capacity;
-    uint32_t                   tally[D_PARSE_SEVERITY_COUNT];
-    uint32_t                   dropped;
-    uint8_t                    min_severity;
-    uint8_t                    flags;
-    uint8_t                    carry;
-    uint8_t                    stream_flags;
+    uint32_t                    count;
+    uint32_t                    capacity;
+    char*                       text;
+    uint32_t                    text_used;
+    uint32_t                    text_capacity;
+    uint32_t                    tally[D_PARSE_SEVERITY_COUNT];
+    uint32_t                    dropped;
+    uint8_t                     min_severity;
+    uint8_t                     flags;
+    uint8_t                     carry;
+    uint8_t                     stream_flags;
     dj_parse_diag_hook          hook;
-    void*                      hook_ctx;
-    char*                      facts;
-    uint32_t                   facts_used;
-    uint32_t                   facts_capacity;
+    void*                       hook_ctx;
+    char*                       facts;
+    uint32_t                    facts_used;
+    uint32_t                    facts_capacity;
     dj_parse_diag_stream_fn     stream;
-    void*                      stream_ctx;
+    void*                       stream_ctx;
 };
 
 // 2.5.4
+// Sink flags
+
+// 2.5.4.1
 // D_PARSE_DIAG_SINK_OWNS_ITEMS
 //   constant: the record array was allocated by the sink and is freed by
 // d_parse_diag_sink_release.
 #define D_PARSE_DIAG_SINK_OWNS_ITEMS    0x01u
+
+// 2.5.4.2
 // D_PARSE_DIAG_SINK_OWNS_TEXT
 //   constant: the message arena was allocated by the sink.
 #define D_PARSE_DIAG_SINK_OWNS_TEXT     0x02u
+
+// 2.5.4.3
 // D_PARSE_DIAG_SINK_TRUNCATED
 //   constant: at least one accepted diagnostic could not be stored, or at
 // least one message or one record's facts did not fit its arena. The tallies
 // remain exact.
 #define D_PARSE_DIAG_SINK_TRUNCATED     0x04u
+
+// 2.5.4.4
 // D_PARSE_DIAG_SINK_OWNS_FACTS
 //   constant: the facts arena was allocated by the sink.
 #define D_PARSE_DIAG_SINK_OWNS_FACTS    0x08u
 
 // 2.5.5
-// D_PARSE_DIAG_CARRY_TEXT, D_PARSE_DIAG_CARRY_FACTS
+// What a diagnostic carries
 //   constant: what a sink's diagnostics carry: their text, their facts. A
 // sink starts with what the run's settings say (d_parse_diag_settings), of
 // what the build has (D_CFG_PARSE_DIAG_TEXT, _FACTS); d_parse_diag_sink_carry
 // changes it for that sink.
+
+// 2.5.5.1
+// D_PARSE_DIAG_CARRY_TEXT
+//   constant: a sink's diagnostics carry their text.
 #define D_PARSE_DIAG_CARRY_TEXT         0x01u
+
+// 2.5.5.2
+// D_PARSE_DIAG_CARRY_FACTS
+//   constant: a sink's diagnostics carry their facts.
 #define D_PARSE_DIAG_CARRY_FACTS        0x02u
 
 // 2.5.6
-// D_PARSE_DIAG_STREAM_TEXT, D_PARSE_DIAG_STREAM_FACTS
+// What a streaming hook asks for
 //   constant: what a streaming hook asks to be given: each diagnostic's text,
 // written for it where the sink does not store it; each diagnostic's facts.
 // They are the carry bits' values, and a hook is given only what the sink's
 // diagnostics carry.
+
+// 2.5.6.1
+// D_PARSE_DIAG_STREAM_TEXT
+//   constant: a streaming hook asks for each diagnostic's text.
 #define D_PARSE_DIAG_STREAM_TEXT        D_PARSE_DIAG_CARRY_TEXT
+
+// 2.5.6.2
+// D_PARSE_DIAG_STREAM_FACTS
+//   constant: a streaming hook asks for each diagnostic's facts.
 #define D_PARSE_DIAG_STREAM_FACTS       D_PARSE_DIAG_CARRY_FACTS
 
 
@@ -616,19 +667,17 @@ D_EXTERN_C_BEGIN
 
 // 3.1    Span construction
 //------------------------------------------------------------------------------
-/*
-d_parse_span_make
-  Builds a span over a byte range of the primary source, with no line or
-column resolved.
-
-Parameter(s):
-  _offset: byte offset of the first character in the range.
-  _length: length of the range in bytes; 0 denotes a point.
-Return:
-  The span.
-*/
+/**
+ * @brief Builds a span over a byte range of the primary source, with no line
+ *        or column resolved.
+ *
+ * @param[in] _offset  byte offset of the first character in the range.
+ * @param[in] _length  length of the range in bytes; 0 denotes a point.
+ * @return the span.
+ */
 D_INLINE
-struct dj_parse_span d_parse_span_make(
+struct dj_parse_span
+d_parse_span_make(
     uint32_t _offset,
     uint32_t _length
 )
@@ -638,21 +687,20 @@ struct dj_parse_span d_parse_span_make(
     return span;
 }
 
-/*
-d_parse_span_located
-  Builds a fully described span.
-
-Parameter(s):
-  _source: identifier of the text the range belongs to; 0 is the primary.
-  _offset: byte offset of the first character in the range.
-  _length: length of the range in bytes.
-  _line:   1-based line of the first character; 0 if not computed.
-  _column: 1-based column of the first character; 0 if not computed.
-Return:
-  The span.
-*/
+/**
+ * @brief Builds a fully described span.
+ *
+ * @param[in] _source  identifier of the text the range belongs to; 0 is the
+ *                     primary.
+ * @param[in] _offset  byte offset of the first character in the range.
+ * @param[in] _length  length of the range in bytes.
+ * @param[in] _line    1-based line of the first character; 0 if not computed.
+ * @param[in] _column  1-based column of the first character; 0 if not computed.
+ * @return the span.
+ */
 D_INLINE
-struct dj_parse_span d_parse_span_located(
+struct dj_parse_span
+d_parse_span_located(
     uint32_t _source,
     uint32_t _offset,
     uint32_t _length,
@@ -666,16 +714,15 @@ struct dj_parse_span d_parse_span_located(
     return span;
 }
 
-/*
-d_parse_span_unknown
-  Builds a span that points nowhere, for a diagnostic about an input as a
-whole rather than a place within it.
-
-Return:
-  The span.
-*/
+/**
+ * @brief Builds a span that points nowhere, for a diagnostic about an input as
+ *        a whole rather than a place within it.
+ *
+ * @return the span.
+ */
 D_INLINE
-struct dj_parse_span d_parse_span_unknown(void)
+struct dj_parse_span
+d_parse_span_unknown(void)
 {
     const struct dj_parse_span span = D_PARSE_SPAN_UNKNOWN;
 
@@ -684,44 +731,39 @@ struct dj_parse_span d_parse_span_unknown(void)
 
 // 3.2    Fact construction
 //------------------------------------------------------------------------------
-//   None of these can fail. The name and the text are borrowed until the
+//   none of these can fail. The name and the text are borrowed until the
 // report is made.
 
-/*
-d_parse_diag_fact_none
-  A fact with no value: a field writes nothing, and a test of it fails.
-
-Parameter(s):
-  _name: the fact's name.
-Return:
-  The fact.
-*/
+/**
+ * @brief A fact with no value: a field writes nothing, and a test of it fails.
+ *
+ * @param[in] _name  the fact's name.
+ * @return the fact.
+ */
 D_INLINE
-struct dj_parse_diag_fact d_parse_diag_fact_none(
+struct dj_parse_diag_fact
+d_parse_diag_fact_none(
     const char* _name
 )
 {
-    struct dj_parse_diag_fact fact;
-
-    memset(&fact, 0, sizeof(fact));
-    fact.name = _name;
+    // every member zero but the name, which a C++ build sees as each one set
+    const struct dj_parse_diag_fact fact =
+        { _name, NULL, 0u, 0u, 0u, 0u, 0u, 0u };
 
     return fact;
 }
 
-/*
-d_parse_diag_fact_text
-  A fact whose value is text of a known length.
-
-Parameter(s):
-  _name: the fact's name.
-  _text: the bytes; NULL makes a fact with no value.
-  _size: how many.
-Return:
-  The fact.
-*/
+/**
+ * @brief A fact whose value is text of a known length.
+ *
+ * @param[in] _name  the fact's name.
+ * @param[in] _text  the bytes; NULL makes a fact with no value.
+ * @param[in] _size  how many.
+ * @return the fact.
+ */
 D_INLINE
-struct dj_parse_diag_fact d_parse_diag_fact_text(
+struct dj_parse_diag_fact
+d_parse_diag_fact_text(
     const char* _name,
     const char* _text,
     uint32_t    _size
@@ -740,18 +782,16 @@ struct dj_parse_diag_fact d_parse_diag_fact_text(
     return fact;
 }
 
-/*
-d_parse_diag_fact_unsigned
-  A fact whose value is an unsigned integer.
-
-Parameter(s):
-  _name:  the fact's name.
-  _value: the value.
-Return:
-  The fact.
-*/
+/**
+ * @brief A fact whose value is an unsigned integer.
+ *
+ * @param[in] _name   the fact's name.
+ * @param[in] _value  the value.
+ * @return the fact.
+ */
 D_INLINE
-struct dj_parse_diag_fact d_parse_diag_fact_unsigned(
+struct dj_parse_diag_fact
+d_parse_diag_fact_unsigned(
     const char*   _name,
     unsigned long _value
 )
@@ -766,18 +806,16 @@ struct dj_parse_diag_fact d_parse_diag_fact_unsigned(
     return fact;
 }
 
-/*
-d_parse_diag_fact_signed
-  A fact whose value is a signed integer.
-
-Parameter(s):
-  _name:  the fact's name.
-  _value: the value.
-Return:
-  The fact.
-*/
+/**
+ * @brief A fact whose value is a signed integer.
+ *
+ * @param[in] _name   the fact's name.
+ * @param[in] _value  the value.
+ * @return the fact.
+ */
 D_INLINE
-struct dj_parse_diag_fact d_parse_diag_fact_signed(
+struct dj_parse_diag_fact
+d_parse_diag_fact_signed(
     const char* _name,
     long        _value
 )
@@ -794,18 +832,16 @@ struct dj_parse_diag_fact d_parse_diag_fact_signed(
     return fact;
 }
 
-/*
-d_parse_diag_fact_flag
-  A fact whose value is true or false.
-
-Parameter(s):
-  _name: the fact's name.
-  _flag: nonzero for true.
-Return:
-  The fact.
-*/
+/**
+ * @brief A fact whose value is true or false.
+ *
+ * @param[in] _name  the fact's name.
+ * @param[in] _flag  nonzero for true.
+ * @return the fact.
+ */
 D_INLINE
-struct dj_parse_diag_fact d_parse_diag_fact_flag(
+struct dj_parse_diag_fact
+d_parse_diag_fact_flag(
     const char* _name,
     int         _flag
 )
@@ -820,59 +856,184 @@ struct dj_parse_diag_fact d_parse_diag_fact_flag(
 
 // 3.3    Sink lifetime
 //------------------------------------------------------------------------------
-void d_parse_diag_sink_init(
+/**
+ * @brief Initialises a sink over caller-supplied storage, its diagnostics
+ *        carrying what the run's settings say (d_parse_diag_settings), with no
+ *        room for facts (d_parse_diag_sink_facts gives it some).
+ *
+ * @param[out]    _sink        the sink to initialise; ignored if NULL.
+ * @param[in,out] _items       storage for diagnostic records; may be NULL.
+ * @param[in]     _item_count  how many records _items holds.
+ * @param[in,out] _text        storage for message text; may be NULL.
+ * @param[in]     _text_bytes  how many bytes _text holds.
+ */
+void
+d_parse_diag_sink_init(
     struct dj_parse_diag_sink*  _sink,
     struct dj_parse_diagnostic* _items,
     uint32_t                    _item_count,
     char*                       _text,
     uint32_t                    _text_bytes
 );
+
 #if (D_INTERNAL_PARSE_DIAG_HEAP == 1)
-D_NODISCARD int d_parse_diag_sink_init_heap(
+/**
+ * @brief Initialises a sink over storage it allocates and owns.
+ *
+ * @param[out] _sink        the sink to initialise; ignored if NULL.
+ * @param[in]  _item_count  records to reserve; 0 selects
+ *                          D_PARSE_DIAG_DEFAULT_ITEMS.
+ * @param[in]  _text_bytes  arena bytes to reserve; 0 selects
+ *                          D_PARSE_DIAG_DEFAULT_TEXT.
+ * @post on success the sink owns its blocks - the records, the text arena and,
+ *       where facts are built, a facts arena of D_PARSE_DIAG_DEFAULT_FACTS
+ *       bytes - and d_parse_diag_sink_release frees them; on failure the sink
+ *       is left valid, empty, and owning nothing.
+ * @return 0 on success; -1 if _sink is NULL or an allocation was refused.
+ */
+D_NODISCARD
+int
+d_parse_diag_sink_init_heap(
     struct dj_parse_diag_sink* _sink,
     uint32_t                   _item_count,
     uint32_t                   _text_bytes
 );
 #endif  // D_INTERNAL_PARSE_DIAG_HEAP
-void d_parse_diag_sink_facts(
+
+/**
+ * @brief Gives a sink caller-supplied room for its diagnostics' facts,
+ *        replacing any it had; a facts arena the sink allocated is freed.
+ *
+ * @param[in,out] _sink         the sink; ignored if NULL.
+ * @param[in,out] _facts        the room; NULL leaves the sink with none.
+ * @param[in]     _facts_bytes  how many bytes it holds.
+ */
+void
+d_parse_diag_sink_facts(
     struct dj_parse_diag_sink* _sink,
     char*                      _facts,
     uint32_t                   _facts_bytes
 );
-uint8_t d_parse_diag_sink_carry(
+
+/**
+ * @brief Sets what a sink's diagnostics carry, of what the build has.
+ *
+ * @param[in,out] _sink   the sink; ignored if NULL.
+ * @param[in]     _carry  D_PARSE_DIAG_CARRY_* bits.
+ * @return what they will carry: _carry's bits the build has. A bit asked for
+ *         and not returned is one the build lacks (D_CFG_PARSE_DIAG_TEXT,
+ *         _FACTS at 0).
+ */
+uint8_t
+d_parse_diag_sink_carry(
     struct dj_parse_diag_sink* _sink,
     uint8_t                    _carry
 );
-void d_parse_diag_sink_hook(
+
+/**
+ * @brief Installs the callback invoked for each accepted diagnostic.
+ *
+ * @param[in,out] _sink  the sink to configure; ignored if NULL.
+ * @param[in]     _hook  the callback; NULL removes any installed hook.
+ * @param[in,out] _ctx   passed back to the callback unchanged.
+ */
+void
+d_parse_diag_sink_hook(
     struct dj_parse_diag_sink* _sink,
     dj_parse_diag_hook         _hook,
     void*                      _ctx
 );
-uint8_t d_parse_diag_sink_stream(
+
+/**
+ * @brief Installs the streaming hook, called once per accepted diagnostic with
+ *        its notes, and given what it asks for of what the sink's diagnostics
+ *        carry.
+ *
+ * @param[in,out] _sink    the sink; ignored if NULL.
+ * @param[in]     _stream  the hook; NULL removes any installed.
+ * @param[in,out] _ctx     passed back to the hook unchanged.
+ * @param[in]     _flags   D_PARSE_DIAG_STREAM_* bits: what it asks to be given.
+ * @return what it will be given: _flags's bits the sink's diagnostics carry. A
+ *         bit asked for and not returned is one the build or the run leaves
+ *         out.
+ */
+uint8_t
+d_parse_diag_sink_stream(
     struct dj_parse_diag_sink* _sink,
     dj_parse_diag_stream_fn    _stream,
     void*                      _ctx,
     uint8_t                    _flags
 );
-void d_parse_diag_sink_filter(
+
+/**
+ * @brief Sets the lowest severity the sink accepts.
+ *
+ * @param[in,out] _sink     the sink to configure; ignored if NULL.
+ * @param[in]     _minimum  a dj_parse_severity value, clamped to [NOTE, ERROR].
+ */
+void
+d_parse_diag_sink_filter(
     struct dj_parse_diag_sink* _sink,
     int                        _minimum
 );
-void d_parse_diag_sink_reset(
+
+/**
+ * @brief Empties a sink for reuse, keeping its storage and its configuration:
+ *        its filter, what it carries, and its hooks.
+ *
+ * @param[in,out] _sink  the sink to empty; ignored if NULL.
+ */
+void
+d_parse_diag_sink_reset(
     struct dj_parse_diag_sink* _sink
 );
-void d_parse_diag_sink_release(
+
+/**
+ * @brief Releases any storage the sink owns and leaves it empty.
+ *
+ * @param[in,out] _sink  the sink to release; ignored if NULL.
+ */
+void
+d_parse_diag_sink_release(
     struct dj_parse_diag_sink* _sink
 );
 
 // 3.4    Emission
 //------------------------------------------------------------------------------
-int d_parse_diag_report(
+/**
+ * @brief Accepts a diagnostic and the notes that continue it: tallies each,
+ *        stores each where there is room, with its text and its facts as the
+ *        sink's diagnostics carry them, hands each to the per-record hook, and
+ *        then hands the diagnostic, with its notes, to the streaming hook.
+ *
+ * @param[in,out] _sink     the sink to report into; may be NULL.
+ * @param[in]     _reports  the diagnostic, then its notes, each flagged a
+ *                          continuation here.
+ * @param[in]     _count    how many; 1 for a diagnostic with no notes.
+ * @return 0 if the diagnostic was accepted; -1 if it was rejected, with its
+ *         notes, because the sink was NULL, the reports were absent, or its
+ *         severity was out of range or below the sink's filter.
+ */
+int
+d_parse_diag_report(
     struct dj_parse_diag_sink*         _sink,
     const struct dj_parse_diag_report* _reports,
     uint32_t                           _count
 );
-int d_parse_diag_emit(
+
+/**
+ * @brief Accepts a diagnostic with no flags set.
+ *
+ * @param[in,out] _sink      the sink to emit into; may be NULL.
+ * @param[in]     _severity  a dj_parse_severity value.
+ * @param[in]     _domain    the emitting stage's domain.
+ * @param[in]     _code      the condition, in that domain's private code space.
+ * @param[in]     _span      where in the source the condition was found.
+ * @param[in]     _message   human-readable text; may be NULL.
+ * @return 0 if the diagnostic was accepted; -1 otherwise.
+ */
+int
+d_parse_diag_emit(
     struct dj_parse_diag_sink* _sink,
     int                        _severity,
     uint16_t                   _domain,
@@ -880,7 +1041,24 @@ int d_parse_diag_emit(
     struct dj_parse_span       _span,
     const char*                _message
 );
-int d_parse_diag_emit_flagged(
+
+/**
+ * @brief Accepts a diagnostic with words of its own and no facts, as
+ *        d_parse_diag_report does.
+ *
+ * @param[in,out] _sink      the sink to emit into; may be NULL.
+ * @param[in]     _severity  a dj_parse_severity value.
+ * @param[in]     _domain    the emitting stage's domain.
+ * @param[in]     _code      the condition, in that domain's private code space.
+ * @param[in]     _flags     D_PARSE_DIAG_FLAG_* bits.
+ * @param[in]     _span      where in the source the condition was found.
+ * @param[in]     _message   human-readable text; may be NULL, and is copied if
+ *                           stored.
+ * @return 0 if the diagnostic was accepted; -1 if it was rejected because the
+ *         sink was NULL or the severity was below the sink's filter.
+ */
+int
+d_parse_diag_emit_flagged(
     struct dj_parse_diag_sink* _sink,
     int                        _severity,
     uint16_t                   _domain,
@@ -889,8 +1067,22 @@ int d_parse_diag_emit_flagged(
     struct dj_parse_span       _span,
     const char*                _message
 );
+
 #if (D_INTERNAL_PARSE_DIAG_FORMAT == 1)
-int d_parse_diag_emitf(
+/**
+ * @brief Accepts a diagnostic whose message is formatted printf-style.
+ *
+ * @param[in,out] _sink      the sink to emit into; may be NULL.
+ * @param[in]     _severity  a dj_parse_severity value.
+ * @param[in]     _domain    the emitting stage's domain.
+ * @param[in]     _code      the condition, in that domain's private code space.
+ * @param[in]     _span      where in the source the condition was found.
+ * @param[in]     _format    a printf format string; may be NULL, which emits no
+ *                           message.
+ * @return 0 if the diagnostic was accepted; -1 otherwise.
+ */
+int
+d_parse_diag_emitf(
     struct dj_parse_diag_sink* _sink,
     int                        _severity,
     uint16_t                   _domain,
@@ -903,18 +1095,17 @@ int d_parse_diag_emitf(
 
 // 3.5    Inspection
 //------------------------------------------------------------------------------
-/*
-d_parse_diag_at
-  The stored diagnostic at an index.
-
-Parameter(s):
-  _sink:  the sink to read; may be NULL.
-  _index: zero-based index into the stored records.
-Return:
-  A pointer to the record, or NULL if the sink or the index is invalid.
-*/
+/**
+ * @brief The stored diagnostic at an index.
+ *
+ * @param[in] _sink   the sink to read; may be NULL.
+ * @param[in] _index  zero-based index into the stored records.
+ * @return a pointer to the record, or NULL if the sink or the index is
+ *         invalid.
+ */
 D_INLINE
-const struct dj_parse_diagnostic* d_parse_diag_at(
+const struct dj_parse_diagnostic*
+d_parse_diag_at(
     const struct dj_parse_diag_sink* _sink,
     uint32_t                         _index
 )
@@ -930,31 +1121,29 @@ const struct dj_parse_diagnostic* d_parse_diag_at(
     return &_sink->items[_index];
 }
 
-/*
-d_parse_diag_message
-  The text of a diagnostic, resolved against the arena of the sink that holds
-it.
-
-Parameter(s):
-  _sink: the sink the diagnostic was emitted into; may be NULL.
-  _diag: the diagnostic to read; may be NULL.
-Return:
-  The message, or the empty string when none was stored. Never NULL, so a
-caller may print the result unconditionally.
-*/
+/**
+ * @brief The text of a diagnostic, resolved against the arena of the sink that
+ *        holds it.
+ *
+ * @param[in] _sink  the sink the diagnostic was emitted into; may be NULL.
+ * @param[in] _diag  the diagnostic to read; may be NULL.
+ * @return the message, or the empty string when none was stored. Never NULL,
+ *         so a caller may print the result unconditionally.
+ */
 D_INLINE
-const char* d_parse_diag_message(
+const char*
+d_parse_diag_message(
     const struct dj_parse_diag_sink*  _sink,
     const struct dj_parse_diagnostic* _diag
 )
 {
     // reject a missing sink, a missing record, an absent or truncated message,
     // and an offset that does not point into the live part of the arena
-    if ( (!_sink)                                  ||
-         (!_diag)                                  ||
-         (!_sink->text)                            ||
+    if ( (!_sink)                                    ||
+         (!_diag)                                    ||
+         (!_sink->text)                              ||
          (_diag->message == D_PARSE_DIAG_NO_MESSAGE) ||
-         (_diag->message >= _sink->text_used)      )
+         (_diag->message >= _sink->text_used) )
     {
         return "";
     }
@@ -962,19 +1151,17 @@ const char* d_parse_diag_message(
     return _sink->text + _diag->message;
 }
 
-/*
-d_parse_diag_tally
-  How many diagnostics of one severity the sink accepted, whether or not it
-had room to store them.
-
-Parameter(s):
-  _sink:     the sink to read; may be NULL.
-  _severity: a dj_parse_severity value.
-Return:
-  The count, or 0 for an invalid sink or severity.
-*/
+/**
+ * @brief How many diagnostics of one severity the sink accepted, whether or
+ *        not it had room to store them.
+ *
+ * @param[in] _sink      the sink to read; may be NULL.
+ * @param[in] _severity  a dj_parse_severity value.
+ * @return the count, or 0 for an invalid sink or severity.
+ */
 D_INLINE
-uint32_t d_parse_diag_tally(
+uint32_t
+d_parse_diag_tally(
     const struct dj_parse_diag_sink* _sink,
     int                              _severity
 )
@@ -990,22 +1177,19 @@ uint32_t d_parse_diag_tally(
     return _sink->tally[_severity];
 }
 
-/*
-d_parse_diag_failed
-  Whether anything was reported that makes the run's output unusable.
-NOTE:
-  This is the question a stage asks before consuming the previous stage's
-output, and it stays correct on a sink with no storage.
-
-Parameter(s):
-  _sink: the sink to read; may be NULL, which reports no failure.
-Return:
-  A boolean value corresponding to either:
-  - 1, if any error or fatal diagnostic was accepted, or
-  - 0, otherwise.
-*/
+/**
+ * @brief Whether anything was reported that makes the run's output unusable.
+ *
+ * @note This is the question a stage asks before consuming the previous
+ *       stage's output, and it stays correct on a sink with no storage.
+ *
+ * @param[in] _sink  the sink to read; may be NULL, which reports no failure.
+ * @retval 1  when any error or fatal diagnostic was accepted.
+ * @retval 0  otherwise.
+ */
 D_INLINE
-int d_parse_diag_failed(
+int
+d_parse_diag_failed(
     const struct dj_parse_diag_sink* _sink
 )
 {
@@ -1020,19 +1204,16 @@ int d_parse_diag_failed(
            : 0;
 }
 
-/*
-d_parse_diag_truncated
-  Whether the sink dropped a record or a message it accepted.
-
-Parameter(s):
-  _sink: the sink to read; may be NULL.
-Return:
-  A boolean value corresponding to either:
-  - 1, if storage was exhausted at some point, or
-  - 0, otherwise.
-*/
+/**
+ * @brief Whether the sink dropped a record or a message it accepted.
+ *
+ * @param[in] _sink  the sink to read; may be NULL.
+ * @retval 1  when storage was exhausted at some point.
+ * @retval 0  otherwise.
+ */
 D_INLINE
-int d_parse_diag_truncated(
+int
+d_parse_diag_truncated(
     const struct dj_parse_diag_sink* _sink
 )
 {
@@ -1044,19 +1225,57 @@ int d_parse_diag_truncated(
     return ((_sink->flags & D_PARSE_DIAG_SINK_TRUNCATED) != 0u) ? 1 : 0;
 }
 
-int32_t d_parse_diag_find(
+/**
+ * @brief The first stored diagnostic reporting a given condition.
+ *
+ * @param[in] _sink    the sink to search; may be NULL.
+ * @param[in] _domain  the emitting stage's domain.
+ * @param[in] _code    the condition, in that domain's code space.
+ * @param[in] _from    the index to start searching at, so a caller can find
+ *                     every match.
+ * @return the index of the first match at or after _from, or -1 when there is
+ *         none.
+ */
+int32_t
+d_parse_diag_find(
     const struct dj_parse_diag_sink* _sink,
     uint16_t                         _domain,
     uint16_t                         _code,
     uint32_t                         _from
 );
-int d_parse_diag_fact_at(
+
+/**
+ * @brief A stored diagnostic's fact, by its place among the record's facts.
+ *
+ * @param[in]  _sink   the sink the diagnostic was stored in; may be NULL.
+ * @param[in]  _diag   the diagnostic; may be NULL.
+ * @param[in]  _index  the fact's place, from 0.
+ * @param[out] _out    receives the fact, its name and text pointing into the
+ *                     sink's facts arena; may be NULL to ask only whether there
+ *                     is one.
+ * @return 1 when the record has a fact there; 0 otherwise, _out then untouched.
+ */
+int
+d_parse_diag_fact_at(
     const struct dj_parse_diag_sink*  _sink,
     const struct dj_parse_diagnostic* _diag,
     uint32_t                          _index,
     struct dj_parse_diag_fact*        _out
 );
-int32_t d_parse_diag_fact_find(
+
+/**
+ * @brief A stored diagnostic's fact, by its name.
+ *
+ * @param[in]  _sink  the sink the diagnostic was stored in; may be NULL.
+ * @param[in]  _diag  the diagnostic; may be NULL.
+ * @param[in]  _name  the fact's name; may be NULL, which finds none.
+ * @param[out] _out   receives the fact, as d_parse_diag_fact_at gives it; may
+ *                    be NULL.
+ * @return the fact's place among the record's facts, or -1 where it has none of
+ *         the name.
+ */
+int32_t
+d_parse_diag_fact_find(
     const struct dj_parse_diag_sink*  _sink,
     const struct dj_parse_diagnostic* _diag,
     const char*                       _name,
@@ -1066,7 +1285,19 @@ int32_t d_parse_diag_fact_find(
 // 3.6    Templates
 //------------------------------------------------------------------------------
 #if (D_INTERNAL_PARSE_DIAG_TEXT == 1)
-size_t d_parse_diag_write(
+/**
+ * @brief Writes a template, given its facts, into a buffer.
+ *
+ * @param[in]     _pattern     the template; NULL writes nothing.
+ * @param[in]     _facts       its facts; may be NULL with 0.
+ * @param[in]     _fact_count  how many.
+ * @param[in,out] _out         the buffer; may be NULL when _size is 0.
+ * @param[in]     _size        its size in bytes, including the terminator.
+ * @return the length the whole text would have, excluding the terminator, as
+ *         snprintf reports it - so a return of _size or more means it was cut.
+ */
+size_t
+d_parse_diag_write(
     const char*                      _pattern,
     const struct dj_parse_diag_fact* _facts,
     uint32_t                         _fact_count,
@@ -1074,32 +1305,91 @@ size_t d_parse_diag_write(
     size_t                           _size
 );
 #endif  // D_INTERNAL_PARSE_DIAG_TEXT
-int32_t d_parse_diag_template_check(
+
+/**
+ * @brief Whether a template is one parse writes as the log does: each construct
+ *        one d_parse_diag_write has, each name among its facts, its blocks
+ *        closed in order, each {/name} closing its own, one {:} a block, and
+ *        none nested past D_INTERNAL_PARSE_DIAG_DEPTH.
+ *
+ * @param[in] _pattern  the template; NULL is refused at 0.
+ * @param[in] _facts    its facts, as a code table lists them: "(token, open)";
+ *                      NULL or "()" for none.
+ * @return -1 when it is; otherwise the byte offset of the first construct that
+ *         is not, or of the end where a block is never closed.
+ */
+int32_t
+d_parse_diag_template_check(
     const char* _pattern,
     const char* _facts
 );
 
 // 3.7    Settings
 //------------------------------------------------------------------------------
-void d_parse_diag_settings_from(
+/**
+ * @brief Installs the reader of the run's switches, as d_parse_register does.
+ *
+ * @param[in] _reader  the reader; NULL puts the switches back on their knobs.
+ */
+void
+d_parse_diag_settings_from(
     dj_parse_diag_settings_fn _reader
 );
-void d_parse_diag_settings(
+
+/**
+ * @brief The run's switches for parse's diagnostics: the knobs', then the
+ *        reader's where one is installed, of what the build has.
+ *
+ * @param[out] _settings  receives them; ignored if NULL.
+ */
+void
+d_parse_diag_settings(
     struct dj_parse_diag_settings* _settings
 );
 
 // 3.8    Rendering
 //------------------------------------------------------------------------------
-const char* d_parse_severity_name(
+/**
+ * @brief The lowercase display name of a severity.
+ *
+ * @param[in] _severity  a dj_parse_severity value.
+ * @return A static string, or "?" when the value is out of range. Never NULL.
+ */
+const char*
+d_parse_severity_name(
     int _severity
 );
-size_t d_parse_diag_format(
+
+/**
+ * @brief Renders one diagnostic as a single line, without a trailing newline.
+ *
+ * @param[in]  _sink  the sink holding the diagnostic's message text; may be
+ *                    NULL.
+ * @param[in]  _diag  the diagnostic to render; may be NULL.
+ * @param[out] _out   the buffer to write into; may be NULL when _size is 0.
+ * @param[in]  _size  the size of _out in bytes, including the terminator.
+ * @return the number of characters the full line would occupy, excluding the
+ *         terminator, as snprintf reports it - so a return of _size or more
+ *         means the output was truncated.
+ */
+size_t
+d_parse_diag_format(
     const struct dj_parse_diag_sink*  _sink,
     const struct dj_parse_diagnostic* _diag,
     char*                             _out,
     size_t                            _size
 );
-void d_parse_diag_print(
+
+/**
+ * @brief Writes every stored diagnostic to stdout, one per line, followed by a
+ *        note if storage was exhausted.
+ *
+ * @note Diagnostics and build checks only.
+ *
+ * @param[in] _sink  the sink to print; ignored if NULL.
+ */
+void
+d_parse_diag_print(
     const struct dj_parse_diag_sink* _sink
 );
 

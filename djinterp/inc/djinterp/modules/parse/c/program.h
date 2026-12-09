@@ -28,11 +28,28 @@
 *             parse/c/pool.h, parse/c/machine.h (the registry a program is
 *             verified and disassembled against), parse/c/diagnostic.h.
 *
+* HOW TO USE
+* ----------
+*   Initialize a program on caller storage (d_parse_program_init) or on the heap
+* (d_parse_program_init_heap), emit its instructions, intern its operands,
+* and check it with d_parse_program_verify before a driver runs it. Write it
+* out and read it back with d_parse_program_write and d_parse_program_read.
+*
+* OPTIONS
+* -------
+*   None: a program is data.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_PARSE_PROGRAM_HEAP compiles the heap program;
+* D_CFG_PARSE_PROGRAM_TRANSPORT compiles writing and reading;
+* D_PARSE_PROGRAM_DEFAULT_CODE sizes it (cfg_parse.h).
+*
 *
 * path:      /inc/djinterp/modules/parse/c/program.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.10.23
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -46,8 +63,8 @@ TABLE OF CONTENTS
     2.  The type
          1.  dj_parse_instr
          2.  Instruction flags
-              a. D_PARSE_INSTR_FLAG_TARGET
-              b. D_PARSE_INSTR_FLAG_FAMILY
+              1.  D_PARSE_INSTR_FLAG_TARGET
+              2.  D_PARSE_INSTR_FLAG_FAMILY
 2.  THE PROGRAM
     -----------
     1.  Operand kinds
@@ -56,8 +73,8 @@ TABLE OF CONTENTS
     2.  The container
          1.  dj_parse_program
          2.  Program flags
-              a. D_PARSE_PROGRAM_OWNS_CODE
-              b. D_PARSE_PROGRAM_VERIFIED
+              1.  D_PARSE_PROGRAM_OWNS_CODE
+              2.  D_PARSE_PROGRAM_VERIFIED
 3.  OPERATIONS
     ----------
     1.  Lifetime
@@ -74,17 +91,17 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>                        // size_t, NULL
 // djinterp
-#include "../../../c/djinterp.h"         // framework root
-#include "../config/c/cfg_parse.h"                      // D_INTERNAL_PARSE_PROGRAM_* knobs
-#include "./charset.h"                     // dj_parse_charset, the class operand
-#include "./diagnostic.h"                  // the channel verification reports
-                                           // through
-#include "./machine.h"                     // dj_parse_op_set, what a program is
-                                           // verified and disassembled against
-#include "./pool.h"                        // dj_parse_pool, the variable operands
+#include "../../../c/djinterp.h"    // framework root
+#include "../config/c/cfg_parse.h"  // D_INTERNAL_PARSE_PROGRAM_* knobs
+#include "./charset.h"              // dj_parse_charset, the class operand
+#include "./diagnostic.h"           // the channel verification reports
+                                    // through
+#include "./machine.h"              // dj_parse_op_set, what a program is
+                                    // verified and disassembled against
+#include "./pool.h"                 // dj_parse_pool, the variable operands
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // uint16_t, int32_t, uint8_t,
-                                              // uint32_t, ...
+#include "../../../../re_std/c/cstdint/dstdint.h"  // uint16_t, int32_t,
+                                                   // uint8_t, uint32_t, ...
 
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h
 // declares only where the build can spell one. Below it - ISO strict C++98
@@ -131,6 +148,9 @@ struct dj_parse_instr
 };
 
 // 1.2.2
+// Instruction flags
+
+// 1.2.2.1
 // D_PARSE_INSTR_FLAG_TARGET
 //   constant: some branch in this program targets this instruction. Set by
 // d_parse_program_verify, which already walks every branch. A code generator
@@ -138,6 +158,7 @@ struct dj_parse_instr
 // with a scan of its own.
 #define D_PARSE_INSTR_FLAG_TARGET   0x0001u
 
+// 1.2.2.2
 // D_PARSE_INSTR_FLAG_FAMILY
 //   constant: the mask of flag bits reserved to the family. The low byte
 // belongs to this level; a family numbers its own modifiers in the high byte.
@@ -196,21 +217,26 @@ struct dj_parse_op_shape
 struct dj_parse_program
 {
     struct dj_parse_instr* code;
-    uint32_t              count;
-    uint32_t              capacity;
+    uint32_t               count;
+    uint32_t               capacity;
     struct dj_parse_pool   pool;
-    uint32_t              entry;
-    uint16_t              family;
-    uint16_t              format;
-    uint8_t               flags;
-    uint8_t               reserved[3];
+    uint32_t               entry;
+    uint16_t               family;
+    uint16_t               format;
+    uint8_t                flags;
+    uint8_t                reserved[3];
 };
 
 // 2.2.2
+// Program flags
+
+// 2.2.2.1
 // D_PARSE_PROGRAM_OWNS_CODE
 //   constant: the instruction array was allocated by the program and is freed
 // by d_parse_program_release.
 #define D_PARSE_PROGRAM_OWNS_CODE   0x01u
+
+// 2.2.2.2
 // D_PARSE_PROGRAM_VERIFIED
 //   constant: d_parse_program_verify has passed over this program since the
 // last edit, so its branch targets are in range and its target flags are set.
@@ -227,66 +253,151 @@ D_EXTERN_C_BEGIN
 
 // 3.1    Lifetime
 //------------------------------------------------------------------------------
-//   Fixed-storage init leaves the pool empty; a caller wanting variable
+//   fixed-storage init leaves the pool empty; a caller wanting variable
 // operands initialises program.pool itself through the pool API. The heap form
 // does both, because the two allocations always travel together.
-void d_parse_program_init(
+/**
+ * @brief Initialises a program over a caller-supplied instruction array.
+ *
+ * @param[out]    _program   the program to initialise; ignored if NULL.
+ * @param[in]     _family    the identifier of the opcode space this program is
+ *                           written in.
+ * @param[in,out] _code      storage for instructions; may be NULL for an empty
+ *                           program.
+ * @param[in]     _capacity  how many instructions _code holds.
+ */
+void
+d_parse_program_init(
     struct dj_parse_program* _program,
     uint16_t                 _family,
     struct dj_parse_instr*   _code,
     uint32_t                 _capacity
 );
+
 #if (D_INTERNAL_PARSE_PROGRAM_HEAP == 1)
-D_NODISCARD int d_parse_program_init_heap(
+/**
+ * @brief Initialises a program over instruction storage and a pool it allocates
+ *        and owns, both of which then grow on demand.
+ *
+ * @param[out] _program   the program to initialise; ignored if NULL.
+ * @param[in]  _family    the identifier of the opcode space this program is
+ *                        written in.
+ * @param[in]  _capacity  instructions to reserve; 0 selects
+ *                        D_PARSE_PROGRAM_DEFAULT_CODE.
+ * @post on success the program owns its code and its pool owns its storage; on
+ *       failure the program is left valid, empty, and owning nothing.
+ * @return 0 on success; -1 if _program is NULL or an allocation was refused.
+ */
+D_NODISCARD
+int
+d_parse_program_init_heap(
     struct dj_parse_program* _program,
     uint16_t                 _family,
     uint32_t                 _capacity
 );
 #endif  // D_INTERNAL_PARSE_PROGRAM_HEAP
-void d_parse_program_reset(
+
+/**
+ * @brief Empties a program for reuse, keeping its storage and its family.
+ *
+ * @param[in,out] _program  the program to empty; ignored if NULL.
+ */
+void
+d_parse_program_reset(
     struct dj_parse_program* _program
 );
-void d_parse_program_release(
+
+/**
+ * @brief Releases any storage the program owns, its pool included, and leaves
+ *        it empty.
+ *
+ * @param[in,out] _program  the program to release; ignored if NULL.
+ */
+void
+d_parse_program_release(
     struct dj_parse_program* _program
 );
 
 // 3.2    Building
 //------------------------------------------------------------------------------
-int32_t d_parse_program_emit(
+/**
+ * @brief Appends one instruction and reports where it landed.
+ *
+ * @param[in,out] _program  the program to append to; may be NULL.
+ * @param[in]     _op       the opcode, in this program's family's private
+ *                          space.
+ * @param[in]     _a        the first operand, or D_PARSE_NO_OPERAND.
+ * @param[in]     _b        the second operand, or D_PARSE_NO_OPERAND.
+ * @return the program counter of the new instruction, or -1 when the program is
+ *         absent, the opcode does not fit the field, or storage could not be
+ *         found.
+ */
+int32_t
+d_parse_program_emit(
     struct dj_parse_program* _program,
     int                      _op,
     int32_t                  _a,
     int32_t                  _b
 );
-D_NODISCARD int d_parse_program_patch(
+
+/**
+ * @brief Replaces the operands of an instruction already emitted.
+ *
+ * @param[in,out] _program  the program to edit; may be NULL.
+ * @param[in]     _pc       the counter d_parse_program_emit returned.
+ * @param[in]     _a        the new first operand, or D_PARSE_KEEP.
+ * @param[in]     _b        the new second operand, or D_PARSE_KEEP.
+ * @return 0 on success; -1 when the program is absent or the counter is out of
+ *         range.
+ */
+D_NODISCARD
+int
+d_parse_program_patch(
     struct dj_parse_program* _program,
     int32_t                  _pc,
     int32_t                  _a,
     int32_t                  _b
 );
-uint32_t d_parse_program_intern_charset(
+
+/**
+ * @brief Interns a character class into the program's pool.
+ *
+ * @param[in,out] _program  the program whose pool to intern into; may be NULL.
+ * @param[in]     _set      the class to store; may be NULL.
+ * @return the index to carry in an operand, or D_PARSE_POOL_NONE on failure.
+ */
+uint32_t
+d_parse_program_intern_charset(
     struct dj_parse_program*       _program,
     const struct dj_parse_charset* _set
 );
-uint32_t d_parse_program_intern_name(
+
+/**
+ * @brief Interns a name into the program's pool.
+ *
+ * @param[in,out] _program  the program whose pool to intern into; may be NULL.
+ * @param[in]     _name     the name to store; may be NULL.
+ * @return the index to carry in an operand, or D_PARSE_POOL_NONE on failure.
+ */
+uint32_t
+d_parse_program_intern_name(
     struct dj_parse_program* _program,
     const char*              _name
 );
 
 // 3.3    Access
 //------------------------------------------------------------------------------
-/*
-d_parse_program_at
-  The instruction at a program counter.
-
-Parameter(s):
-  _program: the program to read; may be NULL.
-  _pc:      the program counter.
-Return:
-  A pointer to the instruction, or NULL when the counter is out of range.
-*/
+/**
+ * @brief The instruction at a program counter.
+ *
+ * @param[in] _program  the program to read; may be NULL.
+ * @param[in] _pc       the program counter.
+ * @return a pointer to the instruction, or NULL when the counter is out of
+ *         range.
+ */
 D_INLINE
-const struct dj_parse_instr* d_parse_program_at(
+const struct dj_parse_instr*
+d_parse_program_at(
     const struct dj_parse_program* _program,
     int32_t                        _pc
 )
@@ -303,65 +414,86 @@ const struct dj_parse_instr* d_parse_program_at(
     return &_program->code[_pc];
 }
 
-/*
-d_parse_program_charset
-  An interned character class, by the index an operand carries.
-
-Parameter(s):
-  _program: the program whose pool to read; may be NULL.
-  _index:   the index d_parse_program_intern_charset returned.
-Return:
-  A pointer to the class, or NULL when the index names no class-sized entry.
-*/
+/**
+ * @brief An interned character class, by the index an operand carries.
+ *
+ * @param[in] _program  the program whose pool to read; may be NULL.
+ * @param[in] _index    the index d_parse_program_intern_charset returned.
+ * @return a pointer to the class, or NULL when the index names no class-sized
+ *         entry.
+ */
 D_INLINE
-const struct dj_parse_charset* d_parse_program_charset(
+const struct dj_parse_charset*
+d_parse_program_charset(
     const struct dj_parse_program* _program,
     uint32_t                       _index
 )
 {
+    // no program, no pool
     if (!_program)
     {
         return NULL;
     }
 
     // a blob of the wrong size is not a class, whatever it was interned as
-    if (d_parse_pool_length(&_program->pool, _index) !=
+    if (d_parse_pool_length(&_program->pool,
+                            _index) !=
         D_PARSE_CHARSET_BYTES)
     {
         return NULL;
     }
 
     return (const struct dj_parse_charset*)
-           d_parse_pool_data(&_program->pool, _index);
+           d_parse_pool_data(&_program->pool,
+                             _index);
 }
 
-/*
-d_parse_program_name
-  An interned name, by the index an operand carries.
-
-Parameter(s):
-  _program: the program whose pool to read; may be NULL.
-  _index:   the index d_parse_program_intern_name returned.
-Return:
-  The name, or "" when the index names no entry. Never NULL.
-*/
+/**
+ * @brief An interned name, by the index an operand carries.
+ *
+ * @param[in] _program  the program whose pool to read; may be NULL.
+ * @param[in] _index    the index d_parse_program_intern_name returned.
+ * @return the name, or "" when the index names no entry. Never NULL.
+ */
 D_INLINE
-const char* d_parse_program_name(
+const char*
+d_parse_program_name(
     const struct dj_parse_program* _program,
     uint32_t                       _index
 )
 {
+    // no program, no name
     if (!_program)
     {
         return "";
     }
 
-    return d_parse_pool_string(&_program->pool, _index);
+    return d_parse_pool_string(&_program->pool,
+                               _index);
 }
 
 // 3.4    Verification
 //------------------------------------------------------------------------------
-D_NODISCARD int d_parse_program_verify(
+/**
+ * @brief Checks a program against the registry that will run it and the operand
+ *        shapes its family declares.
+ *
+ * @param[in,out] _program   the program to verify and annotate; may be NULL.
+ * @param[in]     _ops       the registry that will run it; may be NULL to skip
+ *                           the opcode and family checks and verify structure
+ *                           only.
+ * @param[in]     _shapes    the family's operand-kind table, indexed by opcode;
+ *                           may be NULL to skip operand checks.
+ * @param[in]     _shapes_n  how many opcodes _shapes describes.
+ * @param[in,out] _diag      the sink to report through; may be NULL.
+ * @post on success D_PARSE_PROGRAM_VERIFIED is set and every branch target
+ *       carries D_PARSE_INSTR_FLAG_TARGET.
+ * @return 0 if the program is usable; -1 otherwise, with every problem found
+ *         reported rather than only the first.
+ */
+D_NODISCARD
+int
+d_parse_program_verify(
     struct dj_parse_program*        _program,
     const struct dj_parse_op_set*   _ops,
     const struct dj_parse_op_shape* _shapes,
@@ -371,19 +503,58 @@ D_NODISCARD int d_parse_program_verify(
 
 // 3.5    Identity and transport
 //------------------------------------------------------------------------------
-//   The three things the POD instruction was chosen for. hash is a cache key
+//   the three things the POD instruction was chosen for. hash is a cache key
 // over the whole artifact; write and read move one between processes, runs, or
 // machines, in a defined little-endian layout rather than as a memory image.
-uint64_t d_parse_program_hash(
+/**
+ * @brief A 64-bit digest of a whole program - its family, entry, instructions,
+ *        and pool.
+ *
+ * @param[in] _program  the program to digest; may be NULL.
+ * @return the digest.
+ */
+uint64_t
+d_parse_program_hash(
     const struct dj_parse_program* _program
 );
+
 #if (D_INTERNAL_PARSE_PROGRAM_TRANSPORT == 1)
-size_t d_parse_program_write(
+/**
+ * @brief Writes a program to a buffer in the transport format.
+ *
+ * @param[in]     _program  the program to write; may be NULL.
+ * @param[in,out] _out      the buffer; may be NULL to measure.
+ * @param[in]     _size     the size of _out in bytes.
+ * @return the number of bytes the whole program occupies - so a return greater
+ *         than _size means nothing was written and the caller should retry with
+ *         that size.
+ */
+size_t
+d_parse_program_write(
     const struct dj_parse_program* _program,
     void*                          _out,
     size_t                         _size
 );
-D_NODISCARD int d_parse_program_read(
+
+/**
+ * @brief Reads a program written by d_parse_program_write.
+ *
+ * @warning The buffer is untrusted. Every count is checked against the bytes
+ *          actually present before anything is copied, and every pool entry is
+ *          checked to lie inside the blob it claims to index, because a program
+ *          is an instruction stream somebody will run.
+ *
+ * @param[out]    _program  receives the program; must not be NULL. Released
+ *                          first.
+ * @param[in]     _in       the buffer to read; must not be NULL.
+ * @param[in]     _size     the size of _in in bytes.
+ * @param[in,out] _diag     the sink to report through; may be NULL.
+ * @return 0 on success; -1 on a malformed buffer or an allocation failure, with
+ *         the program left valid and empty.
+ */
+D_NODISCARD
+int
+d_parse_program_read(
     struct dj_parse_program*   _program,
     const void*                _in,
     size_t                     _size,
@@ -393,9 +564,26 @@ D_NODISCARD int d_parse_program_read(
 
 // 3.6    Disassembly
 //------------------------------------------------------------------------------
-//   Names come from the registry and operand meanings from the shape table, so
+//   names come from the registry and operand meanings from the shape table, so
 // this is one disassembler for every family rather than a fmt() per family.
-size_t d_parse_instr_format(
+/**
+ * @brief Renders one instruction, taking its mnemonic from the registry and its
+ *        operand meanings from the shape table.
+ *
+ * @param[in]  _program   the program to read; may be NULL.
+ * @param[in]  _ops       the registry supplying mnemonics; may be NULL, which
+ *                        renders opcodes numerically.
+ * @param[in]  _shapes    the family's operand-kind table; may be NULL, which
+ *                        renders operands numerically.
+ * @param[in]  _shapes_n  how many opcodes _shapes describes.
+ * @param[in]  _pc        the instruction to render.
+ * @param[out] _out       the buffer to write into; may be NULL when _size is 0.
+ * @param[in]  _size      the size of _out in bytes, including the terminator.
+ * @return the number of characters the full rendering would occupy, excluding
+ *         the terminator.
+ */
+size_t
+d_parse_instr_format(
     const struct dj_parse_program*  _program,
     const struct dj_parse_op_set*   _ops,
     const struct dj_parse_op_shape* _shapes,
@@ -404,7 +592,19 @@ size_t d_parse_instr_format(
     char*                           _out,
     size_t                          _size
 );
-void d_parse_program_print(
+
+/**
+ * @brief Writes a whole program to stdout, one instruction per line.
+ *
+ * @note Diagnostics and build checks only.
+ *
+ * @param[in] _program   the program to print; ignored if NULL.
+ * @param[in] _ops       the registry supplying mnemonics; may be NULL.
+ * @param[in] _shapes    the family's operand-kind table; may be NULL.
+ * @param[in] _shapes_n  how many opcodes _shapes describes.
+ */
+void
+d_parse_program_print(
     const struct dj_parse_program*  _program,
     const struct dj_parse_op_set*   _ops,
     const struct dj_parse_op_shape* _shapes,

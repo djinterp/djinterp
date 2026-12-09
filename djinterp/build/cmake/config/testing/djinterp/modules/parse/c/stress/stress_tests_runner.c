@@ -10,28 +10,36 @@
 * path:      /build/cmake/config/testing/djinterp/modules/parse/c/stress/stress_tests_runner.c
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
-*                                                            revised: 2026.11.18
+*                                                            revised: 2026.12.07
 *******************************************************************************/
-#define DTEST_SPEC_MODE  // the suite header's provider face
+// DTEST_SPEC_MODE
+//   macro: the suite header's provider face, which declares the spec and not
+// the fixtures.
+#define DTEST_SPEC_MODE
 // djinterp
 #include "./stress_tests.h"  // d_tests_parse_stress_spec
 
 
-/*
-main
-  The runner: the spec's one module, run as the command line asks.
-*/
+/**
+ * @brief The runner: the spec's one module, run as the command line asks.
+ *
+ * @param[in] _argc  the count of arguments.
+ * @param[in] _argv  the arguments, which choose what runs and how.
+ * @return the process's exit code, as d_test_run_modules gives it.
+ */
 int
 main(
     int   _argc,
     char* _argv[]
 )
 {
-    const struct dj_test_module_spec* modules[1];
+    const struct dj_test_module_spec* modules[1] = {0};
 
     modules[0] = d_tests_parse_stress_spec();
 
-    return d_test_run_modules(_argc, _argv,
+    return d_test_run_modules(_argc,
+                              _argv,
                               "expression core v2: stress tests",
-                              modules, 1u);
+                              modules,
+                              1u);
 }

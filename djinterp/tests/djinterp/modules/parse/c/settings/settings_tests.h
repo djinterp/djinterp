@@ -2,7 +2,7 @@
 * djinterp [c][parse]                                           settings_tests.h
 *
 * Parse's settings group (settings.h) in DTest's C face (modules/test/c/
-* test_suite.h), by lane E's checklist (knob_and_option.html): the defaults
+* test_suite.h), by the settings checklist (knob_and_option.html): the defaults
 * from the knobs, each source, the standing, a forced value, the named depth,
 * a misspelling's suggestion, and the parse that reads the rows.
 *   Each test registers the djin in a registry of its own and takes it off
@@ -27,7 +27,7 @@
 * path:      /tests/djinterp/modules/parse/c/settings/settings_tests.h
 * link(s):   /docs/djinterp/c/option/knob_and_option.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_C_PARSE_SETTINGS_TESTS_H
@@ -44,7 +44,7 @@
     // djinterp
     #include "../../../../../../inc/djinterp/modules/parse/c/settings.h"     // the group
     #include "../../../../../../inc/djinterp/modules/parse/c/expr/expr.h"    // the core
-    #include "../../../../../../inc/djinterp/c/option/option_env_registry.h" // registries
+    #include "../../../../../../inc/djinterp/c/option/option_env_registry.h"  // registries
     // re_std
     #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
 #endif  // DTEST_SPEC_MODE
@@ -56,12 +56,31 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 1.  FIXTURES
 //==============================================================================
-// Defined in settings_tests_rows.c; each is described there.
+// defined in settings_tests_rows.c; each is described there.
 #ifndef DTEST_SPEC_MODE
 
-bool d_tests_settings_open(struct dj_option_env_registry* _registry);
-void d_tests_settings_close(void);
-int  d_tests_settings_depth(uint32_t _negations, uint32_t _max_depth);
+bool
+d_tests_settings_open(
+    struct dj_option_env_registry* _registry
+);
+
+void
+d_tests_settings_close(void);
+
+/**
+ * @brief Parses `- - ... - a`, `_negations` signs deep, with the guard option
+ *        given.
+ *
+ * @param[in] _negations  how many signs.
+ * @param[in] _max_depth  the guard; 0 for the setting in force.
+ * @return D_PARSE_EXPR_OK, or the error's code (D_PARSE_EXPR_DIAG_TOO_DEEP past
+ *         the guard), or -1 where the fixture could not be built.
+ */
+int
+d_tests_settings_depth(
+    uint32_t _negations,
+    uint32_t _max_depth
+);
 
 #endif  // DTEST_SPEC_MODE
 
@@ -69,14 +88,29 @@ int  d_tests_settings_depth(uint32_t _negations, uint32_t _max_depth);
 //==============================================================================
 // 2.  TESTS
 //==============================================================================
-bool d_tests_settings_defaults(void);
-bool d_tests_settings_sources(void);
-bool d_tests_settings_standing(void);
-bool d_tests_settings_named(void);
-bool d_tests_settings_suggest(void);
-bool d_tests_settings_parse(void);
-bool d_tests_settings_unregister(void);
-bool d_tests_settings_switches(void);
+bool
+d_tests_settings_defaults(void);
+
+bool
+d_tests_settings_sources(void);
+
+bool
+d_tests_settings_standing(void);
+
+bool
+d_tests_settings_named(void);
+
+bool
+d_tests_settings_suggest(void);
+
+bool
+d_tests_settings_parse(void);
+
+bool
+d_tests_settings_unregister(void);
+
+bool
+d_tests_settings_switches(void);
 
 
 //==============================================================================
@@ -160,8 +194,11 @@ static const struct dj_test_module_spec d_tests_parse_settings_module =
     NULL
 };
 
-// d_tests_parse_settings_spec
-//   function: the suite's provider.
+/**
+ * @brief The suite's provider.
+ *
+ * @return the suite's spec, statically allocated.
+ */
 D_STATIC_INLINE
 const struct dj_test_module_spec*
 d_tests_parse_settings_spec(void)

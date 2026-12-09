@@ -2,7 +2,7 @@
 * djinterp [c][parse]                                                 settings.h
 *
 * Parse's settings group: the djin `parse`, whose rows are the settings an
-* option of 0 stands for (lane E's knob-and-option pattern, knob_and_option.html
+* option of 0 stands for (the knob-and-option pattern, knob_and_option.html
 * section 2; the design's section 11).
 *   Six rows, flat, each defaulting to its knob:
 *     expr_max_depth    1 to 65535, or `unbounded`  D_CFG_PARSE_EXPR_MAX_DEPTH
@@ -51,7 +51,7 @@
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 *            /docs/djinterp/c/option/knob_and_option.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.11.27
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -116,16 +116,19 @@ D_EXTERN_C_BEGIN
  *        into expression core v2, so that an option of 0 reads its row, and
  *        into the diagnostics, so that their switches read theirs.
  *
+ * @note Called before the program starts its threads. A djin is in one
+ *       registry at a time: d_parse_unregister takes it off.
+ *
  * @param[in,out] _registry  the registry; NULL for the program's
  *                           (d_option_env_registry()).
  * @return the djin's place in the registry; KEY_DUPLICATE where a djin of
  *         the name is there already; the registry's failure otherwise, the
  *         reader then not installed.
- * @note Called before the program starts its threads. A djin is in one
- *       registry at a time: d_parse_unregister takes it off.
  */
-struct dj_option_result d_parse_register(
-                            struct dj_option_env_registry* _registry);
+struct dj_option_result
+d_parse_register(
+    struct dj_option_env_registry* _registry
+);
 
 /**
  * @brief Takes the djin off the registry it is in, and puts expression core
@@ -134,7 +137,8 @@ struct dj_option_result d_parse_register(
  * @return D_OPTION_STATUS_OK, or the registry's failure where the djin is in
  *         none.
  */
-struct dj_option_result d_parse_unregister(void);
+struct dj_option_result
+d_parse_unregister(void);
 
 /**
  * @brief The djin's frame, for reading or binding a row by its id: the
@@ -142,7 +146,8 @@ struct dj_option_result d_parse_unregister(void);
  *
  * @return the frame; never NULL.
  */
-struct dj_option_env* d_parse_djin(void);
+struct dj_option_env*
+d_parse_djin(void);
 
 /**
  * @brief A row's id in the djin as it stands.
@@ -150,7 +155,10 @@ struct dj_option_env* d_parse_djin(void);
  * @param[in] _setting  the row, an enum dj_parse_setting.
  * @return the id, or D_OPTION_ENV_NONE for a row past the last.
  */
-uint32_t d_parse_setting_id(int _setting);
+uint32_t
+d_parse_setting_id(
+    int _setting
+);
 
 D_EXTERN_C_END
 

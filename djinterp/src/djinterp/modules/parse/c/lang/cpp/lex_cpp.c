@@ -17,7 +17,7 @@
 * path:      /src/djinterp/modules/parse/c/lang/cpp/lex_cpp.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../../../inc/djinterp/modules/parse/c/lang/cpp/lex_cpp.h"  // corresponding header
 // std
@@ -28,22 +28,25 @@
 // 1.  TABLES
 //==============================================================================
 
-
 // 1.1    Keywords
 //------------------------------------------------------------------------------
-// The shared list read with its C++ column, the C++-only list, and then the
+// the shared list read with its C++ column, the C++-only list, and then the
 // alternative tokens, whose kinds are punctuators.  A row whose C++ column is
 // zero is emitted and never matched, which is how a spelling C has and C++
 // does not costs a row rather than a second list.
 static const struct dj_lex_keyword d_internal_cpp_keywords[] =
 {
+// D_TOKEN_KEYWORD
+//   macro: each row of token_shared.def as a row of this table.
 #define D_TOKEN_KEYWORD(_name, _spelling, _c, _cpp) \
     { _spelling, D_TOKEN_##_name, _cpp },
-#include "../../../../../../../inc/djinterp/modules/parse/c/lex/token_shared.def"
+#include "../../../../../../../inc/djinterp/modules/parse/c/lex/token_shared.def"  // the kinds both languages share
 #undef D_TOKEN_KEYWORD
+// D_TOKEN_KEYWORD
+//   macro: each row of token_cpp.def as a row of this table.
 #define D_TOKEN_KEYWORD(_name, _spelling, _cpp) \
     { _spelling, D_TOKEN_##_name, _cpp },
-#include "../../../../../../../inc/djinterp/modules/parse/c/lex/token_cpp.def"
+#include "../../../../../../../inc/djinterp/modules/parse/c/lex/token_cpp.def"  // the kinds only C++ has
 #undef D_TOKEN_KEYWORD
 
     // the alternative tokens: keyword spellings of punctuator kinds
@@ -64,9 +67,11 @@ static const struct dj_lex_keyword d_internal_cpp_keywords[] =
 //------------------------------------------------------------------------------
 static const struct dj_lex_operator d_internal_cpp_operators[] =
 {
+// D_TOKEN_PUNCT
+//   macro: each row of token_shared.def as a row of this table.
 #define D_TOKEN_PUNCT(_name, _spelling) \
     { _spelling, D_TOKEN_##_name, D_LEX_CPP98, D_LEX_ROW_NONE },
-#include "../../../../../../../inc/djinterp/modules/parse/c/lex/token_shared.def"
+#include "../../../../../../../inc/djinterp/modules/parse/c/lex/token_shared.def"  // the kinds both languages share
 #undef D_TOKEN_PUNCT
 
     // the four C++ has and C does not, but for `::`, which C23 has too;
@@ -106,12 +111,12 @@ static const struct dj_lex_prefix d_internal_cpp_prefixes[] =
     { "u8R", D_LEX_CPP11, D_LEX_ROW_STRING | D_LEX_ROW_RAW }
 };
 
-
 //==============================================================================
 // 2.  DESCRIPTORS
 //==============================================================================
 
-
+// D_INTERNAL_CPP_COUNTS
+//   macro: the tables every C++ descriptor shares, each with its count.
 #define D_INTERNAL_CPP_COUNTS                                              \
     d_internal_cpp_keywords,                                               \
     sizeof(d_internal_cpp_keywords) / sizeof(d_internal_cpp_keywords[0]),  \
@@ -124,6 +129,8 @@ static const struct dj_lex_prefix d_internal_cpp_prefixes[] =
 // by UAX #31, NFC included: P1949 was adopted for C++23 as a defect report
 // against the earlier standards, and both major compilers apply it to every
 // level.
+// D_INTERNAL_CPP98_FEATURES
+//   macro: the lexical features of C++98.
 #define D_INTERNAL_CPP98_FEATURES                                  \
     (D_LEX_FEATURE_TRIGRAPH        | D_LEX_FEATURE_DIGRAPH       | \
      D_LEX_FEATURE_LINE_COMMENT    | D_LEX_FEATURE_ALT_TOKEN     | \
@@ -133,11 +140,15 @@ static const struct dj_lex_prefix d_internal_cpp_prefixes[] =
 
 // C++11 added the one exception to maximal munch, so `A<::B>` reads as it
 // looks; before it, `<::` was a digraph bracket and a colon, as in C.
+// D_INTERNAL_CPP11_FEATURES
+//   macro: the lexical features of C++11: C++98's and those it adds.
 #define D_INTERNAL_CPP11_FEATURES                                  \
     (D_INTERNAL_CPP98_FEATURES                                     | \
      D_LEX_FEATURE_RAW_STRING      | D_LEX_FEATURE_USER_SUFFIX     | \
      D_LEX_FEATURE_LONG_LONG       | D_LEX_FEATURE_LESS_SCOPE)
 
+// D_INTERNAL_CPP14_FEATURES
+//   macro: the lexical features of C++14: C++11's and those it adds.
 #define D_INTERNAL_CPP14_FEATURES                                  \
     (D_INTERNAL_CPP11_FEATURES                                     | \
      D_LEX_FEATURE_DIGIT_SEPARATOR | D_LEX_FEATURE_BINARY_LITERAL)
@@ -145,10 +156,15 @@ static const struct dj_lex_prefix d_internal_cpp_prefixes[] =
 // C++17 removed trigraphs, so this mask is written by subtraction and is the
 // only one that is not a superset of the mask before it.  It added
 // hexadecimal floating literals.
+// D_INTERNAL_CPP17_FEATURES
+//   macro: the lexical features of C++17: C++14's less trigraphs, and
+// hexadecimal floating literals.
 #define D_INTERNAL_CPP17_FEATURES                                  \
     ((D_INTERNAL_CPP14_FEATURES & ~((unsigned)D_LEX_FEATURE_TRIGRAPH)) | \
      D_LEX_FEATURE_HEX_FLOAT)
 
+// D_INTERNAL_CPP23_FEATURES
+//   macro: the lexical features of C++23: C++17's and those it adds.
 #define D_INTERNAL_CPP23_FEATURES                                  \
     (D_INTERNAL_CPP17_FEATURES                                     | \
      D_LEX_FEATURE_DELIMITED_ESCAPE | D_LEX_FEATURE_NAMED_ESCAPE   | \
@@ -202,25 +218,26 @@ static const struct dj_lex_dialect d_internal_cpp23 =
     D_INTERNAL_CPP_COUNTS
 };
 
-
 /*
 d_lex_cpp_default_level
   Reports the level used when none is named.
 */
-unsigned d_lex_cpp_default_level(void)
+unsigned
+d_lex_cpp_default_level(void)
 {
     return D_LEX_CPP23;
 }
-
 
 /*
 d_lex_cpp_dialect
   Selects the descriptor for a standard level.
 */
-const struct dj_lex_dialect* d_lex_cpp_dialect(
+const struct dj_lex_dialect*
+d_lex_cpp_dialect(
     unsigned _level
 )
 {
+    // each standard's dialect; any later level reads as C++23's
     switch (_level)
     {
         case D_LEX_CPP98: return &d_internal_cpp98;
@@ -232,12 +249,12 @@ const struct dj_lex_dialect* d_lex_cpp_dialect(
     }
 }
 
-
 /*
 d_lex_cpp_create
   Builds a scanner over a source using the C++ descriptor for a level.
 */
-struct dj_lexer* d_lex_cpp_create(
+struct dj_lexer*
+d_lex_cpp_create(
     const struct dj_source* _source,
     unsigned                _level,
     unsigned                _options
@@ -245,5 +262,7 @@ struct dj_lexer* d_lex_cpp_create(
 {
     const unsigned level = (_level == 0u) ? d_lex_cpp_default_level() : _level;
 
-    return d_lex_create(_source, d_lex_cpp_dialect(level), _options);
+    return d_lex_create(_source,
+                        d_lex_cpp_dialect(level),
+                        _options);
 }

@@ -15,7 +15,7 @@
 * path:      /src/djinterp/modules/parse/c/source/source_reader.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/parse/c/source/source_reader.h"  // corresponding header
 // std
@@ -24,15 +24,15 @@
 #include <string.h>   // memcmp, strlen
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"               // uint32_t,
-                                                                  // uint8_t
 
+
+                                                                  // uint8_t
 
 //==============================================================================
 // 1.  PHASE 1 AND 2
 //==============================================================================
-// Trigraph translation, line-ending normalization, and splice removal, applied
+// trigraph translation, line-ending normalization, and splice removal, applied
 // in that order because a trigraph may spell the backslash of a splice.
-
 
 /**
  * @brief Maps the third character of a trigraph to the character it denotes.
@@ -40,8 +40,8 @@
  * @param[in] _third  the character following `??`.
  * @return the denoted character, or -1 when the pair does not begin a trigraph.
  */
-static
-int d_internal_trigraph(
+static int
+d_internal_trigraph(
     int _third
 )
 {
@@ -60,21 +60,20 @@ int d_internal_trigraph(
     }
 }
 
-
 /**
  * @brief Reads one character at a physical offset, translating a trigraph and
  *        folding a line ending to a single newline.
- *
- * Splices are not considered here.
  *
  * @param[in]  _source     the source to read from.
  * @param[in]  _options    D_READER_OPT_* bits.
  * @param[in]  _offset     the physical byte offset to read at.
  * @param[out] _out_width  receives the number of physical bytes consumed.
  * @return the character read, or D_SOURCE_END past the end.
+ *
+ * Splices are not considered here.
  */
-static
-int d_internal_raw_at(
+static int
+d_internal_raw_at(
     const struct dj_source* _source,
     unsigned                _options,
     size_t                  _offset,
@@ -92,9 +91,9 @@ int d_internal_raw_at(
     const unsigned char byte = (unsigned char)_source->text[_offset];
 
     // a trigraph stands for one character and is three bytes wide
-    if ( (byte == '?') &&
+    if ( (byte == '?')                              &&
          ((_options & D_READER_OPT_TRIGRAPH) != 0u) &&
-         ((_offset + 2u) < _source->length) &&
+         ((_offset + 2u) < _source->length)         &&
          (_source->text[_offset + 1u] == '?') )
     {
         const int denoted =
@@ -104,6 +103,7 @@ int d_internal_raw_at(
         if (denoted >= 0)
         {
             *_out_width = 3u;
+
             return denoted;
         }
     }
@@ -111,17 +111,18 @@ int d_internal_raw_at(
     // every line ending reads as one newline
     if (byte == '\r')
     {
-        const bool paired = (((_offset + 1u) < _source->length) &&
-                             (_source->text[_offset + 1u] == '\n'));
+        const bool paired = ( ((_offset + 1u) < _source->length) &&
+                              (_source->text[_offset + 1u] == '\n') );
 
         *_out_width = paired ? 2u : 1u;
+
         return '\n';
     }
 
     *_out_width = 1u;
+
     return (int)byte;
 }
-
 
 /**
  * @brief Reports whether a splice begins at an offset and, if so, where it
@@ -136,8 +137,8 @@ int d_internal_raw_at(
  * @param[out] _out_next  receives the offset just past the splice.
  * @return `true` if a splice begins at the offset, `false` otherwise.
  */
-static
-bool d_internal_splice_at(
+static bool
+d_internal_splice_at(
     const struct dj_source* _source,
     unsigned                _options,
     size_t                  _offset,
@@ -145,7 +146,10 @@ bool d_internal_splice_at(
 )
 {
     size_t    width = 0;
-    const int first = d_internal_raw_at(_source, _options, _offset, &width);
+    const int first = d_internal_raw_at(_source,
+                                        _options,
+                                        _offset,
+                                        &width);
 
     // a splice begins with a backslash and nothing else
     if (first != '\\')
@@ -159,14 +163,18 @@ bool d_internal_splice_at(
     if ((_options & D_READER_OPT_SPLICE_SPACE) != 0u)
     {
         while ( (at < _source->length) &&
-                ((_source->text[at] == ' ') || (_source->text[at] == '\t')) )
+                ( (_source->text[at] == ' ') ||
+                  (_source->text[at] == '\t') ) )
         {
             ++at;
         }
     }
 
     size_t    end_width = 0;
-    const int ending    = d_internal_raw_at(_source, _options, at, &end_width);
+    const int ending    = d_internal_raw_at(_source,
+                                            _options,
+                                            at,
+                                            &end_width);
 
     // a backslash not followed by a line ending is an ordinary backslash
     if (ending != '\n')
@@ -175,9 +183,9 @@ bool d_internal_splice_at(
     }
 
     *_out_next = at + end_width;
+
     return true;
 }
-
 
 /**
  * @brief Reports whether a byte is a UTF-8 continuation byte.
@@ -185,14 +193,13 @@ bool d_internal_splice_at(
  * @param[in] _byte  the byte to test.
  * @return `true` for 0x80 through 0xBF, `false` otherwise.
  */
-static
-bool d_internal_is_continuation(
+static bool
+d_internal_is_continuation(
     unsigned char _byte
 )
 {
     return ((_byte & 0xC0u) == 0x80u);
 }
-
 
 /**
  * @brief Classifies a UTF-8 lead byte.
@@ -208,8 +215,8 @@ bool d_internal_is_continuation(
  * @param[out] _out_high   receives the greatest.
  * @return the sequence length, or zero when the byte begins nothing.
  */
-static
-size_t d_internal_utf8_lead(
+static size_t
+d_internal_utf8_lead(
     unsigned char  _lead,
     uint32_t*      _out_value,
     unsigned char* _out_low,
@@ -250,14 +257,14 @@ size_t d_internal_utf8_lead(
     return 0u;
 }
 
-
 /*
 d_source_utf8_decode
   Checking the second byte's range from the lead, rather than the decoded
 value afterwards, rejects exactly the same inputs and needs no second
 comparison per class.
 */
-size_t d_source_utf8_decode(
+size_t
+d_source_utf8_decode(
     const char* _text,
     size_t      _length,
     uint32_t*   _out_code_point
@@ -284,7 +291,10 @@ size_t d_source_utf8_decode(
         return 1u;
     }
 
-    const size_t need = d_internal_utf8_lead(bytes[0], &value, &low, &high);
+    const size_t need = d_internal_utf8_lead(bytes[0],
+                                             &value,
+                                             &low,
+                                             &high);
 
     // an impossible lead, or a truncated or out-of-range second byte
     if ( (need == 0u)       ||
@@ -311,7 +321,6 @@ size_t d_source_utf8_decode(
     return need;
 }
 
-
 /**
  * @brief Moves the line and column past one character just consumed, and
  *        validates UTF-8 when the reader was asked to.
@@ -326,8 +335,8 @@ size_t d_source_utf8_decode(
  * @param[in]     _character  the character consumed.
  * @param[in]     _at         the physical offset it was read from.
  */
-static
-void d_internal_advance(
+static void
+d_internal_advance(
     struct dj_reader* _reader,
     int               _character,
     size_t            _at
@@ -385,7 +394,6 @@ void d_internal_advance(
     return;
 }
 
-
 /**
  * @brief Reports whether the byte at an offset is its own character: in the
  *        source, and able to begin no splice, trigraph or line ending.
@@ -398,8 +406,8 @@ void d_internal_advance(
  * @param[in] _offset  the physical offset.
  * @return `true` if the byte needs no phase 1 or 2 processing.
  */
-static
-bool d_internal_plain_at(
+static bool
+d_internal_plain_at(
     const struct dj_source* _source,
     size_t                  _offset
 )
@@ -416,17 +424,16 @@ bool d_internal_plain_at(
              (byte != '\r') );
 }
 
-
 //==============================================================================
 // 2.  SOURCE
 //==============================================================================
-
 
 /*
 d_source_init
   Binds a source to a borrowed byte range.
 */
-void d_source_init(
+void
+d_source_init(
     struct dj_source* _out_source,
     const char*       _text,
     size_t            _length,
@@ -447,24 +454,28 @@ void d_source_init(
     return;
 }
 
-
 /*
 d_source_skip_bom
   Advances past a UTF-8 byte-order mark when one is present, so that offset
 zero is the first byte of content.
 */
-bool d_source_skip_bom(
+bool
+d_source_skip_bom(
     struct dj_source* _source
 )
 {
     // parameter validation first
-    if ((!_source) || (!_source->text) || (_source->length < 3u))
+    if ( (!_source)       ||
+         (!_source->text) ||
+         (_source->length < 3u) )
     {
         return false;
     }
 
     // reject anything that is not the UTF-8 mark
-    if (memcmp(_source->text, "\xEF\xBB\xBF", 3u) != 0)
+    if (memcmp(_source->text,
+               "\xEF\xBB\xBF",
+               3u) != 0)
     {
         return false;
     }
@@ -475,18 +486,20 @@ bool d_source_skip_bom(
     return true;
 }
 
-
 /*
 d_source_line_count
   Counts the physical lines in a source.  A trailing line ending does not open
 a further line.
 */
-size_t d_source_line_count(
+size_t
+d_source_line_count(
     const struct dj_source* _source
 )
 {
     // parameter validation first
-    if ((!_source) || (!_source->text) || (_source->length == 0u))
+    if ( (!_source)       ||
+         (!_source->text) ||
+         (_source->length == 0u) )
     {
         return 0u;
     }
@@ -508,14 +521,14 @@ size_t d_source_line_count(
     return count;
 }
 
-
 /*
 d_source_line_at
   Locates one physical line, excluding its line ending.
   This is the entry point a verifier uses.  It performs no lexing and the
 module needs no scanner linked to serve it.
 */
-bool d_source_line_at(
+bool
+d_source_line_at(
     const struct dj_source* _source,
     uint32_t                _line,
     const char**            _out_text,
@@ -536,7 +549,8 @@ bool d_source_line_at(
     size_t   start   = 0u;
 
     // walk to the requested line
-    while ((current < _line) && (start < _source->length))
+    while ( (current < _line) &&
+            (start < _source->length) )
     {
         if (_source->text[start] == '\n')
         {
@@ -547,14 +561,16 @@ bool d_source_line_at(
     }
 
     // the source ended before the line began
-    if ((current != _line) || (start > _source->length))
+    if ( (current != _line) ||
+         (start > _source->length) )
     {
         return false;
     }
 
     size_t end = start;
 
-    while ((end < _source->length) && (_source->text[end] != '\n'))
+    while ( (end < _source->length) &&
+            (_source->text[end] != '\n') )
     {
         ++end;
     }
@@ -562,7 +578,8 @@ bool d_source_line_at(
     size_t length = end - start;
 
     // a carriage return belongs to the ending, not to the line
-    if ((length > 0u) && (_source->text[start + length - 1u] == '\r'))
+    if ( (length > 0u) &&
+         (_source->text[start + length - 1u] == '\r') )
     {
         --length;
     }
@@ -573,18 +590,20 @@ bool d_source_line_at(
     return true;
 }
 
-
 /*
 d_source_line_of
   Reports the one-based physical line containing an offset.
 */
-uint32_t d_source_line_of(
+uint32_t
+d_source_line_of(
     const struct dj_source* _source,
     size_t                  _offset
 )
 {
     // parameter validation first
-    if ((!_source) || (!_source->text) || (_offset > _source->length))
+    if ( (!_source)       ||
+         (!_source->text) ||
+         (_offset > _source->length) )
     {
         return 0u;
     }
@@ -602,17 +621,16 @@ uint32_t d_source_line_of(
     return line;
 }
 
-
 //==============================================================================
 // 3.  READER
 //==============================================================================
-
 
 /*
 d_reader_init
   Positions a reader at the start of a source.
 */
-void d_reader_init(
+void
+d_reader_init(
     struct dj_reader*       _out_reader,
     const struct dj_source* _source,
     unsigned                _options
@@ -640,20 +658,21 @@ void d_reader_init(
     return;
 }
 
-
 /*
 d_reader_peek
   Reads the logical character `_ahead` positions forward without moving.
   Positions are counted in logical characters, so a splice lying between two
 of them is not itself a position.
 */
-int d_reader_peek(
+int
+d_reader_peek(
     const struct dj_reader* _reader,
     size_t                  _ahead
 )
 {
     // parameter validation first
-    if ((!_reader) || (!_reader->source))
+    if ( (!_reader) ||
+         (!_reader->source) )
     {
         return D_SOURCE_END;
     }
@@ -664,7 +683,8 @@ int d_reader_peek(
     for (;;)
     {
         // an ordinary byte is its own character and nothing precedes it
-        if (d_internal_plain_at(_reader->source, at))
+        if (d_internal_plain_at(_reader->source,
+                                at))
         {
             if (_ahead == 0u)
             {
@@ -677,15 +697,19 @@ int d_reader_peek(
         }
 
         // step over every splice before reading
-        while (d_internal_splice_at(_reader->source, _reader->options,
-                                    at, &next))
+        while (d_internal_splice_at(_reader->source,
+                                    _reader->options,
+                                    at,
+                                    &next))
         {
             at = next;
         }
 
         size_t    width     = 0u;
         const int character = d_internal_raw_at(_reader->source,
-                                                _reader->options, at, &width);
+                                                _reader->options,
+                                                at,
+                                                &width);
 
         // the requested position has been reached
         if (_ahead == 0u)
@@ -704,19 +728,21 @@ int d_reader_peek(
     }
 }
 
-
 /*
 d_reader_peek_physical
   Reads one byte at a physical offset from the position, with no phase 1 or 2
 applied.  A raw string literal's contents are physical text and are read here.
 */
-int d_reader_peek_physical(
+int
+d_reader_peek_physical(
     const struct dj_reader* _reader,
     size_t                  _ahead
 )
 {
     // parameter validation first
-    if ((!_reader) || (!_reader->source) || (!_reader->source->text))
+    if ( (!_reader)         ||
+         (!_reader->source) ||
+         (!_reader->source->text) )
     {
         return D_SOURCE_END;
     }
@@ -732,7 +758,6 @@ int d_reader_peek_physical(
     return (int)(unsigned char)_reader->source->text[at];
 }
 
-
 /*
 d_reader_next_physical
   Reads one byte at the position and moves past it, with no phase 1 or 2
@@ -742,12 +767,15 @@ must advance through this rather than through d_reader_next.  Mixing a
 physical peek with a logical advance would consume a splice the peek had
 just reported as an ordinary backslash.
 */
-int d_reader_next_physical(
+int
+d_reader_next_physical(
     struct dj_reader* _reader
 )
 {
     // parameter validation first
-    if ((!_reader) || (!_reader->source) || (!_reader->source->text))
+    if ( (!_reader)         ||
+         (!_reader->source) ||
+         (!_reader->source->text) )
     {
         return D_SOURCE_END;
     }
@@ -770,7 +798,6 @@ int d_reader_next_physical(
     return byte;
 }
 
-
 /*
 d_reader_next
   Reads the logical character at the position and moves past it, maintaining
@@ -780,12 +807,14 @@ the physical line and column.
 because the question a consumer asks is whether a splice lay anywhere inside
 the run it just read, not whether one lay before the last character of it.
 */
-int d_reader_next(
+int
+d_reader_next(
     struct dj_reader* _reader
 )
 {
     // parameter validation first
-    if ((!_reader) || (!_reader->source))
+    if ( (!_reader) ||
+         (!_reader->source) )
     {
         return D_SOURCE_END;
     }
@@ -793,7 +822,8 @@ int d_reader_next(
     size_t next = 0u;
 
     // an ordinary byte is read as itself, with no splice to cross
-    if (d_internal_plain_at(_reader->source, _reader->offset))
+    if (d_internal_plain_at(_reader->source,
+                            _reader->offset))
     {
         const size_t at   = _reader->offset;
         const int    byte = (int)(unsigned char)_reader->source->text[at];
@@ -808,8 +838,10 @@ int d_reader_next(
     }
 
     // a splice is crossed silently, but its newline still moves the line
-    while (d_internal_splice_at(_reader->source, _reader->options,
-                                _reader->offset, &next))
+    while (d_internal_splice_at(_reader->source,
+                                _reader->options,
+                                _reader->offset,
+                                &next))
     {
         _reader->offset  = next;
         _reader->line   += 1u;
@@ -819,8 +851,10 @@ int d_reader_next(
     }
 
     size_t    width     = 0u;
-    const int character = d_internal_raw_at(_reader->source, _reader->options,
-                                            _reader->offset, &width);
+    const int character = d_internal_raw_at(_reader->source,
+                                            _reader->options,
+                                            _reader->offset,
+                                            &width);
 
     // nothing remains to read
     if (character == D_SOURCE_END)
@@ -839,18 +873,21 @@ int d_reader_next(
     return character;
 }
 
-
 /*
 d_reader_match
-  Consumes a run of logical characters when they are the ones given.
+  Peeks the whole run before consuming any of it, so a partial match moves
+nothing.
 */
-bool d_reader_match(
+bool
+d_reader_match(
     struct dj_reader* _reader,
     const char*       _text
 )
 {
     // parameter validation first
-    if ((!_reader) || (!_text) || (!*_text))
+    if ( (!_reader) ||
+         (!_text)   ||
+         (!*_text) )
     {
         return false;
     }
@@ -860,7 +897,8 @@ bool d_reader_match(
     // compare before consuming anything
     for (size_t at = 0u; at < length; ++at)
     {
-        if (d_reader_peek(_reader, at) != (int)(unsigned char)_text[at])
+        if (d_reader_peek(_reader,
+                          at) != (int)(unsigned char)_text[at])
         {
             return false;
         }
@@ -874,18 +912,19 @@ bool d_reader_match(
     return true;
 }
 
-
 /*
 d_reader_seek
   Moves the reader to a physical offset, recomputing the line and column.
 */
-void d_reader_seek(
+void
+d_reader_seek(
     struct dj_reader* _reader,
     size_t            _offset
 )
 {
     // parameter validation first
-    if ((!_reader) || (!_reader->source))
+    if ( (!_reader) ||
+         (!_reader->source) )
     {
         return;
     }
@@ -895,12 +934,14 @@ void d_reader_seek(
                         : _offset;
 
     _reader->offset  = target;
-    _reader->line    = d_source_line_of(_reader->source, target);
+    _reader->line    = d_source_line_of(_reader->source,
+                                        target);
     _reader->spliced = false;
 
     size_t start = target;
 
-    while ((start > 0u) && (_reader->source->text[start - 1u] != '\n'))
+    while ( (start > 0u) &&
+            (_reader->source->text[start - 1u] != '\n') )
     {
         --start;
     }
@@ -925,65 +966,66 @@ void d_reader_seek(
     return;
 }
 
-
 //==============================================================================
 // 4.  POSITION
 //==============================================================================
-
 
 /*
 d_reader_at_end
   Reports whether the reader has consumed the source.
 */
-bool d_reader_at_end(
+bool
+d_reader_at_end(
     const struct dj_reader* _reader
 )
 {
-    return (d_reader_peek(_reader, 0u) == D_SOURCE_END);
+    return (d_reader_peek(_reader,
+                          0u) == D_SOURCE_END);
 }
-
 
 /*
 d_reader_at_line_start
-  Reports whether the reader stands at the first column of a line.
+  Columns count from 1; a NULL reader reads as not at a line start.
 */
-bool d_reader_at_line_start(
+bool
+d_reader_at_line_start(
     const struct dj_reader* _reader
 )
 {
-    return (_reader && (_reader->column == 1u));
+    return ( (_reader) &&
+             (_reader->column == 1u) );
 }
-
 
 /*
 d_reader_offset
   Reports the physical byte offset of the position.
 */
-size_t d_reader_offset(
+size_t
+d_reader_offset(
     const struct dj_reader* _reader
 )
 {
     return _reader ? _reader->offset : 0u;
 }
 
-
 /*
 d_reader_line
   Reports the one-based physical line of the position.
 */
-uint32_t d_reader_line(
+uint32_t
+d_reader_line(
     const struct dj_reader* _reader
 )
 {
     return _reader ? _reader->line : 0u;
 }
 
-
 /*
 d_reader_column
   Reports the one-based byte column of the position.
 */
-uint32_t d_reader_column(
+uint32_t
+d_reader_column(
     const struct dj_reader* _reader
 )
 {

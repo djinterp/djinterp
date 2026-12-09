@@ -64,7 +64,7 @@
 * path:      /inc/djinterp/modules/parse/config/c/cfg_parse.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -142,15 +142,17 @@ TABLE OF CONTENTS
 #define DJINTERP_CONFIG_C_PARSE_CFG_PARSE_H 1
 
 // (0) root first: helpers, user overrides, testing flag/preset.
-#include "../../../../config/cfg_common.h" // D_CFG_ helpers, overrides, testing
+#include "../../../../config/cfg_common.h"  // D_CFG_ helpers, overrides,
+                                            // testing
 // (1) the log's knobs, which two of parse's default to; no code
-#include "../../../../config/c/log/cfg_log.h" // D_CFG_LOG_ENABLED, D_CFG_LOG_CODES
+#include "../../../../config/c/log/cfg_log.h"  // D_CFG_LOG_ENABLED,
+                                               // D_CFG_LOG_CODES
 
 
 //==============================================================================
 // 1.  FEATURE GATES
 //==============================================================================
-// Boolean knobs. Each falls back to the optional aggregate D_CFG_PARSE_ALL and
+// boolean knobs. Each falls back to the optional aggregate D_CFG_PARSE_ALL and
 // then to its own hard default, so an individual override always wins.
 
 
@@ -175,7 +177,7 @@ TABLE OF CONTENTS
 #   else
 #       define D_CFG_PARSE_DIAG_HEAP        1
 #   endif
-#endif
+#endif  // D_CFG_PARSE_DIAG_HEAP
 
 // 1.2.2
 // D_CFG_PARSE_OP_SET_HEAP
@@ -188,7 +190,7 @@ TABLE OF CONTENTS
 #   else
 #       define D_CFG_PARSE_OP_SET_HEAP      1
 #   endif
-#endif
+#endif  // D_CFG_PARSE_OP_SET_HEAP
 
 // 1.2.3
 // D_CFG_PARSE_POOL_HEAP
@@ -200,7 +202,7 @@ TABLE OF CONTENTS
 #   else
 #       define D_CFG_PARSE_POOL_HEAP        1
 #   endif
-#endif
+#endif  // D_CFG_PARSE_POOL_HEAP
 
 // 1.2.4
 // D_CFG_PARSE_PROGRAM_HEAP
@@ -213,7 +215,7 @@ TABLE OF CONTENTS
 #   else
 #       define D_CFG_PARSE_PROGRAM_HEAP     1
 #   endif
-#endif
+#endif  // D_CFG_PARSE_PROGRAM_HEAP
 
 // 1.2.5
 // D_CFG_PARSE_EXPR_HEAP
@@ -226,7 +228,7 @@ TABLE OF CONTENTS
 #   else
 #       define D_CFG_PARSE_EXPR_HEAP        1
 #   endif
-#endif
+#endif  // D_CFG_PARSE_EXPR_HEAP
 
 // 1.2.6
 // D_CFG_PARSE_JSON_HEAP
@@ -239,7 +241,7 @@ TABLE OF CONTENTS
 #   else
 #       define D_CFG_PARSE_JSON_HEAP        1
 #   endif
-#endif
+#endif  // D_CFG_PARSE_JSON_HEAP
 
 
 // 1.3    Optional facilities
@@ -255,7 +257,7 @@ TABLE OF CONTENTS
 #   else
 #       define D_CFG_PARSE_DIAG_FORMAT      1
 #   endif
-#endif
+#endif  // D_CFG_PARSE_DIAG_FORMAT
 
 // 1.3.2
 // D_CFG_PARSE_MACHINE_TRACE
@@ -272,7 +274,7 @@ TABLE OF CONTENTS
 #   else
 #       define D_CFG_PARSE_MACHINE_TRACE    0
 #   endif
-#endif
+#endif  // D_CFG_PARSE_MACHINE_TRACE
 
 // 1.3.3
 // D_CFG_PARSE_PROGRAM_TRANSPORT
@@ -286,7 +288,7 @@ TABLE OF CONTENTS
 #   else
 #       define D_CFG_PARSE_PROGRAM_TRANSPORT 1
 #   endif
-#endif
+#endif  // D_CFG_PARSE_PROGRAM_TRANSPORT
 
 // 1.3.4
 // D_CFG_PARSE_EXPR_RENDER
@@ -298,7 +300,7 @@ TABLE OF CONTENTS
 #   else
 #       define D_CFG_PARSE_EXPR_RENDER      1
 #   endif
-#endif
+#endif  // D_CFG_PARSE_EXPR_RENDER
 
 // 1.3.5
 // D_CFG_PARSE_EXPR_SCAN
@@ -311,7 +313,7 @@ TABLE OF CONTENTS
 #   else
 #       define D_CFG_PARSE_EXPR_SCAN        1
 #   endif
-#endif
+#endif  // D_CFG_PARSE_EXPR_SCAN
 
 // 1.3.6
 // D_CFG_PARSE_SETTINGS
@@ -325,7 +327,7 @@ TABLE OF CONTENTS
 #   else
 #       define D_CFG_PARSE_SETTINGS         1
 #   endif
-#endif
+#endif  // D_CFG_PARSE_SETTINGS
 
 
 // 1.3.7
@@ -341,7 +343,7 @@ TABLE OF CONTENTS
 #   else
 #       define D_CFG_PARSE_DIAG_TEXT        1
 #   endif
-#endif
+#endif  // D_CFG_PARSE_DIAG_TEXT
 
 // 1.3.8
 // D_CFG_PARSE_DIAG_FACTS
@@ -355,7 +357,7 @@ TABLE OF CONTENTS
 #   else
 #       define D_CFG_PARSE_DIAG_FACTS       1
 #   endif
-#endif
+#endif  // D_CFG_PARSE_DIAG_FACTS
 
 // 1.3.9
 // D_CFG_PARSE_LOG
@@ -370,7 +372,7 @@ TABLE OF CONTENTS
 #   else
 #       define D_CFG_PARSE_LOG              D_CFG_LOG_ENABLED
 #   endif
-#endif
+#endif  // D_CFG_PARSE_LOG
 
 // 1.3.10
 // D_CFG_PARSE_LOG_CODES
@@ -380,7 +382,7 @@ TABLE OF CONTENTS
 // with it. Default: the log's D_CFG_LOG_CODES.
 #ifndef D_CFG_PARSE_LOG_CODES
 #   define D_CFG_PARSE_LOG_CODES            D_CFG_LOG_CODES
-#endif
+#endif  // D_CFG_PARSE_LOG_CODES
 
 // 1.3.11
 // D_CFG_PARSE_LIBCLANG
@@ -393,7 +395,7 @@ TABLE OF CONTENTS
 // The LLVM adapter ports them, and then decides the default.
 #ifndef D_CFG_PARSE_LIBCLANG
 #   define D_CFG_PARSE_LIBCLANG             0
-#endif
+#endif  // D_CFG_PARSE_LIBCLANG
 
 
 // 1.4    Validation
@@ -454,7 +456,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 2.  SIZING CONSTANTS
 //==============================================================================
-// Non-boolean knobs. These are read by the module directly rather than through
+// non-boolean knobs. These are read by the module directly rather than through
 // a D_INTERNAL_ alias, because there is nothing to derive: the value the user
 // sets is the value the module uses.
 
@@ -468,7 +470,7 @@ TABLE OF CONTENTS
 // storing, so a runaway stage cannot exhaust memory through diagnostics.
 #ifndef D_PARSE_DIAG_DEFAULT_ITEMS
 #   define D_PARSE_DIAG_DEFAULT_ITEMS       64
-#endif
+#endif  // D_PARSE_DIAG_DEFAULT_ITEMS
 
 // 2.1.2
 // D_PARSE_DIAG_DEFAULT_TEXT
@@ -476,7 +478,7 @@ TABLE OF CONTENTS
 // does not say.
 #ifndef D_PARSE_DIAG_DEFAULT_TEXT
 #   define D_PARSE_DIAG_DEFAULT_TEXT        4096
-#endif
+#endif  // D_PARSE_DIAG_DEFAULT_TEXT
 
 // 2.1.3
 // D_PARSE_DIAG_DEFAULT_FACTS
@@ -484,7 +486,7 @@ TABLE OF CONTENTS
 // does not say: each fact takes 16 bytes, and its name and text after that.
 #ifndef D_PARSE_DIAG_DEFAULT_FACTS
 #   define D_PARSE_DIAG_DEFAULT_FACTS       4096
-#endif
+#endif  // D_PARSE_DIAG_DEFAULT_FACTS
 
 // 2.1.4
 // D_PARSE_DIAG_MESSAGE_MAX
@@ -493,7 +495,7 @@ TABLE OF CONTENTS
 // text. Longer messages are truncated there, never dropped.
 #ifndef D_PARSE_DIAG_MESSAGE_MAX
 #   define D_PARSE_DIAG_MESSAGE_MAX         512
-#endif
+#endif  // D_PARSE_DIAG_MESSAGE_MAX
 
 // 2.2    Operand pool and program
 //------------------------------------------------------------------------------
@@ -503,21 +505,21 @@ TABLE OF CONTENTS
 // not say. Grows on demand; this only sets where it starts.
 #ifndef D_PARSE_POOL_DEFAULT_BYTES
 #   define D_PARSE_POOL_DEFAULT_BYTES       1024
-#endif
+#endif  // D_PARSE_POOL_DEFAULT_BYTES
 
 // 2.2.2
 // D_PARSE_POOL_DEFAULT_ENTRIES
 //   brief: interned entries a heap-backed pool reserves room for by default.
 #ifndef D_PARSE_POOL_DEFAULT_ENTRIES
 #   define D_PARSE_POOL_DEFAULT_ENTRIES     32
-#endif
+#endif  // D_PARSE_POOL_DEFAULT_ENTRIES
 
 // 2.2.3
 // D_PARSE_PROGRAM_DEFAULT_CODE
 //   brief: instructions a heap-backed program reserves room for by default.
 #ifndef D_PARSE_PROGRAM_DEFAULT_CODE
 #   define D_PARSE_PROGRAM_DEFAULT_CODE     64
-#endif
+#endif  // D_PARSE_PROGRAM_DEFAULT_CODE
 
 // 2.3    Machine
 //------------------------------------------------------------------------------
@@ -528,11 +530,11 @@ TABLE OF CONTENTS
 // by assigning machine.step_limit; 0 means no limit.
 #ifndef D_PARSE_MACHINE_STEP_LIMIT
 #   define D_PARSE_MACHINE_STEP_LIMIT       1000000L
-#endif
+#endif  // D_PARSE_MACHINE_STEP_LIMIT
 
 // 2.4    Expression core v2
 //------------------------------------------------------------------------------
-//   Each sets the default of the run-time option of the same name in
+//   each sets the default of the run-time option of the same name in
 // struct dj_parse_expr_options; an option of 0 takes the knob's value.
 
 // 2.4.1
@@ -546,17 +548,17 @@ TABLE OF CONTENTS
 // bound.
 #ifndef D_CFG_PARSE_EXPR_MAX_DEPTH
 #   define D_CFG_PARSE_EXPR_MAX_DEPTH       1000
-#endif
+#endif  // D_CFG_PARSE_EXPR_MAX_DEPTH
 
 // 2.4.2
 // D_CFG_PARSE_EXPR_MAX_ERRORS
 //   brief: the errors a parse reports before it stops. The parse goes on after
 // an error so that it can find one further left, a bracket never closed, that
 // it only learns of later; 1 stops it at the first error met, and 65535 is
-// the most, the bound of lane E's setting that will override it.
+// the most, the bound of the setting that will override it.
 #ifndef D_CFG_PARSE_EXPR_MAX_ERRORS
 #   define D_CFG_PARSE_EXPR_MAX_ERRORS      16
-#endif
+#endif  // D_CFG_PARSE_EXPR_MAX_ERRORS
 
 // 2.4.3
 // D_CFG_PARSE_EXPR_ERROR_ORDER
@@ -566,7 +568,7 @@ TABLE OF CONTENTS
 // D_PARSE_EXPR_ORDER_LEFTMOST and _STRUCTURE_FIRST.
 #ifndef D_CFG_PARSE_EXPR_ERROR_ORDER
 #   define D_CFG_PARSE_EXPR_ERROR_ORDER     1
-#endif
+#endif  // D_CFG_PARSE_EXPR_ERROR_ORDER
 
 #if ( (D_CFG_PARSE_EXPR_ERROR_ORDER != 1) &&                                  \
       (D_CFG_PARSE_EXPR_ERROR_ORDER != 2) )
@@ -594,7 +596,7 @@ TABLE OF CONTENTS
 // one. 1 to 65535; default 512.
 #ifndef D_CFG_PARSE_JSON_DEPTH_MAX
 #   define D_CFG_PARSE_JSON_DEPTH_MAX       512
-#endif
+#endif  // D_CFG_PARSE_JSON_DEPTH_MAX
 #if ( (D_CFG_PARSE_JSON_DEPTH_MAX < 1) ||                                      \
       (D_CFG_PARSE_JSON_DEPTH_MAX > 65535) )
 #   error "D_CFG_PARSE_JSON_DEPTH_MAX must be 1 to 65535"
@@ -605,20 +607,20 @@ TABLE OF CONTENTS
 //   brief: the nodes a heap JSON tree first holds, before it grows.
 #ifndef D_PARSE_JSON_TREE_DEFAULT_NODES
 #   define D_PARSE_JSON_TREE_DEFAULT_NODES  64
-#endif
+#endif  // D_PARSE_JSON_TREE_DEFAULT_NODES
 
 // 2.5.3
 // D_PARSE_JSON_TREE_DEFAULT_TEXT
 //   brief: the bytes of text a heap JSON tree first holds, before it grows.
 #ifndef D_PARSE_JSON_TREE_DEFAULT_TEXT
 #   define D_PARSE_JSON_TREE_DEFAULT_TEXT   1024
-#endif
+#endif  // D_PARSE_JSON_TREE_DEFAULT_TEXT
 
 
 //==============================================================================
 // 3.  DERIVED VALUES
 //==============================================================================
-// The effective symbols the modules read. Nothing below is user-settable.
+// the effective symbols the modules read. Nothing below is user-settable.
 
 
 // 3.1    Effective gates
@@ -752,7 +754,7 @@ TABLE OF CONTENTS
 #endif
 #ifndef D_INTERNAL_PARSE_LIBCLANG
 #   define D_INTERNAL_PARSE_LIBCLANG        0
-#endif
+#endif  // D_INTERNAL_PARSE_LIBCLANG
 
 // 3.1.13
 // D_INTERNAL_PARSE_DIAG_TEXT

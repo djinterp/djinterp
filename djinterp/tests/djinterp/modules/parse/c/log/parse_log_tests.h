@@ -27,7 +27,7 @@
 * path:      /tests/djinterp/modules/parse/c/log/parse_log_tests.h
 * link(s):   /docs/djinterp/c/log/log_design.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_C_PARSE_LOG_TESTS_H
@@ -53,13 +53,26 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 1.  TESTS
 //==============================================================================
-bool d_tests_parse_log_tables(void);
-bool d_tests_parse_log_records(void);
-bool d_tests_parse_log_notes(void);
-bool d_tests_parse_log_left_out(void);
-bool d_tests_parse_log_agree(void);
-bool d_tests_parse_log_switch(void);
-bool d_tests_parse_log_json(void);
+bool
+d_tests_parse_log_tables(void);
+
+bool
+d_tests_parse_log_records(void);
+
+bool
+d_tests_parse_log_notes(void);
+
+bool
+d_tests_parse_log_left_out(void);
+
+bool
+d_tests_parse_log_agree(void);
+
+bool
+d_tests_parse_log_switch(void);
+
+bool
+d_tests_parse_log_json(void);
 
 
 //==============================================================================
@@ -123,8 +136,11 @@ static const struct dj_test_module_spec d_tests_parse_log_module =
     NULL
 };
 
-// d_tests_parse_log_spec
-//   function: the suite's provider.
+/**
+ * @brief The suite's provider.
+ *
+ * @return the suite's spec, statically allocated.
+ */
 D_STATIC_INLINE
 const struct dj_test_module_spec*
 d_tests_parse_log_spec(void)

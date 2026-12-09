@@ -7,7 +7,7 @@
 * path:      /src/djinterp/modules/parse/c/program.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.11.04
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parse/c/program.h"  // corresponding header
 // std
@@ -15,8 +15,7 @@
 #include <string.h>  // memset, memcpy
 // djinterp
 #include "../../../../../inc/djinterp/c/dckdint.h"                 // d_ckd_mul
-#include "../../../../../inc/djinterp/modules/parse/c/storage.h"  // d_parse_grow, the shared
-                                                       // growth policy
+#include "../../../../../inc/djinterp/modules/parse/c/storage.h"  // d_parse_grow
 #if (D_INTERNAL_PARSE_PROGRAM_HEAP == 1)
 #include <stdlib.h>  // malloc, free
 #endif  // D_INTERNAL_PARSE_PROGRAM_HEAP
@@ -38,24 +37,22 @@
 // family, entry, and the four counts.
 #define D_INTERNAL_PROGRAM_HEADER   32u
 
+// D_INTERNAL_PROGRAM_FNV_BASIS
+//   constant: FNV-1a's 64-bit offset basis, where every digest starts.
+#define D_INTERNAL_PROGRAM_FNV_BASIS  1469598103934665603ULL
+
+// D_INTERNAL_PROGRAM_FNV_PRIME
+//   constant: FNV-1a's 64-bit prime, by which each folded value is multiplied.
+#define D_INTERNAL_PROGRAM_FNV_PRIME  1099511628211ULL
 
 /*
 d_parse_program_init
-  Initialises a program over a caller-supplied instruction array.
-NOTE:
   The pool is left empty. A family whose operands are all immediates and branch
 targets needs nothing more; one with classes or names initialises program.pool
 through the pool API, or uses the heap form below, which does both.
-
-Parameter(s):
-  _program:  the program to initialise; ignored if NULL.
-  _family:   the identifier of the opcode space this program is written in.
-  _code:     storage for instructions; may be NULL for an empty program.
-  _capacity: how many instructions _code holds.
-Return:
-  none.
 */
-void d_parse_program_init(
+void
+d_parse_program_init(
     struct dj_parse_program* _program,
     uint16_t                 _family,
     struct dj_parse_instr*   _code,
@@ -67,37 +64,34 @@ void d_parse_program_init(
         return;
     }
 
-    memset(_program, 0, sizeof(*_program));
+    memset(_program,
+           0,
+           sizeof(*_program));
 
     _program->code     = _code;
     _program->capacity = (_code != NULL) ? _capacity : 0u;
     _program->family   = _family;
     _program->format   = (uint16_t)D_INTERNAL_PROGRAM_FORMAT;
 
-    d_parse_pool_init(&_program->pool, NULL, 0u, NULL, 0u);
+    d_parse_pool_init(&_program->pool,
+                      NULL,
+                      0u,
+                      NULL,
+                      0u);
 
     return;
 }
-
 
 #if (D_INTERNAL_PARSE_PROGRAM_HEAP == 1)
 
 /*
 d_parse_program_init_heap
-  Initialises a program over instruction storage and a pool it allocates and
-owns, both of which then grow on demand.
-
-Parameter(s):
-  _program:  the program to initialise; ignored if NULL.
-  _family:   the identifier of the opcode space this program is written in.
-  _capacity: instructions to reserve; 0 selects D_PARSE_PROGRAM_DEFAULT_CODE.
-Post-condition(s):
-  - on success the program owns its code and its pool owns its storage; on
-    failure the program is left valid, empty, and owning nothing.
-Return:
-  0 on success; -1 if _program is NULL or an allocation was refused.
+  Starts from d_parse_program_init with no storage. A zero capacity takes
+D_PARSE_PROGRAM_DEFAULT_CODE, and the pool takes its own defaults. If the pool
+cannot be allocated the code array is freed, so failure leaves an empty program.
 */
-int d_parse_program_init_heap(
+int
+d_parse_program_init_heap(
     struct dj_parse_program* _program,
     uint16_t                 _family,
     uint32_t                 _capacity
@@ -108,7 +102,10 @@ int d_parse_program_init_heap(
         return -1;
     }
 
-    d_parse_program_init(_program, _family, NULL, 0u);
+    d_parse_program_init(_program,
+                         _family,
+                         NULL,
+                         0u);
 
     const uint32_t slots = (_capacity > 0u)
                            ? _capacity
@@ -133,7 +130,9 @@ int d_parse_program_init_heap(
     }
 
     // check if the pool's storage was obtained
-    if (d_parse_pool_init_heap(&_program->pool, 0u, 0u) != 0)
+    if (d_parse_pool_init_heap(&_program->pool,
+                               0u,
+                               0u) != 0)
     {
         free(code);
 
@@ -147,19 +146,15 @@ int d_parse_program_init_heap(
     return 0;
 }
 
-
-/*
-d_parse_program_internal_grow
-  Grows an owned instruction array so one more instruction fits.
-
-Parameter(s):
-  _program: the program to grow.
-Return:
-  0 on success; -1 when the program does not own its code or a reallocation
-was refused.
-*/
-static
-int d_parse_program_internal_grow(
+/**
+ * @brief Grows an owned instruction array so one more instruction fits.
+ *
+ * @param[in,out] _program  the program to grow.
+ * @return 0 on success; -1 when the program does not own its code or a
+ *         reallocation was refused.
+ */
+static int
+d_parse_program_internal_grow(
     struct dj_parse_program* _program
 )
 {
@@ -183,17 +178,13 @@ int d_parse_program_internal_grow(
 
 #endif  // D_INTERNAL_PARSE_PROGRAM_HEAP
 
-
 /*
 d_parse_program_reset
-  Empties a program for reuse, keeping its storage and its family.
-
-Parameter(s):
-  _program: the program to empty; ignored if NULL.
-Return:
-  none.
+  Zeroes the count and the entry, clears VERIFIED and resets the pool, keeping
+the ownership flags and the family.
 */
-void d_parse_program_reset(
+void
+d_parse_program_reset(
     struct dj_parse_program* _program
 )
 {
@@ -211,18 +202,13 @@ void d_parse_program_reset(
     return;
 }
 
-
 /*
 d_parse_program_release
-  Releases any storage the program owns, its pool included, and leaves it
-empty.
-
-Parameter(s):
-  _program: the program to release; ignored if NULL.
-Return:
-  none.
+  Frees the code array only under D_PARSE_PROGRAM_OWNS_CODE, releases the pool,
+which applies its own ownership flags, then zeroes the struct.
 */
-void d_parse_program_release(
+void
+d_parse_program_release(
     struct dj_parse_program* _program
 )
 {
@@ -242,30 +228,21 @@ void d_parse_program_release(
 
     d_parse_pool_release(&_program->pool);
 
-    memset(_program, 0, sizeof(*_program));
+    memset(_program,
+           0,
+           sizeof(*_program));
 
     return;
 }
 
-
 /*
 d_parse_program_emit
-  Appends one instruction and reports where it landed.
-NOTE:
   The returned counter is what a generator patches later, which is why this
 returns a position rather than a status: a forward branch is emitted with a
 placeholder operand and fixed up once its target is known.
-
-Parameter(s):
-  _program: the program to append to; may be NULL.
-  _op:      the opcode, in this program's family's private space.
-  _a:       the first operand, or D_PARSE_NO_OPERAND.
-  _b:       the second operand, or D_PARSE_NO_OPERAND.
-Return:
-  The program counter of the new instruction, or -1 when the program is
-absent, the opcode does not fit the field, or storage could not be found.
 */
-int32_t d_parse_program_emit(
+int32_t
+d_parse_program_emit(
     struct dj_parse_program* _program,
     int                      _op,
     int32_t                  _a,
@@ -308,23 +285,13 @@ int32_t d_parse_program_emit(
     return (int32_t)pc;
 }
 
-
 /*
 d_parse_program_patch
-  Replaces the operands of an instruction already emitted.
-NOTE:
   Pass D_PARSE_KEEP for an operand that should not change, so fixing up a
 forward branch target does not have to restate the operand beside it.
-
-Parameter(s):
-  _program: the program to edit; may be NULL.
-  _pc:      the counter d_parse_program_emit returned.
-  _a:       the new first operand, or D_PARSE_KEEP.
-  _b:       the new second operand, or D_PARSE_KEEP.
-Return:
-  0 on success; -1 when the program is absent or the counter is out of range.
 */
-int d_parse_program_patch(
+int
+d_parse_program_patch(
     struct dj_parse_program* _program,
     int32_t                  _pc,
     int32_t                  _a,
@@ -356,18 +323,13 @@ int d_parse_program_patch(
     return 0;
 }
 
-
 /*
 d_parse_program_intern_charset
-  Interns a character class into the program's pool.
-
-Parameter(s):
-  _program: the program whose pool to intern into; may be NULL.
-  _set:     the class to store; may be NULL.
-Return:
-  The index to carry in an operand, or D_PARSE_POOL_NONE on failure.
+  Interns the bitmap's D_PARSE_CHARSET_BYTES raw bytes, so equal sets share one
+pool entry.
 */
-uint32_t d_parse_program_intern_charset(
+uint32_t
+d_parse_program_intern_charset(
     struct dj_parse_program*       _program,
     const struct dj_parse_charset* _set
 )
@@ -383,18 +345,13 @@ uint32_t d_parse_program_intern_charset(
                                D_PARSE_CHARSET_BYTES);
 }
 
-
 /*
 d_parse_program_intern_name
-  Interns a name into the program's pool.
-
-Parameter(s):
-  _program: the program whose pool to intern into; may be NULL.
-  _name:    the name to store; may be NULL.
-Return:
-  The index to carry in an operand, or D_PARSE_POOL_NONE on failure.
+  Interns the name with its terminator, through d_parse_pool_intern_string, so
+the pool hands back a C string.
 */
-uint32_t d_parse_program_intern_name(
+uint32_t
+d_parse_program_intern_name(
     struct dj_parse_program* _program,
     const char*              _name
 )
@@ -404,28 +361,24 @@ uint32_t d_parse_program_intern_name(
         return D_PARSE_POOL_NONE;
     }
 
-    return d_parse_pool_intern_string(&_program->pool, _name);
+    return d_parse_pool_intern_string(&_program->pool,
+                                      _name);
 }
 
-
-/*
-d_parse_program_internal_check_operand
-  Verifies one operand against the kind its opcode declares.
-
-Parameter(s):
-  _program: the program being verified.
-  _kind:    the declared operand kind.
-  _value:   the operand as stored.
-  _pc:      the instruction's counter, for the diagnostic.
-  _which:   'a' or 'b', for the diagnostic.
-  _diag:    the sink to report through; may be NULL.
-Return:
-  A boolean value corresponding to either:
-  - 1, if the operand is usable, or
-  - 0, otherwise.
-*/
-static
-int d_parse_program_internal_check_operand(
+/**
+ * @brief Verifies one operand against the kind its opcode declares.
+ *
+ * @param[in,out] _program  the program being verified.
+ * @param[in]     _kind     the declared operand kind.
+ * @param[in]     _value    the operand as stored.
+ * @param[in]     _pc       the instruction's counter, for the diagnostic.
+ * @param[in]     _which    'a' or 'b', for the diagnostic.
+ * @param[in,out] _diag     the sink to report through; may be NULL.
+ * @retval 1  when the operand is usable.
+ * @retval 0  otherwise.
+ */
+static int
+d_parse_program_internal_check_operand(
     struct dj_parse_program*   _program,
     uint8_t                    _kind,
     int32_t                    _value,
@@ -434,7 +387,8 @@ int d_parse_program_internal_check_operand(
     struct dj_parse_diag_sink* _diag
 )
 {
-    const struct dj_parse_span where = d_parse_span_make((uint32_t)_pc, 1u);
+    const struct dj_parse_span where = d_parse_span_make((uint32_t)_pc,
+                                                         1u);
 
     switch (_kind)
     {
@@ -444,7 +398,7 @@ int d_parse_program_internal_check_operand(
             if ( (_value < 0) ||
                  ((uint32_t)_value >= _program->count) )
             {
-                char message[128];
+                char message[128] = {0};
 
                 (void)snprintf(message,
                                sizeof(message),
@@ -471,7 +425,8 @@ int d_parse_program_internal_check_operand(
             break;
 
         case D_PARSE_OPERAND_CHARSET:
-            if (!d_parse_program_charset(_program, (uint32_t)_value))
+            if (!d_parse_program_charset(_program,
+                                         (uint32_t)_value))
             {
                 (void)d_parse_diag_emit(_diag,
                                         (int)D_PARSE_SEVERITY_ERROR,
@@ -483,6 +438,7 @@ int d_parse_program_internal_check_operand(
 
                 return 0;
             }
+
             break;
 
         case D_PARSE_OPERAND_NAME:
@@ -500,6 +456,7 @@ int d_parse_program_internal_check_operand(
 
                 return 0;
             }
+
             break;
 
         default:
@@ -510,49 +467,24 @@ int d_parse_program_internal_check_operand(
     return 1;
 }
 
-
-/*
-d_parse_program_verify
-  Checks a program against the registry that will run it and the operand
-shapes its family declares.
-NOTE:
-  This is where invariant 2 stops being a convention. A program records the
-opcode space it was written in; running it against another family's registry
-is the mistake a second family makes possible, and it is caught here rather
-than by a wrong parse at run time.
-  Verification also annotates: every instruction some branch lands on gets
-D_PARSE_INSTR_FLAG_TARGET, which is exactly what a code generator needs and
-would otherwise re-derive.
-
-Parameter(s):
-  _program:     the program to verify and annotate; may be NULL.
-  _ops:         the registry that will run it; may be NULL to skip the opcode
-                and family checks and verify structure only.
-  _shapes:      the family's operand-kind table, indexed by opcode; may be NULL
-                to skip operand checks.
-  _shapes_n: how many opcodes _shapes describes.
-  _diag:        the sink to report through; may be NULL.
-Post-condition(s):
-  - on success D_PARSE_PROGRAM_VERIFIED is set and every branch target carries
-    D_PARSE_INSTR_FLAG_TARGET.
-Return:
-  0 if the program is usable; -1 otherwise, with every problem found reported
-rather than only the first.
-*/
-int d_parse_program_verify(
-    struct dj_parse_program*        _program,
-    const struct dj_parse_op_set*   _ops,
-    const struct dj_parse_op_shape* _shapes,
-    uint32_t                        _shapes_n,
-    struct dj_parse_diag_sink*      _diag
+/**
+ * @brief Checks a program's family against its registry's, and its entry
+ *        point, reporting each problem.
+ *
+ * @param[in]     _program  the program.
+ * @param[in]     _ops      the registry that will run it; may be NULL.
+ * @param[in,out] _diag     the sink to report through; may be NULL.
+ * @retval true   when both hold.
+ * @retval false  when either does not.
+ */
+static bool
+d_parse_program_internal_verify_header(
+    const struct dj_parse_program* _program,
+    const struct dj_parse_op_set*  _ops,
+    struct dj_parse_diag_sink*     _diag
 )
 {
-    if (!_program)
-    {
-        return -1;
-    }
-
-    int ok = 1;
+    bool ok = true;
 
     // the opcode space a program is written in must be the one the registry
     // reads; a program run against the wrong family would dispatch real
@@ -560,7 +492,7 @@ int d_parse_program_verify(
     if ( (_ops != NULL) &&
          (_ops->family != _program->family) )
     {
-        char message[128];
+        char message[128] = {0};
 
         (void)snprintf(message,
                        sizeof(message),
@@ -576,7 +508,7 @@ int d_parse_program_verify(
                                 d_parse_span_unknown(),
                                 message);
 
-        ok = 0;
+        ok = false;
     }
 
     // the entry point must be an instruction, unless the program is empty
@@ -590,8 +522,119 @@ int d_parse_program_verify(
                                 d_parse_span_unknown(),
                                 "entry point is outside the program");
 
-        ok = 0;
+        ok = false;
     }
+
+    return ok;
+}
+
+/**
+ * @brief Checks one instruction: its opcode against the registry, and its
+ *        operands against the family's shapes, reporting each problem.
+ *
+ * @param[in,out] _program   the program; a branch's target gains
+ *                           D_PARSE_INSTR_FLAG_TARGET.
+ * @param[in]     _pc        the instruction's index.
+ * @param[in]     _ops       the registry; may be NULL.
+ * @param[in]     _shapes    the family's operand kinds; may be NULL.
+ * @param[in]     _shapes_n  how many opcodes _shapes describes.
+ * @param[in,out] _diag      the sink to report through; may be NULL.
+ * @retval true   when the instruction is usable.
+ * @retval false  when it is not.
+ */
+static bool
+d_parse_program_internal_verify_instr(
+    struct dj_parse_program*        _program,
+    uint32_t                        _pc,
+    const struct dj_parse_op_set*   _ops,
+    const struct dj_parse_op_shape* _shapes,
+    uint32_t                        _shapes_n,
+    struct dj_parse_diag_sink*      _diag
+)
+{
+    const struct dj_parse_instr* const instruction = &_program->code[_pc];
+
+    // an opcode the registry has no handler for
+    if ( (_ops != NULL) &&
+         (!d_parse_op_set_find(_ops,
+                               (int)instruction->op)) )
+    {
+        char message[128] = {0};
+
+        (void)snprintf(message,
+                       sizeof(message),
+                       "pc %d holds opcode %u, which the registry does "
+                       "not implement",
+                       (int)_pc,
+                       (unsigned)instruction->op);
+
+        (void)d_parse_diag_emit(_diag,
+                                (int)D_PARSE_SEVERITY_ERROR,
+                                (uint16_t)D_PARSE_DIAG_DOMAIN_PROGRAM,
+                                (uint16_t)D_PARSE_DIAG_UNKNOWN_OP,
+                                d_parse_span_make(_pc,
+                                                  1u),
+                                message);
+
+        return false;
+    }
+
+    // without a shape table this level cannot know what the operands mean,
+    // so structure is all it checks
+    if ( (!_shapes) ||
+         (instruction->op >= _shapes_n) )
+    {
+        return true;
+    }
+
+    const struct dj_parse_op_shape shape = _shapes[instruction->op];
+
+    // both operands, each reported where it is wrong
+    const bool a = d_parse_program_internal_check_operand(_program,
+                                                          shape.a,
+                                                          instruction->a,
+                                                          (int32_t)_pc,
+                                                          'a',
+                                                          _diag);
+    const bool b = d_parse_program_internal_check_operand(_program,
+                                                          shape.b,
+                                                          instruction->b,
+                                                          (int32_t)_pc,
+                                                          'b',
+                                                          _diag);
+
+    return ( (a) &&
+             (b) );
+}
+
+/*
+d_parse_program_verify
+  This is where invariant 2 stops being a convention. A program records the
+opcode space it was written in; running it against another family's registry is
+the mistake a second family makes possible, and it is caught here rather than by
+a wrong parse at run time.
+  Verification also annotates: every instruction some branch lands on gets
+D_PARSE_INSTR_FLAG_TARGET, which is exactly what a code generator needs and
+would otherwise re-derive.
+*/
+int
+d_parse_program_verify(
+    struct dj_parse_program*        _program,
+    const struct dj_parse_op_set*   _ops,
+    const struct dj_parse_op_shape* _shapes,
+    uint32_t                        _shapes_n,
+    struct dj_parse_diag_sink*      _diag
+)
+{
+    // no program is no usable one
+    if (!_program)
+    {
+        return -1;
+    }
+
+    bool ok = d_parse_program_internal_verify_header(_program,
+                                                     _ops,
+                                                     _diag);
 
     // clear the annotation before re-deriving it, so a target that a patch
     // removed does not keep its flag
@@ -605,63 +648,19 @@ int d_parse_program_verify(
     // first, because a generator bug usually shows up more than once
     for (uint32_t pc = 0u; pc < _program->count; pc++)
     {
-        const struct dj_parse_instr* const instruction = &_program->code[pc];
-
-        if ( (_ops != NULL) &&
-             (!d_parse_op_set_find(_ops, (int)instruction->op)) )
+        // each instruction checked, whatever the ones before it showed
+        if (!d_parse_program_internal_verify_instr(_program,
+                                                   pc,
+                                                   _ops,
+                                                   _shapes,
+                                                   _shapes_n,
+                                                   _diag))
         {
-            char message[128];
-
-            (void)snprintf(message,
-                           sizeof(message),
-                           "pc %d holds opcode %u, which the registry does "
-                           "not implement",
-                           (int)pc,
-                           (unsigned)instruction->op);
-
-            (void)d_parse_diag_emit(_diag,
-                                    (int)D_PARSE_SEVERITY_ERROR,
-                                    (uint16_t)D_PARSE_DIAG_DOMAIN_PROGRAM,
-                                    (uint16_t)D_PARSE_DIAG_UNKNOWN_OP,
-                                    d_parse_span_make(pc, 1u),
-                                    message);
-
-            ok = 0;
-
-            continue;
-        }
-
-        // without a shape table this level cannot know what the operands mean,
-        // so structure is all it checks
-        if ( (!_shapes) ||
-             (instruction->op >= _shapes_n) )
-        {
-            continue;
-        }
-
-        const struct dj_parse_op_shape shape = _shapes[instruction->op];
-
-        if (!d_parse_program_internal_check_operand(_program,
-                                                    shape.a,
-                                                    instruction->a,
-                                                    (int32_t)pc,
-                                                    'a',
-                                                    _diag))
-        {
-            ok = 0;
-        }
-
-        if (!d_parse_program_internal_check_operand(_program,
-                                                    shape.b,
-                                                    instruction->b,
-                                                    (int32_t)pc,
-                                                    'b',
-                                                    _diag))
-        {
-            ok = 0;
+            ok = false;
         }
     }
 
+    // a program with no problem is marked verified
     if (ok)
     {
         _program->flags |= (uint8_t)D_PARSE_PROGRAM_VERIFIED;
@@ -670,80 +669,86 @@ int d_parse_program_verify(
     return ok ? 0 : -1;
 }
 
+/**
+ * @brief Folds one value into a 64-bit FNV-1a digest.
+ *
+ * @param[in] _digest  the digest so far.
+ * @param[in] _value   the value to fold in.
+ * @return the digest with the value folded in.
+ */
+static uint64_t
+d_parse_program_internal_fold(
+    uint64_t _digest,
+    uint64_t _value
+)
+{
+    return (_digest ^ _value) * D_INTERNAL_PROGRAM_FNV_PRIME;
+}
 
 /*
 d_parse_program_hash
-  A 64-bit digest of a whole program - its family, entry, instructions, and
-pool.
-NOTE:
   FNV-1a over the fields in a defined order rather than over the memory image,
-because the image carries capacity, ownership flags, and padding, none of
-which are part of what the program IS. Two programs that mean the same thing
-digest the same even when one grew its storage and the other did not. This is
-a cache key, not a cryptographic hash.
-
-Parameter(s):
-  _program: the program to digest; may be NULL.
-Return:
-  The digest.
+because the image carries capacity, ownership flags, and padding, none of which
+are part of what the program IS. Two programs that mean the same thing digest
+the same even when one grew its storage and the other did not. This is a cache
+key, not a cryptographic hash.
 */
-uint64_t d_parse_program_hash(
+uint64_t
+d_parse_program_hash(
     const struct dj_parse_program* _program
 )
 {
-    uint64_t digest = 1469598103934665603ULL;
-
+    // no program digests as the offset basis alone
     if (!_program)
     {
-        return digest;
+        return D_INTERNAL_PROGRAM_FNV_BASIS;
     }
 
-    #define D_INTERNAL_PROGRAM_FOLD(value)                                    \
-        do                                                                    \
-        {                                                                     \
-            digest ^= (uint64_t)(value);                                      \
-            digest *= 1099511628211ULL;                                       \
-        } while (0)
+    uint64_t digest = D_INTERNAL_PROGRAM_FNV_BASIS;
 
-    D_INTERNAL_PROGRAM_FOLD(_program->family);
-    D_INTERNAL_PROGRAM_FOLD(_program->entry);
-    D_INTERNAL_PROGRAM_FOLD(_program->count);
+    digest = d_parse_program_internal_fold(digest,
+                                           _program->family);
+    digest = d_parse_program_internal_fold(digest,
+                                           _program->entry);
+    digest = d_parse_program_internal_fold(digest,
+                                           _program->count);
 
     // fold the instructions field by field; the annotation flags are derived
     // and are deliberately left out, so verifying a program does not change
     // its identity
     for (uint32_t pc = 0u; pc < _program->count; pc++)
     {
-        D_INTERNAL_PROGRAM_FOLD(_program->code[pc].op);
-        D_INTERNAL_PROGRAM_FOLD((uint32_t)_program->code[pc].a);
-        D_INTERNAL_PROGRAM_FOLD((uint32_t)_program->code[pc].b);
+        const struct dj_parse_instr* const instr = &_program->code[pc];
+
+        digest = d_parse_program_internal_fold(digest,
+                                               instr->op);
+        digest = d_parse_program_internal_fold(digest,
+                                               (uint32_t)instr->a);
+        digest = d_parse_program_internal_fold(digest,
+                                               (uint32_t)instr->b);
     }
 
-    #undef D_INTERNAL_PROGRAM_FOLD
+    // the pool's own digest last, folded as one value
+    const uint64_t pool = d_parse_pool_hash(&_program->pool);
 
-    digest ^= d_parse_pool_hash(&_program->pool);
-    digest *= 1099511628211ULL;
+    digest = d_parse_program_internal_fold(digest,
+                                           pool);
 
     return digest;
 }
 
-
 #if (D_INTERNAL_PARSE_PROGRAM_TRANSPORT == 1)
 
-/*
-d_parse_program_internal_put32
-  Writes a 32-bit value little-endian, if there is room.
-
-Parameter(s):
-  _out:    the buffer; may be NULL.
-  _size:   its size in bytes.
-  _cursor: the offset to write at.
-  _value:  the value to write.
-Return:
-  none.
-*/
-static
-void d_parse_program_internal_put32(
+/**
+ * @brief Writes a 32-bit value little-endian, if there is room.
+ *
+ * @param[in,out] _out     the buffer; may be NULL.
+ * @param[in]     _size    its size in bytes.
+ * @param[in]     _cursor  the offset to write at.
+ * @param[in]     _value   the value to write.
+ */
+static void
+d_parse_program_internal_put32(
     unsigned char* _out,
     size_t         _size,
     size_t         _cursor,
@@ -765,19 +770,15 @@ void d_parse_program_internal_put32(
     return;
 }
 
-
-/*
-d_parse_program_internal_get32
-  Reads a 32-bit value little-endian.
-
-Parameter(s):
-  _in:     the buffer.
-  _cursor: the offset to read from.
-Return:
-  The value.
-*/
-static
-uint32_t d_parse_program_internal_get32(
+/**
+ * @brief Reads a 32-bit value little-endian.
+ *
+ * @param[in] _in      the buffer.
+ * @param[in] _cursor  the offset to read from.
+ * @return the value.
+ */
+static uint32_t
+d_parse_program_internal_get32(
     const unsigned char* _in,
     size_t               _cursor
 )
@@ -788,25 +789,15 @@ uint32_t d_parse_program_internal_get32(
            ((uint32_t)_in[_cursor + 3u] << 24);
 }
 
-
 /*
 d_parse_program_write
-  Writes a program to a buffer in the transport format.
-NOTE:
-  Explicitly little-endian, field by field, rather than a memory image: an
-image would carry capacities, ownership flags, and padding, and would not
-survive a move between targets. This is the format that makes a compiled
-program a build artifact.
-
-Parameter(s):
-  _program: the program to write; may be NULL.
-  _out:     the buffer; may be NULL to measure.
-  _size:    the size of _out in bytes.
-Return:
-  The number of bytes the whole program occupies - so a return greater than
-_size means nothing was written and the caller should retry with that size.
+  Explicitly little-endian, field by field, rather than a memory image: an image
+would carry capacities, ownership flags, and padding, and would not survive a
+move between targets. This is the format that makes a compiled program a build
+artifact.
 */
-size_t d_parse_program_write(
+size_t
+d_parse_program_write(
     const struct dj_parse_program* _program,
     void*                          _out,
     size_t                         _size
@@ -832,17 +823,38 @@ size_t d_parse_program_write(
 
     unsigned char* const out = (unsigned char*)_out;
 
-    d_parse_program_internal_put32(out, _size, 0u,
+    d_parse_program_internal_put32(out,
+                                   _size,
+                                   0u,
                                    (uint32_t)D_INTERNAL_PROGRAM_MAGIC);
-    d_parse_program_internal_put32(out, _size, 4u,
+    d_parse_program_internal_put32(out,
+                                   _size,
+                                   4u,
                                    (uint32_t)D_INTERNAL_PROGRAM_FORMAT);
-    d_parse_program_internal_put32(out, _size, 8u,
+    d_parse_program_internal_put32(out,
+                                   _size,
+                                   8u,
                                    (uint32_t)_program->family);
-    d_parse_program_internal_put32(out, _size, 12u, _program->entry);
-    d_parse_program_internal_put32(out, _size, 16u, _program->count);
-    d_parse_program_internal_put32(out, _size, 20u, _program->pool.count);
-    d_parse_program_internal_put32(out, _size, 24u, _program->pool.used);
-    d_parse_program_internal_put32(out, _size, 28u, 0u);
+    d_parse_program_internal_put32(out,
+                                   _size,
+                                   12u,
+                                   _program->entry);
+    d_parse_program_internal_put32(out,
+                                   _size,
+                                   16u,
+                                   _program->count);
+    d_parse_program_internal_put32(out,
+                                   _size,
+                                   20u,
+                                   _program->pool.count);
+    d_parse_program_internal_put32(out,
+                                   _size,
+                                   24u,
+                                   _program->pool.used);
+    d_parse_program_internal_put32(out,
+                                   _size,
+                                   28u,
+                                   0u);
 
     size_t cursor = (size_t)D_INTERNAL_PROGRAM_HEADER;
 
@@ -850,11 +862,17 @@ size_t d_parse_program_write(
     // compiler's
     for (uint32_t pc = 0u; pc < _program->count; pc++)
     {
-        d_parse_program_internal_put32(out, _size, cursor,
+        d_parse_program_internal_put32(out,
+                                       _size,
+                                       cursor,
                                        (uint32_t)_program->code[pc].op);
-        d_parse_program_internal_put32(out, _size, cursor + 4u,
+        d_parse_program_internal_put32(out,
+                                       _size,
+                                       cursor + 4u,
                                        (uint32_t)_program->code[pc].a);
-        d_parse_program_internal_put32(out, _size, cursor + 8u,
+        d_parse_program_internal_put32(out,
+                                       _size,
+                                       cursor + 8u,
                                        (uint32_t)_program->code[pc].b);
 
         cursor += 12u;
@@ -863,9 +881,13 @@ size_t d_parse_program_write(
     // the pool's entry table, then its bytes
     for (uint32_t index = 0u; index < _program->pool.count; index++)
     {
-        d_parse_program_internal_put32(out, _size, cursor,
+        d_parse_program_internal_put32(out,
+                                       _size,
+                                       cursor,
                                        _program->pool.entries[index].offset);
-        d_parse_program_internal_put32(out, _size, cursor + 4u,
+        d_parse_program_internal_put32(out,
+                                       _size,
+                                       cursor + 4u,
                                        _program->pool.entries[index].length);
 
         cursor += 8u;
@@ -873,106 +895,227 @@ size_t d_parse_program_write(
 
     if (pool_bytes > 0u)
     {
-        memcpy(out + cursor, _program->pool.bytes, pool_bytes);
+        memcpy(out + cursor,
+               _program->pool.bytes,
+               pool_bytes);
     }
 
     return needed;
 }
 
+// dj_internal_program_header
+//   struct: the counts a written program's header gives, read and checked
+// against the bytes there are.
+struct dj_internal_program_header
+{
+    uint32_t family;
+    uint32_t entry;
+    uint32_t count;
+    uint32_t pool_count;
+    uint32_t pool_used;
+};
+
+/**
+ * @brief Reads a written program's header, checking its magic, its format
+ *        and that its counts describe bytes that are there.
+ *
+ * @param[in]     _in      the buffer.
+ * @param[in]     _size    the size of _in in bytes.
+ * @param[out]    _header  receives the header's counts.
+ * @param[in,out] _diag    the sink to report through; may be NULL.
+ * @retval true   when the header is one this build reads.
+ * @retval false  when it is not, reported.
+ */
+static bool
+d_parse_program_internal_read_header(
+    const unsigned char*               _in,
+    size_t                             _size,
+    struct dj_internal_program_header* _header,
+    struct dj_parse_diag_sink*         _diag
+)
+{
+    const char* problem = NULL;
+
+    // a buffer too short to hold a header cannot be checked field by field
+    if (_size < (size_t)D_INTERNAL_PROGRAM_HEADER)
+    {
+        problem = "buffer is too short to be a program";
+    }
+    else if ( (d_parse_program_internal_get32(_in,
+                                              0u) !=
+               (uint32_t)D_INTERNAL_PROGRAM_MAGIC) ||
+              (d_parse_program_internal_get32(_in,
+                                              4u) !=
+               (uint32_t)D_INTERNAL_PROGRAM_FORMAT) )
+    {
+        problem = "buffer is not a program of a known format";
+    }
+    else
+    {
+        _header->family     = d_parse_program_internal_get32(_in,
+                                                             8u);
+        _header->entry      = d_parse_program_internal_get32(_in,
+                                                             12u);
+        _header->count      = d_parse_program_internal_get32(_in,
+                                                             16u);
+        _header->pool_count = d_parse_program_internal_get32(_in,
+                                                             20u);
+        _header->pool_used  = d_parse_program_internal_get32(_in,
+                                                             24u);
+
+        const size_t needed = (size_t)D_INTERNAL_PROGRAM_HEADER +
+                              ((size_t)_header->count * 12u) +
+                              ((size_t)_header->pool_count * 8u) +
+                              (size_t)_header->pool_used;
+
+        // the counts must describe the bytes actually present, or they lie
+        if (_size < needed)
+        {
+            problem = "program claims more content than the buffer holds";
+        }
+    }
+
+    // each refusal is reported as a bad format
+    if (problem)
+    {
+        (void)d_parse_diag_emit(_diag,
+                                (int)D_PARSE_SEVERITY_ERROR,
+                                (uint16_t)D_PARSE_DIAG_DOMAIN_PROGRAM,
+                                (uint16_t)D_PARSE_DIAG_BAD_FORMAT,
+                                d_parse_span_unknown(),
+                                problem);
+
+        return false;
+    }
+
+    return true;
+}
+
+/**
+ * @brief Reads a written program's instructions and pool into a program
+ *        made for them.
+ *
+ * @param[in,out] _program  the program, empty, its family set.
+ * @param[in]     _in       the buffer, its header checked.
+ * @param[in]     _header   the header's counts.
+ * @param[in,out] _diag     the sink to report through; may be NULL.
+ * @retval true   when every instruction and blob was read.
+ * @retval false  when one was not; the caller releases the program.
+ */
+static bool
+d_parse_program_internal_read_body(
+    struct dj_parse_program*                 _program,
+    const unsigned char*                     _in,
+    const struct dj_internal_program_header* _header,
+    struct dj_parse_diag_sink*               _diag
+)
+{
+    size_t cursor = (size_t)D_INTERNAL_PROGRAM_HEADER;
+
+    // each instruction: its opcode and its two operands
+    for (uint32_t pc = 0u; pc < _header->count; pc++)
+    {
+        const uint32_t op = d_parse_program_internal_get32(_in,
+                                                           cursor);
+        const uint32_t a  = d_parse_program_internal_get32(_in,
+                                                           cursor + 4u);
+        const uint32_t b  = d_parse_program_internal_get32(_in,
+                                                           cursor + 8u);
+
+        // an instruction the program cannot hold
+        if (d_parse_program_emit(_program,
+                                 (int)(op & 0xFFFFu),
+                                 (int32_t)a,
+                                 (int32_t)b) < 0)
+        {
+            return false;
+        }
+
+        cursor += 12u;
+    }
+
+    // re-intern each blob rather than copying the pool wholesale, so the
+    // rebuilt pool is a pool this build produced and its invariants hold by
+    // construction rather than by trust
+    const size_t entries_at = cursor;
+    const size_t bytes_at   = entries_at + ((size_t)_header->pool_count * 8u);
+
+    for (uint32_t index = 0u; index < _header->pool_count; index++)
+    {
+        const size_t   entry_at = entries_at + ((size_t)index * 8u);
+        const uint32_t offset   = d_parse_program_internal_get32(_in,
+                                                                 entry_at);
+        const uint32_t length   =
+            d_parse_program_internal_get32(_in,
+                                           entry_at + 4u);
+
+        // an entry must lie inside the blob it claims to index
+        if ( ((size_t)offset + (size_t)length) > (size_t)_header->pool_used )
+        {
+            (void)d_parse_diag_emit(_diag,
+                                    (int)D_PARSE_SEVERITY_ERROR,
+                                    (uint16_t)D_PARSE_DIAG_DOMAIN_PROGRAM,
+                                    (uint16_t)D_PARSE_DIAG_BAD_FORMAT,
+                                    d_parse_span_unknown(),
+                                    "a pool entry points outside the pool");
+
+            return false;
+        }
+
+        // a blob the pool cannot hold
+        if (d_parse_pool_intern(&_program->pool,
+                                _in + bytes_at + offset,
+                                length) == D_PARSE_POOL_NONE)
+        {
+            return false;
+        }
+    }
+
+    return true;
+}
 
 /*
 d_parse_program_read
-  Reads a program written by d_parse_program_write.
-CAUTION:
-  The buffer is untrusted. Every count is checked against the bytes actually
-present before anything is copied, and every pool entry is checked to lie
-inside the blob it claims to index, because a program is an instruction stream
-somebody will run.
-
-Parameter(s):
-  _program: receives the program; must not be NULL. Released first.
-  _in:      the buffer to read; must not be NULL.
-  _size:    the size of _in in bytes.
-  _diag:    the sink to report through; may be NULL.
-Return:
-  0 on success; -1 on a malformed buffer or an allocation failure, with the
-program left valid and empty.
+  Releases the program first, so any failure leaves it empty. The header is
+validated before anything is allocated, and the code array is sized from the
+header's count; the body reader's failure releases the program again. Without
+D_INTERNAL_PARSE_PROGRAM_HEAP there is nowhere to read into, so the call reports
+D_PARSE_DIAG_CAPACITY.
 */
-int d_parse_program_read(
+int
+d_parse_program_read(
     struct dj_parse_program*   _program,
     const void*                _in,
     size_t                     _size,
     struct dj_parse_diag_sink* _diag
 )
 {
+    // nothing to read into, or nothing to read
     if ( (!_program) ||
-         (!_in)      )
+         (!_in) )
     {
         return -1;
     }
 
     d_parse_program_release(_program);
 
-    const unsigned char* const in = (const unsigned char*)_in;
+    const unsigned char* const        in     = (const unsigned char*)_in;
+    struct dj_internal_program_header header = {0};
 
-    // a buffer too short to hold a header cannot be checked field by field
-    if (_size < (size_t)D_INTERNAL_PROGRAM_HEADER)
+    // a header this build does not read
+    if (!d_parse_program_internal_read_header(in,
+                                              _size,
+                                              &header,
+                                              _diag))
     {
-        (void)d_parse_diag_emit(_diag,
-                                (int)D_PARSE_SEVERITY_ERROR,
-                                (uint16_t)D_PARSE_DIAG_DOMAIN_PROGRAM,
-                                (uint16_t)D_PARSE_DIAG_BAD_FORMAT,
-                                d_parse_span_unknown(),
-                                "buffer is too short to be a program");
-
-        return -1;
-    }
-
-    const uint32_t magic  = d_parse_program_internal_get32(in, 0u);
-    const uint32_t format = d_parse_program_internal_get32(in, 4u);
-
-    if ( (magic != (uint32_t)D_INTERNAL_PROGRAM_MAGIC) ||
-         (format != (uint32_t)D_INTERNAL_PROGRAM_FORMAT) )
-    {
-        (void)d_parse_diag_emit(_diag,
-                                (int)D_PARSE_SEVERITY_ERROR,
-                                (uint16_t)D_PARSE_DIAG_DOMAIN_PROGRAM,
-                                (uint16_t)D_PARSE_DIAG_BAD_FORMAT,
-                                d_parse_span_unknown(),
-                                "buffer is not a program of a known format");
-
-        return -1;
-    }
-
-    const uint32_t family      = d_parse_program_internal_get32(in, 8u);
-    const uint32_t entry       = d_parse_program_internal_get32(in, 12u);
-    const uint32_t count       = d_parse_program_internal_get32(in, 16u);
-    const uint32_t pool_count  = d_parse_program_internal_get32(in, 20u);
-    const uint32_t pool_used   = d_parse_program_internal_get32(in, 24u);
-
-    const size_t needed = (size_t)D_INTERNAL_PROGRAM_HEADER +
-                          ((size_t)count * 12u) +
-                          ((size_t)pool_count * 8u) +
-                          (size_t)pool_used;
-
-    // the counts must describe the bytes actually present, or they are a lie
-    if (_size < needed)
-    {
-        (void)d_parse_diag_emit(_diag,
-                                (int)D_PARSE_SEVERITY_ERROR,
-                                (uint16_t)D_PARSE_DIAG_DOMAIN_PROGRAM,
-                                (uint16_t)D_PARSE_DIAG_BAD_FORMAT,
-                                d_parse_span_unknown(),
-                                "program claims more content than the "
-                                "buffer holds");
-
         return -1;
     }
 
 #if (D_INTERNAL_PARSE_PROGRAM_HEAP == 1)
+    // storage for the instructions, at least one
     if (d_parse_program_init_heap(_program,
-                                  (uint16_t)family,
-                                  (count > 0u) ? count : 1u) != 0)
+                                  (uint16_t)header.family,
+                                  (header.count > 0u) ? header.count : 1u) != 0)
     {
         (void)d_parse_diag_emit(_diag,
                                 (int)D_PARSE_SEVERITY_ERROR,
@@ -984,8 +1127,6 @@ int d_parse_program_read(
         return -1;
     }
 #else
-    (void)family;
-
     (void)d_parse_diag_emit(_diag,
                             (int)D_PARSE_SEVERITY_ERROR,
                             (uint16_t)D_PARSE_DIAG_DOMAIN_PROGRAM,
@@ -996,97 +1137,113 @@ int d_parse_program_read(
     return -1;
 #endif  // D_INTERNAL_PARSE_PROGRAM_HEAP
 
-    size_t cursor = (size_t)D_INTERNAL_PROGRAM_HEADER;
-
-    for (uint32_t pc = 0u; pc < count; pc++)
+    // a body that does not read leaves the program valid and empty
+    if (!d_parse_program_internal_read_body(_program,
+                                            in,
+                                            &header,
+                                            _diag))
     {
-        const uint32_t op = d_parse_program_internal_get32(in, cursor);
-        const uint32_t a  = d_parse_program_internal_get32(in, cursor + 4u);
-        const uint32_t b  = d_parse_program_internal_get32(in, cursor + 8u);
+        d_parse_program_release(_program);
 
-        if (d_parse_program_emit(_program,
-                                 (int)(op & 0xFFFFu),
-                                 (int32_t)a,
-                                 (int32_t)b) < 0)
-        {
-            d_parse_program_release(_program);
-
-            return -1;
-        }
-
-        cursor += 12u;
+        return -1;
     }
 
-    // re-intern each blob rather than copying the pool wholesale, so the
-    // rebuilt pool is a pool this build produced and its invariants hold by
-    // construction rather than by trust
-    const size_t entries_at = cursor;
-    const size_t bytes_at   = entries_at + ((size_t)pool_count * 8u);
-
-    for (uint32_t index = 0u; index < pool_count; index++)
-    {
-        const size_t   entry_at = entries_at + ((size_t)index * 8u);
-        const uint32_t offset =
-            d_parse_program_internal_get32(in, entry_at);
-        const uint32_t length =
-            d_parse_program_internal_get32(in, entry_at + 4u);
-
-        // an entry must lie inside the blob it claims to index
-        if ( ((size_t)offset + (size_t)length) > (size_t)pool_used )
-        {
-            (void)d_parse_diag_emit(_diag,
-                                    (int)D_PARSE_SEVERITY_ERROR,
-                                    (uint16_t)D_PARSE_DIAG_DOMAIN_PROGRAM,
-                                    (uint16_t)D_PARSE_DIAG_BAD_FORMAT,
-                                    d_parse_span_unknown(),
-                                    "a pool entry points outside the pool");
-
-            d_parse_program_release(_program);
-
-            return -1;
-        }
-
-        if (d_parse_pool_intern(&_program->pool,
-                                in + bytes_at + offset,
-                                length) == D_PARSE_POOL_NONE)
-        {
-            d_parse_program_release(_program);
-
-            return -1;
-        }
-    }
-
-    _program->entry = entry;
+    _program->entry = header.entry;
 
     return 0;
 }
 
 #endif  // D_INTERNAL_PARSE_PROGRAM_TRANSPORT
 
+/**
+ * @brief Renders one operand as its declared kind reads it, with the space
+ *        before it.
+ *
+ * @param[in]  _program  the program, for its pool.
+ * @param[in]  _kind     the operand's kind.
+ * @param[in]  _value    the operand.
+ * @param[out] _out      the buffer to write into.
+ * @param[in]  _size     the size of _out in bytes, including the terminator.
+ */
+static void
+d_parse_program_internal_operand(
+    const struct dj_parse_program* _program,
+    uint8_t                        _kind,
+    int32_t                        _value,
+    char*                          _out,
+    size_t                         _size
+)
+{
+    switch (_kind)
+    {
+        case D_PARSE_OPERAND_TARGET:
+            (void)snprintf(_out,
+                           _size,
+                           " -> %d",
+                           (int)_value);
+            break;
+
+        case D_PARSE_OPERAND_CHARSET:
+        {
+            const struct dj_parse_charset* const set =
+                d_parse_program_charset(_program,
+                                        (uint32_t)_value);
+
+            char rendered[96] = {0};
+
+            // a missing set renders as nothing
+            if (set)
+            {
+                (void)d_parse_charset_render(set,
+                                             rendered,
+                                             sizeof(rendered));
+            }
+
+            (void)snprintf(_out,
+                           _size,
+                           " %s",
+                           rendered);
+            break;
+        }
+
+        case D_PARSE_OPERAND_NAME:
+            (void)snprintf(_out,
+                           _size,
+                           " %s",
+                           d_parse_program_name(_program,
+                                                (uint32_t)_value));
+            break;
+
+        case D_PARSE_OPERAND_BLOB:
+            (void)snprintf(_out,
+                           _size,
+                           " blob#%d",
+                           (int)_value);
+            break;
+
+        default:
+            // an immediate, unless the slot is unused
+            if (_value != (int32_t)D_PARSE_NO_OPERAND)
+            {
+                (void)snprintf(_out,
+                               _size,
+                               " %d",
+                               (int)_value);
+            }
+
+            break;
+    }
+
+    return;
+}
 
 /*
 d_parse_instr_format
-  Renders one instruction, taking its mnemonic from the registry and its
-operand meanings from the shape table.
-NOTE:
-  One disassembler for every family. The alternative - a fmt() per family -
-is the same function written twice, and the second copy is the one that drifts.
-
-Parameter(s):
-  _program:     the program to read; may be NULL.
-  _ops:         the registry supplying mnemonics; may be NULL, which renders
-                opcodes numerically.
-  _shapes:      the family's operand-kind table; may be NULL, which renders
-                operands numerically.
-  _shapes_n: how many opcodes _shapes describes.
-  _pc:          the instruction to render.
-  _out:         the buffer to write into; may be NULL when _size is 0.
-  _size:        the size of _out in bytes, including the terminator.
-Return:
-  The number of characters the full rendering would occupy, excluding the
-terminator.
+  One disassembler for every family. The alternative - a fmt() per family - is
+the same function written twice, and the second copy is the one that drifts.
 */
-size_t d_parse_instr_format(
+size_t
+d_parse_instr_format(
     const struct dj_parse_program*  _program,
     const struct dj_parse_op_set*   _ops,
     const struct dj_parse_op_shape* _shapes,
@@ -1097,7 +1254,8 @@ size_t d_parse_instr_format(
 )
 {
     const struct dj_parse_instr* const instruction =
-        d_parse_program_at(_program, _pc);
+        d_parse_program_at(_program,
+                           _pc);
 
     if (!instruction)
     {
@@ -1109,11 +1267,8 @@ size_t d_parse_instr_format(
                                                        (int)instruction->op)
                                  : "?";
 
-    char operands[192];
-
-    operands[0] = '\0';
-
-    size_t filled = 0u;
+    char   operands[192] = {0};
+    size_t filled        = 0u;
 
     // render each operand the way its declared kind says to read it
     for (int which = 0; which < 2; which++)
@@ -1134,58 +1289,19 @@ size_t d_parse_instr_format(
             continue;
         }
 
-        char piece[128];
+        char piece[128] = {0};
 
-        piece[0] = '\0';
-
-        switch (kind)
-        {
-            case D_PARSE_OPERAND_TARGET:
-                (void)snprintf(piece, sizeof(piece), " -> %d", (int)value);
-                break;
-
-            case D_PARSE_OPERAND_CHARSET:
-            {
-                const struct dj_parse_charset* const set =
-                    d_parse_program_charset(_program, (uint32_t)value);
-
-                char rendered[96];
-
-                rendered[0] = '\0';
-
-                if (set)
-                {
-                    (void)d_parse_charset_render(set,
-                                                 rendered,
-                                                 sizeof(rendered));
-                }
-
-                (void)snprintf(piece, sizeof(piece), " %s", rendered);
-                break;
-            }
-
-            case D_PARSE_OPERAND_NAME:
-                (void)snprintf(piece,
-                               sizeof(piece),
-                               " %s",
-                               d_parse_program_name(_program,
-                                                    (uint32_t)value));
-                break;
-
-            case D_PARSE_OPERAND_BLOB:
-                (void)snprintf(piece, sizeof(piece), " blob#%d", (int)value);
-                break;
-
-            default:
-                if (value != (int32_t)D_PARSE_NO_OPERAND)
-                {
-                    (void)snprintf(piece, sizeof(piece), " %d", (int)value);
-                }
-                break;
-        }
+        d_parse_program_internal_operand(_program,
+                                         kind,
+                                         value,
+                                         piece,
+                                         sizeof(piece));
 
         const size_t room = sizeof(operands) - filled;
-        const int    put  = snprintf(operands + filled, room, "%s", piece);
+        const int    put  = snprintf(operands + filled,
+                                     room,
+                                     "%s",
+                                     piece);
 
         if ( (put > 0) &&
              ((size_t)put < room) )
@@ -1208,21 +1324,13 @@ size_t d_parse_instr_format(
     return (written < 0) ? 0u : (size_t)written;
 }
 
-
 /*
 d_parse_program_print
-  Writes a whole program to stdout, one instruction per line. Diagnostics and
-build checks only.
-
-Parameter(s):
-  _program:     the program to print; ignored if NULL.
-  _ops:         the registry supplying mnemonics; may be NULL.
-  _shapes:      the family's operand-kind table; may be NULL.
-  _shapes_n: how many opcodes _shapes describes.
-Return:
-  none.
+  Formats each instruction through d_parse_instr_format into one 256-byte stack
+buffer, so a longer line is cut.
 */
-void d_parse_program_print(
+void
+d_parse_program_print(
     const struct dj_parse_program*  _program,
     const struct dj_parse_op_set*   _ops,
     const struct dj_parse_op_shape* _shapes,
@@ -1234,7 +1342,7 @@ void d_parse_program_print(
         return;
     }
 
-    char line[256];
+    char line[256] = {0};
 
     for (uint32_t pc = 0u; pc < _program->count; pc++)
     {
@@ -1246,7 +1354,8 @@ void d_parse_program_print(
                                    line,
                                    sizeof(line));
 
-        printf("%s\n", line);
+        printf("%s\n",
+               line);
     }
 
     return;

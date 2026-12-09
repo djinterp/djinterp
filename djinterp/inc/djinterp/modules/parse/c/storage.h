@@ -21,19 +21,34 @@
 *
 *   Requires: c/djinterp.h (qualifier kit) and config/parse/cfg_parse.h.
 *
+* HOW TO USE
+* ----------
+*   A container calls d_parse_grow with its array, its capacity, the count it
+* needs and its element's size; the array grows, its new tail zeroed, or the
+* call says it cannot.
+*
+* OPTIONS
+* -------
+*   None: the policy is fixed.
+*
+* CONFIGURATION
+* -------------
+*   d_parse_grow exists only where some part of parse may allocate
+* (D_INTERNAL_PARSE_HEAP, from the heap knobs of cfg_parse.h).
+*
 *
 * path:      /inc/djinterp/modules/parse/c/storage.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 #ifndef DJINTERP_C_PARSE_STORAGE_H
 #define DJINTERP_C_PARSE_STORAGE_H 1
 
 // djinterp
-#include "../../../c/djinterp.h"         // framework root
-#include "../config/c/cfg_parse.h"                      // D_INTERNAL_PARSE_HEAP
+#include "../../../c/djinterp.h"    // framework root
+#include "../config/c/cfg_parse.h"  // D_INTERNAL_PARSE_HEAP
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
 
@@ -42,10 +57,31 @@
 
 D_EXTERN_C_BEGIN
 
-//   Growth. Returns the storage to use, which may be the storage passed in,
-// or NULL if the requirement cannot be met - so a caller assigns the result
-// back and checks it for NULL, with no pointer-to-pointer cast anywhere.
-void* d_parse_grow(
+/**
+ * @brief Ensures an array can hold a given number of elements, reallocating if
+ *        it must.
+ *
+ * @warning Growth doubles, so the caller's own pointers into the old storage
+ *          are invalid afterwards. Every container here stores offsets rather
+ *          than interior pointers for exactly this reason.
+ *
+ * @param[in,out] _data      the current storage; may be NULL for a container
+ *                           that has none.
+ * @param[in,out] _capacity  in, the elements the storage holds; out, what it
+ *                           holds afterwards.
+ * @param[in]     _needed    the elements it must hold; must be at least 1.
+ * @param[in]     _stride    the size of one element in bytes.
+ * @param[in]     _owned     non-zero when this storage was allocated by its
+ *                           container, and may therefore be reallocated.
+ *                           Caller-supplied storage never is.
+ * @pre _capacity is not NULL and _needed is not 0, so NULL unambiguously means
+ *      failure rather than "nothing to do".
+ * @return the storage to use - the same pointer when it was already large
+ *         enough, a new one when it grew - or NULL when the storage is not
+ *         growable, the requirement overflows, or the allocator refused.
+ */
+void*
+d_parse_grow(
     void*     _data,
     uint32_t* _capacity,
     uint32_t  _needed,

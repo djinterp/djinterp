@@ -8,28 +8,31 @@
 * path:      /tests/djinterp/modules/parse/c/settings/settings_tests_rows.c
 * link(s):   /docs/djinterp/c/option/knob_and_option.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./settings_tests.h"  // corresponding header
 
 
 #if (D_INTERNAL_PARSE_SETTINGS == 1)
 
-
 // classes and operators of the fixtures' signature
+// D_TESTS_SETTINGS_NAME
+//   constant: the fixtures' class of a name.
 #define D_TESTS_SETTINGS_NAME   1u
+// D_TESTS_SETTINGS_MINUS
+//   constant: the fixtures' class of a minus sign.
 #define D_TESTS_SETTINGS_MINUS  2u
+// D_TESTS_SETTINGS_NEG
+//   constant: the fixtures' negation operator.
 #define D_TESTS_SETTINGS_NEG    1u
 
 // D_TESTS_SETTINGS_TOKENS
 //   constant: the most tokens a fixture's parse reads.
 #define D_TESTS_SETTINGS_TOKENS 64u
 
-
 //==============================================================================
 // FIXTURES
 //==============================================================================
-
 
 /*
 d_tests_settings_open
@@ -40,7 +43,8 @@ d_tests_settings_open(
     struct dj_option_env_registry* _registry
 )
 {
-    return ( (d_option_env_registry_init(_registry, "djinterp").is_ok) &&
+    return ( (d_option_env_registry_init(_registry,
+                                         "djinterp").is_ok) &&
              (d_parse_register(_registry).is_ok) );
 }
 
@@ -56,10 +60,13 @@ d_tests_settings_close(void)
     return;
 }
 
-/*
-d_tests_settings_putenv
-  Sets one variable of the process's environment, or removes it for NULL.
-*/
+/**
+ * @brief Sets one variable of the process's environment, or removes it for
+ *        NULL.
+ *
+ * @param[in] _name   the variable's name.
+ * @param[in] _value  its value; NULL to remove it.
+ */
 static void
 d_tests_settings_putenv(
     const char* _name,
@@ -67,18 +74,22 @@ d_tests_settings_putenv(
 )
 {
 #if defined(_WIN32)
-    static char line[128];
+    static char line[128] = {0};
     size_t      at = 0u;
 
-    for (const char* c = _name; ( (*c) && (at < sizeof(line) - 2u) ); ++c)
+    // the name, as much as the line holds
+    for (const char* c = _name; ( (*c) &&
+                                  (at < sizeof(line) - 2u) ); ++c)
     {
         line[at++] = *c;
     }
 
     line[at++] = '=';
 
+    // then the value
     for (const char* c = (_value) ? _value : "";
-         ( (*c) && (at < sizeof(line) - 1u) );
+         ( (*c) &&
+           (at < sizeof(line) - 1u) );
          ++c)
     {
         line[at++] = *c;
@@ -87,9 +98,12 @@ d_tests_settings_putenv(
     line[at] = '\0';
     (void)_putenv(line);
 #else
+    // set, or unset without a value
     if (_value)
     {
-        (void)setenv(_name, _value, 1);
+        (void)setenv(_name,
+                     _value,
+                     1);
     }
     else
     {
@@ -113,26 +127,32 @@ d_tests_settings_depth(
     uint32_t _max_depth
 )
 {
-    struct dj_parse_expr_op           ops[2];
-    struct dj_parse_expr_role         roles[2];
-    struct dj_parse_expr_node         nodes[D_TESTS_SETTINGS_TOKENS];
-    uint32_t                          args[D_TESTS_SETTINGS_TOKENS];
-    struct dj_parse_expr_signature    s;
-    struct dj_parse_expr_term         t;
-    struct dj_parse_expr_token        tokens[D_TESTS_SETTINGS_TOKENS];
-    struct dj_parse_expr_array_source state;
-    struct dj_parse_expr_source       source;
-    struct dj_parse_expr_options      options;
-    struct dj_parse_expr_result       result;
-    uint32_t                          count = 0u;
-    int                               got   = -1;
+    struct dj_parse_expr_op           ops[2]                          = {0};
+    struct dj_parse_expr_role         roles[2]                        = {0};
+    struct dj_parse_expr_node         nodes[D_TESTS_SETTINGS_TOKENS]  = {0};
+    uint32_t                          args[D_TESTS_SETTINGS_TOKENS]   = {0};
+    struct dj_parse_expr_signature    s                               = {0};
+    struct dj_parse_expr_term         t                               = {0};
+    struct dj_parse_expr_token        tokens[D_TESTS_SETTINGS_TOKENS] = {0};
+    struct dj_parse_expr_array_source state                           = {0};
+    struct dj_parse_expr_source       source                          = {0};
+    struct dj_parse_expr_options      options                         = {0};
+    struct dj_parse_expr_result       result                          = {0};
+    uint32_t                          count                           = 0u;
+    int                               got                             = -1;
 
-    memset(tokens, 0, sizeof(tokens));
-    memset(&options, 0, sizeof(options));
+    memset(tokens,
+           0,
+           sizeof(tokens));
+    memset(&options,
+           0,
+           sizeof(options));
     options.max_depth = _max_depth;
 
+    // as many negations as asked and the room holds
     for ( ;
-          ( (count < _negations) && (count + 1u < D_TESTS_SETTINGS_TOKENS) );
+          ( (count < _negations) &&
+            (count + 1u < D_TESTS_SETTINGS_TOKENS) );
           ++count)
     {
         tokens[count].cls    = D_TESTS_SETTINGS_MINUS;
@@ -146,22 +166,47 @@ d_tests_settings_depth(
     ++count;
 
     // the caller's storage, so the fixture stands where the heap does not
-    d_parse_expr_signature_init(&s, ops, 2u, roles, 2u);
-    d_parse_expr_term_init(&t, nodes, D_TESTS_SETTINGS_TOKENS, args,
+    d_parse_expr_signature_init(&s,
+                                ops,
+                                2u,
+                                roles,
+                                2u);
+    d_parse_expr_term_init(&t,
+                           nodes,
+                           D_TESTS_SETTINGS_TOKENS,
+                           args,
                            D_TESTS_SETTINGS_TOKENS);
 
-    if ( (d_parse_expr_define_atom(&s, D_TESTS_SETTINGS_NAME, 0u))         &&
-         (d_parse_expr_define_op(&s, D_TESTS_SETTINGS_NEG,
-                                 D_PARSE_EXPR_FORM_PREFIX, 20,
-                                 D_PARSE_EXPR_ASSOC_RIGHT, 0u, "-"))       &&
-         (d_parse_expr_define_token(&s, D_TESTS_SETTINGS_MINUS,
+    // the signature: a name, and negation as a prefix
+    if ( (d_parse_expr_define_atom(&s,
+                                   D_TESTS_SETTINGS_NAME,
+                                   0u))  &&
+         (d_parse_expr_define_op(&s,
+                                 D_TESTS_SETTINGS_NEG,
+                                 D_PARSE_EXPR_FORM_PREFIX,
+                                 20,
+                                 D_PARSE_EXPR_ASSOC_RIGHT,
+                                 0u,
+                                 "-"))   &&
+         (d_parse_expr_define_token(&s,
+                                    D_TESTS_SETTINGS_MINUS,
                                     D_PARSE_EXPR_OPERAND,
-                                    D_TESTS_SETTINGS_NEG, 0u))             &&
-         (d_parse_expr_signature_seal(&s, NULL)) )
+                                    D_TESTS_SETTINGS_NEG,
+                                    0u)) &&
+         (d_parse_expr_signature_seal(&s,
+                                      NULL)) )
     {
-        d_parse_expr_source_array(&source, &state, tokens, count,
+        d_parse_expr_source_array(&source,
+                                  &state,
+                                  tokens,
+                                  count,
                                   count * 2u);
-        got = d_parse_expr_parse(&s, &source, &options, &t, NULL, &result);
+        got = d_parse_expr_parse(&s,
+                                 &source,
+                                 &options,
+                                 &t,
+                                 NULL,
+                                 &result);
         got = (got == D_PARSE_EXPR_OK) ? D_PARSE_EXPR_OK : (int)result.code;
     }
 
@@ -171,10 +216,12 @@ d_tests_settings_depth(
     return got;
 }
 
-/*
-d_tests_settings_id
-  A row's id in the djin.
-*/
+/**
+ * @brief A row's id in the djin.
+ *
+ * @param[in] _setting  the setting, a D_PARSE_SETTING_* value.
+ * @return the row's id.
+ */
 static uint32_t
 d_tests_settings_id(
     int _setting
@@ -183,11 +230,9 @@ d_tests_settings_id(
     return d_parse_setting_id(_setting);
 }
 
-
 //==============================================================================
 // BLOCK "rows"
 //==============================================================================
-
 
 /*
 d_tests_settings_defaults
@@ -201,8 +246,8 @@ bool
 d_tests_settings_defaults(void)
 {
     static struct dj_option_env_registry registry;
-    struct dj_parse_expr_settings        in_force;
-    struct dj_option_env_value           value;
+    struct dj_parse_expr_settings        in_force = {0};
+    struct dj_option_env_value           value = {0};
 
     d_parse_expr_settings(&in_force);
     D_TEST_REQUIRE(in_force.max_depth == (uint32_t)D_CFG_PARSE_EXPR_MAX_DEPTH);
@@ -213,11 +258,15 @@ d_tests_settings_defaults(void)
 
     D_TEST_REQUIRE(d_tests_settings_open(&registry));
 
-    const uint32_t depth = d_tests_settings_id(D_PARSE_SETTING_EXPR_MAX_DEPTH);
-    const bool     read  = d_option_env_get(d_parse_djin(), D_OPTION_ENV_GLOBAL,
-                                            depth, &value).is_ok;
-    const struct dj_option_env_var* row = d_option_env_var_at(d_parse_djin(),
-                                                              depth);
+    const uint32_t                  depth =
+        d_tests_settings_id(D_PARSE_SETTING_EXPR_MAX_DEPTH);
+    const bool                      read  =
+        d_option_env_get(d_parse_djin(),
+                         D_OPTION_ENV_GLOBAL,
+                         depth,
+                         &value).is_ok;
+    const struct dj_option_env_var* row   = d_option_env_var_at(d_parse_djin(),
+                                                                depth);
 
     d_parse_expr_settings(&in_force);
     d_tests_settings_close();
@@ -225,8 +274,10 @@ d_tests_settings_defaults(void)
     D_TEST_REQUIRE(read);
     D_TEST_REQUIRE(value.integer == (int64_t)D_CFG_PARSE_EXPR_MAX_DEPTH);
     D_TEST_REQUIRE(value.source == D_OPTION_ENV_SOURCE_DEFAULT);
-    D_TEST_REQUIRE( (row) && (row->knob) &&
-                    (strcmp(row->knob, "D_CFG_PARSE_EXPR_MAX_DEPTH") == 0) );
+    D_TEST_REQUIRE( (row)       &&
+                    (row->knob) &&
+                    (strcmp(row->knob,
+                            "D_CFG_PARSE_EXPR_MAX_DEPTH") == 0) );
     D_TEST_REQUIRE(in_force.max_depth == (uint32_t)D_CFG_PARSE_EXPR_MAX_DEPTH);
 
     return true;
@@ -245,28 +296,37 @@ bool
 d_tests_settings_sources(void)
 {
     static struct dj_option_env_registry registry;
-    static char  name[]   = "t";
-    static char  option[] = "--parse.expr_error_order=structure_first";
-    char* const  argv[]   = { name, option, NULL };
-    struct dj_parse_expr_settings in_force;
-    struct dj_option_result       taken;
-    size_t                        offset = 0u;
-    int                           at     = 1;
+    static char                          name[]   = "t";
+    static char                          option[] =
+        "--parse.expr_error_order=structure_first";
+    char* const                          argv[]   = { name, option, NULL };
+    struct dj_parse_expr_settings        in_force = {0};
+    struct dj_option_result              taken    = {0};
+    size_t                               offset   = 0u;
+    int                                  at       = 1;
 
     D_TEST_REQUIRE(d_tests_settings_open(&registry));
 
     const bool file = d_option_env_registry_load(&registry,
-                          "parse.expr_max_depth = 12\n",
-                          D_OPTION_ENV_SOURCE_FILE, &offset).is_ok;
+                                                 "parse.expr_max_depth = 12\n",
+                                                 D_OPTION_ENV_SOURCE_FILE,
+                                                 &offset).is_ok;
 
-    d_tests_settings_putenv("DJINTERP_PARSE_EXPR_MAX_ERRORS", "7");
+    d_tests_settings_putenv("DJINTERP_PARSE_EXPR_MAX_ERRORS",
+                            "7");
 
     const bool environment =
-        d_option_env_registry_import(&registry, "DJINTERP_").is_ok;
+        d_option_env_registry_import(&registry,
+                                     "DJINTERP_").is_ok;
     const int  command     =
-        d_option_env_registry_take_option(&registry, 2, argv, &at, &taken);
+        d_option_env_registry_take_option(&registry,
+                                          2,
+                                          argv,
+                                          &at,
+                                          &taken);
 
-    d_tests_settings_putenv("DJINTERP_PARSE_EXPR_MAX_ERRORS", NULL);
+    d_tests_settings_putenv("DJINTERP_PARSE_EXPR_MAX_ERRORS",
+                            NULL);
     d_parse_expr_settings(&in_force);
     d_tests_settings_close();
 
@@ -294,31 +354,42 @@ bool
 d_tests_settings_standing(void)
 {
     static struct dj_option_env_registry registry;
-    struct dj_parse_expr_settings        s[4];
-    struct dj_option_env_value           forced;
+    struct dj_parse_expr_settings        s[4] = {0};
+    struct dj_option_env_value           forced = {0};
 
     D_TEST_REQUIRE(d_tests_settings_open(&registry));
 
     const uint32_t errors = d_tests_settings_id(
                                 D_PARSE_SETTING_EXPR_MAX_ERRORS);
 
-    memset(&forced, 0, sizeof(forced));
+    memset(&forced,
+           0,
+           sizeof(forced));
     forced.kind    = D_OPTION_ENV_KIND_INT;
     forced.integer = 9;
 
-    (void)d_option_env_registry_put(&registry, "parse.expr_max_errors = 5",
+    (void)d_option_env_registry_put(&registry,
+                                    "parse.expr_max_errors = 5",
                                     D_OPTION_ENV_SOURCE_COMMAND_LINE);
-    (void)d_option_env_registry_put(&registry, "parse.expr_max_errors = 3",
+    (void)d_option_env_registry_put(&registry,
+                                    "parse.expr_max_errors = 3",
                                     D_OPTION_ENV_SOURCE_FILE);
     d_parse_expr_settings(&s[0]);
-    (void)d_option_env_set_value(d_parse_djin(), D_OPTION_ENV_GLOBAL, errors,
-                                 D_OPTION_ENV_SOURCE_OVERRIDE, &forced);
+    (void)d_option_env_set_value(d_parse_djin(),
+                                 D_OPTION_ENV_GLOBAL,
+                                 errors,
+                                 D_OPTION_ENV_SOURCE_OVERRIDE,
+                                 &forced);
     d_parse_expr_settings(&s[1]);
-    (void)d_option_env_unset_from(d_parse_djin(), D_OPTION_ENV_GLOBAL,
-                                  errors, D_OPTION_ENV_SOURCE_OVERRIDE);
+    (void)d_option_env_unset_from(d_parse_djin(),
+                                  D_OPTION_ENV_GLOBAL,
+                                  errors,
+                                  D_OPTION_ENV_SOURCE_OVERRIDE);
     d_parse_expr_settings(&s[2]);
-    (void)d_option_env_unset_from(d_parse_djin(), D_OPTION_ENV_GLOBAL,
-                                  errors, D_OPTION_ENV_SOURCE_COMMAND_LINE);
+    (void)d_option_env_unset_from(d_parse_djin(),
+                                  D_OPTION_ENV_GLOBAL,
+                                  errors,
+                                  D_OPTION_ENV_SOURCE_COMMAND_LINE);
     d_parse_expr_settings(&s[3]);
     d_tests_settings_close();
 
@@ -342,30 +413,39 @@ bool
 d_tests_settings_named(void)
 {
     static struct dj_option_env_registry registry;
-    struct dj_parse_expr_settings        in_force;
-    char                                 text[32];
+    struct dj_parse_expr_settings        in_force = {0};
+    char                                 text[32] = {0};
 
     D_TEST_REQUIRE(d_tests_settings_open(&registry));
 
-    const uint32_t depth = d_tests_settings_id(D_PARSE_SETTING_EXPR_MAX_DEPTH);
-    const bool     named =
-        d_option_env_registry_put(&registry, "parse.expr_max_depth = UNBOUNDED",
+    const uint32_t                depth   =
+        d_tests_settings_id(D_PARSE_SETTING_EXPR_MAX_DEPTH);
+    const bool                    named   =
+        d_option_env_registry_put(&registry,
+                                  "parse.expr_max_depth = UNBOUNDED",
                                   D_OPTION_ENV_SOURCE_PROGRAM).is_ok;
-    const size_t   written = d_option_env_format(d_parse_djin(),
-                                                 D_OPTION_ENV_GLOBAL, depth,
-                                                 text, sizeof(text));
-    const struct dj_option_result zero =
-        d_option_env_registry_put(&registry, "parse.expr_max_depth = 0",
+    const size_t                  written =
+        d_option_env_format(d_parse_djin(),
+                            D_OPTION_ENV_GLOBAL,
+                            depth,
+                            text,
+                            sizeof(text));
+    const struct dj_option_result zero    =
+        d_option_env_registry_put(&registry,
+                                  "parse.expr_max_depth = 0",
                                   D_OPTION_ENV_SOURCE_PROGRAM);
-    const struct dj_option_result wide =
-        d_option_env_registry_put(&registry, "parse.expr_max_depth = 65536",
+    const struct dj_option_result wide    =
+        d_option_env_registry_put(&registry,
+                                  "parse.expr_max_depth = 65536",
                                   D_OPTION_ENV_SOURCE_PROGRAM);
 
     d_parse_expr_settings(&in_force);
     d_tests_settings_close();
 
     D_TEST_REQUIRE(named);
-    D_TEST_REQUIRE( (written > 0u) && (strcmp(text, "unbounded") == 0) );
+    D_TEST_REQUIRE( (written > 0u) &&
+                    (strcmp(text,
+                            "unbounded") == 0) );
     D_TEST_REQUIRE( (!zero.is_ok) &&
                     (zero.payload.error == D_OPTION_STATUS_INVALID_ARGUMENT) );
     D_TEST_REQUIRE( (!wide.is_ok) &&
@@ -385,36 +465,41 @@ bool
 d_tests_settings_suggest(void)
 {
     static struct dj_option_env_registry registry;
-    static char  name[]   = "t";
-    static char  option[] = "--parse.expr_max_dept=3";
-    char* const  argv[]   = { name, option, NULL };
-    char         near[64];
-    int          at = 1;
+    static char                          name[]   = "t";
+    static char                          option[] = "--parse.expr_max_dept=3";
+    char* const                          argv[]   = { name, option, NULL };
+    char                                 near[64] = {0};
+    int                                  at       = 1;
 
-    memset(near, 0, sizeof(near));
+    memset(near,
+           0,
+           sizeof(near));
     D_TEST_REQUIRE(d_tests_settings_open(&registry));
 
-    const int    taken = d_option_env_registry_take_option(&registry, 2, argv,
-                                                           &at, NULL);
+    const int    taken = d_option_env_registry_take_option(&registry,
+                                                           2,
+                                                           argv,
+                                                           &at,
+                                                           NULL);
     const size_t found = d_option_env_registry_suggest(&registry,
                                                        "parse.expr_max_dept",
-                                                       19u, near,
+                                                       19u,
+                                                       near,
                                                        sizeof(near));
 
     d_tests_settings_close();
 
     D_TEST_REQUIRE(taken == -1);
     D_TEST_REQUIRE( (found > 0u) &&
-                    (strcmp(near, "parse.expr_max_depth") == 0) );
+                    (strcmp(near,
+                            "parse.expr_max_depth") == 0) );
 
     return true;
 }
 
-
 //==============================================================================
 // BLOCK "core"
 //==============================================================================
-
 
 /*
 d_tests_settings_parse
@@ -431,19 +516,27 @@ d_tests_settings_parse(void)
     D_TEST_REQUIRE(d_tests_settings_open(&registry));
 
     const bool bound =
-        d_option_env_registry_put(&registry, "parse.expr_max_depth = 3",
+        d_option_env_registry_put(&registry,
+                                  "parse.expr_max_depth = 3",
                                   D_OPTION_ENV_SOURCE_PROGRAM).is_ok;
-    const int  under = d_tests_settings_depth(2u, 0u);
-    const int  over  = d_tests_settings_depth(4u, 0u);
-    const int  given = d_tests_settings_depth(4u, 10u);
+    const int  under = d_tests_settings_depth(2u,
+                                              0u);
+    const int  over  = d_tests_settings_depth(4u,
+                                              0u);
+    const int  given = d_tests_settings_depth(4u,
+                                              10u);
 
     d_tests_settings_close();
 
-    if ( (under != D_PARSE_EXPR_OK) ||
+    // under the limit, past it, and as given
+    if ( (under != D_PARSE_EXPR_OK)                ||
          (over != (int)D_PARSE_EXPR_DIAG_TOO_DEEP) ||
          (given != D_PARSE_EXPR_OK) )
     {
-        D_TEST_NOTE("under %d, over %d, given %d", under, over, given);
+        D_TEST_NOTE("under %d, over %d, given %d",
+                    under,
+                    over,
+                    given);
     }
 
     D_TEST_REQUIRE(bound);
@@ -467,10 +560,11 @@ bool
 d_tests_settings_unregister(void)
 {
     static struct dj_option_env_registry registry;
-    struct dj_parse_expr_settings        s[3];
+    struct dj_parse_expr_settings        s[3] = {0};
 
     D_TEST_REQUIRE(d_tests_settings_open(&registry));
-    (void)d_option_env_registry_put(&registry, "parse.expr_max_errors = 2",
+    (void)d_option_env_registry_put(&registry,
+                                    "parse.expr_max_errors = 2",
                                     D_OPTION_ENV_SOURCE_PROGRAM);
     d_parse_expr_settings(&s[0]);
     d_tests_settings_close();
@@ -486,7 +580,6 @@ d_tests_settings_unregister(void)
 
     return true;
 }
-
 
 /*
 d_tests_settings_switches
@@ -507,14 +600,14 @@ d_tests_settings_switches(void)
     static char                          name[]   = "t";
     static char                          option[] = "--parse.diag_facts=off";
     char* const                          argv[]   = { name, option, NULL };
-    struct dj_parse_diag_settings        before;
-    struct dj_parse_diag_settings        bound;
-    struct dj_parse_diag_settings        after;
-    struct dj_parse_diag_sink            sink;
-    struct dj_option_env_value           value;
-    struct dj_option_result              taken;
-    size_t                               offset = 0u;
-    int                                  at     = 1;
+    struct dj_parse_diag_settings        before   = {0};
+    struct dj_parse_diag_settings        bound    = {0};
+    struct dj_parse_diag_settings        after    = {0};
+    struct dj_parse_diag_sink            sink     = {0};
+    struct dj_option_env_value           value    = {0};
+    struct dj_option_result              taken    = {0};
+    size_t                               offset   = 0u;
+    int                                  at       = 1;
 
     d_parse_diag_settings(&before);
     D_TEST_REQUIRE(before.text == (uint8_t)D_INTERNAL_PARSE_DIAG_TEXT);
@@ -523,30 +616,46 @@ d_tests_settings_switches(void)
 
     D_TEST_REQUIRE(d_tests_settings_open(&registry));
 
-    const uint32_t text_id = d_tests_settings_id(D_PARSE_SETTING_DIAG_TEXT);
-    const bool     read    = d_option_env_get(d_parse_djin(),
-                                              D_OPTION_ENV_GLOBAL, text_id,
-                                              &value).is_ok;
-    const struct dj_option_env_var* row =
-        d_option_env_var_at(d_parse_djin(), text_id);
-    const struct dj_option_env_var* log =
+    const uint32_t                  text_id =
+        d_tests_settings_id(D_PARSE_SETTING_DIAG_TEXT);
+    const bool                      read    =
+        d_option_env_get(d_parse_djin(),
+                         D_OPTION_ENV_GLOBAL,
+                         text_id,
+                         &value).is_ok;
+    const struct dj_option_env_var* row     =
+        d_option_env_var_at(d_parse_djin(),
+                            text_id);
+    const struct dj_option_env_var* log     =
         d_option_env_var_at(d_parse_djin(),
                             d_tests_settings_id(D_PARSE_SETTING_LOG));
 
     const bool file = d_option_env_registry_load(&registry,
-                          "parse.log = off\n",
-                          D_OPTION_ENV_SOURCE_FILE, &offset).is_ok;
+                                                 "parse.log = off\n",
+                                                 D_OPTION_ENV_SOURCE_FILE,
+                                                 &offset).is_ok;
 
-    d_tests_settings_putenv("DJINTERP_PARSE_DIAG_TEXT", "off");
+    d_tests_settings_putenv("DJINTERP_PARSE_DIAG_TEXT",
+                            "off");
 
     const bool environment =
-        d_option_env_registry_import(&registry, "DJINTERP_").is_ok;
+        d_option_env_registry_import(&registry,
+                                     "DJINTERP_").is_ok;
     const int  command     =
-        d_option_env_registry_take_option(&registry, 2, argv, &at, &taken);
+        d_option_env_registry_take_option(&registry,
+                                          2,
+                                          argv,
+                                          &at,
+                                          &taken);
 
-    d_tests_settings_putenv("DJINTERP_PARSE_DIAG_TEXT", NULL);
+    d_tests_settings_putenv("DJINTERP_PARSE_DIAG_TEXT",
+                            NULL);
     d_parse_diag_settings(&bound);
-    d_parse_diag_sink_init(&sink, NULL, 0u, NULL, 0u);
+    d_parse_diag_sink_init(&sink,
+                           NULL,
+                           0u,
+                           NULL,
+                           0u);
     d_tests_settings_close();
     d_parse_diag_settings(&after);
 
@@ -554,10 +663,14 @@ d_tests_settings_switches(void)
     D_TEST_REQUIRE( (value.integer != 0) ==
                     (D_CFG_PARSE_DIAG_TEXT != 0) );
     D_TEST_REQUIRE(value.source == D_OPTION_ENV_SOURCE_DEFAULT);
-    D_TEST_REQUIRE( (row) && (row->knob) &&
-                    (strcmp(row->knob, "D_CFG_PARSE_DIAG_TEXT") == 0) );
-    D_TEST_REQUIRE( (log) && (log->knob) &&
-                    (strcmp(log->knob, "D_CFG_PARSE_LOG") == 0) );
+    D_TEST_REQUIRE( (row)       &&
+                    (row->knob) &&
+                    (strcmp(row->knob,
+                            "D_CFG_PARSE_DIAG_TEXT") == 0) );
+    D_TEST_REQUIRE( (log)       &&
+                    (log->knob) &&
+                    (strcmp(log->knob,
+                            "D_CFG_PARSE_LOG") == 0) );
     D_TEST_REQUIRE(file);
     D_TEST_REQUIRE(environment);
     D_TEST_REQUIRE(command == 1);
@@ -572,9 +685,7 @@ d_tests_settings_switches(void)
     return true;
 }
 
-
 #else
-
 
 // D_TESTS_SETTINGS_WITHOUT
 //   constant: the reason each test gives where the group is compiled out.
@@ -582,9 +693,8 @@ d_tests_settings_switches(void)
     "the settings group is compiled out (D_CFG_PARSE_SETTINGS 0)"
 
 /*
-d_tests_settings_open, d_tests_settings_close, d_tests_settings_depth
-  The fixtures, where there is no group to fix: nothing opens, and no
-parse is made.
+d_tests_settings_open
+  The fixture, where there is no group to fix: nothing opens.
 */
 bool
 d_tests_settings_open(
@@ -596,12 +706,20 @@ d_tests_settings_open(
     return false;
 }
 
+/*
+d_tests_settings_close
+  Nothing was opened, so nothing closes.
+*/
 void
 d_tests_settings_close(void)
 {
     return;
 }
 
+/*
+d_tests_settings_depth
+  No parse is made.
+*/
 int
 d_tests_settings_depth(
     uint32_t _negations,
@@ -616,7 +734,7 @@ d_tests_settings_depth(
 
 /*
 d_tests_settings_*
-  Each test, skipped, saying why (F26).
+  Each test, skipped, saying why (the handoff of 11-11).
 */
 bool
 d_tests_settings_defaults(void)
@@ -665,6 +783,5 @@ d_tests_settings_unregister(void)
 {
     D_TEST_SKIP(D_TESTS_SETTINGS_WITHOUT);
 }
-
 
 #endif  // D_INTERNAL_PARSE_SETTINGS

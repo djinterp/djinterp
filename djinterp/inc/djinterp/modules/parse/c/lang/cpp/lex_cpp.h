@@ -13,11 +13,26 @@
 * word, so its rows live in the keyword table with a punctuator's kind and a
 * consumer counting `&&` finds `and` without knowing the spelling exists.
 *
+* HOW TO USE
+* ----------
+*   Take the descriptor for a standard level from d_lex_cpp_dialect, or call
+* d_lex_cpp_create for a scanner over a source at a level; read tokens as
+* lex_scan.h describes.
+*
+* OPTIONS
+* -------
+*   The level, by its year (D_LEX_CPP98 to D_LEX_CPP23); 0 is
+* d_lex_cpp_default_level's. The scanner's options are lex_scan.h's.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes this header.
+*
 *
 * path:      /inc/djinterp/modules/parse/c/lang/cpp/lex_cpp.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -33,9 +48,9 @@ TABLE OF CONTENTS
 #define DJINTERP_C_PARSE_LANG_CPP_LEX_CPP_H 1
 
 // djinterp
-#include "../../lex/lex_dialect.h"  // dj_lex_dialect
-#include "../../lex/lex_scan.h"     // dj_lexer
-#include "../../source/source_reader.h"
+#include "../../lex/lex_dialect.h"       // dj_lex_dialect
+#include "../../lex/lex_scan.h"          // dj_lexer
+#include "../../source/source_reader.h"  // dj_source
 
 
 //==============================================================================
@@ -45,14 +60,25 @@ TABLE OF CONTENTS
 
 // 1.1    Descriptors
 //------------------------------------------------------------------------------
-// d_lex_cpp_dialect returns the descriptor for one standard level, which is
-// one of the D_LEX_CPP* constants in lex_token.h.  An unrecognized level is
-// answered with the newest supported rather than with NULL, for the reason
-// given in lex_c.h.
-const struct dj_lex_dialect* d_lex_cpp_dialect(
+/**
+ * @brief The descriptor of one C++ standard level.
+ *
+ * @param[in] _level  one of the D_LEX_CPP* constants in lex_token.h.
+ * @return the descriptor; the newest supported for an unrecognized level,
+ *         rather than NULL, for the reason given in lex_c.h.
+ */
+const struct dj_lex_dialect*
+d_lex_cpp_dialect(
     unsigned _level
 );
-unsigned d_lex_cpp_default_level(void);
+
+/**
+ * @brief The level a scanner reads C++ at when it is given zero.
+ *
+ * @return the newest supported D_LEX_CPP* level.
+ */
+unsigned
+d_lex_cpp_default_level(void);
 
 // 1.2    Scanner construction
 //------------------------------------------------------------------------------
@@ -65,7 +91,8 @@ unsigned d_lex_cpp_default_level(void);
  * @post The scanner is released with d_lex_destroy.
  * @return the scanner, or `NULL` on failure.
  */
-struct dj_lexer* d_lex_cpp_create(
+struct dj_lexer*
+d_lex_cpp_create(
     const struct dj_source* _source,
     unsigned                _level,
     unsigned                _options

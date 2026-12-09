@@ -42,7 +42,7 @@
 * path:      /inc/djinterp/modules/parse/c/parse_log.h
 * link(s):   /docs/djinterp/c/log/log_design.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -71,10 +71,10 @@ TABLE OF CONTENTS
 #if ( (D_INTERNAL_PARSE_LOG == 1) && RE_STD_HAS_INT64 )
 
 // djinterp
-#include "../../../c/log/log.h" // the tables' kit, records
-#include "./diagnostic.h"    // D_PARSE_CORE_CODES, sinks, events
-#include "./expr/parse.h"    // D_PARSE_EXPR_CODES
-#include "./json/json.h"     // D_PARSE_JSON_CODES
+#include "../../../c/log/log.h"  // the tables' kit, records
+#include "./diagnostic.h"        // D_PARSE_CORE_CODES, sinks, events
+#include "./expr/parse.h"        // D_PARSE_EXPR_CODES
+#include "./json/json.h"         // D_PARSE_JSON_CODES
 
 
 D_EXTERN_C_BEGIN
@@ -93,22 +93,24 @@ D_EXTERN_C_BEGIN
 // d_log_module_parse_json, "parse.json": d_log_code_parse_json_duplicate,
 // ...
 D_LOG_CODES_DECLARE(parse_expr, D_PARSE_EXPR_CODES)
-D_LOG_CODES_DECLARE(parse_core, D_PARSE_CORE_CODES)
-D_LOG_CODES_DECLARE(parse_json, D_PARSE_JSON_CODES)
+D_LOG_CODES_DECLARE(parse_core,
+                    D_PARSE_CORE_CODES)
+D_LOG_CODES_DECLARE(parse_json,
+                    D_PARSE_JSON_CODES)
 
 // 1.2    Registering
 //------------------------------------------------------------------------------
 /**
  * @brief Registers the three tables with the log, as d_log_module_add does:
- *        once,
- *        before settings are read and threads start, so that
+ *        once, before settings are read and threads start, so that
  *        log.parse_expr.level may be set and d_log_code_find finds parse's
  *        codes.
  *
  * @return 0 when all three are registered, or already were; -1 when the
  *         log refuses one.
  */
-int d_parse_log_add(void);
+int
+d_parse_log_add(void);
 
 // 1.3    Finding a diagnostic's code
 //------------------------------------------------------------------------------
@@ -122,8 +124,11 @@ int d_parse_log_add(void);
  * @param[in] _code    its code.
  * @return the code; NULL for a domain or a code with no table's row.
  */
-const struct dj_log_code* d_parse_log_code(uint16_t _domain,
-                                           uint16_t _code);
+const struct dj_log_code*
+d_parse_log_code(
+    uint16_t _domain,
+    uint16_t _code
+);
 
 
 //==============================================================================
@@ -134,15 +139,19 @@ const struct dj_log_code* d_parse_log_code(uint16_t _domain,
 // 2.1    Attaching
 //------------------------------------------------------------------------------
 /**
- * @brief Attaches the subscriber to a sink, as its streaming hook, asking
- *        for facts alone - where parse.log is on. Registers the tables
- *        first, if d_parse_log_add has not.
+ * @brief Attaches the subscriber to a sink, as its streaming hook, asking for
+ *        facts alone - where parse.log is on.
+ *
+ * @note Registers the tables first, if d_parse_log_add has not.
  *
  * @param[in,out] _sink  the sink; its streaming hook, if any, is replaced.
  * @return 1 when attached; 0 when parse.log is off, the sink then
  *         unchanged; -1 for a NULL sink, or tables the log refuses.
  */
-int d_parse_log_attach(struct dj_parse_diag_sink* _sink);
+int
+d_parse_log_attach(
+    struct dj_parse_diag_sink* _sink
+);
 
 /**
  * @brief Takes the subscriber off a sink, if it is the sink's streaming
@@ -150,26 +159,32 @@ int d_parse_log_attach(struct dj_parse_diag_sink* _sink);
  *
  * @param[in,out] _sink  the sink; ignored if NULL.
  */
-void d_parse_log_detach(struct dj_parse_diag_sink* _sink);
+void
+d_parse_log_detach(
+    struct dj_parse_diag_sink* _sink
+);
 
 // 2.2    The hook
 //------------------------------------------------------------------------------
 /**
  * @brief The subscriber itself, a dj_parse_diag_stream_fn: writes one
- *        diagnostic, with its notes, as one record. A program whose sink
- *        streams to a hook of its own calls it from there.
+ *        diagnostic, with its notes, as one record.
  *
- *   A note given alone, apart from the diagnostic it continues, is not a
- * record of its own, and a diagnostic of a domain with no table is not
- * written.
+ * @note A program whose sink streams to a hook of its own calls it from there.
+ * @note A note given alone, apart from the diagnostic it continues, is not a
+ *       record of its own, and a diagnostic of a domain with no table is not
+ *       written.
  *
  * @param[in] _ctx    unused; NULL.
  * @param[in] _sink   the sink; unused.
  * @param[in] _event  the diagnostic, its facts and its notes.
  */
-void d_parse_log_event(void*                             _ctx,
-                       const struct dj_parse_diag_sink*  _sink,
-                       const struct dj_parse_diag_event* _event);
+void
+d_parse_log_event(
+    void*                             _ctx,
+    const struct dj_parse_diag_sink*  _sink,
+    const struct dj_parse_diag_event* _event
+);
 
 
 D_EXTERN_C_END

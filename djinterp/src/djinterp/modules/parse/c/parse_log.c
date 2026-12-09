@@ -8,10 +8,9 @@
 * path:      /src/djinterp/modules/parse/c/parse_log.c
 * link(s):   /docs/djinterp/c/log/log_design.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.07
 *******************************************************************************/
-#include "../../../../../inc/djinterp/modules/parse/c/parse_log.h"  // its header
-
+#include "../../../../../inc/djinterp/modules/parse/c/parse_log.h"  // corresponding header
 
 #if ( (D_INTERNAL_PARSE_LOG == 1) && RE_STD_HAS_INT64 )
 
@@ -25,8 +24,10 @@
 
 // 1.1    Defined
 //------------------------------------------------------------------------------
-// parse's own knob decides whether the names, templates and facts are built,
-// as log.h's section 2.4 has a module with one do
+// D_LOG_TEXT
+//   macro: a code's text where parse's own knob builds the names, templates
+// and facts, and NULL where it does not, as log.h's section 2.4 has a module
+// with one do.
 #undef D_LOG_TEXT
 #if D_CFG_PARSE_LOG_CODES
     #define D_LOG_TEXT(text)  (text)
@@ -34,9 +35,15 @@
     #define D_LOG_TEXT(text)  NULL
 #endif
 
-D_LOG_CODES_DEFINE(parse_expr, "parse.expr", D_PARSE_EXPR_CODES)
-D_LOG_CODES_DEFINE(parse_core, "parse.core", D_PARSE_CORE_CODES)
-D_LOG_CODES_DEFINE(parse_json, "parse.json", D_PARSE_JSON_CODES)
+D_LOG_CODES_DEFINE(parse_expr,
+                   "parse.expr",
+                   D_PARSE_EXPR_CODES)
+D_LOG_CODES_DEFINE(parse_core,
+                   "parse.core",
+                   D_PARSE_CORE_CODES)
+D_LOG_CODES_DEFINE(parse_json,
+                   "parse.json",
+                   D_PARSE_JSON_CODES)
 
 // 1.2    Registering
 //------------------------------------------------------------------------------
@@ -51,7 +58,9 @@ d_parse_log_add(void)
     const int core = d_log_module_add(&d_log_module_parse_core);
     const int json = d_log_module_add(&d_log_module_parse_json);
 
-    return ( (expr == 0) && (core == 0) && (json == 0) ) ? 0 : -1;
+    return ( (expr == 0) &&
+             (core == 0) &&
+             (json == 0) ) ? 0 : -1;
 }
 
 // 1.3    Finding a diagnostic's code
@@ -70,6 +79,7 @@ d_parse_log_code(
 {
     const struct dj_log_module* module = NULL;
 
+    // each domain's table
     switch (_domain)
     {
         case D_PARSE_DIAG_DOMAIN_EXPR:
@@ -87,6 +97,7 @@ d_parse_log_code(
             return NULL;
     }
 
+    // a code past the table, or a table out of order
     if ( ((size_t)_code >= module->count) ||
          (module->codes[_code]->number != (int32_t)_code) )
     {
@@ -96,7 +107,6 @@ d_parse_log_code(
     return module->codes[_code];
 }
 
-
 //==============================================================================
 // 2.  THE SUBSCRIBER
 //==============================================================================
@@ -105,19 +115,21 @@ d_parse_log_code(
 //------------------------------------------------------------------------------
 /*
 d_parse_log_attach
-  The sink's streaming hook, asking for facts alone, where parse.log is on.
+  Asks d_parse_diag_settings, so an installed reader can turn the log off at run
+time, and touches nothing when it is off.
 */
 int
 d_parse_log_attach(
     struct dj_parse_diag_sink* _sink
 )
 {
-    struct dj_parse_diag_settings settings;
-
+    // no sink to attach to
     if (!_sink)
     {
         return -1;
     }
+
+    struct dj_parse_diag_settings settings = {0};
 
     d_parse_diag_settings(&settings);
 
@@ -127,12 +139,15 @@ d_parse_log_attach(
         return 0;
     }
 
+    // the tables registered first
     if (d_parse_log_add() != 0)
     {
         return -1;
     }
 
-    (void)d_parse_diag_sink_stream(_sink, d_parse_log_event, NULL,
+    (void)d_parse_diag_sink_stream(_sink,
+                                   d_parse_log_event,
+                                   NULL,
                                    D_PARSE_DIAG_STREAM_FACTS);
 
     return 1;
@@ -140,22 +155,26 @@ d_parse_log_attach(
 
 /*
 d_parse_log_detach
-  The sink's streaming hook removed, where it is the subscriber.
+  Compares the sink's hook with d_parse_log_event, so another subscriber's hook
+is left alone.
 */
 void
 d_parse_log_detach(
     struct dj_parse_diag_sink* _sink
 )
 {
+    // only the log's own hook is taken off
     if ( (_sink) &&
          (_sink->stream == d_parse_log_event) )
     {
-        (void)d_parse_diag_sink_stream(_sink, NULL, NULL, 0u);
+        (void)d_parse_diag_sink_stream(_sink,
+                                       NULL,
+                                       NULL,
+                                       0u);
     }
 
     return;
 }
-
 
 // 2.2    The hook
 //------------------------------------------------------------------------------
@@ -173,10 +192,15 @@ D_STATIC_ASSERT( ( sizeof(d_internal_parse_log_keys) /
                  "d_internal_parse_log_keys needs a key for each note an "
                  "event can carry (D_PARSE_DIAG_NOTES_MAX)" );
 
-/*
-d_internal_parse_log_put
-  One fact of a record, on the state layer, observed.
-*/
+/**
+ * @brief One fact of a record, on the state layer, observed.
+ *
+ * @param[in,out] _sink   the sink.
+ * @param[in]     _key    the fact's name.
+ * @param[in]     _value  its value.
+ * @return what d_desc_emit returns: 0 to go on, a fact unwanted included; 1
+ *         once the sink has stopped.
+ */
 static int
 d_internal_parse_log_put(
     struct dj_desc_sink*    _sink,
@@ -184,43 +208,55 @@ d_internal_parse_log_put(
     struct dj_ostream_value _value
 )
 {
-    return d_desc_emit(_sink, _key, NULL, _value,
-                       (uint32_t)D_DESC_LAYER_STATE, 0u,
+    return d_desc_emit(_sink,
+                       _key,
+                       NULL,
+                       _value,
+                       (uint32_t)D_DESC_LAYER_STATE,
+                       0u,
                        (uint32_t)D_DESC_TRUTH_OBSERVED);
 }
 
-/*
-d_internal_parse_log_span
-  A span's facts, flat: its offset and length, its line and column where they
-were computed, and its source where it is not the primary.
-*/
+/**
+ * @brief A span's facts, flat: its offset and length, its line and column where
+ *        they were computed, and its source where it is not the primary.
+ *
+ * @param[in,out] _sink  the sink.
+ * @param[in]     _span  the span.
+ */
 static void
 d_internal_parse_log_span(
     struct dj_desc_sink*        _sink,
     const struct dj_parse_span* _span
 )
 {
-    (void)d_internal_parse_log_put(_sink, "offset",
+    (void)d_internal_parse_log_put(_sink,
+                                   "offset",
                                    d_ostream_value_ulong(
                                        (unsigned long)_span->offset));
-    (void)d_internal_parse_log_put(_sink, "length",
+    (void)d_internal_parse_log_put(_sink,
+                                   "length",
                                    d_ostream_value_ulong(
                                        (unsigned long)_span->length));
 
     // 0 means not computed: absent, not zero
     if (_span->line > 0u)
     {
-        (void)d_internal_parse_log_put(_sink, "line",
+        (void)d_internal_parse_log_put(_sink,
+                                       "line",
                                        d_ostream_value_ulong(
                                            (unsigned long)_span->line));
-        (void)d_internal_parse_log_put(_sink, "column",
+        (void)d_internal_parse_log_put(_sink,
+                                       "column",
                                        d_ostream_value_ulong(
                                            (unsigned long)_span->column));
     }
 
+    // the source, where the span has one
     if (_span->source != 0u)
     {
-        (void)d_internal_parse_log_put(_sink, "source",
+        (void)d_internal_parse_log_put(_sink,
+                                       "source",
                                        d_ostream_value_ulong(
                                            (unsigned long)_span->source));
     }
@@ -228,26 +264,31 @@ d_internal_parse_log_span(
     return;
 }
 
-/*
-d_internal_parse_log_facts
-  A diagnostic's own facts, each by its name; a fact with no value is left
-out, as a template's field writes nothing for it.
-*/
+/**
+ * @brief A diagnostic's own facts, each by its name; a fact with no value is
+ *        left out, as a template's field writes nothing for it.
+ *
+ * @param[in,out] _sink   the sink.
+ * @param[in]     _event  the diagnostic.
+ */
 static void
 d_internal_parse_log_facts(
     struct dj_desc_sink*              _sink,
     const struct dj_parse_diag_event* _event
 )
 {
+    // each fact, as a field of its type
     for (uint32_t i = 0u; i < _event->fact_count; ++i)
     {
         const struct dj_parse_diag_fact* const f     = &_event->facts[i];
         struct dj_ostream_value                value = d_ostream_value_none();
 
+        // each kind's value
         switch (f->kind)
         {
             case D_PARSE_DIAG_FACT_TEXT:
-                value = d_ostream_value_text_n(f->text, (size_t)f->size);
+                value = d_ostream_value_text_n(f->text,
+                                               (size_t)f->size);
                 break;
             case D_PARSE_DIAG_FACT_INTEGER:
                 value.kind     = D_OSTREAM_VALUE_INTEGER;
@@ -263,8 +304,11 @@ d_internal_parse_log_facts(
                 continue;
         }
 
+        // a named fact, written
         if ( (f->name) &&
-             (d_internal_parse_log_put(_sink, f->name, value) != 0) )
+             (d_internal_parse_log_put(_sink,
+                                       f->name,
+                                       value) != 0) )
         {
             return;
         }
@@ -273,15 +317,24 @@ d_internal_parse_log_facts(
     return;
 }
 
-/*
-d_internal_parse_log_note
-  One note's level: its words and its span. A note given in its emitter's
-words has them; one given as its code's template, with facts, has its
-words written from them by parse's own writer into `_room`, which lives
-until the record is written, so they are the text the sink stores, as a
-record's body is. A build that carries no text has no writer, and such a
-note's level holds its span alone.
-*/
+/**
+ * @brief One note's level: its words and its span.
+ *
+ * @note A note given in its emitter's words has them; one given as its code's
+ *       template, with facts, has its words written from them by parse's own
+ *       writer into `_room`, which lives until the record is written, so they
+ *       are the text the sink stores, as a record's body is. A build that
+ *       carries no text has no writer, and such a note's level holds its span
+ *       alone.
+ *
+ * @param[in,out] _sink  the sink.
+ * @param[in]     _key   the level's name.
+ * @param[in]     _note  the note.
+ * @param[in,out] _room  room for the notes' words, D_PARSE_DIAG_MESSAGE_MAX
+ *                       bytes.
+ * @param[in,out] _used  how much of it the notes before used, advanced past
+ *                       this one's.
+ */
 static void
 d_internal_parse_log_note(
     struct dj_desc_sink*              _sink,
@@ -291,16 +344,22 @@ d_internal_parse_log_note(
     size_t*                           _used
 )
 {
-    if (d_desc_enter(_sink, _key, NULL) == 0)
+    // the note's level, or nothing where the log refuses it
+    if (d_desc_enter(_sink,
+                     _key,
+                     NULL) == 0)
     {
         return;
     }
 
+    // the note's words, where it has them
     if (_note->text)
     {
-        (void)d_internal_parse_log_put(_sink, "text",
+        (void)d_internal_parse_log_put(_sink,
+                                       "text",
                                        d_ostream_value_text_n(
-                                           _note->text, _note->text_size));
+                                           _note->text,
+                                           _note->text_size));
     }
 #if (D_INTERNAL_PARSE_DIAG_TEXT == 1)
     else if ( (_note->pattern) &&
@@ -310,12 +369,14 @@ d_internal_parse_log_note(
         const size_t length = d_parse_diag_write(_note->pattern,
                                                  _note->facts,
                                                  _note->fact_count,
-                                                 _room + *_used, room);
+                                                 _room + *_used,
+                                                 room);
         const size_t kept   = (length < room) ? length : (room - 1u);
 
-        (void)d_internal_parse_log_put(_sink, "text",
-                                       d_ostream_value_text_n(
-                                           _room + *_used, kept));
+        (void)d_internal_parse_log_put(_sink,
+                                       "text",
+                                       d_ostream_value_text_n(_room + *_used,
+                                                              kept));
         *_used += kept + 1u;
     }
 #else
@@ -323,7 +384,8 @@ d_internal_parse_log_note(
     (void)_used;
 #endif  // D_INTERNAL_PARSE_DIAG_TEXT
 
-    d_internal_parse_log_span(_sink, &_note->record->span);
+    d_internal_parse_log_span(_sink,
+                              &_note->record->span);
     d_desc_leave(_sink);
 
     return;
@@ -342,25 +404,24 @@ d_parse_log_event(
     const struct dj_parse_diag_event* _event
 )
 {
-    const struct dj_parse_diagnostic* d;
-    const struct dj_log_code*         code;
-    struct dj_log_record              record;
-    struct dj_desc_sink*              sink;
+    const struct dj_log_code* code   = NULL;
+    struct dj_log_record      record = {0};
     // the words written for the notes, which the record borrows until it
     // is written, in as many bytes as the sink gives a diagnostic's
-    char                              room[D_PARSE_DIAG_MESSAGE_MAX];
-    size_t                            used = 0u;
+    char   room[D_PARSE_DIAG_MESSAGE_MAX] = {0};
+    size_t used                           = 0u;
 
     (void)_ctx;
     (void)_sink;
 
+    // nothing to write
     if ( (!_event) ||
          (!_event->record) )
     {
         return;
     }
 
-    d = _event->record;
+    const struct dj_parse_diagnostic* d = _event->record;
 
     // a note given alone belongs to a diagnostic this hook did not see
     if ((d->flags & D_PARSE_DIAG_FLAG_CONTINUATION) != 0u)
@@ -368,25 +429,31 @@ d_parse_log_event(
         return;
     }
 
-    code = d_parse_log_code(d->domain, d->code);
+    code = d_parse_log_code(d->domain,
+                            d->code);
 
     // no table's row, or a record the log does not want: nothing to build
     if ( (!code) ||
-         (d_log_open(&record, code, 0u) == 0) )
+         (d_log_open(&record,
+                     code,
+                     0u) == 0) )
     {
         return;
     }
 
-    sink = d_log_sink(&record);
+    struct dj_desc_sink* sink = d_log_sink(&record);
 
-    d_internal_parse_log_span(sink, &d->span);
-    d_internal_parse_log_facts(sink, _event);
+    d_internal_parse_log_span(sink,
+                              &d->span);
+    d_internal_parse_log_facts(sink,
+                               _event);
 
     // words of its own are written beside its code's template
     if ( (!_event->pattern) &&
          (_event->text) )
     {
-        (void)d_internal_parse_log_put(sink, "message",
+        (void)d_internal_parse_log_put(sink,
+                                       "message",
                                        d_ostream_value_text_n(
                                            _event->text,
                                            _event->text_size));
@@ -394,14 +461,21 @@ d_parse_log_event(
 
     // the notes, however many, as a level of levels: one shape to read
     if ( (_event->note_count > 0u) &&
-         (d_desc_enter(sink, "notes", NULL) != 0) )
+         (d_desc_enter(sink,
+                       "notes",
+                       NULL) != 0) )
     {
+        // each note, as many as the event holds
         for (uint32_t i = 0u;
-             ( (i < _event->note_count) && (i < D_PARSE_DIAG_NOTES_MAX) );
+             ( (i < _event->note_count) &&
+               (i < D_PARSE_DIAG_NOTES_MAX) );
              ++i)
         {
-            d_internal_parse_log_note(sink, d_internal_parse_log_keys[i],
-                                      &_event->notes[i], room, &used);
+            d_internal_parse_log_note(sink,
+                                      d_internal_parse_log_keys[i],
+                                      &_event->notes[i],
+                                      room,
+                                      &used);
         }
 
         d_desc_leave(sink);
