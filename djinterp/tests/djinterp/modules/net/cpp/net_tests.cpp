@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/cpp/net_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./net_tests.hpp"  // corresponding header
 // std
@@ -30,9 +30,11 @@ namespace net = ::djinterp::net;
 
 NS_INTERNAL
 
-    // bytes_of
-    //   function: a vector's first byte, or null when it has none; C++98's
-    // std::vector has no data().
+    /*
+    bytes_of
+      A vector's first byte, or null when it has none; C++98's std::vector has
+    no data().
+    */
     inline
     net::byte*
     bytes_of(
@@ -43,6 +45,10 @@ NS_INTERNAL
                                 : &_bytes[0];
     }
 
+    /*
+    bytes_of
+      A const vector's first byte, or null when it has none.
+    */
     inline
     const net::byte*
     bytes_of(
@@ -53,8 +59,10 @@ NS_INTERNAL
                                 : &_bytes[0];
     }
 
-    // pattern
-    //   function: `_size` bytes of d_tests_net_pattern's sequence.
+    /*
+    pattern
+      `_size` bytes of d_tests_net_pattern's sequence.
+    */
     static
     std::vector<net::byte>
     pattern(
@@ -71,9 +79,11 @@ NS_INTERNAL
         return data;
     }
 
-    // c_frames
-    //   function: the bytes net.h's writer produces for `_payload` followed
-    // by "hi", written through the scripted C connection.
+    /*
+    c_frames
+      The bytes net.h's writer produces for `_payload` followed by "hi", written
+    through the scripted C connection.
+    */
     static
     std::vector<net::byte>
     c_frames(

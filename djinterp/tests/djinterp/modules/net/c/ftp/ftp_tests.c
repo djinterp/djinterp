@@ -125,6 +125,10 @@ d_tests_ftp_buffer_reset(
 static char                g_out[512];
 static struct dj_ftp_buffer B;
 
+/*
+feed
+  d_ftp_reply_parser_feed, under a short name for the reply tests.
+*/
 static
 enum dj_ftp_status
 feed(
@@ -1015,6 +1019,10 @@ t_paths_time_4(void)
     return;
 }
 
+/*
+P
+  d_ftp_listing_parse of a C string, under a short name for the listing tests.
+*/
 static
 enum dj_ftp_line_result
 P(
@@ -1946,8 +1954,13 @@ t_adapter_plain_2(void)
     return;
 }
 
-/* d_ftp_error_from_net: each of net.h's errors, an unknown value, and the round
-   trip from d_ftp_error_to_net for every transport error. */
+/*
+t_errors_from_net
+  d_ftp_error_from_net.
+  Tests the following:
+  - each of net.h's errors, and an unknown value, maps to its FTP error
+  - the round trip through d_ftp_error_to_net holds for every transport error
+*/
 static
 void
 t_errors_from_net(void)

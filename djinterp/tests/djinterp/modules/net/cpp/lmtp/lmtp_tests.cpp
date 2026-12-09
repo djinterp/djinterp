@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/modules/net/cpp/lmtp/lmtp_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./lmtp_tests.hpp"  // corresponding header
 
@@ -168,8 +168,10 @@ NS_INTERNAL
         bool          started;
     };
 
-    // run_main
-    //   function: the accept loop's thread.
+    /*
+    run_main
+      The accept loop's thread.
+    */
     static
     dj_thread_result_t
     run_main(
@@ -184,10 +186,12 @@ NS_INTERNAL
         return D_THREAD_SUCCESS;
     }
 
-    // start, finish
-    //   function: a server with the test handlers, listening on 127.0.0.1
-    // or, given a path, on a unix-domain socket, and running; then
-    // stopped, and its loop joined.
+    /*
+    start
+      Runs a server with the test handlers, listening on 127.0.0.1 or, given a
+    path, on a unix-domain socket, on a thread of its own; says whether it
+    started.
+    */
     static
     bool
     start(
@@ -228,6 +232,10 @@ NS_INTERNAL
         return _server.started;
     }
 
+    /*
+    finish
+      Stops a running loop and joins its thread, then deletes the server.
+    */
     static
     void
     finish(
@@ -248,8 +256,10 @@ NS_INTERNAL
         return;
     }
 
-    // smtp_main
-    //   function: an SMTP server's accept loop, on a thread.
+    /*
+    smtp_main
+      An SMTP server's accept loop, on a thread.
+    */
     static
     dj_thread_result_t
     smtp_main(
@@ -261,9 +271,11 @@ NS_INTERNAL
         return D_THREAD_SUCCESS;
     }
 
-    // options_for
-    //   function: a plain-text client to the running server, over TCP or,
-    // given a path, its socket.
+    /*
+    options_for
+      A plain-text client to the running server, over TCP or, given a path, its
+    socket.
+    */
     static
     lmtp::client_options
     options_for(
@@ -284,8 +296,10 @@ NS_INTERNAL
         return options;
     }
 
-    // letter
-    //   function: an envelope from alice to bob, reject, full and carol.
+    /*
+    letter
+      An envelope from alice to bob, reject, full and carol.
+    */
     static
     lmtp::envelope
     letter()
@@ -304,11 +318,13 @@ NS_INTERNAL
     static const char* const BODY =
         "Subject: lmtp\r\n\r\n.dot\r\nend\r\n";
 
-    // delivered
-    //   function: whether a send's report and the server's records agree
-    // with the handlers: bob and carol delivered, reject refused at RCPT
-    // and given no final reply, full refused after the data, and each
-    // delivery asked with its place among the accepted recipients.
+    /*
+    delivered
+      Whether a send's report and the server's records agree with the handlers:
+    bob and carol delivered, reject refused at RCPT and given no final reply,
+    full refused after the data, and each delivery asked with its place among
+    the accepted recipients.
+    */
     static
     bool
     delivered(
@@ -345,9 +361,11 @@ NS_INTERNAL
                   "2.0.0") );
     }
 
-    // round
-    //   function: one client session against a running server: open, send
-    // the letter, quit; whether every step and the report held.
+    /*
+    round
+      One client session against a running server: open, send the letter, quit;
+    whether every step and the report held.
+    */
     static
     bool
     round(
@@ -378,8 +396,10 @@ NS_INTERNAL
                                   _message);
     }
 
-    // exists
-    //   function: whether a path names anything, a socket included.
+    /*
+    exists
+      Whether a path names anything, a socket included.
+    */
     static
     bool
     exists(
@@ -389,10 +409,12 @@ NS_INTERNAL
         return (::d_file_exists(_path.c_str()) != 0);
     }
 
-    // socket_path
-    //   function: a unix-domain socket's path in the directory c/filesys
-    // gives for temporary files, made unlikely to be another run's; empty
-    // when it does not fit a socket's address.
+    /*
+    socket_path
+      A unix-domain socket's path in the directory c/filesys gives for temporary
+    files, made unlikely to be another run's; empty when it does not fit a
+    socket's address.
+    */
     static
     std::string
     socket_path()

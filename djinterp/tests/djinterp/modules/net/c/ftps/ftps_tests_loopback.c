@@ -82,6 +82,11 @@ static struct
 static struct dj_ftps_client g_client;
 static struct dj_tls_context g_ctx;
 
+/*
+sink_mem
+  Appends what a transfer delivers to g_sink; what would not fit is refused as
+BUFFER_TOO_SMALL.
+*/
 static
 enum dj_ftp_error
 sink_mem(
@@ -112,6 +117,11 @@ struct dj_tests_ftps_source
     size_t      len, pos;
 };
 
+/*
+source_mem
+  Hands a transfer the next part of the source `_c` names, at most `_cap` bytes,
+and none at its end.
+*/
 static
 enum dj_ftp_error
 source_mem(
@@ -137,6 +147,11 @@ source_mem(
     return D_FTP_OK;
 }
 
+/*
+options
+  The scenarios' options: alice's login, five seconds for each timeout, and
+`_security`.
+*/
 static
 void
 options(
@@ -155,6 +170,12 @@ options(
     return;
 }
 
+/*
+setup
+  Makes the client's context over the toy engine from the options' TLS
+configuration, starts the server with `_cfg`, and initializes the client; a
+failed context is noted, and either failure undoes what was made and answers 0.
+*/
 static
 int
 setup(
@@ -193,6 +214,10 @@ setup(
     return 1;
 }
 
+/*
+teardown
+  Closes the client, stops the server, and destroys the client's context.
+*/
 static
 void
 teardown(
@@ -206,6 +231,11 @@ teardown(
     return;
 }
 
+/*
+fetch_hello
+  Fetches hello.txt into g_sink, and says whether it came back as HELLO's 24
+bytes.
+*/
 static
 int
 fetch_hello(void)
@@ -282,6 +312,21 @@ t_explicit_listing(void)
     return;
 }
 
+/*
+t_explicit
+  Explicit FTPS.
+  Tests the following:
+  - connect secures the control connection, and FEAT offers EPSV, MLST and UTF8
+  - the control session is TLS 1.3, fresh, with the server's certificate
+  - login sets protection P
+  - hello.txt and big.bin come back whole, up.txt is stored, and
+    t_explicit_listing's listings are read
+  - QUIT disconnects, and the control connection is no longer secured
+  - the server saw one login, TYPE I, and no user in the clear
+  - all four data connections were TLS, each resuming the control session
+  - the upload arrived clean and whole, and the client waited for the server's
+    close_notify
+*/
 static
 void
 t_explicit(void)
@@ -355,6 +400,15 @@ t_explicit(void)
     return;
 }
 
+/*
+t_implicit
+  Implicit FTPS.
+  Tests the following:
+  - the control connection is secured on connect
+  - login, and hello.txt comes back whole
+  - the one data connection was TLS, resuming the control session, and the user
+    never went in the clear
+*/
 static
 void
 t_implicit(void)
@@ -389,6 +443,15 @@ t_implicit(void)
     return;
 }
 
+/*
+t_downgrade
+  A server that refuses AUTH.
+  Tests the following:
+  - a client requiring security fails with SECURITY, unconnected, with no login
+    and no user in the clear
+  - a client accepting plaintext connects unsecured, logs in under protection C,
+    and fetches hello.txt over a plain data connection
+*/
 static
 void
 t_downgrade(void)
@@ -443,6 +506,14 @@ t_downgrade(void)
     return;
 }
 
+/*
+t_injection
+  A reply injected before the TLS handshake.
+  Tests the following:
+  - connect fails with SECURITY, or with TLS and the status NOT_TLS, and the
+    client is not connected
+  - no login, and no user in the clear
+*/
 static
 void
 t_injection(void)
@@ -477,6 +548,14 @@ t_injection(void)
     return;
 }
 
+/*
+t_reuse_required
+  A server requiring session reuse, and a client engine without it.
+  Tests the following:
+  - a retrieval fails with TLS, on the server's 522
+  - the control connection carries on: SIZE answers 213
+  - the one data connection was fresh, and never became TLS
+*/
 static
 void
 t_reuse_required(void)
@@ -521,6 +600,14 @@ t_reuse_required(void)
     return;
 }
 
+/*
+t_truncation
+  A data connection cut without close_notify.
+  Tests the following:
+  - the retrieval fails with TLS, its status TRUNCATED, though the server's 226
+    came and all 24 bytes arrived
+  - the control connection carries on, and QUIT succeeds
+*/
 static
 void
 t_truncation(void)
@@ -560,6 +647,14 @@ t_truncation(void)
     return;
 }
 
+/*
+t_pasv_fallback
+  A server that refuses EPSV, and puts a bogus address in its PASV reply.
+  Tests the following:
+  - two fetches succeed over PASV, and the client keeps the refusal: EPSV is
+    tried once
+  - both data connections were TLS
+*/
 static
 void
 t_pasv_fallback(void)
@@ -595,6 +690,14 @@ t_pasv_fallback(void)
     return;
 }
 
+/*
+t_active
+  Active mode.
+  Tests the following:
+  - a fetch and an upload, over data connections the server opens
+  - both were TLS and resumed the session, and the upload arrived clean and
+    whole
+*/
 static
 void
 t_active(void)
@@ -634,6 +737,14 @@ t_active(void)
     return;
 }
 
+/*
+t_ccc
+  CCC after login.
+  Tests the following:
+  - the control connection returns to the clear, the data protection stays P,
+    and a fetch works
+  - the server saw CCC, and the one data connection was TLS
+*/
 static
 void
 t_ccc(void)
@@ -668,6 +779,16 @@ t_ccc(void)
     return;
 }
 
+/*
+t_verify
+  Certificate verification.
+  Tests the following:
+  - a certificate for another host fails connect with TLS, the status VERIFY,
+    before any login or user
+  - a chain that does not validate fails it the same way
+  - a context that checks less than the options ask, or none at all, is refused
+    as INVALID_ARGUMENT
+*/
 static
 void
 t_verify(void)
@@ -742,6 +863,13 @@ t_verify(void)
     return;
 }
 
+/*
+t_ascii
+  TYPE A transfers.
+  Tests the following:
+  - the server's CRLF line ends come back as LF
+  - LF line ends go up as CRLF, and the server saw TYPE A
+*/
 static
 void
 t_ascii(void)
@@ -792,6 +920,16 @@ t_ascii(void)
     return;
 }
 
+/*
+t_plain_and_login
+  Plain FTP, and logins.
+  Tests the following:
+  - a retrieval before login is BAD_SEQUENCE
+  - login, and hello.txt comes back over a plain data connection
+  - a second login, and a second QUIT, are BAD_SEQUENCE
+  - a wrong password is LOGIN_DENIED, on the server's 530, and leaves the client
+    logged out
+*/
 static
 void
 t_plain_and_login(void)

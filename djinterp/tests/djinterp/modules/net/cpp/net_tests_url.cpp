@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/modules/net/cpp/net_tests_url.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./net_tests.hpp"  // corresponding header
 // std
@@ -35,8 +35,10 @@ namespace net = ::djinterp::net;
 
 NS_INTERNAL
 
-    // same
-    //   function: whether a view holds exactly a string's characters.
+    /*
+    same
+      Whether a view holds exactly a string's characters.
+    */
     static
     bool
     same(
@@ -52,9 +54,11 @@ NS_INTERNAL
                                   _view.size()) == 0) ) );
     }
 
-    // owns
-    //   function: whether every present view of a url lies inside its own
-    // text; absent views point nowhere.
+    /*
+    owns
+      Whether every present view of a url lies inside its own text; absent views
+    point nowhere.
+    */
     static
     bool
     owns(
@@ -94,9 +98,11 @@ NS_INTERNAL
         return true;
     }
 
-    // intact
-    //   function: whether a url holds a text, owns its views, and has the
-    // query "q" and the fragment "f" every ownership text ends with.
+    /*
+    intact
+      Whether a url holds a text, owns its views, and has the query "q" and the
+    fragment "f" every ownership text ends with.
+    */
     static
     bool
     intact(

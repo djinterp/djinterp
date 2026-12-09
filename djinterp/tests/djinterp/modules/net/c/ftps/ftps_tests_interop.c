@@ -108,6 +108,11 @@ struct dj_tests_ftp_interop_source
     size_t      position;
 };
 
+/*
+sink_mem
+  Appends what a transfer delivers to the buffer `_context` names; what would
+not fit is refused as BUFFER_TOO_SMALL.
+*/
 static
 enum dj_ftp_error
 sink_mem(
@@ -130,6 +135,11 @@ sink_mem(
     return D_FTP_OK;
 }
 
+/*
+source_mem
+  Hands a transfer the next part of the source `_context` names, at most
+`_capacity` bytes, and none at its end.
+*/
 static
 enum dj_ftp_error
 source_mem(
@@ -181,6 +191,11 @@ env(
                : _fallback;
 }
 
+/*
+report
+  Notes a failure under `_label` in the suite: the error, the last reply's code,
+and the TLS and net errors behind it.
+*/
 static
 void
 report(
@@ -288,6 +303,13 @@ session_file(
     return;
 }
 
+/*
+session
+  One session with the server under `_label`: connect and log in, a failure of
+either reported and ending it; the control connection secured exactly when the
+options ask; then session_file's transfers, and close. A secured session runs
+ftps's client, a plain one ftp's.
+*/
 static
 void
 session(
@@ -360,6 +382,12 @@ session(
     return;
 }
 
+/*
+options
+  Options for the server: the user and password the environment names, or
+ftpuser and none; `_security` and `_mode`; ten seconds to connect. A secured
+session protects its data, and requires security.
+*/
 static
 void
 options(
@@ -389,7 +417,12 @@ options(
     return;
 }
 
-// a context trusting the test CA alone, or the system store alone
+/*
+context
+  A context for the client from the options' TLS configuration, trusting the
+test CA alone when `_ca` names it, or else the system store alone; says whether
+it was made.
+*/
 static
 int
 context(

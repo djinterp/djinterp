@@ -836,12 +836,9 @@ d_tests_imap_mailbox(
 }
 
 /*
-d_tests_imap_write_astring, d_tests_imap_write_literal,
-d_tests_imap_write_encoded, d_tests_imap_write_decoded,
-d_tests_imap_write_mailbox, d_tests_imap_write_unescaped,
-d_tests_imap_write_flags, d_tests_imap_write_items,
-d_tests_imap_write_seqset, d_tests_imap_write_datetime
-  Each writer, with arguments whose output takes several of its writes.
+d_tests_imap_write_astring
+  d_imap_astring_write of a "b", which must be quoted, whose output takes
+several writes.
 */
 static
 enum dj_imap_error
@@ -857,6 +854,11 @@ d_tests_imap_write_astring(
                                 &form);
 }
 
+/*
+d_tests_imap_write_literal
+  d_imap_literal_prefix_write for 4,096 octets, whose output takes several
+writes.
+*/
 static
 enum dj_imap_error
 d_tests_imap_write_literal(
@@ -869,6 +871,11 @@ d_tests_imap_write_literal(
                                        NULL);
 }
 
+/*
+d_tests_imap_write_encoded
+  d_imap_mutf7_encode of RFC 3501's example name, whose output takes several
+writes.
+*/
 static
 enum dj_imap_error
 d_tests_imap_write_encoded(
@@ -879,6 +886,11 @@ d_tests_imap_write_encoded(
                                d_pack_text_from_cstr(MUTF7[3].utf8));
 }
 
+/*
+d_tests_imap_write_decoded
+  d_imap_mutf7_decode of RFC 3501's example name, whose output takes several
+writes.
+*/
 static
 enum dj_imap_error
 d_tests_imap_write_decoded(
@@ -889,6 +901,11 @@ d_tests_imap_write_decoded(
                                d_pack_text_from_cstr(MUTF7[3].mutf7));
 }
 
+/*
+d_tests_imap_write_mailbox
+  d_imap_mailbox_write of a name that needs modified UTF-7, whose output takes
+several writes.
+*/
 static
 enum dj_imap_error
 d_tests_imap_write_mailbox(
@@ -903,6 +920,11 @@ d_tests_imap_write_mailbox(
                                 &form);
 }
 
+/*
+d_tests_imap_write_unescaped
+  d_imap_quoted_unescape of a quoted string with two escapes, whose output takes
+several writes.
+*/
 static
 enum dj_imap_error
 d_tests_imap_write_unescaped(
@@ -913,6 +935,11 @@ d_tests_imap_write_unescaped(
                                   d_pack_text_from_cstr("a\\\"b\\\\c"));
 }
 
+/*
+d_tests_imap_write_flags
+  d_imap_flags_write of \Seen, \Deleted and \Draft, whose output takes several
+writes.
+*/
 static
 enum dj_imap_error
 d_tests_imap_write_flags(
@@ -925,6 +952,11 @@ d_tests_imap_write_flags(
                               D_IMAP_FLAG_BIT(D_IMAP_FLAG_DRAFT));
 }
 
+/*
+d_tests_imap_write_items
+  d_imap_status_items_write of MESSAGES and UNSEEN, whose output takes several
+writes.
+*/
 static
 enum dj_imap_error
 d_tests_imap_write_items(
@@ -936,6 +968,10 @@ d_tests_imap_write_items(
                                      D_IMAP_STATUS_BIT(D_IMAP_STATUS_UNSEEN));
 }
 
+/*
+d_tests_imap_write_seqset
+  d_imap_seqset_write of 1:4,7,9:*, whose output takes several writes.
+*/
 static
 enum dj_imap_error
 d_tests_imap_write_seqset(
@@ -954,6 +990,11 @@ d_tests_imap_write_seqset(
                                3u);
 }
 
+/*
+d_tests_imap_write_datetime
+  d_imap_datetime_write of 1 February 2026, 09:05:07 -0500, whose output takes
+several writes.
+*/
 static
 enum dj_imap_error
 d_tests_imap_write_datetime(

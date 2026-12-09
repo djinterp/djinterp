@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/modules/net/cpp/server_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.05
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./server_tests.hpp"  // corresponding header
 // std
@@ -104,8 +104,10 @@ NS_INTERNAL
         bool                 started;
     };
 
-    // run_main
-    //   function: the server's thread.
+    /*
+    run_main
+      The server's thread.
+    */
     static
     dj_thread_result_t
     run_main(
@@ -119,9 +121,11 @@ NS_INTERNAL
         return D_THREAD_SUCCESS;
     }
 
-    // start, finish
-    //   function: a server on loopback with small caps, running; then
-    // stopped, and its thread joined.
+    /*
+    start
+      Runs a server on loopback, with small caps on a request's head and body,
+    on a thread of its own; says whether it started.
+    */
     static
     bool
     start(
@@ -141,6 +145,10 @@ NS_INTERNAL
         return _live.started;
     }
 
+    /*
+    finish
+      Stops the server, and joins its thread when start ran one.
+    */
     static
     void
     finish(
@@ -159,8 +167,10 @@ NS_INTERNAL
         return;
     }
 
-    // dial
-    //   function: a TCP connection to the server.
+    /*
+    dial
+      A TCP connection to the server.
+    */
     static
     bool
     dial(
@@ -192,8 +202,10 @@ NS_INTERNAL
         bool        complete;
     };
 
-    // field
-    //   function: a field's value in a response head, "" when absent.
+    /*
+    field
+      A field's value in a response head, "" when absent.
+    */
     static
     std::string
     field(
@@ -217,9 +229,11 @@ NS_INTERNAL
                                                    from) - from);
     }
 
-    // receive
-    //   function: reads one response off a connection; a HEAD's body is
-    // not read. `_held` keeps bytes read past one response for the next.
+    /*
+    receive
+      Reads one response off a connection; a HEAD's body is not read. `_held`
+    keeps bytes read past one response for the next.
+    */
     static
     reply
     receive(
@@ -290,8 +304,10 @@ NS_INTERNAL
         return got;
     }
 
-    // closed_after
-    //   function: whether the server closes the connection next.
+    /*
+    closed_after
+      Whether the server closes the connection next.
+    */
     static
     bool
     closed_after(
@@ -306,8 +322,10 @@ NS_INTERNAL
                  (r.count == 0u) );
     }
 
-    // ask
-    //   function: sends a request's text.
+    /*
+    ask
+      Sends a request's text.
+    */
     static
     bool
     ask(
@@ -338,8 +356,10 @@ NS_INTERNAL
         bool                               started;
     };
 
-    // secure_main
-    //   function: the https server's thread.
+    /*
+    secure_main
+      The https server's thread.
+    */
     static
     dj_thread_result_t
     secure_main(
@@ -353,8 +373,10 @@ NS_INTERNAL
         return D_THREAD_SUCCESS;
     }
 
-    // pem_file
-    //   function: writes PEM text to a new file; whether it all went.
+    /*
+    pem_file
+      Writes PEM text to a new file; whether it all went.
+    */
     static
     bool
     pem_file(

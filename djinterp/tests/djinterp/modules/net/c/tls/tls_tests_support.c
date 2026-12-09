@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/c/tls/tls_tests_support.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./tls_tests.h"  // corresponding header
 // std

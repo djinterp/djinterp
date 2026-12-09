@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/net/cpp/reactor_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./reactor_tests.hpp"  // corresponding header
 
@@ -172,8 +172,10 @@ NS_INTERNAL
         bool                 started;
     };
 
-    // run_main
-    //   function: the server loop's thread.
+    /*
+    run_main
+      The server loop's thread.
+    */
     static
     dj_thread_result_t
     run_main(
@@ -194,8 +196,10 @@ NS_INTERNAL
         return D_THREAD_SUCCESS;
     }
 
-    // pause_ms
-    //   function: sleeps the calling thread.
+    /*
+    pause_ms
+      Sleeps the calling thread.
+    */
     static
     void
     pause_ms(

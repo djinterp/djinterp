@@ -1354,8 +1354,9 @@ struct dj_tests_smtp_placed
 };
 
 /*
-d_tests_smtp_placed_io
-  Reads and writes alike: the connection is closed.
+d_tests_smtp_placed_read
+  Reading the placed connection, which is closed: nothing, and
+D_NET_ERROR_CLOSED.
 */
 static
 struct dj_net_io_result
@@ -1373,6 +1374,11 @@ d_tests_smtp_placed_read(
                                 D_NET_ERROR_CLOSED);
 }
 
+/*
+d_tests_smtp_placed_write
+  Writing to the placed connection, which is closed: nothing, and
+D_NET_ERROR_CLOSED.
+*/
 static
 struct dj_net_io_result
 d_tests_smtp_placed_write(
@@ -1390,8 +1396,8 @@ d_tests_smtp_placed_write(
 }
 
 /*
-d_tests_smtp_placed_open, d_tests_smtp_placed_close
-  Always open; closing does nothing.
+d_tests_smtp_placed_open
+  The placed connection says it is always open.
 */
 static
 bool
@@ -1404,6 +1410,10 @@ d_tests_smtp_placed_open(
     return true;
 }
 
+/*
+d_tests_smtp_placed_close
+  Closing the placed connection does nothing.
+*/
 static
 void
 d_tests_smtp_placed_close(

@@ -23,7 +23,7 @@
 * path:      /tests/djinterp/modules/net/cpp/smtp/smtp_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./smtp_tests.hpp"  // corresponding header
 
@@ -192,8 +192,10 @@ NS_INTERNAL
         bool          started;
     };
 
-    // run_main
-    //   function: the accept loop's thread.
+    /*
+    run_main
+      The accept loop's thread.
+    */
     static
     dj_thread_result_t
     run_main(
@@ -208,8 +210,10 @@ NS_INTERNAL
         return D_THREAD_SUCCESS;
     }
 
-    // options_for
-    //   function: a plain-text client to the running server.
+    /*
+    options_for
+      A plain-text client to the running server.
+    */
     static
     smtp::client_options
     options_for(
@@ -228,10 +232,11 @@ NS_INTERNAL
         return options;
     }
 
-    // start, finish
-    //   function: a server with the recording handlers, listening and
-    // running - by default a plain one that allows AUTH in the clear -
-    // then stopped, its loop joined, and the sessions it left counted.
+    /*
+    start
+      Runs a server with the recording handlers under `_options`, listening on
+    127.0.0.1, on a thread of its own; says whether it started.
+    */
     static
     bool
     start(
@@ -266,6 +271,11 @@ NS_INTERNAL
         return _server.started;
     }
 
+    /*
+    start
+      start under the usual options: the domain server.example, and a plain
+    server that allows AUTH in the clear.
+    */
     static
     bool
     start(
@@ -281,6 +291,11 @@ NS_INTERNAL
                      options);
     }
 
+    /*
+    finish
+      Stops a running loop, joins its thread and counts the sessions it left
+    active; then deletes the server.
+    */
     static
     void
     finish(
@@ -302,9 +317,11 @@ NS_INTERNAL
         return;
     }
 
-    // letter
-    //   function: an envelope from alice to two recipients, one of them at
-    // the refused domain when asked.
+    /*
+    letter
+      An envelope from alice to two recipients, one of them at the refused
+    domain when asked.
+    */
     static
     smtp::envelope
     letter(
@@ -336,8 +353,10 @@ NS_INTERNAL
         int               state;
     };
 
-    // run_certificates
-    //   function: the one record of the run's certificates.
+    /*
+    run_certificates
+      The one record of the run's certificates.
+    */
     static
     certificates&
     run_certificates() D_NOEXCEPT
@@ -347,10 +366,11 @@ NS_INTERNAL
         return instance;
     }
 
-    // pki, drop_pki
-    //   function: the run's certificates, made the first time a test asks
-    // for them; null without the engine, or when they cannot be made. And
-    // their removal, at the end of the run.
+    /*
+    pki
+      The run's certificates, made the first time a test asks for them; null
+    without the engine, or when they cannot be made.
+    */
     static
     const ::dj_tests_net_pki*
     pki() D_NOEXCEPT
@@ -367,6 +387,11 @@ NS_INTERNAL
         return (run.state == 1) ? &run.files : D_NULLPTR;
     }
 
+    /*
+    drop_pki
+      Removes the run's certificates when they were made; pki answers null from
+    then on.
+    */
     static
     void
     drop_pki() D_NOEXCEPT
@@ -384,9 +409,11 @@ NS_INTERNAL
         return;
     }
 
-    // tls_server
-    //   function: options for a server presenting the run's certificate,
-    // requiring TLS and AUTH, implicitly or by STARTTLS.
+    /*
+    tls_server
+      Options for a server presenting the run's certificate, requiring TLS and
+    AUTH, implicitly or by STARTTLS.
+    */
     static
     smtp::server_options
     tls_server(
@@ -407,10 +434,11 @@ NS_INTERNAL
         return options;
     }
 
-    // tls_client
-    //   function: options for a client of `_server` trusting the run's CA
-    // alone, by `_mode`, checking the certificate against `_name` - the
-    // host, when empty.
+    /*
+    tls_client
+      Options for a client of `_server` trusting the run's CA alone, by `_mode`,
+    checking the certificate against `_name` - the host, when empty.
+    */
     static
     smtp::client_options
     tls_client(
@@ -433,8 +461,10 @@ NS_INTERNAL
         return options;
     }
 
-    // alice
-    //   function: the credentials the handlers accept.
+    /*
+    alice
+      The credentials the handlers accept.
+    */
     static
     smtp::credentials
     alice()

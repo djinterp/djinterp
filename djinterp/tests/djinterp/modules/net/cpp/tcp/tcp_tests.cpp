@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/net/cpp/tcp/tcp_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./tcp_tests.hpp"  // corresponding header
 // std
@@ -87,9 +87,11 @@ NS_INTERNAL
         net::open_result  server;
     };
 
-    // bytes_of
-    //   function: a vector's first byte, or null when it has none; C++98's
-    // std::vector has no data().
+    /*
+    bytes_of
+      A vector's first byte, or null when it has none; C++98's std::vector has
+    no data().
+    */
     inline
     unsigned char*
     bytes_of(
@@ -100,6 +102,10 @@ NS_INTERNAL
                                 : &_bytes[0];
     }
 
+    /*
+    bytes_of
+      A const vector's first byte, or null when it has none.
+    */
     inline
     const unsigned char*
     bytes_of(
@@ -110,8 +116,10 @@ NS_INTERNAL
                                 : &_bytes[0];
     }
 
-    // pause_ms
-    //   function: sleeps the calling thread, through dmutex.h.
+    /*
+    pause_ms
+      Sleeps the calling thread, through dmutex.h.
+    */
     static
     void
     pause_ms(
@@ -128,8 +136,10 @@ NS_INTERNAL
         return;
     }
 
-    // connect_error
-    //   function: what connecting to `_where` reports, in place.
+    /*
+    connect_error
+      What connecting to `_where` reports, in place.
+    */
     static
     net::io_error::value
     connect_error(
@@ -143,8 +153,10 @@ NS_INTERNAL
                                   attempt);
     }
 
-    // loopback
-    //   function: 127.0.0.1 on an ephemeral port.
+    /*
+    loopback
+      127.0.0.1 on an ephemeral port.
+    */
     static
     net::endpoint
     loopback()
@@ -153,9 +165,11 @@ NS_INTERNAL
                              0u);
     }
 
-    // open_pair
-    //   function: binds, connects, and accepts on one thread; the connect
-    // completes into the backlog before accept is called.
+    /*
+    open_pair
+      Binds, connects, and accepts on one thread; the connect completes into the
+    backlog before accept is called.
+    */
     static
     bool
     open_pair(
@@ -178,9 +192,11 @@ NS_INTERNAL
                  (_pair.server.ok()) );
     }
 
-    // exchange
-    //   function: writes a text on one connection and reads it whole on the
-    // other, through net.hpp's templates.
+    /*
+    exchange
+      Writes a text on one connection and reads it whole on the other, through
+    net.hpp's templates.
+    */
     static
     bool
     exchange(
@@ -201,8 +217,10 @@ NS_INTERNAL
                  (arrived == _text) );
     }
 
-    // descriptor_closed
-    //   function: whether fcntl calls a descriptor bad.
+    /*
+    descriptor_closed
+      Whether fcntl calls a descriptor bad.
+    */
     static
     bool
     descriptor_closed(
@@ -218,9 +236,11 @@ NS_INTERNAL
     //   constant: the frames the stream test sends, the empty one included.
     static const std::size_t FRAME_SIZES[] = { 0u, 5u, 70000u };
 
-    // write_streams
-    //   function: the stream test's writer: every byte, then one frame per
-    // FRAME_SIZES entry, each a prefix of the same bytes, then a shutdown.
+    /*
+    write_streams
+      The stream test's writer: every byte, then one frame per FRAME_SIZES
+    entry, each a prefix of the same bytes, then a shutdown.
+    */
     static
     void
     write_streams(
@@ -255,8 +275,10 @@ NS_INTERNAL
         const std::vector<unsigned char>* bytes;
     };
 
-    // writer_main
-    //   function: the writer thread's body.
+    /*
+    writer_main
+      The writer thread's body.
+    */
     static
     dj_thread_result_t
     writer_main(
@@ -279,8 +301,10 @@ NS_INTERNAL
         net::io_error::value outcome;
     };
 
-    // waiter_main
-    //   function: the waiting thread's body: one accept, its error kept.
+    /*
+    waiter_main
+      The waiting thread's body: one accept, its error kept.
+    */
     static
     dj_thread_result_t
     waiter_main(
@@ -295,9 +319,11 @@ NS_INTERNAL
         return D_THREAD_SUCCESS;
     }
 
-    // read_frames
-    //   function: reads one frame per FRAME_SIZES entry, each checked against
-    // the prefix sent, then expects the stream to have ended.
+    /*
+    read_frames
+      Reads one frame per FRAME_SIZES entry, each checked against the prefix
+    sent, then expects the stream to have ended.
+    */
     static
     bool
     read_frames(

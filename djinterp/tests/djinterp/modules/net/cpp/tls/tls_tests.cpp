@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/modules/net/cpp/tls/tls_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./tls_tests.hpp"  // corresponding header
 
@@ -129,7 +129,10 @@ NS_INTERNAL
         bool        written;
     };
 
-    // the suite's files, made once
+    /*
+    pem
+      The suite's certificate and key files: one instance, made on first use.
+    */
     static
     files&
     pem()
@@ -166,9 +169,11 @@ NS_INTERNAL
         bool                 running;
     };
 
-    // serve
-    //   function: the server thread: accepts one connection, reads a short
-    // message, answers it with "world", and reads on for the end.
+    /*
+    serve
+      The server thread: accepts one connection, reads a short message, answers
+    it with "world", and reads on for the end.
+    */
     static
     dj_thread_result_t
     serve(
@@ -217,9 +222,10 @@ NS_INTERNAL
         return D_THREAD_SUCCESS;
     }
 
-    // start
-    //   function: loads the certificate, binds to loopback, and starts the
-    // server thread.
+    /*
+    start
+      Loads the certificate, binds to loopback, and starts the server thread.
+    */
     static
     bool
     start(
@@ -244,8 +250,10 @@ NS_INTERNAL
         return _server.running;
     }
 
-    // finish
-    //   function: waits for the server thread, if it ran.
+    /*
+    finish
+      Waits for the server thread, if it ran.
+    */
     static
     void
     finish(
@@ -265,8 +273,10 @@ NS_INTERNAL
         return;
     }
 
-    // exchange
-    //   function: sends "hello" on a client connection and reads the answer.
+    /*
+    exchange
+      Sends "hello" on a client connection and reads the answer.
+    */
     static
     bool
     exchange(
@@ -285,8 +295,10 @@ NS_INTERNAL
                  (answer == "world") );
     }
 
-    // trusting
-    //   function: points a connector's trust at the suite's certificate.
+    /*
+    trusting
+      Points a connector's trust at the suite's certificate.
+    */
     static
     bool
     trusting(
@@ -467,9 +479,11 @@ NS_INTERNAL
         int* m_deletes;
     };
 
-    // free_descriptor
-    //   function: the lowest file descriptor not in use, which the next one
-    // opened takes; -1 if none can be opened.
+    /*
+    free_descriptor
+      The lowest file descriptor not in use, which the next one opened takes; -1
+    if none can be opened.
+    */
     static
     int
     free_descriptor()
@@ -497,9 +511,10 @@ NS_INTERNAL
         bool           refuses;
     };
 
-    // watching
-    //   function: the suite's one watcher, which the engine's callbacks
-    // report to.
+    /*
+    watching
+      The suite's one watcher, which the engine's callbacks report to.
+    */
     static
     watcher&
     watching() D_NOEXCEPT
@@ -511,8 +526,10 @@ NS_INTERNAL
 
     extern "C"
     {
-        // watch_context
-        //   function: counts a context, then makes it as the engine would.
+        /*
+        watch_context
+          Counts a context, then makes it as the engine would.
+        */
         static
         enum dj_tls_error
         watch_context(
@@ -528,9 +545,11 @@ NS_INTERNAL
                                                             _out_context);
         }
 
-        // watch_session
-        //   function: refuses a session, as a backend might, when told to;
-        // otherwise makes it as the engine would.
+        /*
+        watch_session
+          Refuses a session, as a backend might, when told to; otherwise makes
+        it as the engine would.
+        */
         static
         enum dj_tls_error
         watch_session(
@@ -551,8 +570,10 @@ NS_INTERNAL
         }
     }
 
-    // watched_engine
-    //   function: the watcher's engine, with its counts cleared.
+    /*
+    watched_engine
+      The watcher's engine, with its counts cleared.
+    */
     static
     const ::dj_tls_engine*
     watched_engine()
@@ -568,10 +589,11 @@ NS_INTERNAL
         return &watch.engine;
     }
 
-    // refuses
-    //   function: whether adopt, given an idle transport and `_context` for
-    // `_host`, refused with `_error`, recorded it in the result, and deleted
-    // the transport.
+    /*
+    refuses
+      Whether adopt, given an idle transport and `_context` for `_host`, refused
+    with `_error`, recorded it in the result, and deleted the transport.
+    */
     static
     bool
     refuses(
@@ -594,9 +616,10 @@ NS_INTERNAL
                  (deletes == 1) );
     }
 
-    // shut
-    //   function: whether a result moved nothing and found the connection
-    // closed.
+    /*
+    shut
+      Whether a result moved nothing and found the connection closed.
+    */
     static
     bool
     shut(
@@ -630,9 +653,11 @@ NS_INTERNAL
         bool                 running;
     };
 
-    // asks_for_tls
-    //   function: reads a plaintext request for TLS from `_plain` and grants
-    // it, as a STARTTLS-style protocol would.
+    /*
+    asks_for_tls
+      Reads a plaintext request for TLS from `_plain` and grants it, as a
+    STARTTLS-style protocol would.
+    */
     static
     net::io_error::value
     asks_for_tls(
@@ -659,10 +684,12 @@ NS_INTERNAL
                               4u);
     }
 
-    // upgrade
-    //   function: the upgrader's thread: accepts a plaintext connection,
-    // grants its request for TLS, runs TLS as a server over the same
-    // connection, and answers a short message with "world".
+    /*
+    upgrade
+      The upgrader's thread: accepts a plaintext connection, grants its request
+    for TLS, runs TLS as a server over the same connection, and answers a short
+    message with "world".
+    */
     static
     dj_thread_result_t
     upgrade(
@@ -713,9 +740,11 @@ NS_INTERNAL
         return D_THREAD_SUCCESS;
     }
 
-    // start_upgrader
-    //   function: loads the certificate, binds to loopback, and starts the
-    // upgrader's thread.
+    /*
+    start_upgrader
+      Loads the certificate, binds to loopback, and starts the upgrader's
+    thread.
+    */
     static
     bool
     start_upgrader(
@@ -738,8 +767,10 @@ NS_INTERNAL
         return _server.running;
     }
 
-    // finish_upgrader
-    //   function: waits for the upgrader's thread, if it ran.
+    /*
+    finish_upgrader
+      Waits for the upgrader's thread, if it ran.
+    */
     static
     void
     finish_upgrader(

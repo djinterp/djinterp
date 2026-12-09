@@ -17,7 +17,7 @@
 * path:      /tests/djinterp/modules/net/cpp/lmtp/lmtp_live_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.27
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./lmtp_live_tests.hpp"  // corresponding header
 
@@ -48,9 +48,11 @@ namespace lmtp = ::djinterp::net::lmtp;
 
 NS_INTERNAL
 
-    // setting
-    //   function: an environment variable's value, or empty, through
-    // dstdlib.h's d_getenv_dup, the same on every platform.
+    /*
+    setting
+      An environment variable's value, or empty, through dstdlib.h's
+    d_getenv_dup, the same on every platform.
+    */
     static
     std::string
     setting(

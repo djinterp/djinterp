@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/modules/net/cpp/sftp/sftp_client_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 // std
 #include <cstddef>  // std::size_t

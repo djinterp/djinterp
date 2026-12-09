@@ -92,8 +92,12 @@ d_tests_ftps_session_of(
                                      : &g_fc.data_tls;
 }
 
-// a session in force over the scripted transport, as the layer's secure
-// leaves one
+/*
+secured
+  Starts a TLS session for ftp.example over the connection's scripted transport,
+as the layer's secure leaves one; the connection is secured when the session
+starts.
+*/
 static
 int
 secured(
@@ -111,6 +115,10 @@ secured(
     return _k->secured;
 }
 
+/*
+unsecured
+  Destroys the connection's TLS session, and marks it unsecured.
+*/
 static
 void
 unsecured(

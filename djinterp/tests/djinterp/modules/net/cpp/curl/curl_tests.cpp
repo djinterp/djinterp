@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/modules/net/cpp/curl/curl_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./curl_tests.hpp"  // corresponding header
 // std
@@ -47,8 +47,10 @@ NS_INTERNAL
     //   constant: the size of /big's body.
     static const std::size_t BIG = 100000u;
 
-    // answer
-    //   function: the response for a request's first line.
+    /*
+    answer
+      The response for a request's first line.
+    */
     static
     std::string
     answer(
@@ -109,9 +111,11 @@ NS_INTERNAL
         bool              started;
     };
 
-    // serve_main
-    //   function: the server thread: per connection, reads the request's
-    // head and writes the answer.
+    /*
+    serve_main
+      The server thread: per connection, reads the request's head and writes the
+    answer.
+    */
     static
     dj_thread_result_t
     serve_main(
@@ -159,9 +163,11 @@ NS_INTERNAL
         return D_THREAD_SUCCESS;
     }
 
-    // start, finish
-    //   function: binds loopback and serves `_count` connections; then
-    // closes the acceptor and joins the thread.
+    /*
+    start
+      Binds the server to loopback and serves `_count` connections on a thread
+    of its own; says whether it started.
+    */
     static
     bool
     start(
@@ -181,6 +187,11 @@ NS_INTERNAL
         return _server.started;
     }
 
+    /*
+    finish
+      Closes the acceptor, which ends a loop still waiting, and joins the thread
+    when start ran one.
+    */
     static
     void
     finish(
@@ -199,8 +210,10 @@ NS_INTERNAL
         return;
     }
 
-    // url
-    //   function: a path on the server.
+    /*
+    url
+      A path on the server.
+    */
     static
     std::string
     url(
@@ -220,9 +233,11 @@ NS_INTERNAL
                            static_cast<std::size_t>(digits)) + _path;
     }
 
-    // quiet
-    //   function: options that take no proxy, so the loopback is reached
-    // directly whatever the environment says.
+    /*
+    quiet
+      Options that take no proxy, so the loopback is reached directly whatever
+    the environment says.
+    */
     static
     curl::options
     quiet()

@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/modules/net/cpp/api/claude_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./claude_tests.hpp"  // corresponding header
 // std
@@ -45,8 +45,10 @@ namespace batch  = ::djinterp::net::vendor::claude::batch;
 
 NS_INTERNAL
 
-    // decimal
-    //   function: an unsigned number as text.
+    /*
+    decimal
+      An unsigned number as text.
+    */
     static
     std::string
     decimal(
@@ -84,8 +86,10 @@ NS_INTERNAL
         bool              started;
     };
 
-    // base
-    //   function: the stand-in's URL.
+    /*
+    base
+      The stand-in's URL.
+    */
     static
     std::string
     base(
@@ -96,8 +100,10 @@ NS_INTERNAL
                decimal(_api.acceptor.local_endpoint().port);
     }
 
-    // reply
-    //   function: an HTTP/1.1 response with a body, closing the connection.
+    /*
+    reply
+      An HTTP/1.1 response with a body, closing the connection.
+    */
     static
     std::string
     reply(
@@ -132,10 +138,12 @@ NS_INTERNAL
         "data: {\"delta\":{\"text\":\"lo\"}}\r\n\r\n"
         "event: message_stop\ndata: {\"type\":\"message_stop\"}\n\n";
 
-    // answer
-    //   function: the stand-in's answer to one request. It runs past 75
-    // lines because it answers every request the tests send, one branch
-    // each, as the guides allow a dispatch.
+    /*
+    answer
+      The stand-in's answer to one request. It runs past 75 lines because it
+    answers every request the tests send, one branch each, as the guides allow a
+    dispatch.
+    */
     static
     std::string
     answer(
@@ -224,8 +232,10 @@ NS_INTERNAL
                      "missing");
     }
 
-    // read_request
-    //   function: one request's head and its Content-Length body.
+    /*
+    read_request
+      One request's head and its Content-Length body.
+    */
     static
     std::string
     read_request(
@@ -272,8 +282,10 @@ NS_INTERNAL
         return request;
     }
 
-    // serve_main
-    //   function: the stand-in's thread: one request per connection.
+    /*
+    serve_main
+      The stand-in's thread: one request per connection.
+    */
     static
     dj_thread_result_t
     serve_main(
@@ -303,9 +315,11 @@ NS_INTERNAL
         return D_THREAD_SUCCESS;
     }
 
-    // start, finish
-    //   function: binds loopback and serves `_count` connections; then
-    // closes the acceptor and joins the thread.
+    /*
+    start
+      Binds the stand-in to loopback and serves `_count` connections on a thread
+    of its own; says whether it started.
+    */
     static
     bool
     start(
@@ -325,6 +339,11 @@ NS_INTERNAL
         return _api.started;
     }
 
+    /*
+    finish
+      Closes the acceptor, which ends a loop still waiting, and joins the thread
+    when start ran one.
+    */
     static
     void
     finish(
@@ -343,8 +362,10 @@ NS_INTERNAL
         return;
     }
 
-    // local
-    //   function: a client of the stand-in that takes no proxy.
+    /*
+    local
+      A client of the stand-in that takes no proxy.
+    */
     static
     claude::client
     local(
