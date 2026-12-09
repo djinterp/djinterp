@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/c/ssh/ssh_tests_view.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./ssh_tests.h"  // corresponding header
 // djinterp
@@ -22,6 +22,7 @@
 
 /*
 d_tests_ssh_view_transfers
+  View transfers.
   Tests the following:
   - write_all crosses a window three bytes wide whole and in order, the
     channel looping on the window beneath one write through the view
@@ -105,6 +106,7 @@ d_tests_ssh_view_transfers(
 
 /*
 d_tests_ssh_view_ends
+  View ends.
   Tests the following:
   - the server's EOF is a read of nothing without an error, on every read,
     changing neither the channel, the session, nor `failure`
@@ -248,6 +250,7 @@ d_tests_ssh_view_closed(
 
 /*
 d_tests_ssh_view_closing
+  View closing.
   Tests the following:
   - shutdown(READ) asks nothing of the server; WRITE sends EOF, once, and
     BOTH after it nothing more
@@ -510,6 +513,7 @@ d_tests_ssh_view_write_fails(
 
 /*
 d_tests_ssh_view_failures
+  View failures.
   Tests the following:
   - a read failing with a fatal status reports its d_ssh_error_to_net and
     fails the channel and session, which then answer every read, write and
@@ -603,6 +607,7 @@ d_tests_ssh_view_gone(void)
 
 /*
 d_tests_ssh_view_elsewhere
+  Failures elsewhere.
   Tests the following:
   - a channel failed outside its view answers through it with the status
     that failed it
@@ -663,6 +668,7 @@ d_tests_ssh_view_elsewhere(
 
 /*
 d_tests_ssh_view_unopened
+  Unopened views.
   Tests the following:
   - a channel whose open the engine refused is a complete connection, and
     a closed one, which closes asking the engine nothing

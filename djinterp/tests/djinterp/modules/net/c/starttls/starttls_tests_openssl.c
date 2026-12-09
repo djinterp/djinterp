@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/modules/net/c/starttls/starttls_tests_openssl.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./starttls_tests.h"  // the suite
 // std
@@ -650,6 +650,7 @@ d_tests_starttls_conversation(
 
 /*
 d_tests_starttls_openssl_starttls
+  OpenSSL STARTTLS.
   Tests the following:
   - a greeting, STARTTLS, and the go-ahead in plaintext; then a verified
     handshake for localhost, and a line each way under TLS
@@ -680,6 +681,7 @@ d_tests_starttls_openssl_starttls(
 
 /*
 d_tests_starttls_openssl_implicit
+  OpenSSL implicit TLS.
   Tests the following:
   - implicit TLS: both sides upgrade first thing
   - an IP literal is verified against the certificate's addresses
@@ -757,6 +759,7 @@ d_tests_starttls_refuses(
 
 /*
 d_tests_starttls_openssl_verify
+  OpenSSL verification.
   Tests the following:
   - a certificate for another name, from an untrusted CA, or expired, is
     refused with D_STARTTLS_ERROR_VERIFY and the reason as its detail; so is
@@ -809,6 +812,7 @@ d_tests_starttls_openssl_verify(
 
 /*
 d_tests_starttls_openssl_unverified
+  OpenSSL unverified.
   Tests the following:
   - a client that does not verify, and names no server, accepts a
     certificate from an untrusted CA
@@ -865,6 +869,7 @@ d_tests_starttls_openssl_unverified(
 
 /*
 d_tests_starttls_openssl_truncation
+  OpenSSL truncation.
   Tests the following:
   - a server that ends without close_notify leaves the client with a fatal
     D_STARTTLS_ERROR_TRUNCATED, after the data that did arrive
@@ -953,6 +958,7 @@ d_tests_starttls_injected(
 
 /*
 d_tests_starttls_openssl_injection
+  OpenSSL injection.
   Tests the following:
   - a server that appends plaintext to its go-ahead is refused with
     D_STARTTLS_ERROR_INJECTION, whether the client's reply read buffered it
@@ -1101,6 +1107,7 @@ d_tests_starttls_attack(
 
 /*
 d_tests_starttls_openssl_pipelined
+  OpenSSL pipelined command.
   Tests the following:
   - a server refuses a command pipelined after STARTTLS, the injection of
     CVE-2011-0411, after sending its go-ahead and nothing more
@@ -1202,6 +1209,7 @@ d_tests_starttls_demanding(
 
 /*
 d_tests_starttls_openssl_client_cert
+  OpenSSL client certificates.
   Tests the following:
   - a verifying server accepts a client certificate from the run's CA
   - and fails a client that presents none, which then cannot use the

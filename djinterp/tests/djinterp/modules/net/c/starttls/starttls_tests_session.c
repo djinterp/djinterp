@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/net/c/starttls/starttls_tests_session.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./starttls_tests.h"  // the suite
 // std
@@ -45,6 +45,7 @@ d_tests_starttls_repeat(
 
 /*
 d_tests_starttls_defaults
+  Defaults.
   Tests the following:
   - d_starttls_options_default takes every default from cfg_starttls.h,
     leaves the context, the server name, and the callback unset, borrows
@@ -179,6 +180,7 @@ d_tests_starttls_answers(
 
 /*
 d_tests_starttls_init_arguments
+  Init arguments.
   Tests the following:
   - a NULL session, options, or connection is refused
   - a connection without operations, or without read or write, is refused,
@@ -255,6 +257,7 @@ d_tests_starttls_init_arguments(
 
 /*
 d_tests_starttls_init_values
+  Init values.
   Tests the following:
   - zero-initialized options, a role or policy out of range, and a buffer
     below D_STARTTLS_BUFFER_MIN are refused; the minimum itself is accepted
@@ -371,6 +374,7 @@ d_tests_starttls_unusable(
 
 /*
 d_tests_starttls_init_contexts
+  Init contexts.
   Tests the following:
   - an empty context is no backend; a context for the other role is
     refused, and so is a client whose context checks names given no server,
@@ -449,6 +453,7 @@ d_tests_starttls_init_contexts(
 
 /*
 d_tests_starttls_new_session
+  New session.
   Tests the following:
   - a new session is plaintext, not secure, at epoch 0, with nothing
     buffered, no detail, no cause, and no TLS session; under REQUIRED it is
@@ -556,6 +561,7 @@ d_tests_starttls_all_refused(
 
 /*
 d_tests_starttls_close
+  Close.
   Tests the following:
   - closing a plaintext session sends nothing, closes an owned connection
     once, is idempotent, and refuses every later I/O call
@@ -656,6 +662,7 @@ d_tests_starttls_satisfied_by_plaintext(
 
 /*
 d_tests_starttls_ownership
+  Ownership.
   Tests the following:
   - destroying without close destroys an owned connection, closing it once
   - a borrowed connection is never closed or destroyed
@@ -735,6 +742,7 @@ d_tests_starttls_ownership(
 
 /*
 d_tests_starttls_null_queries
+  NULL queries.
   Tests the following:
   - every query reads NULL as a closed session; close and upgrade refuse it
 */
@@ -803,6 +811,7 @@ d_tests_starttls_names_distinct(void)
 
 /*
 d_tests_starttls_names
+  Names.
   Tests the following:
   - every status has its own description, none of them the fallback
   - a status, state, or policy outside its enumeration reads as unknown
@@ -866,6 +875,7 @@ struct dj_tests_starttls_mapping
 
 /*
 d_tests_starttls_errors_to_net
+  Errors to net.
   Tests the following:
   - each error maps onto the dj_net_error net.h's rules give it
   - a value outside the enum maps to D_NET_ERROR_UNKNOWN
@@ -963,6 +973,7 @@ static const struct dj_tests_starttls_from_net FROM_NET[] =
 
 /*
 d_tests_starttls_errors_from_net
+  Errors from net.
   Tests the following:
   - every dj_net_error becomes the error net.h's rules give it
   - a value outside the enum is TRANSPORT
@@ -1021,6 +1032,7 @@ d_tests_starttls_errors_from_net(
 
 /*
 d_tests_starttls_lines
+  Lines.
   Tests the following:
   - several lines in one read come back one at a time, terminators removed,
     an empty line included
@@ -1103,6 +1115,7 @@ d_tests_starttls_lines(
 
 /*
 d_tests_starttls_lines_trickled
+  Lines trickled.
   Tests the following:
   - lines that arrive a byte at a time are assembled
 */
@@ -1251,6 +1264,7 @@ d_tests_starttls_malformed(
 
 /*
 d_tests_starttls_line_endings
+  Line endings.
   Tests the following:
   - under strict_crlf a bare LF is a fatal protocol violation; without it,
     a bare LF ends a line
@@ -1315,6 +1329,7 @@ d_tests_starttls_line_endings(
 
 /*
 d_tests_starttls_failed_session
+  Failed session.
   Tests the following:
   - after a fatal error the session refuses every receive and send, and
     nothing more reaches the peer
@@ -1453,6 +1468,7 @@ d_tests_starttls_long_line(
 
 /*
 d_tests_starttls_line_limit
+  Line limit.
   Tests the following:
   - the buffer bounds a line, terminator included: with 512 bytes, a line
     of 510 characters is received and one of 511 is a fatal
@@ -1604,6 +1620,7 @@ d_tests_starttls_reads_literal(
 
 /*
 d_tests_starttls_literal
+  Literal.
   Tests the following:
   - an IMAP literal: a line, then exactly its counted bytes from what the
     line reader already buffered, then lines again
@@ -1739,6 +1756,7 @@ d_tests_starttls_refuses_bytes(
 
 /*
 d_tests_starttls_byte_refusals
+  Byte refusals.
   Tests the following:
   - NULL buffers, a zero capacity, and NULL outputs are refused
   - a send of nothing succeeds without touching the connection, and bytes of
@@ -1846,6 +1864,7 @@ d_tests_starttls_ends(
 
 /*
 d_tests_starttls_stream_ends
+  Stream ends.
   Tests the following:
   - a stream that ends part-way through an exact receive is a fatal
     protocol violation; one that ends before it is an orderly end
@@ -1939,6 +1958,7 @@ d_tests_starttls_refuses_lines(
 
 /*
 d_tests_starttls_send_line
+  Send line.
   Tests the following:
   - a line goes out with CRLF appended, formatted or not
   - a CR, LF, or NUL inside a line is refused and nothing is sent, the
@@ -2003,6 +2023,7 @@ d_tests_starttls_send_line(
 
 /*
 d_tests_starttls_send_limit
+  Send limit.
   Tests the following:
   - a line and its CRLF must fit the session's buffer: 510 characters fit
     512 bytes and go out; 511 do not, and nothing is sent
@@ -2112,6 +2133,7 @@ d_tests_starttls_sends_edges(
 
 /*
 d_tests_starttls_send_long
+  Send long.
   Tests the following:
   - lines longer than the stack scratch go out whole, formatted or not
   - a formatted line of exactly the scratch's size, and one of exactly the
@@ -2234,6 +2256,7 @@ d_tests_starttls_write_fails(
 
 /*
 d_tests_starttls_broken_writes
+  Broken writes.
   Tests the following:
   - short writes are repeated until the whole line is out
   - a write the connection fails is a fatal TRANSPORT, its cause kept, and
@@ -2328,6 +2351,7 @@ d_tests_starttls_read_fails(
 
 /*
 d_tests_starttls_broken_reads
+  Broken reads.
   Tests the following:
   - a read that claims more bytes than it had room for is a fatal
     TRANSPORT, net_common.c having refused it as UNKNOWN

@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/modules/net/c/lmtp/lmtp_tests_live.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./lmtp_tests.h"  // the suite
 // std
@@ -189,11 +189,12 @@ d_tests_lmtp_live_round(
 
 /*
 d_tests_lmtp_live
-  Tests the following, against each transport the environment names:
-  - LHLO, a pipelined transaction, and a final reply for each recipient
-    from a real LMTP server
-  - a mailbox that takes mail is delivered to; one unknown is refused at
-    RCPT; one full is refused after the data while the first is delivered
+  LMTP against a real server, over each transport the environment names.
+  Tests the following:
+  - LHLO, a pipelined transaction, and a final reply for each recipient from a
+    real LMTP server
+  - a mailbox that takes mail is delivered to; one unknown is refused at RCPT;
+    one full is refused after the data while the first is delivered
 */
 bool
 d_tests_lmtp_live(
@@ -267,8 +268,10 @@ d_tests_lmtp_live(
 
 /*
 d_tests_lmtp_live_section
-  c_net_lmtp_live_tests' section: opens the lmtp module, then the test
-against the real server, in a test of its own. Returns whether it held.
+  c_net_lmtp_live_tests' section: opens the lmtp module, then the test against
+  the real server, in a test of its own. Returns whether it held.
+  Tests the following:
+  - d_tests_lmtp_live, against the server the environment names
 */
 bool
 d_tests_lmtp_live_section(

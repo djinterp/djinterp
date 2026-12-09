@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/c/lmtp/lmtp_tests_client.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./lmtp_tests.h"  // the suite
 // std
@@ -53,6 +53,7 @@ d_tests_lmtp_envelope(
 
 /*
 d_tests_lmtp_client_pipelined
+  Client, pipelined.
   Tests the following:
   - LHLO, never EHLO, opens the session
   - MAIL, three RCPTs and DATA leave in one write
@@ -156,6 +157,7 @@ d_tests_lmtp_client_pipelined(
 
 /*
 d_tests_lmtp_client_refused
+  Client, every one refused.
   Tests the following:
   - with every recipient refused after the data, the send is refused, the
     last refusal left in the client's reply
@@ -224,6 +226,7 @@ d_tests_lmtp_client_refused(
 
 /*
 d_tests_lmtp_client_hang_up
+  Client, hung up on.
   Tests the following:
   - a server that hangs up after one of two final replies: the one that
     came is kept and counted, the other is 0, a temporary failure (RFC 2033
@@ -287,6 +290,7 @@ d_tests_lmtp_client_hang_up(
 
 /*
 d_tests_lmtp_client_no_helo
+  Client, no HELO.
   Tests the following:
   - an LMTP client whose LHLO is refused says nothing after it: an LMTP
     server never accepts HELO
@@ -362,6 +366,7 @@ d_tests_lmtp_client_no_helo(
 
 /*
 d_tests_lmtp_client_serial
+  Client, serial.
   Tests the following:
   - without PIPELINING, one command at a time, and still a reply for each
     recipient after the data
@@ -431,6 +436,7 @@ d_tests_lmtp_client_serial(
 
 /*
 d_tests_lmtp_client_data
+  Client, data.
   Tests the following:
   - a transaction the caller opens with MAIL and RCPT: d_lmtp_client_data
     keeps each final reply in order, and counts them
@@ -519,6 +525,7 @@ d_tests_lmtp_client_data(
 
 /*
 d_tests_lmtp_client_guards
+  Client, guards.
   Tests the following:
   - LMTP's options: its dialect, no port, STARTTLS when offered, TCP
   - port 0 and port 25 are refused before anything connects, by
@@ -631,6 +638,7 @@ d_tests_lmtp_client_guards(
 
 /*
 d_tests_lmtp_smtp_deliveries
+  SMTP's deliveries.
   Tests the following:
   - in SMTP, the report's deliveries hold the one reply to the data for
     every recipient accepted, and 0 for the one refused

@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/net/c/tls/tls_tests_session.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./tls_tests.h"  // corresponding header
 // std
@@ -213,6 +213,7 @@ d_tests_tls_init_hosts(
 
 /*
 d_tests_tls_init
+  Session init.
   Tests the following:
   - NULL arguments, and a transport without a required operation, are
     refused
@@ -278,6 +279,7 @@ d_tests_tls_init(
 
 /*
 d_tests_tls_handshake
+  Handshakes.
   Tests the following:
   - a handshake over a pipe cutting every read and write to 7 bytes, with
     both sides blocking on it in turn, completes
@@ -341,6 +343,7 @@ d_tests_tls_handshake(
 
 /*
 d_tests_tls_exchange
+  Exchanges.
   Tests the following:
   - 100,000 bytes from the client and 50,000 from the server arrive whole
     and in order, through rings far smaller than either
@@ -375,15 +378,15 @@ d_tests_tls_exchange(
 
 /*
 d_tests_tls_resume
-  Tests the following, over the OpenSSL engine:
-  - a resumption offer is refused for a NULL argument, a server's session,
-    a session that is not yet established to offer, sessions of different
-    contexts, and a session already past its handshake
-  - after the first session has read the server's data - and with it, under
-    TLS 1.3, the server's session tickets - a second session offered the
-    first resumes it, and says so; the first did not
-  It runs past 75 lines because both pairs, and a third context, serve every
-  check.
+  Resuming a TLS session, over the OpenSSL engine. It runs past 75 lines because
+  both pairs, and a third context, serve every check.
+  Tests the following:
+  - a resumption offer is refused for a NULL argument, a server's session, a
+    session not yet established, sessions of different contexts, and a session
+    already past its handshake
+  - after the first session has read the server's data, and with it, under TLS
+    1.3, the server's session tickets, a second session offered the first
+    resumes it and says so; the first did not
 */
 bool
 d_tests_tls_resume(
@@ -557,6 +560,7 @@ struct dj_tests_tls_record
 
 /*
 d_tests_tls_wants
+  What a session awaits.
   Tests the following:
   - an established session awaits nothing
   - a read with nothing to read would block, awaiting the transport's
@@ -625,6 +629,7 @@ d_tests_tls_wants(
 
 /*
 d_tests_tls_close_notify
+  close_notify.
   Tests the following:
   - the server's close_notify reaches the client as CLOSED, on every read
   - the client answers with its own, and both sessions are then CLOSED
@@ -674,6 +679,7 @@ d_tests_tls_close_notify(
 
 /*
 d_tests_tls_truncation
+  Truncation.
   Tests the following:
   - a transport that ends without close_notify is TRUNCATED, never CLOSED,
     and the failure sticks
@@ -716,6 +722,7 @@ d_tests_tls_truncation(
 
 /*
 d_tests_tls_transport_failure
+  Transport failures.
   Tests the following:
   - a transport whose reads fail makes the handshake fail with TRANSPORT,
     and the session keeps the transport's own error
@@ -806,6 +813,7 @@ d_tests_tls_refused(
 
 /*
 d_tests_tls_names
+  Host names.
   Tests the following:
   - a server not named for the host the client meant is refused
   - an IP literal is checked against the certificate's addresses, and the
@@ -856,6 +864,7 @@ d_tests_tls_names(
 
 /*
 d_tests_tls_trust
+  Trust.
   Tests the following:
   - a certificate from an untrusted CA, and an expired one, are refused
   - verification is off only when asked, and then the untrusted server is
@@ -973,6 +982,7 @@ d_tests_tls_alpn_context(
 
 /*
 d_tests_tls_alpn
+  ALPN.
   Tests the following:
   - a client offering h2 and http/1.1 and a server choosing from
     http/1.1 alone agree on http/1.1, and both sessions say so
@@ -1030,6 +1040,7 @@ d_tests_tls_alpn(
 
 /*
 d_tests_tls_plaintext_first
+  Plaintext first.
   Tests the following:
   - a pipe that has carried plaintext both ways carries a handshake and
     data afterwards, as a STARTTLS upgrade needs
@@ -1094,6 +1105,7 @@ d_tests_tls_plaintext_first(
 
 /*
 d_tests_tls_not_tls
+  Not TLS.
   Tests the following:
   - a server whose peer speaks plaintext where the handshake should begin
     fails with NOT_TLS, its engine never having seen the bytes

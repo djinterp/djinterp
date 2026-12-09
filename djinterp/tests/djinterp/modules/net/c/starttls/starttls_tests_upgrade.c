@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/c/starttls/starttls_tests_upgrade.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./starttls_tests.h"  // the suite
 // djinterp
@@ -144,6 +144,7 @@ d_tests_starttls_ended(
 
 /*
 d_tests_starttls_policy_offer
+  Policy and offer.
   Tests the following:
   - REQUIRED without an offer fails, and sends nothing
   - OPPORTUNISTIC without an offer continues in plaintext
@@ -211,6 +212,7 @@ d_tests_starttls_policy_offer(
 
 /*
 d_tests_starttls_policy_reply
+  Policy and reply.
   Tests the following:
   - a refusal fails REQUIRED and leaves OPPORTUNISTIC in plaintext
   - a reply no negotiator can classify is fatal under every policy
@@ -289,6 +291,7 @@ d_tests_starttls_policy_reply(
 
 /*
 d_tests_starttls_policy_callbacks
+  Policy and callbacks.
   Tests the following:
   - a failure inside either callback is fatal whatever the policy
   - a reply to proceed upgrades at once
@@ -352,6 +355,7 @@ d_tests_starttls_policy_callbacks(
 
 /*
 d_tests_starttls_negotiate_refusals
+  Negotiate refusals.
   Tests the following:
   - NULL arguments and a negotiator without a request are refused
   - a server cannot negotiate: it grants with an upgrade instead
@@ -493,6 +497,7 @@ d_tests_starttls_made_for(
 
 /*
 d_tests_starttls_upgrade_client
+  Client upgrade.
   Tests the following:
   - a negotiation the peer accepts makes the session secure at epoch 1,
     satisfied, with no detail, after one request and one reply
@@ -602,6 +607,7 @@ d_tests_starttls_notifies(
 
 /*
 d_tests_starttls_secure_traffic
+  Secure traffic.
   Tests the following:
   - after the upgrade, lines travel sealed both ways
   - the peer's close_notify is an orderly end that leaves the session secure
@@ -684,6 +690,7 @@ d_tests_starttls_secure_traffic(
 
 /*
 d_tests_starttls_upgrade_server
+  Server upgrade.
   Tests the following:
   - a server reads the request, grants it, and upgrades: its TLS session
     names no server, even with a name in its options, and the session is
@@ -761,6 +768,7 @@ d_tests_starttls_upgrade_server(
 
 /*
 d_tests_starttls_upgrade_implicit
+  Implicit upgrade.
   Tests the following:
   - implicit TLS: a client upgrades as the first thing it does, sending
     only its handshake
@@ -892,6 +900,7 @@ d_tests_starttls_leftover_case(
 
 /*
 d_tests_starttls_injection_client
+  Client injection.
   Tests the following:
   - a client refuses plaintext the peer sent after its go-ahead, whether
     the reply's read already buffered it or it still waits in the
@@ -956,6 +965,7 @@ d_tests_starttls_injection_client(
 
 /*
 d_tests_starttls_leftover_dropped
+  Leftover dropped.
   Tests the following:
   - with reject_leftover off, plaintext buffered past the go-ahead is
     dropped and counted, and the upgrade completes
@@ -1066,6 +1076,7 @@ d_tests_starttls_server_upgrade_after(
 
 /*
 d_tests_starttls_injection_server
+  Server injection.
   Tests the following:
   - a server refuses what it buffered past the request - the injection of
     CVE-2011-0411 - before any TLS session exists
@@ -1179,6 +1190,7 @@ d_tests_starttls_failing(
 
 /*
 d_tests_starttls_engine_failures
+  Engine failures.
   Tests the following:
   - a TLS session the engine will not make fails the upgrade before any
     handshake: CONFIG, whatever the engine called it, or OUT_OF_MEMORY when
@@ -1340,6 +1352,7 @@ d_tests_starttls_detail_cases(
 
 /*
 d_tests_starttls_failure_details
+  Failure details.
   Tests the following:
   - a certificate refused for several reasons is described by the lowest of
     them, and one the engine also reports unchecked by the reason it failed
@@ -1418,6 +1431,7 @@ d_tests_starttls_failure_details(
 
 /*
 d_tests_starttls_upgrade_disabled
+  Upgrade disabled.
   Tests the following:
   - a session whose policy is DISABLED refuses to upgrade, and stays
     plaintext
@@ -1506,6 +1520,7 @@ d_tests_starttls_sealed_session(
 
 /*
 d_tests_starttls_secure_end
+  Secure end.
   Tests the following:
   - bytes and lines sent after the upgrade go out sealed
   - a connection that ends without close_notify is

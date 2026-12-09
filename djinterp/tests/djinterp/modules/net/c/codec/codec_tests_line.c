@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/net/c/codec/codec_tests_line.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./codec_tests.h"  // the suite
 // std
@@ -107,6 +107,7 @@ d_tests_codec_found(
 
 /*
 d_tests_codec_line_find
+  Line finding.
   Tests the following:
   - an LF ends a line, and a CR just before it belongs to the terminator
   - the CR counts though it lies before where the search starts
@@ -239,6 +240,7 @@ d_tests_codec_splits_to(
 
 /*
 d_tests_codec_line_next
+  Line splitting.
   Tests the following:
   - CR LF and bare LF split alike, and the last line needs no LF
   - a CR that ends the last line goes with it; one before a CR LF stays
@@ -331,6 +333,7 @@ d_tests_codec_chomps_to(
 
 /*
 d_tests_codec_line_checks
+  Line safety.
   Tests the following:
   - chomping drops every CR and LF at the end and nothing else
   - a break is a CR or an LF; clean text holds no CR, LF, or NUL
@@ -422,6 +425,7 @@ d_tests_codec_line_put(
 
 /*
 d_tests_codec_line_buffer
+  Line buffer.
   Tests the following:
   - a line arrives in pieces, its CR in one read and its LF in the next
   - a buffer full of one line says so, and spilling empties it
@@ -526,6 +530,7 @@ d_tests_codec_line_buffer(
 
 /*
 d_tests_codec_line_room
+  Line buffer room.
   Tests the following:
   - bytes held move to the front once they reach the storage's end, and the
     search goes on from where it stopped
@@ -612,6 +617,7 @@ d_tests_codec_line_room(
 
 /*
 d_tests_codec_line_edges
+  Line edges.
   Tests the following:
   - the answers a search gives keep their values: FOUND 0, MORE 1, FULL 2
   - a break or a NUL that is the text's first byte counts
@@ -706,6 +712,7 @@ d_tests_codec_line_edges(
 
 /*
 d_tests_codec_line_held
+  Line buffer held.
   Tests the following:
   - after a line is consumed, the bytes held are what followed it, in place
   - room moves nothing that has not reached the storage's end
@@ -771,6 +778,7 @@ d_tests_codec_line_held(
 
 /*
 d_tests_codec_line_spill
+  Line spills.
   Tests the following:
   - a spill after a line was consumed takes what follows it, in place
   - a spill of nothing, or of a lone CR, takes nothing
@@ -1080,6 +1088,7 @@ d_tests_codec_line_read(
 
 /*
 d_tests_codec_line_stream
+  Lines in pieces.
   Tests the following:
   - generated streams of lines, CR LF and bare LF mixed and every byte but
     LF inside them, come back line for line through buffers of 2, 3, 5, 8,

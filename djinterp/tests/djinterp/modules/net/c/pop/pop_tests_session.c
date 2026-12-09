@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/c/pop/pop_tests_session.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./pop_tests.h"  // the suite
 // djinterp
@@ -187,6 +187,7 @@ d_tests_pop_quit(
 
 /*
 d_tests_pop_session
+  A session over a pipe.
   Tests the following:
   - the server's greeting reaches the client, its APOP timestamp intact
   - a RETR crosses both ways: the server reads the command, and the client

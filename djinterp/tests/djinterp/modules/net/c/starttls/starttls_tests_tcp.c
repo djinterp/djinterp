@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/c/starttls/starttls_tests_tcp.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./starttls_tests.h"  // the suite
 // djinterp
@@ -186,6 +186,7 @@ d_tests_starttls_tcp_pair(
 
 /*
 d_tests_starttls_tcp_exchange
+  TCP exchange.
   Tests the following:
   - lines travel both ways over the connection
   - the connection counts bytes waiting without taking them
@@ -263,6 +264,7 @@ d_tests_starttls_tcp_exchange(
 
 /*
 d_tests_starttls_tcp_ownership
+  TCP ownership.
   Tests the following:
   - a borrowed connection outlives the session, its socket open
   - an owned one is destroyed by destroy when close was never called, its
@@ -323,6 +325,7 @@ d_tests_starttls_tcp_ownership(
 
 /*
 d_tests_starttls_tcp_deadline
+  TCP deadline.
   Tests the following:
   - the connection's deadline ends a receive that waits too long with a
     fatal D_STARTTLS_ERROR_TIMED_OUT, the connection's TIMED_OUT kept as
@@ -377,6 +380,7 @@ d_tests_starttls_tcp_deadline(
 
 /*
 d_tests_starttls_tcp_vanished
+  TCP peer vanished.
   Tests the following:
   - a send to a peer that has gone is fatal: the connection was lost, so
     D_STARTTLS_ERROR_CLOSED, with the reset kept as the cause

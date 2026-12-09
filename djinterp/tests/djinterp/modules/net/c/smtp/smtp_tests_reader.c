@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/net/c/smtp/smtp_tests_reader.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./smtp_tests.h"  // the suite
 // djinterp
@@ -82,6 +82,7 @@ d_tests_smtp_reader_ends(
 
 /*
 d_tests_smtp_reader_lines
+  Reader, lines.
   Tests the following:
   - lines arriving a byte a read come back whole, terminators removed
   - CRLF and a bare LF both end a line, and `crlf` tells which
@@ -304,6 +305,7 @@ d_tests_smtp_spilled_line(
 
 /*
 d_tests_smtp_reader_limits
+  Reader, limits.
   Tests the following:
   - a line longer than the caller's buffer is LINE_TOO_LONG, holds its
     beginning, and is consumed whole, so the next line is found
@@ -475,6 +477,7 @@ d_tests_smtp_reader_cause(
 
 /*
 d_tests_smtp_reader_failures
+  Reader, failures.
   Tests the following:
   - a peer that stalls mid-line times out: TIMED_OUT, the part of the line
     held given up - a CR that may have begun its CR LF dropped - and the

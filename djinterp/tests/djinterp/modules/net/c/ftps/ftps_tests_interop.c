@@ -24,7 +24,7 @@
 * path:      /tests/djinterp/modules/net/c/ftps/ftps_tests_interop.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./ftps_tests.h"  // the suite
 // std
@@ -631,10 +631,14 @@ run_reuse(
 
 /*
 d_tests_ftps_interop
-  Block interop: reads the server from the environment, a skipped test
-without one; runs plain FTP, then FTPS where a CA is named and the OpenSSL
-engine is built, each a skipped test where it is not. True if every check
-passed.
+  Block interop, against the server the environment names. True if every check
+  passed.
+  Tests the following:
+  - plain FTP against it, a skipped test where FTP_TEST_PORT is not set
+  - FTPS where FTP_TEST_CA names a CA and the OpenSSL engine is built, a skipped
+    test where either is missing
+  - session reuse where FTP_TEST_REUSE_PORT names a port, a skipped test
+    otherwise
 */
 bool
 d_tests_ftps_interop(

@@ -17,7 +17,7 @@
 * path:      /tests/djinterp/modules/net/c/ftps/ftps_tests_loopback.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./ftps_tests.h"          // the suite
 // djinterp
@@ -883,8 +883,10 @@ static const struct dj_tests_ftps_case D_TESTS_FTPS_CASES[] =
 
 /*
 d_tests_ftps_loopback
-  Block loopback: fills the big file's pattern, then runs each scenario as a test
-of its own. True if every check passed.
+  Block loopback: fills the big file's pattern, then runs each scenario as a
+  test of its own. True if every check passed.
+  Tests the following:
+  - every scenario, over the toy engine, against a threaded server
 */
 bool
 d_tests_ftps_loopback(

@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/c/lmtp/lmtp_tests_server.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./lmtp_tests.h"  // the suite
 // std
@@ -143,6 +143,7 @@ d_tests_lmtp_serve(
 
 /*
 d_tests_lmtp_server_each
+  Server, each recipient.
   Tests the following:
   - the greeting says LMTP, and LHLO is answered as EHLO is, PIPELINING and
     ENHANCEDSTATUSCODES among what it offers
@@ -223,6 +224,7 @@ d_tests_lmtp_server_each(
 
 /*
 d_tests_lmtp_server_hellos
+  Server, hellos.
   Tests the following:
   - EHLO and HELO are refused with 500, never with a positive reply (RFC
     2033 section 4.1), and count as the client's errors
@@ -282,6 +284,7 @@ d_tests_lmtp_server_hellos(
 
 /*
 d_tests_lmtp_server_no_recipient
+  Server, no recipient.
   Tests the following:
   - DATA with no recipient accepted fails with 503 (RFC 2033 section 4.2),
     where SMTP's 554 would be, and no data is read
@@ -336,6 +339,7 @@ d_tests_lmtp_server_no_recipient(
 
 /*
 d_tests_lmtp_server_one_verdict
+  Server, one verdict.
   Tests the following:
   - without `deliver`, `message` decides once, and its verdict is every
     recipient's: two 554s for a message it refuses, two 250s for one it
@@ -396,6 +400,7 @@ d_tests_lmtp_server_one_verdict(
 
 /*
 d_tests_lmtp_server_oversize
+  Server, oversize.
   Tests the following:
   - data over the size limit is refused for every recipient, and `deliver`
     is not asked
@@ -449,6 +454,7 @@ d_tests_lmtp_server_oversize(
 
 /*
 d_tests_lmtp_server_smtp
+  Server, SMTP's.
   Tests the following:
   - SMTP's server knows no LHLO, and still says EHLO's reply to EHLO
   - its DATA with no recipient accepted is still 554 (RFC 2920)

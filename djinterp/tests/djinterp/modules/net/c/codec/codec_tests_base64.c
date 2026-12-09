@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/net/c/codec/codec_tests_base64.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./codec_tests.h"  // the suite
 // std
@@ -130,6 +130,7 @@ d_tests_codec_encodes(
 
 /*
 d_tests_codec_base64_known
+  base64 known answers.
   Tests the following:
   - RFC 4648 section 10's vectors encode, padded and unpadded
   - they decode padded strictly, and unpadded where that is allowed, which
@@ -183,6 +184,7 @@ d_tests_codec_base64_known(
 
 /*
 d_tests_codec_base64_strict
+  base64 refusals.
   Tests the following:
   - strict decoding refuses missing padding, padding before data, too much
     padding, characters outside the alphabet, and whitespace, writing nothing
@@ -240,6 +242,7 @@ d_tests_codec_base64_strict(
 
 /*
 d_tests_codec_base64_canonical
+  base64, canonical.
   Tests the following:
   - bits past the last octet are accepted by default, and refused when the
     text must be canonical: four of them after two digits, two after three
@@ -300,6 +303,7 @@ d_tests_codec_base64_canonical(
 
 /*
 d_tests_codec_base64_blanks
+  base64, blanks.
   Tests the following:
   - with blanks allowed, space, tab, CR and LF are skipped anywhere, padding
     included, as PEM's lines put them
@@ -387,6 +391,7 @@ d_tests_codec_alphabets_agree(
 
 /*
 d_tests_codec_base64_modified
+  base64, IMAP's alphabet.
   Tests the following:
   - both alphabets map every value to a character and back, and differ only
     at 63: '/' or ','
@@ -438,6 +443,7 @@ d_tests_codec_base64_modified(
 
 /*
 d_tests_codec_base64_lengths
+  base64 lengths.
   Tests the following:
   - encoded lengths, padded and unpadded, for 0 to 6 octets
   - a length whose encoding a size_t cannot hold, with its NUL, is 0
@@ -566,6 +572,7 @@ d_tests_codec_refusals(void)
 
 /*
 d_tests_codec_base64_buffers
+  base64 buffers.
   Tests the following:
   - a call with no buffer measures, encoding and decoding
   - a buffer too small is refused, the length still reported, an encode's
@@ -663,6 +670,7 @@ d_tests_codec_round_trips(
 
 /*
 d_tests_codec_base64_round_trip
+  base64 round trips.
   Tests the following:
   - every length from 0 to 300 octets, of every octet value, encodes and
     decodes back canonically: padded, unpadded, and in IMAP's alphabet

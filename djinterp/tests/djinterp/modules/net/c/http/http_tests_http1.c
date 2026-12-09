@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/net/c/http/http_tests_http1.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./http_tests.h"  // the suite
 // std
@@ -220,6 +220,7 @@ d_tests_http1_right(
 
 /*
 d_tests_http1_heads
+  Http/1.1 heads.
   Tests the following:
   - every case of REQUESTS and RESPONSES parses as listed, whole
 */
@@ -305,6 +306,7 @@ d_tests_http1_forms_hold(void)
 
 /*
 d_tests_http1_parts
+  Head parts.
   Tests the following:
   - a request's method, name, target, form, version, and trimmed fields;
     its length stops where a pipelined request begins
@@ -425,6 +427,7 @@ d_tests_http1_fed(
 
 /*
 d_tests_http1_incremental
+  Byte at a time.
   Tests the following:
   - every case of both tables, fed a byte at a time, reaches the verdict
     and the length its whole parse does
@@ -564,6 +567,7 @@ d_tests_http1_limited_fed(
 
 /*
 d_tests_http1_limits
+  Head limits.
   Tests the following:
   - a start line over its limit, ended or still open, and one exactly at it
   - a head over its limit, ended or still open, and one exactly at it
@@ -597,6 +601,7 @@ d_tests_http1_limits(
 
 /*
 d_tests_http1_lookup
+  Field lookup.
   Tests the following:
   - a field found without case; the next of a repeated one; none missing
   - NULL arguments refused

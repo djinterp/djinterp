@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/modules/net/c/smtp/smtp_tests_tls.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./smtp_tests.h"  // the suite
 // djinterp
@@ -226,6 +226,7 @@ d_tests_smtp_full_script(
 
 /*
 d_tests_smtp_starttls_client
+  STARTTLS, client.
   Tests the following:
   - STARTTLS, the toy's handshake, and EHLO again under TLS: the client is
     secure, and knows only what EHLO listed under TLS
@@ -311,6 +312,7 @@ d_tests_smtp_starttls_client(
 
 /*
 d_tests_smtp_starttls_unnamed
+  STARTTLS, unnamed.
   Tests the following:
   - with a context that checks no names, STARTTLS needs none: the session
     is made with neither a name to check nor SNI, and the upgrade completes
@@ -452,6 +454,7 @@ d_tests_smtp_refused_states(
 
 /*
 d_tests_smtp_starttls_refusals
+  STARTTLS, refusals.
   Tests the following:
   - no client, no context, a server's context, one never made, no name and
     a malformed one are refused before anything is sent
@@ -574,6 +577,7 @@ d_tests_smtp_injected(
 
 /*
 d_tests_smtp_starttls_injection
+  STARTTLS, injection.
   Tests the following:
   - a reply injected behind the go-ahead, read with it, is PROTOCOL, and
     no TLS session is made; so is a single byte
@@ -697,6 +701,7 @@ d_tests_smtp_breached(
 
 /*
 d_tests_smtp_starttls_failures
+  STARTTLS, failures.
   Tests the following:
   - a TLS session the engine will not make: OUT_OF_MEMORY for a lack of
     memory, TLS for anything else, and nothing to release
@@ -865,6 +870,7 @@ d_tests_smtp_corrupt_hello(void)
 
 /*
 d_tests_smtp_starttls_after
+  STARTTLS, after.
   Tests the following:
   - a TLS failure after the handshake is TLS, as one during it is, the
     kernel's status kept: in the EHLO that follows the handshake, and in a
@@ -1064,6 +1070,7 @@ d_tests_smtp_unjudged(void)
 
 /*
 d_tests_smtp_errors_from_tls_session
+  Errors from TLS sessions.
   Tests the following:
   - no session, or one that has not failed, leaves the result as given,
     and writes nothing
@@ -1259,6 +1266,7 @@ d_tests_smtp_dropped_sealed(void)
 
 /*
 d_tests_smtp_starttls_server
+  STARTTLS, server.
   Tests the following:
   - STARTTLS is listed with a context, and AUTH is not, in plaintext
   - what the client pipelined behind STARTTLS is discarded, unanswered
@@ -1420,6 +1428,7 @@ d_tests_smtp_sealed_refusal(
 
 /*
 d_tests_smtp_starttls_server_refusals
+  STARTTLS, server refusals.
   Tests the following:
   - STARTTLS before EHLO, or once TLS is up, is out of sequence: 503; and
     once it is up, the plaintext EHLO is forgotten, so MAIL before another
@@ -1550,6 +1559,7 @@ d_tests_smtp_server_breached(
 
 /*
 d_tests_smtp_starttls_server_failures
+  STARTTLS, server failures.
   Tests the following:
   - a TLS session the engine will not make: OUT_OF_MEMORY or TLS
   - a handshake the engine fails: TLS, the session released

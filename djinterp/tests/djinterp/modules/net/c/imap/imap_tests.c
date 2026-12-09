@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/modules/net/c/imap/imap_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./imap_tests.h"  // the suite
 // djinterp
@@ -17,8 +17,11 @@
 
 /*
 d_tests_imap
-  The suite's section: opens its module, then a test per case, which the
-case's checks land in. Returns whether every case held.
+  The suite's section: opens its module, then a test per case, which the case's
+  checks land in. Returns whether every case held.
+  Tests the following:
+  - every case of CASES, in order, each a test of its own: IMAP's vocabulary,
+    values, strings, responses, options and sessions
 */
 bool
 d_tests_imap(

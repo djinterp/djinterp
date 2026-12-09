@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/modules/net/c/smtp/smtp_tests_client.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./smtp_tests.h"  // the suite
 // djinterp
@@ -109,6 +109,7 @@ d_tests_smtp_pipelined_run(
 
 /*
 d_tests_smtp_client_script
+  Client, pipelined.
   Tests the following:
   - greeting, EHLO and AUTH PLAIN over an already-secure connection, its
     replies trickling in seven bytes at a time
@@ -190,6 +191,7 @@ d_tests_smtp_client_script(
 
 /*
 d_tests_smtp_client_cram
+  Client, CRAM-MD5.
   Tests the following:
   - CRAM-MD5 answers RFC 2195's own example: the challenge
     <1896.697170952@postoffice.reston.mci.net>, the user "tim" and the secret
@@ -258,6 +260,7 @@ d_tests_smtp_client_cram(
 
 /*
 d_tests_smtp_client_serial
+  Client, serial.
   Tests the following:
   - a server without EHLO gets HELO, and no extensions are assumed
   - without PIPELINING, commands go one at a time
@@ -332,14 +335,14 @@ d_tests_smtp_client_serial(
 
 /*
 d_tests_smtp_client_attach_with
-  Tests the following (decision 107 of the register):
+  attach_with, under decision 107 of the register. It runs past 75 lines because
+  one client runs through both scripted sessions.
+  Tests the following:
   - attach_with refuses NULL options and a malformed identity, leaving the
     client closed
-  - over a plaintext stream, with allow_insecure_auth, AUTH PLAIN goes out,
-    and hello(NULL) announces the identity the options gave
+  - over a plaintext stream, with allow_insecure_auth, AUTH PLAIN goes out, and
+    hello(NULL) announces the identity the options gave
   - plain attach afterwards takes AUTH in the clear as refused again
-  It runs past 75 lines because one client runs through both scripted
-sessions.
 */
 bool
 d_tests_smtp_client_attach_with(
@@ -448,6 +451,7 @@ d_tests_smtp_client_attach_with(
 
 /*
 d_tests_smtp_client_guards
+  Client, guards.
   Tests the following:
   - AUTH is refused on a plaintext channel, before anything is sent
   - CR and LF in a recipient cannot inject a command
@@ -563,6 +567,7 @@ d_tests_smtp_attached_afresh(
 
 /*
 d_tests_smtp_client_attach
+  Client, attach.
   Tests the following:
   - attach refuses a NULL client, a NULL connection, and one whose table
     lacks a required operation; and a client already attached
@@ -705,6 +710,7 @@ d_tests_smtp_breaks(
 
 /*
 d_tests_smtp_client_failures
+  Client, failures.
   Tests the following:
   - a write the peer resets is CLOSED, the reset kept as the cause
   - a write that fails otherwise is TRANSPORT, its error kept
@@ -860,6 +866,7 @@ d_tests_smtp_truncated_greeting(void)
 
 /*
 d_tests_smtp_client_replies
+  Client, replies.
   Tests the following:
   - a greeting longer than the line a client reads into is kept truncated,
     its code intact
@@ -1060,6 +1067,7 @@ d_tests_smtp_sent_as(
 
 /*
 d_tests_smtp_client_messages
+  Client, messages.
   Tests the following:
   - a message that opens with a dot has it doubled, and one that opens with
     a bare LF has it made CR LF: a message opens at a line's start
@@ -1124,6 +1132,7 @@ d_tests_smtp_client_messages(
 
 /*
 d_tests_smtp_client_batches
+  Client, batches.
   Tests the following:
   - a pipelined batch larger than one write is written as it fills, and
     nothing in it is lost or repeated

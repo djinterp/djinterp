@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/c/ssh/ssh_tests_channel.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./ssh_tests.h"  // corresponding header
 // djinterp
@@ -58,6 +58,7 @@ d_tests_ssh_lied_to(
 
 /*
 d_tests_ssh_read_promise
+  Read promise.
   Tests the following:
   - an engine read that claims success with no byte is a stalled transport:
     it fails the channel, keeping the status, and the session
@@ -108,6 +109,7 @@ d_tests_ssh_read_promise(
 
 /*
 d_tests_ssh_failure_kept
+  Failure kept.
   Tests the following:
   - a fatal status fails the channel and is kept in `failure`, whichever
     call it came from: a request's, an EOF's
@@ -176,6 +178,7 @@ d_tests_ssh_failure_kept(
 
 /*
 d_tests_ssh_failure_mild
+  Mild failures.
   Tests the following:
   - a status that is not fatal leaves the channel open, its session
     authenticated, and `failure` as it was, from a read or a request alike
@@ -249,6 +252,7 @@ d_tests_ssh_refused_read(
 
 /*
 d_tests_ssh_read_arguments
+  Read arguments.
   Tests the following:
   - a read without a channel, a buffer, or room, or of a stream that is
     neither, is refused before the engine is asked, its count zeroed

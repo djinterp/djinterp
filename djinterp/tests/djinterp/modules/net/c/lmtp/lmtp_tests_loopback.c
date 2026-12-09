@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/net/c/lmtp/lmtp_tests_loopback.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./lmtp_tests.h"  // the suite
 // std
@@ -251,6 +251,7 @@ d_tests_lmtp_options(
 
 /*
 d_tests_lmtp_loopback_tcp
+  Loopback, TCP.
   Tests the following:
   - an LMTP client and server over loopback TCP, on a port of the system's
   - the report and the server agree on each recipient: two delivered, one
@@ -351,6 +352,7 @@ d_tests_lmtp_socket_path(
 
 /*
 d_tests_lmtp_loopback_unix
+  Loopback, unix-domain.
   Tests the following:
   - the same round over a unix-domain socket: the options' `local` makes
     `host` its path, and no port is asked for
@@ -458,6 +460,7 @@ d_tests_lmtp_loopback_unix(
 
 /*
 d_tests_lmtp_loopback_smtp_server
+  Loopback, an SMTP server.
   Tests the following:
   - an LMTP client against an SMTP server: LHLO is refused, and the
     connect is, with the server's 500 in the client's reply

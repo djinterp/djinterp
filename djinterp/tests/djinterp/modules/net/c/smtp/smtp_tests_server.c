@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/net/c/smtp/smtp_tests_server.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./smtp_tests.h"  // the suite
 // std
@@ -55,6 +55,7 @@ static const char SCRIPTED_REPLIES[] =
 
 /*
 d_tests_smtp_server_script
+  Server, scripted.
   Tests the following:
   - the greeting and the EHLO list (no STARTTLS or AUTH without their
                                     prerequisites)
@@ -211,6 +212,7 @@ d_tests_smtp_serve_text(
 
 /*
 d_tests_smtp_server_auth
+  Server, AUTH.
   Tests the following:
   - over an encrypted session AUTH is offered; a wrong password draws 535
     and LOGIN's prompts lead to 235; a second AUTH draws 503
@@ -328,6 +330,7 @@ d_tests_smtp_long_answer(void)
 
 /*
 d_tests_smtp_server_sasl_ends
+  Server, SASL ends.
   Tests the following:
   - a client that cancels AUTH with "*" draws 501 5.7.0, and the session
     goes on
@@ -477,6 +480,7 @@ d_tests_smtp_refused_parts(
 
 /*
 d_tests_smtp_server_arguments
+  Server, arguments.
   Tests the following:
   - a NULL or incomplete connection, a NULL configuration or handler are
     refused before anything is written
@@ -554,6 +558,7 @@ d_tests_smtp_server_arguments(
 
 /*
 d_tests_smtp_server_contexts
+  Server, contexts.
   Tests the following:
   - a context made for a client is refused before anything is written, and
     so is one never made, whatever its plan says
@@ -730,6 +735,7 @@ d_tests_smtp_protocol_mid_sasl(void)
 
 /*
 d_tests_smtp_server_failures
+  Server, failures.
   Tests the following:
   - a client that hangs up without QUIT ends the session CLOSED, and one
     that stalls ends it TIMED_OUT

@@ -8,17 +8,21 @@
 * path:      /tests/djinterp/modules/net/c/curl/curl_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./curl_tests.h"  // the suite
 
 
 /*
 d_tests_curl
-  The suite's section: opens its module, then a test per case, which the
-case's checks land in. libcurl's global state is set up first, before the
-peers' threads start, as libcurl asks where its initialization isn't
-thread-safe. Returns whether every case held.
+  The suite's section: opens its module, then a test per case, which the case's
+  checks land in. libcurl's global state is set up first, before the peers'
+  threads start, as libcurl asks where its initialization isn't thread-safe.
+  Returns whether every case held.
+  Tests the following:
+  - every case of CASES, in order, each a test of its own: the HTTP version
+    asked for, and the one a response came in
+  - a case whose libcurl lacks what it needs is a skipped test
 */
 bool
 d_tests_curl(

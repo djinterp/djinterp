@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/net/c/net_tests_stream.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./net_tests.h"  // corresponding header
 // djinterp
@@ -139,9 +139,10 @@ static const struct dj_net_connection_vtable PARTIAL_OPERATIONS =
 
 /*
 d_tests_net_dispatch_edges
-  The refusal half of d_tests_net_dispatch: NULL and incomplete
-connections and NULL buffers are refused, and zero-byte requests are
-answered without reaching the backend.
+  The refusal half of d_tests_net_dispatch.
+  Tests the following:
+  - NULL and incomplete connections, and NULL buffers, are refused
+  - zero-byte requests are answered without reaching the backend
 */
 static
 bool
@@ -204,6 +205,7 @@ d_tests_net_dispatch_edges(
 
 /*
 d_tests_net_dispatch
+  Dispatch.
   Tests the following:
   - init adopts a complete table, and refuses an incomplete one or NULL
   - a backend claiming more than it was asked for is held to UNKNOWN
@@ -255,6 +257,7 @@ d_tests_net_dispatch(
 
 /*
 d_tests_net_complete
+  Completeness.
   Tests the following:
   - a connection whose table init adopted is complete
   - NULL is not, nor is a connection whose init refused its table, nor one
@@ -307,8 +310,10 @@ d_tests_net_complete(
 
 /*
 d_tests_net_lifetime_end
-  The ending half of d_tests_net_lifetime: close repeats safely, and
-destroy closes, then releases through the table when it can.
+  The ending half of d_tests_net_lifetime.
+  Tests the following:
+  - close repeats safely
+  - destroy closes, then releases through the table when it can
 */
 static
 bool
@@ -403,6 +408,7 @@ d_tests_net_endpoints_unknown(
 
 /*
 d_tests_net_lifetime
+  Lifetime.
   Tests the following:
   - shutdown reaches a backend, defaults to success, and validates modes
   - endpoints are reported when known, each through its own query, and
@@ -470,6 +476,7 @@ d_tests_net_lifetime(
 
 /*
 d_tests_net_available
+  Available.
   Tests the following:
   - a backend's count is reported, and follows its input
   - a backend without the operation, an unusable connection, and a NULL
@@ -548,8 +555,10 @@ d_tests_net_available(
 
 /*
 d_tests_net_write_stops
-  The stopping half of d_tests_net_exact_writes: a stalled connection, and a
-failing one, end the write with the bytes written so far counted.
+  The stopping half of d_tests_net_exact_writes.
+  Tests the following:
+  - a stalled connection ends the write, the bytes written so far counted
+  - a failing connection ends it the same way
 */
 static
 bool
@@ -600,8 +609,10 @@ d_tests_net_write_stops(
 
 /*
 d_tests_net_exact_writes
-  The write half of d_tests_net_exact: short writes are looped over until
-the whole buffer is taken; stops are d_tests_net_write_stops's.
+  The write half of d_tests_net_exact.
+  Tests the following:
+  - short writes are looped over until the whole buffer is taken
+  - stops are d_tests_net_write_stops's
 */
 static
 bool
@@ -649,8 +660,10 @@ d_tests_net_exact_writes(
 
 /*
 d_tests_net_read_stops
-  The stopping half of d_tests_net_exact: a stream ending early, and one
-failing, stop the read with the bytes read so far counted.
+  The stopping half of d_tests_net_exact.
+  Tests the following:
+  - a stream ending early stops the read, the bytes read so far counted
+  - a failing stream stops it the same way
 */
 static
 bool
@@ -702,6 +715,7 @@ d_tests_net_read_stops(
 
 /*
 d_tests_net_exact
+  Exact transfers.
   Tests the following:
   - read_exactly loops over short reads until the request is met
   - NULL connections are refused, and zero-byte requests succeed
@@ -768,9 +782,11 @@ d_tests_net_exact(
 
 /*
 d_tests_net_pumps
-  The pump half of d_tests_net_bulk: pump copies a stream across short
-reads and short writes, reports a sink that stops taking bytes as CLOSED
-with what it did take counted, and refuses NULL.
+  The pump half of d_tests_net_bulk.
+  Tests the following:
+  - pump copies a stream across short reads and short writes
+  - a sink that stops taking bytes is reported CLOSED, what it took counted
+  - NULL is refused
 */
 static
 bool
@@ -842,8 +858,11 @@ d_tests_net_pumps(
 
 /*
 d_tests_net_read_all_stops
-  The stopping half of d_tests_net_bulk: a full sink, a failing stream,
-and a sink with no write function each end read_all.
+  The stopping half of d_tests_net_bulk.
+  Tests the following:
+  - a full sink ends read_all
+  - a failing stream ends it
+  - a sink with no write function ends it
 */
 static
 bool
@@ -903,6 +922,7 @@ d_tests_net_read_all_stops(
 
 /*
 d_tests_net_bulk
+  Bulk transfers.
   Tests the following:
   - read_all drains a stream into a sink across short reads
   - full sinks, failures, and NULL sinks (d_tests_net_read_all_stops)
@@ -993,8 +1013,10 @@ d_tests_net_frame_out(
 
 /*
 d_tests_net_frame_refusals
-  The refusing half of d_tests_net_frame_reads: a buffer too small for the
-declared length, and a header cut short, are refused.
+  The refusing half of d_tests_net_frame_reads.
+  Tests the following:
+  - a buffer too small for the declared length is refused
+  - a header cut short is refused
 */
 static
 bool
@@ -1051,9 +1073,11 @@ d_tests_net_frame_refusals(
 
 /*
 d_tests_net_frame_reads
-  The reading half of d_tests_net_frames: a frame larger than one chunk
-goes out in two writes and comes back whole; a stream torn mid-payload
-reports the declared length. Refusals are d_tests_net_frame_refusals's.
+  The reading half of d_tests_net_frames.
+  Tests the following:
+  - a frame larger than one chunk goes out in two writes and comes back whole
+  - a stream torn mid-payload reports the declared length
+  - refusals are d_tests_net_frame_refusals's
 */
 static
 bool
@@ -1124,7 +1148,9 @@ d_tests_net_frame_reads(
 
 /*
 d_tests_net_frame_ceiling
-  A frame over the ceiling is refused before anything is written.
+  A frame over the ceiling.
+  Tests the following:
+  - it is refused before anything is written
 */
 static
 bool
@@ -1158,6 +1184,7 @@ d_tests_net_frame_ceiling(
 
 /*
 d_tests_net_frames
+  Frames.
   Tests the following:
   - a small frame is one write of a big-endian length and its payload
   - an empty frame is a bare header
@@ -1228,9 +1255,11 @@ d_tests_net_frames(
 
 /*
 d_tests_net_frame_sink_stops
-  The stopping half of d_tests_net_frames_sink: a length over the ceiling
-is refused before the sink sees a byte, a full sink ends the frame, and a
-sink with no write function is refused.
+  The stopping half of d_tests_net_frames_sink.
+  Tests the following:
+  - a length over the ceiling is refused before the sink sees a byte
+  - a full sink ends the frame
+  - a sink with no write function is refused
 */
 static
 bool
@@ -1299,6 +1328,7 @@ d_tests_net_frame_sink_stops(
 
 /*
 d_tests_net_frames_sink
+  Frames to a sink.
   Tests the following:
   - a frame of several chunks reaches a sink whole, across short reads
   - ceilings, full sinks, and NULL sinks (d_tests_net_frame_sink_stops)

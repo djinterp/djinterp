@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/modules/net/c/curl/curl_tests_version.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./curl_tests.h"  // the suite
 // std
@@ -169,7 +169,9 @@ d_tests_curl_get(
 /*
 d_tests_curl_has_http2
   Whether this run can speak HTTP/2 through libcurl; the version tests skip
-where it can't, with the reason.
+  where it can't, with the reason.
+  Tests the following:
+  - a libcurl without HTTP/2 makes the calling test a skipped one
 */
 static
 bool
@@ -232,6 +234,7 @@ d_tests_curl_exchange(
 
 /*
 d_tests_curl_options_default
+  The default version.
   Tests the following:
   - d_curl_options_init leaves the HTTP version to libcurl
 */
@@ -255,6 +258,7 @@ d_tests_curl_options_default(
 
 /*
 d_tests_curl_version_refused
+  An unlisted version.
   Tests the following:
   - an http_version the enum doesn't list is INVALID_ARGUMENT, with or
     without libcurl, and nothing is sent: the URL's port has no listener
@@ -304,6 +308,7 @@ d_tests_curl_version_refused(
 
 /*
 d_tests_curl_without_http2
+  HTTP/2 without its support.
   Tests the following:
   - without libcurl, a transfer asking for HTTP/2 is UNSUPPORTED
   - with a libcurl lacking HTTP/2, it is UNSUPPORTED_PROTOCOL, before a byte
@@ -353,6 +358,7 @@ d_tests_curl_without_http2(
 
 /*
 d_tests_curl_prior_knowledge
+  HTTP/2 by prior knowledge.
   Tests the following:
   - HTTP_2_PRIOR_KNOWLEDGE in the clear opens with HTTP/2's preface, no
     HTTP/1 request first
@@ -417,6 +423,7 @@ d_tests_curl_prior_knowledge(
 
 /*
 d_tests_curl_upgrade
+  HTTP/2 by an upgrade.
   Tests the following:
   - HTTP_2 in the clear sends an HTTP/1.1 request asking to upgrade to h2c
   - a server that takes the upgrade answers it over HTTP/2, and the result
@@ -475,6 +482,7 @@ d_tests_curl_upgrade(
 
 /*
 d_tests_curl_upgrade_declined
+  An upgrade declined.
   Tests the following:
   - HTTP_2 in the clear, to a server that speaks only HTTP/1.1, falls back:
     the transfer completes over HTTP/1.1, and the result says so
@@ -527,6 +535,7 @@ d_tests_curl_upgrade_declined(
 
 /*
 d_tests_curl_http1_only
+  HTTP/1.1 only.
   Tests the following:
   - HTTP_1_1, to a server that speaks HTTP/2, never asks for it: no
     preface, no upgrade, and the result says HTTP/1.1
@@ -582,6 +591,7 @@ d_tests_curl_http1_only(
 
 /*
 d_tests_curl_http1_0
+  HTTP/1.0.
   Tests the following:
   - HTTP_1_0 sends an HTTP/1.0 request, and the result says HTTP/1.0 for
     the HTTP/1.0 answer
@@ -634,6 +644,7 @@ d_tests_curl_http1_0(
 
 /*
 d_tests_curl_tls_only_in_clear
+  HTTP/2 over TLS, in the clear.
   Tests the following:
   - HTTP_2_TLS over a URL in the clear asks for nothing: HTTP/1.1, no
     upgrade, though the server would take one
@@ -683,6 +694,7 @@ d_tests_curl_tls_only_in_clear(
 
 /*
 d_tests_curl_default_in_clear
+  Libcurl's choice, in the clear.
   Tests the following:
   - DEFAULT over a URL in the clear is HTTP/1.1 with no upgrade, libcurl's
     own choice from 7.62
@@ -733,6 +745,7 @@ d_tests_curl_default_in_clear(
 
 /*
 d_tests_curl_prior_knowledge_refused
+  Prior knowledge refused.
   Tests the following:
   - HTTP_2_PRIOR_KNOWLEDGE to a server that speaks only HTTP/1.1 fails: the
     server answers HTTP/2's preface as a bad HTTP/1 request, and libcurl,
@@ -784,6 +797,7 @@ d_tests_curl_prior_knowledge_refused(
 
 /*
 d_tests_curl_without_http3
+  HTTP/3 without its support.
   Tests the following:
   - without libcurl, a transfer asking for HTTP/3 is UNSUPPORTED
   - with a libcurl lacking HTTP/3, HTTP_3 and HTTP_3_ONLY are each
@@ -844,11 +858,12 @@ d_tests_curl_without_http3(
 
 /*
 d_tests_curl_http3_server
-  Tests the following, against the server DJINTERP_TEST_CURL_HTTP3_URL
-names:
+  HTTP/3 against the server DJINTERP_TEST_CURL_HTTP3_URL names.
+  Tests the following:
   - HTTP_3_ONLY gets its 200 over HTTP/3, and the result says HTTP/3
   - HTTP_3, which may fall back, gets it over HTTP/3 too from a server that
     answers QUIC
+  - a libcurl without HTTP/3, or no server named, is a skipped test
 */
 bool
 d_tests_curl_http3_server(
@@ -925,11 +940,11 @@ d_tests_curl_http3_server(
 
 /*
 d_tests_curl_http3_in_clear
-  Tests the following, where libcurl has HTTP/3:
-  - HTTP_3 over a URL in the clear is HTTP/1.1: QUIC is TLS's own, so there
-    is nothing to race, and nothing HTTP/2's is asked for either
-  - HTTP_3_ONLY over a URL in the clear fails before any connection: the
-    peer never sees a request
+  HTTP/3 asked for over a URL in the clear, where libcurl has HTTP/3.
+  Tests the following:
+  - HTTP_3 is HTTP/1.1: QUIC is TLS's own, so there is nothing to race, and
+    nothing HTTP/2's is asked for either
+  - HTTP_3_ONLY fails before any connection: the peer never sees a request
 */
 bool
 d_tests_curl_http3_in_clear(

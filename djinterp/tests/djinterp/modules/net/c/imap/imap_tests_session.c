@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/modules/net/c/imap/imap_tests_session.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./imap_tests.h"  // the suite
 // std
@@ -376,6 +376,7 @@ d_tests_imap_client_close(
 
 /*
 d_tests_imap_session_client
+  A client's commands.
   Tests the following:
   - tags, keywords, astrings, mailbox names, STATUS items, sequence sets,
     flags, dates and a literal's prefix, written in turn, make exactly the
@@ -1300,6 +1301,7 @@ d_tests_imap_session_learned(
 
 /*
 d_tests_imap_session_stream
+  A session over a stream.
   Tests the following:
   - a client built from the kernel's parts carries a session through over
     a stream that delivers the server's side seven octets at a time

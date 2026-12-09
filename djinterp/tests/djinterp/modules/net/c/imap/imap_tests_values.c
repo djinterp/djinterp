@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/net/c/imap/imap_tests_values.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./imap_tests.h"  // the suite
 // djinterp
@@ -338,7 +338,10 @@ d_tests_imap_seqset_written(
 
 /*
 d_tests_imap_seqset_room
-  Measuring, too little room, NULL arguments, and writing nothing.
+  Writing a sequence set into the room given.
+  Tests the following:
+  - every range is counted whatever the room, and too little room writes nothing
+  - no ranges, and NULL arguments, are refused
 */
 static
 bool
@@ -421,8 +424,11 @@ static const struct dj_tests_imap_member_case MEMBERS[] =
 
 /*
 d_tests_imap_seqset_members
-  Membership: "*" resolves to the largest number in use, a reversed range
-holds what lies between its bounds, and a NULL set holds nothing.
+  Membership of a sequence set.
+  Tests the following:
+  - "*" resolves to the largest number in use
+  - a reversed range holds what lies between its bounds (4:2 is 2:4)
+  - a NULL set holds nothing
 */
 static
 bool
@@ -471,6 +477,7 @@ d_tests_imap_seqset_members(
 
 /*
 d_tests_imap_seqset
+  Sequence sets.
   Tests the following:
   - sets parse to their ranges and are written back the same
   - leading zeros are taken; 0, numbers past 32 bits and malformed sets
@@ -560,6 +567,7 @@ d_tests_imap_rendered(
 
 /*
 d_tests_imap_dates
+  Dates and times.
   Tests the following:
   - Unix times convert to local times, in any zone, across 0000 to 9999
   - local times convert back, a leap second being the next minute's first
@@ -621,6 +629,7 @@ d_tests_imap_dates(
 
 /*
 d_tests_imap_date_parsing
+  Parsing dates.
   Tests the following:
   - SEARCH dates and date-times parse in each form IMAP allows
   - impossible dates and times are RANGE, and malformed ones MALFORMED

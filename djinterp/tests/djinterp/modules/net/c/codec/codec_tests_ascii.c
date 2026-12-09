@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/net/c/codec/codec_tests_ascii.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./codec_tests.h"  // the suite
 // std
@@ -84,6 +84,7 @@ d_tests_codec_class_holds(
 
 /*
 d_tests_codec_ascii_classes
+  ASCII classes.
   Tests the following:
   - for every octet, 0 to 255: digit, letter, letter-or-digit, blank and
     space as the ASCII table has them, and folding only of the 26 capitals;
@@ -111,6 +112,7 @@ d_tests_codec_ascii_classes(
 
 /*
 d_tests_codec_ascii_compare
+  ASCII comparison.
   Tests the following:
   - spans compare equal ignoring ASCII case, and only ASCII case
   - a span equals a string only when both end together; a NUL inside the
@@ -215,6 +217,7 @@ d_tests_codec_trims_to(
 
 /*
 d_tests_codec_ascii_trim
+  ASCII trimming.
   Tests the following:
   - trimming drops blanks from both ends and keeps the inner ones
   - trimming spaces drops line breaks too; neither drops a vertical tab
@@ -282,6 +285,7 @@ d_tests_codec_trims_to_end(
 
 /*
 d_tests_codec_ascii_edges
+  ASCII edges.
   Tests the following:
   - a broken span matches nothing on either side of a comparison
   - the first character counts, in each comparison

@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/net/c/imap/imap_tests_options.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./imap_tests.h"  // the suite
 // djinterp
@@ -272,8 +272,10 @@ static const struct dj_tests_imap_auth_case CHOICES[] =
 
 /*
 d_tests_imap_tags_counter
-  The counter: zero-padded to four digits, widening past 9999, and wrapping
-after 4294967295 to 1.
+  The tagger's counter.
+  Tests the following:
+  - tags are zero-padded to four digits, widening past 9999
+  - the counter wraps after 4294967295 to 1
 */
 static
 bool
@@ -328,7 +330,10 @@ d_tests_imap_tags_counter(
 
 /*
 d_tests_imap_tags_refusals
-  Prefixes a tag may not hold, and NULL or corrupt arguments.
+  What a tagger refuses.
+  Tests the following:
+  - prefixes a tag may not hold: ASTRING-CHARs but +, up to eight
+  - NULL and a corrupt tagger
 */
 static
 bool
@@ -387,6 +392,7 @@ d_tests_imap_tags_refusals(
 
 /*
 d_tests_imap_tags
+  Tags.
   Tests the following:
   - an empty prefix is "A", and tags count from 0001
   - the counter widens past 9999 and wraps after 4294967295
@@ -476,7 +482,10 @@ d_tests_imap_options_row(
 
 /*
 d_tests_imap_options_credentials
-  A NUL in any of the four credentials, and a NULL block, are refused.
+  The options' credentials.
+  Tests the following:
+  - a NUL in any of the four credentials is refused
+  - a NULL block is refused
 */
 static
 bool
@@ -515,8 +524,11 @@ d_tests_imap_options_credentials(
 
 /*
 d_tests_imap_options_ports
-  The port to connect to, explicit or the mode's default, and 0 for what is
-out of range; and the modes' default ports.
+  The port to connect to.
+  Tests the following:
+  - an explicit port, else the mode's default
+  - 0 for a port or a mode out of range
+  - the modes' defaults: 993 for implicit TLS, 143 otherwise
 */
 static
 bool
@@ -575,6 +587,7 @@ d_tests_imap_options_ports(
 
 /*
 d_tests_imap_options
+  Options.
   Tests the following:
   - init zeroes every field, the secure defaults, and ignores NULL
   - validate's every check, one change at a time
@@ -664,6 +677,7 @@ d_tests_imap_auth_row(
 
 /*
 d_tests_imap_auth_select
+  Choosing a mechanism.
   Tests the following:
   - the strongest permitted, supported and advertised mechanism the
     credentials serve is chosen, in imap.h's order

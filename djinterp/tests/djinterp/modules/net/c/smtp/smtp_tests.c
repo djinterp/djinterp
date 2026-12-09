@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/net/c/smtp/smtp_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./smtp_tests.h"  // the suite
 // djinterp
@@ -75,8 +75,12 @@ static const struct dj_tests_smtp_case CASES[] =
 
 /*
 d_tests_smtp
-  The suite's section: opens its module, then a test per case, which the
-case's checks land in. Returns whether every case held.
+  The suite's section: opens its module, then a test per case, which the case's
+  checks land in. Returns whether every case held.
+  Tests the following:
+  - every case of the suite's table, in order, each a test of its own: SMTP's
+    client, server and reader, over a scripted peer and a TLS loopback
+  - without an engine or certificates, the TLS loopback is a skipped test
 */
 bool
 d_tests_smtp(

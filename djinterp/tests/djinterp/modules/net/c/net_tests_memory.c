@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/net/c/net_tests_memory.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./net_tests.h"  // corresponding header
 // std
@@ -40,8 +40,10 @@ d_tests_net_memory_is(
 
 /*
 d_tests_net_pipe_refusals
-  The refusing half of d_tests_net_pipes: init refuses what it cannot
-use, and leaves the pipe as it was; an unknown end is NULL.
+  The refusing half of d_tests_net_pipes.
+  Tests the following:
+  - init refuses what it cannot use, and leaves the pipe as it was
+  - an unknown end is NULL
 */
 static
 bool
@@ -147,9 +149,11 @@ d_tests_net_pipe_chunked(
 
 /*
 d_tests_net_pipe_limits
-  A full ring takes nothing more until read from; a chunk limit cuts both
-reads and writes short, a limit of one byte to one byte
-(d_tests_net_pipe_chunked).
+  A pipe's limits.
+  Tests the following:
+  - a full ring takes nothing more until read from
+  - a chunk limit cuts both reads and writes short, a limit of one byte to one
+    byte (d_tests_net_pipe_chunked)
 */
 static
 bool
@@ -215,8 +219,11 @@ d_tests_net_pipe_limits(
 
 /*
 d_tests_net_pipe_wrap
-  Writes and reads in sizes that never divide the ring, so every byte
-offset of it is crossed, and the stream read must equal the one written.
+  A ring crossed at every offset.
+  Tests the following:
+  - writes and reads in sizes that never divide the ring cross every byte offset
+    of it
+  - the stream read equals the one written
 */
 static
 bool
@@ -328,6 +335,7 @@ d_tests_net_pipe_framing(
 
 /*
 d_tests_net_pipes
+  Pipes.
   Tests the following:
   - init refuses NULLs and zero capacities; unknown ends are NULL
     (d_tests_net_pipe_refusals)
@@ -570,6 +578,7 @@ d_tests_net_pipe_closed(
 
 /*
 d_tests_net_pipe_ends
+  Pipe ends.
   Tests the following:
   - half-closes, in each direction (d_tests_net_pipe_halves)
   - a closed end reads and writes CLOSED, cannot count, and shuts down
@@ -607,8 +616,11 @@ d_tests_net_pipe_ends(
 
 /*
 d_tests_net_memory_writes
-  The writing half of d_tests_net_memory: a sink takes what it can, a
-short one reports the peer gone, and a NULL one discards.
+  The writing half of d_tests_net_memory.
+  Tests the following:
+  - a sink takes what it can
+  - a short one reports the peer gone
+  - a NULL one discards
 */
 static
 bool
@@ -702,9 +714,12 @@ d_tests_net_memory_afresh(
 
 /*
 d_tests_net_memory_reads
-  The reading half of d_tests_net_memory: reads follow the input in
-chunks, end the stream at its end, or stall there when asked to; a stream
-made again over new input starts it afresh, unlimited and ending at its end.
+  The reading half of d_tests_net_memory.
+  Tests the following:
+  - reads follow the input in chunks
+  - they end the stream at its end, or stall there when asked to
+  - a stream made again over new input starts it afresh, unlimited and ending at
+    its end
 */
 static
 bool
@@ -769,6 +784,7 @@ d_tests_net_memory_reads(
 
 /*
 d_tests_net_memory
+  Memory streams.
   Tests the following:
   - reads follow the input, cut by the chunk limit, and end the stream at
     its end, or would block there when asked to (d_tests_net_memory_reads)

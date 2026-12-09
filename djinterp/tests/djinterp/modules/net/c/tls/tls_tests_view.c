@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/c/tls/tls_tests_view.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./tls_tests.h"  // corresponding header
 // std
@@ -64,6 +64,7 @@ d_tests_tls_view_is(
 
 /*
 d_tests_tls_view_transfers
+  View transfers.
   Tests the following:
   - write_all and read_exactly carry bytes through the two views
   - a frame written to one view is read whole from the other
@@ -131,6 +132,7 @@ d_tests_tls_view_transfers(
 
 /*
 d_tests_tls_view_ends
+  View ends.
   Tests the following:
   - the peer's close_notify is the end of the stream, a count of 0 without
     an error, on every read
@@ -245,6 +247,7 @@ d_tests_tls_view_mock(
 
 /*
 d_tests_tls_view_failures
+  View failures.
   Tests the following:
   - a transport whose read fails surfaces through the view as its own
     error, a timeout here, rather than as TLS's
@@ -340,6 +343,7 @@ d_tests_tls_view_closed_once(void)
 
 /*
 d_tests_tls_view_ownership
+  View ownership.
   Tests the following:
   - closing a view sends close_notify, which the peer reads
   - a session borrows its transport: closing the view leaves it open
@@ -438,6 +442,7 @@ d_tests_tls_view_failed_shutdown(void)
 
 /*
 d_tests_tls_view_shutdown
+  View shutdown.
   Tests the following:
   - shutting down WRITE sends close_notify, which the peer reads, then shuts
     the transport's sending down, and later writes report a closed
@@ -507,6 +512,7 @@ d_tests_tls_view_shutdown(
 
 /*
 d_tests_tls_view_destroyed
+  Destroyed views.
   Tests the following:
   - a destroyed session is a closed connection: it reads, writes and shuts
     down nothing, has no address, and closes without trouble
@@ -554,6 +560,7 @@ d_tests_tls_view_destroyed(
 
 /*
 d_tests_tls_view_endpoints
+  View endpoints.
   Tests the following:
   - a view's addresses are its transport's: the scripted connection's
     remote one, and none where the transport has none
@@ -635,6 +642,7 @@ d_tests_tls_nested_handshake(
 
 /*
 d_tests_tls_nested
+  TLS over TLS.
   Tests the following:
   - a session runs over another session's view: TLS inside TLS shakes
     hands and carries 20,000 bytes, the outer pair carrying the inner's

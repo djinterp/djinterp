@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/c/pop/pop_tests_read.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./pop_tests.h"  // the suite
 // djinterp
@@ -114,6 +114,7 @@ d_tests_pop_converse(
 
 /*
 d_tests_pop_read_pieces
+  Lines in pieces.
   Tests the following:
   - status lines, a body, and a line pipelined after it are read alike
     whole and in pieces of 1, 2, 3 and 7 bytes
@@ -200,6 +201,7 @@ d_tests_pop_body_at_end(void)
 
 /*
 d_tests_pop_read_body
+  Bodies and long lines.
   Tests the following:
   - a body the stream ends inside is CLOSED, keeping what was decoded
   - a line too long for the reader is refused once, and reading resumes at
@@ -282,6 +284,7 @@ d_tests_pop_read_body(
 
 /*
 d_tests_pop_read_strict
+  Strictness.
   Tests the following:
   - a reader that is not strict ends a line at a bare LF
   - a strict one refuses such a line as MALFORMED, consumed, and reads on
@@ -390,6 +393,7 @@ d_tests_pop_stalled_body(
 
 /*
 d_tests_pop_read_stalls
+  Stalls.
   Tests the following:
   - an empty pipe is WOULD_BLOCK, kept as the cause, and so is half a line
   - the rest of the line completes it
@@ -489,6 +493,7 @@ static const struct dj_tests_pop_step FAILURES[] =
 
 /*
 d_tests_pop_read_failures
+  Read failures.
   Tests the following:
   - bytes that come with an error are kept, and the line they complete is
     read; the error is kept as the read's report
@@ -613,6 +618,7 @@ d_tests_pop_read_nulls(
 
 /*
 d_tests_pop_read_refusals
+  Read refusals.
   Tests the following:
   - init makes a reader new whatever it held: cfg_pop.h's strictness,
     nothing discarding or buffered, and D_NET_OK as its cause

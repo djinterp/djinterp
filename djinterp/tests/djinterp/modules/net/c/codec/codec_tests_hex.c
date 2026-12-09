@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/net/c/codec/codec_tests_hex.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./codec_tests.h"  // the suite
 // std
@@ -53,6 +53,7 @@ d_tests_codec_value_holds(
 
 /*
 d_tests_codec_hex_digits
+  hex digits.
   Tests the following:
   - every octet's value as a digit, of either case, or -1, and whether it is
     one
@@ -102,6 +103,7 @@ d_tests_codec_hex_digits(
 
 /*
 d_tests_codec_hex_strings
+  hex strings.
   Tests the following:
   - every octet encodes, in each case, and decodes back from either
   - an odd count, or a character that is no digit, is refused, writing
@@ -185,6 +187,7 @@ d_tests_codec_hex_strings(
 
 /*
 d_tests_codec_hex_buffers
+  hex buffers.
   Tests the following:
   - a call with no buffer measures, encoding and decoding
   - a buffer too small is refused, the length still reported, an encode's
@@ -405,6 +408,7 @@ d_tests_codec_hex_edges_decode(void)
 
 /*
 d_tests_codec_hex_edges
+  hex edges.
   Tests the following:
   - no octets, and no text, are no error: an empty string, no octets
   - missing octets, text, or buffers said to have room are refused

@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/net/c/starttls/starttls_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./starttls_tests.h"  // the suite
 // djinterp
@@ -115,9 +115,13 @@ d_tests_starttls_run_cases(
 
 /*
 d_tests_starttls
-  The suite's section: arms the watchdog, opens its module, then a test
-per case; the OpenSSL-family engine's tests run only once their setup
-succeeds, and are a skipped test otherwise.
+  The suite's section: arms the watchdog, opens its module, then a test per
+  case.
+  Tests the following:
+  - every case, in order, each a test of its own: the upgrade of a plain session
+    over the scripted peer's toy engine, and over TCP
+  - the OpenSSL-family engine's cases, once their setup succeeds, and a skipped
+    test otherwise
 */
 bool
 d_tests_starttls(

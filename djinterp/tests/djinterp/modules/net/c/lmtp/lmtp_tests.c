@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/net/c/lmtp/lmtp_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./lmtp_tests.h"  // the suite
 // djinterp
@@ -45,8 +45,11 @@ static const struct dj_tests_lmtp_case CASES[] =
 
 /*
 d_tests_lmtp
-  The suite's section: opens its module, then a test per case, which the
-case's checks land in. Returns whether every case held.
+  The suite's section: opens its module, then a test per case, which the case's
+  checks land in. Returns whether every case held.
+  Tests the following:
+  - every case of the suite's table, in order, each a test of its own: LMTP's
+    client and server, over a scripted peer and a loopback
 */
 bool
 d_tests_lmtp(

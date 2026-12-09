@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/c/pop/pop_tests_send.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./pop_tests.h"  // the suite
 // djinterp
@@ -81,6 +81,7 @@ d_tests_pop_refuse(
 
 /*
 d_tests_pop_from_net
+  Errors from net.
   Tests the following:
   - every dj_net_error becomes the error net.h's rules give it
   - a value outside the enum is TRANSPORT
@@ -138,8 +139,10 @@ d_tests_pop_from_net(
 
 /*
 d_tests_pop_send_pipe
-  The pipe half of d_tests_pop_send: a write limit of 3 bytes cuts every
-write short, and the whole line still arrives at the other end.
+  The pipe half of d_tests_pop_send.
+  Tests the following:
+  - a write limit of 3 bytes cuts every write short
+  - the whole line still arrives at the other end
 */
 static
 bool
@@ -188,6 +191,7 @@ d_tests_pop_send_pipe(
 
 /*
 d_tests_pop_send
+  Sending.
   Tests the following:
   - a command and then responses, with and without text, reach the memory
     stream's sink exactly as the formatters write them
@@ -246,8 +250,10 @@ d_tests_pop_send(
 
 /*
 d_tests_pop_send_full
-  The pipe half of d_tests_pop_send_failures: a ring with room for 4
-bytes takes the start of a line, and then the send would block.
+  The pipe half of d_tests_pop_send_failures.
+  Tests the following:
+  - a ring with room for 4 bytes takes the start of a line
+  - the send then would block
 */
 static
 bool
@@ -290,6 +296,7 @@ d_tests_pop_send_full(
 
 /*
 d_tests_pop_send_failures
+  Send failures.
   Tests the following:
   - a NULL connection is INVALID_ARGUMENT, but only after the line is
     checked: a malformed command is MALFORMED first

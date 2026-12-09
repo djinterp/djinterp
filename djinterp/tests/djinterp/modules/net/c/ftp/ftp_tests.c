@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/net/c/ftp/ftp_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./ftp_tests.h"  // the suite
 // std
@@ -2104,7 +2104,10 @@ static const struct dj_tests_ftp_case D_TESTS_FTP_CASES[] =
 /*
 d_tests_ftp
   The suite's section: opens module ftp, then a test per named row of
-D_TESTS_FTP_CASES. True if every check passed.
+  D_TESTS_FTP_CASES. True if every check passed.
+  Tests the following:
+  - every row of D_TESTS_FTP_CASES, in order, each a test of its own, over the
+    scripted transport and loopback sockets
 */
 bool
 d_tests_ftp(

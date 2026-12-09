@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/modules/net/c/sftp/sftp_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./sftp_tests.h"  // the suite
 // std
@@ -3175,9 +3175,11 @@ static const struct dj_tests_sftp_case D_TESTS_SFTP_CASES[] =
 /*
 d_tests_sftp
   The suite's section: opens module sftp, then a test per named row of
-D_TESTS_SFTP_CASES; the integration test is skipped where SFTP_TEST_* do not
-name a server. A peer that vanishes is a failed check, not a dead run, so
-SIGPIPE is ignored. True if every check passed.
+  D_TESTS_SFTP_CASES. A peer that vanishes is a failed check, not a dead run, so
+  SIGPIPE is ignored. True if every check passed.
+  Tests the following:
+  - every row of D_TESTS_SFTP_CASES, in order, each a test of its own
+  - the integration test, skipped where SFTP_TEST_* do not name a server
 */
 bool
 d_tests_sftp(

@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/c/http/http_tests_vocabulary.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./http_tests.h"  // the suite
 // djinterp
@@ -208,6 +208,7 @@ d_tests_http_text(
 
 /*
 d_tests_http_methods
+  Methods.
   Tests the following:
   - every case of METHOD_CASES: registered names, case-sensitivity,
     extension methods, and refusals
@@ -274,6 +275,7 @@ d_tests_http_methods(
 
 /*
 d_tests_http_versions
+  Versions.
   Tests the following:
   - every case of VERSION_CASES, the higher-minor rule included
   - each version's name, and none for unknown
@@ -357,6 +359,7 @@ d_tests_http_status_parses(void)
 
 /*
 d_tests_http_status
+  Status codes.
   Tests the following:
   - every case of STATUS_CASES
   - validity and class at every boundary
@@ -415,6 +418,7 @@ d_tests_http_status(
 
 /*
 d_tests_http_reasons
+  Reason phrases.
   Tests the following:
   - every registered code has a phrase, the first and last included
   - phrases RFC 9110 renamed read as it names them
@@ -498,6 +502,7 @@ d_tests_http_values_right(void)
 
 /*
 d_tests_http_syntax
+  Field syntax.
   Tests the following:
   - tokens: every tchar, and the bytes no token holds
   - every case of VALUE_CASES: CR, LF, NUL, DEL, and edge whitespace refused
@@ -582,6 +587,7 @@ d_tests_http_media_is_type(
 
 /*
 d_tests_http_names
+  Common names.
   Tests the following:
   - every field-name constant is a token
   - every media-type constant is a token, '/', and a token
@@ -625,6 +631,7 @@ d_tests_http_names(
 
 /*
 d_tests_http_errors
+  Error names.
   Tests the following:
   - every error has a name, and no two share one
   - an unknown value is named as unknown
@@ -693,6 +700,7 @@ struct dj_tests_http_mapping
 
 /*
 d_tests_http_errors_to_net
+  Errors to net.
   Tests the following:
   - each error maps onto the dj_net_error net.h's rules give it
   - a value outside the enum maps to D_NET_ERROR_UNKNOWN

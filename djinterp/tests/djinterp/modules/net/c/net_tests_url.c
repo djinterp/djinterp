@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/c/net_tests_url.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./net_tests.h"  // the suite
 // std
@@ -330,6 +330,7 @@ d_tests_url_marks_hold(void)
 
 /*
 d_tests_net_url_components
+  URL components.
   Tests the following:
   - every component of a full URL, without its delimiters
   - each host kind: a name, IPv4, IPv6 with a zone, IPvFuture
@@ -427,6 +428,7 @@ d_tests_url_authority_refused(
 
 /*
 d_tests_net_url_authority
+  URL authorities.
   Tests the following:
   - an authority alone: a name and port, an IPv6 literal, userinfo, and the
     empty authority an HTTP Host may be
@@ -482,6 +484,7 @@ d_tests_net_url_authority(
 
 /*
 d_tests_net_url_refusals
+  URL refusals.
   Tests the following:
   - each malformed reference in REFUSALS gets its error, at its offset
   - a refused parse zeroes the result
@@ -591,6 +594,7 @@ d_tests_url_count_valid(
 
 /*
 d_tests_net_url_hosts
+  URL hosts.
   Tests the following:
   - every literal in IPV6_VALID parses as IPv6, and none in IPV6_INVALID
   - dotted-decimal hosts are IPv4 only when strictly so; otherwise names
@@ -640,6 +644,7 @@ d_tests_net_url_hosts(
 
 /*
 d_tests_net_url_format
+  URL format.
   Tests the following:
   - each of ROUND_TRIPS recomposes to its own text, empty parts kept
   - a buffer too small reports BUFFER_TOO_SMALL and the exact length
@@ -742,6 +747,7 @@ d_tests_url_resolve_edges(
 
 /*
 d_tests_net_url_resolve
+  URL resolution.
   Tests the following:
   - every example of RFC 3986, section 5.4, normal and abnormal
   - a relative base is refused
@@ -849,6 +855,7 @@ d_tests_url_matches(
 
 /*
 d_tests_net_url_normalize
+  URL normal forms.
   Tests the following:
   - case, escapes, dot segments, default and empty ports, and the empty
     web path, as NORMALIZATIONS lists them
@@ -950,6 +957,7 @@ d_tests_url_sizes_exactly(void)
 
 /*
 d_tests_net_url_percent
+  URL escapes.
   Tests the following:
   - each part encodes exactly what it must, '%' included, in uppercase
   - decoding reverses encoding, and refuses a malformed escape
@@ -1070,6 +1078,7 @@ d_tests_url_unreachable(void)
 
 /*
 d_tests_net_url_endpoints
+  URL endpoints.
   Tests the following:
   - a URL's endpoint: its host, and its port or its scheme's default
   - zones and escaped names decode; brackets go
@@ -1123,6 +1132,7 @@ struct dj_tests_net_url_mapping
 
 /*
 d_tests_net_url_errors_to_net
+  URL net errors.
   Tests the following:
   - each error maps onto the dj_net_error net.h's rules give it
   - a value outside the enum maps to D_NET_ERROR_UNKNOWN

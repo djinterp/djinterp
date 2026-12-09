@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/net/c/tcp/tcp_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./tcp_tests.h"  // the suite
 // djinterp
@@ -19,8 +19,11 @@
 
 /*
 d_tests_tcp
-  The suite's section: opens its module, then a test per case, which the
-case's checks land in. Returns whether every case held.
+  The suite's section: opens its module, then a test per case, which the case's
+  checks land in. Returns whether every case held.
+  Tests the following:
+  - every case of CASES, in order, each a test of its own: TCP's options,
+    connections, unix-domain sockets, transfers and their limits
 */
 bool
 d_tests_tcp(

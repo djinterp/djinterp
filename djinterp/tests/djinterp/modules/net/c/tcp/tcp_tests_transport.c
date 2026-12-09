@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/net/c/tcp/tcp_tests_transport.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./tcp_tests.h"  // the suite
 // djinterp
@@ -90,6 +90,7 @@ d_tests_tcp_init_forgets(void)
 
 /*
 d_tests_tcp_options
+  Options.
   Tests the following:
   - d_tcp_options_init gives tcp.hpp's defaults, the backlog from cfg_tcp.h
   - a NULL argument is ignored
@@ -133,6 +134,7 @@ d_tests_tcp_options(
 
 /*
 d_tests_tcp_closed
+  Closed connections.
   Tests the following:
   - a fresh connection is closed: no socket, no endpoints; reads, writes,
     and shutdowns report D_NET_ERROR_CLOSED; release yields nothing
@@ -230,6 +232,7 @@ d_tests_tcp_refuses_udp(
 
 /*
 d_tests_tcp_refusals
+  Argument refusals.
   Tests the following:
   - NULL connections, listeners, endpoints, and buffers are refused
   - a UDP endpoint is refused by connect and listen alike
@@ -299,6 +302,7 @@ d_tests_tcp_refusals(
 
 /*
 d_tests_tcp_loopback
+  Loopback.
   Tests the following:
   - a listener on port 0 records its ephemeral port
   - each end records both endpoints, and they agree across the connection
@@ -360,6 +364,7 @@ d_tests_tcp_loopback(
 
 /*
 d_tests_tcp_half_close
+  Half close.
   Tests the following:
   - after a write shutdown the peer reads the end of the stream as (0, OK)
   - the other direction still carries bytes
@@ -412,6 +417,7 @@ d_tests_tcp_half_close(
 
 /*
 d_tests_tcp_net_view
+  The net.h view.
   Tests the following:
   - &connection->base is a dj_net_connection that answers for the socket
   - net.h's dispatch reaches the endpoints, shutdown, and close
@@ -466,6 +472,7 @@ d_tests_tcp_net_view(
 
 /*
 d_tests_tcp_refused
+  Refused connections.
   Tests the following:
   - connecting to a port nothing listens on reports a refusal, blocking or
     with a timeout, and leaves the connection closed
@@ -528,6 +535,7 @@ d_tests_tcp_refused(
 
 /*
 d_tests_tcp_names
+  Resolved names.
   Tests the following:
   - a listener on the empty host serves every local address
   - "localhost" resolves, trying each address until one connects
@@ -624,6 +632,7 @@ d_tests_tcp_names(
 
 /*
 d_tests_tcp_adopt
+  Adopt and release.
   Tests the following:
   - release hands the socket over open, leaving the connection closed
   - adopt makes a working connection of it, recording its endpoints
@@ -691,6 +700,7 @@ d_tests_tcp_adopt(
 
 /*
 d_tests_tcp_adopt_udp
+  Adopting as UDP.
   Tests the following:
   - a connected socket adopted as UDP opens, its IP endpoints recorded as
     UDP, as tcp.hpp's socket_connection recorded the protocol it was given
@@ -730,6 +740,7 @@ d_tests_tcp_adopt_udp(
 
 /*
 d_tests_tcp_would_block
+  Non-blocking reads.
   Tests the following:
   - a non-blocking socket with nothing to read reports WOULD_BLOCK, the
     mapping reactor.hpp relies on
@@ -832,6 +843,7 @@ d_tests_tcp_nagle_at(
 
 /*
 d_tests_tcp_nagle
+  Nagle at both ends.
   Tests the following:
   - with no_delay, both ends of a connection have Nagle's algorithm off,
     the accepted one included; without it, both have it on
@@ -850,6 +862,7 @@ d_tests_tcp_nagle(
 
 /*
 d_tests_tcp_native
+  Native helpers.
   Tests the following:
   - d_tcp_error_from_native maps the platform's native codes as the
     transport does
@@ -909,6 +922,7 @@ d_tests_tcp_native(
 
 /*
 d_tests_tcp_listener_errors
+  Listener errors.
   Tests the following:
   - binding a port another listener holds reports ADDRESS_IN_USE, with or
     without SO_REUSEADDR, and leaves the second listener closed
@@ -1045,6 +1059,7 @@ d_tests_tcp_unix_refused(
 
 /*
 d_tests_tcp_unix
+  Unix-domain.
   Tests the following:
   - a unix-domain listener creates its path and records it
   - a client connects by path; bytes cross both ways
@@ -1177,6 +1192,7 @@ d_tests_tcp_refuses_path(
 
 /*
 d_tests_tcp_unix_paths
+  Unix-domain paths.
   Tests the following:
   - a file already at the path is replaced, as tcp.hpp replaced it
   - a path too long for sun_path is refused by listen and connect

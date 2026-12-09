@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/modules/net/c/imap/imap_tests_data.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./imap_tests.h"  // the suite
 // djinterp
@@ -397,6 +397,7 @@ d_tests_imap_capabilities_row(
 
 /*
 d_tests_imap_capabilities
+  Capabilities.
   Tests the following:
   - each list parses into its set, mechanisms, unknowns and APPENDLIMIT
   - a parse replaces the set it is given, rather than adding to it
@@ -525,6 +526,7 @@ d_tests_imap_write_row(
 
 /*
 d_tests_imap_flags
+  Flags.
   Tests the following:
   - flag lists parse into known flags and a count of others
   - what is no flag list is refused, and the set is required
@@ -581,6 +583,7 @@ d_tests_imap_flags(
 
 /*
 d_tests_imap_mailbox_attributes
+  Mailbox attributes.
   Tests the following:
   - LIST attribute lists parse into known attributes and a count of others
   - D_IMAP_MAILBOX_SPECIAL_USE holds exactly the special uses
@@ -677,6 +680,7 @@ d_tests_imap_status_row(
 
 /*
 d_tests_imap_status
+  STATUS.
   Tests the following:
   - STATUS items parse, each to its width; others are skipped whatever
     their shape; a failure leaves the record untouched
@@ -761,6 +765,7 @@ d_tests_imap_search_row(
 
 /*
 d_tests_imap_search
+  SEARCH.
   Tests the following:
   - SEARCH data parses into its numbers and CONDSTORE's MODSEQ
   - a measuring call, and one with too little room, count every result
@@ -864,6 +869,7 @@ d_tests_imap_list_row(
 
 /*
 d_tests_imap_list
+  LIST.
   Tests the following:
   - LIST data parses into attributes, delimiter, name and extended data
   - a failure leaves the entry untouched, and a NULL entry is refused

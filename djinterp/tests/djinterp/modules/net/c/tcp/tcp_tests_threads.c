@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/c/tcp/tcp_tests_threads.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./tcp_tests.h"  // the suite
 // djinterp
@@ -171,6 +171,7 @@ d_tests_tcp_waiting(
 
 /*
 d_tests_tcp_accept_wake
+  Accept wake.
   Tests the following:
   - an accept blocked in one thread returns D_NET_ERROR_CLOSED when another
     thread closes the listener: the wake pipe's purpose
@@ -229,6 +230,7 @@ d_tests_tcp_accept_wake(
 
 /*
 d_tests_tcp_bulk
+  Bulk transfers.
   Tests the following:
   - d_net_write_all and d_net_read_exactly move 1 MiB across a socket, the
     writer on its own thread, byte for byte
@@ -336,6 +338,7 @@ d_tests_tcp_read_frames(
 
 /*
 d_tests_tcp_frames
+  Frames.
   Tests the following:
   - frames of 0, 1, 1000, and 70000 bytes cross a socket intact, the
     framer on its own thread
@@ -384,6 +387,7 @@ d_tests_tcp_frames(
 
 /*
 d_tests_tcp_pump
+  Pumping.
   Tests the following:
   - d_net_pump relays 256 KiB from one TCP connection into another until
     the source ends, with a writer and a reader on threads of their own

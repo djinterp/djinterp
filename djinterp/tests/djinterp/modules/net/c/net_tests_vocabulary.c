@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/net/c/net_tests_vocabulary.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./net_tests.h"  // corresponding header
 // std
@@ -89,6 +89,7 @@ d_tests_net_fill_host(
 
 /*
 d_tests_net_errors
+  Errors.
   Tests the following:
   - every error has a phrase, and no two share one
   - the phrases are the ones the C++ layer has always returned
@@ -161,6 +162,7 @@ d_tests_net_errors(
 
 /*
 d_tests_net_results
+  Results.
   Tests the following:
   - bytes without an error are ok, and not the end of the stream
   - nothing moved without an error is the end of the stream
@@ -211,8 +213,10 @@ d_tests_net_results(
 
 /*
 d_tests_net_port_format
-  The formatting half of d_tests_net_ports: ports measure without a
-buffer, and format all or nothing.
+  The formatting half of d_tests_net_ports.
+  Tests the following:
+  - ports measure without a buffer
+  - they format all or nothing
 */
 static
 bool
@@ -244,6 +248,7 @@ d_tests_net_port_format(
 
 /*
 d_tests_net_ports
+  Ports.
   Tests the following:
   - decimal ports parse across the whole range, with leading zeros
   - malformed or oversized text is refused, leaving the output alone
@@ -351,6 +356,7 @@ d_tests_net_endpoint_equality(
 
 /*
 d_tests_net_endpoint_records
+  Endpoint records.
   Tests the following:
   - a fresh endpoint is empty, on port 0, over TCP
   - set stores its fields, and accepts an empty host
@@ -427,9 +433,11 @@ d_tests_net_endpoint_records(
 
 /*
 d_tests_net_parse_records
-  The record half of d_tests_net_endpoint_parse: parse fills a record,
-refuses a unix-domain protocol, and refuses a host the record cannot hold,
-leaving the record as it was.
+  The record half of d_tests_net_endpoint_parse.
+  Tests the following:
+  - parse fills a record
+  - it refuses a unix-domain protocol
+  - it refuses a host the record cannot hold, leaving the record as it was
 */
 static
 bool
@@ -484,6 +492,7 @@ d_tests_net_parse_records(
 
 /*
 d_tests_net_endpoint_parse
+  Endpoint parsing.
   Tests the following:
   - names, bracketed IPv6 literals, and zones split into borrowed parts
   - every malformed form is refused, leaving the outputs alone
@@ -560,9 +569,11 @@ d_tests_net_endpoint_parse(
 
 /*
 d_tests_net_format_edges
-  The edge half of d_tests_net_endpoint_format: paths format bare, NULL
-formats as nothing, and the longest endpoint's text is exactly
-D_NET_ENDPOINT_TEXT_MAX long.
+  The edge half of d_tests_net_endpoint_format.
+  Tests the following:
+  - paths format bare
+  - NULL formats as nothing
+  - the longest endpoint's text is exactly D_NET_ENDPOINT_TEXT_MAX long
 */
 static
 bool
@@ -616,6 +627,7 @@ d_tests_net_format_edges(
 
 /*
 d_tests_net_endpoint_format
+  Endpoint text.
   Tests the following:
   - names format as host:port, colon hosts in brackets, paths bare
   - formatting measures without a buffer, and is all or nothing
@@ -671,6 +683,7 @@ d_tests_net_endpoint_format(
 
 /*
 d_tests_net_frame_codec
+  Frame codec.
   Tests the following:
   - headers encode big-endian, and decode to what was encoded
   - the check allows a payload up to its ceiling and no further

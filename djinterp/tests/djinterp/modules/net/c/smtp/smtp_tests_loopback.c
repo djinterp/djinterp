@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/modules/net/c/smtp/smtp_tests_loopback.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./smtp_tests.h"  // the suite
 // std
@@ -335,6 +335,7 @@ d_tests_smtp_options(
 
 /*
 d_tests_smtp_loopback
+  Loopback.
   Tests the following:
   - a real client and server over loopback TCP, in plaintext
   - the message arrives with transparency undone and CRLF line endings
@@ -506,6 +507,7 @@ d_tests_smtp_tls_round(
 
 /*
 d_tests_smtp_loopback_tls
+  Loopback, TLS.
   Tests the following:
   - STARTTLS checked against a name, then AUTH PLAIN, then delivery, to a
     server that requires both TLS and authentication
@@ -582,6 +584,7 @@ d_tests_smtp_loopback_tls(
 
 /*
 d_tests_smtp_loopback_mismatch
+  Loopback, wrong name.
   Tests the following:
   - a certificate that does not carry the expected name fails the
     handshake, by STARTTLS and in TLS from the first byte alike: TLS,
@@ -649,6 +652,7 @@ d_tests_smtp_loopback_mismatch(
 
 /*
 d_tests_smtp_loopback_policy
+  Loopback, TLS policy.
   Tests the following:
   - STARTTLS optional upgrades when the server offers it, then
     authenticates and delivers to a server that requires both
@@ -816,6 +820,7 @@ d_tests_smtp_refused_options(
 
 /*
 d_tests_smtp_connect_arguments
+  Connect, arguments.
   Tests the following:
   - every bad option is refused before anything is opened, one at a time,
     and so are a NULL client and NULL options
@@ -1061,6 +1066,7 @@ d_tests_smtp_refused_greeting(
 
 /*
 d_tests_smtp_connect_failures
+  Connect, failures.
   Tests the following:
   - a port nothing listens on: CONNECT, the refusal kept as the cause, and
     an earlier session's reply and TLS status forgotten
@@ -1269,6 +1275,7 @@ d_tests_smtp_defaults_are(
 
 /*
 d_tests_smtp_connect_options
+  Connect, options.
   Tests the following:
   - the defaults: no host, the port by mode, STARTTLS required, no context
     or names, the D_SMTP_CLIENT_* timeouts, and no AUTH in the clear; NULL
@@ -1573,6 +1580,7 @@ d_tests_smtp_identity_said(void)
 
 /*
 d_tests_smtp_identity
+  Identity.
   Tests the following:
   - a fully qualified host name is preferred; failing it, an IPv4 address
     is "[a.b.c.d]" and an IPv6 one "[IPv6:...]"

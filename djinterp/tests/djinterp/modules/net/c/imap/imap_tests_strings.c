@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/modules/net/c/imap/imap_tests_strings.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./imap_tests.h"  // the suite
 // djinterp
@@ -320,8 +320,12 @@ d_tests_imap_astring_row(
 
 /*
 d_tests_imap_astring_refusals
-  A NUL, text with a length but no data, a NULL form for a literal, a sink
-without a write function, and LITERAL-'s limit.
+  What an astring refuses.
+  Tests the following:
+  - no string holding a NUL is written
+  - text with a length but no data, a NULL form for a literal, and a sink
+    without a write function are refused before writing
+  - LITERAL- covers 4096 octets, not 4097
 */
 static
 bool
@@ -403,6 +407,7 @@ d_tests_imap_astring_refusals(
 
 /*
 d_tests_imap_astring
+  Astrings.
   Tests the following:
   - each string takes the most compact valid form: atom, quoted, literal
   - d_imap_astring_form and d_imap_astring_write agree on it
@@ -467,6 +472,7 @@ d_tests_imap_quoted_row(
 
 /*
 d_tests_imap_quoted
+  Quoted strings.
   Tests the following:
   - quoting escapes '"' and '\', and refuses what a quoted string may not
     hold
@@ -564,6 +570,7 @@ d_tests_imap_literal_row(
 
 /*
 d_tests_imap_literal
+  Literal prefixes.
   Tests the following:
   - "{n}" and "{n+}", as LITERAL+ and LITERAL- permit
   - n up to the largest number64, and RANGE past it, writing nothing
@@ -657,6 +664,7 @@ d_tests_imap_mutf7_way(
 
 /*
 d_tests_imap_mutf7
+  Modified UTF-7.
   Tests the following:
   - each name encodes to its modified UTF-7 and decodes back
   - invalid UTF-8, a NUL, and every form the strict decoder refuses
@@ -770,6 +778,7 @@ d_tests_imap_mailbox_row(
 
 /*
 d_tests_imap_mailbox
+  Mailbox names.
   Tests the following:
   - names are written in modified UTF-7, or as astrings under UTF8=ACCEPT
   - a name needing a literal is refused, unwritten, without a form
@@ -1015,6 +1024,7 @@ d_tests_imap_refusal_check(
 
 /*
 d_tests_imap_sink_refusals
+  Sinks that refuse.
   Tests the following:
   - every writer reports SINK when its sink stops taking octets, at any
     octet of its output, having written exactly the prefix taken

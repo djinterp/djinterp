@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/net/c/ftps/ftps_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.20
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./ftps_tests.h"  // the suite
 // std
@@ -235,9 +235,14 @@ t_adapter_tls(void)
 
 /*
 d_tests_ftps
-  The suite's section: opens module ftps, then block adapter's one test,
-then the blocks loopback and interop, which open their own. True if every
-check of the three passed.
+  The suite's section: opens module ftps, then the block adapter's one test,
+  then the blocks loopback and interop, which open their own. True if every
+  check of the three passed.
+  Tests the following:
+  - the TLS adapter
+  - the loopback block (d_tests_ftps_loopback)
+  - the interop block, against a real server where one is named
+    (d_tests_ftps_interop)
 */
 bool
 d_tests_ftps(

@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/c/starttls/starttls_tests_secure.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./starttls_tests.h"  // the suite
 // djinterp
@@ -149,6 +149,7 @@ d_tests_starttls_breaks(
 
 /*
 d_tests_starttls_secure_failures
+  Secure failures.
   Tests the following:
   - a read through TLS that stalls is TIMED_OUT, and one the connection
     fails is TRANSPORT, each keeping the connection's error as the cause
@@ -241,6 +242,7 @@ d_tests_starttls_optional_server(
 
 /*
 d_tests_starttls_optional_client
+  Optional client cert.
   Tests the following:
   - a server that asks for a client certificate without requiring one
     upgrades a client that presents none, which the kernel records

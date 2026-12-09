@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/net/c/imap/imap_tests_response.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./imap_tests.h"  // the suite
 // djinterp
@@ -397,6 +397,7 @@ d_tests_imap_response_row(
 
 /*
 d_tests_imap_responses
+  Responses.
   Tests the following:
   - each line parses into its kind, condition, code, number, tag, keyword,
     code name and argument, text and rest
@@ -425,6 +426,7 @@ d_tests_imap_responses(
 
 /*
 d_tests_imap_response_refusals
+  Responses refused.
   Tests the following:
   - what is no response head is refused, the response left untouched
   - NULL and data-less input are refused
@@ -681,6 +683,7 @@ d_tests_imap_render(
 
 /*
 d_tests_imap_lexer
+  The lexer.
   Tests the following:
   - each input lexes into its token stream, spelled out whole
   - malformed input is refused where it stands, the position unmoved
@@ -833,6 +836,7 @@ d_tests_imap_literal_arrives(void)
 
 /*
 d_tests_imap_lexer_incomplete
+  Input that stops short.
   Tests the following:
   - input that stops short of a token is INCOMPLETE, the position unmoved
   - a literal stopped short is described: its count and the octets here
@@ -903,6 +907,7 @@ d_tests_imap_decode_row(
 
 /*
 d_tests_imap_decode
+  String values.
   Tests the following:
   - string tokens decode to their values; others are refused
   - mailbox-name tokens decode from modified UTF-7, or validate as UTF-8

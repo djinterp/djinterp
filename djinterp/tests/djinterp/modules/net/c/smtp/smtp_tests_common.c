@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/net/c/smtp/smtp_tests_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./smtp_tests.h"  // the suite
 // djinterp
@@ -177,6 +177,7 @@ d_tests_smtp_span_is(
 
 /*
 d_tests_smtp_buffer
+  Buffers.
   Tests the following:
   - a fresh buffer is an empty C string
   - text and numbers append, keeping the NUL
@@ -240,6 +241,7 @@ d_tests_smtp_buffer(
 
 /*
 d_tests_smtp_reply
+  Replies.
   Tests the following:
   - multiline replies: code, line count, text, completion
   - enhanced status codes, and the class check that rejects false ones
@@ -365,6 +367,7 @@ d_tests_smtp_reply(
 
 /*
 d_tests_smtp_capabilities
+  Capabilities.
   Tests the following:
   - every recognized EHLO keyword sets its bit; unknown ones are ignored
   - SIZE's value and both AUTH syntaxes are read
@@ -445,6 +448,7 @@ d_tests_smtp_capabilities(
 
 /*
 d_tests_smtp_validation
+  Validation.
   Tests the following:
   - the ADDRESS_CASES table, ASCII and SMTPUTF8
   - the 64-byte local-part limit
@@ -523,6 +527,7 @@ d_tests_smtp_validation(
 
 /*
 d_tests_smtp_commands
+  Commands.
   Tests the following:
   - verbs are matched without regard to case; unknown ones are reported
   - arguments are trimmed
@@ -620,6 +625,7 @@ d_tests_smtp_commands(
 
 /*
 d_tests_smtp_base64
+  base64.
   Tests the following:
   - the RFC 4648 vectors append, encoded and decoded
   - binary data with NULs round-trips
@@ -775,6 +781,7 @@ d_tests_smtp_encode_all(
 
 /*
 d_tests_smtp_data
+  Message data.
   Tests the following:
   - LF, CR and CRLF all become CRLF, and leading dots are doubled
   - the output is identical for every chunk size
@@ -861,6 +868,7 @@ struct dj_tests_smtp_mapping
 
 /*
 d_tests_smtp_errors_to_net
+  Errors to net.
   Tests the following:
   - each error maps onto the dj_net_error net.h's rules give it
   - a value outside the enum maps to D_NET_ERROR_UNKNOWN
@@ -957,6 +965,7 @@ static const struct dj_tests_smtp_from_net FROM_NET[] =
 
 /*
 d_tests_smtp_errors_from_net
+  Errors from net.
   Tests the following:
   - every dj_net_error becomes the error net.h's rules give it
   - a value outside the enum is TRANSPORT
@@ -1071,6 +1080,7 @@ static const struct dj_tests_smtp_from_tls FROM_TLS[] =
 
 /*
 d_tests_smtp_errors_from_tls
+  Errors from TLS.
   Tests the following:
   - every dj_tls_error with no cause: OK, CLOSED for a peer gone, either
     way, OUT_OF_MEMORY, TRANSPORT for a transport failure that reported

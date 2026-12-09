@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/c/tcp/tcp_tests_limits.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./tcp_tests.h"  // corresponding header
 // djinterp
@@ -48,6 +48,7 @@ d_tests_tcp_read_expires(
 
 /*
 d_tests_tcp_read_timeout
+  Read timeouts.
   Tests the following:
   - connect and accept give both ends the options' I/O timeout, and a read
     with nothing to read expires
@@ -148,6 +149,7 @@ d_tests_tcp_limit_held(
 
 /*
 d_tests_tcp_limit_values
+  Limit values.
   Tests the following:
   - the socket holds the limit asked for, receiving and sending, to within
     the kernel's tick: a whole second, then 1998 milliseconds
@@ -199,6 +201,7 @@ d_tests_tcp_limit_values(
 
 /*
 d_tests_tcp_write_timeout
+  Write timeouts.
   Tests the following:
   - a peer that never reads fills the socket's buffers, and a write under a
     limit then expires rather than waiting
@@ -247,6 +250,7 @@ d_tests_tcp_write_timeout(
 
 /*
 d_tests_tcp_accept_wait
+  Limited accepts.
   Tests the following:
   - a limited wait with no one connecting expires, a zero wait at once
   - a connection waiting is accepted under a limit
@@ -367,6 +371,7 @@ d_tests_tcp_await_count(
 
 /*
 d_tests_tcp_available
+  Waiting bytes.
   Tests the following:
   - nothing waiting counts 0; bytes sent are counted on the other end,
     through net.h's view, and reading them takes the count back down, to
@@ -472,6 +477,7 @@ d_tests_tcp_host_name_fits(
 
 /*
 d_tests_tcp_host_name
+  The host name.
   Tests the following:
   - the name is the system's own, as gethostname gives it
   - it fills a buffer of exactly its size, and a byte less is refused

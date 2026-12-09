@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/net/c/imap/imap_tests_vocabulary.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./imap_tests.h"  // the suite
 // std
@@ -607,9 +607,13 @@ d_tests_imap_vocabulary_check(
 
 /*
 d_tests_imap_lookup_refusals
-  The lookups' particular refusals: the LOGIN command is no SASL mechanism,
-"AUTH=" and "=n" are not part of a name, a flag's name keeps its backslash,
-an empty code name is no code, and a NULL out-pointer finds nothing.
+  The lookups' particular refusals.
+  Tests the following:
+  - the LOGIN command is no SASL mechanism
+  - "AUTH=" and "=n" are not part of a name
+  - a flag's name keeps its backslash
+  - an empty code name is no code
+  - a NULL out-pointer finds nothing
 */
 static
 bool
@@ -688,9 +692,12 @@ d_tests_imap_message_is_own(
 
 /*
 d_tests_imap_errors_outside
-  A value outside the enum is named and described "unknown", belongs to
-neither class and maps to D_NET_ERROR_UNKNOWN; and a condition becomes the
-error a command meeting it reports.
+  Errors outside the enum, and conditions.
+  Tests the following:
+  - a value outside the enum is named and described "unknown", belongs to
+    neither class, and maps to D_NET_ERROR_UNKNOWN
+  - NO, BAD and BYE become the error a command meeting them reports; nothing
+    else does
 */
 static
 bool
@@ -749,8 +756,11 @@ d_tests_imap_errors_outside(
 
 /*
 d_tests_imap_backends
-  Neither NONE nor VMime, which is C++'s, is ever available to C, nor is a
-value outside the enum; the default is NONE or an available backend.
+  The backends available to C.
+  Tests the following:
+  - neither NONE nor VMime, which is C++'s, is ever available, nor a value
+    outside the enum
+  - the default is NONE or an available backend
 */
 static
 bool
@@ -783,6 +793,7 @@ d_tests_imap_backends(
 
 /*
 d_tests_imap_errors
+  Errors and backends.
   Tests the following:
   - the table lists every error, in the enum's order
   - each error is named by its enumerator's suffix, in lower case
@@ -854,6 +865,7 @@ d_tests_imap_errors(
 
 /*
 d_tests_imap_names
+  Names and lookups.
   Tests the following:
   - every enumeration's values are named as their RFCs spell them
   - each name looks up its value, as spelled and in lower case
@@ -882,6 +894,7 @@ d_tests_imap_names(
 
 /*
 d_tests_imap_command_states
+  Commands and states.
   Tests the following:
   - each command is valid in exactly the states RFC 9051 section 3 gives it
   - no command is valid before the greeting, after LOGOUT, or in a state

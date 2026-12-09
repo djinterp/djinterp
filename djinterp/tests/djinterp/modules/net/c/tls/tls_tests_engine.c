@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/modules/net/c/tls/tls_tests_engine.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #include "./tls_tests.h"  // corresponding header
 // djinterp
@@ -304,6 +304,7 @@ d_tests_tls_names_handed(
 
 /*
 d_tests_tls_engine_names
+  Names an engine gets.
   Tests the following:
   - a client that checks names hands its engine the host to check and, a
     name, to send as SNI - a name of one letter as much as any
@@ -409,6 +410,7 @@ d_tests_tls_create_refused(
 
 /*
 d_tests_tls_engine_creates
+  Engine session_create.
   Tests the following:
   - an engine whose session_create answers WANT_READ or CLOSED, neither of
     which it may, has init fail with BACKEND
@@ -524,6 +526,7 @@ d_tests_tls_drained(
 
 /*
 d_tests_tls_engine_steps
+  Engine feed and drain.
   Tests the following:
   - a server whose engine's feed answers WANT_READ or CLOSED, neither of
     which it may, fails its handshake with BACKEND; one answering
