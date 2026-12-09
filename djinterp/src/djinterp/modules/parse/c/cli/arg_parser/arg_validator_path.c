@@ -15,7 +15,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_validator_path.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_validator_path.h"  // corresponding header
 // std
@@ -29,7 +29,8 @@
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_validator.h"  // dj_arg_validator, dj_arg_validation
 #include "./arg_internal.h"  // path queries, number text, validator parts
 // re_std
-#include "../../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint64_t, uintmax_t
+#include "../../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint64_t,
+                                                                // uintmax_t
 
 
 #if (D_INTERNAL_ARG_PARSER_PATH_VALIDATORS == 1)
@@ -76,14 +77,15 @@ D_STATIC_ASSERT( (sizeof(uint64_t) <= sizeof(union dj_arg_validator_value)),
  * be examined. Only the copy can fail.
  */
 D_STATIC
-int d_arg_internal_path_examine(
+int
+d_arg_internal_path_examine(
     struct dj_pack_text               _value,
     struct dj_arg_internal_path_info* _info
 )
 {
     struct dj_arg_buffer path   = D_ARG_BUFFER_INIT;
-    const int           status = d_arg_buffer_append_text(&path,
-                                                          _value);
+    const int            status = d_arg_buffer_append_text(&path,
+                                                           _value);
 
     // the query, once the copy is made
     if (status == D_ARG_OK)
@@ -107,7 +109,8 @@ int d_arg_internal_path_examine(
  * The description a path validator keeps as its parameter, a literal.
  */
 D_STATIC
-int d_arg_internal_path_describe(
+int
+d_arg_internal_path_describe(
     const struct dj_arg_validator* _validator,
     struct dj_arg_buffer*          _out
 )
@@ -130,15 +133,16 @@ int d_arg_internal_path_describe(
  * parameter, and the completion it offers; it holds nothing else.
  */
 D_STATIC
-struct dj_arg_validator d_arg_internal_path_validator(
+struct dj_arg_validator
+d_arg_internal_path_validator(
     dj_arg_validate_fn _validate,
     const char*        _description,
     uint32_t           _kind
 )
 {
     struct dj_arg_validator validator = d_arg_validator_custom(_validate,
-                                                              NULL,
-                                                              NULL);
+                                                               NULL,
+                                                               NULL);
 
     validator.describe  = d_arg_internal_path_describe;
     validator.parameter = _description;
@@ -166,13 +170,12 @@ struct dj_arg_validator d_arg_internal_path_validator(
  * actually a directory: <path>".
  */
 D_STATIC
-int d_arg_internal_path_file_validate(
+int
+d_arg_internal_path_file_validate(
     const struct dj_arg_validator* _validator,
     struct dj_arg_validation*      _validation
 )
 {
-    struct dj_arg_internal_path_info info = PATH_INFO_NONE;
-
     (void)_validator;
 
     // no name at all
@@ -181,6 +184,8 @@ int d_arg_internal_path_file_validate(
         return d_arg_validation_reject(_validation,
                                        "File name is missing.");
     }
+
+    struct dj_arg_internal_path_info info = PATH_INFO_NONE;
 
     const int status = d_arg_internal_path_examine(_validation->value,
                                                    &info);
@@ -215,13 +220,14 @@ int d_arg_internal_path_file_validate(
  * a file: <path>".
  */
 D_STATIC
-int d_arg_internal_path_directory_validate(
+int
+d_arg_internal_path_directory_validate(
     const struct dj_arg_validator* _validator,
     struct dj_arg_validation*      _validation
 )
 {
     struct dj_arg_internal_path_info info   = PATH_INFO_NONE;
-    const int                       status =
+    const int                        status =
         d_arg_internal_path_examine(_validation->value,
                                     &info);
 
@@ -255,13 +261,14 @@ int d_arg_internal_path_directory_validate(
  * <path>".
  */
 D_STATIC
-int d_arg_internal_path_existing_validate(
+int
+d_arg_internal_path_existing_validate(
     const struct dj_arg_validator* _validator,
     struct dj_arg_validation*      _validation
 )
 {
     struct dj_arg_internal_path_info info   = PATH_INFO_NONE;
-    const int                       status =
+    const int                        status =
         d_arg_internal_path_examine(_validation->value,
                                     &info);
 
@@ -292,13 +299,14 @@ int d_arg_internal_path_existing_validate(
  * <path>".
  */
 D_STATIC
-int d_arg_internal_path_nonexistent_validate(
+int
+d_arg_internal_path_nonexistent_validate(
     const struct dj_arg_validator* _validator,
     struct dj_arg_validation*      _validation
 )
 {
     struct dj_arg_internal_path_info info   = PATH_INFO_NONE;
-    const int                       status =
+    const int                        status =
         d_arg_internal_path_examine(_validation->value,
                                     &info);
 
@@ -321,7 +329,8 @@ int d_arg_internal_path_nonexistent_validate(
 d_arg_validator_existing_file
   ExistingFile, described as CLI11 describes it.
 */
-struct dj_arg_validator d_arg_validator_existing_file(void)
+struct dj_arg_validator
+d_arg_validator_existing_file(void)
 {
     return d_arg_internal_path_validator(d_arg_internal_path_file_validate,
                                          "FILE",
@@ -332,31 +341,32 @@ struct dj_arg_validator d_arg_validator_existing_file(void)
 d_arg_validator_existing_directory
   ExistingDirectory, which completes as a directory.
 */
-struct dj_arg_validator d_arg_validator_existing_directory(void)
+struct dj_arg_validator
+d_arg_validator_existing_directory(void)
 {
-    return d_arg_internal_path_validator(
-               d_arg_internal_path_directory_validate,
-               "DIR",
-               D_ARG_VALIDATOR_DIRECTORY);
+    return d_arg_internal_path_validator(d_arg_internal_path_directory_validate,
+                                         "DIR",
+                                         D_ARG_VALIDATOR_DIRECTORY);
 }
 
 /*
 d_arg_validator_existing_path
   ExistingPath, described as CLI11 describes it.
 */
-struct dj_arg_validator d_arg_validator_existing_path(void)
+struct dj_arg_validator
+d_arg_validator_existing_path(void)
 {
-    return d_arg_internal_path_validator(
-               d_arg_internal_path_existing_validate,
-               "PATH(existing)",
-               D_ARG_VALIDATOR_PATH);
+    return d_arg_internal_path_validator(d_arg_internal_path_existing_validate,
+                                         "PATH(existing)",
+                                         D_ARG_VALIDATOR_PATH);
 }
 
 /*
 d_arg_validator_nonexistent_path
   NonexistentPath, described as CLI11 describes it.
 */
-struct dj_arg_validator d_arg_validator_nonexistent_path(void)
+struct dj_arg_validator
+d_arg_validator_nonexistent_path(void)
 {
     return d_arg_internal_path_validator(
                d_arg_internal_path_nonexistent_validate,
@@ -380,7 +390,8 @@ struct dj_arg_validator d_arg_validator_nonexistent_path(void)
  * ends in `/` or `\`, then the value.
  */
 D_STATIC
-int d_arg_internal_path_join(
+int
+d_arg_internal_path_join(
     const char*           _directory,
     struct dj_pack_text   _value,
     struct dj_arg_buffer* _out
@@ -419,14 +430,14 @@ int d_arg_internal_path_join(
  * <value>" when errors are returned, and stands when they are not.
  */
 D_STATIC
-int d_arg_internal_path_default_validate(
+int
+d_arg_internal_path_default_validate(
     const struct dj_arg_validator* _validator,
     struct dj_arg_validation*      _validation
 )
 {
     struct dj_arg_internal_path_info info   = PATH_INFO_NONE;
-    struct dj_arg_buffer             joined = D_ARG_BUFFER_INIT;
-    int                             status =
+    int                              status =
         d_arg_internal_path_examine(_validation->value,
                                     &info);
 
@@ -436,6 +447,8 @@ int d_arg_internal_path_default_validate(
     {
         return status;
     }
+
+    struct dj_arg_buffer joined = D_ARG_BUFFER_INIT;
 
     status = d_arg_internal_path_join((const char*)_validator->data,
                                       _validation->value,
@@ -450,11 +463,10 @@ int d_arg_internal_path_default_validate(
                  ? d_arg_validation_replace(_validation,
                                             d_arg_buffer_text(&joined))
                  : ( (_validator->low.integer != 0L)
-                     ? d_arg_internal_validator_reject(
-                           _validation,
-                           "File does not exist: ",
-                           _validation->value,
-                           "")
+                     ? d_arg_internal_validator_reject(_validation,
+                                                       "File does not exist: ",
+                                                       _validation->value,
+                                                       "")
                      : D_ARG_OK );
     }
 
@@ -473,7 +485,8 @@ int d_arg_internal_path_default_validate(
  * The validator's copy function: a copy of the default path, or NULL.
  */
 D_STATIC
-void* d_arg_internal_path_default_copy(
+void*
+d_arg_internal_path_default_copy(
     const void* _context
 )
 {
@@ -487,7 +500,8 @@ d_arg_validator_file_on_default_path
   The default path copied as the validator's context, owned, copied and
 freed with it, and whether errors are returned in `low`.
 */
-struct dj_arg_validator d_arg_validator_file_on_default_path(
+struct dj_arg_validator
+d_arg_validator_file_on_default_path(
     const char* _default_path,
     bool        _error_return
 )
@@ -546,13 +560,14 @@ struct dj_arg_validator d_arg_validator_file_on_default_path(
  * kept in `low`.
  */
 D_STATIC
-int d_arg_internal_path_permission_validate(
+int
+d_arg_internal_path_permission_validate(
     const struct dj_arg_validator* _validator,
     struct dj_arg_validation*      _validation
 )
 {
     struct dj_arg_internal_path_info info   = PATH_INFO_NONE;
-    const int                       status =
+    const int                        status =
         d_arg_internal_path_examine(_validation->value,
                                     &info);
 
@@ -598,7 +613,8 @@ int d_arg_internal_path_permission_validate(
  * A permission validator for one access, described as CLI11 describes it.
  */
 D_STATIC
-struct dj_arg_validator d_arg_internal_path_permission(
+struct dj_arg_validator
+d_arg_internal_path_permission(
     long        _access,
     const char* _description
 )
@@ -617,7 +633,8 @@ struct dj_arg_validator d_arg_internal_path_permission(
 d_arg_validator_read_permissions
   ReadPermissions.
 */
-struct dj_arg_validator d_arg_validator_read_permissions(void)
+struct dj_arg_validator
+d_arg_validator_read_permissions(void)
 {
     return d_arg_internal_path_permission(ACCESS_READ,
                                           "Path with read permission");
@@ -627,7 +644,8 @@ struct dj_arg_validator d_arg_validator_read_permissions(void)
 d_arg_validator_write_permissions
   WritePermissions.
 */
-struct dj_arg_validator d_arg_validator_write_permissions(void)
+struct dj_arg_validator
+d_arg_validator_write_permissions(void)
 {
     return d_arg_internal_path_permission(ACCESS_WRITE,
                                           "Path with write permission");
@@ -637,7 +655,8 @@ struct dj_arg_validator d_arg_validator_write_permissions(void)
 d_arg_validator_exec_permissions
   ExecPermissions.
 */
-struct dj_arg_validator d_arg_validator_exec_permissions(void)
+struct dj_arg_validator
+d_arg_validator_exec_permissions(void)
 {
     return d_arg_internal_path_permission(ACCESS_EXEC,
                                           "Path with exec permission");
@@ -658,7 +677,8 @@ struct dj_arg_validator d_arg_validator_exec_permissions(void)
  * `high`, read back by copying their bytes.
  */
 D_STATIC
-void d_arg_internal_path_limits(
+void
+d_arg_internal_path_limits(
     const struct dj_arg_validator* _validator,
     uintmax_t*                     _minimum,
     uintmax_t*                     _maximum
@@ -690,7 +710,8 @@ void d_arg_internal_path_limits(
  * A number of bytes, in decimal, after `_before`.
  */
 D_STATIC
-int d_arg_internal_path_bytes(
+int
+d_arg_internal_path_bytes(
     struct dj_arg_buffer* _out,
     const char*           _before,
     uintmax_t             _bytes
@@ -723,7 +744,8 @@ int d_arg_internal_path_bytes(
  * exceeds maximum <max> bytes".
  */
 D_STATIC
-int d_arg_internal_path_size_check(
+int
+d_arg_internal_path_size_check(
     const struct dj_arg_validator* _validator,
     uintmax_t                      _size,
     struct dj_arg_validation*      _validation
@@ -777,13 +799,14 @@ int d_arg_internal_path_size_check(
  * supported" for anything else; then the size is checked against the limits.
  */
 D_STATIC
-int d_arg_internal_path_size_validate(
+int
+d_arg_internal_path_size_validate(
     const struct dj_arg_validator* _validator,
     struct dj_arg_validation*      _validation
 )
 {
     struct dj_arg_internal_path_info info   = PATH_INFO_NONE;
-    const int                       status =
+    const int                        status =
         d_arg_internal_path_examine(_validation->value,
                                     &info);
 
@@ -828,7 +851,8 @@ int d_arg_internal_path_size_validate(
  * or "File size between <min> and <max> bytes" when there is a maximum.
  */
 D_STATIC
-int d_arg_internal_path_size_describe(
+int
+d_arg_internal_path_size_describe(
     const struct dj_arg_validator* _validator,
     struct dj_arg_buffer*          _out
 )
@@ -867,7 +891,8 @@ d_arg_validator_file_size
   The limits copied into the validator's numbers, so that nothing is
 allocated.
 */
-struct dj_arg_validator d_arg_validator_file_size(
+struct dj_arg_validator
+d_arg_validator_file_size(
     uint64_t _minimum,
     uint64_t _maximum
 )
@@ -894,7 +919,8 @@ struct dj_arg_validator d_arg_validator_file_size(
 d_arg_validator_non_empty_file
   CLI11's NonEmptyFile: at least one byte, and no maximum.
 */
-struct dj_arg_validator d_arg_validator_non_empty_file(void)
+struct dj_arg_validator
+d_arg_validator_non_empty_file(void)
 {
     return d_arg_validator_file_size(1u,
                                      0u);

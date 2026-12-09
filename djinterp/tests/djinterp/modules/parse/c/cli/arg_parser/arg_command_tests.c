@@ -22,7 +22,7 @@
 * path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_command_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./arg_command_tests.h"  // corresponding header
 // std
@@ -39,7 +39,8 @@
 #include "../../tests_section.h"  // dj_tests_section
 #include "./arg_tests_support.h"  // runs, comparisons
 // re_std
-#include "../../../../../../../inc/re_std/c/cstdint/dstdint.h"  // intmax_t, uint32_t
+#include "../../../../../../../inc/re_std/c/cstdint/dstdint.h"  // intmax_t,
+                                                                // uint32_t
 
 
 //==============================================================================
@@ -199,7 +200,7 @@ static const size_t FLAG_COUNT = sizeof(FLAG_CASES) / sizeof(FLAG_CASES[0]);
 struct dj_tests_arg_command_texts
 {
     struct dj_arg_buffer joined;
-    size_t              count;
+    size_t               count;
 };
 
 // dj_tests_arg_command_bound
@@ -207,10 +208,10 @@ struct dj_tests_arg_command_texts
 // reference's: a count, a truth value, a list of text and a character.
 struct dj_tests_arg_command_bound
 {
-    int                              count;
-    bool                             on;
+    int                               count;
+    bool                              on;
     struct dj_tests_arg_command_texts many;
-    char                             character;
+    char                              character;
 };
 
 // ARGS_MAX
@@ -306,8 +307,7 @@ static const struct dj_tests_arg_command_args UNREAD_ARGS[] =
 
 // UNREAD_COUNT
 //   constant: how many parses UNREAD_ARGS holds.
-static const size_t UNREAD_COUNT =
-    sizeof(UNREAD_ARGS) / sizeof(UNREAD_ARGS[0]);
+static const size_t UNREAD_COUNT = sizeof(UNREAD_ARGS) / sizeof(UNREAD_ARGS[0]);
 
 // DECIMAL_ARGS
 //   constant: the parses of numbers with a leading zero, under the module's
@@ -1517,8 +1517,8 @@ static const char DEPARTED_LINKS[] =
  * @return D_ARG_OK; D_ARG_ERROR_OUT_OF_MEMORY when a value could not be
  *         copied.
  */
-static
-int d_tests_arg_command_to_texts(
+static int
+d_tests_arg_command_to_texts(
     const struct dj_arg_type*            _type,
     const struct dj_pack_text*           _values,
     size_t                               _count,
@@ -1583,8 +1583,8 @@ static const struct dj_arg_type TEXTS_TYPE =
  * A call that did nothing and recorded nothing writes `refused unrecorded`,
  * a line no transcript expects.
  */
-static
-void d_tests_arg_command_tried(
+static void
+d_tests_arg_command_tried(
     struct dj_arg_buffer*    _out,
     struct dj_tests_arg_run* _run,
     const char*              _tag,
@@ -1625,8 +1625,8 @@ void d_tests_arg_command_tried(
  * @param[in,out] _out     the transcript.
  * @param[in]     _option  the option; may be NULL.
  */
-static
-void d_tests_arg_command_put_option(
+static void
+d_tests_arg_command_put_option(
     struct dj_arg_buffer*       _out,
     const struct dj_arg_option* _option
 )
@@ -1672,8 +1672,8 @@ void d_tests_arg_command_put_option(
  * @param[in]     _tag     the line's tag.
  * @param[in]     _option  the option; may be NULL.
  */
-static
-void d_tests_arg_command_line_option(
+static void
+d_tests_arg_command_line_option(
     struct dj_arg_buffer*       _out,
     const char*                 _tag,
     const struct dj_arg_option* _option
@@ -1696,7 +1696,7 @@ void d_tests_arg_command_line_option(
 struct dj_tests_arg_command_listing
 {
     struct dj_arg_buffer* out;
-    size_t               count;
+    size_t                count;
 };
 
 /**
@@ -1707,8 +1707,8 @@ struct dj_tests_arg_command_listing
  * @param[in] _context  the dj_tests_arg_command_listing.
  * @return the status of writing the names.
  */
-static
-int d_tests_arg_command_list_option(
+static int
+d_tests_arg_command_list_option(
     struct dj_arg_option* _option,
     void*                 _context
 )
@@ -1736,8 +1736,8 @@ int d_tests_arg_command_list_option(
  * @param[in,out] _out      the transcript.
  * @param[in]     _command  the command.
  */
-static
-void d_tests_arg_command_put_listing(
+static void
+d_tests_arg_command_put_listing(
     struct dj_arg_buffer*  _out,
     struct dj_arg_command* _command
 )
@@ -1763,8 +1763,8 @@ void d_tests_arg_command_put_listing(
  * @param[in]     _tag      the line's tag.
  * @param[in]     _command  the command.
  */
-static
-void d_tests_arg_command_line_listing(
+static void
+d_tests_arg_command_line_listing(
     struct dj_arg_buffer*  _out,
     const char*            _tag,
     struct dj_arg_command* _command
@@ -1789,8 +1789,8 @@ void d_tests_arg_command_line_listing(
  * @param[in,out] _out      the transcript.
  * @param[in]     _command  the command.
  */
-static
-void d_tests_arg_command_put_subcommands(
+static void
+d_tests_arg_command_put_subcommands(
     struct dj_arg_buffer*        _out,
     const struct dj_arg_command* _command
 )
@@ -1804,10 +1804,10 @@ void d_tests_arg_command_put_subcommands(
                                      index) != NULL;
          ++index)
     {
-        const struct dj_arg_command* const sub =
+        const struct dj_arg_command* const sub   =
             d_arg_command_subcommand_at(_command,
                                         index);
-        const bool                        group =
+        const bool                         group =
             d_arg_command_is_option_group(sub);
 
         (void)d_arg_buffer_printf(_out,
@@ -1833,8 +1833,8 @@ void d_tests_arg_command_put_subcommands(
  * @param[in]     _tag      the line's tag.
  * @param[in]     _command  the command.
  */
-static
-void d_tests_arg_command_line_subcommands(
+static void
+d_tests_arg_command_line_subcommands(
     struct dj_arg_buffer*        _out,
     const char*                  _tag,
     const struct dj_arg_command* _command
@@ -1858,8 +1858,8 @@ void d_tests_arg_command_line_subcommands(
  * @param[in,out] _out     the transcript.
  * @param[in]     _option  the option; may be NULL.
  */
-static
-void d_tests_arg_command_put_name(
+static void
+d_tests_arg_command_put_name(
     struct dj_arg_buffer*       _out,
     const struct dj_arg_option* _option
 )
@@ -1889,8 +1889,8 @@ void d_tests_arg_command_put_name(
  * @param[in]     _tag      the line's tag.
  * @param[in]     _command  the command.
  */
-static
-void d_tests_arg_command_line_command(
+static void
+d_tests_arg_command_line_command(
     struct dj_arg_buffer*        _out,
     const char*                  _tag,
     const struct dj_arg_command* _command
@@ -1906,8 +1906,8 @@ void d_tests_arg_command_line_command(
     (void)d_arg_buffer_printf(_out,
                               "' fall=%d help=",
                               (int)d_arg_command_has_flag(
-                                       _command,
-                                       D_ARG_COMMAND_FALLTHROUGH));
+                                  _command,
+                                  D_ARG_COMMAND_FALLTHROUGH));
     d_tests_arg_command_put_name(_out,
                                  _command->help);
     (void)d_arg_buffer_append_cstr(_out,
@@ -1928,8 +1928,8 @@ void d_tests_arg_command_line_command(
  * @param[in]     _tag      the line's tag.
  * @param[in]     _command  the command.
  */
-static
-void d_tests_arg_command_line_version(
+static void
+d_tests_arg_command_line_version(
     struct dj_arg_buffer*        _out,
     const char*                  _tag,
     const struct dj_arg_command* _command
@@ -1972,8 +1972,8 @@ typedef void (*dj_tests_arg_command_case_fn)(
  * @param[in]     _count  how many.
  * @return whether every run held what it was given: each watch, each note.
  */
-static
-bool d_tests_arg_command_run_cases(
+static bool
+d_tests_arg_command_run_cases(
     struct dj_arg_buffer*               _out,
     const dj_tests_arg_command_case_fn* _cases,
     size_t                              _count
@@ -1986,8 +1986,8 @@ bool d_tests_arg_command_run_cases(
     {
         struct dj_tests_arg_run          run  = { 0 };
         struct dj_tests_arg_command_case each = { _out,
-                                                 &run,
-                                                 d_tests_arg_begin(&run) };
+                                                  &run,
+                                                  d_tests_arg_begin(&run) };
 
         _cases[index](&each);
         (void)d_arg_buffer_append_text(_out,
@@ -2011,8 +2011,8 @@ bool d_tests_arg_command_run_cases(
  * @param[in] _expected  the transcript expected.
  * @return whether the transcript was as expected.
  */
-static
-bool d_tests_arg_command_cases(
+static bool
+d_tests_arg_command_cases(
     const char*                         _name,
     const dj_tests_arg_command_case_fn* _cases,
     size_t                              _count,
@@ -2020,12 +2020,12 @@ bool d_tests_arg_command_cases(
 )
 {
     struct dj_arg_buffer out  = D_ARG_BUFFER_INIT;
-    const bool          held = d_tests_arg_command_run_cases(&out,
-                                                             _cases,
-                                                             _count);
-    const bool          same = d_tests_arg_same(_name,
-                                                d_arg_buffer_text(&out),
-                                                _expected);
+    const bool           held = d_tests_arg_command_run_cases(&out,
+                                                              _cases,
+                                                              _count);
+    const bool           same = d_tests_arg_same(_name,
+                                                 d_arg_buffer_text(&out),
+                                                 _expected);
 
     d_arg_buffer_release(&out);
 
@@ -2040,14 +2040,14 @@ bool d_tests_arg_command_cases(
  * @param[in,out] _run   the run.
  * @param[in]     _args  the arguments, ending in NULL.
  */
-static
-void d_tests_arg_command_parse_listed(
+static void
+d_tests_arg_command_parse_listed(
     struct dj_tests_arg_run* _run,
     const char* const*       _args
 )
 {
     struct dj_arg_buffer line  = D_ARG_BUFFER_INIT;
-    size_t              count = 0u;
+    size_t               count = 0u;
 
     // each argument, a space between them
     for (; _args[count] != NULL; ++count)
@@ -2083,8 +2083,8 @@ void d_tests_arg_command_parse_listed(
  * @param[in,out] _app      the root.
  * @param[in]     _setting  the case's setting.
  */
-static
-void d_tests_arg_command_set_up(
+static void
+d_tests_arg_command_set_up(
     struct dj_arg_command* _app,
     int                    _setting
 )
@@ -2117,8 +2117,8 @@ void d_tests_arg_command_set_up(
  * @param[out]    _places  receives the commands by place, PLACE_COUNT of
  *                         them; NULL for one the case does not need.
  */
-static
-void d_tests_arg_command_places(
+static void
+d_tests_arg_command_places(
     struct dj_arg_command*                      _app,
     const struct dj_tests_arg_command_add_case* _case,
     struct dj_arg_command**                     _places
@@ -2169,8 +2169,8 @@ void d_tests_arg_command_places(
  * @param[in,out] _out   the transcript.
  * @param[in]     _case  the case.
  */
-static
-void d_tests_arg_command_added(
+static void
+d_tests_arg_command_added(
     struct dj_arg_buffer*                       _out,
     const struct dj_tests_arg_command_add_case* _case
 )
@@ -2238,7 +2238,8 @@ as CLI11's add_option checks them.
   - a name an option group holds is free in its parent, and one the parent
     holds is free in a subcommand
 */
-bool d_tests_arg_command_add(void)
+bool
+d_tests_arg_command_add(void)
 {
     struct dj_arg_buffer out = D_ARG_BUFFER_INIT;
 
@@ -2265,8 +2266,8 @@ bool d_tests_arg_command_add(void)
  *
  * @param[in,out] _out  the transcript.
  */
-static
-void d_tests_arg_command_listed_groups(
+static void
+d_tests_arg_command_listed_groups(
     struct dj_arg_buffer* _out
 )
 {
@@ -2281,24 +2282,24 @@ void d_tests_arg_command_listed_groups(
                                    NULL);
 
     struct dj_arg_command* const plus = d_arg_command_add_option_group(app,
-                                                                      "+P",
-                                                                      NULL);
+                                                                       "+P",
+                                                                       NULL);
 
     (void)d_arg_command_add_option(plus,
                                    "--c",
                                    NULL);
 
     struct dj_arg_command* const q = d_arg_command_add_option_group(app,
-                                                                   "Q",
-                                                                   NULL);
+                                                                    "Q",
+                                                                    NULL);
 
     (void)d_arg_command_add_option(q,
                                    "--d",
                                    NULL);
 
     struct dj_arg_command* const s = d_arg_command_add_subcommand(app,
-                                                                 "s",
-                                                                 NULL);
+                                                                  "s",
+                                                                  NULL);
 
     (void)d_arg_command_set_group(s,
                                   "+S");
@@ -2323,8 +2324,8 @@ void d_tests_arg_command_listed_groups(
  *
  * @param[in,out] _out  the transcript.
  */
-static
-void d_tests_arg_command_listed_fallthrough(
+static void
+d_tests_arg_command_listed_fallthrough(
     struct dj_arg_buffer* _out
 )
 {
@@ -2339,8 +2340,8 @@ void d_tests_arg_command_listed_fallthrough(
                                    NULL);
 
     struct dj_arg_command* const s = d_arg_command_add_subcommand(app,
-                                                                 "s",
-                                                                 NULL);
+                                                                  "s",
+                                                                  NULL);
 
     d_arg_command_set_fallthrough(s,
                                   true);
@@ -2349,8 +2350,8 @@ void d_tests_arg_command_listed_fallthrough(
                                    NULL);
 
     struct dj_arg_command* const t = d_arg_command_add_subcommand(app,
-                                                                 "t",
-                                                                 NULL);
+                                                                  "t",
+                                                                  NULL);
 
     (void)d_arg_command_add_option(t,
                                    "--c",
@@ -2378,7 +2379,8 @@ configuration files and requirements.
     those answering to a name already listed; without it, the command's own
     alone
 */
-bool d_tests_arg_command_listed(void)
+bool
+d_tests_arg_command_listed(void)
 {
     struct dj_arg_buffer out = D_ARG_BUFFER_INIT;
 
@@ -2403,8 +2405,8 @@ bool d_tests_arg_command_listed(void)
  * @param[in] _context  unused.
  * @return D_ARG_OK.
  */
-static
-int d_tests_arg_command_ignored(
+static int
+d_tests_arg_command_ignored(
     struct dj_arg_option* _option,
     long                  _count,
     void*                 _context
@@ -2427,14 +2429,14 @@ int d_tests_arg_command_ignored(
  * @param[in,out] _bound  the variables.
  * @return the flag; NULL when it was refused.
  */
-static
-struct dj_arg_option* d_tests_arg_command_flag_bound_to(
+static struct dj_arg_option*
+d_tests_arg_command_flag_bound_to(
     struct dj_arg_command*                       _app,
     const struct dj_tests_arg_command_flag_case* _case,
     struct dj_tests_arg_command_bound*           _bound
 )
 {
-    void*                    target = &_bound->character;
+    void*                     target = &_bound->character;
     const struct dj_arg_type* type   = d_arg_type_builtin(D_ARG_BUILTIN_CHAR);
 
     // the variable of the case's kind, and its descriptor
@@ -2478,8 +2480,8 @@ struct dj_arg_option* d_tests_arg_command_flag_bound_to(
  * @param[in,out] _bound  the variables a bound flag takes.
  * @return the flag; NULL when it was refused.
  */
-static
-struct dj_arg_option* d_tests_arg_command_flag_made(
+static struct dj_arg_option*
+d_tests_arg_command_flag_made(
     struct dj_arg_command*                       _app,
     const struct dj_tests_arg_command_flag_case* _case,
     struct dj_tests_arg_command_bound*           _bound
@@ -2528,8 +2530,8 @@ struct dj_arg_option* d_tests_arg_command_flag_made(
  * @param[in,out] _out   the transcript.
  * @param[in]     _flag  the flag; may be NULL.
  */
-static
-void d_tests_arg_command_put_flag(
+static void
+d_tests_arg_command_put_flag(
     struct dj_arg_buffer*       _out,
     const struct dj_arg_option* _flag
 )
@@ -2564,8 +2566,8 @@ void d_tests_arg_command_put_flag(
  * @param[in,out] _out   the transcript.
  * @param[in]     _case  the case.
  */
-static
-void d_tests_arg_command_flag_tried(
+static void
+d_tests_arg_command_flag_tried(
     struct dj_arg_buffer*                        _out,
     const struct dj_tests_arg_command_flag_case* _case
 )
@@ -2573,8 +2575,8 @@ void d_tests_arg_command_flag_tried(
     struct dj_tests_arg_run           run   = { 0 };
     struct dj_arg_command* const      app   = d_tests_arg_begin(&run);
     struct dj_tests_arg_command_bound bound = { 0,
-                                               false,
-                                               { D_ARG_BUFFER_INIT, 0u },
+                                                false,
+                                                { D_ARG_BUFFER_INIT, 0u },
                                                'x' };
 
     // the flag made before the one tried
@@ -2588,8 +2590,8 @@ void d_tests_arg_command_flag_tried(
     d_arg_parser_clear_definition_error(&run.parser);
 
     struct dj_arg_option* const flag = d_tests_arg_command_flag_made(app,
-                                                                    _case,
-                                                                    &bound);
+                                                                     _case,
+                                                                     &bound);
 
     d_tests_arg_command_tried(_out,
                               &run,
@@ -2628,7 +2630,8 @@ d_tests_arg_command_flags
     default; none has a type name
   - a flag bound to a variable whose name is taken is refused
 */
-bool d_tests_arg_command_flags(void)
+bool
+d_tests_arg_command_flags(void)
 {
     struct dj_arg_buffer out = D_ARG_BUFFER_INIT;
 
@@ -2655,8 +2658,8 @@ bool d_tests_arg_command_flags(void)
  * @param[in,out] _run    the run.
  * @param[in]     _bound  the variables.
  */
-static
-void d_tests_arg_command_note_bound(
+static void
+d_tests_arg_command_note_bound(
     struct dj_tests_arg_run*                 _run,
     const struct dj_tests_arg_command_bound* _bound
 )
@@ -2683,49 +2686,44 @@ void d_tests_arg_command_note_bound(
  * @param[in,out] _app    its root.
  * @param[in,out] _bound  the variables.
  */
-static
-void d_tests_arg_command_bind_flags(
+static void
+d_tests_arg_command_bind_flags(
     struct dj_tests_arg_run*           _run,
     struct dj_arg_command*             _app,
     struct dj_tests_arg_command_bound* _bound
 )
 {
-    (void)d_tests_arg_watch_option(
-              _run,
-              "count",
-              d_arg_command_add_flag_bound(
-                  _app,
-                  "-n,--count",
-                  &_bound->count,
-                  d_arg_type_builtin(D_ARG_BUILTIN_INT),
-                  NULL));
-    (void)d_tests_arg_watch_option(
-              _run,
-              "on",
-              d_arg_command_add_flag_bound(
-                  _app,
-                  "--on",
-                  &_bound->on,
-                  d_arg_type_builtin(D_ARG_BUILTIN_BOOL),
-                  NULL));
-    (void)d_tests_arg_watch_option(
-              _run,
-              "many",
-              d_arg_command_add_flag_bound(
-                  _app,
-                  "--many",
-                  &_bound->many,
-                  &TEXTS_TYPE,
-                  NULL));
-    (void)d_tests_arg_watch_option(
-              _run,
-              "c",
-              d_arg_command_add_flag_bound(
-                  _app,
-                  "--c",
-                  &_bound->character,
-                  d_arg_type_builtin(D_ARG_BUILTIN_CHAR),
-                  NULL));
+    (void)d_tests_arg_watch_option(_run,
+                                   "count",
+                                   d_arg_command_add_flag_bound(
+                                       _app,
+                                       "-n,--count",
+                                       &_bound->count,
+                                       d_arg_type_builtin(D_ARG_BUILTIN_INT),
+                                       NULL));
+    (void)d_tests_arg_watch_option(_run,
+                                   "on",
+                                   d_arg_command_add_flag_bound(
+                                       _app,
+                                       "--on",
+                                       &_bound->on,
+                                       d_arg_type_builtin(D_ARG_BUILTIN_BOOL),
+                                       NULL));
+    (void)d_tests_arg_watch_option(_run,
+                                   "many",
+                                   d_arg_command_add_flag_bound(_app,
+                                                                "--many",
+                                                                &_bound->many,
+                                                                &TEXTS_TYPE,
+                                                                NULL));
+    (void)d_tests_arg_watch_option(_run,
+                                   "c",
+                                   d_arg_command_add_flag_bound(
+                                       _app,
+                                       "--c",
+                                       &_bound->character,
+                                       d_arg_type_builtin(D_ARG_BUILTIN_CHAR),
+                                       NULL));
 
     return;
 }
@@ -2741,13 +2739,14 @@ d_tests_arg_command_flag_bound
   - a value the count or the truth value cannot read ends the parse with
     ConversionError
 */
-bool d_tests_arg_command_flag_bound(void)
+bool
+d_tests_arg_command_flag_bound(void)
 {
     struct dj_tests_arg_run           run   = { 0 };
     struct dj_arg_command* const      app   = d_tests_arg_begin(&run);
     struct dj_tests_arg_command_bound bound = { 0,
-                                               false,
-                                               { D_ARG_BUFFER_INIT, 0u },
+                                                false,
+                                                { D_ARG_BUFFER_INIT, 0u },
                                                'x' };
 
     d_tests_arg_command_bind_flags(&run,
@@ -2780,8 +2779,8 @@ bool d_tests_arg_command_flag_bound(void)
  * @param[in,out] _context  the run.
  * @return D_ARG_OK.
  */
-static
-int d_tests_arg_command_noted_true(
+static int
+d_tests_arg_command_noted_true(
     struct dj_arg_option* _option,
     long                  _count,
     void*                 _context
@@ -2804,8 +2803,8 @@ int d_tests_arg_command_noted_true(
  * @param[in,out] _context  the run.
  * @return D_ARG_OK.
  */
-static
-int d_tests_arg_command_noted_sum(
+static int
+d_tests_arg_command_noted_sum(
     struct dj_arg_option* _option,
     long                  _count,
     void*                 _context
@@ -2829,8 +2828,8 @@ int d_tests_arg_command_noted_sum(
  * @param[in,out] _context  the run.
  * @return D_ARG_OK.
  */
-static
-int d_tests_arg_command_noted_wide(
+static int
+d_tests_arg_command_noted_wide(
     struct dj_arg_option* _option,
     intmax_t              _count,
     void*                 _context
@@ -2860,8 +2859,8 @@ int d_tests_arg_command_noted_wide(
  * @param[in] _expected  the transcript expected.
  * @return whether the transcript was as expected.
  */
-static
-bool d_tests_arg_command_summed(
+static bool
+d_tests_arg_command_summed(
     bool                                    _wide,
     int                                     _rule,
     const struct dj_tests_arg_command_args* _args,
@@ -2885,12 +2884,12 @@ bool d_tests_arg_command_summed(
     if (_wide)
     {
         (void)d_arg_command_add_flag_function_intmax(
-                  app,
-                  "--fn,-f",
-                  d_tests_arg_command_noted_wide,
-                  &run,
-                  NULL,
-                  NULL);
+            app,
+            "--fn,-f",
+            d_tests_arg_command_noted_wide,
+            &run,
+            NULL,
+            NULL);
     }
     else
     {
@@ -2932,7 +2931,8 @@ CLI11's rule for leading zeros.
   - sums past 32 bits, to the 64-bit limits, given whole as an intmax_t;
     as a `long` where one has 64 bits, and as 0 where it has 32
 */
-bool d_tests_arg_command_flag_sums(void)
+bool
+d_tests_arg_command_flag_sums(void)
 {
     const char* const wide_long = (LONG_MAX > 2147483647L)
                                   ? FLAG_SUMS_WIDE
@@ -2969,8 +2969,8 @@ bool d_tests_arg_command_flag_sums(void)
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_h01(
+static void
+d_tests_arg_command_h01(
     struct dj_tests_arg_command_case* _case
 )
 {
@@ -2986,8 +2986,8 @@ void d_tests_arg_command_h01(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_h02(
+static void
+d_tests_arg_command_h02(
     struct dj_tests_arg_command_case* _case
 )
 {
@@ -3015,8 +3015,8 @@ void d_tests_arg_command_h02(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_h03(
+static void
+d_tests_arg_command_h03(
     struct dj_tests_arg_command_case* _case
 )
 {
@@ -3043,8 +3043,8 @@ void d_tests_arg_command_h03(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_h04(
+static void
+d_tests_arg_command_h04(
     struct dj_tests_arg_command_case* _case
 )
 {
@@ -3080,8 +3080,8 @@ void d_tests_arg_command_h04(
  * @param[in]     _tag         the line's tag.
  * @param[in]     _subcommand  the subcommand; may be NULL.
  */
-static
-void d_tests_arg_command_line_help(
+static void
+d_tests_arg_command_line_help(
     struct dj_arg_buffer*        _out,
     const char*                  _tag,
     const struct dj_arg_command* _subcommand
@@ -3102,8 +3102,8 @@ void d_tests_arg_command_line_help(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_h13(
+static void
+d_tests_arg_command_h13(
     struct dj_tests_arg_command_case* _case
 )
 {
@@ -3125,17 +3125,16 @@ void d_tests_arg_command_h13(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_h14(
+static void
+d_tests_arg_command_h14(
     struct dj_tests_arg_command_case* _case
 )
 {
     struct dj_arg_option_defaults* const defaults =
         d_arg_command_option_defaults(_case->app);
 
-    d_arg_option_defaults_set_multi_option_policy(
-        defaults,
-        (int)D_ARG_MULTI_TAKE_ALL);
+    d_arg_option_defaults_set_multi_option_policy(defaults,
+                                                  (int)D_ARG_MULTI_TAKE_ALL);
     (void)d_arg_option_defaults_set_group(defaults,
                                           "Defaults");
     d_tests_arg_command_line_help(_case->out,
@@ -3157,8 +3156,8 @@ void d_tests_arg_command_h14(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_h16(
+static void
+d_tests_arg_command_h16(
     struct dj_tests_arg_command_case* _case
 )
 {
@@ -3201,8 +3200,8 @@ void d_tests_arg_command_h16(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_h05(
+static void
+d_tests_arg_command_h05(
     struct dj_tests_arg_command_case* _case
 )
 {
@@ -3231,8 +3230,8 @@ void d_tests_arg_command_h05(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_h06(
+static void
+d_tests_arg_command_h06(
     struct dj_tests_arg_command_case* _case
 )
 {
@@ -3266,8 +3265,8 @@ void d_tests_arg_command_h06(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_h11(
+static void
+d_tests_arg_command_h11(
     struct dj_tests_arg_command_case* _case
 )
 {
@@ -3297,8 +3296,8 @@ void d_tests_arg_command_h11(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_h12(
+static void
+d_tests_arg_command_h12(
     struct dj_tests_arg_command_case* _case
 )
 {
@@ -3333,8 +3332,8 @@ void d_tests_arg_command_h12(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_h07(
+static void
+d_tests_arg_command_h07(
     struct dj_tests_arg_command_case* _case
 )
 {
@@ -3361,8 +3360,8 @@ void d_tests_arg_command_h07(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_h08(
+static void
+d_tests_arg_command_h08(
     struct dj_tests_arg_command_case* _case
 )
 {
@@ -3389,8 +3388,8 @@ void d_tests_arg_command_h08(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_h09(
+static void
+d_tests_arg_command_h09(
     struct dj_tests_arg_command_case* _case
 )
 {
@@ -3424,8 +3423,8 @@ void d_tests_arg_command_h09(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_h10(
+static void
+d_tests_arg_command_h10(
     struct dj_tests_arg_command_case* _case
 )
 {
@@ -3457,8 +3456,8 @@ void d_tests_arg_command_h10(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_h15(
+static void
+d_tests_arg_command_h15(
     struct dj_tests_arg_command_case* _case
 )
 {
@@ -3529,7 +3528,8 @@ make them.
     when the option defaults require options; an empty name removes it; a
     name taken leaves none
 */
-bool d_tests_arg_command_special(void)
+bool
+d_tests_arg_command_special(void)
 {
     return d_tests_arg_command_cases("SPECIAL",
                                      SPECIAL_CASES,
@@ -3548,17 +3548,18 @@ bool d_tests_arg_command_special(void)
  * @param[in,out] _out    the transcript.
  * @param[in]     _named  the tag and the name.
  */
-static
-void d_tests_arg_command_name_tried(
+static void
+d_tests_arg_command_name_tried(
     struct dj_arg_buffer*                    _out,
     const struct dj_tests_arg_command_named* _named
 )
 {
     struct dj_tests_arg_run      run = { 0 };
     struct dj_arg_command* const app = d_tests_arg_begin(&run);
-    struct dj_arg_command* const sub = d_arg_command_add_subcommand(app,
-                                                                   _named->name,
-                                                                   NULL);
+    struct dj_arg_command* const sub =
+        d_arg_command_add_subcommand(app,
+                                     _named->name,
+                                     NULL);
 
     d_tests_arg_command_tried(_out,
                               &run,
@@ -3578,8 +3579,8 @@ void d_tests_arg_command_name_tried(
  * @param[in]     _tag     the line's tag.
  * @param[in]     _name    the subcommand's name.
  */
-static
-void d_tests_arg_command_sub_tried(
+static void
+d_tests_arg_command_sub_tried(
     struct dj_tests_arg_command_case* _case,
     struct dj_arg_command*            _parent,
     const char*                       _tag,
@@ -3589,8 +3590,8 @@ void d_tests_arg_command_sub_tried(
     d_arg_parser_clear_definition_error(&_case->run->parser);
 
     struct dj_arg_command* const sub = d_arg_command_add_subcommand(_parent,
-                                                                   _name,
-                                                                   NULL);
+                                                                    _name,
+                                                                    NULL);
 
     d_tests_arg_command_tried(_case->out,
                               _case->run,
@@ -3605,8 +3606,8 @@ void d_tests_arg_command_sub_tried(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_s11(
+static void
+d_tests_arg_command_s11(
     struct dj_tests_arg_command_case* _case
 )
 {
@@ -3628,8 +3629,8 @@ void d_tests_arg_command_s11(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_s07(
+static void
+d_tests_arg_command_s07(
     struct dj_tests_arg_command_case* _case
 )
 {
@@ -3652,8 +3653,8 @@ void d_tests_arg_command_s07(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_s08(
+static void
+d_tests_arg_command_s08(
     struct dj_tests_arg_command_case* _case
 )
 {
@@ -3675,8 +3676,8 @@ void d_tests_arg_command_s08(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_s10(
+static void
+d_tests_arg_command_s10(
     struct dj_tests_arg_command_case* _case
 )
 {
@@ -3699,8 +3700,8 @@ void d_tests_arg_command_s10(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_s17(
+static void
+d_tests_arg_command_s17(
     struct dj_tests_arg_command_case* _case
 )
 {
@@ -3723,17 +3724,17 @@ void d_tests_arg_command_s17(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_s18(
+static void
+d_tests_arg_command_s18(
     struct dj_tests_arg_command_case* _case
 )
 {
     (void)d_arg_command_add_subcommand(
-              d_arg_command_add_option_group(_case->app,
-                                             "G",
-                                             NULL),
-              "two",
-              NULL);
+        d_arg_command_add_option_group(_case->app,
+                                       "G",
+                                       NULL),
+        "two",
+        NULL);
     d_tests_arg_command_sub_tried(_case,
                                   _case->app,
                                   "S18",
@@ -3747,8 +3748,8 @@ void d_tests_arg_command_s18(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_s23(
+static void
+d_tests_arg_command_s23(
     struct dj_tests_arg_command_case* _case
 )
 {
@@ -3769,8 +3770,8 @@ void d_tests_arg_command_s23(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_s24(
+static void
+d_tests_arg_command_s24(
     struct dj_tests_arg_command_case* _case
 )
 {
@@ -3795,8 +3796,8 @@ void d_tests_arg_command_s24(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_s25(
+static void
+d_tests_arg_command_s25(
     struct dj_tests_arg_command_case* _case
 )
 {
@@ -3827,14 +3828,14 @@ void d_tests_arg_command_s25(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_s09(
+static void
+d_tests_arg_command_s09(
     struct dj_tests_arg_command_case* _case
 )
 {
     struct dj_arg_command* const sub = d_arg_command_add_subcommand(_case->app,
-                                                                   "s",
-                                                                   "sd");
+                                                                    "s",
+                                                                    "sd");
 
     d_tests_arg_command_line_command(_case->out,
                                      "S09",
@@ -3854,8 +3855,8 @@ void d_tests_arg_command_s09(
  * @param[in]     _tag   the line's tag.
  * @param[in]     _name  the group's name.
  */
-static
-void d_tests_arg_command_group_made(
+static void
+d_tests_arg_command_group_made(
     struct dj_tests_arg_command_case* _case,
     const char*                       _tag,
     const char*                       _name
@@ -3864,12 +3865,11 @@ void d_tests_arg_command_group_made(
     (void)d_arg_command_set_help_all_flag(_case->app,
                                           "--help-all",
                                           "HA");
-    d_tests_arg_command_line_command(
-        _case->out,
-        _tag,
-        d_arg_command_add_option_group(_case->app,
-                                       _name,
-                                       NULL));
+    d_tests_arg_command_line_command(_case->out,
+                                     _tag,
+                                     d_arg_command_add_option_group(_case->app,
+                                                                    _name,
+                                                                    NULL));
 
     return;
 }
@@ -3879,8 +3879,8 @@ void d_tests_arg_command_group_made(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_s12(
+static void
+d_tests_arg_command_s12(
     struct dj_tests_arg_command_case* _case
 )
 {
@@ -3896,8 +3896,8 @@ void d_tests_arg_command_s12(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_s13(
+static void
+d_tests_arg_command_s13(
     struct dj_tests_arg_command_case* _case
 )
 {
@@ -3914,8 +3914,8 @@ void d_tests_arg_command_s13(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_s14(
+static void
+d_tests_arg_command_s14(
     struct dj_tests_arg_command_case* _case
 )
 {
@@ -3932,8 +3932,8 @@ void d_tests_arg_command_s14(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_s15(
+static void
+d_tests_arg_command_s15(
     struct dj_tests_arg_command_case* _case
 )
 {
@@ -3969,8 +3969,8 @@ void d_tests_arg_command_s15(
  * @param[in]     _found  what the lookup found; may be NULL.
  * @param[in]     _space  whether a space goes first.
  */
-static
-void d_tests_arg_command_put_found(
+static void
+d_tests_arg_command_put_found(
     struct dj_arg_buffer*        _out,
     const struct dj_arg_command* _found,
     bool                         _space
@@ -3993,8 +3993,8 @@ void d_tests_arg_command_put_found(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_s19(
+static void
+d_tests_arg_command_s19(
     struct dj_tests_arg_command_case* _case
 )
 {
@@ -4017,11 +4017,10 @@ void d_tests_arg_command_s19(
     // each name asked, and what it found
     for (size_t index = 0u; index < (sizeof(ASKED) / sizeof(ASKED[0])); ++index)
     {
-        d_tests_arg_command_put_found(
-            _case->out,
-            d_arg_command_subcommand(_case->app,
-                                     ASKED[index]),
-            true);
+        d_tests_arg_command_put_found(_case->out,
+                                      d_arg_command_subcommand(_case->app,
+                                                               ASKED[index]),
+                                      true);
     }
 
     (void)d_arg_buffer_append_char(_case->out,
@@ -4038,8 +4037,8 @@ void d_tests_arg_command_s19(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_s20(
+static void
+d_tests_arg_command_s20(
     struct dj_tests_arg_command_case* _case
 )
 {
@@ -4094,18 +4093,17 @@ void d_tests_arg_command_s20(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_s22(
+static void
+d_tests_arg_command_s22(
     struct dj_tests_arg_command_case* _case
 )
 {
-    struct dj_arg_command* const inner = d_arg_command_add_subcommand(
-                                            d_arg_command_add_option_group(
-                                                _case->app,
-                                                "G",
-                                                NULL),
-                                            "inner",
-                                            NULL);
+    struct dj_arg_command* const inner =
+        d_arg_command_add_subcommand(d_arg_command_add_option_group(_case->app,
+                                                                    "G",
+                                                                    NULL),
+                                     "inner",
+                                     NULL);
 
     (void)d_arg_buffer_printf(_case->out,
                               "S22: %s\n",
@@ -4123,8 +4121,8 @@ void d_tests_arg_command_s22(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_s26(
+static void
+d_tests_arg_command_s26(
     struct dj_tests_arg_command_case* _case
 )
 {
@@ -4154,8 +4152,8 @@ void d_tests_arg_command_s26(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_s27(
+static void
+d_tests_arg_command_s27(
     struct dj_tests_arg_command_case* _case
 )
 {
@@ -4171,11 +4169,10 @@ void d_tests_arg_command_s27(
     // the first, the second, and one past them
     for (size_t index = 0u; index < 3u; ++index)
     {
-        d_tests_arg_command_put_found(
-            _case->out,
-            d_arg_command_subcommand_at(_case->app,
-                                        index),
-            true);
+        d_tests_arg_command_put_found(_case->out,
+                                      d_arg_command_subcommand_at(_case->app,
+                                                                  index),
+                                      true);
     }
 
     (void)d_arg_buffer_append_char(_case->out,
@@ -4227,7 +4224,8 @@ starts with, and how they are found.
     group's parent; ignore_case finds a name in any case; subcommands are
     found by index until the last
 */
-bool d_tests_arg_command_subcommands(void)
+bool
+d_tests_arg_command_subcommands(void)
 {
     struct dj_arg_buffer out = D_ARG_BUFFER_INIT;
 
@@ -4260,8 +4258,8 @@ bool d_tests_arg_command_subcommands(void)
  * @param[in,out] _option  the option; may be NULL.
  * @param[in]     _tag     the line's tag.
  */
-static
-void d_tests_arg_command_option_moved(
+static void
+d_tests_arg_command_option_moved(
     struct dj_tests_arg_command_case* _case,
     struct dj_arg_command*            _group,
     struct dj_arg_option*             _option,
@@ -4290,8 +4288,8 @@ void d_tests_arg_command_option_moved(
  * @param[in,out] _subcommand  the subcommand.
  * @param[in]     _tag         the line's tag.
  */
-static
-void d_tests_arg_command_sub_moved(
+static void
+d_tests_arg_command_sub_moved(
     struct dj_tests_arg_command_case* _case,
     struct dj_arg_command*            _group,
     struct dj_arg_command*            _subcommand,
@@ -4316,18 +4314,17 @@ void d_tests_arg_command_sub_moved(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_m01(
+static void
+d_tests_arg_command_m01(
     struct dj_tests_arg_command_case* _case
 )
 {
-    d_tests_arg_command_option_moved(
-        _case,
-        d_arg_command_add_option_group(_case->app,
-                                       "G",
-                                       NULL),
-        _case->app->help,
-        "M01");
+    d_tests_arg_command_option_moved(_case,
+                                     d_arg_command_add_option_group(_case->app,
+                                                                    "G",
+                                                                    NULL),
+                                     _case->app->help,
+                                     "M01");
 
     return;
 }
@@ -4337,8 +4334,8 @@ void d_tests_arg_command_m01(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_m02(
+static void
+d_tests_arg_command_m02(
     struct dj_tests_arg_command_case* _case
 )
 {
@@ -4347,13 +4344,12 @@ void d_tests_arg_command_m02(
                                    NULL,
                                    NULL,
                                    false);
-    d_tests_arg_command_option_moved(
-        _case,
-        d_arg_command_add_option_group(_case->app,
-                                       "G",
-                                       NULL),
-        _case->app->config,
-        "M02");
+    d_tests_arg_command_option_moved(_case,
+                                     d_arg_command_add_option_group(_case->app,
+                                                                    "G",
+                                                                    NULL),
+                                     _case->app->config,
+                                     "M02");
 
     return;
 }
@@ -4365,14 +4361,14 @@ void d_tests_arg_command_m02(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_m03(
+static void
+d_tests_arg_command_m03(
     struct dj_tests_arg_command_case* _case
 )
 {
     struct dj_arg_option* const moved = d_arg_command_add_option(_case->app,
-                                                                "--a",
-                                                                NULL);
+                                                                 "--a",
+                                                                 NULL);
 
     (void)d_arg_command_add_option(_case->app,
                                    "--b",
@@ -4424,8 +4420,8 @@ void d_tests_arg_command_m03(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_m06(
+static void
+d_tests_arg_command_m06(
     struct dj_tests_arg_command_case* _case
 )
 {
@@ -4453,8 +4449,8 @@ void d_tests_arg_command_m06(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_m07(
+static void
+d_tests_arg_command_m07(
     struct dj_tests_arg_command_case* _case
 )
 {
@@ -4503,8 +4499,8 @@ void d_tests_arg_command_m07(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_m10(
+static void
+d_tests_arg_command_m10(
     struct dj_tests_arg_command_case* _case
 )
 {
@@ -4542,8 +4538,8 @@ void d_tests_arg_command_m10(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_m08(
+static void
+d_tests_arg_command_m08(
     struct dj_tests_arg_command_case* _case
 )
 {
@@ -4599,32 +4595,32 @@ void d_tests_arg_command_m08(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_m09(
+static void
+d_tests_arg_command_m09(
     struct dj_tests_arg_command_case* _case
 )
 {
-    struct dj_arg_command* const first = d_arg_command_add_option_group(
-                                            _case->app,
-                                            "G",
-                                            NULL);
+    struct dj_arg_command* const first =
+        d_arg_command_add_option_group(_case->app,
+                                       "G",
+                                       NULL);
 
     (void)d_arg_command_add_subcommand(first,
                                        "one",
                                        NULL);
 
-    struct dj_arg_command* const moved = d_arg_command_add_subcommand(
-                                            _case->app,
-                                            "x",
-                                            NULL);
+    struct dj_arg_command* const moved =
+        d_arg_command_add_subcommand(_case->app,
+                                     "x",
+                                     NULL);
 
     (void)d_arg_command_add_alias(moved,
                                   "one2");
 
-    struct dj_arg_command* const second = d_arg_command_add_option_group(
-                                             _case->app,
-                                             "H",
-                                             NULL);
+    struct dj_arg_command* const second =
+        d_arg_command_add_option_group(_case->app,
+                                       "H",
+                                       NULL);
 
     d_tests_arg_command_sub_moved(_case,
                                   second,
@@ -4649,18 +4645,18 @@ void d_tests_arg_command_m09(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_m11(
+static void
+d_tests_arg_command_m11(
     struct dj_tests_arg_command_case* _case
 )
 {
-    struct dj_arg_command* const group = d_arg_command_add_option_group(
-                                            _case->app,
-                                            "G",
-                                            NULL);
+    struct dj_arg_command* const group =
+        d_arg_command_add_option_group(_case->app,
+                                       "G",
+                                       NULL);
     struct dj_arg_command* const one   = d_arg_command_add_subcommand(group,
-                                                                     "one",
-                                                                     NULL);
+                                                                      "one",
+                                                                      NULL);
 
     (void)d_arg_command_add_subcommand(group,
                                        "two",
@@ -4682,22 +4678,21 @@ void d_tests_arg_command_m11(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_m12(
+static void
+d_tests_arg_command_m12(
     struct dj_tests_arg_command_case* _case
 )
 {
-    struct dj_arg_command* const group = d_arg_command_add_option_group(
-                                            _case->app,
-                                            "G",
-                                            NULL);
+    struct dj_arg_command* const group =
+        d_arg_command_add_option_group(_case->app,
+                                       "G",
+                                       NULL);
     struct dj_arg_command* const one   = d_arg_command_add_subcommand(group,
-                                                                     "one",
-                                                                     NULL);
-    struct dj_arg_command* const inner = d_arg_command_add_option_group(
-                                            group,
-                                            "Inner",
-                                            NULL);
+                                                                      "one",
+                                                                      NULL);
+    struct dj_arg_command* const inner = d_arg_command_add_option_group(group,
+                                                                        "Inner",
+                                                                        NULL);
 
     d_tests_arg_command_sub_moved(_case,
                                   inner,
@@ -4752,7 +4747,8 @@ Option_group::add_option(Option*) and add_subcommand(App*) move them.
     group puts the subcommand last; moving into a group inside the group
     keeps it found from the root
 */
-bool d_tests_arg_command_moves(void)
+bool
+d_tests_arg_command_moves(void)
 {
     return d_tests_arg_command_cases("MOVES",
                                      MOVE_CASES,
@@ -4766,17 +4762,17 @@ bool d_tests_arg_command_moves(void)
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_r01(
+static void
+d_tests_arg_command_r01(
     struct dj_tests_arg_command_case* _case
 )
 {
     struct dj_arg_option* const first  = d_arg_command_add_option(_case->app,
-                                                                 "--a",
-                                                                 NULL);
+                                                                  "--a",
+                                                                  NULL);
     struct dj_arg_option* const second = d_arg_command_add_option(_case->app,
-                                                                 "--b",
-                                                                 NULL);
+                                                                  "--b",
+                                                                  NULL);
 
     (void)d_arg_option_needs(first,
                              second);
@@ -4804,18 +4800,18 @@ void d_tests_arg_command_r01(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_r03(
+static void
+d_tests_arg_command_r03(
     struct dj_tests_arg_command_case* _case
 )
 {
-    struct dj_arg_command* const sub    = d_arg_command_add_subcommand(
-                                             _case->app,
-                                             "s",
-                                             NULL);
+    struct dj_arg_command* const sub    =
+        d_arg_command_add_subcommand(_case->app,
+                                     "s",
+                                     NULL);
     struct dj_arg_option* const  option = d_arg_command_add_option(sub,
-                                                                  "--o",
-                                                                  NULL);
+                                                                   "--o",
+                                                                   NULL);
 
     (void)d_arg_buffer_printf(_case->out,
                               "R03: %d ",
@@ -4841,16 +4837,16 @@ void d_tests_arg_command_r03(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_r05(
+static void
+d_tests_arg_command_r05(
     struct dj_tests_arg_command_case* _case
 )
 {
     (void)d_arg_buffer_printf(_case->out,
                               "R05: %d ",
                               (int)d_arg_command_remove_option(
-                                       _case->app,
-                                       _case->app->help));
+                                  _case->app,
+                                  _case->app->help));
     d_tests_arg_command_put_option(_case->out,
                                    _case->app->help);
     (void)d_arg_buffer_append_char(_case->out,
@@ -4869,8 +4865,8 @@ void d_tests_arg_command_r05(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_r06(
+static void
+d_tests_arg_command_r06(
     struct dj_tests_arg_command_case* _case
 )
 {
@@ -4880,14 +4876,14 @@ void d_tests_arg_command_r06(
                                    NULL,
                                    false);
 
-    struct dj_arg_option* const all =
+    struct dj_arg_option* const all      =
         d_arg_command_set_help_all_flag(_case->app,
                                         "--all",
                                         NULL);
-    const bool                 config =
+    const bool                  config   =
         d_arg_command_remove_option(_case->app,
                                     _case->app->config);
-    const bool                 help_all =
+    const bool                  help_all =
         d_arg_command_remove_option(_case->app,
                                     all);
 
@@ -4917,8 +4913,8 @@ void d_tests_arg_command_r06(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_r02(
+static void
+d_tests_arg_command_r02(
     struct dj_tests_arg_command_case* _case
 )
 {
@@ -4958,18 +4954,18 @@ void d_tests_arg_command_r02(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_r04(
+static void
+d_tests_arg_command_r04(
     struct dj_tests_arg_command_case* _case
 )
 {
-    struct dj_arg_command* const sub   = d_arg_command_add_subcommand(
-                                            _case->app,
-                                            "s",
-                                            NULL);
+    struct dj_arg_command* const sub   =
+        d_arg_command_add_subcommand(_case->app,
+                                     "s",
+                                     NULL);
     struct dj_arg_command* const inner = d_arg_command_add_subcommand(sub,
-                                                                     "t",
-                                                                     NULL);
+                                                                      "t",
+                                                                      NULL);
 
     (void)d_arg_buffer_printf(_case->out,
                               "R04: %d ",
@@ -4994,8 +4990,8 @@ void d_tests_arg_command_r04(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_r07(
+static void
+d_tests_arg_command_r07(
     struct dj_tests_arg_command_case* _case
 )
 {
@@ -5042,7 +5038,8 @@ remove_subcommand remove them.
     remove
   - NULL is no command's option or subcommand
 */
-bool d_tests_arg_command_removal(void)
+bool
+d_tests_arg_command_removal(void)
 {
     return d_tests_arg_command_cases("REMOVAL",
                                      REMOVAL_CASES,
@@ -5062,8 +5059,8 @@ bool d_tests_arg_command_removal(void)
  * @param[in]     _tag     the line's tag.
  * @param[in]     _status  the status the setter returned.
  */
-static
-void d_tests_arg_command_set_tried(
+static void
+d_tests_arg_command_set_tried(
     struct dj_tests_arg_command_case* _case,
     const char*                       _tag,
     int                               _status
@@ -5086,8 +5083,8 @@ void d_tests_arg_command_set_tried(
  * @param[in]     _command       the command.
  * @param[in]     _with_aliases  whether the aliases follow the name.
  */
-static
-void d_tests_arg_command_line_display(
+static void
+d_tests_arg_command_line_display(
     struct dj_arg_buffer*        _out,
     const char*                  _tag,
     const struct dj_arg_command* _command,
@@ -5112,8 +5109,8 @@ void d_tests_arg_command_line_display(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_n01(
+static void
+d_tests_arg_command_n01(
     struct dj_tests_arg_command_case* _case
 )
 {
@@ -5122,8 +5119,8 @@ void d_tests_arg_command_n01(
                                        NULL);
 
     struct dj_arg_command* const sub = d_arg_command_add_subcommand(_case->app,
-                                                                   "b",
-                                                                   NULL);
+                                                                    "b",
+                                                                    NULL);
 
     d_arg_parser_clear_definition_error(&_case->run->parser);
     d_tests_arg_command_set_tried(_case,
@@ -5142,8 +5139,8 @@ void d_tests_arg_command_n01(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_n02(
+static void
+d_tests_arg_command_n02(
     struct dj_tests_arg_command_case* _case
 )
 {
@@ -5164,8 +5161,8 @@ void d_tests_arg_command_n02(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_n03(
+static void
+d_tests_arg_command_n03(
     struct dj_tests_arg_command_case* _case
 )
 {
@@ -5175,8 +5172,8 @@ void d_tests_arg_command_n03(
                                   "x");
 
     struct dj_arg_command* const sub = d_arg_command_add_subcommand(_case->app,
-                                                                   "b",
-                                                                   NULL);
+                                                                    "b",
+                                                                    NULL);
 
     d_arg_parser_clear_definition_error(&_case->run->parser);
     d_tests_arg_command_set_tried(_case,
@@ -5209,8 +5206,8 @@ void d_tests_arg_command_n03(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_n04(
+static void
+d_tests_arg_command_n04(
     struct dj_tests_arg_command_case* _case
 )
 {
@@ -5236,14 +5233,14 @@ void d_tests_arg_command_n04(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_n05(
+static void
+d_tests_arg_command_n05(
     struct dj_tests_arg_command_case* _case
 )
 {
     struct dj_arg_command* const sub = d_arg_command_add_subcommand(_case->app,
-                                                                   "Abc",
-                                                                   NULL);
+                                                                    "Abc",
+                                                                    NULL);
 
     (void)d_arg_command_add_subcommand(_case->app,
                                        "abc",
@@ -5268,8 +5265,8 @@ void d_tests_arg_command_n05(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_n06(
+static void
+d_tests_arg_command_n06(
     struct dj_tests_arg_command_case* _case
 )
 {
@@ -5297,14 +5294,14 @@ void d_tests_arg_command_n06(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_n07(
+static void
+d_tests_arg_command_n07(
     struct dj_tests_arg_command_case* _case
 )
 {
     struct dj_arg_command* const sub = d_arg_command_add_subcommand(_case->app,
-                                                                   "a_b",
-                                                                   NULL);
+                                                                    "a_b",
+                                                                    NULL);
 
     (void)d_arg_command_add_subcommand(_case->app,
                                        "ab",
@@ -5333,14 +5330,14 @@ void d_tests_arg_command_n07(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_n21(
+static void
+d_tests_arg_command_n21(
     struct dj_tests_arg_command_case* _case
 )
 {
     struct dj_arg_command* const sub = d_arg_command_add_subcommand(_case->app,
-                                                                   "s",
-                                                                   NULL);
+                                                                    "s",
+                                                                    NULL);
 
     (void)d_arg_command_add_alias(sub,
                                   "x");
@@ -5374,14 +5371,14 @@ void d_tests_arg_command_n21(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_n22(
+static void
+d_tests_arg_command_n22(
     struct dj_tests_arg_command_case* _case
 )
 {
     struct dj_arg_command* const sub = d_arg_command_add_subcommand(_case->app,
-                                                                   "s",
-                                                                   NULL);
+                                                                    "s",
+                                                                    NULL);
 
     (void)d_arg_command_set_group(sub,
                                   "Things");
@@ -5433,7 +5430,8 @@ alias(), ignore_case() and ignore_underscore() give and refuse them.
   - aliases cleared and given again; a subcommand renamed to nothing becomes
     nameless, written as an option group, and its old name finds nothing
 */
-bool d_tests_arg_command_names(void)
+bool
+d_tests_arg_command_names(void)
 {
     return d_tests_arg_command_cases("NAMES",
                                      NAME_CASES,
@@ -5449,8 +5447,8 @@ bool d_tests_arg_command_names(void)
  * @param[in,out] _out      the transcript.
  * @param[in]     _command  the command.
  */
-static
-void d_tests_arg_command_put_startup(
+static void
+d_tests_arg_command_put_startup(
     struct dj_arg_buffer*        _out,
     const struct dj_arg_command* _command
 )
@@ -5471,14 +5469,14 @@ void d_tests_arg_command_put_startup(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_n08(
+static void
+d_tests_arg_command_n08(
     struct dj_tests_arg_command_case* _case
 )
 {
     struct dj_arg_command* const sub = d_arg_command_add_subcommand(_case->app,
-                                                                   "s",
-                                                                   NULL);
+                                                                    "s",
+                                                                    NULL);
 
     (void)d_arg_buffer_append_cstr(_case->out,
                                    "N08: ");
@@ -5528,8 +5526,8 @@ void d_tests_arg_command_n08(
  *                          subcommands.
  * @param[in]     _space    whether a space goes first.
  */
-static
-void d_tests_arg_command_put_required(
+static void
+d_tests_arg_command_put_required(
     struct dj_arg_buffer*        _out,
     const struct dj_arg_command* _command,
     bool                         _options,
@@ -5558,8 +5556,8 @@ void d_tests_arg_command_put_required(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_n09(
+static void
+d_tests_arg_command_n09(
     struct dj_tests_arg_command_case* _case
 )
 {
@@ -5624,8 +5622,8 @@ void d_tests_arg_command_n09(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_n20(
+static void
+d_tests_arg_command_n20(
     struct dj_tests_arg_command_case* _case
 )
 {
@@ -5652,8 +5650,8 @@ void d_tests_arg_command_n20(
  * @param[in,out] _out      the transcript.
  * @param[in]     _command  the command.
  */
-static
-void d_tests_arg_command_put_switches(
+static void
+d_tests_arg_command_put_switches(
     struct dj_arg_buffer*        _out,
     const struct dj_arg_command* _command
 )
@@ -5683,8 +5681,8 @@ void d_tests_arg_command_put_switches(
  * @param[in]     _tag      the line's tag.
  * @param[in]     _command  the command.
  */
-static
-void d_tests_arg_command_line_settings(
+static void
+d_tests_arg_command_line_settings(
     struct dj_arg_buffer*        _out,
     const char*                  _tag,
     const struct dj_arg_command* _command
@@ -5740,8 +5738,8 @@ void d_tests_arg_command_line_settings(
  * @param[in,out] _command  the command.
  * @param[in]     _value    whether the switches go on.
  */
-static
-void d_tests_arg_command_switch_all(
+static void
+d_tests_arg_command_switch_all(
     struct dj_arg_command* _command,
     bool                   _value
 )
@@ -5789,8 +5787,8 @@ void d_tests_arg_command_switch_all(
  *
  * @param[in,out] _command  the command.
  */
-static
-void d_tests_arg_command_set_rest(
+static void
+d_tests_arg_command_set_rest(
     struct dj_arg_command* _command
 )
 {
@@ -5825,8 +5823,8 @@ void d_tests_arg_command_set_rest(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_n24(
+static void
+d_tests_arg_command_n24(
     struct dj_tests_arg_command_case* _case
 )
 {
@@ -5862,14 +5860,14 @@ void d_tests_arg_command_n24(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_n25(
+static void
+d_tests_arg_command_n25(
     struct dj_tests_arg_command_case* _case
 )
 {
     struct dj_arg_command* const sub = d_arg_command_add_subcommand(_case->app,
-                                                                   "s",
-                                                                   NULL);
+                                                                    "s",
+                                                                    NULL);
 
     d_tests_arg_command_switch_all(sub,
                                    true);
@@ -5900,8 +5898,8 @@ void d_tests_arg_command_n25(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_n24d(
+static void
+d_tests_arg_command_n24d(
     struct dj_tests_arg_command_case* _case
 )
 {
@@ -5954,7 +5952,8 @@ them.
     falling through
   - every switch of a subcommand turned on, and off again
 */
-bool d_tests_arg_command_settings(void)
+bool
+d_tests_arg_command_settings(void)
 {
     const char* const defaults = (D_INTERNAL_ARG_PARSER_WINDOWS_STYLE == 1)
                                  ? DEFAULTS_WINDOWS
@@ -5981,8 +5980,8 @@ bool d_tests_arg_command_settings(void)
  * @param[in] _context  the text, a string.
  * @return the sink's status.
  */
-static
-int d_tests_arg_command_write_words(
+static int
+d_tests_arg_command_write_words(
     const struct dj_arg_command* _command,
     struct dj_pack_sink          _sink,
     void*                        _context
@@ -6002,8 +6001,8 @@ int d_tests_arg_command_write_words(
  * @param[in]     _tag      the line's tag.
  * @param[in]     _command  the command.
  */
-static
-void d_tests_arg_command_line_text(
+static void
+d_tests_arg_command_line_text(
     struct dj_arg_buffer*        _out,
     const char*                  _tag,
     const struct dj_arg_command* _command
@@ -6030,8 +6029,8 @@ void d_tests_arg_command_line_text(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_n13(
+static void
+d_tests_arg_command_n13(
     struct dj_tests_arg_command_case* _case
 )
 {
@@ -6079,8 +6078,8 @@ void d_tests_arg_command_n13(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_n14(
+static void
+d_tests_arg_command_n14(
     struct dj_tests_arg_command_case* _case
 )
 {
@@ -6115,14 +6114,14 @@ void d_tests_arg_command_n14(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_n29(
+static void
+d_tests_arg_command_n29(
     struct dj_tests_arg_command_case* _case
 )
 {
     struct dj_arg_command* const sub = d_arg_command_add_subcommand(_case->app,
-                                                                   "s",
-                                                                   "first");
+                                                                    "s",
+                                                                    "first");
 
     (void)d_arg_command_set_description(sub,
                                         "second");
@@ -6163,7 +6162,8 @@ description and group.
   - a version a function gives, and none once the flag is removed
   - a description replaced; a group set, then emptied
 */
-bool d_tests_arg_command_usage_text(void)
+bool
+d_tests_arg_command_usage_text(void)
 {
     return d_tests_arg_command_cases("USAGE_TEXT",
                                      TEXT_CASES,
@@ -6177,7 +6177,7 @@ bool d_tests_arg_command_usage_text(void)
 struct dj_tests_arg_command_called
 {
     struct dj_tests_arg_run* run;
-    const char*             words;
+    const char*              words;
 };
 
 /**
@@ -6187,8 +6187,8 @@ struct dj_tests_arg_command_called
  * @param[in] _context  the dj_tests_arg_command_called.
  * @return D_ARG_OK.
  */
-static
-int d_tests_arg_command_note_called(
+static int
+d_tests_arg_command_note_called(
     struct dj_arg_command* _command,
     void*                  _context
 )
@@ -6213,8 +6213,8 @@ int d_tests_arg_command_note_called(
  * @param[in] _context    the dj_tests_arg_command_called.
  * @return D_ARG_OK.
  */
-static
-int d_tests_arg_command_note_preparse(
+static int
+d_tests_arg_command_note_preparse(
     struct dj_arg_command* _command,
     size_t                 _remaining,
     void*                  _context
@@ -6261,18 +6261,18 @@ enum dj_tests_arg_command_call
  * @param[in,out] _app     the root.
  * @param[in,out] _called  CALL_COUNT records, by dj_tests_arg_command_call.
  */
-static
-void d_tests_arg_command_call_late(
+static void
+d_tests_arg_command_call_late(
     struct dj_arg_command*              _app,
     struct dj_tests_arg_command_called* _called
 )
 {
     struct dj_arg_command* const t = d_arg_command_add_subcommand(_app,
-                                                                 "t",
-                                                                 NULL);
+                                                                  "t",
+                                                                  NULL);
     struct dj_arg_command* const u = d_arg_command_add_subcommand(_app,
-                                                                 "u",
-                                                                 NULL);
+                                                                  "u",
+                                                                  NULL);
 
     d_arg_command_set_immediate_callback(t,
                                          true);
@@ -6309,8 +6309,8 @@ void d_tests_arg_command_call_late(
  * @param[in,out] _app     the root.
  * @param[in,out] _called  CALL_COUNT records, by dj_tests_arg_command_call.
  */
-static
-void d_tests_arg_command_call_back(
+static void
+d_tests_arg_command_call_back(
     struct dj_arg_command*              _app,
     struct dj_tests_arg_command_called* _called
 )
@@ -6325,8 +6325,8 @@ void d_tests_arg_command_call_back(
                                               NULL);
 
     struct dj_arg_command* const s = d_arg_command_add_subcommand(_app,
-                                                                 "s",
-                                                                 NULL);
+                                                                  "s",
+                                                                  NULL);
 
     d_arg_command_set_callback(s,
                                d_tests_arg_command_note_called,
@@ -6342,8 +6342,8 @@ void d_tests_arg_command_call_back(
                                         NULL);
 
     struct dj_arg_command* const p = d_arg_command_add_subcommand(_app,
-                                                                 "p",
-                                                                 NULL);
+                                                                  "p",
+                                                                  NULL);
 
     d_arg_command_set_pre_callback(p,
                                    d_tests_arg_command_note_called,
@@ -6372,11 +6372,11 @@ pre_callback a subclass of CLI11's App would give.
   - the pre-parse callback runs when its command is met, given how many
     arguments are left; a parse with no subcommands runs only the root's
 */
-bool d_tests_arg_command_callbacks(void)
+bool
+d_tests_arg_command_callbacks(void)
 {
-    struct dj_tests_arg_run            run                = { 0 };
-    struct dj_arg_command* const       app                =
-        d_tests_arg_begin(&run);
+    struct dj_tests_arg_run      run = { 0 };
+    struct dj_arg_command* const app = d_tests_arg_begin(&run);
     struct dj_tests_arg_command_called called[CALL_COUNT] =
     {
         { &run, "app callback" }, { &run, "app complete" },
@@ -6410,14 +6410,14 @@ bool d_tests_arg_command_callbacks(void)
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_n10(
+static void
+d_tests_arg_command_n10(
     struct dj_tests_arg_command_case* _case
 )
 {
     struct dj_arg_command* const sub = d_arg_command_add_subcommand(_case->app,
-                                                                   "s",
-                                                                   NULL);
+                                                                    "s",
+                                                                    NULL);
 
     d_arg_parser_clear_definition_error(&_case->run->parser);
     d_tests_arg_command_set_tried(_case,
@@ -6454,8 +6454,8 @@ void d_tests_arg_command_n10(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_n26(
+static void
+d_tests_arg_command_n26(
     struct dj_tests_arg_command_case* _case
 )
 {
@@ -6496,8 +6496,8 @@ void d_tests_arg_command_n26(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_n27(
+static void
+d_tests_arg_command_n27(
     struct dj_tests_arg_command_case* _case
 )
 {
@@ -6541,8 +6541,8 @@ void d_tests_arg_command_n27(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_n28(
+static void
+d_tests_arg_command_n28(
     struct dj_tests_arg_command_case* _case
 )
 {
@@ -6608,7 +6608,8 @@ excludes(), remove_needs() and remove_excludes() make and remove them.
     one side only
   - a command's need and exclusion of an option, each removed once
 */
-bool d_tests_arg_command_relations(void)
+bool
+d_tests_arg_command_relations(void)
 {
     return d_tests_arg_command_cases("RELATIONS",
                                      RELATION_CASES,
@@ -6628,22 +6629,23 @@ d_tests_arg_command_relation_parses
     ExcludesError, naming the option; the excluding subcommand alone is
     no error
 */
-bool d_tests_arg_command_relation_parses(void)
+bool
+d_tests_arg_command_relation_parses(void)
 {
     struct dj_tests_arg_run      run    = { 0 };
     struct dj_arg_command* const app    = d_tests_arg_begin(&run);
     struct dj_arg_command* const first  = d_arg_command_add_subcommand(app,
-                                                                      "s1",
-                                                                      NULL);
+                                                                       "s1",
+                                                                       NULL);
     struct dj_arg_command* const second = d_arg_command_add_subcommand(app,
-                                                                      "s2",
-                                                                      NULL);
+                                                                       "s2",
+                                                                       NULL);
     struct dj_arg_command* const third  = d_arg_command_add_subcommand(app,
-                                                                      "s3",
-                                                                      NULL);
+                                                                       "s3",
+                                                                       NULL);
     struct dj_arg_command* const fourth = d_arg_command_add_subcommand(app,
-                                                                      "s4",
-                                                                      NULL);
+                                                                       "s4",
+                                                                       NULL);
     struct dj_arg_option* const  option =
         d_tests_arg_watch_option(&run,
                                  "o",
@@ -6687,8 +6689,8 @@ bool d_tests_arg_command_relation_parses(void)
  * @param[in,out] _out      the transcript.
  * @param[in]     _setting  a dj_tests_arg_command_check_setting value.
  */
-static
-void d_tests_arg_command_checked(
+static void
+d_tests_arg_command_checked(
     struct dj_arg_buffer* _out,
     int                   _setting
 )
@@ -6705,9 +6707,9 @@ void d_tests_arg_command_checked(
                                         ( (_setting == CHECK_CASE) ||
                                           (_setting == CHECK_BOTH) ));
     (void)d_arg_command_set_ignore_underscore(
-              sub,
-              ( (_setting == CHECK_UNDERSCORE) ||
-                (_setting == CHECK_BOTH) ));
+        sub,
+        ( (_setting == CHECK_UNDERSCORE) ||
+          (_setting == CHECK_BOTH) ));
     d_arg_command_set_prefix_matching(sub,
                                       (_setting == CHECK_PREFIX));
     (void)d_arg_buffer_printf(_out,
@@ -6720,14 +6722,13 @@ void d_tests_arg_command_checked(
         const struct dj_pack_text name =
             d_pack_text_from_cstr(CHECKED_NAMES[index]);
 
-        (void)d_arg_buffer_printf(
-            _out,
-            " %s=%d/%d",
-            CHECKED_NAMES[index],
-            d_arg_command_check_name_detail(sub,
-                                            name),
-            (int)d_arg_command_check_name(sub,
-                                          name));
+        (void)d_arg_buffer_printf(_out,
+                                  " %s=%d/%d",
+                                  CHECKED_NAMES[index],
+                                  d_arg_command_check_name_detail(sub,
+                                                                  name),
+                                  (int)d_arg_command_check_name(sub,
+                                                                name));
     }
 
     (void)d_arg_buffer_append_char(_out,
@@ -6748,7 +6749,8 @@ check_name_detail answer.
   - prefix matching: a prefix of either answers as a prefix, and is a
     match; the whole name stays an exact one
 */
-bool d_tests_arg_command_checks(void)
+bool
+d_tests_arg_command_checks(void)
 {
     struct dj_arg_buffer out = D_ARG_BUFFER_INIT;
 
@@ -6774,8 +6776,8 @@ bool d_tests_arg_command_checks(void)
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_n11(
+static void
+d_tests_arg_command_n11(
     struct dj_tests_arg_command_case* _case
 )
 {
@@ -6826,8 +6828,8 @@ void d_tests_arg_command_n11(
  * @param[in] _context  the transcript.
  * @return the buffer's status.
  */
-static
-int d_tests_arg_command_put_group(
+static int
+d_tests_arg_command_put_group(
     struct dj_pack_text _group,
     void*               _context
 )
@@ -6846,8 +6848,8 @@ int d_tests_arg_command_put_group(
  * @param[in]     _tag      the line's tag.
  * @param[in]     _command  the command.
  */
-static
-void d_tests_arg_command_line_groups(
+static void
+d_tests_arg_command_line_groups(
     struct dj_arg_buffer*        _out,
     const char*                  _tag,
     const struct dj_arg_command* _command
@@ -6871,8 +6873,8 @@ void d_tests_arg_command_line_groups(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_n12(
+static void
+d_tests_arg_command_n12(
     struct dj_tests_arg_command_case* _case
 )
 {
@@ -6915,8 +6917,8 @@ void d_tests_arg_command_n12(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_n12b(
+static void
+d_tests_arg_command_n12b(
     struct dj_tests_arg_command_case* _case
 )
 {
@@ -6952,7 +6954,8 @@ CLI11's get_display_name and get_groups give them.
   - the groups of a command's options, each once, in the order first met,
     the empty group among them; none for a command without options
 */
-bool d_tests_arg_command_display(void)
+bool
+d_tests_arg_command_display(void)
 {
     return d_tests_arg_command_cases("DISPLAY",
                                      DISPLAY_CASES,
@@ -6980,8 +6983,8 @@ struct dj_tests_arg_command_tree
  * @param[in] _context  the dj_tests_arg_command_listing it is written to.
  * @return the buffer's status.
  */
-static
-int d_tests_arg_command_list_extra(
+static int
+d_tests_arg_command_list_extra(
     const struct dj_arg_extra* _extra,
     void*                      _context
 )
@@ -7010,8 +7013,8 @@ int d_tests_arg_command_list_extra(
  * @param[in]     _recurse  whether those of its groups and subcommands
  *                          follow.
  */
-static
-void d_tests_arg_command_put_remaining(
+static void
+d_tests_arg_command_put_remaining(
     struct dj_arg_buffer*        _out,
     const struct dj_arg_command* _command,
     bool                         _recurse
@@ -7039,8 +7042,8 @@ void d_tests_arg_command_put_remaining(
  * @param[in,out] _run   the run.
  * @param[in]     _tree  the commands.
  */
-static
-void d_tests_arg_command_note_remaining(
+static void
+d_tests_arg_command_note_remaining(
     struct dj_tests_arg_run*                _run,
     const struct dj_tests_arg_command_tree* _tree
 )
@@ -7083,8 +7086,8 @@ void d_tests_arg_command_note_remaining(
  * @param[in,out] _run   the run.
  * @param[in]     _tree  the commands.
  */
-static
-void d_tests_arg_command_note_parsed(
+static void
+d_tests_arg_command_note_parsed(
     struct dj_tests_arg_run*                _run,
     const struct dj_tests_arg_command_tree* _tree
 )
@@ -7134,8 +7137,8 @@ void d_tests_arg_command_note_parsed(
  * @param[in,out] _run   the run.
  * @param[out]    _tree  receives the commands.
  */
-static
-void d_tests_arg_command_grow(
+static void
+d_tests_arg_command_grow(
     struct dj_tests_arg_run*          _run,
     struct dj_tests_arg_command_tree* _tree
 )
@@ -7143,18 +7146,18 @@ void d_tests_arg_command_grow(
     struct dj_arg_command* const app = &_run->parser.command;
 
     _tree->app   = app;
-    _tree->s     = d_tests_arg_watch_command(
-                       _run,
-                       "s",
-                       d_arg_command_add_subcommand(app,
-                                                    "s",
-                                                    NULL));
-    _tree->t     = d_tests_arg_watch_command(
-                       _run,
-                       "t",
-                       d_arg_command_add_subcommand(_tree->s,
-                                                    "t",
-                                                    NULL));
+    _tree->s     =
+        d_tests_arg_watch_command(_run,
+                                  "s",
+                                  d_arg_command_add_subcommand(app,
+                                                               "s",
+                                                               NULL));
+    _tree->t     =
+        d_tests_arg_watch_command(_run,
+                                  "t",
+                                  d_arg_command_add_subcommand(_tree->s,
+                                                               "t",
+                                                               NULL));
     _tree->u     = d_arg_command_add_subcommand(app,
                                                 "u",
                                                 NULL);
@@ -7198,7 +7201,8 @@ got_subcommand, remaining, remaining_size and clear answer.
   - a subcommand used twice; clear() on a subcommand forgets its parse and
     its subcommands', on the root the whole tree's
 */
-bool d_tests_arg_command_parsed(void)
+bool
+d_tests_arg_command_parsed(void)
 {
     struct dj_tests_arg_run          run  = { 0 };
     struct dj_tests_arg_command_tree tree = { NULL, NULL, NULL, NULL, NULL };
@@ -7245,8 +7249,8 @@ bool d_tests_arg_command_parsed(void)
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_n19(
+static void
+d_tests_arg_command_n19(
     struct dj_tests_arg_command_case* _case
 )
 {
@@ -7290,27 +7294,27 @@ void d_tests_arg_command_n19(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_n30(
+static void
+d_tests_arg_command_n30(
     struct dj_tests_arg_command_case* _case
 )
 {
-    struct dj_arg_buffer* const  out  = &_case->run->transcript;
-    struct dj_arg_command* const on   =
+    struct dj_arg_buffer* const  out = &_case->run->transcript;
+    struct dj_arg_command* const on  =
         d_arg_command_add_subcommand(_case->app,
                                      "t",
                                      NULL);
-    struct dj_arg_command* const a    =
+    struct dj_arg_command* const a   =
         d_tests_arg_watch_command(_case->run,
                                   "a",
                                   d_arg_command_add_subcommand(_case->app,
                                                                "a",
                                                                NULL));
-    struct dj_arg_command* const off  =
+    struct dj_arg_command* const off =
         d_arg_command_add_subcommand(_case->app,
                                      "s",
                                      NULL);
-    struct dj_arg_command* const b    =
+    struct dj_arg_command* const b   =
         d_tests_arg_watch_command(_case->run,
                                   "b",
                                   d_arg_command_add_subcommand(_case->app,
@@ -7367,7 +7371,8 @@ and TriggerOff arrange.
     parse alone, and stays one once met, later in the line; a target
     turned off is one until its trigger is met
 */
-bool d_tests_arg_command_triggers(void)
+bool
+d_tests_arg_command_triggers(void)
 {
     return d_tests_arg_command_cases("TRIGGERS",
                                      TRIGGER_CASES,
@@ -7384,8 +7389,8 @@ bool d_tests_arg_command_triggers(void)
  * @param[in,out] _out     the transcript.
  * @param[in]     _option  the option; may be NULL.
  */
-static
-void d_tests_arg_command_put_counts(
+static void
+d_tests_arg_command_put_counts(
     struct dj_arg_buffer*       _out,
     const struct dj_arg_option* _option
 )
@@ -7433,8 +7438,8 @@ void d_tests_arg_command_put_counts(
  * @param[in]     _tag     the line's tag.
  * @param[in]     _option  the option; may be NULL.
  */
-static
-void d_tests_arg_command_line_counts(
+static void
+d_tests_arg_command_line_counts(
     struct dj_arg_buffer*       _out,
     const char*                 _tag,
     const struct dj_arg_option* _option
@@ -7459,8 +7464,8 @@ void d_tests_arg_command_line_counts(
  * @param[in,out] _run   the run.
  * @param[in]     _args  the arguments, ending in NULL.
  */
-static
-void d_tests_arg_command_parse_written(
+static void
+d_tests_arg_command_parse_written(
     struct dj_tests_arg_run* _run,
     const char* const*       _args
 )
@@ -7502,8 +7507,8 @@ void d_tests_arg_command_parse_written(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_n15(
+static void
+d_tests_arg_command_n15(
     struct dj_tests_arg_command_case* _case
 )
 {
@@ -7543,8 +7548,8 @@ void d_tests_arg_command_n15(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_n16(
+static void
+d_tests_arg_command_n16(
     struct dj_tests_arg_command_case* _case
 )
 {
@@ -7590,8 +7595,8 @@ void d_tests_arg_command_n16(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_n17(
+static void
+d_tests_arg_command_n17(
     struct dj_tests_arg_command_case* _case
 )
 {
@@ -7627,8 +7632,8 @@ void d_tests_arg_command_n17(
  * @param[in]     _tag     the tag of the first line.
  * @param[in]     _listed  the tag of the second.
  */
-static
-void d_tests_arg_command_retired(
+static void
+d_tests_arg_command_retired(
     struct dj_tests_arg_command_case* _case,
     struct dj_arg_option*             _option,
     const char*                       _tag,
@@ -7654,8 +7659,8 @@ void d_tests_arg_command_retired(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_n18(
+static void
+d_tests_arg_command_n18(
     struct dj_tests_arg_command_case* _case
 )
 {
@@ -7675,8 +7680,8 @@ void d_tests_arg_command_n18(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_n18b(
+static void
+d_tests_arg_command_n18b(
     struct dj_tests_arg_command_case* _case
 )
 {
@@ -7699,8 +7704,8 @@ void d_tests_arg_command_n18b(
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_n18d(
+static void
+d_tests_arg_command_n18d(
     struct dj_tests_arg_command_case* _case
 )
 {
@@ -7747,7 +7752,8 @@ retire_option arrange, and what using them writes.
     short name, `-h` beside a help flag - refused with CLI11's errors,
     the option kept
 */
-bool d_tests_arg_command_lifecycle(void)
+bool
+d_tests_arg_command_lifecycle(void)
 {
     return d_tests_arg_command_cases("LIFECYCLE",
                                      LIFECYCLE_CASES,
@@ -7757,15 +7763,16 @@ bool d_tests_arg_command_lifecycle(void)
 
 /**
  * @brief N15c: options deprecated by name - one by its long name, with a
- *        replacement, one by its short name, without - and a name no
- *        option has, refused as CLI11's OptionNotFound; then a parse using
- *        both. Last, the module's own: a NULL command and a NULL name,
- *        refused with nothing recorded.
+ *        replacement, one by its short name, without - and a name no option
+ *        has, refused as CLI11's OptionNotFound; then a parse using both.
+ *
+ * @note Last, the module's own: a NULL command and a NULL name, refused with
+ *       nothing recorded.
  *
  * @param[in,out] _case  the case's transcript and run.
  */
-static
-void d_tests_arg_command_n15c(
+static void
+d_tests_arg_command_n15c(
     struct dj_tests_arg_command_case* _case
 )
 {
@@ -7854,7 +7861,8 @@ deprecate_option(app, name, replacement) does it.
   - a name no option has: CLI11's OptionNotFound, recorded
   - a NULL command or name: refused, nothing recorded
 */
-bool d_tests_arg_command_deprecated_named(void)
+bool
+d_tests_arg_command_deprecated_named(void)
 {
     return d_tests_arg_command_cases("DEPRECATED_NAMED",
                                      DEPRECATED_NAMED_CASES,
@@ -7875,7 +7883,8 @@ depart from CLI11 as every value that does not convert does.
     number beside a word, and totals past the 64-bit limits each give the
     function 0, as a `long` and as an intmax_t
 */
-bool d_tests_arg_command_unread_sums(void)
+bool
+d_tests_arg_command_unread_sums(void)
 {
     const bool narrow = d_tests_arg_command_summed(false,
                                                    D_ARG_INTEGER_C,
@@ -7900,7 +7909,8 @@ departs from CLI11's.
   - `010` is ten, `08` eight, and `0o10` eight, as a `long` and as an
     intmax_t
 */
-bool d_tests_arg_command_decimal_sums(void)
+bool
+d_tests_arg_command_decimal_sums(void)
 {
     const bool narrow = d_tests_arg_command_summed(false,
                                                    D_ARG_INTEGER_DECIMAL,
@@ -7925,26 +7935,26 @@ bool d_tests_arg_command_decimal_sums(void)
  *
  * @return whether the transcript was as expected.
  */
-static
-bool d_tests_arg_command_swept_option(void)
+static bool
+d_tests_arg_command_swept_option(void)
 {
     struct dj_tests_arg_run      run    = { 0 };
     struct dj_arg_command* const app    = d_tests_arg_begin(&run);
     struct dj_arg_option* const  needer = d_arg_command_add_option(app,
-                                                                  "--a",
-                                                                  NULL);
+                                                                   "--a",
+                                                                   NULL);
     struct dj_arg_command* const sub    = d_arg_command_add_subcommand(app,
-                                                                      "s",
-                                                                      NULL);
+                                                                       "s",
+                                                                       NULL);
     struct dj_arg_option* const  gone   = d_arg_command_add_option(sub,
-                                                                  "--o",
-                                                                  NULL);
+                                                                   "--o",
+                                                                   NULL);
     struct dj_arg_command* const other  = d_arg_command_add_subcommand(app,
-                                                                      "s2",
-                                                                      NULL);
+                                                                       "s2",
+                                                                       NULL);
     struct dj_arg_option* const  near   = d_arg_command_add_option(other,
-                                                                  "--p",
-                                                                  NULL);
+                                                                   "--p",
+                                                                   NULL);
 
     (void)d_arg_option_needs(needer,
                              gone);
@@ -7992,23 +8002,23 @@ bool d_tests_arg_command_swept_option(void)
  *
  * @return whether the transcript was as expected.
  */
-static
-bool d_tests_arg_command_swept_command(void)
+static bool
+d_tests_arg_command_swept_command(void)
 {
     struct dj_tests_arg_run      run    = { 0 };
     struct dj_arg_command* const app    = d_tests_arg_begin(&run);
     struct dj_arg_option* const  needer = d_arg_command_add_option(app,
-                                                                  "--a",
-                                                                  NULL);
+                                                                   "--a",
+                                                                   NULL);
     struct dj_arg_command* const sub    = d_arg_command_add_subcommand(app,
-                                                                      "s",
-                                                                      NULL);
+                                                                       "s",
+                                                                       NULL);
     struct dj_arg_command* const below  = d_arg_command_add_subcommand(sub,
-                                                                      "t",
-                                                                      NULL);
+                                                                       "t",
+                                                                       NULL);
     struct dj_arg_option* const  inner  = d_arg_command_add_option(below,
-                                                                  "--inner",
-                                                                  NULL);
+                                                                   "--inner",
+                                                                   NULL);
     struct dj_arg_command* const group  =
         d_arg_command_add_option_group(app,
                                        "G",
@@ -8059,8 +8069,8 @@ bool d_tests_arg_command_swept_command(void)
  * @param[in]     _label    what was removed.
  * @param[in]     _removed  whether it was.
  */
-static
-void d_tests_arg_command_note_version(
+static void
+d_tests_arg_command_note_version(
     struct dj_tests_arg_run* _run,
     const char*              _label,
     bool                     _removed
@@ -8085,8 +8095,8 @@ void d_tests_arg_command_note_version(
  *
  * @return whether the transcript was as expected.
  */
-static
-bool d_tests_arg_command_swept_version(void)
+static bool
+d_tests_arg_command_swept_version(void)
 {
     struct dj_tests_arg_run      run = { 0 };
     struct dj_arg_command* const app = d_tests_arg_begin(&run);
@@ -8134,8 +8144,8 @@ bool d_tests_arg_command_swept_version(void)
  * @param[in]     _label  which report.
  * @param[in]     _error  the report.
  */
-static
-void d_tests_arg_command_note_report(
+static void
+d_tests_arg_command_note_report(
     struct dj_tests_arg_run*   _run,
     const char*                _label,
     const struct dj_arg_error* _error
@@ -8166,8 +8176,8 @@ void d_tests_arg_command_note_report(
  *
  * @param[in,out] _run  the run.
  */
-static
-void d_tests_arg_command_refused_reports(
+static void
+d_tests_arg_command_refused_reports(
     struct dj_tests_arg_run* _run
 )
 {
@@ -8180,8 +8190,8 @@ void d_tests_arg_command_refused_reports(
                                    NULL);
 
     struct dj_arg_option* const refused = d_arg_command_add_option(app,
-                                                                  "--ab",
-                                                                  NULL);
+                                                                   "--ab",
+                                                                   NULL);
 
     (void)d_arg_option_set_ignore_case(refused,
                                        true);
@@ -8199,8 +8209,8 @@ void d_tests_arg_command_refused_reports(
                                        NULL);
 
     struct dj_arg_command* const renamed = d_arg_command_add_subcommand(app,
-                                                                       "b",
-                                                                       NULL);
+                                                                        "b",
+                                                                        NULL);
 
     (void)d_arg_command_set_name(renamed,
                                  "a");
@@ -8223,8 +8233,8 @@ void d_tests_arg_command_refused_reports(
  *
  * @return whether the transcript was as expected.
  */
-static
-bool d_tests_arg_command_swept_reports(void)
+static bool
+d_tests_arg_command_swept_reports(void)
 {
     struct dj_tests_arg_run      run = { 0 };
     struct dj_arg_command* const app = d_tests_arg_begin(&run);
@@ -8232,8 +8242,8 @@ bool d_tests_arg_command_swept_reports(void)
     d_tests_arg_command_refused_reports(&run);
 
     struct dj_arg_command* const failed = d_arg_command_add_subcommand(app,
-                                                                      "c",
-                                                                      NULL);
+                                                                       "c",
+                                                                       NULL);
 
     (void)d_arg_command_fail(failed,
                              D_ARG_ERROR_VALIDATION,
@@ -8271,7 +8281,8 @@ CLI11 leaves every pointer but its own command's links.
   - the parser's reports of a refused definition and of a callback's
     failure stay, without the option or command they named
 */
-bool d_tests_arg_command_swept(void)
+bool
+d_tests_arg_command_swept(void)
 {
     const bool option  = d_tests_arg_command_swept_option();
     const bool command = d_tests_arg_command_swept_command();
@@ -8293,7 +8304,8 @@ CLI11 destroys it.
     name is taken, is refused with CLI11's OptionAlreadyAdded and stays in
     s, which a parse then finds it in
 */
-bool d_tests_arg_command_kept_in_place(void)
+bool
+d_tests_arg_command_kept_in_place(void)
 {
     struct dj_tests_arg_run      run = { 0 };
     struct dj_arg_command* const app = d_tests_arg_begin(&run);
@@ -8309,13 +8321,13 @@ bool d_tests_arg_command_kept_in_place(void)
                                                                "s",
                                                                NULL));
     struct dj_arg_command* const moved  = d_arg_command_add_subcommand(sub,
-                                                                      "one",
-                                                                      NULL);
+                                                                       "one",
+                                                                       NULL);
     struct dj_arg_command* const group  =
         d_arg_command_add_option_group(app,
                                        "H",
                                        NULL);
-    const int                   status =
+    const int                    status =
         d_arg_command_group_add_subcommand(group,
                                            moved);
 
@@ -8355,8 +8367,8 @@ bool d_tests_arg_command_kept_in_place(void)
  * @param[in]     _label   what was tried.
  * @param[in]     _status  the status it returned.
  */
-static
-void d_tests_arg_command_refusal(
+static void
+d_tests_arg_command_refusal(
     struct dj_arg_buffer*    _out,
     struct dj_tests_arg_run* _run,
     const char*              _label,
@@ -8396,36 +8408,33 @@ void d_tests_arg_command_refusal(
  * @param[in,out] _out  the transcript.
  * @param[in,out] _run  the run.
  */
-static
-void d_tests_arg_command_groups_apart(
+static void
+d_tests_arg_command_groups_apart(
     struct dj_arg_buffer*    _out,
     struct dj_tests_arg_run* _run
 )
 {
     struct dj_arg_command* const app   = &_run->parser.command;
     struct dj_arg_command* const group = d_arg_command_option_group(app,
-                                                                   "G");
+                                                                    "G");
     struct dj_arg_command* const inner = d_arg_command_option_group(group,
-                                                                   "Inner");
+                                                                    "Inner");
 
-    d_tests_arg_command_refusal(
-        _out,
-        _run,
-        "G into G",
-        d_arg_command_group_add_subcommand(group,
-                                           group));
-    d_tests_arg_command_refusal(
-        _out,
-        _run,
-        "G into Inner",
-        d_arg_command_group_add_subcommand(inner,
-                                           group));
-    d_tests_arg_command_refusal(
-        _out,
-        _run,
-        "prog into G",
-        d_arg_command_group_add_subcommand(group,
-                                           app));
+    d_tests_arg_command_refusal(_out,
+                                _run,
+                                "G into G",
+                                d_arg_command_group_add_subcommand(group,
+                                                                   group));
+    d_tests_arg_command_refusal(_out,
+                                _run,
+                                "G into Inner",
+                                d_arg_command_group_add_subcommand(inner,
+                                                                   group));
+    d_tests_arg_command_refusal(_out,
+                                _run,
+                                "prog into G",
+                                d_arg_command_group_add_subcommand(group,
+                                                                   app));
     d_tests_arg_command_refusal(
         _out,
         _run,
@@ -8446,8 +8455,8 @@ void d_tests_arg_command_groups_apart(
  * @param[in,out] _run    the run.
  * @param[in,out] _other  another parser's subcommand.
  */
-static
-void d_tests_arg_command_moves_apart(
+static void
+d_tests_arg_command_moves_apart(
     struct dj_arg_buffer*    _out,
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _other
@@ -8455,14 +8464,13 @@ void d_tests_arg_command_moves_apart(
 {
     struct dj_arg_command* const app   = &_run->parser.command;
     struct dj_arg_command* const group = d_arg_command_option_group(app,
-                                                                   "G");
+                                                                    "G");
 
-    d_tests_arg_command_refusal(
-        _out,
-        _run,
-        "nothing into G",
-        d_arg_command_group_add_subcommand(group,
-                                           NULL));
+    d_tests_arg_command_refusal(_out,
+                                _run,
+                                "nothing into G",
+                                d_arg_command_group_add_subcommand(group,
+                                                                   NULL));
     d_tests_arg_command_refusal(
         _out,
         _run,
@@ -8471,12 +8479,11 @@ void d_tests_arg_command_moves_apart(
                                                                 "s"),
                                        d_arg_command_option(app,
                                                             "--a")));
-    d_tests_arg_command_refusal(
-        _out,
-        _run,
-        "q into G",
-        d_arg_command_group_add_subcommand(group,
-                                           _other));
+    d_tests_arg_command_refusal(_out,
+                                _run,
+                                "q into G",
+                                d_arg_command_group_add_subcommand(group,
+                                                                   _other));
 
     return;
 }
@@ -8489,18 +8496,18 @@ void d_tests_arg_command_moves_apart(
  * @param[in,out] _run    the run.
  * @param[in,out] _other  the other parser's root.
  */
-static
-void d_tests_arg_command_options_apart(
+static void
+d_tests_arg_command_options_apart(
     struct dj_arg_buffer*    _out,
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _other
 )
 {
-    struct dj_arg_option* const near = d_arg_command_option(
-                                          &_run->parser.command,
-                                          "--a");
+    struct dj_arg_option* const near =
+        d_arg_command_option(&_run->parser.command,
+                             "--a");
     struct dj_arg_option* const far  = d_arg_command_option(_other,
-                                                           "--q");
+                                                            "--q");
 
     d_tests_arg_command_refusal(_out,
                                 _run,
@@ -8525,20 +8532,20 @@ void d_tests_arg_command_options_apart(
  * @param[in,out] _run    the run.
  * @param[in,out] _other  the other parser's root.
  */
-static
-void d_tests_arg_command_commands_apart(
+static void
+d_tests_arg_command_commands_apart(
     struct dj_arg_buffer*    _out,
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _other
 )
 {
-    struct dj_arg_command* const sub    = d_arg_command_subcommand(
-                                             &_run->parser.command,
-                                             "s");
+    struct dj_arg_command* const sub    =
+        d_arg_command_subcommand(&_run->parser.command,
+                                 "s");
     struct dj_arg_option* const  far    = d_arg_command_option(_other,
-                                                              "--q");
+                                                               "--q");
     struct dj_arg_command* const target = d_arg_command_subcommand(_other,
-                                                                  "q");
+                                                                   "q");
 
     d_tests_arg_command_refusal(_out,
                                 _run,
@@ -8581,8 +8588,8 @@ void d_tests_arg_command_commands_apart(
  * @param[in]     _run    the run.
  * @param[in]     _other  the other parser's root.
  */
-static
-void d_tests_arg_command_left_apart(
+static void
+d_tests_arg_command_left_apart(
     struct dj_arg_buffer*          _out,
     const struct dj_tests_arg_run* _run,
     const struct dj_arg_command*   _other
@@ -8638,7 +8645,8 @@ records, which CLI11 accepts and the module refuses.
     IncorrectConstruction, recorded, and nothing linked
   - both parsers' trees as they were
 */
-bool d_tests_arg_command_kept_apart(void)
+bool
+d_tests_arg_command_kept_apart(void)
 {
     struct dj_tests_arg_run      run       = { 0 };
     struct dj_tests_arg_run      other_run = { 0 };
@@ -8646,12 +8654,11 @@ bool d_tests_arg_command_kept_apart(void)
     struct dj_arg_command* const other     = d_tests_arg_begin(&other_run);
     struct dj_arg_buffer         out       = D_ARG_BUFFER_INIT;
 
-    (void)d_arg_command_add_option_group(
-              d_arg_command_add_option_group(app,
-                                             "G",
-                                             NULL),
-              "Inner",
-              NULL);
+    (void)d_arg_command_add_option_group(d_arg_command_add_option_group(app,
+                                                                        "G",
+                                                                        NULL),
+                                         "Inner",
+                                         NULL);
     (void)d_arg_command_add_subcommand(app,
                                        "s",
                                        NULL);
@@ -8700,8 +8707,8 @@ bool d_tests_arg_command_kept_apart(void)
  * @param[in]     _status  the status it returned.
  * @param[in]     _links   the list the link went into.
  */
-static
-void d_tests_arg_command_linked(
+static void
+d_tests_arg_command_linked(
     struct dj_arg_buffer*            _out,
     struct dj_tests_arg_run*         _run,
     const char*                      _label,
@@ -8721,9 +8728,9 @@ void d_tests_arg_command_linked(
         (void)d_arg_buffer_append_cstr(_out,
                                        "  in ");
         (void)d_arg_command_display_name(
-                  _links->items[_links->count - 1u]->parent,
-                  false,
-                  _out);
+            _links->items[_links->count - 1u]->parent,
+            false,
+            _out);
         (void)d_arg_buffer_append_char(_out,
                                        '\n');
     }
@@ -8743,7 +8750,8 @@ up from the group, where CLI11 looks from the command it was made in.
   - a parse giving the moved option alone, which the group parses, fails
     for the `--in` it needs
 */
-bool d_tests_arg_command_moved_links(void)
+bool
+d_tests_arg_command_moved_links(void)
 {
     struct dj_tests_arg_run      run   = { 0 };
     struct dj_arg_command* const app   = d_tests_arg_begin(&run);
@@ -8763,8 +8771,8 @@ bool d_tests_arg_command_moved_links(void)
                                    NULL);
 
     struct dj_arg_option* const moved = d_arg_command_add_option(app,
-                                                                "--a",
-                                                                NULL);
+                                                                 "--a",
+                                                                 NULL);
 
     d_tests_arg_command_refusal(out,
                                 &run,
@@ -8810,7 +8818,8 @@ what is left of it, where CLI11 keeps every target it was given.
   - the trigger removed takes its list with it; its targets stay disabled
     by default
 */
-bool d_tests_arg_command_trigger_swept(void)
+bool
+d_tests_arg_command_trigger_swept(void)
 {
     struct dj_tests_arg_run      run        = { 0 };
     struct dj_arg_command* const app        = d_tests_arg_begin(&run);
@@ -8860,8 +8869,8 @@ bool d_tests_arg_command_trigger_swept(void)
  *
  * @param[in,out] _context  the count, an `int`.
  */
-static
-void d_tests_arg_command_count_release(
+static void
+d_tests_arg_command_count_release(
     void* _context
 )
 {
@@ -8877,8 +8886,8 @@ void d_tests_arg_command_count_release(
  * @param[in] _context  its context; unused.
  * @return D_ARG_OK.
  */
-static
-int d_tests_arg_command_do_nothing(
+static int
+d_tests_arg_command_do_nothing(
     struct dj_arg_command* _command,
     void*                  _context
 )
@@ -8896,8 +8905,8 @@ int d_tests_arg_command_do_nothing(
  * @param[in]     _label   what was done.
  * @param[in]     _counts  the two counts.
  */
-static
-void d_tests_arg_command_put_counted(
+static void
+d_tests_arg_command_put_counted(
     struct dj_arg_buffer* _out,
     const char*           _label,
     const int*            _counts
@@ -8922,8 +8931,8 @@ void d_tests_arg_command_put_counted(
  * @param[in]     _which    which count is the context.
  * @param[in]     _label    the line's label.
  */
-static
-void d_tests_arg_command_final_given(
+static void
+d_tests_arg_command_final_given(
     struct dj_arg_buffer*  _out,
     struct dj_arg_command* _command,
     int*                   _counts,
@@ -8952,8 +8961,8 @@ void d_tests_arg_command_final_given(
  * @param[in,out] _app     the root.
  * @param[in,out] _counts  the two counts, which are the contexts.
  */
-static
-void d_tests_arg_command_final_contexts(
+static void
+d_tests_arg_command_final_contexts(
     struct dj_arg_buffer*  _out,
     struct dj_arg_command* _app,
     int*                   _counts
@@ -9016,8 +9025,8 @@ void d_tests_arg_command_final_contexts(
  * @param[in,out] _sub     the subcommand.
  * @param[in,out] _counts  the two counts, which are the contexts.
  */
-static
-void d_tests_arg_command_version_contexts(
+static void
+d_tests_arg_command_version_contexts(
     struct dj_arg_buffer*  _out,
     struct dj_arg_command* _sub,
     int*                   _counts
@@ -9029,13 +9038,12 @@ void d_tests_arg_command_version_contexts(
         const struct dj_tests_arg_command_version_step* const step =
             &VERSION_STEPS[index];
 
-        (void)d_arg_command_set_version_fn(
-                  (step->command) ? _sub : NULL,
-                  step->names,
-                  d_tests_arg_command_write_words,
-                  &_counts[step->context],
-                  d_tests_arg_command_count_release,
-                  NULL);
+        (void)d_arg_command_set_version_fn((step->command) ? _sub : NULL,
+                                           step->names,
+                                           d_tests_arg_command_write_words,
+                                           &_counts[step->context],
+                                           d_tests_arg_command_count_release,
+                                           NULL);
         d_tests_arg_command_put_counted(_out,
                                         step->label,
                                         _counts);
@@ -9059,7 +9067,8 @@ std::function callbacks own what they hold.
     flag is replaced or removed, or refused, not when given again
   - every context still kept released with the parser
 */
-bool d_tests_arg_command_contexts(void)
+bool
+d_tests_arg_command_contexts(void)
 {
     struct dj_tests_arg_run      run       = { 0 };
     struct dj_arg_command* const app       = d_tests_arg_begin(&run);
@@ -9068,7 +9077,7 @@ bool d_tests_arg_command_contexts(void)
                                      "s",
                                      NULL);
     struct dj_arg_buffer         out       = D_ARG_BUFFER_INIT;
-    int                         counts[2] = { 0, 0 };
+    int                          counts[2] = { 0, 0 };
 
     (void)d_arg_command_add_option(sub,
                                    "--taken",
@@ -9100,8 +9109,8 @@ bool d_tests_arg_command_contexts(void)
  * @param[in,out] _out  the transcript.
  * @param[in,out] _app  the root.
  */
-static
-void d_tests_arg_command_counts_in_range(
+static void
+d_tests_arg_command_counts_in_range(
     struct dj_arg_buffer*  _out,
     struct dj_arg_command* _app
 )
@@ -9138,8 +9147,8 @@ void d_tests_arg_command_counts_in_range(
  * @param[in,out] _out  the transcript.
  * @param[in,out] _app  the root.
  */
-static
-void d_tests_arg_command_modes_in_range(
+static void
+d_tests_arg_command_modes_in_range(
     struct dj_arg_buffer*  _out,
     struct dj_arg_command* _app
 )
@@ -9192,7 +9201,8 @@ negative `int` as a count, values outside their enums, and NULL names.
     flags the option defaults do not take, ignored
   - an option group given a NULL name is in the empty group
 */
-bool d_tests_arg_command_out_of_range(void)
+bool
+d_tests_arg_command_out_of_range(void)
 {
     struct dj_tests_arg_run      run = { 0 };
     struct dj_arg_command* const app = d_tests_arg_begin(&run);

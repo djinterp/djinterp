@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_validator_member_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.10.13
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_CLI_ARG_PARSER_C_ARG_VALIDATOR_MEMBER_TESTS_H
@@ -32,31 +32,50 @@
 #if (D_INTERNAL_ARG_PARSER_EXTRA_VALIDATORS == 1)
 
 // 1.  SETS
-bool d_tests_arg_member_text(void);
-bool d_tests_arg_member_filters(void);
-bool d_tests_arg_member_typed(void);
-bool d_tests_arg_member_duplicates(void);
+bool
+d_tests_arg_member_text(void);
+
+bool
+d_tests_arg_member_filters(void);
+
+bool
+d_tests_arg_member_typed(void);
+
+bool
+d_tests_arg_member_duplicates(void);
 
 // 2.  MAPPINGS
-bool d_tests_arg_member_transformer(void);
-bool d_tests_arg_member_checked(void);
+bool
+d_tests_arg_member_transformer(void);
+
+bool
+d_tests_arg_member_checked(void);
 
 // 3.  COMPOSITES
-bool d_tests_arg_member_composites(void);
+bool
+d_tests_arg_member_composites(void);
 
 // 4.  FILTERS OF THE CALLER'S
-bool d_tests_arg_member_filter_function(void);
-bool d_tests_arg_member_filter_context(void);
+bool
+d_tests_arg_member_filter_function(void);
+
+bool
+d_tests_arg_member_filter_context(void);
 
 // 5.  TYPES OF THE CALLER'S
-bool d_tests_arg_member_caller_type(void);
+bool
+d_tests_arg_member_caller_type(void);
 
 // 6.  CHOICES AND CONSTRUCTION
-bool d_tests_arg_member_choices(void);
-bool d_tests_arg_member_construction(void);
+bool
+d_tests_arg_member_choices(void);
+
+bool
+d_tests_arg_member_construction(void);
 
 // 7.  IN A PARSE
-bool d_tests_arg_member_in_a_parse(void);
+bool
+d_tests_arg_member_in_a_parse(void);
 
 // the suite's sections, in the order they run
 extern const struct dj_tests_section d_tests_arg_member[];

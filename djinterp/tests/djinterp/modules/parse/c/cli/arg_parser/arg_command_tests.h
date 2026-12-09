@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_command_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.10.19
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_CLI_ARG_PARSER_C_ARG_COMMAND_TESTS_H
@@ -33,46 +33,100 @@
 
 
 // 1.  OPTIONS
-bool d_tests_arg_command_add(void);
-bool d_tests_arg_command_listed(void);
-bool d_tests_arg_command_flags(void);
-bool d_tests_arg_command_flag_bound(void);
-bool d_tests_arg_command_flag_sums(void);
-bool d_tests_arg_command_special(void);
+bool
+d_tests_arg_command_add(void);
+
+bool
+d_tests_arg_command_listed(void);
+
+bool
+d_tests_arg_command_flags(void);
+
+bool
+d_tests_arg_command_flag_bound(void);
+
+bool
+d_tests_arg_command_flag_sums(void);
+
+bool
+d_tests_arg_command_special(void);
 
 // 2.  SUBCOMMANDS AND GROUPS
-bool d_tests_arg_command_subcommands(void);
-bool d_tests_arg_command_moves(void);
-bool d_tests_arg_command_removal(void);
+bool
+d_tests_arg_command_subcommands(void);
+
+bool
+d_tests_arg_command_moves(void);
+
+bool
+d_tests_arg_command_removal(void);
 
 // 3.  SETTINGS
-bool d_tests_arg_command_names(void);
-bool d_tests_arg_command_settings(void);
-bool d_tests_arg_command_usage_text(void);
-bool d_tests_arg_command_callbacks(void);
-bool d_tests_arg_command_relations(void);
-bool d_tests_arg_command_relation_parses(void);
+bool
+d_tests_arg_command_names(void);
+
+bool
+d_tests_arg_command_settings(void);
+
+bool
+d_tests_arg_command_usage_text(void);
+
+bool
+d_tests_arg_command_callbacks(void);
+
+bool
+d_tests_arg_command_relations(void);
+
+bool
+d_tests_arg_command_relation_parses(void);
 
 // 4.  QUERIES
-bool d_tests_arg_command_checks(void);
-bool d_tests_arg_command_display(void);
-bool d_tests_arg_command_parsed(void);
+bool
+d_tests_arg_command_checks(void);
+
+bool
+d_tests_arg_command_display(void);
+
+bool
+d_tests_arg_command_parsed(void);
 
 // 5.  UTILITIES
-bool d_tests_arg_command_triggers(void);
-bool d_tests_arg_command_lifecycle(void);
-bool d_tests_arg_command_deprecated_named(void);
+bool
+d_tests_arg_command_triggers(void);
+
+bool
+d_tests_arg_command_lifecycle(void);
+
+bool
+d_tests_arg_command_deprecated_named(void);
 
 // 6.  DEPARTURES FROM CLI11
-bool d_tests_arg_command_unread_sums(void);
-bool d_tests_arg_command_decimal_sums(void);
-bool d_tests_arg_command_swept(void);
-bool d_tests_arg_command_kept_in_place(void);
-bool d_tests_arg_command_kept_apart(void);
-bool d_tests_arg_command_moved_links(void);
-bool d_tests_arg_command_trigger_swept(void);
-bool d_tests_arg_command_contexts(void);
-bool d_tests_arg_command_out_of_range(void);
+bool
+d_tests_arg_command_unread_sums(void);
+
+bool
+d_tests_arg_command_decimal_sums(void);
+
+bool
+d_tests_arg_command_swept(void);
+
+bool
+d_tests_arg_command_kept_in_place(void);
+
+bool
+d_tests_arg_command_kept_apart(void);
+
+bool
+d_tests_arg_command_moved_links(void);
+
+bool
+d_tests_arg_command_trigger_swept(void);
+
+bool
+d_tests_arg_command_contexts(void);
+
+bool
+d_tests_arg_command_out_of_range(void);
 
 // the suite's sections, in the order they run
 extern const struct dj_tests_section d_tests_arg_command[];

@@ -21,7 +21,7 @@
 * path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_parser_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14
-*                                                            revised: 2026.10.24
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_CLI_ARG_PARSER_C_ARG_PARSER_TESTS_H
@@ -35,46 +35,60 @@
 
 
 // 1.  EXITS
-bool d_tests_arg_parser_exits(void);
+bool
+d_tests_arg_parser_exits(void);
 
 // 2.  COMMAND EXITS
-bool d_tests_arg_parser_command_exits(void);
+bool
+d_tests_arg_parser_command_exits(void);
 
 // 3.  OWN SINKS
-bool d_tests_arg_parser_own_sinks(void);
+bool
+d_tests_arg_parser_own_sinks(void);
 
 // 4.  FAILURE LOOKUP
-bool d_tests_arg_parser_failure_lookup(void);
+bool
+d_tests_arg_parser_failure_lookup(void);
 
 // 5.  ENDINGS
-bool d_tests_arg_parser_endings(void);
+bool
+d_tests_arg_parser_endings(void);
 
 // 6.  MACRO
-bool d_tests_arg_parser_macro(void);
+bool
+d_tests_arg_parser_macro(void);
 
 // 7.  ARGUMENTS
-bool d_tests_arg_parser_arguments(void);
+bool
+d_tests_arg_parser_arguments(void);
 
 // 8.  LINES
-bool d_tests_arg_parser_lines(void);
+bool
+d_tests_arg_parser_lines(void);
 
 // 9.  NAMES
-bool d_tests_arg_parser_names(void);
+bool
+d_tests_arg_parser_names(void);
 
 // 10. STATE
-bool d_tests_arg_parser_state(void);
+bool
+d_tests_arg_parser_state(void);
 
 // 11. STATUSES
-bool d_tests_arg_parser_statuses(void);
+bool
+d_tests_arg_parser_statuses(void);
 
 // 12. NULLS
-bool d_tests_arg_parser_nulls(void);
+bool
+d_tests_arg_parser_nulls(void);
 
 // 13. EMPTY VALUES
-bool d_tests_arg_parser_empty_values(void);
+bool
+d_tests_arg_parser_empty_values(void);
 
 // 14. ABBREVIATIONS
-bool d_tests_arg_parser_abbreviations(void);
+bool
+d_tests_arg_parser_abbreviations(void);
 
 // the suite's sections, in the order they run
 extern const struct dj_tests_section d_tests_arg_parser[];

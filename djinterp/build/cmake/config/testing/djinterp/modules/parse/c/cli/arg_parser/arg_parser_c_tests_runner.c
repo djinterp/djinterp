@@ -14,32 +14,32 @@
 * path:      /build/cmake/config/testing/djinterp/modules/parse/c/cli/arg_parser/arg_parser_c_tests_runner.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.11.20
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 // std
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t
 #include <stdio.h>    // printf, fflush
 // djinterp
-#include "../../../../../../../../../../tests/djinterp/modules/parse/c/cli/arg_parser/arg_argv_tests.h"  // arguments from text
-#include "../../../../../../../../../../tests/djinterp/modules/parse/c/cli/arg_parser/arg_command_tests.h"  // commands
-#include "../../../../../../../../../../tests/djinterp/modules/parse/c/cli/arg_parser/arg_common_tests.h"  // the vocabulary
-#include "../../../../../../../../../../tests/djinterp/modules/parse/c/cli/arg_parser/arg_completion_tests.h"  // shell completion
-#include "../../../../../../../../../../tests/djinterp/modules/parse/c/cli/arg_parser/arg_config_tests.h"  // configuration files
-#include "../../../../../../../../../../tests/djinterp/modules/parse/c/cli/arg_parser/arg_formatter_tests.h"  // help
-#include "../../../../../../../../../../tests/djinterp/modules/parse/c/cli/arg_parser/arg_option_tests.h"  // options
-#include "../../../../../../../../../../tests/djinterp/modules/parse/c/cli/arg_parser/arg_parse_tests.h"  // the parse
-#include "../../../../../../../../../../tests/djinterp/modules/parse/c/cli/arg_parser/arg_parser_tests.h"  // the parser itself
-#include "../../../../../../../../../../tests/djinterp/modules/parse/c/cli/arg_parser/arg_process_tests.h"  // its processing
-#include "../../../../../../../../../../tests/djinterp/modules/parse/c/cli/arg_parser/arg_setting_tests.h"  // the setting hook
-#include "../../../../../../../../../../tests/djinterp/modules/parse/c/cli/arg_parser/arg_smoke_tests.h"  // the C API end to end
-#include "../../../../../../../../../../tests/djinterp/modules/parse/c/cli/arg_parser/arg_suggest_tests.h"  // suggestions
-#include "../../../../../../../../../../tests/djinterp/modules/parse/c/cli/arg_parser/arg_type_tests.h"  // value types
-#include "../../../../../../../../../../tests/djinterp/modules/parse/c/cli/arg_parser/arg_validator_extra_tests.h"  // extra checks
+#include "../../../../../../../../../../tests/djinterp/modules/parse/c/cli/arg_parser/arg_argv_tests.h"              // arguments from text
+#include "../../../../../../../../../../tests/djinterp/modules/parse/c/cli/arg_parser/arg_command_tests.h"           // commands
+#include "../../../../../../../../../../tests/djinterp/modules/parse/c/cli/arg_parser/arg_common_tests.h"            // the vocabulary
+#include "../../../../../../../../../../tests/djinterp/modules/parse/c/cli/arg_parser/arg_completion_tests.h"        // shell completion
+#include "../../../../../../../../../../tests/djinterp/modules/parse/c/cli/arg_parser/arg_config_tests.h"            // configuration files
+#include "../../../../../../../../../../tests/djinterp/modules/parse/c/cli/arg_parser/arg_formatter_tests.h"         // help
+#include "../../../../../../../../../../tests/djinterp/modules/parse/c/cli/arg_parser/arg_option_tests.h"            // options
+#include "../../../../../../../../../../tests/djinterp/modules/parse/c/cli/arg_parser/arg_parse_tests.h"             // the parse
+#include "../../../../../../../../../../tests/djinterp/modules/parse/c/cli/arg_parser/arg_parser_tests.h"            // the parser itself
+#include "../../../../../../../../../../tests/djinterp/modules/parse/c/cli/arg_parser/arg_process_tests.h"           // its processing
+#include "../../../../../../../../../../tests/djinterp/modules/parse/c/cli/arg_parser/arg_setting_tests.h"           // the setting hook
+#include "../../../../../../../../../../tests/djinterp/modules/parse/c/cli/arg_parser/arg_smoke_tests.h"             // the C API end to end
+#include "../../../../../../../../../../tests/djinterp/modules/parse/c/cli/arg_parser/arg_suggest_tests.h"           // suggestions
+#include "../../../../../../../../../../tests/djinterp/modules/parse/c/cli/arg_parser/arg_type_tests.h"              // value types
+#include "../../../../../../../../../../tests/djinterp/modules/parse/c/cli/arg_parser/arg_validator_extra_tests.h"   // extra checks
 #include "../../../../../../../../../../tests/djinterp/modules/parse/c/cli/arg_parser/arg_validator_member_tests.h"  // sets and mappings
-#include "../../../../../../../../../../tests/djinterp/modules/parse/c/cli/arg_parser/arg_validator_path_tests.h"  // the file system
-#include "../../../../../../../../../../tests/djinterp/modules/parse/c/cli/arg_parser/arg_validator_tests.h"  // validators
-#include "../../../../../../../../../../tests/djinterp/modules/parse/c/cli/arg_parser/arg_validator_unit_tests.h"  // numbers with units
+#include "../../../../../../../../../../tests/djinterp/modules/parse/c/cli/arg_parser/arg_validator_path_tests.h"    // the file system
+#include "../../../../../../../../../../tests/djinterp/modules/parse/c/cli/arg_parser/arg_validator_tests.h"         // validators
+#include "../../../../../../../../../../tests/djinterp/modules/parse/c/cli/arg_parser/arg_validator_unit_tests.h"    // numbers with units
 
 
 // dj_tests_arg_c_suite
@@ -48,7 +48,7 @@
 struct dj_tests_arg_c_suite
 {
     const struct dj_tests_section* sections;
-    const size_t*                 count;
+    const size_t*                  count;
 };
 
 // SUITES
@@ -84,11 +84,13 @@ static const struct dj_tests_arg_c_suite SUITES[] =
     { d_tests_arg_smoke,      &d_tests_arg_smoke_count      }
 };
 
-/*
-main
-  Runs every section of every C suite, reporting each as it finishes.
-*/
-int main(void)
+/**
+ * @brief Runs every section of every C suite, reporting each as it finishes.
+ *
+ * @return 0 when every section passed, 1 otherwise.
+ */
+int
+main(void)
 {
     int passed = 0;
     int failed = 0;
@@ -103,7 +105,7 @@ int main(void)
         {
             const struct dj_tests_section* const section =
                 &SUITES[s].sections[i];
-            const bool                          ok      = section->run();
+            const bool                           ok      = section->run();
 
             printf("  [%s] %s\n",
                    ok ? "PASS" : "FAIL",

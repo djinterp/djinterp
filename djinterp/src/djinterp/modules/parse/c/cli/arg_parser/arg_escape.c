@@ -11,7 +11,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_escape.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./arg_internal.h"  // corresponding header
 // std
@@ -56,7 +56,8 @@ static const char HEX_DIGITS[] = "0123456789abcdef";
  * text - and returns the validation status the caller passes up.
  */
 D_STATIC
-int d_arg_internal_escape_fail(
+int
+d_arg_internal_escape_fail(
     struct dj_arg_buffer* _error,
     const char*           _prefix,
     struct dj_pack_text   _text
@@ -82,7 +83,8 @@ int d_arg_internal_escape_fail(
  * Records one of CLI11's two code-point messages, which name no text.
  */
 D_STATIC
-int d_arg_internal_codepoint_fail(
+int
+d_arg_internal_codepoint_fail(
     struct dj_arg_buffer* _error,
     const char*           _message
 )
@@ -106,15 +108,13 @@ int d_arg_internal_codepoint_fail(
  * surrogates, which are not characters, and anything past U+10FFFF.
  */
 D_STATIC
-int d_arg_internal_append_codepoint(
+int
+d_arg_internal_append_codepoint(
     struct dj_arg_buffer* _out,
     struct dj_arg_buffer* _error,
     uint32_t              _code
 )
 {
-    char   bytes[4] = { '\0', '\0', '\0', '\0' };
-    size_t length   = 0u;
-
     // the surrogates are not code points
     if ( (_code >= 0xD800u) &&
          (_code <= 0xDFFFu) )
@@ -131,6 +131,9 @@ int d_arg_internal_append_codepoint(
                    _error,
                    "values above 0x10FFFF are not valid code points.");
     }
+
+    char   bytes[4] = { '\0', '\0', '\0', '\0' };
+    size_t length   = 0u;
 
     // one byte for ASCII, then two, three or four
     if (_code < 0x80u)
@@ -181,7 +184,8 @@ int d_arg_internal_append_codepoint(
  * with one message per form.
  */
 D_STATIC
-int d_arg_internal_unicode_escape(
+int
+d_arg_internal_unicode_escape(
     struct dj_pack_text   _text,
     size_t                _index,
     size_t                _digits,
@@ -192,7 +196,6 @@ int d_arg_internal_unicode_escape(
     const char* const message = (_digits == 4u)
         ? "unicode sequence must have 4 hex codes "
         : "unicode sequence must have 8 hex codes ";
-    uint32_t          code    = 0u;
 
     // the backslash, the letter and every digit must be there
     if ((_text.length - _index) < (_digits + 2u))
@@ -201,6 +204,8 @@ int d_arg_internal_unicode_escape(
                                           message,
                                           _text);
     }
+
+    uint32_t code = 0u;
 
     // each digit must be hexadecimal
     for (size_t offset = 0u; offset < _digits; ++offset)
@@ -236,7 +241,8 @@ int d_arg_internal_unicode_escape(
  * memchr would find the table's terminator.
  */
 D_STATIC
-bool d_arg_internal_escape_code(
+bool
+d_arg_internal_escape_code(
     char  _code,
     char* _out
 )
@@ -269,7 +275,8 @@ bool d_arg_internal_escape_code(
  * one of them, though memchr would find the table's terminator.
  */
 D_STATIC
-int d_arg_internal_escape_index(
+int
+d_arg_internal_escape_index(
     char _c
 )
 {
@@ -295,7 +302,8 @@ int d_arg_internal_escape_index(
  * byte from the space to the tilde.
  */
 D_STATIC
-bool d_arg_internal_printable(
+bool
+d_arg_internal_printable(
     char _c
 )
 {
@@ -314,7 +322,8 @@ bool d_arg_internal_printable(
  * digits.
  */
 D_STATIC
-void d_arg_internal_binary_byte(
+void
+d_arg_internal_binary_byte(
     unsigned char         _byte,
     struct dj_arg_buffer* _out
 )
@@ -344,7 +353,8 @@ void d_arg_internal_binary_byte(
  * overlapping, so `B"()"` is the shortest.
  */
 D_STATIC
-bool d_arg_internal_binary_bounds(
+bool
+d_arg_internal_binary_bounds(
     struct dj_pack_text _text,
     size_t*             _start,
     size_t*             _tail
@@ -407,7 +417,8 @@ bool d_arg_internal_binary_bounds(
  * sequence". `*_consumed` receives how many bytes it spans.
  */
 D_STATIC
-int d_arg_internal_unescape_one(
+int
+d_arg_internal_unescape_one(
     struct dj_pack_text   _text,
     size_t                _index,
     struct dj_arg_buffer* _out,
@@ -466,7 +477,8 @@ d_arg_internal_unescape
 backslash is copied, and a backslash with a byte after it is an escape;
 one at the very end is malformed.
 */
-int d_arg_internal_unescape(
+int
+d_arg_internal_unescape(
     struct dj_pack_text   _text,
     struct dj_arg_buffer* _out,
     struct dj_arg_buffer* _error
@@ -513,7 +525,8 @@ int d_arg_internal_unescape(
 d_arg_internal_escapable
   has_escapable_character: any byte of CLI11's escape table.
 */
-bool d_arg_internal_escapable(
+bool
+d_arg_internal_escapable(
     struct dj_pack_text _text
 )
 {
@@ -534,7 +547,8 @@ d_arg_internal_escape
   add_escaped_characters: each byte of the escape table as a backslash and
 its code letter, every other byte as it is.
 */
-int d_arg_internal_escape(
+int
+d_arg_internal_escape(
     struct dj_pack_text   _text,
     struct dj_arg_buffer* _out
 )
@@ -567,7 +581,8 @@ int d_arg_internal_escape(
 d_arg_internal_is_binary_string
   d_arg_internal_binary_bounds, without the bounds.
 */
-bool d_arg_internal_is_binary_string(
+bool
+d_arg_internal_is_binary_string(
     struct dj_pack_text _text
 )
 {
@@ -586,7 +601,8 @@ d_arg_internal_extract_binary
 hexadecimal digits are a byte, and every other byte - a backslash not
 followed so included - is itself.
 */
-int d_arg_internal_extract_binary(
+int
+d_arg_internal_extract_binary(
     struct dj_pack_text   _text,
     struct dj_arg_buffer* _out
 )
@@ -655,7 +671,8 @@ int d_arg_internal_extract_binary(
  * it is.
  */
 D_STATIC
-void d_arg_internal_binary_escaped(
+void
+d_arg_internal_binary_escaped(
     struct dj_pack_text   _text,
     struct dj_arg_buffer* _out
 )
@@ -695,7 +712,8 @@ d_arg_internal_binary_escape
 the text or wrapping is forced, each single quote as `\x27` and the whole
 between `'B"(` and `)"'`.
 */
-int d_arg_internal_binary_escape(
+int
+d_arg_internal_binary_escape(
     struct dj_pack_text   _text,
     bool                  _force,
     struct dj_arg_buffer* _out

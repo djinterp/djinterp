@@ -11,7 +11,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_option_link.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.11
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_option.h"  // corresponding header
 // std
@@ -42,7 +42,8 @@
  * pointers would outlive the other parser.
  */
 D_STATIC
-int d_arg_internal_option_check_link(
+int
+d_arg_internal_option_check_link(
     const struct dj_arg_option* _option,
     const struct dj_arg_option* _other
 )
@@ -61,7 +62,8 @@ int d_arg_internal_option_check_link(
 d_arg_option_needs
   CLI11's needs(Option*): a set insert, ignoring the option itself.
 */
-int d_arg_option_needs(
+int
+d_arg_option_needs(
     struct dj_arg_option* _option,
     struct dj_arg_option* _other
 )
@@ -104,7 +106,8 @@ d_arg_option_excludes
   CLI11's excludes(Option*), recorded on both options so that help shows it
 on both; a failure to record the second half undoes the first.
 */
-int d_arg_option_excludes(
+int
+d_arg_option_excludes(
     struct dj_arg_option* _option,
     struct dj_arg_option* _other
 )
@@ -180,14 +183,15 @@ int d_arg_option_excludes(
  * command it was made on; CLI11's MissingOption when neither has it.
  */
 D_STATIC
-struct dj_arg_option* d_arg_internal_option_named(
+struct dj_arg_option*
+d_arg_internal_option_named(
     struct dj_arg_option* _option,
     const char*           _name,
     int*                  _status
 )
 {
     struct dj_arg_option* other = d_arg_command_option(_option->parent,
-                                                      _name);
+                                                       _name);
 
     // an option group's option looks beyond the group
     if ( (!other) &&
@@ -201,12 +205,12 @@ struct dj_arg_option* d_arg_internal_option_named(
     // a name nothing matches
     if (!other)
     {
-        *_status = d_arg_internal_fail_definition(
-                       NULL,
-                       _option,
-                       D_ARG_ERROR_INCORRECT_CONSTRUCTION,
-                       "Option %s is not defined",
-                       _name);
+        *_status =
+            d_arg_internal_fail_definition(NULL,
+                                           _option,
+                                           D_ARG_ERROR_INCORRECT_CONSTRUCTION,
+                                           "Option %s is not defined",
+                                           _name);
 
         return NULL;
     }
@@ -218,9 +222,11 @@ struct dj_arg_option* d_arg_internal_option_named(
 
 /*
 d_arg_option_needs_name
-  The option found by name, then d_arg_option_needs.
+  d_arg_internal_option_named reports in `status` why a name found nothing, and
+that status comes back.
 */
-int d_arg_option_needs_name(
+int
+d_arg_option_needs_name(
     struct dj_arg_option* _option,
     const char*           _name
 )
@@ -232,10 +238,10 @@ int d_arg_option_needs_name(
         return D_ARG_ERROR_BAD_ARGUMENT;
     }
 
-    int                        status = D_ARG_OK;
+    int                         status = D_ARG_OK;
     struct dj_arg_option* const other  = d_arg_internal_option_named(_option,
-                                                                    _name,
-                                                                    &status);
+                                                                     _name,
+                                                                     &status);
 
     return (other != NULL)
            ? d_arg_option_needs(_option,
@@ -245,9 +251,11 @@ int d_arg_option_needs_name(
 
 /*
 d_arg_option_excludes_name
-  The option found by name, then d_arg_option_excludes.
+  d_arg_internal_option_named reports in `status` why a name found nothing, and
+that status comes back.
 */
-int d_arg_option_excludes_name(
+int
+d_arg_option_excludes_name(
     struct dj_arg_option* _option,
     const char*           _name
 )
@@ -259,10 +267,10 @@ int d_arg_option_excludes_name(
         return D_ARG_ERROR_BAD_ARGUMENT;
     }
 
-    int                        status = D_ARG_OK;
+    int                         status = D_ARG_OK;
     struct dj_arg_option* const other  = d_arg_internal_option_named(_option,
-                                                                    _name,
-                                                                    &status);
+                                                                     _name,
+                                                                     &status);
 
     return (other != NULL)
            ? d_arg_option_excludes(_option,
@@ -274,7 +282,8 @@ int d_arg_option_excludes_name(
 d_arg_option_remove_needs
   The first occurrence, as CLI11 removes it.
 */
-bool d_arg_option_remove_needs(
+bool
+d_arg_option_remove_needs(
     struct dj_arg_option*       _option,
     const struct dj_arg_option* _other
 )
@@ -288,7 +297,8 @@ bool d_arg_option_remove_needs(
 d_arg_option_remove_excludes
   This option's half only, as CLI11 removes it.
 */
-bool d_arg_option_remove_excludes(
+bool
+d_arg_option_remove_excludes(
     struct dj_arg_option*       _option,
     const struct dj_arg_option* _other
 )
@@ -312,7 +322,8 @@ bool d_arg_option_remove_excludes(
  * the validator, which is the option's to dispose of from the call on.
  */
 D_STATIC
-int d_arg_internal_option_name_validator(
+int
+d_arg_internal_option_name_validator(
     struct dj_arg_option*    _option,
     struct dj_arg_validator* _validator,
     const char*              _name
@@ -359,7 +370,8 @@ int d_arg_internal_option_name_validator(
  * last; the values return to PARSING so that they are validated again.
  */
 D_STATIC
-int d_arg_internal_option_take_validator(
+int
+d_arg_internal_option_take_validator(
     struct dj_arg_option*   _option,
     struct dj_arg_validator _validator,
     const char*             _name,
@@ -414,7 +426,8 @@ int d_arg_internal_option_take_validator(
 d_arg_option_check
   CLI11's check(Validator, name): made non-modifying, then stored last.
 */
-int d_arg_option_check(
+int
+d_arg_option_check(
     struct dj_arg_option*   _option,
     struct dj_arg_validator _validator,
     const char*             _name
@@ -442,7 +455,8 @@ d_arg_option_transform
   CLI11's transform(Validator, description, name): the description fixed
 when given, then stored first.
 */
-int d_arg_option_transform(
+int
+d_arg_option_transform(
     struct dj_arg_option*   _option,
     struct dj_arg_validator _validator,
     const char*             _name,
@@ -477,7 +491,7 @@ int d_arg_option_transform(
 struct dj_arg_internal_option_each_context
 {
     dj_arg_each_fn    each;
-    void*            context;
+    void*             context;
     dj_arg_release_fn release;
 };
 
@@ -498,16 +512,18 @@ struct dj_arg_internal_option_each_context
  * ends the parse as CLI11 lets anything else an each() function throws.
  */
 D_STATIC
-int d_arg_internal_option_each_validate(
+int
+d_arg_internal_option_each_validate(
     const struct dj_arg_validator* _validator,
     struct dj_arg_validation*      _validation
 )
 {
     const struct dj_arg_internal_option_each_context* const each =
         (const struct dj_arg_internal_option_each_context*)_validator->data;
+
     const struct dj_arg_option* const option = _validation->option;
     struct dj_arg_internal_watch      watch  = { NULL,
-                                                D_ARG_ERROR_INIT };
+                                                 D_ARG_ERROR_INIT };
 
     // without a function there is nothing to run
     if ( (!each) ||
@@ -531,11 +547,11 @@ int d_arg_internal_option_each_validate(
         return D_ARG_OK;
     }
 
-    const int rejected = d_arg_validation_reject(
-                             _validation,
-                             recorded
-                             ? d_arg_error_message(&watch.parser->error)
-                             : d_arg_status_message(status));
+    const int rejected =
+        d_arg_validation_reject(_validation,
+                                recorded
+                                ? d_arg_error_message(&watch.parser->error)
+                                : d_arg_status_message(status));
 
     return (rejected != D_ARG_OK) ? rejected : status;
 }
@@ -548,7 +564,8 @@ int d_arg_internal_option_each_validate(
  * Frees the caller's context through its function, then the record.
  */
 D_STATIC
-void d_arg_internal_option_each_release(
+void
+d_arg_internal_option_each_release(
     void* _context
 )
 {
@@ -585,7 +602,8 @@ void d_arg_internal_option_each_release(
  * context cannot be duplicated, so neither can the validator.
  */
 D_STATIC
-void* d_arg_internal_option_each_copy(
+void*
+d_arg_internal_option_each_copy(
     const void* _context
 )
 {
@@ -621,7 +639,8 @@ void* d_arg_internal_option_each_copy(
  * release function, as the call promises to dispose of it.
  */
 D_STATIC
-void d_arg_internal_option_each_free(
+void
+d_arg_internal_option_each_free(
     void*             _context,
     dj_arg_release_fn _release
 )
@@ -649,7 +668,8 @@ void d_arg_internal_option_each_free(
  * owned by the validator from the start, so every failure frees it once.
  */
 D_STATIC
-struct dj_arg_validator d_arg_internal_option_each_make(
+struct dj_arg_validator
+d_arg_internal_option_each_make(
     dj_arg_each_fn    _each,
     void*             _context,
     dj_arg_release_fn _release
@@ -673,10 +693,10 @@ struct dj_arg_validator d_arg_internal_option_each_make(
     each->context = _context;
     each->release = _release;
 
-    struct dj_arg_validator validator = d_arg_validator_custom(
-                                           d_arg_internal_option_each_validate,
-                                           each,
-                                           NULL);
+    struct dj_arg_validator validator =
+        d_arg_validator_custom(d_arg_internal_option_each_validate,
+                               each,
+                               NULL);
 
     d_arg_validator_own_context(&validator,
                                 d_arg_internal_option_each_copy,
@@ -690,7 +710,8 @@ d_arg_option_each
   CLI11's each(): a validator with no description around the function,
 stored last and left modifying, as CLI11 leaves it.
 */
-int d_arg_option_each(
+int
+d_arg_option_each(
     struct dj_arg_option* _option,
     dj_arg_each_fn        _each,
     void*                 _context,
@@ -707,10 +728,10 @@ int d_arg_option_each(
         return D_ARG_ERROR_BAD_ARGUMENT;
     }
 
-    struct dj_arg_validator validator = d_arg_internal_option_each_make(
-                                           _each,
-                                           _context,
-                                           _release);
+    struct dj_arg_validator validator =
+        d_arg_internal_option_each_make(_each,
+                                        _context,
+                                        _release);
 
     // a record that could not be made is a refused allocation
     if (validator.data == NULL)
@@ -735,7 +756,8 @@ d_arg_option_validator
 asked for - an empty name matches an unnamed validator - else, for an
 empty name, the first validator.
 */
-struct dj_arg_validator* d_arg_option_validator(
+struct dj_arg_validator*
+d_arg_option_validator(
     struct dj_arg_option* _option,
     const char*           _name
 )
@@ -771,9 +793,11 @@ struct dj_arg_validator* d_arg_option_validator(
 
 /*
 d_arg_option_validator_at
-  CLI11's get_validator(int).
+  The address points into the option's validator array, which can move when a
+validator is added.
 */
-struct dj_arg_validator* d_arg_option_validator_at(
+struct dj_arg_validator*
+d_arg_option_validator_at(
     struct dj_arg_option* _option,
     size_t                _index
 )
@@ -788,19 +812,20 @@ struct dj_arg_validator* d_arg_option_validator_at(
 d_arg_option_set_callback
   As d_arg_option_set_type_name_fn, for the callback.
 */
-void d_arg_option_set_callback(
+void
+d_arg_option_set_callback(
     struct dj_arg_option* _option,
     dj_arg_results_fn     _callback,
     void*                 _context,
     dj_arg_release_fn     _release
 )
 {
-    void*            context = _context;
-    dj_arg_release_fn release = _release;
-
     // nothing to keep the context in
     if (!_option)
     {
+        void*             context = _context;
+        dj_arg_release_fn release = _release;
+
         d_arg_internal_context_release(&context,
                                        &release);
 
@@ -829,7 +854,8 @@ void d_arg_option_set_callback(
  * gives the empty string.
  */
 D_STATIC
-int d_arg_internal_option_write_target(
+int
+d_arg_internal_option_write_target(
     const struct dj_arg_option* _option,
     struct dj_pack_sink         _sink,
     void*                       _context
@@ -855,7 +881,8 @@ d_arg_internal_option_attach
   The variable, its type, and the variable as the default function; NULL
 detaches the variable and drops it as the default function.
 */
-int d_arg_internal_option_attach(
+int
+d_arg_internal_option_attach(
     struct dj_arg_option*     _option,
     void*                     _target,
     const struct dj_arg_type* _type
@@ -905,7 +932,8 @@ d_arg_option_bind
 variable attached as d_arg_internal_option_attach attaches it, then the
 type's sizes and expected count, and the callback run for defaults.
 */
-int d_arg_option_bind(
+int
+d_arg_option_bind(
     struct dj_arg_option*     _option,
     void*                     _target,
     const struct dj_arg_type* _type

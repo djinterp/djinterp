@@ -12,7 +12,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_option_value.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.11
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_option.h"  // corresponding header
 // std
@@ -49,7 +49,8 @@
  * that refers to it.
  */
 D_STATIC
-int d_arg_internal_option_push_value(
+int
+d_arg_internal_option_push_value(
     struct dj_arg_option*    _option,
     struct dj_arg_text_list* _list,
     struct dj_pack_text      _value,
@@ -103,7 +104,8 @@ int d_arg_internal_option_push_value(
  * has no storage, is the empty literal. The buffer is left empty or failed.
  */
 D_STATIC
-int d_arg_internal_option_push_built(
+int
+d_arg_internal_option_push_built(
     struct dj_arg_option*    _option,
     struct dj_arg_text_list* _list,
     struct dj_arg_buffer*    _built
@@ -159,7 +161,8 @@ int d_arg_internal_option_push_built(
  * `]]` around text in which every character comes twice.
  */
 D_STATIC
-bool d_arg_internal_option_is_escape(
+bool
+d_arg_internal_option_is_escape(
     struct dj_pack_text _value
 )
 {
@@ -201,7 +204,8 @@ bool d_arg_internal_option_is_escape(
  * character once, in single brackets.
  */
 D_STATIC
-int d_arg_internal_option_add_escaped(
+int
+d_arg_internal_option_add_escaped(
     struct dj_arg_option*    _option,
     struct dj_arg_text_list* _list,
     struct dj_pack_text      _value,
@@ -251,7 +255,8 @@ int d_arg_internal_option_add_escaped(
  * takes extra arguments, several values, or items of several values.
  */
 D_STATIC
-bool d_arg_internal_option_is_list(
+bool
+d_arg_internal_option_is_list(
     const struct dj_arg_option* _option,
     struct dj_pack_text         _value
 )
@@ -279,7 +284,8 @@ bool d_arg_internal_option_is_list(
  * copied, since a piece is not terminated where it ends.
  */
 D_STATIC
-int d_arg_internal_option_add_split(
+int
+d_arg_internal_option_add_split(
     struct dj_arg_option*    _option,
     struct dj_arg_text_list* _list,
     struct dj_pack_text      _value,
@@ -291,10 +297,10 @@ int d_arg_internal_option_add_split(
     // the pieces between delimiters, and after the last one
     while (start < _value.length)
     {
-        const char* const next = (const char*)memchr(
-                                     _value.data + start,
-                                     (unsigned char)_option->delimiter,
-                                     _value.length - start);
+        const char* const next =
+            (const char*)memchr(_value.data + start,
+                                (unsigned char)_option->delimiter,
+                                _value.length - start);
         const size_t      end  = (next != NULL)
                                  ? (size_t)(next - _value.data)
                                  : _value.length;
@@ -338,7 +344,8 @@ int d_arg_internal_option_add_split(
  * no delimiter or the value holds none, else its pieces.
  */
 D_STATIC
-int d_arg_internal_option_add_one(
+int
+d_arg_internal_option_add_one(
     struct dj_arg_option*    _option,
     struct dj_arg_text_list* _list,
     struct dj_pack_text      _value,
@@ -390,7 +397,8 @@ int d_arg_internal_option_add_one(
  * the pieces are freed here; anything else is one value, or its pieces.
  */
 D_STATIC
-int d_arg_internal_option_add_value(
+int
+d_arg_internal_option_add_value(
     struct dj_arg_option*    _option,
     struct dj_arg_text_list* _list,
     struct dj_pack_text      _value,
@@ -419,20 +427,20 @@ int d_arg_internal_option_add_value(
     }
 
     struct dj_arg_string_list pieces = D_ARG_LIST_INIT;
-    int                      status = d_arg_internal_split_up(
-                                          d_arg_internal_span(
-                                              _value.data + 1,
-                                              _value.length - 2u),
-                                          ',',
-                                          &pieces);
+    int                       status =
+        d_arg_internal_split_up(d_arg_internal_span(_value.data + 1,
+                                                    _value.length - 2u),
+                                ',',
+                                &pieces);
 
     // each nonempty piece in turn
     for (size_t index = 0u;
-         (status == D_ARG_OK) && (index < pieces.count);
+         ( (status == D_ARG_OK) &&
+           (index < pieces.count) );
          ++index)
     {
         const struct dj_pack_text piece = d_arg_internal_text_of(
-                                             pieces.items[index]);
+                                              pieces.items[index]);
 
         if (piece.length > 0u)
         {
@@ -454,7 +462,8 @@ d_arg_internal_option_add
   d_arg_internal_option_add_value, counting what it added, with a failure
 recorded.
 */
-int d_arg_internal_option_add(
+int
+d_arg_internal_option_add(
     struct dj_arg_option*    _option,
     struct dj_arg_text_list* _list,
     struct dj_pack_text      _value,
@@ -491,7 +500,8 @@ it as its span - it ends at its terminator - and copies only the pieces of
 one it splits. Nothing built is the empty literal, which needs no storage;
 a buffer that failed adds nothing.
 */
-int d_arg_internal_option_add_built(
+int
+d_arg_internal_option_add_built(
     struct dj_arg_option*    _option,
     struct dj_arg_text_list* _list,
     struct dj_arg_buffer*    _built,
@@ -549,7 +559,8 @@ d_arg_option_add_result
   CLI11's add_result(value, count): the value copied into the results, and
 the option returned to PARSING.
 */
-int d_arg_option_add_result(
+int
+d_arg_option_add_result(
     struct dj_arg_option* _option,
     struct dj_pack_text   _value,
     int*                  _added
@@ -579,7 +590,8 @@ d_arg_option_add_results
   CLI11's add_result(vector): each value as d_arg_option_add_result adds
 it, until one fails.
 */
-int d_arg_option_add_results(
+int
+d_arg_option_add_results(
     struct dj_arg_option*      _option,
     const struct dj_pack_text* _values,
     size_t                     _count
@@ -599,7 +611,8 @@ int d_arg_option_add_results(
 
     // each value in turn
     for (size_t index = 0u;
-         (status == D_ARG_OK) && (index < _count);
+         ( (status == D_ARG_OK) &&
+           (index < _count) );
          ++index)
     {
         status = d_arg_option_add_result(_option,
@@ -615,7 +628,8 @@ d_arg_option_clear
   Empties both lists and frees the copies past those kept for a default
 value, which a bound variable may point at.
 */
-void d_arg_option_clear(
+void
+d_arg_option_clear(
     struct dj_arg_option* _option
 )
 {
@@ -653,7 +667,8 @@ void d_arg_option_clear(
  * pass.
  */
 D_STATIC
-int d_arg_internal_option_run_all(
+int
+d_arg_internal_option_run_all(
     const struct dj_arg_option* _option,
     int                         _index,
     struct dj_arg_validation*   _validation
@@ -663,7 +678,8 @@ int d_arg_internal_option_run_all(
 
     // each validator that applies
     for (size_t index = 0u;
-         (status == D_ARG_OK) && (index < _option->validators.count);
+         ( (status == D_ARG_OK) &&
+           (index < _option->validators.count) );
          ++index)
     {
         const struct dj_arg_validator* const validator =
@@ -697,7 +713,8 @@ d_arg_internal_option_judge
 nothing is expected; otherwise the validators run, and the verdict - the
 rejection, or what they made of the value - is written.
 */
-int d_arg_internal_option_judge(
+int
+d_arg_internal_option_judge(
     const struct dj_arg_option* _option,
     struct dj_pack_text         _value,
     int                         _index,
@@ -706,11 +723,11 @@ int d_arg_internal_option_judge(
 )
 {
     struct dj_arg_validation validation = { { NULL, 0u },
-                                           D_ARG_BUFFER_INIT,
-                                           D_ARG_BUFFER_INIT,
-                                           NULL,
-                                           0 };
-    int                     status     = D_ARG_OK;
+                                            D_ARG_BUFFER_INIT,
+                                            D_ARG_BUFFER_INIT,
+                                            NULL,
+                                            0 };
+    int                      status     = D_ARG_OK;
 
     d_arg_validation_init(&validation,
                           _value);
@@ -732,9 +749,9 @@ int d_arg_internal_option_judge(
     if ( (status != D_ARG_OK) ||
          (!d_arg_validation_passed(&validation)) )
     {
-        written = d_arg_buffer_append_text(
-                      _message,
-                      d_arg_buffer_text(&validation.message));
+        written =
+            d_arg_buffer_append_text(_message,
+                                     d_arg_buffer_text(&validation.message));
     }
     // what the validators made of the value
     else if (_result != NULL)
@@ -778,7 +795,8 @@ struct dj_arg_internal_option_pass
  * is the item count for a multi-value type, the expected count otherwise.
  */
 D_STATIC
-int d_arg_internal_option_first_index(
+int
+d_arg_internal_option_first_index(
     const struct dj_arg_option* _option,
     size_t                      _count
 )
@@ -811,7 +829,8 @@ int d_arg_internal_option_first_index(
  * size, while counting from the start.
  */
 D_STATIC
-bool d_arg_internal_option_restarts(
+bool
+d_arg_internal_option_restarts(
     const struct dj_arg_option* _option,
     struct dj_pack_text         _value,
     int                         _index
@@ -835,7 +854,8 @@ bool d_arg_internal_option_restarts(
  * type, counted from the start; otherwise the count itself.
  */
 D_STATIC
-int d_arg_internal_option_position(
+int
+d_arg_internal_option_position(
     const struct dj_arg_option* _option,
     int                         _index
 )
@@ -858,7 +878,8 @@ int d_arg_internal_option_position(
  * d_arg_option_name writes it: nothing for a hidden option.
  */
 D_STATIC
-int d_arg_internal_option_fail_named(
+int
+d_arg_internal_option_fail_named(
     const struct dj_arg_option* _option,
     int                         _status,
     const char*                 _detail
@@ -893,7 +914,8 @@ int d_arg_internal_option_fail_named(
  * _validate_results writes into the list; an unchanged value keeps its span.
  */
 D_STATIC
-int d_arg_internal_option_rewrite(
+int
+d_arg_internal_option_rewrite(
     struct dj_arg_internal_option_pass* _pass,
     size_t                              _at
 )
@@ -943,7 +965,8 @@ int d_arg_internal_option_rewrite(
  * replaced by what the validators made of it.
  */
 D_STATIC
-int d_arg_internal_option_validate_one(
+int
+d_arg_internal_option_validate_one(
     struct dj_arg_internal_option_pass* _pass,
     size_t                              _at,
     int                                 _position
@@ -985,7 +1008,8 @@ d_arg_internal_option_validate
   CLI11's _validate_results: each value judged at the position CLI11 gives
 it, until one fails.
 */
-int d_arg_internal_option_validate(
+int
+d_arg_internal_option_validate(
     struct dj_arg_option*    _option,
     struct dj_arg_text_list* _list
 )
@@ -997,17 +1021,18 @@ int d_arg_internal_option_validate(
     }
 
     struct dj_arg_internal_option_pass pass   = { _option,
-                                                 _list,
-                                                 D_ARG_BUFFER_INIT,
-                                                 D_ARG_BUFFER_INIT };
-    int                               index  =
+                                                  _list,
+                                                  D_ARG_BUFFER_INIT,
+                                                  D_ARG_BUFFER_INIT };
+    int                                index  =
         d_arg_internal_option_first_index(_option,
                                           _list->count);
-    int                               status = D_ARG_OK;
+    int                                status = D_ARG_OK;
 
     // each value at its position
     for (size_t at = 0u;
-         (status == D_ARG_OK) && (at < _list->count);
+         ( (status == D_ARG_OK) &&
+           (at < _list->count) );
          ++at)
     {
         // a separator between items of a variable size restarts the count
@@ -1046,7 +1071,8 @@ int d_arg_internal_option_validate(
  * Turns a list of spans around in place.
  */
 D_STATIC
-void d_arg_internal_option_reverse(
+void
+d_arg_internal_option_reverse(
     struct dj_arg_text_list* _list
 )
 {
@@ -1082,7 +1108,8 @@ void d_arg_internal_option_reverse(
  * last ones, all of them, when it keeps several, and turns them around.
  */
 D_STATIC
-int d_arg_internal_option_trim_to(
+int
+d_arg_internal_option_trim_to(
     const struct dj_arg_option*    _option,
     struct dj_arg_text_list*       _out,
     const struct dj_arg_text_list* _original
@@ -1093,7 +1120,6 @@ int d_arg_internal_option_trim_to(
     const size_t limit   = (maximum > 1) ? (size_t)maximum : 1u;
     const size_t keep    = (limit < count) ? limit : count;
     const int    policy  = _option->multi_option_policy;
-    int          status  = D_ARG_OK;
 
     // the first ones
     if (policy == (int)D_ARG_MULTI_TAKE_FIRST)
@@ -1105,6 +1131,8 @@ int d_arg_internal_option_trim_to(
                                             keep)
                : D_ARG_OK;
     }
+
+    int status = D_ARG_OK;
 
     // the last ones
     if ( (count != keep) ||
@@ -1140,7 +1168,8 @@ int d_arg_internal_option_trim_to(
  * is empty or ends with one.
  */
 D_STATIC
-void d_arg_internal_option_join(
+void
+d_arg_internal_option_join(
     const struct dj_arg_text_list* _values,
     char                           _delimiter,
     struct dj_arg_buffer*          _out
@@ -1185,7 +1214,8 @@ void d_arg_internal_option_join(
  * `\\n` without one; a single value stands as it is.
  */
 D_STATIC
-int d_arg_internal_option_join_into(
+int
+d_arg_internal_option_join_into(
     struct dj_arg_option*          _option,
     struct dj_arg_text_list*       _out,
     const struct dj_arg_text_list* _original
@@ -1226,17 +1256,18 @@ int d_arg_internal_option_join_into(
  * CLI11's Sum: the values become their sum, as d_arg_sum_values writes it.
  */
 D_STATIC
-int d_arg_internal_option_sum_into(
+int
+d_arg_internal_option_sum_into(
     struct dj_arg_option*          _option,
     struct dj_arg_text_list*       _out,
     const struct dj_arg_text_list* _original
 )
 {
     struct dj_arg_buffer sum    = D_ARG_BUFFER_INIT;
-    int                 status = d_arg_sum_values(_original->items,
-                                                  _original->count,
-                                                  _option->integer_rule,
-                                                  &sum);
+    int                  status = d_arg_sum_values(_original->items,
+                                                   _original->count,
+                                                   _option->integer_rule,
+                                                   &sum);
 
     // the sum is the one value
     if (status == D_ARG_OK)
@@ -1264,7 +1295,8 @@ int d_arg_internal_option_sum_into(
  * required but received <count>", and "At most" likewise.
  */
 D_STATIC
-int d_arg_internal_option_mismatch(
+int
+d_arg_internal_option_mismatch(
     const struct dj_arg_option* _option,
     const char*                 _bound,
     size_t                      _number,
@@ -1304,7 +1336,8 @@ int d_arg_internal_option_mismatch(
  * as the one value it stands for, as CLI11 lets it.
  */
 D_STATIC
-int d_arg_internal_option_check_count(
+int
+d_arg_internal_option_check_count(
     const struct dj_arg_option*    _option,
     struct dj_arg_text_list*       _out,
     const struct dj_arg_text_list* _original
@@ -1363,23 +1396,24 @@ int d_arg_internal_option_check_count(
  * `%%` follows it, so that the conversion reads an empty container.
  */
 D_STATIC
-int d_arg_internal_option_mark_empty(
+int
+d_arg_internal_option_mark_empty(
     const struct dj_arg_option*    _option,
     struct dj_arg_text_list*       _out,
     const struct dj_arg_text_list* _original
 )
 {
-    const struct dj_pack_text empty     = d_arg_internal_span("{}",
-                                                             2u);
-    const struct dj_pack_text separator = d_arg_internal_span("%%",
-                                                             2u);
-    int                      status    = D_ARG_OK;
-
     // only an option that needs values
     if (d_arg_option_items_expected_min(_option) <= 0)
     {
         return D_ARG_OK;
     }
+
+    const struct dj_pack_text empty     = d_arg_internal_span("{}",
+                                                              2u);
+    const struct dj_pack_text separator = d_arg_internal_span("%%",
+                                                              2u);
+    int                       status    = D_ARG_OK;
 
     // nothing kept of a lone `{}`
     if ( (_out->count == 0u)      &&
@@ -1410,7 +1444,8 @@ d_arg_internal_option_reduce
 and the empty-container indicator completed; a refused allocation is
 recorded here, a mismatch where it was found.
 */
-int d_arg_internal_option_reduce(
+int
+d_arg_internal_option_reduce(
     struct dj_arg_option*          _option,
     struct dj_arg_text_list*       _out,
     const struct dj_arg_text_list* _original
@@ -1473,7 +1508,8 @@ d_arg_option_reduce
   The first half of CLI11's run_callback: new values validated, then the
 values reduced into `processed` when they are not yet.
 */
-int d_arg_option_reduce(
+int
+d_arg_option_reduce(
     struct dj_arg_option* _option
 )
 {
@@ -1519,7 +1555,8 @@ int d_arg_option_reduce(
 d_arg_internal_option_results_text
   d_arg_internal_option_join of the values as given, with a comma.
 */
-int d_arg_internal_option_results_text(
+int
+d_arg_internal_option_results_text(
     const struct dj_arg_option* _option,
     struct dj_arg_buffer*       _out
 )

@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_type_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.10.21
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./arg_type_tests.h"  // corresponding header
 // std
@@ -37,7 +37,8 @@
 #include "../../tests_section.h"  // dj_tests_section
 #include "./arg_tests_support.h"  // d_tests_arg_same
 // re_std
-#include "../../../../../../../inc/re_std/c/cstdint/dstdint.h"  // exact widths, intmax_t
+#include "../../../../../../../inc/re_std/c/cstdint/dstdint.h"  // exact widths,
+                                                                // intmax_t
 
 
 //==============================================================================
@@ -187,34 +188,34 @@ static const struct dj_tests_arg_type_ulong_row ULONG_ROWS[] =
 //   union: room for a value of any built-in type.
 union dj_tests_arg_type_value
 {
-    bool               boolean;
-    char               character;
-    signed char        signed_char;
-    unsigned char      unsigned_char;
-    short              short_int;
-    unsigned short     unsigned_short;
-    int                integer;
-    unsigned int       unsigned_int;
-    long               long_int;
-    unsigned long      unsigned_long;
-    long long          long_long;
-    unsigned long long unsigned_long_long;
-    size_t             size;
-    ptrdiff_t          difference;
-    int8_t             int8;
-    int16_t            int16;
-    int32_t            int32;
-    int64_t            int64;
-    uint8_t            uint8;
-    uint16_t           uint16;
-    uint32_t           uint32;
-    uint64_t           uint64;
-    intmax_t           intmax;
-    uintmax_t          uintmax;
-    float              single;
-    double             real;
-    long double        extended;
-    const char*        string;
+    bool                boolean;
+    char                character;
+    signed char         signed_char;
+    unsigned char       unsigned_char;
+    short               short_int;
+    unsigned short      unsigned_short;
+    int                 integer;
+    unsigned int        unsigned_int;
+    long                long_int;
+    unsigned long       unsigned_long;
+    long long           long_long;
+    unsigned long long  unsigned_long_long;
+    size_t              size;
+    ptrdiff_t           difference;
+    int8_t              int8;
+    int16_t             int16;
+    int32_t             int32;
+    int64_t             int64;
+    uint8_t             uint8;
+    uint16_t            uint16;
+    uint32_t            uint32;
+    uint64_t            uint64;
+    intmax_t            intmax;
+    uintmax_t           uintmax;
+    float               single;
+    double              real;
+    long double         extended;
+    const char*         string;
     struct dj_pack_text text;
 };
 
@@ -663,8 +664,8 @@ static const char* const COLOR_NAMES[] =
  * A converter of the caller's: a color's name into an `int`, and a reason
  * for anything else.
  */
-static
-int d_tests_arg_type_convert_color(
+static int
+d_tests_arg_type_convert_color(
     const struct dj_arg_type*            _type,
     const struct dj_pack_text*           _values,
     size_t                               _count,
@@ -715,8 +716,8 @@ int d_tests_arg_type_convert_color(
  *
  * A color's name, written as the converter reads it.
  */
-static
-int d_tests_arg_type_format_color(
+static int
+d_tests_arg_type_format_color(
     const struct dj_arg_type* _type,
     const void*               _value,
     struct dj_pack_sink       _sink
@@ -766,26 +767,26 @@ static const struct dj_arg_type NO_FORMAT =
 //   struct: one value of each kind d_tests_arg_type_format writes.
 struct dj_tests_arg_type_samples
 {
-    double             tenth;
-    double             third;
-    double             large;
-    double             smallest;
-    double             negative_zero;
-    double             hundred;
-    double             little;
-    double             wide;
-    double             fixed;
-    float              single;
-    long double        extended;
-    int                negative;
-    int8_t             lowest;
-    uint64_t           highest;
-    unsigned char      byte;
-    char               letter;
-    bool               yes;
-    bool               no;
-    const char*        string;
-    const char*        nothing;
+    double              tenth;
+    double              third;
+    double              large;
+    double              smallest;
+    double              negative_zero;
+    double              hundred;
+    double              little;
+    double              wide;
+    double              fixed;
+    float               single;
+    long double         extended;
+    int                 negative;
+    int8_t              lowest;
+    uint64_t            highest;
+    unsigned char       byte;
+    char                letter;
+    bool                yes;
+    bool                no;
+    const char*         string;
+    const char*         nothing;
     struct dj_pack_text span;
 };
 
@@ -869,8 +870,8 @@ static const struct dj_tests_arg_type_format_row FORMAT_ROWS[] =
  * Converts one text into a value through a built-in descriptor, under the
  * C rule, and returns the descriptor's status.
  */
-static
-int d_tests_arg_type_convert(
+static int
+d_tests_arg_type_convert(
     int                            _builtin,
     const char*                    _text,
     union dj_tests_arg_type_value* _value
@@ -894,8 +895,8 @@ int d_tests_arg_type_convert(
  *
  * The value a signed built-in type left in the union, widened.
  */
-static
-long long d_tests_arg_type_signed_of(
+static long long
+d_tests_arg_type_signed_of(
     int                                  _builtin,
     const union dj_tests_arg_type_value* _value
 )
@@ -926,8 +927,8 @@ long long d_tests_arg_type_signed_of(
  *
  * The value an unsigned built-in type left in the union, widened.
  */
-static
-unsigned long long d_tests_arg_type_unsigned_of(
+static unsigned long long
+d_tests_arg_type_unsigned_of(
     int                                  _builtin,
     const union dj_tests_arg_type_value* _value
 )
@@ -962,8 +963,8 @@ unsigned long long d_tests_arg_type_unsigned_of(
  * Whether a built-in type left its zero in the union: 0 for a number,
  * `false`, NUL, empty text.
  */
-static
-bool d_tests_arg_type_zero(
+static bool
+d_tests_arg_type_zero(
     int                                  _builtin,
     const union dj_tests_arg_type_value* _value
 )
@@ -998,20 +999,20 @@ bool d_tests_arg_type_zero(
  *
  * Whether a built-in type writes a value as the text expected.
  */
-static
-bool d_tests_arg_type_writes(
+static bool
+d_tests_arg_type_writes(
     int         _builtin,
     const void* _value,
     const char* _expected
 )
 {
     struct dj_arg_buffer buffer = D_ARG_BUFFER_INIT;
-    const int           status = d_arg_format(d_arg_type_builtin(_builtin),
-                                              _value,
-                                              d_arg_buffer_sink(&buffer));
-    const bool          same   = d_tests_arg_same(_expected,
-                                                  d_arg_buffer_text(&buffer),
-                                                  _expected);
+    const int            status = d_arg_format(d_arg_type_builtin(_builtin),
+                                               _value,
+                                               d_arg_buffer_sink(&buffer));
+    const bool           same   = d_tests_arg_same(_expected,
+                                                   d_arg_buffer_text(&buffer),
+                                                   _expected);
 
     d_arg_buffer_release(&buffer);
 
@@ -1030,8 +1031,8 @@ bool d_tests_arg_type_writes(
  * Runs d_arg_parse_long over a table under a rule, printing each row that
  * does not come out as the table says.
  */
-static
-bool d_tests_arg_type_long_rows(
+static bool
+d_tests_arg_type_long_rows(
     const struct dj_tests_arg_type_long_row* _rows,
     size_t                                   _count,
     int                                      _rule
@@ -1042,16 +1043,16 @@ bool d_tests_arg_type_long_rows(
     // each row
     for (size_t index = 0u; index < _count; ++index)
     {
-        long      value  = -999L;
-        const int status = d_arg_parse_long(
-                               d_pack_text_from_cstr(_rows[index].text),
-                               _rule,
-                               &value);
-        const bool row   = (_rows[index].converts)
-                           ? ( (status == D_ARG_OK) &&
-                               (value == _rows[index].value) )
-                           : ( (status == D_ARG_ERROR_CONVERSION) &&
-                               (value == -999L) );
+        long       value  = -999L;
+        const int  status =
+            d_arg_parse_long(d_pack_text_from_cstr(_rows[index].text),
+                             _rule,
+                             &value);
+        const bool row    = (_rows[index].converts)
+                            ? ( (status == D_ARG_OK) &&
+                                (value == _rows[index].value) )
+                            : ( (status == D_ARG_ERROR_CONVERSION) &&
+                                (value == -999L) );
 
         // a row that did not hold is shown
         if (!row)
@@ -1082,7 +1083,8 @@ d_tests_arg_type_builtin_descriptors
   - each converts and writes, and its flags say what kind of type it is
   - a value outside dj_arg_builtin has no descriptor
 */
-bool d_tests_arg_type_builtin_descriptors(void)
+bool
+d_tests_arg_type_builtin_descriptors(void)
 {
     bool described = ( (d_arg_type_builtin(-1) == NULL)                     &&
                        (d_arg_type_builtin((int)D_ARG_BUILTIN_COUNT)
@@ -1103,15 +1105,15 @@ bool d_tests_arg_type_builtin_descriptors(void)
     }
 
     const struct dj_arg_type* const boolean = d_arg_type_builtin(
-                                                 D_ARG_BUILTIN_BOOL);
+                                                  D_ARG_BUILTIN_BOOL);
     const struct dj_arg_type* const number  = d_arg_type_builtin(
-                                                 D_ARG_BUILTIN_INT);
+                                                  D_ARG_BUILTIN_INT);
     const struct dj_arg_type* const count   = d_arg_type_builtin(
-                                                 D_ARG_BUILTIN_SIZE);
+                                                  D_ARG_BUILTIN_SIZE);
     const struct dj_arg_type* const real    = d_arg_type_builtin(
-                                                 D_ARG_BUILTIN_DOUBLE);
+                                                  D_ARG_BUILTIN_DOUBLE);
     const struct dj_arg_type* const text    = d_arg_type_builtin(
-                                                 D_ARG_BUILTIN_STRING);
+                                                  D_ARG_BUILTIN_STRING);
 
     return ( (described)                                                &&
              (strcmp(boolean->name,
@@ -1150,7 +1152,8 @@ d_tests_arg_type_long_c_rule
   - the module's departures: no comma, no prefix without digits, a sign
     before any prefix
 */
-bool d_tests_arg_type_long_c_rule(void)
+bool
+d_tests_arg_type_long_c_rule(void)
 {
     return d_tests_arg_type_long_rows(LONG_C_ROWS,
                                       sizeof(LONG_C_ROWS) /
@@ -1165,7 +1168,8 @@ d_tests_arg_type_long_decimal_rule
   - leading zeros are decimal, so `08` reads and `010` is ten
   - `0x`, `0o` and `0b` still name the other bases
 */
-bool d_tests_arg_type_long_decimal_rule(void)
+bool
+d_tests_arg_type_long_decimal_rule(void)
 {
     return d_tests_arg_type_long_rows(LONG_DECIMAL_ROWS,
                                       sizeof(LONG_DECIMAL_ROWS) /
@@ -1182,7 +1186,8 @@ d_tests_arg_type_ulong
     separator too
   - the limit of `unsigned long`, whatever its width
 */
-bool d_tests_arg_type_ulong(void)
+bool
+d_tests_arg_type_ulong(void)
 {
     bool held = true;
 
@@ -1192,32 +1197,31 @@ bool d_tests_arg_type_ulong(void)
          ++index)
     {
         unsigned long value  = 999UL;
-        const int     status = d_arg_parse_ulong(
-                                   d_pack_text_from_cstr(
-                                       ULONG_ROWS[index].text),
-                                   D_ARG_INTEGER_C,
-                                   &value);
+        const int     status = d_arg_parse_ulong(d_pack_text_from_cstr(
+                                                     ULONG_ROWS[index].text),
+                                                 D_ARG_INTEGER_C,
+                                                 &value);
 
         held = ( (held) &&
-                 ( (ULONG_ROWS[index].converts)
-                   ? ( (status == D_ARG_OK) &&
-                       (value == ULONG_ROWS[index].value) )
-                   : ( (status == D_ARG_ERROR_CONVERSION) &&
-                       (value == 999UL) ) ) );
+                 (( (ULONG_ROWS[index].converts)
+                    ? ( (status == D_ARG_OK) &&
+                        (value == ULONG_ROWS[index].value) )
+                    : ( (status == D_ARG_ERROR_CONVERSION) &&
+                        (value == 999UL) ) )) );
     }
 
     unsigned long wide   = 0UL;
-    const int     beyond = d_arg_parse_ulong(
-                               d_pack_text_from_cstr("4294967296"),
-                               D_ARG_INTEGER_C,
-                               &wide);
+    const int     beyond =
+        d_arg_parse_ulong(d_pack_text_from_cstr("4294967296"),
+                          D_ARG_INTEGER_C,
+                          &wide);
 
     // past 32 bits, as wide as the platform's `unsigned long` is
     return ( (held) &&
-             ( (ULONG_MAX > 4294967295UL)
-               ? ( (beyond == D_ARG_OK) &&
-                   (wide == (unsigned long)4294967295UL + 1UL) )
-               : (beyond == D_ARG_ERROR_CONVERSION) ) );
+             (( (ULONG_MAX > 4294967295UL)
+                ? ( (beyond == D_ARG_OK) &&
+                    (wide == (unsigned long)4294967295UL + 1UL) )
+                : (beyond == D_ARG_ERROR_CONVERSION) )) );
 }
 
 /*
@@ -1227,7 +1231,8 @@ d_tests_arg_type_intmax
   - the 64-bit limits, decimal and hexadecimal, and one past each
   - an unsigned reader refuses `-1`
 */
-bool d_tests_arg_type_intmax(void)
+bool
+d_tests_arg_type_intmax(void)
 {
     intmax_t  low     = 0;
     intmax_t  high    = 0;
@@ -1235,7 +1240,7 @@ bool d_tests_arg_type_intmax(void)
     uintmax_t hex     = 0u;
     uintmax_t refused = 7u;
 
-    const bool read  =
+    const bool read =
         ( (d_arg_parse_intmax(d_pack_text_from_cstr("-9223372036854775808"),
                               D_ARG_INTEGER_C,
                               &low) == D_ARG_OK)                       &&
@@ -1251,13 +1256,13 @@ bool d_tests_arg_type_intmax(void)
           (d_arg_parse_uintmax(d_pack_text_from_cstr("-1"),
                                D_ARG_INTEGER_C,
                                &refused) == D_ARG_ERROR_CONVERSION) );
-    const bool wide  = ( (INTMAX_MAX == INT64_MAX)                      &&
-                         (low == INT64_MIN)                             &&
-                         (high == INT64_MAX)                            &&
-                         (top == UINT64_MAX)                            &&
-                         (hex == UINT64_MAX)                            &&
-                         (refused == 7u) );
-    const bool past  =
+    const bool wide = ( (INTMAX_MAX == INT64_MAX)                      &&
+                        (low == INT64_MIN)                             &&
+                        (high == INT64_MAX)                            &&
+                        (top == UINT64_MAX)                            &&
+                        (hex == UINT64_MAX)                            &&
+                        (refused == 7u) );
+    const bool past =
         ( (d_arg_parse_intmax(d_pack_text_from_cstr("9223372036854775808"),
                               D_ARG_INTEGER_C,
                               &low) == D_ARG_ERROR_CONVERSION)         &&
@@ -1279,7 +1284,8 @@ d_tests_arg_type_integer_widths
     negative value
   - the fixed-width and the platform-width types alike
 */
-bool d_tests_arg_type_integer_widths(void)
+bool
+d_tests_arg_type_integer_widths(void)
 {
     bool held = true;
 
@@ -1288,20 +1294,20 @@ bool d_tests_arg_type_integer_widths(void)
          index < sizeof(SIGNED_ROWS) / sizeof(SIGNED_ROWS[0]);
          ++index)
     {
-        const struct dj_tests_arg_type_signed_row* const row =
+        const struct dj_tests_arg_type_signed_row* const row    =
             &SIGNED_ROWS[index];
-        union dj_tests_arg_type_value value  = { false };
-        const int                    status =
+        union dj_tests_arg_type_value                    value  = { false };
+        const int                                        status =
             d_tests_arg_type_convert(row->builtin,
                                      row->text,
                                      &value);
 
         held = ( (held) &&
-                 ( (row->converts)
-                   ? ( (status == D_ARG_OK) &&
-                       (d_tests_arg_type_signed_of(row->builtin,
-                                                   &value) == row->value) )
-                   : (status == D_ARG_ERROR_CONVERSION) ) );
+                 (( (row->converts)
+                    ? ( (status == D_ARG_OK) &&
+                        (d_tests_arg_type_signed_of(row->builtin,
+                                                    &value) == row->value) )
+                    : (status == D_ARG_ERROR_CONVERSION) )) );
     }
 
     // each unsigned row
@@ -1309,20 +1315,20 @@ bool d_tests_arg_type_integer_widths(void)
          index < sizeof(UNSIGNED_ROWS) / sizeof(UNSIGNED_ROWS[0]);
          ++index)
     {
-        const struct dj_tests_arg_type_unsigned_row* const row =
+        const struct dj_tests_arg_type_unsigned_row* const row    =
             &UNSIGNED_ROWS[index];
-        union dj_tests_arg_type_value value  = { false };
-        const int                    status =
+        union dj_tests_arg_type_value                      value  = { false };
+        const int                                          status =
             d_tests_arg_type_convert(row->builtin,
                                      row->text,
                                      &value);
 
         held = ( (held) &&
-                 ( (row->converts)
-                   ? ( (status == D_ARG_OK) &&
-                       (d_tests_arg_type_unsigned_of(row->builtin,
-                                                     &value) == row->value) )
-                   : (status == D_ARG_ERROR_CONVERSION) ) );
+                 (( (row->converts)
+                    ? ( (status == D_ARG_OK) &&
+                        (d_tests_arg_type_unsigned_of(row->builtin,
+                                                      &value) == row->value) )
+                    : (status == D_ARG_ERROR_CONVERSION) )) );
     }
 
     return held;
@@ -1336,7 +1342,8 @@ d_tests_arg_type_characters
     text as an 8-bit integer, `true` included
   - `signed char` and `unsigned char` take integers only
 */
-bool d_tests_arg_type_characters(void)
+bool
+d_tests_arg_type_characters(void)
 {
     bool held = true;
 
@@ -1345,13 +1352,14 @@ bool d_tests_arg_type_characters(void)
          index < sizeof(CHAR_ROWS) / sizeof(CHAR_ROWS[0]);
          ++index)
     {
-        const struct dj_tests_arg_type_char_row* const row = &CHAR_ROWS[index];
-        union dj_tests_arg_type_value value  = { false };
-        const int                    status =
+        const struct dj_tests_arg_type_char_row* const row    =
+            &CHAR_ROWS[index];
+        union dj_tests_arg_type_value                  value  = { false };
+        const int                                      status =
             d_tests_arg_type_convert(row->builtin,
                                      row->text,
                                      &value);
-        const int                    got    =
+        const int                                      got    =
             (row->builtin == D_ARG_BUILTIN_CHAR)
             ? (int)(signed char)value.character
             : ( (row->builtin == D_ARG_BUILTIN_SIGNED_CHAR)
@@ -1359,10 +1367,10 @@ bool d_tests_arg_type_characters(void)
                 : (int)value.unsigned_char );
 
         held = ( (held) &&
-                 ( (row->converts)
-                   ? ( (status == D_ARG_OK) &&
-                       (got == row->value) )
-                   : (status == D_ARG_ERROR_CONVERSION) ) );
+                 (( (row->converts)
+                    ? ( (status == D_ARG_OK) &&
+                        (got == row->value) )
+                    : (status == D_ARG_ERROR_CONVERSION) )) );
     }
 
     return held;
@@ -1382,7 +1390,8 @@ d_tests_arg_type_floating
   - `float` rounds once, to its own precision, and overflows to infinity;
     `long double` reads as `double` does
 */
-bool d_tests_arg_type_floating(void)
+bool
+d_tests_arg_type_floating(void)
 {
     bool held = true;
 
@@ -1392,22 +1401,22 @@ bool d_tests_arg_type_floating(void)
          ++index)
     {
         double    value  = -999.0;
-        const int status = d_arg_parse_double(
-                               d_pack_text_from_cstr(DOUBLE_ROWS[index].text),
+        const int status =
+            d_arg_parse_double(d_pack_text_from_cstr(DOUBLE_ROWS[index].text),
                                &value);
 
         held = ( (held) &&
-                 ( (DOUBLE_ROWS[index].converts)
-                   ? ( (status == D_ARG_OK) &&
-                       (value == DOUBLE_ROWS[index].value) )
-                   : ( (status == D_ARG_ERROR_CONVERSION) &&
-                       (value == -999.0) ) ) );
+                 (( (DOUBLE_ROWS[index].converts)
+                    ? ( (status == D_ARG_OK) &&
+                        (value == DOUBLE_ROWS[index].value) )
+                    : ( (status == D_ARG_ERROR_CONVERSION) &&
+                        (value == -999.0) ) )) );
     }
 
     union dj_tests_arg_type_value tenth = { false };
     union dj_tests_arg_type_value most  = { false };
     union dj_tests_arg_type_value over  = { false };
-    long double                  wide  = 0.0L;
+    long double                   wide  = 0.0L;
 
     const bool narrow = ( (d_tests_arg_type_convert(D_ARG_BUILTIN_FLOAT,
                                                     "0.1",
@@ -1439,7 +1448,8 @@ d_tests_arg_type_floating_special
   - a value too large is an infinity of its sign, as CLI11 reads it
   - `-0` keeps its sign
 */
-bool d_tests_arg_type_floating_special(void)
+bool
+d_tests_arg_type_floating_special(void)
 {
     double up      = 0.0;
     double down    = 0.0;
@@ -1489,7 +1499,8 @@ d_tests_arg_type_floating_locale
   A system with no such locale is checked under the C locale only, and the
 section says so.
 */
-bool d_tests_arg_type_floating_locale(void)
+bool
+d_tests_arg_type_floating_locale(void)
 {
     static const char* const NAMES[] =
     {
@@ -1500,7 +1511,8 @@ bool d_tests_arg_type_floating_locale(void)
 
     // the first locale with a decimal comma
     for (size_t index = 0u;
-         (found == NULL) && (index < sizeof(NAMES) / sizeof(NAMES[0]));
+         ( (found == NULL) &&
+           (index < sizeof(NAMES) / sizeof(NAMES[0])) );
          ++index)
     {
         if ( (setlocale(LC_NUMERIC,
@@ -1521,14 +1533,14 @@ bool d_tests_arg_type_floating_locale(void)
                "the C locale\n");
     }
 
-    double     point = 0.0;
-    double     comma = 0.0;
-    const bool read  = ( (d_arg_parse_double(d_pack_text_from_cstr("1.5"),
-                                             &point) == D_ARG_OK)      &&
-                         (point == 1.5)                                &&
-                         (d_arg_parse_double(d_pack_text_from_cstr("1,5"),
-                                             &comma)
-                          == D_ARG_ERROR_CONVERSION) );
+    double       point   = 0.0;
+    double       comma   = 0.0;
+    const bool   read    = ( (d_arg_parse_double(d_pack_text_from_cstr("1.5"),
+                                                 &point) == D_ARG_OK)      &&
+                             (point == 1.5)                                &&
+                             (d_arg_parse_double(d_pack_text_from_cstr("1,5"),
+                                                 &comma)
+                              == D_ARG_ERROR_CONVERSION) );
     const double quarter = 2.25;
     const bool   written = d_tests_arg_type_writes(D_ARG_BUILTIN_DOUBLE,
                                                    &quarter,
@@ -1553,7 +1565,8 @@ d_tests_arg_type_bool
   - numbers true above zero, false at or below it, however large
   - what is refused, the output then untouched
 */
-bool d_tests_arg_type_bool(void)
+bool
+d_tests_arg_type_bool(void)
 {
     bool held = true;
 
@@ -1562,15 +1575,15 @@ bool d_tests_arg_type_bool(void)
          index < sizeof(BOOL_ROWS) / sizeof(BOOL_ROWS[0]);
          ++index)
     {
-        bool      value  = !BOOL_ROWS[index].value;
-        const int status = d_arg_parse_bool(
-                               d_pack_text_from_cstr(BOOL_ROWS[index].text),
-                               D_ARG_INTEGER_C,
-                               &value);
-        const bool row   = (BOOL_ROWS[index].converts)
-                           ? ( (status == D_ARG_OK) &&
-                               (value == BOOL_ROWS[index].value) )
-                           : (status == D_ARG_ERROR_CONVERSION);
+        bool       value  = !BOOL_ROWS[index].value;
+        const int  status =
+            d_arg_parse_bool(d_pack_text_from_cstr(BOOL_ROWS[index].text),
+                             D_ARG_INTEGER_C,
+                             &value);
+        const bool row    = (BOOL_ROWS[index].converts)
+                            ? ( (status == D_ARG_OK) &&
+                                (value == BOOL_ROWS[index].value) )
+                            : (status == D_ARG_ERROR_CONVERSION);
 
         // a row that did not hold is shown
         if (!row)
@@ -1595,7 +1608,8 @@ d_tests_arg_type_flag_value
   - true words 1 and false words -1, `0` -1 but `-0` 0, numbers themselves
   - what is refused, the output then untouched
 */
-bool d_tests_arg_type_flag_value(void)
+bool
+d_tests_arg_type_flag_value(void)
 {
     bool held = true;
 
@@ -1604,16 +1618,16 @@ bool d_tests_arg_type_flag_value(void)
          index < sizeof(FLAG_ROWS) / sizeof(FLAG_ROWS[0]);
          ++index)
     {
-        long      value  = 999L;
-        const int status = d_arg_flag_value(
-                               d_pack_text_from_cstr(FLAG_ROWS[index].text),
-                               D_ARG_INTEGER_C,
-                               &value);
-        const bool row   = (FLAG_ROWS[index].converts)
-                           ? ( (status == D_ARG_OK) &&
-                               (value == FLAG_ROWS[index].value) )
-                           : ( (status == D_ARG_ERROR_CONVERSION) &&
-                               (value == 999L) );
+        long       value  = 999L;
+        const int  status =
+            d_arg_flag_value(d_pack_text_from_cstr(FLAG_ROWS[index].text),
+                             D_ARG_INTEGER_C,
+                             &value);
+        const bool row    = (FLAG_ROWS[index].converts)
+                            ? ( (status == D_ARG_OK) &&
+                                (value == FLAG_ROWS[index].value) )
+                            : ( (status == D_ARG_ERROR_CONVERSION) &&
+                                (value == 999L) );
 
         // a row that did not hold is shown
         if (!row)
@@ -1643,7 +1657,8 @@ d_tests_arg_type_flag_value_intmax
   - d_arg_flag_value reads a number past 32 bits as wide as the platform's
     `long` is: where it is 32 bits, it refuses it
 */
-bool d_tests_arg_type_flag_value_intmax(void)
+bool
+d_tests_arg_type_flag_value_intmax(void)
 {
     bool held = true;
 
@@ -1652,14 +1667,14 @@ bool d_tests_arg_type_flag_value_intmax(void)
          index < sizeof(FLAG_WIDE_ROWS) / sizeof(FLAG_WIDE_ROWS[0]);
          ++index)
     {
-        const struct dj_tests_arg_type_wide_row* const wide =
+        const struct dj_tests_arg_type_wide_row* const wide   =
             &FLAG_WIDE_ROWS[index];
-        intmax_t                                      value  = 999;
-        const int                                     status =
+        intmax_t                                       value  = 999;
+        const int                                      status =
             d_arg_flag_value_intmax(d_pack_text_from_cstr(wide->text),
                                     D_ARG_INTEGER_C,
                                     &value);
-        const bool                                    row    =
+        const bool                                     row    =
             (wide->converts)
             ? ( (status == D_ARG_OK) &&
                 (value == (intmax_t)wide->value) )
@@ -1681,20 +1696,20 @@ bool d_tests_arg_type_flag_value_intmax(void)
 
     long            narrow = 7L;
     const long long wide   = 4294967296LL;
-    const int       beyond = d_arg_flag_value(
-                                 d_pack_text_from_cstr("4294967296"),
-                                 D_ARG_INTEGER_C,
-                                 &narrow);
+    const int       beyond =
+        d_arg_flag_value(d_pack_text_from_cstr("4294967296"),
+                         D_ARG_INTEGER_C,
+                         &narrow);
 
     // past 32 bits, as wide as the platform's `long` is; `wide` a variable,
     // so that a 32-bit `long`'s compiler does not call the unused branch
     // always false
     return ( (held) &&
-             ( (LONG_MAX > 2147483647L)
-               ? ( (beyond == D_ARG_OK) &&
-                   ((long long)narrow == wide) )
-               : ( (beyond == D_ARG_ERROR_CONVERSION) &&
-                   (narrow == 7L) ) ) );
+             (( (LONG_MAX > 2147483647L)
+                ? ( (beyond == D_ARG_OK) &&
+                    ((long long)narrow == wide) )
+                : ( (beyond == D_ARG_ERROR_CONVERSION) &&
+                    (narrow == 7L) ) )) );
 }
 
 //==============================================================================
@@ -1708,10 +1723,11 @@ d_tests_arg_type_empty_is_zero
   - each type takes its zero, as CLI11's lexical_assign value-initializes:
     0, `false`, NUL, empty text
 */
-bool d_tests_arg_type_empty_is_zero(void)
+bool
+d_tests_arg_type_empty_is_zero(void)
 {
     const struct dj_pack_text none = { "", 0u };
-    bool                     held = true;
+    bool                      held = true;
 
     // each type, with one empty value and with no value
     for (int builtin = 0; builtin < (int)D_ARG_BUILTIN_COUNT; ++builtin)
@@ -1757,7 +1773,8 @@ d_tests_arg_type_failure_keeps_target
   - every one of those types refuses `x7`, and leaves every byte of its
     variable as it was, where CLI11's conversions leave a partial result
 */
-bool d_tests_arg_type_failure_keeps_target(void)
+bool
+d_tests_arg_type_failure_keeps_target(void)
 {
     bool held = true;
 
@@ -1796,7 +1813,8 @@ d_tests_arg_type_text_types
   - D_ARG_BUILTIN_TEXT is the value's span, its length included
   - with several values, each takes the first
 */
-bool d_tests_arg_type_text_types(void)
+bool
+d_tests_arg_type_text_types(void)
 {
     const struct dj_pack_text values[2] =
     {
@@ -1806,18 +1824,16 @@ bool d_tests_arg_type_text_types(void)
     union dj_tests_arg_type_value string = { false };
     union dj_tests_arg_type_value text   = { false };
 
-    const int pointed = d_arg_convert(
-                            d_arg_type_builtin(D_ARG_BUILTIN_STRING),
-                            values,
-                            2u,
-                            &string,
-                            NULL);
-    const int spanned = d_arg_convert(
-                            d_arg_type_builtin(D_ARG_BUILTIN_TEXT),
-                            values,
-                            2u,
-                            &text,
-                            NULL);
+    const int pointed = d_arg_convert(d_arg_type_builtin(D_ARG_BUILTIN_STRING),
+                                      values,
+                                      2u,
+                                      &string,
+                                      NULL);
+    const int spanned = d_arg_convert(d_arg_type_builtin(D_ARG_BUILTIN_TEXT),
+                                      values,
+                                      2u,
+                                      &text,
+                                      NULL);
 
     return ( (pointed == D_ARG_OK)              &&
              (string.string == values[0].data)  &&
@@ -1833,7 +1849,8 @@ d_tests_arg_type_format
   - every row of FORMAT_ROWS
   - the infinities and NaN in one spelling on every system
 */
-bool d_tests_arg_type_format(void)
+bool
+d_tests_arg_type_format(void)
 {
     bool held = true;
 
@@ -1870,7 +1887,8 @@ d_tests_arg_type_arguments
   Tests the following:
   - each reader refuses a NULL output as a bad argument
 */
-bool d_tests_arg_type_arguments(void)
+bool
+d_tests_arg_type_arguments(void)
 {
     const struct dj_pack_text one = { "1", 1u };
 
@@ -1905,12 +1923,13 @@ d_tests_arg_type_descriptor_arguments
   - a descriptor with no writer is unsupported for d_arg_format
   - d_arg_sum_values refuses a NULL buffer, and NULL values with a count
 */
-bool d_tests_arg_type_descriptor_arguments(void)
+bool
+d_tests_arg_type_descriptor_arguments(void)
 {
     const struct dj_pack_text one    = { "1", 1u };
     struct dj_arg_buffer      buffer = D_ARG_BUFFER_INIT;
     const struct dj_pack_sink sink   = d_arg_buffer_sink(&buffer);
-    int                      target = 0;
+    int                       target = 0;
 
     const bool through = ( (d_arg_convert(NULL,
                                           &one,
@@ -1961,19 +1980,20 @@ d_tests_arg_type_custom_descriptor
   - a refusal's reason reaches the buffer the caller gave
   - the caller's writer writes the value
 */
-bool d_tests_arg_type_custom_descriptor(void)
+bool
+d_tests_arg_type_custom_descriptor(void)
 {
-    const struct dj_pack_text           green   = { "green", 5u };
-    const struct dj_pack_text           purple  = { "purple", 6u };
-    struct dj_arg_buffer                reason  = D_ARG_BUFFER_INIT;
-    struct dj_arg_buffer                written = D_ARG_BUFFER_INIT;
+    const struct dj_pack_text green   = { "green", 5u };
+    const struct dj_pack_text purple  = { "purple", 6u };
+    struct dj_arg_buffer      reason  = D_ARG_BUFFER_INIT;
+    struct dj_arg_buffer      written = D_ARG_BUFFER_INIT;
     const struct dj_arg_convert_context context =
     {
         D_ARG_INTEGER_DECIMAL,
         NULL,
         &reason
     };
-    int                                color   = -1;
+    int                                 color   = -1;
 
     const bool read    = ( (d_arg_convert(&COLOR,
                                           &green,
@@ -2021,10 +2041,11 @@ d_tests_arg_type_sums
   - flag words as their values, text concatenated, no values as 0
   - the decimal rule reads leading zeros as decimal
 */
-bool d_tests_arg_type_sums(void)
+bool
+d_tests_arg_type_sums(void)
 {
     struct dj_arg_buffer buffer = D_ARG_BUFFER_INIT;
-    bool                held   = true;
+    bool                 held   = true;
 
     // each row
     for (size_t index = 0u;

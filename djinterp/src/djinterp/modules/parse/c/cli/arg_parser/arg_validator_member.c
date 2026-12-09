@@ -20,7 +20,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_validator_member.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_validator_extra.h"  // corresponding header
 // std
@@ -76,13 +76,13 @@ struct dj_arg_internal_member
 struct dj_arg_internal_members
 {
     const struct dj_arg_type*      type;
-    int                           compare;
+    int                            compare;
     struct dj_arg_filter           filter;
-    bool                          owns;
+    bool                           owns;
     struct dj_arg_internal_member* members;
-    size_t                        count;
-    char*                         text;
-    size_t                        text_size;
+    size_t                         count;
+    char*                          text;
+    size_t                         text_size;
 };
 
 // dj_arg_internal_member_key
@@ -108,9 +108,9 @@ struct dj_arg_internal_member_scratch
 // of pairs, whichever is given.
 struct dj_arg_internal_member_source
 {
-    const char* const*          values;
+    const char* const*           values;
     const struct dj_arg_mapping* pairs;
-    size_t                      count;
+    size_t                       count;
 };
 
 // dj_arg_internal_member_kind
@@ -186,7 +186,8 @@ static const struct dj_arg_internal_member_scratch SCRATCH_NONE =
  * filter with neither is none, and a match through none replaces nothing.
  */
 D_STATIC
-bool d_arg_internal_member_filters(
+bool
+d_arg_internal_member_filters(
     const struct dj_arg_internal_members* _set
 )
 {
@@ -204,7 +205,8 @@ bool d_arg_internal_member_filters(
  * The text one of a set's slices covers.
  */
 D_STATIC
-struct dj_pack_text d_arg_internal_member_text(
+struct dj_pack_text
+d_arg_internal_member_text(
     const struct dj_arg_internal_members* _set,
     struct dj_arg_internal_slice          _slice
 )
@@ -223,7 +225,8 @@ struct dj_pack_text d_arg_internal_member_text(
  * text and the record; the validator's release function.
  */
 D_STATIC
-void d_arg_internal_member_release(
+void
+d_arg_internal_member_release(
     void* _context
 )
 {
@@ -262,17 +265,18 @@ void d_arg_internal_member_release(
  * nothing kept, when an allocation is refused.
  */
 D_STATIC
-struct dj_arg_internal_members* d_arg_internal_member_duplicate(
+struct dj_arg_internal_members*
+d_arg_internal_member_duplicate(
     const struct dj_arg_internal_members* _set
 )
 {
-    const size_t                         bytes   =
+    const size_t                          bytes   =
         ((_set->count > 0u) ? _set->count : 1u) * sizeof(*_set->members);
     struct dj_arg_internal_members* const copy    =
         (struct dj_arg_internal_members*)malloc(sizeof(*copy));
     struct dj_arg_internal_member* const  members =
         (struct dj_arg_internal_member*)malloc(bytes);
-    char* const                          text    =
+    char* const                           text    =
         (char*)malloc(_set->text_size);
 
     // each part, or none
@@ -313,7 +317,8 @@ struct dj_arg_internal_members* d_arg_internal_member_duplicate(
  * nothing kept, when any of it is refused.
  */
 D_STATIC
-void* d_arg_internal_member_copy(
+void*
+d_arg_internal_member_copy(
     const void* _context
 )
 {
@@ -367,7 +372,8 @@ void* d_arg_internal_member_copy(
  * or dropped.
  */
 D_STATIC
-int d_arg_internal_member_builtin(
+int
+d_arg_internal_member_builtin(
     uint32_t              _flags,
     struct dj_pack_text   _text,
     struct dj_arg_buffer* _out
@@ -380,7 +386,8 @@ int d_arg_internal_member_builtin(
 
     // each character in turn
     for (size_t index = 0u;
-         (status == D_ARG_OK) && (index < _text.length);
+         ( (status == D_ARG_OK) &&
+           (index < _text.length) );
          ++index)
     {
         const char character = _text.data[index];
@@ -417,14 +424,15 @@ int d_arg_internal_member_builtin(
  * CLI11 nests the filters it is given.
  */
 D_STATIC
-int d_arg_internal_member_filter(
+int
+d_arg_internal_member_filter(
     const struct dj_arg_filter* _filter,
     struct dj_pack_text         _text,
     struct dj_arg_buffer*       _out
 )
 {
     struct dj_arg_buffer built  = D_ARG_BUFFER_INIT;
-    int                 status =
+    int                  status =
         d_arg_internal_member_builtin(_filter->flags,
                                       _text,
                                       (_filter->function != NULL) ? &built
@@ -466,7 +474,8 @@ int d_arg_internal_member_filter(
  * for any other. D_ARG_ERROR_CONVERSION when the text does not convert.
  */
 D_STATIC
-int d_arg_internal_member_key_of(
+int
+d_arg_internal_member_key_of(
     const struct dj_arg_internal_members* _set,
     struct dj_pack_text                   _text,
     const struct dj_arg_convert_context*  _context,
@@ -483,7 +492,7 @@ int d_arg_internal_member_key_of(
     }
 
     union dj_arg_internal_scratch scratch = { 0.0L };
-    void* const                  object  =
+    void* const                   object  =
         d_arg_internal_scratch_acquire(&scratch,
                                        _set->type->size);
 
@@ -533,7 +542,8 @@ int d_arg_internal_member_key_of(
  * A member's own key, as the set made it.
  */
 D_STATIC
-struct dj_arg_internal_member_key d_arg_internal_member_stored(
+struct dj_arg_internal_member_key
+d_arg_internal_member_stored(
     const struct dj_arg_internal_members* _set,
     size_t                                _index
 )
@@ -563,7 +573,8 @@ struct dj_arg_internal_member_key d_arg_internal_member_stored(
  * byte.
  */
 D_STATIC
-bool d_arg_internal_member_same(
+bool
+d_arg_internal_member_same(
     const struct dj_arg_internal_members*    _set,
     const struct dj_arg_internal_member_key* _a,
     const struct dj_arg_internal_member_key* _b
@@ -595,7 +606,8 @@ bool d_arg_internal_member_same(
  * is, and never read so.
  */
 D_STATIC
-int d_arg_internal_member_filtered(
+int
+d_arg_internal_member_filtered(
     const struct dj_arg_internal_members*  _set,
     size_t                                 _index,
     struct dj_arg_internal_member_scratch* _scratch,
@@ -607,12 +619,12 @@ int d_arg_internal_member_filtered(
     d_arg_buffer_clear(&_scratch->form);
     *_converts = true;
 
-    const int filtered = d_arg_internal_member_filter(
-                             &_set->filter,
-                             d_arg_internal_member_text(
-                                 _set,
-                                 _set->members[_index].from),
-                             &_scratch->filtered);
+    const int filtered =
+        d_arg_internal_member_filter(&_set->filter,
+                                     d_arg_internal_member_text(
+                                         _set,
+                                         _set->members[_index].from),
+                                     &_scratch->filtered);
 
     // the filter's failure stops the search
     if (filtered != D_ARG_OK)
@@ -620,12 +632,12 @@ int d_arg_internal_member_filtered(
         return filtered;
     }
 
-    const int keyed = d_arg_internal_member_key_of(
-                          _set,
-                          d_arg_buffer_text(&_scratch->filtered),
-                          NULL,
-                          _key,
-                          &_scratch->form);
+    const int keyed =
+        d_arg_internal_member_key_of(_set,
+                                     d_arg_buffer_text(&_scratch->filtered),
+                                     NULL,
+                                     _key,
+                                     &_scratch->form);
 
     *_converts = (keyed != D_ARG_ERROR_CONVERSION);
 
@@ -651,21 +663,22 @@ int d_arg_internal_member_filtered(
  * convert matches nothing, and a filter that fails stops the search.
  */
 D_STATIC
-int d_arg_internal_member_search_filtered(
+int
+d_arg_internal_member_search_filtered(
     const struct dj_arg_internal_members*    _set,
     const struct dj_arg_internal_member_key* _key,
     size_t*                                  _found
 )
 {
     struct dj_arg_internal_member_scratch scratch = SCRATCH_NONE;
-    int                                  status  = D_ARG_OK;
+    int                                   status  = D_ARG_OK;
 
     // each member until one matches
     for (size_t index = 0u; index < _set->count; ++index)
     {
         struct dj_arg_internal_member_key member   = KEY_NONE;
-        bool                             converts = true;
-        const int                        keyed    =
+        bool                              converts = true;
+        const int                         keyed    =
             d_arg_internal_member_filtered(_set,
                                            index,
                                            &scratch,
@@ -712,7 +725,8 @@ int d_arg_internal_member_search_filtered(
  * first member that matches, or the count for none, in `*_found`.
  */
 D_STATIC
-int d_arg_internal_member_search(
+int
+d_arg_internal_member_search(
     const struct dj_arg_internal_members*    _set,
     const struct dj_arg_internal_member_key* _key,
     size_t*                                  _found
@@ -764,7 +778,8 @@ int d_arg_internal_member_search(
  * value that does not convert.
  */
 D_STATIC
-int d_arg_internal_member_value_key(
+int
+d_arg_internal_member_value_key(
     const struct dj_arg_internal_members*  _set,
     const struct dj_arg_validation*        _validation,
     struct dj_arg_internal_member_scratch* _scratch,
@@ -778,9 +793,8 @@ int d_arg_internal_member_value_key(
         _validation->option,        // option
         NULL                        // message
     };
-    const bool                         filters =
-        d_arg_internal_member_filters(_set);
-    int                                status  =
+    const bool filters = d_arg_internal_member_filters(_set);
+    int        status  =
         (filters) ? d_arg_internal_member_filter(&_set->filter,
                                                  _validation->value,
                                                  &_scratch->filtered)
@@ -828,7 +842,8 @@ int d_arg_internal_member_value_key(
  * memory's - is returned as it is.
  */
 D_STATIC
-int d_arg_internal_member_find(
+int
+d_arg_internal_member_find(
     const struct dj_arg_internal_members* _set,
     const struct dj_arg_validation*       _validation,
     size_t*                               _found,
@@ -837,7 +852,7 @@ int d_arg_internal_member_find(
 {
     struct dj_arg_internal_member_scratch scratch = SCRATCH_NONE;
     struct dj_arg_internal_member_key     key     = KEY_NONE;
-    int                                  status  =
+    int                                   status  =
         d_arg_internal_member_value_key(_set,
                                         _validation,
                                         &scratch,
@@ -875,7 +890,8 @@ int d_arg_internal_member_find(
  * CLI11's generate_set: the members between braces, joined by commas.
  */
 D_STATIC
-int d_arg_internal_member_write_set(
+int
+d_arg_internal_member_write_set(
     const struct dj_arg_internal_members* _set,
     struct dj_arg_buffer*                 _out
 )
@@ -889,9 +905,9 @@ int d_arg_internal_member_write_set(
         (void)d_arg_buffer_append_cstr(_out,
                                        (index > 0u) ? "," : "");
         (void)d_arg_buffer_append_text(
-                  _out,
-                  d_arg_internal_member_text(_set,
-                                             _set->members[index].from));
+            _out,
+            d_arg_internal_member_text(_set,
+                                       _set->members[index].from));
     }
 
     return d_arg_buffer_append_char(_out,
@@ -909,7 +925,8 @@ int d_arg_internal_member_write_set(
  * commas.
  */
 D_STATIC
-int d_arg_internal_member_write_map(
+int
+d_arg_internal_member_write_map(
     const struct dj_arg_internal_members* _set,
     struct dj_arg_buffer*                 _out
 )
@@ -923,15 +940,15 @@ int d_arg_internal_member_write_map(
         (void)d_arg_buffer_append_cstr(_out,
                                        (index > 0u) ? "," : "");
         (void)d_arg_buffer_append_text(
-                  _out,
-                  d_arg_internal_member_text(_set,
-                                             _set->members[index].from));
+            _out,
+            d_arg_internal_member_text(_set,
+                                       _set->members[index].from));
         (void)d_arg_buffer_append_cstr(_out,
                                        "->");
         (void)d_arg_buffer_append_text(
-                  _out,
-                  d_arg_internal_member_text(_set,
-                                             _set->members[index].to));
+            _out,
+            d_arg_internal_member_text(_set,
+                                       _set->members[index].to));
     }
 
     return d_arg_buffer_append_char(_out,
@@ -949,7 +966,8 @@ int d_arg_internal_member_write_map(
  * " OR " and the values the pairs map to, between braces, joined by commas.
  */
 D_STATIC
-int d_arg_internal_member_write_checked(
+int
+d_arg_internal_member_write_checked(
     const struct dj_arg_internal_members* _set,
     struct dj_arg_buffer*                 _out
 )
@@ -967,9 +985,9 @@ int d_arg_internal_member_write_checked(
         (void)d_arg_buffer_append_cstr(_out,
                                        (index > 0u) ? "," : "");
         (void)d_arg_buffer_append_text(
-                  _out,
-                  d_arg_internal_member_text(_set,
-                                             _set->members[index].to));
+            _out,
+            d_arg_internal_member_text(_set,
+                                       _set->members[index].to));
     }
 
     return d_arg_buffer_append_char(_out,
@@ -995,16 +1013,17 @@ int d_arg_internal_member_write_checked(
  * {<members>}".
  */
 D_STATIC
-int d_arg_internal_member_set_validate(
+int
+d_arg_internal_member_set_validate(
     const struct dj_arg_validator* _validator,
     struct dj_arg_validation*      _validation
 )
 {
     const struct dj_arg_internal_members* const set      =
         (const struct dj_arg_internal_members*)_validator->data;
-    size_t                                     found    = 0u;
-    bool                                       converts = true;
-    const int                                  status   =
+    size_t                                      found    = 0u;
+    bool                                        converts = true;
+    const int                                   status   =
         d_arg_internal_member_find(set,
                                    _validation,
                                    &found,
@@ -1052,7 +1071,8 @@ int d_arg_internal_member_set_validate(
  * CLI11's IsMember description: the members, as generate_set writes them.
  */
 D_STATIC
-int d_arg_internal_member_set_describe(
+int
+d_arg_internal_member_set_describe(
     const struct dj_arg_validator* _validator,
     struct dj_arg_buffer*          _out
 )
@@ -1076,16 +1096,17 @@ int d_arg_internal_member_set_describe(
  * - stands; a failure stops the validation with its status.
  */
 D_STATIC
-int d_arg_internal_member_transform_validate(
+int
+d_arg_internal_member_transform_validate(
     const struct dj_arg_validator* _validator,
     struct dj_arg_validation*      _validation
 )
 {
     const struct dj_arg_internal_members* const set      =
         (const struct dj_arg_internal_members*)_validator->data;
-    size_t                                     found    = 0u;
-    bool                                       converts = true;
-    const int                                  status   =
+    size_t                                      found    = 0u;
+    bool                                        converts = true;
+    const int                                   status   =
         d_arg_internal_member_find(set,
                                    _validation,
                                    &found,
@@ -1114,7 +1135,8 @@ int d_arg_internal_member_transform_validate(
  * CLI11's Transformer description: the map, as generate_map writes it.
  */
 D_STATIC
-int d_arg_internal_member_transform_describe(
+int
+d_arg_internal_member_transform_describe(
     const struct dj_arg_validator* _validator,
     struct dj_arg_buffer*          _out
 )
@@ -1135,7 +1157,8 @@ int d_arg_internal_member_transform_describe(
  * for a checked transformer's value.
  */
 D_STATIC
-bool d_arg_internal_member_is_target(
+bool
+d_arg_internal_member_is_target(
     const struct dj_arg_internal_members* _set,
     struct dj_pack_text                   _value
 )
@@ -1173,16 +1196,17 @@ bool d_arg_internal_member_is_target(
  * with its status.
  */
 D_STATIC
-int d_arg_internal_member_checked_validate(
+int
+d_arg_internal_member_checked_validate(
     const struct dj_arg_validator* _validator,
     struct dj_arg_validation*      _validation
 )
 {
     const struct dj_arg_internal_members* const set      =
         (const struct dj_arg_internal_members*)_validator->data;
-    size_t                                     found    = 0u;
-    bool                                       converts = true;
-    const int                                  status   =
+    size_t                                      found    = 0u;
+    bool                                        converts = true;
+    const int                                   status   =
         d_arg_internal_member_find(set,
                                    _validation,
                                    &found,
@@ -1231,7 +1255,8 @@ int d_arg_internal_member_checked_validate(
  * CLI11's CheckedTransformer description.
  */
 D_STATIC
-int d_arg_internal_member_checked_describe(
+int
+d_arg_internal_member_checked_describe(
     const struct dj_arg_validator* _validator,
     struct dj_arg_buffer*          _out
 )
@@ -1254,7 +1279,8 @@ int d_arg_internal_member_checked_describe(
  * the order given.
  */
 D_STATIC
-int d_arg_internal_member_each_from(
+int
+d_arg_internal_member_each_from(
     const struct dj_arg_validator* _validator,
     dj_arg_choice_fn               _each,
     void*                          _context
@@ -1262,11 +1288,12 @@ int d_arg_internal_member_each_from(
 {
     const struct dj_arg_internal_members* const set    =
         (const struct dj_arg_internal_members*)_validator->data;
-    int                                        status = D_ARG_OK;
+    int                                         status = D_ARG_OK;
 
     // each member, until a listing stops
     for (size_t index = 0u;
-         (status == D_ARG_OK) && (index < set->count);
+         ( (status == D_ARG_OK) &&
+           (index < set->count) );
          ++index)
     {
         status = _each(d_arg_internal_member_text(set,
@@ -1290,7 +1317,8 @@ int d_arg_internal_member_each_from(
  * listed already, among a checked transformer's choices.
  */
 D_STATIC
-bool d_arg_internal_member_listed(
+bool
+d_arg_internal_member_listed(
     const struct dj_arg_internal_members* _set,
     size_t                                _index,
     struct dj_pack_text                   _text
@@ -1308,10 +1336,9 @@ bool d_arg_internal_member_listed(
                                              member->from),
                   _text))                                        ||
              ( (other < _index) &&
-               (d_arg_internal_equal(
-                    d_arg_internal_member_text(_set,
-                                               member->to),
-                    _text)) ) )
+               (d_arg_internal_equal(d_arg_internal_member_text(_set,
+                                                                member->to),
+                                     _text)) ) )
         {
             return true;
         }
@@ -1334,7 +1361,8 @@ bool d_arg_internal_member_listed(
  * maps to that is not listed already.
  */
 D_STATIC
-int d_arg_internal_member_each_value(
+int
+d_arg_internal_member_each_value(
     const struct dj_arg_validator* _validator,
     dj_arg_choice_fn               _each,
     void*                          _context
@@ -1342,14 +1370,15 @@ int d_arg_internal_member_each_value(
 {
     const struct dj_arg_internal_members* const set    =
         (const struct dj_arg_internal_members*)_validator->data;
-    int                                        status =
+    int                                         status =
         d_arg_internal_member_each_from(_validator,
                                         _each,
                                         _context);
 
     // each pair's value, until a listing stops
     for (size_t index = 0u;
-         (status == D_ARG_OK) && (index < set->count);
+         ( (status == D_ARG_OK) &&
+           (index < set->count) );
          ++index)
     {
         const struct dj_pack_text to =
@@ -1413,7 +1442,8 @@ static const struct dj_arg_internal_member_kind MEMBER_CHECKED =
  * compare.
  */
 D_STATIC
-int d_arg_internal_member_compare_of(
+int
+d_arg_internal_member_compare_of(
     const struct dj_arg_type* _type
 )
 {
@@ -1451,7 +1481,8 @@ int d_arg_internal_member_compare_of(
  * A source's member, or its pair's key.
  */
 D_STATIC
-const char* d_arg_internal_member_source_from(
+const char*
+d_arg_internal_member_source_from(
     const struct dj_arg_internal_member_source* _source,
     size_t                                      _index
 )
@@ -1471,7 +1502,8 @@ const char* d_arg_internal_member_source_from(
  * A source's pair's value; a member maps to nothing.
  */
 D_STATIC
-const char* d_arg_internal_member_source_to(
+const char*
+d_arg_internal_member_source_to(
     const struct dj_arg_internal_member_source* _source,
     size_t                                      _index
 )
@@ -1491,7 +1523,8 @@ const char* d_arg_internal_member_source_to(
  * Whether a source has every text it promises, and a count memory can hold.
  */
 D_STATIC
-bool d_arg_internal_member_given(
+bool
+d_arg_internal_member_given(
     const struct dj_arg_internal_member_source* _source
 )
 {
@@ -1538,7 +1571,8 @@ bool d_arg_internal_member_given(
  * after the other two.
  */
 D_STATIC
-int d_arg_internal_member_one(
+int
+d_arg_internal_member_one(
     struct dj_arg_internal_members*             _set,
     const struct dj_arg_internal_member_source* _source,
     size_t                                      _index,
@@ -1546,10 +1580,10 @@ int d_arg_internal_member_one(
 )
 {
     struct dj_arg_internal_member* const member = &_set->members[_index];
-    const char* const                   from   =
+    const char* const                    from   =
         d_arg_internal_member_source_from(_source,
                                           _index);
-    const char* const                   to     =
+    const char* const                    to     =
         d_arg_internal_member_source_to(_source,
                                         _index);
     struct dj_arg_internal_member_key    key    = KEY_NONE;
@@ -1580,9 +1614,9 @@ int d_arg_internal_member_one(
         member->number      = key.number;
         member->form.offset = _text->length;
         member->form.length = form.length;
-        status              = d_arg_buffer_append_text(
-                                  _text,
-                                  d_arg_buffer_text(&form));
+        status              =
+            d_arg_buffer_append_text(_text,
+                                     d_arg_buffer_text(&form));
     }
 
     d_arg_buffer_release(&form);
@@ -1606,17 +1640,19 @@ int d_arg_internal_member_one(
  * owns. D_ARG_ERROR_BAD_ARGUMENT for a member that does not convert.
  */
 D_STATIC
-int d_arg_internal_member_body(
+int
+d_arg_internal_member_body(
     struct dj_arg_internal_members*             _set,
     const struct dj_arg_internal_member_source* _source
 )
 {
     struct dj_arg_buffer text   = D_ARG_BUFFER_INIT;
-    int                 status = D_ARG_OK;
+    int                  status = D_ARG_OK;
 
     // each member, until one fails
     for (size_t index = 0u;
-         (status == D_ARG_OK) && (index < _set->count);
+         ( (status == D_ARG_OK) &&
+           (index < _set->count) );
          ++index)
     {
         status = d_arg_internal_member_one(_set,
@@ -1656,7 +1692,8 @@ int d_arg_internal_member_body(
  * when it cannot.
  */
 D_STATIC
-int d_arg_internal_member_take_filter(
+int
+d_arg_internal_member_take_filter(
     struct dj_arg_internal_members* _set,
     const struct dj_arg_filter*     _filter
 )
@@ -1701,7 +1738,8 @@ int d_arg_internal_member_take_filter(
  * nothing is kept on failure.
  */
 D_STATIC
-int d_arg_internal_member_make(
+int
+d_arg_internal_member_make(
     const struct dj_arg_type*                   _type,
     const struct dj_arg_internal_member_source* _source,
     const struct dj_arg_filter*                 _filter,
@@ -1774,7 +1812,8 @@ int d_arg_internal_member_make(
  * validator of the kind's functions, which owns, copies and frees it.
  */
 D_STATIC
-struct dj_arg_validator d_arg_internal_member_build(
+struct dj_arg_validator
+d_arg_internal_member_build(
     const struct dj_arg_type*                   _type,
     const struct dj_arg_internal_member_source* _source,
     const struct dj_arg_filter*                 _filter,
@@ -1782,7 +1821,7 @@ struct dj_arg_validator d_arg_internal_member_build(
 )
 {
     struct dj_arg_internal_members* set    = NULL;
-    const int                      status =
+    const int                       status =
         d_arg_internal_member_make(_type,
                                    _source,
                                    _filter,
@@ -1813,7 +1852,8 @@ struct dj_arg_validator d_arg_internal_member_build(
 d_arg_validator_is_member
   IsMember over the array of members.
 */
-struct dj_arg_validator d_arg_validator_is_member(
+struct dj_arg_validator
+d_arg_validator_is_member(
     const struct dj_arg_type*   _as,
     const char* const*          _values,
     size_t                      _count,
@@ -1837,7 +1877,8 @@ struct dj_arg_validator d_arg_validator_is_member(
 d_arg_validator_transformer
   Transformer over the array of pairs.
 */
-struct dj_arg_validator d_arg_validator_transformer(
+struct dj_arg_validator
+d_arg_validator_transformer(
     const struct dj_arg_type*    _as,
     const struct dj_arg_mapping* _pairs,
     size_t                       _count,
@@ -1861,7 +1902,8 @@ struct dj_arg_validator d_arg_validator_transformer(
 d_arg_validator_checked_transformer
   CheckedTransformer over the array of pairs.
 */
-struct dj_arg_validator d_arg_validator_checked_transformer(
+struct dj_arg_validator
+d_arg_validator_checked_transformer(
     const struct dj_arg_type*    _as,
     const struct dj_arg_mapping* _pairs,
     size_t                       _count,

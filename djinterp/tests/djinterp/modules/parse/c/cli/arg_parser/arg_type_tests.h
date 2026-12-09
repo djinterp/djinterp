@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_type_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.10.13
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_CLI_ARG_PARSER_C_ARG_TYPE_TESTS_H
@@ -29,37 +29,73 @@
 
 
 // 1.  TYPE DESCRIPTORS
-bool d_tests_arg_type_builtin_descriptors(void);
+bool
+d_tests_arg_type_builtin_descriptors(void);
 
 // 2.1  Integers
-bool d_tests_arg_type_long_c_rule(void);
-bool d_tests_arg_type_long_decimal_rule(void);
-bool d_tests_arg_type_ulong(void);
-bool d_tests_arg_type_intmax(void);
-bool d_tests_arg_type_integer_widths(void);
-bool d_tests_arg_type_characters(void);
+bool
+d_tests_arg_type_long_c_rule(void);
+
+bool
+d_tests_arg_type_long_decimal_rule(void);
+
+bool
+d_tests_arg_type_ulong(void);
+
+bool
+d_tests_arg_type_intmax(void);
+
+bool
+d_tests_arg_type_integer_widths(void);
+
+bool
+d_tests_arg_type_characters(void);
 
 // 2.2  Floating point
-bool d_tests_arg_type_floating(void);
-bool d_tests_arg_type_floating_special(void);
-bool d_tests_arg_type_floating_locale(void);
+bool
+d_tests_arg_type_floating(void);
+
+bool
+d_tests_arg_type_floating_special(void);
+
+bool
+d_tests_arg_type_floating_locale(void);
 
 // 2.3  Truth values
-bool d_tests_arg_type_bool(void);
-bool d_tests_arg_type_flag_value(void);
-bool d_tests_arg_type_flag_value_intmax(void);
+bool
+d_tests_arg_type_bool(void);
+
+bool
+d_tests_arg_type_flag_value(void);
+
+bool
+d_tests_arg_type_flag_value_intmax(void);
 
 // 2.4  Through a descriptor
-bool d_tests_arg_type_empty_is_zero(void);
-bool d_tests_arg_type_failure_keeps_target(void);
-bool d_tests_arg_type_text_types(void);
-bool d_tests_arg_type_format(void);
-bool d_tests_arg_type_arguments(void);
-bool d_tests_arg_type_descriptor_arguments(void);
-bool d_tests_arg_type_custom_descriptor(void);
+bool
+d_tests_arg_type_empty_is_zero(void);
+
+bool
+d_tests_arg_type_failure_keeps_target(void);
+
+bool
+d_tests_arg_type_text_types(void);
+
+bool
+d_tests_arg_type_format(void);
+
+bool
+d_tests_arg_type_arguments(void);
+
+bool
+d_tests_arg_type_descriptor_arguments(void);
+
+bool
+d_tests_arg_type_custom_descriptor(void);
 
 // 2.5  Sums
-bool d_tests_arg_type_sums(void);
+bool
+d_tests_arg_type_sums(void);
 
 // the suite's sections, in the order they run
 extern const struct dj_tests_section d_tests_arg_type[];

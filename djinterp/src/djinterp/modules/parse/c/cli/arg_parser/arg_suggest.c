@@ -23,7 +23,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_suggest.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./arg_internal.h"  // corresponding header
 // std
@@ -76,7 +76,8 @@ struct dj_arg_internal_suggest_band
  * The smaller of two counts.
  */
 D_STATIC
-size_t d_arg_internal_suggest_least(
+size_t
+d_arg_internal_suggest_least(
     size_t _a,
     size_t _b
 )
@@ -102,7 +103,8 @@ size_t d_arg_internal_suggest_least(
  * distance past the limit is the limit plus one.
  */
 D_STATIC
-size_t d_arg_internal_suggest_cell(
+size_t
+d_arg_internal_suggest_cell(
     const struct dj_arg_internal_suggest_band* _band,
     struct dj_pack_text                        _a,
     struct dj_pack_text                        _b,
@@ -160,7 +162,8 @@ size_t d_arg_internal_suggest_cell(
  * row's least cell, which the caller stops on when it passes the limit.
  */
 D_STATIC
-size_t d_arg_internal_suggest_row(
+size_t
+d_arg_internal_suggest_row(
     struct dj_arg_internal_suggest_band* _band,
     struct dj_pack_text                  _a,
     struct dj_pack_text                  _b,
@@ -210,19 +213,19 @@ of the table reads one outside it - each neighbour of a cell inside lies
 inside, or in the first column, set apart - so row 0 holds only the cells
 of the table, the others never read.
 */
-size_t d_arg_internal_edit_distance(
+size_t
+d_arg_internal_edit_distance(
     struct dj_pack_text _a,
     struct dj_pack_text _b,
     size_t              _limit
 )
 {
-    struct dj_arg_internal_suggest_band band  =
+    struct dj_arg_internal_suggest_band band =
     {
         d_arg_internal_suggest_least(_limit,
                                      D_INTERNAL_ARG_SUGGEST_REACH),
         { { 0u } }
     };
-    size_t                             least = 0u;
 
     // lengths further apart than the limit
     if ( (_a.length > (_b.length + band.reach)) ||
@@ -231,17 +234,21 @@ size_t d_arg_internal_edit_distance(
         return band.reach + 1u;
     }
 
+    size_t least = 0u;
+
     // row 0, d[0][j] = j: as many insertions as columns, as far as either
     // the second text or the band reaches
     for (size_t j = 0u;
-         (j <= _b.length) && (j <= band.reach);
+         ( (j <= _b.length) &&
+           (j <= band.reach) );
          ++j)
     {
         band.cells[0][band.reach + j] = j;
     }
 
     // each later row, until one has nothing within the limit
-    for (size_t i = 1u; (least <= band.reach) && (i <= _a.length); ++i)
+    for (size_t i = 1u; ( (least <= band.reach) &&
+                          (i <= _a.length) ); ++i)
     {
         least = d_arg_internal_suggest_row(&band,
                                            _a,
@@ -267,9 +274,9 @@ size_t d_arg_internal_edit_distance(
 struct dj_arg_internal_suggest_target
 {
     struct dj_pack_text name;
-    bool               option;
-    bool               slash;
-    bool               named;
+    bool                option;
+    bool                slash;
+    bool                named;
 };
 
 // dj_arg_internal_suggestion
@@ -281,8 +288,8 @@ struct dj_arg_internal_suggestion
 {
     struct dj_pack_text                   given;
     struct dj_arg_internal_suggest_target target;
-    size_t                               distance;
-    bool                                 tied;
+    size_t                                distance;
+    bool                                  tied;
     struct dj_arg_buffer                  best;
     struct dj_arg_buffer                  written;
     struct dj_arg_buffer                  left;
@@ -304,7 +311,8 @@ struct dj_arg_internal_suggestion
  * `_out`, which is cleared first.
  */
 D_STATIC
-struct dj_pack_text d_arg_internal_suggest_fold(
+struct dj_pack_text
+d_arg_internal_suggest_fold(
     struct dj_pack_text   _name,
     bool                  _case,
     bool                  _underscore,
@@ -346,7 +354,8 @@ struct dj_pack_text d_arg_internal_suggest_fold(
  * for a long one, none for a subcommand's.
  */
 D_STATIC
-struct dj_pack_text d_arg_internal_suggest_write(
+struct dj_pack_text
+d_arg_internal_suggest_write(
     struct dj_arg_internal_suggestion* _search,
     struct dj_pack_text                _candidate,
     size_t                             _dashes
@@ -391,33 +400,34 @@ struct dj_pack_text d_arg_internal_suggest_write(
  * suggests "s", nor "ab" "cd", while "strat" suggests "start".
  */
 D_STATIC
-void d_arg_internal_suggest_consider(
+void
+d_arg_internal_suggest_consider(
     struct dj_arg_internal_suggestion* _search,
     struct dj_pack_text                _candidate,
     size_t                             _dashes,
     uint32_t                           _folding
 )
 {
-    const bool               fold_case  = ((_folding & 1u) != 0u);
-    const bool               underscore = ((_folding & 2u) != 0u);
-    const struct dj_pack_text written    = d_arg_internal_suggest_write(
-                                              _search,
-                                              _candidate,
-                                              _dashes);
-    const struct dj_pack_text left       = d_arg_internal_suggest_fold(
-                                              _search->target.name,
-                                              fold_case,
-                                              underscore,
-                                              &_search->left);
-    const struct dj_pack_text right      = d_arg_internal_suggest_fold(
-                                              _candidate,
-                                              fold_case,
-                                              underscore,
-                                              &_search->right);
-    const size_t             longer     = (left.length > right.length)
-                                          ? left.length
-                                          : right.length;
-    const size_t             distance   =
+    const bool                fold_case  = ((_folding & 1u) != 0u);
+    const bool                underscore = ((_folding & 2u) != 0u);
+    const struct dj_pack_text written    =
+        d_arg_internal_suggest_write(_search,
+                                     _candidate,
+                                     _dashes);
+    const struct dj_pack_text left       =
+        d_arg_internal_suggest_fold(_search->target.name,
+                                    fold_case,
+                                    underscore,
+                                    &_search->left);
+    const struct dj_pack_text right      =
+        d_arg_internal_suggest_fold(_candidate,
+                                    fold_case,
+                                    underscore,
+                                    &_search->right);
+    const size_t              longer     = (left.length > right.length)
+                                           ? left.length
+                                           : right.length;
+    const size_t              distance   =
         d_arg_internal_edit_distance(left,
                                      right,
                                      D_INTERNAL_ARG_PARSER_SUGGESTION_DISTANCE);
@@ -436,8 +446,8 @@ void d_arg_internal_suggest_consider(
     {
         _search->tied = ( (_search->tied) ||
                           (!d_arg_internal_equal(
-                               written,
-                               d_arg_buffer_text(&_search->best))) );
+                                written,
+                                d_arg_buffer_text(&_search->best))) );
 
         return;
     }
@@ -462,7 +472,8 @@ void d_arg_internal_suggest_consider(
  * ignored, 2 for underscores ignored.
  */
 D_STATIC
-uint32_t d_arg_internal_suggest_folding(
+uint32_t
+d_arg_internal_suggest_folding(
     bool _case,
     bool _underscore
 )
@@ -480,24 +491,25 @@ uint32_t d_arg_internal_suggest_folding(
  * One option's short and long names; none of a hidden option's.
  */
 D_STATIC
-void d_arg_internal_suggest_option(
+void
+d_arg_internal_suggest_option(
     struct dj_arg_internal_suggestion* _search,
     const struct dj_arg_option*        _option
 )
 {
-    const uint32_t folding = d_arg_internal_suggest_folding(
-                                 d_arg_option_has_flag(
-                                     _option,
-                                     D_ARG_OPTION_IGNORE_CASE),
-                                 d_arg_option_has_flag(
-                                     _option,
-                                     D_ARG_OPTION_IGNORE_UNDERSCORE));
-
     // a hidden option is not offered
     if (d_arg_option_group(_option)[0] == '\0')
     {
         return;
     }
+
+    const uint32_t folding =
+        d_arg_internal_suggest_folding(d_arg_option_has_flag(
+                                           _option,
+                                           D_ARG_OPTION_IGNORE_CASE),
+                                       d_arg_option_has_flag(
+                                           _option,
+                                           D_ARG_OPTION_IGNORE_UNDERSCORE));
 
     // each short name
     for (size_t index = 0u; index < _option->short_names.count; ++index)
@@ -534,7 +546,8 @@ void d_arg_internal_suggest_option(
  * an option is reported by never falls through.
  */
 D_STATIC
-void d_arg_internal_suggest_options(
+void
+d_arg_internal_suggest_options(
     struct dj_arg_internal_suggestion* _search,
     const struct dj_arg_command*       _command
 )
@@ -573,19 +586,12 @@ void d_arg_internal_suggest_options(
  * One subcommand's name and aliases, unless it is disabled or hidden.
  */
 D_STATIC
-void d_arg_internal_suggest_command(
+void
+d_arg_internal_suggest_command(
     struct dj_arg_internal_suggestion* _search,
     const struct dj_arg_command*       _sub
 )
 {
-    const uint32_t folding = d_arg_internal_suggest_folding(
-                                 d_arg_command_has_flag(
-                                     _sub,
-                                     D_ARG_COMMAND_IGNORE_CASE),
-                                 d_arg_command_has_flag(
-                                     _sub,
-                                     D_ARG_COMMAND_IGNORE_UNDERSCORE));
-
     // a disabled or hidden subcommand is not offered
     if ( (d_arg_command_has_flag(_sub,
                                  D_ARG_COMMAND_DISABLED)) ||
@@ -593,6 +599,14 @@ void d_arg_internal_suggest_command(
     {
         return;
     }
+
+    const uint32_t folding =
+        d_arg_internal_suggest_folding(d_arg_command_has_flag(
+                                           _sub,
+                                           D_ARG_COMMAND_IGNORE_CASE),
+                                       d_arg_command_has_flag(
+                                           _sub,
+                                           D_ARG_COMMAND_IGNORE_UNDERSCORE));
 
     d_arg_internal_suggest_consider(
         _search,
@@ -623,7 +637,8 @@ void d_arg_internal_suggest_command(
  * its option groups - not their parents again.
  */
 D_STATIC
-void d_arg_internal_suggest_commands(
+void
+d_arg_internal_suggest_commands(
     struct dj_arg_internal_suggestion* _search,
     const struct dj_arg_command*       _command
 )
@@ -660,7 +675,8 @@ void d_arg_internal_suggest_commands(
  * its parent's, and so on up, as CLI11's _valid_subcommand climbs to them.
  */
 D_STATIC
-void d_arg_internal_suggest_climb(
+void
+d_arg_internal_suggest_climb(
     struct dj_arg_internal_suggestion* _search,
     const struct dj_arg_command*       _command
 )
@@ -692,7 +708,8 @@ void d_arg_internal_suggest_climb(
  * that falls through, say - while the user meant one of theirs.
  */
 D_STATIC
-void d_arg_internal_suggest_reached(
+void
+d_arg_internal_suggest_reached(
     struct dj_arg_internal_suggestion* _search,
     const struct dj_arg_command*       _command
 )
@@ -741,20 +758,20 @@ void d_arg_internal_suggest_reached(
  * names nothing.
  */
 D_STATIC
-struct dj_arg_internal_suggest_target d_arg_internal_suggest_target(
+struct dj_arg_internal_suggest_target
+d_arg_internal_suggest_target(
     const struct dj_arg_extra* _extra
 )
 {
     const struct dj_pack_text text  = _extra->text;
-    const int                kind  = _extra->classifier;
-    const bool               slash = (kind == (int)D_ARG_CLASS_WINDOWS_STYLE);
-    const size_t             skip  = (kind == (int)D_ARG_CLASS_LONG)
-                                     ? 2u
-                                     : ( (kind == (int)D_ARG_CLASS_SHORT) ||
-                                         (slash) )
-                                       ? 1u
-                                       : 0u;
-    size_t                   end   = skip;
+    const int                 kind  = _extra->classifier;
+    const bool                slash = (kind == (int)D_ARG_CLASS_WINDOWS_STYLE);
+    const size_t              skip  = (kind == (int)D_ARG_CLASS_LONG)
+                                      ? 2u
+                                      : ( (kind == (int)D_ARG_CLASS_SHORT) ||
+                                          (slash) )
+                                        ? 1u
+                                        : 0u;
 
     // a subcommand's name - which never starts with a dash - or nothing
     if (skip == 0u)
@@ -770,6 +787,8 @@ struct dj_arg_internal_suggest_target d_arg_internal_suggest_target(
 
         return bare;
     }
+
+    size_t end = skip;
 
     // up to the value
     while ( (end < text.length)          &&
@@ -803,7 +822,8 @@ struct dj_arg_internal_suggest_target d_arg_internal_suggest_target(
  * to under it.
  */
 D_STATIC
-void d_arg_internal_suggest_search(
+void
+d_arg_internal_suggest_search(
     struct dj_arg_internal_suggestion* _search,
     const struct dj_arg_command*       _command
 )
@@ -853,7 +873,8 @@ void d_arg_internal_suggest_search(
  * @return `true` when a name was written.
  */
 D_STATIC
-bool d_arg_internal_suggest(
+bool
+d_arg_internal_suggest(
     const struct dj_arg_command* _command,
     const struct dj_arg_extra*   _extra,
     struct dj_arg_buffer*        _out
@@ -910,7 +931,8 @@ bool d_arg_internal_suggest(
  * is scratch, cleared first.
  */
 D_STATIC
-void d_arg_internal_suggest_line(
+void
+d_arg_internal_suggest_line(
     const struct dj_arg_command* _command,
     const struct dj_arg_extra*   _extra,
     bool                         _several,
@@ -956,7 +978,8 @@ has not classified, are classified as the command would take them. A line
 that could not be written has failed the message's buffer, which the
 caller reads.
 */
-void d_arg_internal_suggest_extras(
+void
+d_arg_internal_suggest_extras(
     const struct dj_arg_command* _command,
     const struct dj_pack_text*   _stack,
     const struct dj_arg_extra*   _unused,
@@ -964,8 +987,6 @@ void d_arg_internal_suggest_extras(
     struct dj_arg_buffer*        _text
 )
 {
-    struct dj_arg_buffer name = D_ARG_BUFFER_INIT;
-
     // only when the parser asks for them
     if ( (_command->parser == NULL) ||
          ((_command->parser->flags & D_ARG_PARSER_SUGGESTIONS) == 0u) )
@@ -973,12 +994,14 @@ void d_arg_internal_suggest_extras(
         return;
     }
 
+    struct dj_arg_buffer name = D_ARG_BUFFER_INIT;
+
     // each argument in turn
     for (size_t index = 0u; index < _count; ++index)
     {
         const struct dj_pack_text text  = (_stack != NULL)
-                                         ? _stack[_count - 1u - index]
-                                         : _unused[index].text;
+                                          ? _stack[_count - 1u - index]
+                                          : _unused[index].text;
         const struct dj_arg_extra extra =
         {
             text,                                         // text
@@ -1007,7 +1030,8 @@ void d_arg_internal_suggest_extras(
 d_arg_internal_suggest_extras
   Suggestions are not compiled: the message gains nothing.
 */
-void d_arg_internal_suggest_extras(
+void
+d_arg_internal_suggest_extras(
     const struct dj_arg_command* _command,
     const struct dj_pack_text*   _stack,
     const struct dj_arg_extra*   _unused,

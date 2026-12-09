@@ -21,7 +21,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.11.20
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -243,10 +243,10 @@ TABLE OF CONTENTS
 #include "../../../../../../../inc/djinterp/env/c/env_vendor_attributes.h"  // D_FORMAT_PRINTF
 // re_std
 #include "../../../../../../../inc/re_std/c/cstdint/dstdint.h"  // intmax_t,
-                                                           // uintmax_t
+                                                                // uintmax_t
 
 
-// Linkage: declared inside the C linkage block so that a C++ test unit
+// linkage: declared inside the C linkage block so that a C++ test unit
 // links against the C definitions.
 D_EXTERN_C_BEGIN
 
@@ -263,11 +263,15 @@ D_EXTERN_C_BEGIN
 //------------------------------------------------------------------------------
 // 1.1.1
 // d_arg_internal_is_space and kin
-//   predicates and maps: space is ' ', \t, \n, \v, \f and \r; a letter is A-Z
-// or a-z; to_lower folds A-Z only; digit_value is a hexadecimal digit's value,
-// or -1 for anything else.
+/**
+ * @brief Whether a character is ASCII white space: ' ', \t, \n, \v, \f or \r.
+ *
+ * @param[in] _c  the character.
+ * @return true for white space, false otherwise.
+ */
 D_INLINE
-bool d_arg_internal_is_space(
+bool
+d_arg_internal_is_space(
     char _c
 )
 {
@@ -279,8 +283,15 @@ bool d_arg_internal_is_space(
              (_c == '\r') );
 }
 
+/**
+ * @brief Whether a character is an ASCII decimal digit.
+ *
+ * @param[in] _c  the character.
+ * @return true for a digit, false otherwise.
+ */
 D_INLINE
-bool d_arg_internal_is_digit(
+bool
+d_arg_internal_is_digit(
     char _c
 )
 {
@@ -288,8 +299,15 @@ bool d_arg_internal_is_digit(
              (_c <= '9') );
 }
 
+/**
+ * @brief Whether a character is an ASCII letter, A-Z or a-z.
+ *
+ * @param[in] _c  the character.
+ * @return true for a letter, false otherwise.
+ */
 D_INLINE
-bool d_arg_internal_is_alpha(
+bool
+d_arg_internal_is_alpha(
     char _c
 )
 {
@@ -299,8 +317,15 @@ bool d_arg_internal_is_alpha(
                (_c <= 'Z') ) );
 }
 
+/**
+ * @brief A character with A-Z folded to lower case.
+ *
+ * @param[in] _c  the character.
+ * @return the folded character; any other character as it is.
+ */
 D_INLINE
-char d_arg_internal_to_lower(
+char
+d_arg_internal_to_lower(
     char _c
 )
 {
@@ -310,8 +335,15 @@ char d_arg_internal_to_lower(
            : _c;
 }
 
+/**
+ * @brief The value of a hexadecimal digit, either case.
+ *
+ * @param[in] _c  the character.
+ * @return 0 to 15, or -1 for anything else.
+ */
 D_INLINE
-int d_arg_internal_digit_value(
+int
+d_arg_internal_digit_value(
     char _c
 )
 {
@@ -335,12 +367,18 @@ int d_arg_internal_digit_value(
 
 // 1.1.2
 // d_arg_internal_valid_first_char / d_arg_internal_valid_later_char
-//   predicates: CLI11's valid_first_char - not `-`, and above `!`, so no
-// space or control character - and valid_later_char - not `=`, `:` or
-// `{`, and above the space, or a tab. Bytes past ASCII pass both, so names
-// may be UTF-8.
+/**
+ * @brief Whether a character may begin a name; CLI11's valid_first_char.
+ *
+ * @note Not `-`, and above `!`, so no space or control character; bytes past
+ *       ASCII pass, so names may be UTF-8.
+ *
+ * @param[in] _c  the character.
+ * @return true where it may, false otherwise.
+ */
 D_INLINE
-bool d_arg_internal_valid_first_char(
+bool
+d_arg_internal_valid_first_char(
     char _c
 )
 {
@@ -348,8 +386,18 @@ bool d_arg_internal_valid_first_char(
              ((unsigned char)_c > 33u) );
 }
 
+/**
+ * @brief Whether a character may follow in a name; CLI11's valid_later_char.
+ *
+ * @note Not `=`, `:` or `{`, and above the space, or a tab; bytes past ASCII
+ *       pass, so names may be UTF-8.
+ *
+ * @param[in] _c  the character.
+ * @return true where it may, false otherwise.
+ */
 D_INLINE
-bool d_arg_internal_valid_later_char(
+bool
+d_arg_internal_valid_later_char(
     char _c
 )
 {
@@ -370,38 +418,82 @@ bool d_arg_internal_valid_later_char(
 //------------------------------------------------------------------------------
 // 2.1.1
 // d_arg_internal_trim
-//   view: the span without the ASCII space at either end; never allocates.
-struct dj_pack_text d_arg_internal_trim(
+/**
+ * @brief A span without the ASCII spaces at either end.
+ *
+ * @param[in] _text  the text.
+ * @return the trimmed span, within `_text`.
+ */
+struct dj_pack_text
+d_arg_internal_trim(
     struct dj_pack_text _text
 );
 
 // 2.1.2
 // d_arg_internal_equal_cstr and kin
-//   predicates: whether a span holds exactly the NUL-terminated `_word`,
-// byte for byte, or with ASCII case folded - a NULL word equals nothing -
-// and whether it is CLI11's is_separator: empty, or `%%`.
-bool d_arg_internal_equal_cstr(
+/**
+ * @brief Whether a span holds exactly a word, byte for byte.
+ *
+ * @param[in] _text  the text.
+ * @param[in] _word  the word, terminated; NULL equals nothing.
+ * @return true when it does, false otherwise.
+ */
+bool
+d_arg_internal_equal_cstr(
     struct dj_pack_text _text,
     const char*         _word
 );
-bool d_arg_internal_equal_nocase_cstr(
+
+/**
+ * @brief Whether a span holds exactly a word, with ASCII case folded.
+ *
+ * @param[in] _text  the text.
+ * @param[in] _word  the word, terminated; NULL equals nothing.
+ * @return true when it does, false otherwise.
+ */
+bool
+d_arg_internal_equal_nocase_cstr(
     struct dj_pack_text _text,
     const char*         _word
 );
-bool d_arg_internal_is_separator(
+
+/**
+ * @brief Whether a span is CLI11's is_separator: empty, or `%%`.
+ *
+ * @param[in] _text  the text.
+ * @return true for a separator, false otherwise.
+ */
+bool
+d_arg_internal_is_separator(
     struct dj_pack_text _text
 );
 
 // 2.1.3
 // d_arg_internal_equal / d_arg_internal_names_match
-//   predicates: equal compares two spans byte for byte; names_match compares
-// two names as CLI11's find_member does, with `_` removed and ASCII case
-// folded on both sides when asked.
-bool d_arg_internal_equal(
+/**
+ * @brief Whether two spans hold the same bytes.
+ *
+ * @param[in] _a  one span.
+ * @param[in] _b  the other.
+ * @return true when they do, false otherwise.
+ */
+bool
+d_arg_internal_equal(
     struct dj_pack_text _a,
     struct dj_pack_text _b
 );
-bool d_arg_internal_names_match(
+
+/**
+ * @brief Whether two names match as CLI11's find_member matches them.
+ *
+ * @param[in] _a           one name.
+ * @param[in] _b           the other.
+ * @param[in] _case        whether ASCII case is folded on both sides.
+ * @param[in] _underscore  whether `_` is removed on both sides.
+ * @return true when they match, false otherwise.
+ */
+bool
+d_arg_internal_names_match(
     struct dj_pack_text _a,
     struct dj_pack_text _b,
     bool                _case,
@@ -410,19 +502,30 @@ bool d_arg_internal_names_match(
 
 // 2.1.4
 // d_arg_internal_valid_name
-//   predicate: CLI11's valid_name_string: not empty, its first character
-// valid first and the rest valid later.
-bool d_arg_internal_valid_name(
+/**
+ * @brief Whether a name is CLI11's valid_name_string: not empty, its first
+ *        character valid first and the rest valid later.
+ *
+ * @param[in] _name  the name.
+ * @return true for a valid name, false otherwise.
+ */
+bool
+d_arg_internal_valid_name(
     struct dj_pack_text _name
 );
 
 // 2.1.5
 // d_arg_internal_span / d_arg_internal_text_of
-//   views: span makes a span of `_length` bytes at `_data`; text_of makes one
-// of a NUL-terminated string, and of NULL the empty span, whose `data` is a
-// valid empty string. Neither allocates.
+/**
+ * @brief A span of bytes.
+ *
+ * @param[in] _data    the bytes, borrowed.
+ * @param[in] _length  how many.
+ * @return the span.
+ */
 D_INLINE
-struct dj_pack_text d_arg_internal_span(
+struct dj_pack_text
+d_arg_internal_span(
     const char* _data,
     size_t      _length
 )
@@ -432,8 +535,16 @@ struct dj_pack_text d_arg_internal_span(
     return text;
 }
 
+/**
+ * @brief A span of a terminated string.
+ *
+ * @param[in] _text  the string, borrowed; NULL for the empty span, whose `data`
+ *                   is a valid empty string.
+ * @return the span.
+ */
 D_INLINE
-struct dj_pack_text d_arg_internal_text_of(
+struct dj_pack_text
+d_arg_internal_text_of(
     const char* _text
 )
 {
@@ -446,9 +557,15 @@ struct dj_pack_text d_arg_internal_text_of(
 
 // 2.1.6
 // d_arg_internal_print_length
-//   conversion: a span's length as `%.*s` takes it, an int, held at INT_MAX
-// for a span no message could show whole anyway.
-int d_arg_internal_print_length(
+/**
+ * @brief A span's length as `%.*s` takes it.
+ *
+ * @param[in] _text  the text.
+ * @return the length, held at INT_MAX for a span no message could show whole
+ *         anyway.
+ */
+int
+d_arg_internal_print_length(
     struct dj_pack_text _text
 );
 
@@ -464,8 +581,16 @@ struct dj_arg_internal_slice
     size_t length;
 };
 
+/**
+ * @brief The span a slice covers in a text, without allocating.
+ *
+ * @param[in] _text   the text the record owns.
+ * @param[in] _slice  the slice.
+ * @return the span.
+ */
 D_INLINE
-struct dj_pack_text d_arg_internal_slice_text(
+struct dj_pack_text
+d_arg_internal_slice_text(
     const char*                  _text,
     struct dj_arg_internal_slice _slice
 )
@@ -485,9 +610,11 @@ struct dj_pack_text d_arg_internal_slice_text(
  * @return the copy, which the caller frees with free(); NULL when the
  *         allocation was refused.
  */
-char* d_arg_internal_copy_text(
+char*
+d_arg_internal_copy_text(
     struct dj_pack_text _text
 );
+
 /**
  * @brief Copies a NUL-terminated string onto the heap.
  *
@@ -495,7 +622,8 @@ char* d_arg_internal_copy_text(
  * @return the copy, which the caller frees with free(); NULL when the
  *         allocation was refused.
  */
-char* d_arg_internal_copy_cstr(
+char*
+d_arg_internal_copy_cstr(
     const char* _text
 );
 
@@ -505,10 +633,10 @@ char* d_arg_internal_copy_cstr(
 // d_arg_internal_vformat
 /**
  * @brief Appends the expansion of a `printf`-style format, from an argument
- *        list, to a buffer; what d_arg_buffer_printf and every recorded
- *        message are written with. Defined in arg_common.c, beside the
- *        buffer it grows.
+ *        list, to a buffer; what d_arg_buffer_printf and every recorded message
+ *        are written with.
  *
+ * @note Defined in arg_common.c, beside the buffer it grows.
  * @note The text is formatted twice, to measure and to write, and the
  *       buffer grows once.
  *
@@ -519,11 +647,13 @@ char* d_arg_internal_copy_cstr(
  *         grow, or had failed, leaving its content as it was;
  *         D_ARG_ERROR_BAD_ARGUMENT when the format cannot be expanded.
  */
-int d_arg_internal_vformat(
+D_FORMAT_PRINTF(2, 0)
+int
+d_arg_internal_vformat(
     struct dj_arg_buffer* _buffer,
     const char*           _format,
     va_list               _arguments
-) D_FORMAT_PRINTF(2, 0);
+);
 
 
 //==============================================================================
@@ -563,13 +693,14 @@ struct dj_arg_internal_integer
  *
  * @param[in]  _text  the text.
  * @param[in]  _rule  a dj_arg_integer_rule value.
- * @param[out] _out   receives the integer on success; `overflow` is set,
- *                    and `magnitude` is UINTMAX_MAX, when the digits name a
- *                    larger number.
+ * @param[out] _out   receives the integer on success; `overflow` is set, and
+ *                    `magnitude` is UINTMAX_MAX, when the digits name a larger
+ *                    number.
  * @retval D_ARG_OK                converted, perhaps with overflow.
  * @retval D_ARG_ERROR_CONVERSION  not an integer.
  */
-int d_arg_internal_read_integer(
+int
+d_arg_internal_read_integer(
     struct dj_pack_text             _text,
     int                             _rule,
     struct dj_arg_internal_integer* _out
@@ -577,21 +708,35 @@ int d_arg_internal_read_integer(
 
 // 3.1.3
 // d_arg_internal_checked_multiply
-//   arithmetic: CLI11's checked_multiply for `int`: `*_a` becomes the
-// product and the result is true, unless the product would overflow, when
-// `*_a` is unchanged and the result false.
-bool d_arg_internal_checked_multiply(
+/**
+ * @brief Multiplies an `int` unless the product would overflow; CLI11's
+ *        checked_multiply for `int`.
+ *
+ * @param[in,out] _a  the multiplicand, which becomes the product.
+ * @param[in]     _b  the multiplier.
+ * @return true with the product in `*_a`; false, `*_a` unchanged, where it
+ *         would overflow.
+ */
+bool
+d_arg_internal_checked_multiply(
     int* _a,
     int  _b
 );
 
 // 3.1.4
 // d_arg_internal_in_range
-//   predicate: whether `_value` lies from `_first` to `_last`, both included:
-// an enum's value checked against its first and last, so that a setter can
-// ignore one outside it.
+/**
+ * @brief Whether a value lies from a first to a last, both included, as a
+ *        setter checks an enum's value before taking it.
+ *
+ * @param[in] _value  the value.
+ * @param[in] _first  the first.
+ * @param[in] _last   the last.
+ * @return true when it lies within, false otherwise.
+ */
 D_INLINE
-bool d_arg_internal_in_range(
+bool
+d_arg_internal_in_range(
     int _value,
     int _first,
     int _last
@@ -631,7 +776,8 @@ enum dj_arg_internal_real
  * @retval D_ARG_ERROR_CONVERSION     not a number.
  * @retval D_ARG_ERROR_OUT_OF_MEMORY  a long text could not be copied.
  */
-int d_arg_internal_read_real(
+int
+d_arg_internal_read_real(
     struct dj_pack_text _text,
     int                 _real,
     void*               _out
@@ -639,17 +785,33 @@ int d_arg_internal_read_real(
 
 // 3.2.3
 // d_arg_internal_float_stored / d_arg_internal_double_stored
-//   arithmetic: a value as an object of the type holds it - a result an
-// expression carried with more range and precision than its type, as the
-// x87 unit's 80-bit registers carry it (FLT_EVAL_METHOD 2), rounded to the
-// type, as C99 has every assignment and cast round it and as not every
-// compiler does. CLI11 stores each product and sum it judges in an object
-// of its type; the module's arithmetic passes through these to judge the
-// same value on every unit.
-float d_arg_internal_float_stored(
+/**
+ * @brief A value as a `float` object holds it.
+ *
+ * @note An expression may carry more range and precision than its type, as the
+ *       x87 unit's 80-bit registers do (FLT_EVAL_METHOD 2); C99 has every
+ *       assignment and cast round it to the type, which not every compiler
+ *       does. CLI11 stores each product and sum it judges in an object of its
+ *       type, so the module's arithmetic passes through this to judge the same
+ *       value on every unit.
+ *
+ * @param[in] _value  the value.
+ * @return the value rounded to `float`.
+ */
+float
+d_arg_internal_float_stored(
     float _value
 );
-double d_arg_internal_double_stored(
+
+/**
+ * @brief A value as a `double` object holds it, as d_arg_internal_float_stored
+ *        does for `float`.
+ *
+ * @param[in] _value  the value.
+ * @return the value rounded to `double`.
+ */
+double
+d_arg_internal_double_stored(
     double _value
 );
 
@@ -678,12 +840,26 @@ struct dj_arg_internal_number_text
 
 // 3.3.3
 // d_arg_internal_text_signed / d_arg_internal_text_unsigned
-//   writing: an integer in decimal. Neither fails.
-void d_arg_internal_text_signed(
+/**
+ * @brief Writes an integer in decimal.
+ *
+ * @param[out] _out    receives the text, replacing what it held.
+ * @param[in]  _value  the integer.
+ */
+void
+d_arg_internal_text_signed(
     struct dj_arg_internal_number_text* _out,
     intmax_t                            _value
 );
-void d_arg_internal_text_unsigned(
+
+/**
+ * @brief Writes an unsigned integer in decimal.
+ *
+ * @param[out] _out    receives the text, replacing what it held.
+ * @param[in]  _value  the integer.
+ */
+void
+d_arg_internal_text_unsigned(
     struct dj_arg_internal_number_text* _out,
     uintmax_t                           _value
 );
@@ -706,7 +882,8 @@ void d_arg_internal_text_unsigned(
  * @return `true`, or `false` when the runtime could not format the number,
  *         with `_out` empty.
  */
-bool d_arg_internal_text_real(
+bool
+d_arg_internal_text_real(
     struct dj_arg_internal_number_text* _out,
     int                                 _real,
     const void*                         _value,
@@ -751,10 +928,16 @@ struct dj_arg_internal_number
 
 // 3.4.4
 // d_arg_internal_number_of
-//   classification: the kind of a descriptor's objects, from its flags and
-// size; NONE for a type that is not an integer, a character or floating
-// point, or whose size matches no C type of its kind.
-int d_arg_internal_number_of(
+/**
+ * @brief The kind of a descriptor's objects, from its flags and size.
+ *
+ * @param[in] _type  the descriptor.
+ * @return a D_ARG_INTERNAL_NUMBER_* value; D_ARG_INTERNAL_NUMBER_NONE for a
+ *         type that is not an integer, a character or floating point, or whose
+ *         size matches no C type of its kind.
+ */
+int
+d_arg_internal_number_of(
     const struct dj_arg_type* _type
 );
 
@@ -764,12 +947,32 @@ int d_arg_internal_number_of(
 // narrows a number of the same kind into one, and returns false, writing
 // nothing, when the number is outside the type's range. Both return false
 // for a type that is not arithmetic.
-bool d_arg_internal_number_load(
+/**
+ * @brief Widens an object of a descriptor's type into a number.
+ *
+ * @param[in]  _type    the descriptor.
+ * @param[in]  _object  the object.
+ * @param[out] _out     receives the number.
+ * @return true, or false for a type that is not arithmetic.
+ */
+bool
+d_arg_internal_number_load(
     const struct dj_arg_type*      _type,
     const void*                    _object,
     struct dj_arg_internal_number* _out
 );
-bool d_arg_internal_number_store(
+
+/**
+ * @brief Narrows a number of a descriptor's kind into an object of its type.
+ *
+ * @param[in]  _type    the descriptor.
+ * @param[in]  _number  the number.
+ * @param[out] _object  receives the value.
+ * @return true; false, nothing written, where the number is outside the type's
+ *         range or the type is not arithmetic.
+ */
+bool
+d_arg_internal_number_store(
     const struct dj_arg_type*            _type,
     const struct dj_arg_internal_number* _number,
     void*                                _object
@@ -777,15 +980,29 @@ bool d_arg_internal_number_store(
 
 // 3.4.6
 // d_arg_internal_number_compare / d_arg_internal_number_stream
-//   compare orders two numbers of one kind: -1, 0 or 1, or
-// D_INTERNAL_ARG_UNORDERED when either is a NaN. stream writes one as CLI11
-// streams a value of the type - integers in full, a `char` as the
-// character, floating point to six significant digits.
-int d_arg_internal_number_compare(
+/**
+ * @brief Orders two numbers of one kind.
+ *
+ * @param[in] _a  one number.
+ * @param[in] _b  the other.
+ * @return -1, 0 or 1; D_INTERNAL_ARG_UNORDERED when either is a NaN.
+ */
+int
+d_arg_internal_number_compare(
     const struct dj_arg_internal_number* _a,
     const struct dj_arg_internal_number* _b
 );
-void d_arg_internal_number_stream(
+
+/**
+ * @brief Writes a number as CLI11 streams a value of its type: integers in
+ *        full, a character as itself, floating point to six significant digits.
+ *
+ * @param[out] _out     receives the text, replacing what it held.
+ * @param[in]  _type    the descriptor of the number's type.
+ * @param[in]  _number  the number.
+ */
+void
+d_arg_internal_number_stream(
     struct dj_arg_internal_number_text*  _out,
     const struct dj_arg_type*            _type,
     const struct dj_arg_internal_number* _number
@@ -793,11 +1010,19 @@ void d_arg_internal_number_stream(
 
 // 3.4.7
 // d_arg_internal_type_convertible
-//   predicate: whether a validator can convert a value into a scratch object
-// of a descriptor's type and drop it: a type that converts, but not a
-// container, which keeps what it is given on the heap.
+/**
+ * @brief Whether a validator can convert a value into a scratch object of a
+ *        descriptor's type and drop it.
+ *
+ * @note A container converts, but keeps what it is given on the heap.
+ *
+ * @param[in] _type  the descriptor; may be NULL.
+ * @return true for a type that converts and is not a container, false otherwise
+ *         and for NULL.
+ */
 D_INLINE
-bool d_arg_internal_type_convertible(
+bool
+d_arg_internal_type_convertible(
     const struct dj_arg_type* _type
 )
 {
@@ -824,7 +1049,8 @@ bool d_arg_internal_type_convertible(
  *         is not a value of the type; otherwise the status the conversion
  *         stopped with, such as D_ARG_ERROR_OUT_OF_MEMORY.
  */
-int d_arg_internal_lexical_cast(
+int
+d_arg_internal_lexical_cast(
     const struct dj_arg_type*            _type,
     struct dj_pack_text                  _text,
     const struct dj_arg_convert_context* _context,
@@ -848,7 +1074,8 @@ int d_arg_internal_lexical_cast(
  * @return D_ARG_OK; D_ARG_ERROR_OUT_OF_MEMORY when the buffer could not
  *         grow; otherwise the status the format function stopped with.
  */
-int d_arg_internal_number_write(
+int
+d_arg_internal_number_write(
     const struct dj_arg_type* _type,
     const void*               _object,
     struct dj_arg_buffer*     _out
@@ -888,11 +1115,21 @@ union dj_arg_internal_scratch
  *         a heap block was needed and refused. Release it with
  *         d_arg_internal_scratch_release.
  */
-void* d_arg_internal_scratch_acquire(
+void*
+d_arg_internal_scratch_acquire(
     union dj_arg_internal_scratch* _scratch,
     size_t                         _size
 );
-void d_arg_internal_scratch_release(
+
+/**
+ * @brief Frees what d_arg_internal_scratch_acquire took from the heap.
+ *
+ * @param[in,out] _scratch  the stack storage given to the acquire.
+ * @param[in,out] _storage  what the acquire returned; may be NULL.
+ * @post `_storage` is invalid.
+ */
+void
+d_arg_internal_scratch_release(
     union dj_arg_internal_scratch* _scratch,
     void*                          _storage
 );
@@ -910,14 +1147,14 @@ void d_arg_internal_scratch_release(
  *
  * @param[in]  _items         the array; NULL when it has no storage yet.
  * @param[in]  _capacity      its capacity in elements.
- * @param[in]  _needed        the elements it must hold, more than
- *                            `_capacity`.
+ * @param[in]  _needed        the elements it must hold, more than `_capacity`.
  * @param[in]  _size          the size of one element.
  * @param[out] _new_capacity  receives the grown capacity on success.
  * @return the grown array, which replaces `_items`; NULL when growth was
  *         refused or would overflow, `_items` then being unchanged.
  */
-void* d_arg_internal_grow(
+void*
+d_arg_internal_grow(
     void*   _items,
     size_t  _capacity,
     size_t  _needed,
@@ -956,7 +1193,8 @@ void* d_arg_internal_grow(
  * @retval D_ARG_ERROR_VALIDATION     a malformed escape, described.
  * @retval D_ARG_ERROR_OUT_OF_MEMORY  a buffer could not grow.
  */
-int d_arg_internal_unescape(
+int
+d_arg_internal_unescape(
     struct dj_pack_text   _text,
     struct dj_arg_buffer* _out,
     struct dj_arg_buffer* _error
@@ -964,15 +1202,30 @@ int d_arg_internal_unescape(
 
 // 5.1.2
 // d_arg_internal_escapable / d_arg_internal_escape
-//   escaping: escapable is CLI11's has_escapable_character, whether the text
-// holds a backspace, tab, line feed, form feed, carriage return, `"` or
-// backslash; escape is its add_escaped_characters, which appends the text
-// with each of those as a backslash and its letter - `\b`, `\t`, `\n`,
-// `\f`, `\r`, `\"`, `\\` - returning the buffer's status.
-bool d_arg_internal_escapable(
+/**
+ * @brief Whether a text holds a character CLI11's has_escapable_character looks
+ *        for: a backspace, tab, line feed, form feed, carriage return, `"` or
+ *        backslash.
+ *
+ * @param[in] _text  the text.
+ * @return true when it holds one, false otherwise.
+ */
+bool
+d_arg_internal_escapable(
     struct dj_pack_text _text
 );
-int d_arg_internal_escape(
+
+/**
+ * @brief Appends a text with each escapable character as a backslash and its
+ *        letter: `\b`, `\t`, `\n`, `\f`, `\r`, `\"`, `\\`; CLI11's
+ *        add_escaped_characters.
+ *
+ * @param[in]     _text  the text.
+ * @param[in,out] _out   receives the text, appended.
+ * @return the buffer's status.
+ */
+int
+d_arg_internal_escape(
     struct dj_pack_text   _text,
     struct dj_arg_buffer* _out
 );
@@ -981,9 +1234,14 @@ int d_arg_internal_escape(
 //------------------------------------------------------------------------------
 // 5.2.1
 // d_arg_internal_is_binary_string
-//   predicate: whether the text is a CLI11 binary string, `B"(...)"` or
-// `'B"(...)"'`.
-bool d_arg_internal_is_binary_string(
+/**
+ * @brief Whether a text is a CLI11 binary string, `B"(...)"` or `'B"(...)"'`.
+ *
+ * @param[in] _text  the text.
+ * @return true for a binary string, false otherwise.
+ */
+bool
+d_arg_internal_is_binary_string(
     struct dj_pack_text _text
 );
 
@@ -999,7 +1257,8 @@ bool d_arg_internal_is_binary_string(
  * @param[in,out] _out   receives the bytes, appended.
  * @return D_ARG_OK, or the buffer's status.
  */
-int d_arg_internal_extract_binary(
+int
+d_arg_internal_extract_binary(
     struct dj_pack_text   _text,
     struct dj_arg_buffer* _out
 );
@@ -1020,7 +1279,8 @@ int d_arg_internal_extract_binary(
  * @param[in,out] _out    receives the written text, appended.
  * @return D_ARG_OK, or the buffer's status.
  */
-int d_arg_internal_binary_escape(
+int
+d_arg_internal_binary_escape(
     struct dj_pack_text   _text,
     bool                  _force,
     struct dj_arg_buffer* _out
@@ -1031,7 +1291,7 @@ int d_arg_internal_binary_escape(
 //==============================================================================
 // 6.  LISTS
 //==============================================================================
-// The growable arrays of arg_common.h, grown through d_arg_internal_grow.
+// the growable arrays of arg_common.h, grown through d_arg_internal_grow.
 // Each push either appends or, refused, leaves the list as it was and
 // returns D_ARG_ERROR_OUT_OF_MEMORY. Defined in arg_list.c.
 
@@ -1040,19 +1300,45 @@ int d_arg_internal_binary_escape(
 //------------------------------------------------------------------------------
 // 6.1.1
 // d_arg_internal_text_push and kin
-//   growth: push appends a span, which stays borrowed; reserve makes room for
-// `_count` spans in all, so that as many pushes cannot fail; append appends
-// the `_count` spans of `_source` from `_first` on, all of them or, refused,
-// none.
-int d_arg_internal_text_push(
+/**
+ * @brief Appends a span to a list of spans.
+ *
+ * @param[in,out] _list  the list.
+ * @param[in]     _text  the span, borrowed.
+ * @return D_ARG_OK, or D_ARG_ERROR_OUT_OF_MEMORY when the list could not grow.
+ */
+int
+d_arg_internal_text_push(
     struct dj_arg_text_list* _list,
     struct dj_pack_text      _text
 );
-int d_arg_internal_text_reserve(
+
+/**
+ * @brief Makes room for a number of spans in all, so that as many pushes cannot
+ *        fail.
+ *
+ * @param[in,out] _list   the list.
+ * @param[in]     _count  the spans in all.
+ * @return D_ARG_OK, or D_ARG_ERROR_OUT_OF_MEMORY when the list could not grow.
+ */
+int
+d_arg_internal_text_reserve(
     struct dj_arg_text_list* _list,
     size_t                   _count
 );
-int d_arg_internal_text_append(
+
+/**
+ * @brief Appends a run of another list's spans to a list, all of them or,
+ *        refused, none.
+ *
+ * @param[in,out] _list    the list.
+ * @param[in]     _source  the list the spans come from.
+ * @param[in]     _first   the first span's place in `_source`.
+ * @param[in]     _count   how many.
+ * @return D_ARG_OK, or D_ARG_ERROR_OUT_OF_MEMORY when the list could not grow.
+ */
+int
+d_arg_internal_text_append(
     struct dj_arg_text_list*       _list,
     const struct dj_arg_text_list* _source,
     size_t                         _first,
@@ -1070,10 +1356,12 @@ int d_arg_internal_text_append(
  * @param[in]     _count  the strings, in all, it is to have room for.
  * @return D_ARG_OK, or D_ARG_ERROR_OUT_OF_MEMORY with the list unchanged.
  */
-int d_arg_internal_string_reserve(
+int
+d_arg_internal_string_reserve(
     struct dj_arg_string_list* _list,
     size_t                     _count
 );
+
 /**
  * @brief Appends a heap string to a string list, which then owns it.
  *
@@ -1081,13 +1369,15 @@ int d_arg_internal_string_reserve(
  * @param[in]     _string  the string, from malloc; NULL is refused.
  * @post   on failure `_string` has been freed, so the caller never frees it.
  * @retval D_ARG_OK                   appended.
- * @retval D_ARG_ERROR_OUT_OF_MEMORY  the list could not grow, or `_string`
- *                                    is NULL, as a refused copy is.
+ * @retval D_ARG_ERROR_OUT_OF_MEMORY  the list could not grow, or `_string` is
+ *                                    NULL, as a refused copy is.
  */
-int d_arg_internal_string_adopt(
+int
+d_arg_internal_string_adopt(
     struct dj_arg_string_list* _list,
     char*                      _string
 );
+
 /**
  * @brief Appends a copy of a span to a string list.
  *
@@ -1096,7 +1386,8 @@ int d_arg_internal_string_adopt(
  * @param[out]    _copy  receives the copy, which the list owns; may be NULL.
  * @return D_ARG_OK, or D_ARG_ERROR_OUT_OF_MEMORY with the list unchanged.
  */
-int d_arg_internal_string_copy(
+int
+d_arg_internal_string_copy(
     struct dj_arg_string_list* _list,
     struct dj_pack_text        _text,
     const char**               _copy
@@ -1104,18 +1395,34 @@ int d_arg_internal_string_copy(
 
 // 6.1.3
 // d_arg_internal_string_truncate
-//   shrinking: frees the strings past the first `_count`; a longer count
-// changes nothing.
-void d_arg_internal_string_truncate(
+/**
+ * @brief Frees the strings of a list past its first ones.
+ *
+ * @param[in,out] _list   the list.
+ * @param[in]     _count  how many strings to keep; a longer count changes
+ *                        nothing.
+ */
+void
+d_arg_internal_string_truncate(
     struct dj_arg_string_list* _list,
     size_t                     _count
 );
 
 // 6.1.4
 // d_arg_internal_find_member
-//   search: CLI11's find_member: the index of the first string in a list
-// that matches a name as d_arg_internal_names_match matches, or -1.
-long d_arg_internal_find_member(
+/**
+ * @brief The first string in a list that matches a name; CLI11's find_member.
+ *
+ * @param[in] _name        the name.
+ * @param[in] _list        the list.
+ * @param[in] _case        whether ASCII case is folded, as
+ *                         d_arg_internal_names_match.
+ * @param[in] _underscore  whether `_` is removed, as
+ *                         d_arg_internal_names_match.
+ * @return its index, or -1 for none.
+ */
+long
+d_arg_internal_find_member(
     struct dj_pack_text              _name,
     const struct dj_arg_string_list* _list,
     bool                             _case,
@@ -1130,19 +1437,56 @@ long d_arg_internal_find_member(
 // the option is there already, a set's insert; has finds; remove takes out
 // the first occurrence, keeping the order of the rest, and says whether
 // there was one.
-int d_arg_internal_option_push(
+/**
+ * @brief Appends an option to a list of options.
+ *
+ * @param[in,out] _list    the list.
+ * @param[in,out] _option  the option, borrowed.
+ * @return D_ARG_OK, or D_ARG_ERROR_OUT_OF_MEMORY when the list could not grow.
+ */
+int
+d_arg_internal_option_push(
     struct dj_arg_option_list* _list,
     struct dj_arg_option*      _option
 );
-int d_arg_internal_option_insert(
+
+/**
+ * @brief Appends an option to a list unless it is there already, a set's
+ *        insert.
+ *
+ * @param[in,out] _list    the list.
+ * @param[in,out] _option  the option, borrowed.
+ * @return D_ARG_OK, or D_ARG_ERROR_OUT_OF_MEMORY when the list could not grow.
+ */
+int
+d_arg_internal_option_insert(
     struct dj_arg_option_list* _list,
     struct dj_arg_option*      _option
 );
-bool d_arg_internal_option_has(
+
+/**
+ * @brief Whether a list of options holds an option.
+ *
+ * @param[in] _list    the list.
+ * @param[in] _option  the option.
+ * @return true when it does, false otherwise.
+ */
+bool
+d_arg_internal_option_has(
     const struct dj_arg_option_list* _list,
     const struct dj_arg_option*      _option
 );
-bool d_arg_internal_option_remove(
+
+/**
+ * @brief Takes the first occurrence of an option out of a list, keeping the
+ *        order of the rest.
+ *
+ * @param[in,out] _list    the list.
+ * @param[in]     _option  the option.
+ * @return true when there was one, false otherwise.
+ */
+bool
+d_arg_internal_option_remove(
     struct dj_arg_option_list*  _list,
     const struct dj_arg_option* _option
 );
@@ -1150,27 +1494,72 @@ bool d_arg_internal_option_remove(
 // 6.2.2
 // d_arg_internal_command_push and kin
 //   the same for lists of commands.
-int d_arg_internal_command_push(
+/**
+ * @brief Appends a command to a list of commands.
+ *
+ * @param[in,out] _list     the list.
+ * @param[in,out] _command  the command, borrowed.
+ * @return D_ARG_OK, or D_ARG_ERROR_OUT_OF_MEMORY when the list could not grow.
+ */
+int
+d_arg_internal_command_push(
     struct dj_arg_command_list* _list,
     struct dj_arg_command*      _command
 );
-int d_arg_internal_command_insert(
+
+/**
+ * @brief Appends a command to a list unless it is there already, a set's
+ *        insert.
+ *
+ * @param[in,out] _list     the list.
+ * @param[in,out] _command  the command, borrowed.
+ * @return D_ARG_OK, or D_ARG_ERROR_OUT_OF_MEMORY when the list could not grow.
+ */
+int
+d_arg_internal_command_insert(
     struct dj_arg_command_list* _list,
     struct dj_arg_command*      _command
 );
-bool d_arg_internal_command_has(
+
+/**
+ * @brief Whether a list of commands holds a command.
+ *
+ * @param[in] _list     the list.
+ * @param[in] _command  the command.
+ * @return true when it does, false otherwise.
+ */
+bool
+d_arg_internal_command_has(
     const struct dj_arg_command_list* _list,
     const struct dj_arg_command*      _command
 );
-bool d_arg_internal_command_remove(
+
+/**
+ * @brief Takes the first occurrence of a command out of a list, keeping the
+ *        order of the rest.
+ *
+ * @param[in,out] _list     the list.
+ * @param[in]     _command  the command.
+ * @return true when there was one, false otherwise.
+ */
+bool
+d_arg_internal_command_remove(
     struct dj_arg_command_list*  _list,
     const struct dj_arg_command* _command
 );
 
 // 6.2.3
 // d_arg_internal_extra_push
-//   growth: appends an unused argument with its dj_arg_classifier value.
-int d_arg_internal_extra_push(
+/**
+ * @brief Appends an unused argument to a list of them.
+ *
+ * @param[in,out] _list   the list.
+ * @param[in]     _text   the argument, borrowed.
+ * @param[in]     _class  its dj_arg_classifier value.
+ * @return D_ARG_OK, or D_ARG_ERROR_OUT_OF_MEMORY when the list could not grow.
+ */
+int
+d_arg_internal_extra_push(
     struct dj_arg_extra_list* _list,
     struct dj_pack_text       _text,
     int                       _class
@@ -1180,11 +1569,28 @@ int d_arg_internal_extra_push(
 // d_arg_internal_validator_push / d_arg_internal_validator_insert
 //   growth: push appends a validator and insert puts it first; either takes
 // the validator over, releasing it when the list cannot grow.
-int d_arg_internal_validator_push(
+/**
+ * @brief Appends a validator to a list, which takes it over.
+ *
+ * @param[in,out] _list       the list.
+ * @param[in]     _validator  the validator, released when the list cannot grow.
+ * @return D_ARG_OK, or D_ARG_ERROR_OUT_OF_MEMORY when the list could not grow.
+ */
+int
+d_arg_internal_validator_push(
     struct dj_arg_validator_list* _list,
     struct dj_arg_validator       _validator
 );
-int d_arg_internal_validator_insert(
+
+/**
+ * @brief Puts a validator first in a list, which takes it over.
+ *
+ * @param[in,out] _list       the list.
+ * @param[in]     _validator  the validator, released when the list cannot grow.
+ * @return D_ARG_OK, or D_ARG_ERROR_OUT_OF_MEMORY when the list could not grow.
+ */
+int
+d_arg_internal_validator_insert(
     struct dj_arg_validator_list* _list,
     struct dj_arg_validator       _validator
 );
@@ -1196,34 +1602,83 @@ int d_arg_internal_validator_insert(
 //   lifetime: free a list's array, and, for validators, every validator in
 // it, leaving the list empty; the options and commands a list points at are
 // not touched. Each ignores NULL.
-void d_arg_internal_option_list_release(
+/**
+ * @brief Frees a list's array, leaving it empty; the options it points at are
+ *        not touched.
+ *
+ * @param[in,out] _list  the list; may be NULL.
+ * @post a pointer into its array is invalid.
+ */
+void
+d_arg_internal_option_list_release(
     struct dj_arg_option_list* _list
 );
-void d_arg_internal_command_list_release(
+
+/**
+ * @brief Frees a list's array, leaving it empty; the commands it points at are
+ *        not touched.
+ *
+ * @param[in,out] _list  the list; may be NULL.
+ * @post a pointer into its array is invalid.
+ */
+void
+d_arg_internal_command_list_release(
     struct dj_arg_command_list* _list
 );
-void d_arg_internal_extra_list_release(
+
+/**
+ * @brief Frees a list's array, leaving it empty.
+ *
+ * @param[in,out] _list  the list; may be NULL.
+ * @post a pointer into its array is invalid.
+ */
+void
+d_arg_internal_extra_list_release(
     struct dj_arg_extra_list* _list
 );
-void d_arg_internal_validator_list_release(
+
+/**
+ * @brief Frees every validator in a list and the list's array, leaving it
+ *        empty.
+ *
+ * @param[in,out] _list  the list; may be NULL.
+ * @post a pointer to any of its validators is invalid.
+ */
+void
+d_arg_internal_validator_list_release(
     struct dj_arg_validator_list* _list
 );
 
 // 6.3.2
 // d_arg_internal_context_release
-//   lifetime: frees a callback's context through the release function kept
-// beside it, when there is one, and forgets both.
-void d_arg_internal_context_release(
+/**
+ * @brief Frees a callback's context through the release function kept beside
+ *        it, when there is one, and forgets both.
+ *
+ * @param[in,out] _context  the context, set to NULL.
+ * @param[in,out] _release  its release function, set to NULL.
+ * @post the context is invalid.
+ */
+void
+d_arg_internal_context_release(
     void**             _context,
     dj_arg_release_fn* _release
 );
 
 // 6.3.3
 // d_arg_internal_context_replace
-//   lifetime: puts a new context and its release function in place of the
-// ones kept, freeing the old context first unless it is the new one, so
-// that a context given again is not freed.
-void d_arg_internal_context_replace(
+/**
+ * @brief Puts a new context and its release function in place of the ones kept,
+ *        freeing the old context first unless it is the new one.
+ *
+ * @param[in,out] _context      the context kept.
+ * @param[in,out] _release      its release function.
+ * @param[in]     _new_context  the new context.
+ * @param[in]     _new_release  its release function; NULL leaves it borrowed.
+ * @post a context given again is not freed.
+ */
+void
+d_arg_internal_context_replace(
     void**             _context,
     dj_arg_release_fn* _release,
     void*              _new_context,
@@ -1234,7 +1689,7 @@ void d_arg_internal_context_replace(
 //==============================================================================
 // 7.  RECORDS
 //==============================================================================
-// What one record source needs of another: recording failures in the parser
+// what one record source needs of another: recording failures in the parser
 // (arg_parser.c), making options (arg_option.c), adding, judging and
 // reducing their values (arg_option_value.c), attaching their variables
 // (arg_option_link.c), making, searching and cleaning up after commands
@@ -1258,24 +1713,40 @@ void d_arg_internal_context_replace(
  * @param[in] _command  the command concerned; may be NULL.
  * @param[in] _option   the option concerned; may be NULL.
  * @param[in] _status   the dj_arg_status to record.
- * @param[in] _format   the message's format string; NULL for the status's
- *                      own text.
+ * @param[in] _format   the message's format string; NULL for the status's own
+ *                      text.
  * @return `_status`.
  */
-int d_arg_internal_fail_definition(
+D_FORMAT_PRINTF(4, 5)
+int
+d_arg_internal_fail_definition(
     const struct dj_arg_command* _command,
     const struct dj_arg_option*  _option,
     int                          _status,
     const char*                  _format,
     ...
-) D_FORMAT_PRINTF(4, 5);
-int d_arg_internal_fail(
+);
+
+/**
+ * @brief Records a failure of the parse in the parser, replacing its error
+ *        report whatever it held, and returns its status.
+ *
+ * @param[in] _command  the command concerned; may be NULL.
+ * @param[in] _option   the option concerned; may be NULL.
+ * @param[in] _status   the dj_arg_status to record.
+ * @param[in] _format   the message's format string; NULL for the status's own
+ *                      text.
+ * @return `_status`.
+ */
+D_FORMAT_PRINTF(4, 5)
+int
+d_arg_internal_fail(
     const struct dj_arg_command* _command,
     const struct dj_arg_option*  _option,
     int                          _status,
     const char*                  _format,
     ...
-) D_FORMAT_PRINTF(4, 5);
+);
 
 // 7.1.2
 // d_arg_internal_fail_text / d_arg_internal_fail_adopt
@@ -1287,13 +1758,45 @@ int d_arg_internal_fail(
 // D_ARG_CALL_FOR_COMPLETION - whose copy was refused, or which comes
 // without one, is recorded as D_ARG_ERROR_OUT_OF_MEMORY instead; each
 // returns the status recorded.
-int d_arg_internal_fail_text(
+/**
+ * @brief d_arg_internal_fail with a message given as a span, which is copied:
+ *        one a validator or a converter composed.
+ *
+ * @note A completed request whose message is what it asked for,
+ *       D_ARG_CALL_FOR_VERSION or D_ARG_CALL_FOR_COMPLETION, whose copy was
+ *       refused is recorded as D_ARG_ERROR_OUT_OF_MEMORY instead.
+ *
+ * @param[in] _command  the command concerned; may be NULL.
+ * @param[in] _option   the option concerned; may be NULL.
+ * @param[in] _status   the dj_arg_status to record.
+ * @param[in] _message  the message.
+ * @return the status recorded.
+ */
+int
+d_arg_internal_fail_text(
     const struct dj_arg_command* _command,
     const struct dj_arg_option*  _option,
     int                          _status,
     struct dj_pack_text          _message
 );
-int d_arg_internal_fail_adopt(
+
+/**
+ * @brief d_arg_internal_fail with a message already on the heap, which the
+ *        report takes over.
+ *
+ * @note A completed request, D_ARG_CALL_FOR_VERSION or
+ *       D_ARG_CALL_FOR_COMPLETION, that comes without its message is recorded
+ *       as D_ARG_ERROR_OUT_OF_MEMORY instead.
+ *
+ * @param[in]     _command  the command concerned; may be NULL.
+ * @param[in]     _option   the option concerned; may be NULL.
+ * @param[in]     _status   the dj_arg_status to record.
+ * @param[in,out] _message  the message, taken over, and freed where there is no
+ *                          parser to report to; may be NULL.
+ * @return the status recorded.
+ */
+int
+d_arg_internal_fail_adopt(
     const struct dj_arg_command* _command,
     const struct dj_arg_option*  _option,
     int                          _status,
@@ -1321,10 +1824,12 @@ struct dj_arg_internal_watch
  * @param[out] _watch   the watch, whatever it held ignored.
  * @param[in]  _parser  the parser; NULL watches nothing.
  */
-void d_arg_internal_watch_begin(
+void
+d_arg_internal_watch_begin(
     struct dj_arg_internal_watch* _watch,
     struct dj_arg_parser*         _parser
 );
+
 /**
  * @brief Ends a watch, telling whether the function recorded the failure it
  *        returned.
@@ -1337,10 +1842,12 @@ void d_arg_internal_watch_begin(
  * @param[in]     _status  what the function returned.
  * @return whether the function recorded the failure it returned.
  */
-bool d_arg_internal_watch_end(
+bool
+d_arg_internal_watch_end(
     struct dj_arg_internal_watch* _watch,
     int                           _status
 );
+
 /**
  * @brief Ends a watch over a command's callback, as
  *        d_arg_internal_watch_end does, so that the parse's every failure is
@@ -1356,7 +1863,8 @@ bool d_arg_internal_watch_end(
  * @param[in]     _status   what the callback returned.
  * @return `_status`.
  */
-int d_arg_internal_watch_close(
+int
+d_arg_internal_watch_close(
     struct dj_arg_internal_watch* _watch,
     const struct dj_arg_command*  _command,
     int                           _status
@@ -1364,11 +1872,18 @@ int d_arg_internal_watch_close(
 
 // 7.1.5
 // d_arg_internal_unreport
-//   cleanup: clears the parser's error reports' pointers to a command or an
-// option about to be released, so that a report never names a record that
-// is gone. Called as each command and each option is released; NULL for the
-// parser, the command or the option is ignored.
-void d_arg_internal_unreport(
+/**
+ * @brief Clears the parser's error reports' pointers to a command or an option
+ *        about to be released, so that no report names a record that is gone.
+ *
+ * @note Called as each command and each option is released.
+ *
+ * @param[in,out] _parser   the parser; ignored if NULL.
+ * @param[in]     _command  the command; may be NULL.
+ * @param[in]     _option   the option; may be NULL.
+ */
+void
+d_arg_internal_unreport(
     struct dj_arg_parser*        _parser,
     const struct dj_arg_command* _command,
     const struct dj_arg_option*  _option
@@ -1383,24 +1898,26 @@ void d_arg_internal_unreport(
  *        command's list; Option's constructor.
  *
  * @param[in] _command      the command the option is for, whose
- *                          non-standard-names switch the names are read
- *                          under.
+ *                          non-standard-names switch the names are read under.
  * @param[in] _names        the names, without flag values.
  * @param[in] _description  the description, copied; NULL for none.
  * @return the option, its `parent` set; NULL after recording a definition
  *         error: a BadNameString, or D_ARG_ERROR_OUT_OF_MEMORY.
  */
-struct dj_arg_option* d_arg_internal_option_create(
+struct dj_arg_option*
+d_arg_internal_option_create(
     struct dj_arg_command* _command,
     struct dj_pack_text    _names,
     const char*            _description
 );
+
 /**
  * @brief Releases everything an option owns, and the option.
  *
  * @param[in] _option  the option, no longer in any list; may be NULL.
  */
-void d_arg_internal_option_destroy(
+void
+d_arg_internal_option_destroy(
     struct dj_arg_option* _option
 );
 
@@ -1415,7 +1932,8 @@ void d_arg_internal_option_destroy(
  * @return D_ARG_OK, or D_ARG_ERROR_OUT_OF_MEMORY recorded as a definition
  *         error, the field then unchanged.
  */
-int d_arg_internal_option_replace_text(
+int
+d_arg_internal_option_replace_text(
     struct dj_arg_option* _option,
     char**                _field,
     const char*           _text
@@ -1437,18 +1955,19 @@ int d_arg_internal_option_replace_text(
  * @param[in,out] _list    the list to add to.
  * @param[in]     _value   the value.
  * @param[in]     _stable  whether `_value` may be kept as it is.
- * @param[out]    _added   receives how many values the split made; may be
- *                         NULL.
+ * @param[out]    _added   receives how many values the split made; may be NULL.
  * @return D_ARG_OK, or D_ARG_ERROR_OUT_OF_MEMORY, recorded, with the values
  *         added before the failure kept.
  */
-int d_arg_internal_option_add(
+int
+d_arg_internal_option_add(
     struct dj_arg_option*    _option,
     struct dj_arg_text_list* _list,
     struct dj_pack_text      _value,
     bool                     _stable,
     int*                     _added
 );
+
 /**
  * @brief Adds a value built in a buffer as d_arg_internal_option_add adds
  *        one, without copying it again: the buffer's storage becomes one of
@@ -1458,12 +1977,12 @@ int d_arg_internal_option_add(
  * @param[in,out] _list    the list to add to.
  * @param[in,out] _built   the value; its storage is taken, so the buffer is
  *                         left empty, but for one that had failed.
- * @param[out]    _added   receives how many values the split made; may be
- *                         NULL.
+ * @param[out]    _added   receives how many values the split made; may be NULL.
  * @return D_ARG_OK, or D_ARG_ERROR_OUT_OF_MEMORY, recorded - for a buffer
  *         that had failed too.
  */
-int d_arg_internal_option_add_built(
+int
+d_arg_internal_option_add_built(
     struct dj_arg_option*    _option,
     struct dj_arg_text_list* _list,
     struct dj_arg_buffer*    _built,
@@ -1487,7 +2006,8 @@ int d_arg_internal_option_add_built(
  *         <reason>"; or the error a validator stopped with or a copy failed
  *         with, recorded as raised.
  */
-int d_arg_internal_option_validate(
+int
+d_arg_internal_option_validate(
     struct dj_arg_option*    _option,
     struct dj_arg_text_list* _list
 );
@@ -1517,7 +2037,8 @@ int d_arg_internal_option_validate(
  *         D_ARG_ERROR_OUT_OF_MEMORY when the verdict or the result could not
  *         be written. Nothing is recorded.
  */
-int d_arg_internal_option_judge(
+int
+d_arg_internal_option_judge(
     const struct dj_arg_option* _option,
     struct dj_pack_text         _value,
     int                         _index,
@@ -1543,7 +2064,8 @@ int d_arg_internal_option_judge(
  *         it, for too few or too many values under D_ARG_MULTI_THROW; or
  *         D_ARG_ERROR_OUT_OF_MEMORY, recorded.
  */
-int d_arg_internal_option_reduce(
+int
+d_arg_internal_option_reduce(
     struct dj_arg_option*          _option,
     struct dj_arg_text_list*       _out,
     const struct dj_arg_text_list* _original
@@ -1551,10 +2073,19 @@ int d_arg_internal_option_reduce(
 
 // 7.2.7
 // d_arg_internal_option_results_text
-//   writing: CLI11's detail::join of an option's values as given - a comma
-// between each two, and a comma that ends the text dropped, as CLI11 drops
-// it - for "Could not convert" messages.
-int d_arg_internal_option_results_text(
+/**
+ * @brief Writes an option's values as given, as CLI11's detail::join writes
+ *        them for "Could not convert" messages.
+ *
+ * @note A comma goes between each two, and a comma that ends the text is
+ *       dropped, as CLI11 drops it.
+ *
+ * @param[in]     _option  the option.
+ * @param[in,out] _out     receives the text, appended.
+ * @return the buffer's status.
+ */
+int
+d_arg_internal_option_results_text(
     const struct dj_arg_option* _option,
     struct dj_arg_buffer*       _out
 );
@@ -1567,13 +2098,14 @@ int d_arg_internal_option_results_text(
  *        made for a variable needs before its defaults are applied.
  *
  * @param[in,out] _option  the option.
- * @param[in]     _target  the variable; NULL detaches, dropping the variable
- *                         as the default function.
+ * @param[in]     _target  the variable; NULL detaches, dropping the variable as
+ *                         the default function.
  * @param[in]     _type    its type.
  * @return D_ARG_OK, or D_ARG_ERROR_BAD_ARGUMENT, recorded as a definition
  *         error, for a variable without a type that converts.
  */
-int d_arg_internal_option_attach(
+int
+d_arg_internal_option_attach(
     struct dj_arg_option*     _option,
     void*                     _target,
     const struct dj_arg_type* _type
@@ -1583,8 +2115,8 @@ int d_arg_internal_option_attach(
 // d_arg_internal_option_reduced
 /**
  * @brief The values an option's policy keeps; CLI11's reduced_results().
- *        Defined in arg_option_result.c.
  *
+ * @note Defined in arg_option_result.c.
  * @note Values already reduced are the kept ones; any others - the values
  *       as given - are validated and reduced on the copy, the option's
  *       values and state left as they are, but for the copies a validator
@@ -1595,7 +2127,8 @@ int d_arg_internal_option_attach(
  *                         valid until the option changes.
  * @return D_ARG_OK, or the failure validation or reduction recorded.
  */
-int d_arg_internal_option_reduced(
+int
+d_arg_internal_option_reduced(
     struct dj_arg_option*    _option,
     struct dj_arg_text_list* _out
 );
@@ -1622,50 +2155,79 @@ int d_arg_internal_option_reduced(
  * @return D_ARG_OK; otherwise the definition error, recorded against the
  *         parent when there is one, with the command left releasable.
  */
-int d_arg_internal_command_init(
+int
+d_arg_internal_command_init(
     struct dj_arg_command* _command,
     struct dj_arg_parser*  _parser,
     struct dj_arg_command* _parent,
     const char*            _name,
     const char*            _description
 );
+
 /**
  * @brief Releases everything a command owns - its options and, in turn,
  *        its subcommands - but not the command itself.
  *
  * @param[in,out] _command  the command; may be NULL.
  */
-void d_arg_internal_command_release(
+void
+d_arg_internal_command_release(
     struct dj_arg_command* _command
 );
 
 // 7.3.2
 // d_arg_internal_fallthrough_parent
-//   lookup: CLI11's _get_fallthrough_parent: the nearest ancestor that has a
-// name or is the root; NULL for a root.
-struct dj_arg_command* d_arg_internal_fallthrough_parent(
+/**
+ * @brief The nearest ancestor that has a name or is the root; CLI11's
+ *        _get_fallthrough_parent.
+ *
+ * @param[in] _command  the command.
+ * @return the ancestor; NULL for a root.
+ */
+struct dj_arg_command*
+d_arg_internal_fallthrough_parent(
     const struct dj_arg_command* _command
 );
 
 // 7.3.3
 // d_arg_internal_subcommand_clash
-//   matching: CLI11's _compare_subcommand_names: a name or alias of
-// `_subcommand` that matches one of `_base`'s other enabled subcommands, or
-// the reverse, looking into option groups on both sides; NULL when none
-// does. The name returned is owned by one of the commands.
-const char* d_arg_internal_subcommand_clash(
+/**
+ * @brief A name of one subcommand that matches another's; CLI11's
+ *        _compare_subcommand_names.
+ *
+ * @note A name or alias of `_subcommand` matching one of `_base`'s other
+ *       enabled subcommands, or the reverse, looking into option groups on both
+ *       sides.
+ *
+ * @param[in] _subcommand  the subcommand.
+ * @param[in] _base        the command whose subcommands it is checked against.
+ * @return the name, owned by one of the commands; NULL when none matches.
+ */
+const char*
+d_arg_internal_subcommand_clash(
     const struct dj_arg_command* _subcommand,
     const struct dj_arg_command* _base
 );
 
 // 7.3.4
 // d_arg_internal_find_subcommand
-//   lookup: CLI11's _find_subcommand, its ignore_disabled and ignore_used
-// the switches: the subcommand a name selects, looking into option groups,
-// skipping disabled ones when asked and, when asked, those already used;
-// with prefix matching an unambiguous prefix selects, and an ambiguous one
-// selects nothing.
-struct dj_arg_command* d_arg_internal_find_subcommand(
+/**
+ * @brief The subcommand a name selects, looking into option groups; CLI11's
+ *        _find_subcommand.
+ *
+ * @note With prefix matching an unambiguous prefix selects, and an ambiguous
+ *       one selects nothing.
+ *
+ * @param[in] _command        the command.
+ * @param[in] _name           the name.
+ * @param[in] _skip_disabled  whether disabled subcommands are skipped; CLI11's
+ *                            ignore_disabled.
+ * @param[in] _skip_used      whether subcommands already used are skipped;
+ *                            CLI11's ignore_used.
+ * @return the subcommand, or NULL for none.
+ */
+struct dj_arg_command*
+d_arg_internal_find_subcommand(
     const struct dj_arg_command* _command,
     struct dj_pack_text          _name,
     bool                         _skip_disabled,
@@ -1674,17 +2236,29 @@ struct dj_arg_command* d_arg_internal_find_subcommand(
 
 // 7.3.5
 // d_arg_internal_find_option
-//   lookup: d_arg_command_option, the name given as a span.
-struct dj_arg_option* d_arg_internal_find_option(
+/**
+ * @brief d_arg_command_option, the name given as a span.
+ *
+ * @param[in] _command  the command.
+ * @param[in] _name     the name.
+ * @return the option, or NULL for none.
+ */
+struct dj_arg_option*
+d_arg_internal_find_option(
     const struct dj_arg_command* _command,
     struct dj_pack_text          _name
 );
 
 // 7.3.6
 // d_arg_internal_parser_of
-//   lookup: the parser an option belongs to, through its command; NULL for
-// NULL.
-struct dj_arg_parser* d_arg_internal_parser_of(
+/**
+ * @brief The parser an option belongs to, through its command.
+ *
+ * @param[in] _option  the option; may be NULL.
+ * @return the parser; NULL for NULL.
+ */
+struct dj_arg_parser*
+d_arg_internal_parser_of(
     const struct dj_arg_option* _option
 );
 
@@ -1712,11 +2286,13 @@ typedef bool (*dj_arg_internal_filter_fn)(const struct dj_arg_option* _option,
  * @return D_ARG_OK, or D_ARG_ERROR_OUT_OF_MEMORY with the options collected
  *         before the failure kept.
  */
-int d_arg_internal_command_options(
+int
+d_arg_internal_command_options(
     const struct dj_arg_command* _command,
     bool                         _help,
     struct dj_arg_option_list*   _out
 );
+
 /**
  * @brief Collects the options a command lists that a filter passes;
  *        CLI11's get_options(filter).
@@ -1731,7 +2307,8 @@ int d_arg_internal_command_options(
  * @param[in,out] _out      receives the options, appended.
  * @return a status, as d_arg_internal_command_options's.
  */
-int d_arg_internal_command_options_where(
+int
+d_arg_internal_command_options_where(
     const struct dj_arg_command* _command,
     bool                         _help,
     dj_arg_internal_filter_fn    _test,
@@ -1741,23 +2318,38 @@ int d_arg_internal_command_options_where(
 
 // 7.3.8
 // d_arg_internal_command_forget_option
-//   cleanup: drops every reference to an option from the whole tree a
-// command belongs to - other options' needs and excludes, the commands'
-// own, their help, version and configuration pointers, the last parse's
-// order - and the parser's completion pointer, before the option is
-// released. Defined in arg_command_option.c.
-void d_arg_internal_command_forget_option(
+/**
+ * @brief Drops every reference to an option from the tree a command belongs to,
+ *        before the option is released.
+ *
+ * @note The references are other options' needs and excludes, the commands'
+ *       own, their help, version and configuration pointers, the last parse's
+ *       order, and the parser's completion pointer. Defined in
+ *       arg_command_option.c.
+ *
+ * @param[in,out] _command  the command.
+ * @param[in]     _option   the option.
+ */
+void
+d_arg_internal_command_forget_option(
     struct dj_arg_command*      _command,
     const struct dj_arg_option* _option
 );
 
 // 7.3.9
 // d_arg_internal_command_untrigger
-//   cleanup: takes a command about to be released out of the target list of
-// a trigger's pre-parse callback - one d_arg_command_trigger_on or _off
-// installed - leaving any other callback alone. Defined in
-// arg_command_util.c.
-void d_arg_internal_command_untrigger(
+/**
+ * @brief Takes a command about to be released out of the target list of a
+ *        trigger's pre-parse callback, one d_arg_command_trigger_on or _off
+ *        installed.
+ *
+ * @note Any other callback is left alone. Defined in arg_command_util.c.
+ *
+ * @param[in,out] _trigger  the command whose callback may name it.
+ * @param[in]     _gone     the command about to be released.
+ */
+void
+d_arg_internal_command_untrigger(
     struct dj_arg_command*       _trigger,
     const struct dj_arg_command* _gone
 );
@@ -1772,14 +2364,15 @@ void d_arg_internal_command_untrigger(
  * @note Defined in arg_command_option.c.
  *
  * @param[in,out] _command  the command the option was stored in.
- * @param[in,out] _option   the option, removed and released; NULL leaves
- *                          the failure alone recorded.
+ * @param[in,out] _option   the option, removed and released; NULL leaves the
+ *                          failure alone recorded.
  * @param[in]     _status   the failure, recorded unless the parser keeps a
- *                          definition error already - the one the step
- *                          that failed recorded, which stays.
+ *                          definition error already - the one the step that
+ *                          failed recorded, which stays.
  * @return NULL, for the call that made the option to return.
  */
-struct dj_arg_option* d_arg_internal_command_refuse_option(
+struct dj_arg_option*
+d_arg_internal_command_refuse_option(
     struct dj_arg_command* _command,
     struct dj_arg_option*  _option,
     int                    _status
@@ -1793,33 +2386,61 @@ struct dj_arg_option* d_arg_internal_command_refuse_option(
  * @brief Makes a validator that holds only a failure.
  *
  * @param[in] _status  the failure's status.
- * @param[in] _reason  why it failed, copied as the validator's description
- *                     when the copy can be made; NULL for none.
+ * @param[in] _reason  why it failed, copied as the validator's description when
+ *                     the copy can be made; NULL for none.
  * @return the failed validator, which owns its description.
  */
-struct dj_arg_validator d_arg_internal_validator_failed(
+struct dj_arg_validator
+d_arg_internal_validator_failed(
     int         _status,
     const char* _reason
 );
 
 // 7.4.2
 // d_arg_internal_validator_bounds and kin
-//   range parts: a validator made as d_arg_validator_range makes one keeps
-// its type as `parameter` and its bounds in `low` and `high`. bounds loads
-// the two bounds; interval appends "[<low> - <high>]", the bounds streamed
-// as CLI11 streams them; read converts the value under validation
-// to the type as CLI11's lexical_cast does, `*_read` set when it converted,
-// and returns D_ARG_OK or the status the conversion stopped with.
-void d_arg_internal_validator_bounds(
+/**
+ * @brief Loads the bounds of a validator made as d_arg_validator_range makes
+ *        one, which keeps its type as `parameter` and its bounds in `low` and
+ *        `high`.
+ *
+ * @param[in]  _validator  the validator.
+ * @param[out] _low        receives the lower bound.
+ * @param[out] _high       receives the upper bound.
+ */
+void
+d_arg_internal_validator_bounds(
     const struct dj_arg_validator* _validator,
     struct dj_arg_internal_number* _low,
     struct dj_arg_internal_number* _high
 );
-int d_arg_internal_validator_interval(
+
+/**
+ * @brief Appends a range validator's "[<low> - <high>]", the bounds streamed as
+ *        CLI11 streams them.
+ *
+ * @param[in]     _validator  the validator, as d_arg_internal_validator_bounds
+ *                            takes.
+ * @param[in,out] _out        receives the text, appended.
+ * @return the buffer's status.
+ */
+int
+d_arg_internal_validator_interval(
     const struct dj_arg_validator* _validator,
     struct dj_arg_buffer*          _out
 );
-int d_arg_internal_validator_read(
+
+/**
+ * @brief Converts the value under validation to a range validator's type, as
+ *        CLI11's lexical_cast does.
+ *
+ * @param[in]  _validator   the range validator, its type kept as `parameter`.
+ * @param[in]  _validation  the validation.
+ * @param[out] _value       receives the value converted.
+ * @param[out] _read        receives whether it converted.
+ * @return D_ARG_OK, or the status the conversion stopped with.
+ */
+int
+d_arg_internal_validator_read(
     const struct dj_arg_validator*  _validator,
     const struct dj_arg_validation* _validation,
     struct dj_arg_internal_number*  _value,
@@ -1828,19 +2449,40 @@ int d_arg_internal_validator_read(
 
 // 7.4.3
 // d_arg_internal_validator_reject / d_arg_internal_validator_stop
-//   verdicts: reject records CLI11's message built by concatenation -
-// `_before`, then `_text`, its bytes kept whole, NUL among them, then
-// `_after` - as the value's rejection, and returns D_ARG_OK, or
-// D_ARG_ERROR_OUT_OF_MEMORY when the message could not be kept; stop
-// records it as the message of the ValidationError CLI11 throws, and
-// returns D_ARG_ERROR_VALIDATION, or D_ARG_ERROR_OUT_OF_MEMORY.
-int d_arg_internal_validator_reject(
+/**
+ * @brief Records CLI11's message built by concatenation as the value's
+ *        rejection.
+ *
+ * @param[in,out] _validation  the validation.
+ * @param[in]     _before      the text before, terminated.
+ * @param[in]     _text        the text in the middle, its bytes kept whole, NUL
+ *                             among them.
+ * @param[in]     _after       the text after, terminated.
+ * @retval D_ARG_OK                   recorded.
+ * @retval D_ARG_ERROR_OUT_OF_MEMORY  the message could not be kept.
+ */
+int
+d_arg_internal_validator_reject(
     struct dj_arg_validation* _validation,
     const char*               _before,
     struct dj_pack_text       _text,
     const char*               _after
 );
-int d_arg_internal_validator_stop(
+
+/**
+ * @brief Records CLI11's message built by concatenation as the message of the
+ *        ValidationError CLI11 throws.
+ *
+ * @param[in,out] _validation  the validation.
+ * @param[in]     _before      the text before, terminated.
+ * @param[in]     _text        the text in the middle, its bytes kept whole, NUL
+ *                             among them.
+ * @param[in]     _after       the text after, terminated.
+ * @retval D_ARG_ERROR_VALIDATION     recorded.
+ * @retval D_ARG_ERROR_OUT_OF_MEMORY  the message could not be kept.
+ */
+int
+d_arg_internal_validator_stop(
     struct dj_arg_validation* _validation,
     const char*               _before,
     struct dj_pack_text       _text,
@@ -1849,12 +2491,19 @@ int d_arg_internal_validator_stop(
 
 // 7.4.4
 // d_arg_internal_validator_replace
-//   transformation: replaces the value under validation with an object of a
-// type, written as d_arg_internal_number_write writes it - the text a
-// transformation such as Bound's or AsNumberWithUnit's makes. Returns
-// D_ARG_OK, D_ARG_ERROR_OUT_OF_MEMORY, or the status the writing stopped
-// with, the value then unchanged.
-int d_arg_internal_validator_replace(
+/**
+ * @brief Replaces the value under validation with an object of a type, written
+ *        as d_arg_internal_number_write writes it: the text a transformation
+ *        such as Bound's or AsNumberWithUnit's makes.
+ *
+ * @param[in,out] _validation  the validation.
+ * @param[in]     _type        the object's type.
+ * @param[in]     _object      the object.
+ * @return D_ARG_OK, D_ARG_ERROR_OUT_OF_MEMORY, or the status the writing
+ *         stopped with, the value then unchanged.
+ */
+int
+d_arg_internal_validator_replace(
     struct dj_arg_validation* _validation,
     const struct dj_arg_type* _type,
     const void*               _object
@@ -1878,38 +2527,69 @@ int d_arg_internal_validator_replace(
 //------------------------------------------------------------------------------
 // 8.1.1
 // d_arg_internal_parse_run
-//   parse: what CLI11's parse(vector&&) does once the parser is cleared: the
-// arguments kept for a setting hook, the checks, the configuration of the
-// tree, the parse of `pending` by the root, the processing and the
-// callbacks. Defined in arg_parse.c.
-int d_arg_internal_parse_run(
+/**
+ * @brief What CLI11's parse(vector&&) does once the parser is cleared: the
+ *        arguments kept for a setting hook, the checks, the configuration of
+ *        the tree, the parse of `pending` by the root, the processing and the
+ *        callbacks.
+ *
+ * @param[in,out] _parser  the parser, its arguments on `pending`.
+ * @return D_ARG_OK, or the status the parse ended with, recorded.
+ */
+int
+d_arg_internal_parse_run(
     struct dj_arg_parser* _parser
 );
 
 // 8.1.2
 // d_arg_internal_validate / d_arg_internal_configure
-//   preparation: CLI11's _validate, which fails with D_ARG_ERROR_INVALID,
-// and _configure, which cannot fail.
-int d_arg_internal_validate(
+/**
+ * @brief Checks a command tree before a parse; CLI11's _validate.
+ *
+ * @param[in] _command  the command.
+ * @return D_ARG_OK, or D_ARG_ERROR_INVALID, recorded.
+ */
+int
+d_arg_internal_validate(
     const struct dj_arg_command* _command
 );
-void d_arg_internal_configure(
+
+/**
+ * @brief Prepares a command tree for a parse; CLI11's _configure.
+ *
+ * @param[in,out] _command  the command.
+ */
+void
+d_arg_internal_configure(
     struct dj_arg_command* _command
 );
 
 // 8.1.3
 // d_arg_internal_parse_command
-//   parse: CLI11's _parse(args): the command parses the parser's pending
-// arguments until they run out or one belongs elsewhere.
-int d_arg_internal_parse_command(
+/**
+ * @brief Parses the parser's pending arguments for a command until they run out
+ *        or one belongs elsewhere; CLI11's _parse(args).
+ *
+ * @param[in,out] _command  the command.
+ * @return D_ARG_OK, or the status that stopped it, recorded.
+ */
+int
+d_arg_internal_parse_command(
     struct dj_arg_command* _command
 );
 
 // 8.1.4
 // d_arg_internal_recognize
-//   classification: CLI11's _recognize: what an argument is taken to be by a
-// command, a dj_arg_classifier value.
-int d_arg_internal_recognize(
+/**
+ * @brief What an argument is taken to be by a command; CLI11's _recognize.
+ *
+ * @param[in] _command      the command.
+ * @param[in] _argument     the argument.
+ * @param[in] _ignore_used  whether subcommands already used are passed over.
+ * @return a dj_arg_classifier value.
+ */
+int
+d_arg_internal_recognize(
     const struct dj_arg_command* _command,
     struct dj_pack_text          _argument,
     bool                         _ignore_used
@@ -1917,18 +2597,31 @@ int d_arg_internal_recognize(
 
 // 8.1.5
 // d_arg_internal_increment_parsed
-//   counting: CLI11's increment_parsed: the command and its option groups
-// count one more use.
-void d_arg_internal_increment_parsed(
+/**
+ * @brief Counts one more use of a command and its option groups; CLI11's
+ *        increment_parsed.
+ *
+ * @param[in,out] _command  the command.
+ */
+void
+d_arg_internal_increment_parsed(
     struct dj_arg_command* _command
 );
 
 // 8.1.6
 // d_arg_internal_trigger_pre_parse
-//   parse: CLI11's _trigger_pre_parse: the pre-parse callback, once, or, for
-// an immediate-callback subcommand met again, a fresh start that keeps its
-// count and its unused arguments.
-int d_arg_internal_trigger_pre_parse(
+/**
+ * @brief Runs a command's pre-parse callback, once, or for an
+ *        immediate-callback subcommand met again starts it afresh, keeping its
+ *        count and its unused arguments; CLI11's _trigger_pre_parse.
+ *
+ * @param[in,out] _command    the command.
+ * @param[in]     _remaining  how many arguments are left, given to the
+ *                            callback.
+ * @return D_ARG_OK, or the status the callback returned.
+ */
+int
+d_arg_internal_trigger_pre_parse(
     struct dj_arg_command* _command,
     size_t                 _remaining
 );
@@ -1936,42 +2629,47 @@ int d_arg_internal_trigger_pre_parse(
 // 8.1.7
 // d_arg_internal_parse_positional / d_arg_internal_parse_arg
 /**
- * @brief Offers the argument on top of the stack to a command as a
- *        positional; CLI11's _parse_positional. Defined in
- *        arg_parse_positional.c.
+ * @brief Offers the argument on top of the stack to a command as a positional;
+ *        CLI11's _parse_positional.
+ *
+ * @note Defined in arg_parse_positional.c.
  *
  * @param[in,out] _command  the command.
  * @param[in]     _halt     CLI11's haltOnSubcommand: a subcommand of the
  *                          command's met again is left on the stack for the
  *                          caller rather than parsed again.
  * @param[out]    _go_on    receives CLI11's result: `true` when the argument
- *                          was dealt with - placed, parsed as a subcommand
- *                          or kept unused - and `false` when it is left on
- *                          the stack for a parent.
+ *                          was dealt with - placed, parsed as a subcommand or
+ *                          kept unused - and `false` when it is left on the
+ *                          stack for a parent.
  * @return D_ARG_OK, or the error a step raised, recorded.
  */
-int d_arg_internal_parse_positional(
+int
+d_arg_internal_parse_positional(
     struct dj_arg_command* _command,
     bool                   _halt,
     bool*                  _go_on
 );
+
 /**
- * @brief Offers the argument on top of the stack, recognized as an option,
- *        to a command; CLI11's _parse_arg. Defined in arg_parse_option.c.
+ * @brief Offers the argument on top of the stack, recognized as an option, to a
+ *        command; CLI11's _parse_arg.
+ *
+ * @note Defined in arg_parse_option.c.
  *
  * @param[in,out] _command  the command.
  * @param[in]     _class    the option's form: D_ARG_CLASS_LONG,
  *                          D_ARG_CLASS_SHORT or D_ARG_CLASS_WINDOWS_STYLE.
  * @param[in]     _local    CLI11's local_processing_only: an argument the
- *                          command's own search does not place is left on
- *                          the stack, neither handed to a parent nor kept
- *                          unused.
+ *                          command's own search does not place is left on the
+ *                          stack, neither handed to a parent nor kept unused.
  * @param[out]    _go_on    receives CLI11's result: `true` when the argument
- *                          was dealt with, `false` when it is left on the
- *                          stack for a parent.
+ *                          was dealt with, `false` when it is left on the stack
+ *                          for a parent.
  * @return D_ARG_OK, or the error a step raised, recorded.
  */
-int d_arg_internal_parse_arg(
+int
+d_arg_internal_parse_arg(
     struct dj_arg_command* _command,
     int                    _class,
     bool                   _local,
@@ -1984,28 +2682,34 @@ int d_arg_internal_parse_arg(
  * @brief Starts a parse, as every entry point does: CLI11's clear() of a root
  *        parsed before, the last parse's error, storage and program name
  *        forgotten, and a definition error reported as this parse's.
- *        Defined in arg_parse.c.
+ *
+ * @note Defined in arg_parse.c.
  *
  * @param[in,out] _parser  the parser.
  * @return D_ARG_OK, or the definition error, which ends the parse.
  */
-int d_arg_internal_parse_begin(
+int
+d_arg_internal_parse_begin(
     struct dj_arg_parser* _parser
 );
+
 /**
  * @brief Starts a call that parses without clearing the root, as CLI11's
- *        parse_from_stream adds to a parse: the last call's error, the
- *        setting hook's reason for it, and the arguments stacked and kept
- *        for the hook forgotten - its storage, which values may borrow
- *        from, kept - and a definition error reported as this call's.
- *        Defined in arg_parse.c.
+ *        parse_from_stream adds to a parse: the last call's error, the setting
+ *        hook's reason for it, and the arguments stacked and kept for the hook
+ *        forgotten - its storage, which values may borrow from, kept - and a
+ *        definition error reported as this call's.
+ *
+ * @note Defined in arg_parse.c.
  *
  * @param[in,out] _parser  the parser.
  * @return D_ARG_OK, or the definition error, which ends the call.
  */
-int d_arg_internal_parse_resume(
+int
+d_arg_internal_parse_resume(
     struct dj_arg_parser* _parser
 );
+
 /**
  * @brief Keeps a copy of the program's name as the parser's `program`, then
  *        names the root from it when the root takes its name from there, as
@@ -2017,10 +2721,12 @@ int d_arg_internal_parse_resume(
  * @return D_ARG_OK, or D_ARG_ERROR_OUT_OF_MEMORY, recorded, the parser then
  *         as it was.
  */
-int d_arg_internal_parse_name(
+int
+d_arg_internal_parse_name(
     struct dj_arg_parser* _parser,
     const char*           _name
 );
+
 /**
  * @brief Stacks words whose bytes the parser's pool keeps - a split line's,
  *        converted wide arguments - from `_first` on, the first on top;
@@ -2029,11 +2735,12 @@ int d_arg_internal_parse_name(
  * @param[in,out] _parser  the parser.
  * @param[in]     _words   the words' spans, each to the length it was made
  *                         with.
- * @param[in]     _first   the index of the first word to stack; no more
- *                         than `_words`' count.
+ * @param[in]     _first   the index of the first word to stack; no more than
+ *                         `_words`' count.
  * @return D_ARG_OK, or a failure, recorded.
  */
-int d_arg_internal_parse_words(
+int
+d_arg_internal_parse_words(
     struct dj_arg_parser*          _parser,
     const struct dj_arg_text_list* _words,
     size_t                         _first
@@ -2043,19 +2750,21 @@ int d_arg_internal_parse_words(
 // d_arg_internal_parse_setting
 /**
  * @brief Offers the long option on top of the stack to the parser's setting
- *        hook (d_arg_parser_set_setting_hook). Defined in
- *        arg_parse_option.c.
+ *        hook (d_arg_parser_set_setting_hook).
+ *
+ * @note Defined in arg_parse_option.c.
  *
  * @param[in,out] _command  the command parsing it.
- * @param[out]    _taken    receives whether the hook took it, and the
- *                          arguments it took are off the stack.
+ * @param[out]    _taken    receives whether the hook took it, and the arguments
+ *                          it took are off the stack.
  * @return D_ARG_OK - the hook set, the option no option's the search
  *         reaches nor one a prefix command keeps, and offered; or not
  *         offered - or, recorded, D_ARG_ERROR_SETTING for a refusal,
  *         D_ARG_ERROR_HORRIBLE for a hook that took more than there is, or
  *         D_ARG_ERROR_OUT_OF_MEMORY.
  */
-int d_arg_internal_parse_setting(
+int
+d_arg_internal_parse_setting(
     struct dj_arg_command* _command,
     bool*                  _taken
 );
@@ -2067,18 +2776,44 @@ int d_arg_internal_parse_setting(
 //   processing: CLI11's _process - configuration files, the environment,
 // the callbacks by priority with the help flags among them, the
 // requirements - and _process_extras. Defined in arg_process.c.
-int d_arg_internal_process(
+/**
+ * @brief Processes a command after its parse: configuration files, the
+ *        environment, the callbacks by priority with the help flags among them,
+ *        the requirements; CLI11's _process.
+ *
+ * @param[in,out] _command  the command.
+ * @return D_ARG_OK, or the status that stopped it, recorded.
+ */
+int
+d_arg_internal_process(
     struct dj_arg_command* _command
 );
-int d_arg_internal_process_extras(
+
+/**
+ * @brief Refuses the arguments a command left unused where it may not leave
+ *        them; CLI11's _process_extras.
+ *
+ * @param[in,out] _command  the command.
+ * @return D_ARG_OK, or the refusal of the extras, recorded.
+ */
+int
+d_arg_internal_process_extras(
     struct dj_arg_command* _command
 );
 
 // 8.2.2
 // d_arg_internal_run_callback
-//   processing: CLI11's run_callback(final_mode, suppress_final_callback).
-// Defined in arg_process.c.
-int d_arg_internal_run_callback(
+/**
+ * @brief Runs a command's callbacks; CLI11's run_callback(final_mode,
+ *        suppress_final_callback).
+ *
+ * @param[in,out] _command         the command.
+ * @param[in]     _final_mode      whether this is the parse's final pass.
+ * @param[in]     _suppress_final  whether the final callback is left out.
+ * @return D_ARG_OK, or the status a callback returned.
+ */
+int
+d_arg_internal_run_callback(
     struct dj_arg_command* _command,
     bool                   _final_mode,
     bool                   _suppress_final
@@ -2086,21 +2821,35 @@ int d_arg_internal_run_callback(
 
 // 8.2.3
 // d_arg_internal_process_completion_callbacks
-//   processing: CLI11's _process_completion_callbacks, for a subcommand with
-// a parse-complete callback: `_full` as its parse ends, with the help flags
-// and the environment; without them as its configuration section closes.
-// Defined in arg_process.c.
-int d_arg_internal_process_completion_callbacks(
+/**
+ * @brief Runs a subcommand's parse-complete callback; CLI11's
+ *        _process_completion_callbacks.
+ *
+ * @param[in,out] _command  the subcommand.
+ * @param[in]     _full     true as its parse ends, with the help flags and the
+ *                          environment; false as its configuration section
+ *                          closes, without them.
+ * @return D_ARG_OK, or the status that stopped it, recorded.
+ */
+int
+d_arg_internal_process_completion_callbacks(
     struct dj_arg_command* _command,
     bool                   _full
 );
 
 // 8.2.4
 // d_arg_internal_parse_config
-//   processing: CLI11's _parse_config: each item to the option it names, an
-// item nothing takes refused when configuration extras are errors. Defined
-// in arg_process_config.c, with D_INTERNAL_ARG_PARSER_CONFIG_FILES.
-int d_arg_internal_parse_config(
+/**
+ * @brief Gives each configuration item to the option it names; CLI11's
+ *        _parse_config.
+ *
+ * @param[in,out] _command  the command.
+ * @param[in]     _items    the items read.
+ * @return D_ARG_OK, or the status that stopped it, recorded: an item nothing
+ *         takes is refused when configuration extras are errors.
+ */
+int
+d_arg_internal_parse_config(
     struct dj_arg_command*                _command,
     const struct dj_arg_config_item_list* _items
 );
@@ -2108,11 +2857,11 @@ int d_arg_internal_parse_config(
 // 8.2.5
 // d_arg_internal_flag_like_result
 /**
- * @brief Gives an option expecting no values its value from an item;
- *        CLI11's _add_flag_like_result. Defined in arg_process_config.c, in
- *        every build: a positional expecting no values takes its argument
- *        this way.
+ * @brief Gives an option expecting no values its value from an item; CLI11's
+ *        _add_flag_like_result.
  *
+ * @note Defined in arg_process_config.c, in every build: a positional expecting
+ *       no values takes its argument this way.
  * @note A single input, or none, is read through the command's
  *       configuration format as a flag and handed to the option as a flag
  *       given by the item's name; several are refused beyond the option's
@@ -2120,17 +2869,18 @@ int d_arg_internal_parse_config(
  *       added, an option refusing flag overrides accepting only its flag
  *       values.
  *
- * @param[in]     _command  the command whose parse or configuration reads
- *                          the item, whose format reads it.
+ * @param[in]     _command  the command whose parse or configuration reads the
+ *                          item, whose format reads it.
  * @param[in,out] _option   the option.
  * @param[in]     _item     the item.
- * @param[in]     _inputs   the inputs to use: the item's, or a filtered
- *                          view of them.
- * @param[out]    _handled  receives whether the option took the inputs;
- *                          `false` leaves them for the caller to add.
+ * @param[in]     _inputs   the inputs to use: the item's, or a filtered view of
+ *                          them.
+ * @param[out]    _handled  receives whether the option took the inputs; `false`
+ *                          leaves them for the caller to add.
  * @return D_ARG_OK, or the error CLI11 throws, recorded.
  */
-int d_arg_internal_flag_like_result(
+int
+d_arg_internal_flag_like_result(
     const struct dj_arg_command*     _command,
     struct dj_arg_option*            _option,
     const struct dj_arg_config_item* _item,
@@ -2140,13 +2890,21 @@ int d_arg_internal_flag_like_result(
 
 // 8.2.6
 // d_arg_internal_process_config
-//   processing: CLI11's _process_config_file for the root: the configuration
-// option, given nothing, takes its environment variable's value, is called
-// back, and the files it names are read and parsed - each must be read
-// when the option is required or given - a failure recorded. Without
-// D_INTERNAL_ARG_PARSER_CONFIG_FILES a file that is there is refused with
-// D_ARG_ERROR_CONFIG. Defined in arg_process_config.c.
-int d_arg_internal_process_config(
+/**
+ * @brief Reads the configuration files of the root; CLI11's
+ *        _process_config_file.
+ *
+ * @note The configuration option, given nothing, takes its environment
+ *       variable's value and is called back, and the files it names are read
+ *       and parsed; each must be read when the option is required or given.
+ *       Without D_INTERNAL_ARG_PARSER_CONFIG_FILES a file that is there is
+ *       refused with D_ARG_ERROR_CONFIG.
+ *
+ * @param[in,out] _command  the root.
+ * @return D_ARG_OK, or the failure, recorded.
+ */
+int
+d_arg_internal_process_config(
     struct dj_arg_command* _command
 );
 
@@ -2157,11 +2915,31 @@ int d_arg_internal_process_config(
 //   the argument stack: push puts back an argument whose bytes outlive the
 // parse and end in a NUL; push_copy puts back a copy the parser's pool
 // keeps until the next parse. Defined in arg_parse.c.
-int d_arg_internal_pending_push(
+/**
+ * @brief Puts an argument back on the parser's stack.
+ *
+ * @param[in,out] _parser  the parser.
+ * @param[in]     _text    the argument, whose bytes outlive the parse and end
+ *                         in a NUL.
+ * @return D_ARG_OK, or D_ARG_ERROR_OUT_OF_MEMORY when the stack could not grow.
+ */
+int
+d_arg_internal_pending_push(
     struct dj_arg_parser* _parser,
     struct dj_pack_text   _text
 );
-int d_arg_internal_pending_push_copy(
+
+/**
+ * @brief Puts a copy of an argument back on the parser's stack, which the
+ *        parser's pool keeps until the next parse.
+ *
+ * @param[in,out] _parser  the parser.
+ * @param[in]     _text    the argument.
+ * @return D_ARG_OK, or D_ARG_ERROR_OUT_OF_MEMORY when the copy or the stack
+ *         could not grow.
+ */
+int
+d_arg_internal_pending_push_copy(
     struct dj_arg_parser* _parser,
     struct dj_pack_text   _text
 );
@@ -2170,10 +2948,15 @@ int d_arg_internal_pending_push_copy(
 
 // 8.3.2
 // d_arg_internal_expand_responses
-//   preparation: replaces each `@file` on the stack before a `--` with the
-// file's words, as d_arg_parser_set_response_files describes, recording a
-// failure. Defined in arg_argv_source.c.
-int d_arg_internal_expand_responses(
+/**
+ * @brief Replaces each `@file` on the stack before a `--` with the file's
+ *        words, as d_arg_parser_set_response_files describes.
+ *
+ * @param[in,out] _parser  the parser.
+ * @return D_ARG_OK, or the failure, recorded.
+ */
+int
+d_arg_internal_expand_responses(
     struct dj_arg_parser* _parser
 );
 
@@ -2196,29 +2979,33 @@ int d_arg_internal_expand_responses(
  * @return D_ARG_OK, or D_ARG_ERROR_OUT_OF_MEMORY with the pieces stored
  *         before the failure kept.
  */
-int d_arg_internal_split_up(
+int
+d_arg_internal_split_up(
     struct dj_pack_text        _text,
     char                       _delimiter,
     struct dj_arg_string_list* _out
 );
+
 /**
  * @brief One turn of d_arg_internal_split_up, for a caller that keeps the
  *        pieces as spans of the text: each piece is one, NUL bytes and all.
- *        Defined in arg_argv.c.
  *
- * @param[in,out] _rest       the text still to split, trimmed and not
- *                            empty; receives what follows the piece,
- *                            trimmed.
+ * @note Defined in arg_argv.c.
+ *
+ * @param[in,out] _rest       the text still to split, trimmed and not empty;
+ *                            receives what follows the piece, trimmed.
  * @param[in]     _delimiter  the separator, or NUL for whitespace.
  * @param[out]    _word       receives the piece.
  * @return D_ARG_OK, or D_ARG_ERROR_OUT_OF_MEMORY when a bracket's nesting
  *         could not be followed.
  */
-int d_arg_internal_split_step(
+int
+d_arg_internal_split_step(
     struct dj_pack_text* _rest,
     char                 _delimiter,
     struct dj_pack_text* _word
 );
+
 // dj_arg_internal_words
 //   struct: where the words a split makes go: a copy of each into `strings`,
 // and, unless `spans` is NULL, the copy's span into `spans`, to the length
@@ -2229,54 +3016,65 @@ struct dj_arg_internal_words
     struct dj_arg_string_list* strings;
     struct dj_arg_text_list*   spans;
 };
+
 /**
- * @brief Stores one word where a split's words go. Defined in arg_argv.c.
+ * @brief Stores one word where a split's words go.
+ *
+ * @note Defined in arg_argv.c.
  *
  * @param[in] _words  where the word goes.
  * @param[in] _word   the word, NUL bytes and all.
  * @return D_ARG_OK, or D_ARG_ERROR_OUT_OF_MEMORY - the copy kept when only
  *         its span could not be, for the split's failure to cut back.
  */
-int d_arg_internal_words_add(
+int
+d_arg_internal_words_add(
     const struct dj_arg_internal_words* _words,
     struct dj_pack_text                 _word
 );
+
 /**
  * @brief d_arg_split_line where a split's words go, their spans too.
- *        Defined in arg_argv.c.
+ *
+ * @note Defined in arg_argv.c.
  *
  * @param[in]     _line     the text.
  * @param[in]     _quoting  a dj_arg_quoting value.
  * @param[in]     _flags    D_ARG_SPLIT_* switches.
  * @param[in]     _words    where the words go.
- * @param[in,out] _error    receives a failure's description, appended; may
- *                          be NULL.
+ * @param[in,out] _error    receives a failure's description, appended; may be
+ *                          NULL.
  * @post   on failure both lists are as they were.
  * @return a status, as d_arg_split_line's; D_ARG_ERROR_BAD_ARGUMENT also
  *         for NULL `_words` or `_words->strings`.
  */
-int d_arg_internal_split_words(
+int
+d_arg_internal_split_words(
     struct dj_pack_text                 _line,
     int                                 _quoting,
     uint32_t                            _flags,
     const struct dj_arg_internal_words* _words,
     struct dj_arg_buffer*               _error
 );
+
 /**
  * @brief Whether a value is one of the four dj_arg_quoting sets of rules.
- *        Defined in arg_argv.c.
+ *
+ * @note Defined in arg_argv.c.
  *
  * @param[in] _quoting  the value.
  * @return `true` for D_ARG_QUOTING_POSIX, _WINDOWS, _CLI11 and _GNU, which
  *         NATIVE and NATIVE_RESPONSE are among.
  */
-bool d_arg_internal_quoting_known(
+bool
+d_arg_internal_quoting_known(
     int _quoting
 );
+
 /**
- * @brief Finds where a quoted or bracketed run closes; CLI11's
- *        close_sequence. Defined in arg_argv.c.
+ * @brief Finds where a quoted or bracketed run closes; CLI11's close_sequence.
  *
+ * @note Defined in arg_argv.c.
  * @note A double quote closes at the next one no backslash escapes, past
  *       the end by one when a backslash is last; a single or back quote -
  *       or any byte that is not a bracket's closer - at the next such byte;
@@ -2290,16 +3088,18 @@ bool d_arg_internal_quoting_known(
  * @return D_ARG_OK, or D_ARG_ERROR_OUT_OF_MEMORY when a bracket's nesting
  *         could not be followed.
  */
-int d_arg_internal_close_sequence(
+int
+d_arg_internal_close_sequence(
     struct dj_pack_text _text,
     size_t              _start,
     char                _closure,
     size_t*             _end
 );
+
 /**
  * @brief Removes one word's quotes as CLI11's remove_quotes(vector) does.
- *        Defined in arg_argv.c.
  *
+ * @note Defined in arg_argv.c.
  * @note A word in double quotes loses them, then its escapes, as CLI11's
  *       remove_escaped_characters resolves them; one in single quotes or
  *       backquotes loses them alone; any other is kept as it is.
@@ -2309,19 +3109,23 @@ int d_arg_internal_close_sequence(
  * @param[in,out] _error  receives the description of a malformed escape,
  *                        appended; may be NULL.
  * @retval D_ARG_OK                   stored.
- * @retval D_ARG_ERROR_INVALID        a malformed escape, which a parse and
- *                                    the configuration reader report as
- *                                    CLI11's ParseError, D_ARG_ERROR_PARSE.
+ * @retval D_ARG_ERROR_INVALID        a malformed escape, which a parse and the
+ *                                    configuration reader report as CLI11's
+ *                                    ParseError, D_ARG_ERROR_PARSE.
  * @retval D_ARG_ERROR_OUT_OF_MEMORY  the word could not be stored.
  */
-int d_arg_internal_remove_quotes(
+int
+d_arg_internal_remove_quotes(
     struct dj_pack_text                 _word,
     const struct dj_arg_internal_words* _out,
     struct dj_arg_buffer*               _error
 );
+
 /**
- * @brief d_arg_internal_remove_quotes into a buffer, which keeps whatever
- *        bytes an escape resolves to, NUL among them. Defined in arg_argv.c.
+ * @brief d_arg_internal_remove_quotes into a buffer, which keeps whatever bytes
+ *        an escape resolves to, NUL among them.
+ *
+ * @note Defined in arg_argv.c.
  *
  * @param[in]     _word   the word; not empty.
  * @param[in,out] _out    receives the word, appended.
@@ -2329,7 +3133,8 @@ int d_arg_internal_remove_quotes(
  *                        appended; may be NULL.
  * @return a status, as d_arg_internal_remove_quotes's.
  */
-int d_arg_internal_remove_quotes_text(
+int
+d_arg_internal_remove_quotes_text(
     struct dj_pack_text   _word,
     struct dj_arg_buffer* _out,
     struct dj_arg_buffer* _error
@@ -2337,16 +3142,41 @@ int d_arg_internal_remove_quotes_text(
 
 // 8.3.4
 // d_arg_internal_parse_back and kin
-//   the stack as a command's steps see it: back is the next argument, which
-// must be there; pop takes it off, its bytes staying where they are; left
-// counts the arguments waiting, CLI11's args.size(). Defined in arg_parse.c.
-struct dj_pack_text d_arg_internal_parse_back(
+/**
+ * @brief The next argument on the stack, as a command's steps see it.
+ *
+ * @param[in] _command  the command; an argument must be waiting.
+ * @return the argument.
+ */
+struct dj_pack_text
+d_arg_internal_parse_back(
     const struct dj_arg_command* _command
 );
-void d_arg_internal_parse_pop(
+
+/**
+ * @brief Takes the next argument off the stack, its bytes staying where they
+ *        are.
+ *
+ * @note Defined in arg_parse.c.
+ *
+ * @param[in] _command  the command; an argument must be waiting.
+ * @post a span of it taken before stays valid.
+ */
+void
+d_arg_internal_parse_pop(
     const struct dj_arg_command* _command
 );
-size_t d_arg_internal_parse_left(
+
+/**
+ * @brief How many arguments wait on the stack; CLI11's args.size().
+ *
+ * @note Defined in arg_parse.c.
+ *
+ * @param[in] _command  the command.
+ * @return the count.
+ */
+size_t
+d_arg_internal_parse_left(
     const struct dj_arg_command* _command
 );
 
@@ -2356,7 +3186,9 @@ size_t d_arg_internal_parse_left(
  * @brief Pushes an argument CLI11 builds and puts back on the stack: the
  *        prefix, the name, then `=` and the value when there is a value,
  *        written once into storage the parser's pool keeps until the next
- *        parse. Defined in arg_parse.c.
+ *        parse.
+ *
+ * @note Defined in arg_parse.c.
  *
  * @param[in] _command  the command whose step builds it.
  * @param[in] _prefix   "-" or "--".
@@ -2364,7 +3196,8 @@ size_t d_arg_internal_parse_left(
  * @param[in] _value    the value; empty for none.
  * @return D_ARG_OK, or D_ARG_ERROR_OUT_OF_MEMORY, recorded.
  */
-int d_arg_internal_parse_push_built(
+int
+d_arg_internal_parse_push_built(
     const struct dj_arg_command* _command,
     const char*                  _prefix,
     struct dj_pack_text          _name,
@@ -2373,29 +3206,69 @@ int d_arg_internal_parse_push_built(
 
 // 8.3.6
 // d_arg_internal_parse_at and kin
-//   splitting: at cuts text at its first `_separator` into the name before
-// it and the value after it - empty, at the text's end, when there is no
-// separator; split_long, split_short and split_windows are CLI11's
-// split_long, split_short and split_windows_style on spans of the
-// argument, each false, its outputs untouched, for an argument not of its
-// form. Defined in arg_parse.c.
-void d_arg_internal_parse_at(
+/**
+ * @brief Cuts a text at its first separator into the name before it and the
+ *        value after it.
+ *
+ * @note Defined in arg_parse.c.
+ *
+ * @param[in]  _text       the text.
+ * @param[in]  _separator  the separator.
+ * @param[out] _name       receives the part before it, or the whole text.
+ * @param[out] _value      receives the part after it; empty, at the text's end,
+ *                         when there is no separator.
+ */
+void
+d_arg_internal_parse_at(
     struct dj_pack_text  _text,
     char                 _separator,
     struct dj_pack_text* _name,
     struct dj_pack_text* _value
 );
-bool d_arg_internal_parse_split_long(
+
+/**
+ * @brief Splits `--name=value`; CLI11's split_long.
+ *
+ * @param[in]  _argument  the argument.
+ * @param[out] _name      receives the name, without its dashes.
+ * @param[out] _value     receives the value, empty when there is none.
+ * @return true, or false, the outputs untouched, for an argument not of the
+ *         form.
+ */
+bool
+d_arg_internal_parse_split_long(
     struct dj_pack_text  _argument,
     struct dj_pack_text* _name,
     struct dj_pack_text* _value
 );
-bool d_arg_internal_parse_split_short(
+
+/**
+ * @brief Splits `-nrest`; CLI11's split_short.
+ *
+ * @param[in]  _argument  the argument.
+ * @param[out] _name      receives the one-character name.
+ * @param[out] _rest      receives what follows it.
+ * @return true, or false, the outputs untouched, for an argument not of the
+ *         form.
+ */
+bool
+d_arg_internal_parse_split_short(
     struct dj_pack_text  _argument,
     struct dj_pack_text* _name,
     struct dj_pack_text* _rest
 );
-bool d_arg_internal_parse_split_windows(
+
+/**
+ * @brief Splits `/name:value`; CLI11's split_windows_style.
+ *
+ * @param[in]  _argument  the argument.
+ * @param[out] _name      receives the name, without its slash.
+ * @param[out] _value     receives the value, empty when there is none.
+ * @return true, or false, the outputs untouched, for an argument not of the
+ *         form.
+ */
+bool
+d_arg_internal_parse_split_windows(
     struct dj_pack_text  _argument,
     struct dj_pack_text* _name,
     struct dj_pack_text* _value
@@ -2407,9 +3280,16 @@ bool d_arg_internal_parse_split_windows(
 
 // 8.4.1
 // d_arg_internal_parse_stored
-//   recording: a status from storage - a list that grew, or could not -
-// recorded against the command when it is a refusal; returns the status.
-int d_arg_internal_parse_stored(
+/**
+ * @brief Records a status from storage, a list that grew or could not, against
+ *        a command when it is a refusal.
+ *
+ * @param[in] _command  the command.
+ * @param[in] _status   the status.
+ * @return `_status`.
+ */
+int
+d_arg_internal_parse_stored(
     const struct dj_arg_command* _command,
     int                          _status
 );
@@ -2433,11 +3313,13 @@ int d_arg_internal_parse_stored(
  * @return D_ARG_OK; D_ARG_ERROR_EXTRAS, recorded as CLI11's ExtrasError;
  *         or D_ARG_ERROR_OUT_OF_MEMORY, recorded.
  */
-int d_arg_internal_parse_to_missing(
+int
+d_arg_internal_parse_to_missing(
     struct dj_arg_command* _command,
     int                    _class,
     struct dj_pack_text    _argument
 );
+
 /**
  * @brief Keeps everything left on the stack among a command's unused
  *        arguments as positionals, whatever its extras mode, as CLI11's
@@ -2447,9 +3329,11 @@ int d_arg_internal_parse_to_missing(
  * @post   the stack is empty, unless the keeping failed.
  * @return D_ARG_OK, or D_ARG_ERROR_OUT_OF_MEMORY, recorded.
  */
-int d_arg_internal_parse_rest_to_missing(
+int
+d_arg_internal_parse_rest_to_missing(
     struct dj_arg_command* _command
 );
+
 /**
  * @brief Records CLI11's ExtrasError(name, args): "<name>: The following
  *        argument was not expected: <argument>", or "arguments were" for
@@ -2462,15 +3346,16 @@ int d_arg_internal_parse_rest_to_missing(
  *       follow, when the parser asks for them.
  *
  * @param[in] _command  the command.
- * @param[in] _stack    the arguments as a stack holds them, read from its
- *                      top - the last - down; NULL to name `_unused`.
+ * @param[in] _stack    the arguments as a stack holds them, read from its top -
+ *                      the last - down; NULL to name `_unused`.
  * @param[in] _unused   unused arguments, their texts read in order, when
  *                      `_stack` is NULL.
  * @param[in] _count    how many.
  * @return D_ARG_ERROR_EXTRAS, or D_ARG_ERROR_OUT_OF_MEMORY when the message
  *         could not be written; either recorded.
  */
-int d_arg_internal_parse_extras_error(
+int
+d_arg_internal_parse_extras_error(
     const struct dj_arg_command* _command,
     const struct dj_pack_text*   _stack,
     const struct dj_arg_extra*   _unused,
@@ -2479,10 +3364,16 @@ int d_arg_internal_parse_extras_error(
 
 // 8.4.3
 // d_arg_internal_parse_remaining
-//   arithmetic: CLI11's _count_remaining_positionals: the values a command's
-// positionals - only the required ones, when asked - still need to reach
-// their minimums.
-size_t d_arg_internal_parse_remaining(
+/**
+ * @brief The values a command's positionals still need to reach their minimums;
+ *        CLI11's _count_remaining_positionals.
+ *
+ * @param[in] _command   the command.
+ * @param[in] _required  whether only the required positionals count.
+ * @return the count.
+ */
+size_t
+d_arg_internal_parse_remaining(
     const struct dj_arg_command* _command,
     bool                         _required
 );
@@ -2502,7 +3393,8 @@ size_t d_arg_internal_parse_remaining(
  *         validator stopped with, recorded, as the exception escapes
  *         CLI11's.
  */
-int d_arg_internal_parse_judge(
+int
+d_arg_internal_parse_judge(
     const struct dj_arg_command* _command,
     const struct dj_arg_option*  _option,
     struct dj_pack_text          _value,
@@ -2517,15 +3409,16 @@ int d_arg_internal_parse_judge(
  *
  * @param[in,out] _option  the option, PARSING afterwards.
  * @param[in]     _value   the value, which outlives the option's values.
- * @param[out]    _added   receives how many values the split made; may be
- *                         NULL.
+ * @param[out]    _added   receives how many values the split made; may be NULL.
  * @return D_ARG_OK, or D_ARG_ERROR_OUT_OF_MEMORY, recorded.
  */
-int d_arg_internal_parse_add(
+int
+d_arg_internal_parse_add(
     struct dj_arg_option* _option,
     struct dj_pack_text   _value,
     int*                  _added
 );
+
 /**
  * @brief Adds CLI11's separator between two occurrences' values, an empty
  *        value, to an option that asks for one, after a last value that is
@@ -2534,18 +3427,28 @@ int d_arg_internal_parse_add(
  * @param[in,out] _option  the option.
  * @return D_ARG_OK, or D_ARG_ERROR_OUT_OF_MEMORY, recorded.
  */
-int d_arg_internal_parse_separate(
+int
+d_arg_internal_parse_separate(
     struct dj_arg_option* _option
 );
 
 // 8.4.6
 // d_arg_internal_parse_restart
-//   values: CLI11's clear() of an option that triggers on parse, met again
-// after its callback ran: no values, and PARSING - the values first set
-// aside in `_set_aside`, when given, which then holds their array. The
-// copies the values lie in stay with the option until it is next cleared,
-// so a value set aside, or a variable bound to one, outlives the restart.
-void d_arg_internal_parse_restart(
+/**
+ * @brief Clears an option that triggers on parse, met again after its callback
+ *        ran, as CLI11's clear() does.
+ *
+ * @note The copies the values lie in stay with the option until it is next
+ *       cleared, so a value set aside, or a variable bound to one, outlives the
+ *       restart.
+ *
+ * @param[in,out] _option     the option, left without values and in
+ *                            D_ARG_OPTION_STATE_PARSING.
+ * @param[out]    _set_aside  receives the values first, holding their array;
+ *                            NULL to drop them.
+ */
+void
+d_arg_internal_parse_restart(
     struct dj_arg_option*    _option,
     struct dj_arg_text_list* _set_aside
 );
@@ -2555,12 +3458,30 @@ void d_arg_internal_parse_restart(
 //   subcommands: open_group is whether a subcommand is an option group that
 // takes arguments, nameless and enabled; below_max whether a command may
 // take another subcommand, having no maximum or one not met.
-bool d_arg_internal_parse_open_group(
+/**
+ * @brief Whether a subcommand is an option group that takes arguments: nameless
+ *        and enabled.
+ *
+ * @param[in] _command  the subcommand.
+ * @return true when it is, false otherwise.
+ */
+bool
+d_arg_internal_parse_open_group(
     const struct dj_arg_command* _command
 );
-bool d_arg_internal_parse_below_max(
+
+/**
+ * @brief Whether a command may take another subcommand, having no maximum or
+ *        one not met.
+ *
+ * @param[in] _command  the command.
+ * @return true when it may, false otherwise.
+ */
+bool
+d_arg_internal_parse_below_max(
     const struct dj_arg_command* _command
 );
+
 /**
  * @brief Takes CLI11's pre-parse step for an option group that took an
  *        argument: once, with the count of arguments left.
@@ -2569,9 +3490,11 @@ bool d_arg_internal_parse_below_max(
  * @return D_ARG_OK, or the failure its pre-parse callback returned,
  *         recorded.
  */
-int d_arg_internal_parse_entered(
+int
+d_arg_internal_parse_entered(
     struct dj_arg_command* _group
 );
+
 /**
  * @brief Lists a subcommand among a command's parsed subcommands, unless it
  *        is silent.
@@ -2580,7 +3503,8 @@ int d_arg_internal_parse_entered(
  * @param[in]     _sub      the subcommand.
  * @return D_ARG_OK, or D_ARG_ERROR_OUT_OF_MEMORY, recorded.
  */
-int d_arg_internal_parse_list(
+int
+d_arg_internal_parse_list(
     struct dj_arg_command* _command,
     struct dj_arg_command* _sub
 );
@@ -2593,10 +3517,29 @@ int d_arg_internal_parse_list(
 // that could take very many without taking extra arguments, its type's
 // largest size for each item it expects at least, the unlimited count
 // should that overflow.
-int d_arg_internal_parse_min(
+/**
+ * @brief The fewest values a name of an option takes from the arguments;
+ *        CLI11's min_num.
+ *
+ * @param[in] _option  the option.
+ * @return its type's size, or fewer when it expects fewer items.
+ */
+int
+d_arg_internal_parse_min(
     const struct dj_arg_option* _option
 );
-int d_arg_internal_parse_max(
+
+/**
+ * @brief The most values a name of an option takes from the arguments; CLI11's
+ *        max_num.
+ *
+ * @param[in] _option  the option.
+ * @return the items it expects at most; for one that could take very many
+ *         without taking extra arguments, its type's largest size for each item
+ *         it expects at least, the unlimited count should that overflow.
+ */
+int
+d_arg_internal_parse_max(
     const struct dj_arg_option* _option
 );
 
@@ -2604,7 +3547,7 @@ int d_arg_internal_parse_max(
 //==============================================================================
 // 9.  SYSTEM
 //==============================================================================
-// What the parse asks of the operating system, each answered one way on
+// what the parse asks of the operating system, each answered one way on
 // Windows - where a path is UTF-8, as CLI11 widens one, or, when it is not
 // valid UTF-8, in the ANSI code page, as `argv` holds it - and another
 // elsewhere, as env_arg_parser.h's facts select. Defined in arg_system.c,
@@ -2616,10 +3559,15 @@ int d_arg_internal_parse_max(
 //------------------------------------------------------------------------------
 // 9.1.1
 // d_arg_internal_path_kind
-//   query: CLI11's check_path: 0 for a path that does not exist, 1 for
-// anything else but a directory, 2 for a directory; symbolic links are
-// followed.
-int d_arg_internal_path_kind(
+/**
+ * @brief What a path names, symbolic links followed; CLI11's check_path.
+ *
+ * @param[in] _path  the path, terminated.
+ * @return 0 for a path that does not exist, 1 for anything else but a
+ *         directory, 2 for a directory.
+ */
+int
+d_arg_internal_path_kind(
     const char* _path
 );
 
@@ -2643,7 +3591,16 @@ struct dj_arg_internal_path_info
     bool      executable;
 };
 
-bool d_arg_internal_path_query(
+/**
+ * @brief Asks the system about a path.
+ *
+ * @param[in]  _path  the path.
+ * @param[out] _info  receives the answer.
+ * @return true, or false, the kind 0, for a path that does not exist or cannot
+ *         be examined.
+ */
+bool
+d_arg_internal_path_query(
     const char*                       _path,
     struct dj_arg_internal_path_info* _info
 );
@@ -2664,11 +3621,12 @@ bool d_arg_internal_path_query(
  * @param[in,out] _out   receives the bytes, appended.
  * @post   on failure `_out` holds what it held.
  * @retval D_ARG_OK                   read.
- * @retval D_ARG_ERROR_FILE           the file could not be opened or read,
- *                                    a directory among them.
+ * @retval D_ARG_ERROR_FILE           the file could not be opened or read, a
+ *                                    directory among them.
  * @retval D_ARG_ERROR_OUT_OF_MEMORY  the bytes could not be stored.
  */
-int d_arg_internal_read_file(
+int
+d_arg_internal_read_file(
     const char*           _path,
     bool                  _text,
     struct dj_arg_buffer* _out
@@ -2678,10 +3636,16 @@ int d_arg_internal_read_file(
 //------------------------------------------------------------------------------
 // 9.2.1
 // d_arg_internal_getenv
-//   lookup: CLI11's get_environment_value: an environment variable's value
-// appended to `_out`, or nothing when it is unset; returns the buffer's
-// status.
-int d_arg_internal_getenv(
+/**
+ * @brief Appends an environment variable's value; CLI11's
+ *        get_environment_value.
+ *
+ * @param[in]     _name  the variable's name, terminated.
+ * @param[in,out] _out   receives the value, appended; nothing when it is unset.
+ * @return the buffer's status.
+ */
+int
+d_arg_internal_getenv(
     const char*           _name,
     struct dj_arg_buffer* _out
 );
@@ -2698,15 +3662,23 @@ int d_arg_internal_getenv(
  * @return the UTF-16 text, NUL-terminated, which the caller frees; NULL
  *         when the text is not valid UTF-8 or the copy was refused.
  */
-uint16_t* d_arg_internal_wide_from_utf8(
+uint16_t*
+d_arg_internal_wide_from_utf8(
     const char* _text
 );
 
 // 9.3.2
 // d_arg_internal_utf8_append
-//   conversion: a code point appended as UTF-8 - a surrogate, or a value past
-// U+10FFFF, as U+FFFD; returns the buffer's status.
-int d_arg_internal_utf8_append(
+/**
+ * @brief Appends a code point as UTF-8; a surrogate, or a value past U+10FFFF,
+ *        as U+FFFD.
+ *
+ * @param[in,out] _out         receives the bytes, appended.
+ * @param[in]     _code_point  the code point.
+ * @return the buffer's status.
+ */
+int
+d_arg_internal_utf8_append(
     struct dj_arg_buffer* _out,
     uint32_t              _code_point
 );
@@ -2722,28 +3694,54 @@ struct dj_arg_internal_utf16
 
 // 9.3.4
 // d_arg_internal_utf16_feed / d_arg_internal_utf16_finish
-//   decoding: feed takes one UTF-16 unit, appending as UTF-8 the code point it
-// completes - an unpaired surrogate as U+FFFD, as Windows converts one -
-// and finish appends U+FFFD for a high surrogate left waiting. Both return
-// the buffer's status.
-int d_arg_internal_utf16_feed(
+/**
+ * @brief Takes one UTF-16 unit, appending as UTF-8 the code point it completes.
+ *
+ * @note An unpaired surrogate becomes U+FFFD, as Windows converts one.
+ *
+ * @param[in,out] _state  the decoder's state.
+ * @param[in]     _unit   the unit.
+ * @param[in,out] _out    receives the text, appended.
+ * @return the buffer's status.
+ */
+int
+d_arg_internal_utf16_feed(
     struct dj_arg_internal_utf16* _state,
     uint32_t                      _unit,
     struct dj_arg_buffer*         _out
 );
-int d_arg_internal_utf16_finish(
+
+/**
+ * @brief Ends a UTF-16 decoding, appending U+FFFD for a high surrogate left
+ *        waiting.
+ *
+ * @param[in,out] _state  the decoding.
+ * @param[in,out] _out    receives the bytes, appended.
+ * @return the buffer's status.
+ */
+int
+d_arg_internal_utf16_finish(
     struct dj_arg_internal_utf16* _state,
     struct dj_arg_buffer*         _out
 );
 
 // 9.3.5
 // d_arg_internal_utf8_next
-//   decoding: the code point of the well-formed UTF-8 sequence - RFC 3629's:
-// no overlong form, no surrogate, nothing past U+10FFFF - at `*_at`, which
-// must lie within `_text`, and which then moves past it; false, `*_at` left
-// as it was, for a sequence ill-formed or cut short. Reads nothing past the
-// text.
-bool d_arg_internal_utf8_next(
+/**
+ * @brief Decodes the well-formed UTF-8 sequence at a place in a text, RFC
+ *        3629's: no overlong form, no surrogate, nothing past U+10FFFF.
+ *
+ * @note Reads nothing past the text.
+ *
+ * @param[in]     _text        the text.
+ * @param[in,out] _at          the place, within `_text`, moved past the
+ *                             sequence.
+ * @param[out]    _code_point  receives the code point.
+ * @return true when it decoded, false, `*_at` as it was, for a sequence
+ *         ill-formed or cut short.
+ */
+bool
+d_arg_internal_utf8_next(
     struct dj_pack_text _text,
     size_t*             _at,
     uint32_t*           _code_point
@@ -2751,18 +3749,27 @@ bool d_arg_internal_utf8_next(
 
 // 9.4    Suggestions
 //------------------------------------------------------------------------------
-//   Defined in arg_suggest.c; the first only with
+//   defined in arg_suggest.c; the first only with
 // D_INTERNAL_ARG_PARSER_SUGGESTIONS.
 
 #if (D_INTERNAL_ARG_PARSER_SUGGESTIONS == 1)
 
 // 9.4.1
 // d_arg_internal_edit_distance
-//   arithmetic: the optimal string alignment distance between two texts -
-// Levenshtein's, with a swap of neighbours counting as one edit, byte by
-// byte - or `_limit` + 1 as soon as it is known to exceed `_limit`, which
-// is taken as 8 when larger. Never allocates.
-size_t d_arg_internal_edit_distance(
+/**
+ * @brief The optimal string alignment distance between two texts:
+ *        Levenshtein's, with a swap of neighbours one edit, byte by byte.
+ *
+ * @note Never allocates.
+ *
+ * @param[in] _a      one text.
+ * @param[in] _b      the other.
+ * @param[in] _limit  the most worth knowing, taken as 8 when larger.
+ * @return the distance, or `_limit` + 1 as soon as it is known to exceed
+ *         `_limit`.
+ */
+size_t
+d_arg_internal_edit_distance(
     struct dj_pack_text _a,
     struct dj_pack_text _b,
     size_t              _limit
@@ -2783,14 +3790,15 @@ size_t d_arg_internal_edit_distance(
  *       is how the caller learns of it.
  *
  * @param[in]     _command  the command that did not expect them.
- * @param[in]     _stack    the arguments as a stack, the first last, which
- *                          the command classifies; or NULL.
- * @param[in]     _unused   or the arguments kept with what they were taken
- *                          to be, in order.
+ * @param[in]     _stack    the arguments as a stack, the first last, which the
+ *                          command classifies; or NULL.
+ * @param[in]     _unused   or the arguments kept with what they were taken to
+ *                          be, in order.
  * @param[in]     _count    how many arguments.
  * @param[in,out] _text     the message, appended to.
  */
-void d_arg_internal_suggest_extras(
+void
+d_arg_internal_suggest_extras(
     const struct dj_arg_command* _command,
     const struct dj_pack_text*   _stack,
     const struct dj_arg_extra*   _unused,
@@ -2812,11 +3820,12 @@ void d_arg_internal_suggest_extras(
  *
  * @param[in,out] _out  receives the line, appended.
  * @retval D_ARG_OK                   read.
- * @retval D_ARG_ERROR_UNSUPPORTED    the platform keeps no command line
- *                                    beside `argv`.
+ * @retval D_ARG_ERROR_UNSUPPORTED    the platform keeps no command line beside
+ *                                    `argv`.
  * @retval D_ARG_ERROR_OUT_OF_MEMORY  the line could not be stored.
  */
-int d_arg_internal_command_line(
+int
+d_arg_internal_command_line(
     struct dj_arg_buffer* _out
 );
 
@@ -2826,7 +3835,7 @@ int d_arg_internal_command_line(
 //==============================================================================
 // 10. HELP
 //==============================================================================
-// What the help formatter's default steps share: CLI11's numbers as it
+// what the help formatter's default steps share: CLI11's numbers as it
 // computes them, its text helpers, the widths a line width leaves, and its
 // App::help. Each text helper appends and returns D_ARG_OK or the buffer's
 // status.
@@ -2836,36 +3845,68 @@ int d_arg_internal_command_line(
 //------------------------------------------------------------------------------
 // 10.1.1
 // d_arg_internal_help_mode
-//   predicate: whether a value is one of dj_arg_help_mode's.
-bool d_arg_internal_help_mode(
+/**
+ * @brief Whether a value is one of dj_arg_help_mode's.
+ *
+ * @param[in] _mode  the value.
+ * @return true when it is, false otherwise.
+ */
+bool
+d_arg_internal_help_mode(
     int _mode
 );
 
 // 10.1.2
 // d_arg_internal_help_ratio
-//   arithmetic: a long-name alignment ratio as CLI11's setter stores it -
-// kept from 0 to 1, inverted above, taken by its magnitude below 0 - and
-// 1/3, CLI11's default, for a NaN.
-float d_arg_internal_help_ratio(
+/**
+ * @brief A long-name alignment ratio as CLI11's setter stores it.
+ *
+ * @param[in] _ratio  the ratio.
+ * @return the ratio kept from 0 to 1: inverted above, taken by its magnitude
+ *         below 0; 1/3, CLI11's default, for a NaN.
+ */
+float
+d_arg_internal_help_ratio(
     float _ratio
 );
 
 // 10.1.3
 // d_arg_internal_help_int
-//   conversion: a width as CLI11's static_cast<int> takes it, held at INT_MAX
-// where the cast would wrap.
-int d_arg_internal_help_int(
+/**
+ * @brief A width as CLI11's static_cast<int> takes it.
+ *
+ * @param[in] _value  the width.
+ * @return the width, held at INT_MAX where the cast would wrap.
+ */
+int
+d_arg_internal_help_int(
     size_t _value
 );
 
 // 10.1.4
 // d_arg_internal_help_signed / d_arg_internal_help_unsigned
-//   writing: a count in decimal.
-int d_arg_internal_help_signed(
+/**
+ * @brief Appends a count in decimal.
+ *
+ * @param[in,out] _out    receives the text, appended.
+ * @param[in]     _value  the count.
+ * @return the buffer's status.
+ */
+int
+d_arg_internal_help_signed(
     struct dj_arg_buffer* _out,
     intmax_t              _value
 );
-int d_arg_internal_help_unsigned(
+
+/**
+ * @brief Appends an unsigned count in decimal.
+ *
+ * @param[in,out] _out    receives the text, appended.
+ * @param[in]     _value  the count.
+ * @return the buffer's status.
+ */
+int
+d_arg_internal_help_unsigned(
     struct dj_arg_buffer* _out,
     uintmax_t             _value
 );
@@ -2874,14 +3915,31 @@ int d_arg_internal_help_unsigned(
 //------------------------------------------------------------------------------
 // 10.2.1
 // d_arg_internal_help_spaces / d_arg_internal_help_pad
-//   writing: spaces appends `_count` spaces; pad is std::setw with std::left,
-// padding what was appended since `_start` to `_width` characters, and
-// adding nothing to text that fills it or for a width below 1.
-int d_arg_internal_help_spaces(
+/**
+ * @brief Appends spaces.
+ *
+ * @param[in,out] _out    receives the spaces, appended.
+ * @param[in]     _count  how many.
+ * @return the buffer's status.
+ */
+int
+d_arg_internal_help_spaces(
     struct dj_arg_buffer* _out,
     size_t                _count
 );
-int d_arg_internal_help_pad(
+
+/**
+ * @brief Pads what was appended since a place to a width, as std::setw with
+ *        std::left does.
+ *
+ * @param[in,out] _out    the buffer.
+ * @param[in]     _start  where the text to pad begins.
+ * @param[in]     _width  the width; text that fills it, or a width below 1,
+ *                        gets nothing.
+ * @return the buffer's status.
+ */
+int
+d_arg_internal_help_pad(
     struct dj_arg_buffer* _out,
     size_t                _start,
     int                   _width
@@ -2905,7 +3963,8 @@ int d_arg_internal_help_pad(
  * @param[in]     _skip_first  whether the first line goes without them.
  * @return D_ARG_OK, or the buffer's status.
  */
-int d_arg_internal_help_paragraph(
+int
+d_arg_internal_help_paragraph(
     struct dj_arg_buffer* _out,
     struct dj_pack_text   _text,
     size_t                _width,
@@ -2915,11 +3974,22 @@ int d_arg_internal_help_paragraph(
 
 // 10.2.3
 // d_arg_internal_help_column
-//   writing: a description in the right column, as make_option and
-// make_subcommand write it - nothing for an empty one; a line feed first,
-// when the left part reached the column, so that every line goes behind the
-// column's indent; otherwise the first line where the left part ends.
-int d_arg_internal_help_column(
+/**
+ * @brief Writes a description in the right column, as make_option and
+ *        make_subcommand write it.
+ *
+ * @note Nothing for an empty description; a line feed first when the left part
+ *       reached the column, so that every line goes behind the column's indent;
+ *       otherwise the first line where the left part ends.
+ *
+ * @param[in]     _formatter  the formatter.
+ * @param[in]     _text       the description.
+ * @param[in]     _next_line  whether the left part reached the column.
+ * @param[in,out] _out        receives the text, appended.
+ * @return the buffer's status.
+ */
+int
+d_arg_internal_help_column(
     const struct dj_arg_formatter* _formatter,
     struct dj_pack_text            _text,
     bool                           _next_line,
@@ -2928,8 +3998,16 @@ int d_arg_internal_help_column(
 
 // 10.2.4
 // d_arg_internal_help_label
-//   writing: CLI11's get_label(key).
-int d_arg_internal_help_label(
+/**
+ * @brief Appends a word's label; CLI11's get_label(key).
+ *
+ * @param[in]     _formatter  the formatter.
+ * @param[in]     _key        the word, terminated.
+ * @param[in,out] _out        receives the label, appended.
+ * @return the buffer's status.
+ */
+int
+d_arg_internal_help_label(
     const struct dj_arg_formatter* _formatter,
     const char*                    _key,
     struct dj_arg_buffer*          _out
@@ -2939,11 +4017,18 @@ int d_arg_internal_help_label(
 //------------------------------------------------------------------------------
 // 10.3.1
 // d_arg_internal_help_fitted
-//   arithmetic: a width - the right column's, after the left column, or a
-// paragraph's - narrowed so that its lines, after `_indent` characters,
-// keep within the formatter's line width, when it has one; one character at
-// least.
-size_t d_arg_internal_help_fitted(
+/**
+ * @brief Narrows a width so that its lines, after an indent, keep within the
+ *        formatter's line width, when it has one.
+ *
+ * @param[in] _formatter  the formatter.
+ * @param[in] _width      the width: the right column's, after the left column,
+ *                        or a paragraph's.
+ * @param[in] _indent     the characters before each line.
+ * @return the width, one character at least.
+ */
+size_t
+d_arg_internal_help_fitted(
     const struct dj_arg_formatter* _formatter,
     size_t                         _width,
     size_t                         _indent
@@ -2971,7 +4056,8 @@ size_t d_arg_internal_help_fitted(
  *         D_ARG_ERROR_BAD_ARGUMENT for a NULL argument, a bad mode, or a
  *         command with no formatter to reach.
  */
-int d_arg_internal_help_make(
+int
+d_arg_internal_help_make(
     const struct dj_arg_command* _command,
     struct dj_pack_text          _prefix,
     int                          _mode,
@@ -2983,7 +4069,7 @@ int d_arg_internal_help_make(
 //==============================================================================
 // 11. COMPLETION
 //==============================================================================
-// The command tree as shell completion sees it - what help shows, in the
+// the command tree as shell completion sees it - what help shows, in the
 // order the parse searches it - and the writers that make a script of it
 // for each shell. Defined in arg_completion.c, the writers in
 // arg_completion_sh.c (bash and zsh), arg_completion_fish.c and
@@ -3026,13 +4112,13 @@ enum dj_arg_internal_complete_kind
 struct dj_arg_internal_complete_command
 {
     const struct dj_arg_command* command;
-    size_t                      parent;
-    size_t                      most;
-    size_t                      first_name;
-    size_t                      names;
-    size_t                      first_entry;
-    size_t                      entries;
-    char                        flags[5];
+    size_t                       parent;
+    size_t                       most;
+    size_t                       first_name;
+    size_t                       names;
+    size_t                       first_entry;
+    size_t                       entries;
+    char                         flags[5];
 };
 
 // 11.1.4
@@ -3041,9 +4127,9 @@ struct dj_arg_internal_complete_command
 // the subcommand's index, and the first line of its description.
 struct dj_arg_internal_complete_name
 {
-    size_t             command;
-    size_t             target;
-    const char*        name;
+    size_t              command;
+    size_t              target;
+    const char*         name;
     struct dj_pack_text summary;
 };
 
@@ -3058,13 +4144,13 @@ struct dj_arg_internal_complete_name
 struct dj_arg_internal_complete_option
 {
     const struct dj_arg_option* option;
-    size_t                     command;
-    int                        least;
-    int                        most;
-    int                        slots;
-    int                        kind;
-    size_t                     first_choice;
-    size_t                     choices;
+    size_t                      command;
+    int                         least;
+    int                         most;
+    int                         slots;
+    int                         kind;
+    size_t                      first_choice;
+    size_t                      choices;
     struct dj_pack_text         summary;
 };
 
@@ -3091,17 +4177,17 @@ struct dj_arg_internal_complete_entry
 struct dj_arg_internal_model
 {
     struct dj_arg_internal_complete_command* commands;
-    size_t                                  command_count;
-    size_t                                  command_capacity;
+    size_t                                   command_count;
+    size_t                                   command_capacity;
     struct dj_arg_internal_complete_name*    names;
-    size_t                                  name_count;
-    size_t                                  name_capacity;
+    size_t                                   name_count;
+    size_t                                   name_capacity;
     struct dj_arg_internal_complete_option*  options;
-    size_t                                  option_count;
-    size_t                                  option_capacity;
+    size_t                                   option_count;
+    size_t                                   option_capacity;
     struct dj_arg_internal_complete_entry*   entries;
-    size_t                                  entry_count;
-    size_t                                  entry_capacity;
+    size_t                                   entry_count;
+    size_t                                   entry_capacity;
     struct dj_arg_string_list                choices;
 };
 
@@ -3129,16 +4215,19 @@ struct dj_arg_internal_model
  * @return D_ARG_OK; D_ARG_ERROR_OUT_OF_MEMORY, the model then empty; or the
  *         status of a validator's listing that failed, likewise.
  */
-int d_arg_internal_complete_build(
+int
+d_arg_internal_complete_build(
     struct dj_arg_internal_model* _model,
     const struct dj_arg_command*  _root
 );
+
 /**
  * @brief Frees what a model holds, leaving it empty; accepts NULL.
  *
  * @param[in,out] _model  the model.
  */
-void d_arg_internal_complete_release(
+void
+d_arg_internal_complete_release(
     struct dj_arg_internal_model* _model
 );
 
@@ -3146,20 +4235,35 @@ void d_arg_internal_complete_release(
 //------------------------------------------------------------------------------
 // 11.2.1
 // d_arg_internal_complete_ident
-//   text: the program's name as an identifier, appended: ASCII letters and
-// digits as they are, `_` doubled, and any other byte `_` and two
-// hexadecimal digits - so that two programs never share one. Returns the
-// buffer's status.
-int d_arg_internal_complete_ident(
+/**
+ * @brief Appends a program's name as an identifier: ASCII letters and digits as
+ *        they are, `_` doubled, any other byte `_` and two hexadecimal digits,
+ *        so that two programs never share one.
+ *
+ * @param[in]     _program  the program's name.
+ * @param[in,out] _out      receives the identifier, appended.
+ * @return the buffer's status.
+ */
+int
+d_arg_internal_complete_ident(
     struct dj_pack_text   _program,
     struct dj_arg_buffer* _out
 );
 
 // 11.2.2
 // d_arg_internal_complete_lines
-//   text: lines of a script, each followed by a newline, with every `@@` in
-// them replaced by `_ident`, appended. Returns the buffer's status.
-int d_arg_internal_complete_lines(
+/**
+ * @brief Appends lines of a script, each followed by a newline, with every `@@`
+ *        in them replaced by an identifier.
+ *
+ * @param[in]     _lines  the lines.
+ * @param[in]     _count  how many.
+ * @param[in]     _ident  the identifier.
+ * @param[in,out] _out    receives the lines, appended.
+ * @return the buffer's status.
+ */
+int
+d_arg_internal_complete_lines(
     const char* const*    _lines,
     size_t                _count,
     struct dj_pack_text   _ident,
@@ -3168,9 +4272,15 @@ int d_arg_internal_complete_lines(
 
 // 11.2.3
 // d_arg_internal_complete_line_text
-//   view: the first line of a description, without the spaces around it -
-// what a script shows beside a name; empty for NULL.
-struct dj_pack_text d_arg_internal_complete_line_text(
+/**
+ * @brief The first line of a description, without the spaces around it: what a
+ *        script shows beside a name.
+ *
+ * @param[in] _text  the description; may be NULL.
+ * @return the line; empty for NULL.
+ */
+struct dj_pack_text
+d_arg_internal_complete_line_text(
     const char* _text
 );
 
@@ -3180,28 +4290,61 @@ struct dj_pack_text d_arg_internal_complete_line_text(
  * @brief Writes a model's completion script for one shell.
  *
  * @param[in]     _model    the model.
- * @param[in]     _program  the name the shell runs the program by; not
- *                          empty.
+ * @param[in]     _program  the name the shell runs the program by; not empty.
  * @param[in,out] _out      receives the script, appended.
  * @return D_ARG_OK, or D_ARG_ERROR_OUT_OF_MEMORY when the buffer could not
  *         grow.
  */
-int d_arg_internal_complete_bash(
+int
+d_arg_internal_complete_bash(
     const struct dj_arg_internal_model* _model,
     struct dj_pack_text                 _program,
     struct dj_arg_buffer*               _out
 );
-int d_arg_internal_complete_zsh(
+
+/**
+ * @brief Writes a model's completion script for zsh.
+ *
+ * @param[in]     _model    the model.
+ * @param[in]     _program  the name the shell runs the program by; not empty.
+ * @param[in,out] _out      receives the script, appended.
+ * @return D_ARG_OK, or D_ARG_ERROR_OUT_OF_MEMORY when the buffer could not
+ *         grow.
+ */
+int
+d_arg_internal_complete_zsh(
     const struct dj_arg_internal_model* _model,
     struct dj_pack_text                 _program,
     struct dj_arg_buffer*               _out
 );
-int d_arg_internal_complete_fish(
+
+/**
+ * @brief Writes a model's completion script for fish.
+ *
+ * @param[in]     _model    the model.
+ * @param[in]     _program  the name the shell runs the program by; not empty.
+ * @param[in,out] _out      receives the script, appended.
+ * @return D_ARG_OK, or D_ARG_ERROR_OUT_OF_MEMORY when the buffer could not
+ *         grow.
+ */
+int
+d_arg_internal_complete_fish(
     const struct dj_arg_internal_model* _model,
     struct dj_pack_text                 _program,
     struct dj_arg_buffer*               _out
 );
-int d_arg_internal_complete_pwsh(
+
+/**
+ * @brief Writes a model's completion script for PowerShell.
+ *
+ * @param[in]     _model    the model.
+ * @param[in]     _program  the name the shell runs the program by; not empty.
+ * @param[in,out] _out      receives the script, appended.
+ * @return D_ARG_OK, or D_ARG_ERROR_OUT_OF_MEMORY when the buffer could not
+ *         grow.
+ */
+int
+d_arg_internal_complete_pwsh(
     const struct dj_arg_internal_model* _model,
     struct dj_pack_text                 _program,
     struct dj_arg_buffer*               _out

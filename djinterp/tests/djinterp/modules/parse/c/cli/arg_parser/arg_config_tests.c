@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_config_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./arg_config_tests.h"  // corresponding header
 // std
@@ -27,7 +27,8 @@
 // djinterp
 #include "../../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text
 #include "../../../../../../../inc/djinterp/modules/parse/config/c/cli/arg_parser/cfg_arg_parser.h"  // the knobs
-#include "../../../../../../../inc/djinterp/env/env.h"  // D_ENV_OS_ID, D_ENV_IS_OS_WINDOWS
+#include "../../../../../../../inc/djinterp/env/env.h"  // D_ENV_OS_ID,
+                                                        // D_ENV_IS_OS_WINDOWS
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_command.h"  // commands, their settings
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_common.h"  // statuses, buffers, modes
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_config.h"  // formats, items, reading, writing
@@ -4973,7 +4974,7 @@ enum
 // fills its room.
 struct dj_tests_arg_config_made
 {
-    const char*        tag;
+    const char*         tag;
     struct dj_pack_text parents[MADE_PARTS_MAX];
     struct dj_pack_text name;
     struct dj_pack_text inputs[MADE_PARTS_MAX];
@@ -5066,9 +5067,9 @@ struct dj_tests_arg_config_table
 // end at the first NULL or fill the room.
 struct dj_tests_arg_config_read
 {
-    const char*                               tag;
-    const char*                               text;
-    size_t                                    length;
+    const char*                                tag;
+    const char*                                text;
+    size_t                                     length;
     const struct dj_tests_arg_config_settings* settings[READ_SETTINGS_MAX];
 };
 
@@ -5321,8 +5322,8 @@ static const struct dj_tests_arg_config_settings TOML_BRACKET =
  * @param[in] _what  what it was about.
  * @return `_held`.
  */
-static
-bool d_tests_arg_config_held(
+static bool
+d_tests_arg_config_held(
     bool        _held,
     const char* _what
 )
@@ -5345,8 +5346,8 @@ bool d_tests_arg_config_held(
  * @param[in,out] _out   the transcript.
  * @param[in]     _part  the part.
  */
-static
-void d_tests_arg_config_part(
+static void
+d_tests_arg_config_part(
     struct dj_arg_buffer* _out,
     struct dj_pack_text   _part
 )
@@ -5378,8 +5379,8 @@ void d_tests_arg_config_part(
  * @param[in,out] _out   the transcript.
  * @param[in]     _list  the parts.
  */
-static
-void d_tests_arg_config_list(
+static void
+d_tests_arg_config_list(
     struct dj_arg_buffer*          _out,
     const struct dj_arg_text_list* _list
 )
@@ -5405,8 +5406,8 @@ void d_tests_arg_config_list(
  * @param[in]     _lead  what the line begins with.
  * @param[in]     _item  the item.
  */
-static
-void d_tests_arg_config_item(
+static void
+d_tests_arg_config_item(
     struct dj_arg_buffer*            _out,
     const char*                      _lead,
     const struct dj_arg_config_item* _item
@@ -5445,8 +5446,8 @@ void d_tests_arg_config_item(
  * @param[in]  _settings  the settings.
  * @return whether the section could be set.
  */
-static
-bool d_tests_arg_config_format_of(
+static bool
+d_tests_arg_config_format_of(
     struct dj_arg_config_format*               _format,
     const struct dj_tests_arg_config_settings* _settings
 )
@@ -5482,8 +5483,8 @@ bool d_tests_arg_config_format_of(
  * @param[in]     _settings  the settings.
  * @return whether the format was made and the description kept.
  */
-static
-bool d_tests_arg_config_read_with(
+static bool
+d_tests_arg_config_read_with(
     struct dj_arg_buffer*                      _out,
     struct dj_pack_text                        _text,
     const struct dj_tests_arg_config_settings* _settings
@@ -5492,13 +5493,13 @@ bool d_tests_arg_config_read_with(
     struct dj_arg_config_format    format = { 0 };
     struct dj_arg_config_item_list items  = D_ARG_LIST_INIT;
     struct dj_arg_buffer           error  = D_ARG_BUFFER_INIT;
-    const bool                    made   =
+    const bool                     made   =
         d_tests_arg_config_format_of(&format,
                                      _settings);
-    const int                     status = d_arg_config_from_text(&format,
-                                                                  _text,
-                                                                  &items,
-                                                                  &error);
+    const int                      status = d_arg_config_from_text(&format,
+                                                                   _text,
+                                                                   &items,
+                                                                   &error);
 
     // the items read, or the failure
     if (status == D_ARG_OK)
@@ -5551,8 +5552,8 @@ bool d_tests_arg_config_read_with(
  * @return whether the storage was had, the format made and the description
  *         kept.
  */
-static
-bool d_tests_arg_config_read_exact(
+static bool
+d_tests_arg_config_read_exact(
     struct dj_arg_buffer*                      _out,
     struct dj_pack_text                        _text,
     const struct dj_tests_arg_config_settings* _settings
@@ -5577,11 +5578,11 @@ bool d_tests_arg_config_read_exact(
                _text.length);
     }
 
-    const bool held = d_tests_arg_config_read_with(
-                          _out,
-                          d_pack_text_from_span(exact,
-                                                _text.length),
-                          _settings);
+    const bool held =
+        d_tests_arg_config_read_with(_out,
+                                     d_pack_text_from_span(exact,
+                                                           _text.length),
+                                     _settings);
 
     free(exact);
 
@@ -5599,8 +5600,8 @@ bool d_tests_arg_config_read_exact(
  * @return whether the text without its newline came to the same, or the
  *         text does not end in one newline.
  */
-static
-bool d_tests_arg_config_read_cut(
+static bool
+d_tests_arg_config_read_cut(
     const struct dj_tests_arg_config_read*     _read,
     const struct dj_tests_arg_config_settings* _settings,
     const char*                                _came
@@ -5616,22 +5617,22 @@ bool d_tests_arg_config_read_cut(
 
     struct dj_arg_buffer cut  = D_ARG_BUFFER_INIT;
     struct dj_arg_buffer name = D_ARG_BUFFER_INIT;
-    const bool          read = d_tests_arg_config_read_exact(
-                                   &cut,
-                                   d_pack_text_from_span(_read->text,
-                                                         _read->length - 1u),
-                                   _settings);
-    const int           told = d_arg_buffer_printf(&name,
-                                                   "%s %s, without its last "
-                                                   "newline",
-                                                   _read->tag,
-                                                   _settings->name);
-    const bool          same = d_tests_arg_same(
-                                   (told == D_ARG_OK) ? name.data
-                                                      : _read->tag,
-                                   d_arg_buffer_text(&cut),
-                                   _came);
-    const bool          kept = (cut.failed == 0);
+    const bool           read =
+        d_tests_arg_config_read_exact(&cut,
+                                      d_pack_text_from_span(_read->text,
+                                                            _read->length - 1u),
+                                      _settings);
+    const int            told = d_arg_buffer_printf(&name,
+                                                    "%s %s, without its last "
+                                                    "newline",
+                                                    _read->tag,
+                                                    _settings->name);
+    const bool           same =
+        d_tests_arg_same((told == D_ARG_OK) ? name.data
+                                            : _read->tag,
+                         d_arg_buffer_text(&cut),
+                         _came);
+    const bool           kept = (cut.failed == 0);
 
     d_arg_buffer_release(&cut);
     d_arg_buffer_release(&name);
@@ -5651,15 +5652,15 @@ bool d_tests_arg_config_read_cut(
  * @return whether every format was made, every description kept, and every
  *         text read without its newline as it was with it.
  */
-static
-bool d_tests_arg_config_read(
+static bool
+d_tests_arg_config_read(
     struct dj_arg_buffer*                  _out,
     const struct dj_tests_arg_config_read* _read
 )
 {
     const struct dj_pack_text text = d_pack_text_from_span(_read->text,
-                                                          _read->length);
-    bool                     held = true;
+                                                           _read->length);
+    bool                      held = true;
 
     (void)d_arg_buffer_printf(_out,
                               "%s [",
@@ -5671,20 +5672,22 @@ bool d_tests_arg_config_read(
 
     // each settings, until the first NULL
     for (size_t index = 0u;
-         (index < (size_t)READ_SETTINGS_MAX) &&
-         (_read->settings[index] != NULL);
+         ( (index < (size_t)READ_SETTINGS_MAX) &&
+           (_read->settings[index] != NULL) );
          ++index)
     {
         const size_t before = _out->length;
 
-        held = d_tests_arg_config_read_exact(_out,
-                                             text,
-                                             _read->settings[index]) && held;
-        held = d_tests_arg_config_read_cut(_read,
-                                           _read->settings[index],
-                                           (_out->data != NULL)
-                                           ? (_out->data + before)
-                                           : "") && held;
+        held = ( (d_tests_arg_config_read_exact(_out,
+                                                text,
+                                                _read->settings[index])) &&
+                 (held) );
+        held = ( (d_tests_arg_config_read_cut(_read,
+                                              _read->settings[index],
+                                              (_out->data != NULL)
+                                              ? (_out->data + before)
+                                              : "")) &&
+                 (held) );
     }
 
     return held;
@@ -5700,8 +5703,8 @@ bool d_tests_arg_config_read(
  * @param[in] _expected  the transcript expected.
  * @return whether every read ran and the transcript was as expected.
  */
-static
-bool d_tests_arg_config_reads(
+static bool
+d_tests_arg_config_reads(
     const char*                            _name,
     const struct dj_tests_arg_config_read* _reads,
     size_t                                 _count,
@@ -5709,13 +5712,14 @@ bool d_tests_arg_config_reads(
 )
 {
     struct dj_arg_buffer written = D_ARG_BUFFER_INIT;
-    bool                held    = true;
+    bool                 held    = true;
 
     // each read
     for (size_t index = 0u; index < _count; ++index)
     {
-        held = d_tests_arg_config_read(&written,
-                                       &_reads[index]) && held;
+        held = ( (d_tests_arg_config_read(&written,
+                                          &_reads[index])) &&
+                 (held) );
     }
 
     const bool same = d_tests_arg_same(_name,
@@ -5741,8 +5745,8 @@ bool d_tests_arg_config_reads(
  * @param[in]     _flags    the D_ARG_CONFIG_* switches turned on.
  * @return the format; NULL when it could not be kept, which fails the run.
  */
-static
-struct dj_arg_config_format* d_tests_arg_config_kept(
+static struct dj_arg_config_format*
+d_tests_arg_config_kept(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _command,
     bool                     _ini,
@@ -5787,8 +5791,8 @@ struct dj_arg_config_format* d_tests_arg_config_kept(
  * @param[in,out] _run      the run.
  * @param[in,out] _command  the command given the format.
  */
-static
-void d_tests_arg_config_characters(
+static void
+d_tests_arg_config_characters(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _command
 )
@@ -5823,8 +5827,8 @@ void d_tests_arg_config_characters(
  * @param[in,out] _run      the run.
  * @param[in,out] _command  the command given the format.
  */
-static
-void d_tests_arg_config_parenthesized(
+static void
+d_tests_arg_config_parenthesized(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _command
 )
@@ -5853,8 +5857,8 @@ void d_tests_arg_config_parenthesized(
  * @param[in] _value  the value.
  * @return the number; what the digits make before anything else.
  */
-static
-long d_tests_arg_config_number(
+static long
+d_tests_arg_config_number(
     struct dj_pack_text _value
 )
 {
@@ -5864,9 +5868,9 @@ long d_tests_arg_config_number(
 
     // each digit, after the sign
     for (size_t index = (negative) ? 1u : 0u;
-         (index < _value.length)     &&
-         (_value.data[index] >= '0') &&
-         (_value.data[index] <= '9');
+         ( (index < _value.length)     &&
+           (_value.data[index] >= '0') &&
+           (_value.data[index] <= '9') );
          ++index)
     {
         number = (number * 10) + (long)(_value.data[index] - '0');
@@ -5883,8 +5887,8 @@ long d_tests_arg_config_number(
  * @param[in,out] _validation  the value, and where the verdict goes.
  * @return D_ARG_OK, or the rejection's status.
  */
-static
-int d_tests_arg_config_bang(
+static int
+d_tests_arg_config_bang(
     const struct dj_arg_validator* _validator,
     struct dj_arg_validation*      _validation
 )
@@ -5905,23 +5909,23 @@ int d_tests_arg_config_bang(
  * @param[in,out] _validation  the value, replaced.
  * @return D_ARG_OK, or the replacement's status.
  */
-static
-int d_tests_arg_config_doubled(
+static int
+d_tests_arg_config_doubled(
     const struct dj_arg_validator* _validator,
     struct dj_arg_validation*      _validation
 )
 {
     struct dj_arg_buffer twice  = D_ARG_BUFFER_INIT;
-    const int           made   = d_arg_buffer_printf(
-                                     &twice,
-                                     "%ld",
-                                     d_tests_arg_config_number(
-                                         _validation->value) * 2);
-    const int           status = (made == D_ARG_OK)
-                                 ? d_arg_validation_replace(
-                                       _validation,
-                                       d_arg_buffer_text(&twice))
-                                 : made;
+    const int            made   =
+        d_arg_buffer_printf(&twice,
+                            "%ld",
+                            d_tests_arg_config_number(
+                                _validation->value) * 2);
+    const int            status = (made == D_ARG_OK)
+                                  ? d_arg_validation_replace(
+                                        _validation,
+                                        d_arg_buffer_text(&twice))
+                                  : made;
 
     (void)_validator;
     d_arg_buffer_release(&twice);
@@ -5937,8 +5941,8 @@ int d_tests_arg_config_doubled(
  * @param[in,out] _validation  the value, replaced when it is `one`.
  * @return D_ARG_OK, or the replacement's status.
  */
-static
-int d_tests_arg_config_one(
+static int
+d_tests_arg_config_one(
     const struct dj_arg_validator* _validator,
     struct dj_arg_validation*      _validation
 )
@@ -5966,8 +5970,8 @@ int d_tests_arg_config_one(
  * @param[in] _context  the case's run.
  * @return D_ARG_OK.
  */
-static
-int d_tests_arg_config_value(
+static int
+d_tests_arg_config_value(
     struct dj_arg_option*      _option,
     const struct dj_pack_text* _results,
     size_t                     _count,
@@ -5975,8 +5979,8 @@ int d_tests_arg_config_value(
 )
 {
     const struct dj_pack_text first = (_count > 0u)
-                                     ? _results[0]
-                                     : d_pack_text_from_cstr("");
+                                      ? _results[0]
+                                      : d_pack_text_from_cstr("");
 
     d_tests_arg_note(_context,
                      "cb-%s %.*s",
@@ -5995,8 +5999,8 @@ int d_tests_arg_config_value(
  * @param[in] _context  the case's run.
  * @return D_ARG_OK.
  */
-static
-int d_tests_arg_config_final(
+static int
+d_tests_arg_config_final(
     struct dj_arg_command* _command,
     void*                  _context
 )
@@ -6016,8 +6020,8 @@ int d_tests_arg_config_final(
  * @param[in] _context  the case's run.
  * @return D_ARG_OK.
  */
-static
-int d_tests_arg_config_complete(
+static int
+d_tests_arg_config_complete(
     struct dj_arg_command* _command,
     void*                  _context
 )
@@ -6038,8 +6042,8 @@ int d_tests_arg_config_complete(
  * @param[in] _context    the case's run.
  * @return D_ARG_OK.
  */
-static
-int d_tests_arg_config_preparse(
+static int
+d_tests_arg_config_preparse(
     struct dj_arg_command* _command,
     size_t                 _remaining,
     void*                  _context
@@ -6066,8 +6070,8 @@ int d_tests_arg_config_preparse(
  * @param[in]     _args   the arguments, or the one text.
  * @param[in]     _count  how many.
  */
-static
-void d_tests_arg_config_line(
+static void
+d_tests_arg_config_line(
     struct dj_tests_arg_run* _run,
     const char*              _tag,
     const char*              _what,
@@ -6104,8 +6108,8 @@ void d_tests_arg_config_line(
  * @param[in]     _args   the arguments.
  * @param[in]     _count  how many.
  */
-static
-void d_tests_arg_config_parsed(
+static void
+d_tests_arg_config_parsed(
     struct dj_tests_arg_run* _run,
     const char*              _tag,
     const char* const*       _args,
@@ -6132,8 +6136,8 @@ void d_tests_arg_config_parsed(
  * @param[in]     _tag   the case's tag.
  * @param[in]     _text  the configuration text.
  */
-static
-void d_tests_arg_config_streamed(
+static void
+d_tests_arg_config_streamed(
     struct dj_tests_arg_run* _run,
     const char*              _tag,
     const char*              _text
@@ -6159,8 +6163,8 @@ void d_tests_arg_config_streamed(
  * @param[in,out] _out   the transcript.
  * @param[in]     _text  the configuration text.
  */
-static
-void d_tests_arg_config_put(
+static void
+d_tests_arg_config_put(
     struct dj_arg_buffer* _out,
     struct dj_pack_text   _text
 )
@@ -6197,8 +6201,8 @@ void d_tests_arg_config_put(
  * @param[in]     _run  the run.
  * @param[in,out] _out  receives the line.
  */
-static
-void d_tests_arg_config_report_text(
+static void
+d_tests_arg_config_report_text(
     const struct dj_tests_arg_run* _run,
     struct dj_arg_buffer*          _out
 )
@@ -6229,8 +6233,8 @@ void d_tests_arg_config_report_text(
  * @param[in]     _described  whether descriptions are written.
  * @param[in]     _prefix     what precedes each name.
  */
-static
-void d_tests_arg_config_write_one(
+static void
+d_tests_arg_config_write_one(
     struct dj_tests_arg_run* _run,
     int                      _mode,
     bool                     _described,
@@ -6294,8 +6298,8 @@ void d_tests_arg_config_write_one(
  * @param[in,out] _run     the run.
  * @param[in]     _prefix  what precedes each name.
  */
-static
-void d_tests_arg_config_write_all(
+static void
+d_tests_arg_config_write_all(
     struct dj_tests_arg_run* _run,
     const char*              _prefix
 )
@@ -6325,8 +6329,8 @@ void d_tests_arg_config_write_all(
  * @param[in]     _args   the arguments.
  * @param[in]     _count  how many.
  */
-static
-void d_tests_arg_config_given(
+static void
+d_tests_arg_config_given(
     struct dj_tests_arg_run* _run,
     const char*              _tag,
     const char* const*       _args,
@@ -6357,8 +6361,8 @@ void d_tests_arg_config_given(
  * @param[in]     _count   how many.
  * @param[in]     _prefix  what precedes each name written.
  */
-static
-void d_tests_arg_config_written(
+static void
+d_tests_arg_config_written(
     struct dj_tests_arg_run* _run,
     const char*              _tag,
     const char* const*       _args,
@@ -6433,7 +6437,8 @@ d_tests_arg_config_values
   - values quoted three ways, and empty ones
   - comment lines and trailing comments, outside quotes and inside
 */
-bool d_tests_arg_config_values(void)
+bool
+d_tests_arg_config_values(void)
 {
     return d_tests_arg_config_reads("VALUES",
                                     VALUE_READS,
@@ -6496,7 +6501,8 @@ comments after a header.
   - the default section in any case, which is the top level
   - a header followed by a comment, quoted names in a header
 */
-bool d_tests_arg_config_sections(void)
+bool
+d_tests_arg_config_sections(void)
 {
     return d_tests_arg_config_reads("SECTIONS",
                                     SECTION_READS,
@@ -6558,7 +6564,8 @@ d_tests_arg_config_headers
   - an escape in a quoted header, and a malformed one
   - sections holding nothing
 */
-bool d_tests_arg_config_headers(void)
+bool
+d_tests_arg_config_headers(void)
 {
     return d_tests_arg_config_reads("HEADERS",
                                     HEADER_READS,
@@ -6627,7 +6634,8 @@ section.
   - an occurrence of a repeated section chosen by index, and one not there
   - a name with dots under the section, and text without sections
 */
-bool d_tests_arg_config_chosen(void)
+bool
+d_tests_arg_config_chosen(void)
 {
     return d_tests_arg_config_reads("CHOSEN",
                                     CHOSEN_READS,
@@ -6690,7 +6698,8 @@ d_tests_arg_config_layers
   - one layer, under TOML and INI, and two
   - parents from a header and from a dotted name counted alike
 */
-bool d_tests_arg_config_layers(void)
+bool
+d_tests_arg_config_layers(void)
 {
     return d_tests_arg_config_reads("LAYERS",
                                     LAYER_READS,
@@ -6774,7 +6783,8 @@ d_tests_arg_config_names
   - a name of quoted parts with a space
   - names without a parent separator
 */
-bool d_tests_arg_config_names(void)
+bool
+d_tests_arg_config_names(void)
 {
     return d_tests_arg_config_reads("NAMES",
                                     NAME_READS,
@@ -6880,7 +6890,8 @@ d_tests_arg_config_multiline
   - a malformed escape, quotes never closed, and a binary string
   - leading spaces, a tab, a vertical tab and carriage returns
 */
-bool d_tests_arg_config_multiline(void)
+bool
+d_tests_arg_config_multiline(void)
 {
     return d_tests_arg_config_reads("MULTILINE",
                                     MULTILINE_READS,
@@ -7028,7 +7039,8 @@ d_tests_arg_config_comments
   - no comment character: `#` and `;` lines still skipped
   - `=` as the comment character, against the value delimiter
 */
-bool d_tests_arg_config_comments(void)
+bool
+d_tests_arg_config_comments(void)
 {
     return d_tests_arg_config_reads("COMMENTS",
                                     COMMENT_READS,
@@ -7117,7 +7129,8 @@ otherwise.
   - brackets inside an array and inside quotes
   - arrays in parentheses and between bars: plain lists not split
 */
-bool d_tests_arg_config_arrays(void)
+bool
+d_tests_arg_config_arrays(void)
 {
     return d_tests_arg_config_reads("ARRAYS",
                                     ARRAY_READS,
@@ -7179,7 +7192,8 @@ d_tests_arg_config_escapes
   - an escaped backslash and quote, and an escaped NUL
   - the two quotes swapped
 */
-bool d_tests_arg_config_escapes(void)
+bool
+d_tests_arg_config_escapes(void)
 {
     return d_tests_arg_config_reads("ESCAPES",
                                     ESCAPE_READS,
@@ -7253,7 +7267,8 @@ d_tests_arg_config_duplicates
   - a repeated array of tables, its names merged or not
   - a section marker's name given twice where no section is open
 */
-bool d_tests_arg_config_duplicates(void)
+bool
+d_tests_arg_config_duplicates(void)
 {
     return d_tests_arg_config_reads("DUPLICATES",
                                     DUPLICATE_READS,
@@ -7340,7 +7355,8 @@ d_tests_arg_config_odd_lines
   - more than one delimiter, a comment character INI does not have, words
     without one
 */
-bool d_tests_arg_config_odd_lines(void)
+bool
+d_tests_arg_config_odd_lines(void)
 {
     return d_tests_arg_config_reads("ODD_LINES",
                                     ODD_LINE_READS,
@@ -7415,7 +7431,8 @@ d_tests_arg_config_delimiters
   - `:` between names and values, `;` comments and `/` between sections
   - no value delimiter: every line a name alone
 */
-bool d_tests_arg_config_delimiters(void)
+bool
+d_tests_arg_config_delimiters(void)
 {
     return d_tests_arg_config_reads("DELIMITERS",
                                     DELIMITER_READS,
@@ -7494,7 +7511,8 @@ values and many names.
   - a value of 300 bytes, an array of 40, and 24 names
   - a carriage return that does not end a line
 */
-bool d_tests_arg_config_bytes(void)
+bool
+d_tests_arg_config_bytes(void)
 {
     return d_tests_arg_config_reads("BYTES",
                                     BYTE_READS,
@@ -7545,7 +7563,8 @@ asked for as nothing.
   - an item four sections deep, its first section taken off
   - a section asked for as nothing, which reads every section
 */
-bool d_tests_arg_config_entered(void)
+bool
+d_tests_arg_config_entered(void)
 {
     return d_tests_arg_config_reads("ENTERED",
                                     ENTERED_READS,
@@ -7604,7 +7623,8 @@ sections between.
   - sections opened after a name that is a section's end, with and without
     sections of its own
 */
-bool d_tests_arg_config_transitions(void)
+bool
+d_tests_arg_config_transitions(void)
 {
     return d_tests_arg_config_reads("TRANSITIONS",
                                     TRANSITION_READS,
@@ -7669,7 +7689,8 @@ comment character.
   - `[` as the comment character, which cuts a header-like line to nothing at
     its first byte
 */
-bool d_tests_arg_config_header_edges(void)
+bool
+d_tests_arg_config_header_edges(void)
 {
     return d_tests_arg_config_reads("HEADER_EDGES",
                                     HEADER_EDGE_READS,
@@ -7718,7 +7739,8 @@ d_tests_arg_config_multiline_edges
   - values ending in an empty line, quotes kept inside a literal, and the
     comment character on the first line
 */
-bool d_tests_arg_config_multiline_edges(void)
+bool
+d_tests_arg_config_multiline_edges(void)
 {
     return d_tests_arg_config_reads("MULTILINE_EDGES",
                                     MULTILINE_EDGE_READS,
@@ -7791,7 +7813,8 @@ that are only quoted, values in brackets quoted.
     them
   - a value of nothing ending the text
 */
-bool d_tests_arg_config_quote_edges(void)
+bool
+d_tests_arg_config_quote_edges(void)
 {
     return d_tests_arg_config_reads("QUOTE_EDGES",
                                     QUOTE_EDGE_READS,
@@ -7840,7 +7863,8 @@ separator, and arrays separated by spaces.
   - lists starting and ending with the separator
   - arrays separated by spaces, which are not lists outside the brackets
 */
-bool d_tests_arg_config_list_edges(void)
+bool
+d_tests_arg_config_list_edges(void)
 {
     return d_tests_arg_config_reads("LIST_EDGES",
                                     LIST_EDGE_READS,
@@ -7887,7 +7911,8 @@ d_tests_arg_config_merges
   - an empty value or `%%` at either side of the join
   - one value given then several, and several then one
 */
-bool d_tests_arg_config_merges(void)
+bool
+d_tests_arg_config_merges(void)
 {
     return d_tests_arg_config_reads("MERGES",
                                     MERGE_READS,
@@ -7949,7 +7974,8 @@ that is not there (ISSUES 14).
   - a name given again, with duplicates allowed, where one side has no values:
     an empty array, an array still open, a section marker
 */
-bool d_tests_arg_config_departed_reads(void)
+bool
+d_tests_arg_config_departed_reads(void)
 {
     return d_tests_arg_config_reads("DEPARTED_READS",
                                     DEPARTURE_READS,
@@ -7971,8 +7997,8 @@ bool d_tests_arg_config_departed_reads(void)
  * @param[in]  _made  what it holds.
  * @return whether every part was copied in.
  */
-static
-bool d_tests_arg_config_make(
+static bool
+d_tests_arg_config_make(
     struct dj_arg_config_item*             _item,
     const struct dj_tests_arg_config_made* _made
 )
@@ -7982,24 +8008,26 @@ bool d_tests_arg_config_make(
 
     // each section, until the first without data
     for (size_t index = 0u;
-         (index < (size_t)MADE_PARTS_MAX) &&
-         (_made->parents[index].data != NULL);
+         ( (index < (size_t)MADE_PARTS_MAX) &&
+           (_made->parents[index].data != NULL) );
          ++index)
     {
-        made = (d_arg_config_item_add_parent(_item,
-                                             _made->parents[index])
-                == D_ARG_OK) && made;
+        made = ( (d_arg_config_item_add_parent(_item,
+                                               _made->parents[index])
+                  == D_ARG_OK) &&
+                 (made) );
     }
 
     // each value, until the first without data
     for (size_t index = 0u;
-         (index < (size_t)MADE_PARTS_MAX) &&
-         (_made->inputs[index].data != NULL);
+         ( (index < (size_t)MADE_PARTS_MAX) &&
+           (_made->inputs[index].data != NULL) );
          ++index)
     {
-        made = (d_arg_config_item_add_input(_item,
-                                            _made->inputs[index])
-                == D_ARG_OK) && made;
+        made = ( (d_arg_config_item_add_input(_item,
+                                              _made->inputs[index])
+                  == D_ARG_OK) &&
+                 (made) );
     }
 
     return made;
@@ -8015,8 +8043,8 @@ bool d_tests_arg_config_make(
  * @param[in]     _made    the item.
  * @return whether the item was made and every text kept.
  */
-static
-bool d_tests_arg_config_flagged(
+static bool
+d_tests_arg_config_flagged(
     struct dj_arg_buffer*                  _out,
     const struct dj_arg_config_format*     _format,
     const struct dj_tests_arg_config_made* _made
@@ -8025,13 +8053,13 @@ bool d_tests_arg_config_flagged(
     struct dj_arg_config_item item  = D_ARG_CONFIG_ITEM_INIT;
     struct dj_arg_buffer      name  = D_ARG_BUFFER_INIT;
     struct dj_arg_buffer      flag  = D_ARG_BUFFER_INIT;
-    const bool               made  = d_tests_arg_config_make(&item,
-                                                             _made);
-    const int                named = d_arg_config_item_fullname(&item,
-                                                                &name);
-    const int                taken = d_arg_config_to_flag(_format,
-                                                          &item,
-                                                          &flag);
+    const bool                made  = d_tests_arg_config_make(&item,
+                                                              _made);
+    const int                 named = d_arg_config_item_fullname(&item,
+                                                                 &name);
+    const int                 taken = d_arg_config_to_flag(_format,
+                                                           &item,
+                                                           &flag);
 
     (void)d_arg_buffer_append_cstr(_out,
                                    _made->tag);
@@ -8081,20 +8109,22 @@ configuration files are built in.
   - a flag's text: its one value, `{}` for none, and more than one refused
   - an item of no sections, of an empty one, and a section marker
 */
-bool d_tests_arg_config_items(void)
+bool
+d_tests_arg_config_items(void)
 {
     struct dj_arg_config_format format  = { 0 };
     struct dj_arg_buffer        written = D_ARG_BUFFER_INIT;
-    bool                       held    = true;
+    bool                        held    = true;
 
     d_arg_config_format_init(&format);
 
     // each item
     for (size_t index = 0u; index < MADE_COUNT; ++index)
     {
-        held = d_tests_arg_config_flagged(&written,
-                                          &format,
-                                          &MADE_ITEMS[index]) && held;
+        held = ( (d_tests_arg_config_flagged(&written,
+                                             &format,
+                                             &MADE_ITEMS[index])) &&
+                 (held) );
     }
 
     const bool same = d_tests_arg_same("ITEMS",
@@ -8122,17 +8152,17 @@ bool d_tests_arg_config_items(void)
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e01(
+static void
+d_tests_arg_config_e01(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
@@ -8147,9 +8177,9 @@ void d_tests_arg_config_e01(
                                 "--b");
 
     struct dj_arg_option* const v = d_tests_arg_make_all(_run,
-                                                        "v",
-                                                        _app,
-                                                        "--v");
+                                                         "v",
+                                                         _app,
+                                                         "--v");
 
     d_arg_option_set_expected(v,
                               -1);
@@ -8163,17 +8193,17 @@ void d_tests_arg_config_e01(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e02(
+static void
+d_tests_arg_config_e02(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
@@ -8192,9 +8222,9 @@ void d_tests_arg_config_e02(
                                 "--d");
 
     struct dj_arg_option* const e = d_tests_arg_make_flag(_run,
-                                                         "e",
-                                                         _app,
-                                                         "--e");
+                                                          "e",
+                                                          _app,
+                                                          "--e");
 
     d_arg_option_set_multi_option_policy(e,
                                          (int)D_ARG_MULTI_TAKE_ALL);
@@ -8209,17 +8239,17 @@ void d_tests_arg_config_e02(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e03(
+static void
+d_tests_arg_config_e03(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
@@ -8246,17 +8276,17 @@ void d_tests_arg_config_e03(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e04(
+static void
+d_tests_arg_config_e04(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
@@ -8279,17 +8309,17 @@ void d_tests_arg_config_e04(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e13(
+static void
+d_tests_arg_config_e13(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
@@ -8312,34 +8342,34 @@ void d_tests_arg_config_e13(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e14(
+static void
+d_tests_arg_config_e14(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
                                    config);
 
     struct dj_arg_option* const v = d_tests_arg_make_all(_run,
-                                                        "v",
-                                                        _app,
-                                                        "--v");
+                                                         "v",
+                                                         _app,
+                                                         "--v");
 
     d_arg_option_set_expected(v,
                               -1);
 
     struct dj_arg_option* const w = d_tests_arg_make_all(_run,
-                                                        "w",
-                                                        _app,
-                                                        "--w");
+                                                         "w",
+                                                         _app,
+                                                         "--w");
 
     d_arg_option_set_expected(w,
                               -1);
@@ -8355,17 +8385,17 @@ void d_tests_arg_config_e14(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e18(
+static void
+d_tests_arg_config_e18(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
@@ -8392,35 +8422,35 @@ void d_tests_arg_config_e18(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e32(
+static void
+d_tests_arg_config_e32(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
                                    config);
 
     struct dj_arg_option* const v = d_tests_arg_make_all(_run,
-                                                        "v",
-                                                        _app,
-                                                        "--v");
+                                                         "v",
+                                                         _app,
+                                                         "--v");
 
     d_arg_option_set_expected_range(v,
                                     0,
                                     10);
 
     struct dj_arg_option* const w = d_tests_arg_make_all(_run,
-                                                        "w",
-                                                        _app,
-                                                        "--w");
+                                                         "w",
+                                                         _app,
+                                                         "--w");
 
     d_arg_option_set_expected(w,
                               -1);
@@ -8434,26 +8464,26 @@ void d_tests_arg_config_e32(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e34(
+static void
+d_tests_arg_config_e34(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
                                    config);
 
     struct dj_arg_option* const p = d_tests_arg_make_option(_run,
-                                                           "p",
-                                                           _app,
-                                                           "--p");
+                                                            "p",
+                                                            _app,
+                                                            "--p");
 
     d_arg_option_set_expected(p,
                               2);
@@ -8467,17 +8497,17 @@ void d_tests_arg_config_e34(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e36(
+static void
+d_tests_arg_config_e36(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
@@ -8500,17 +8530,17 @@ void d_tests_arg_config_e36(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e43(
+static void
+d_tests_arg_config_e43(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
@@ -8534,26 +8564,26 @@ void d_tests_arg_config_e43(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e44(
+static void
+d_tests_arg_config_e44(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
                                    config);
 
     struct dj_arg_option* const a = d_tests_arg_make_option(_run,
-                                                           "a",
-                                                           _app,
-                                                           "--a");
+                                                            "a",
+                                                            _app,
+                                                            "--a");
 
     d_arg_option_set_expected_range(a,
                                     0,
@@ -8572,34 +8602,34 @@ void d_tests_arg_config_e44(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e49(
+static void
+d_tests_arg_config_e49(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
                                    config);
 
     struct dj_arg_option* const a = d_tests_arg_make_all(_run,
-                                                        "a",
-                                                        _app,
-                                                        "--a");
+                                                         "a",
+                                                         _app,
+                                                         "--a");
 
     d_arg_option_set_delimiter(a,
                                ',');
 
     struct dj_arg_option* const j = d_tests_arg_make_option(_run,
-                                                           "j",
-                                                           _app,
-                                                           "--j");
+                                                            "j",
+                                                            _app,
+                                                            "--j");
 
     d_arg_option_set_multi_option_policy(j,
                                          (int)D_ARG_MULTI_JOIN);
@@ -8615,17 +8645,17 @@ void d_tests_arg_config_e49(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e50(
+static void
+d_tests_arg_config_e50(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
@@ -8848,7 +8878,8 @@ d_tests_arg_config_file_options
   - two files, an option given more values than it takes, values over lines,
     spaces around everything, a delimiter and a join
 */
-bool d_tests_arg_config_file_options(void)
+bool
+d_tests_arg_config_file_options(void)
 {
     return d_tests_arg_cases("FILE_OPTIONS",
                              FILE_OPTION_CASES,
@@ -8870,42 +8901,42 @@ bool d_tests_arg_config_file_options(void)
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e20(
+static void
+d_tests_arg_config_e20(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
                                    config);
 
     struct dj_arg_option* const b = d_tests_arg_make_flag(_run,
-                                                         "b",
-                                                         _app,
-                                                         "--b");
+                                                          "b",
+                                                          _app,
+                                                          "--b");
 
     d_arg_option_set_disable_flag_override(b,
                                            true);
 
     struct dj_arg_option* const c = d_tests_arg_make_flag(_run,
-                                                         "c",
-                                                         _app,
-                                                         "--c");
+                                                          "c",
+                                                          _app,
+                                                          "--c");
 
     d_arg_option_set_disable_flag_override(c,
                                            true);
 
     struct dj_arg_option* const d = d_tests_arg_make_flag(_run,
-                                                         "d",
-                                                         _app,
-                                                         "--d");
+                                                          "d",
+                                                          _app,
+                                                          "--d");
 
     d_arg_option_set_disable_flag_override(d,
                                            true);
@@ -8919,26 +8950,26 @@ void d_tests_arg_config_e20(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e21(
+static void
+d_tests_arg_config_e21(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
                                    config);
 
     struct dj_arg_option* const b = d_tests_arg_make_flag(_run,
-                                                         "b",
-                                                         _app,
-                                                         "--b");
+                                                          "b",
+                                                          _app,
+                                                          "--b");
 
     d_arg_option_set_disable_flag_override(b,
                                            true);
@@ -8952,26 +8983,26 @@ void d_tests_arg_config_e21(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e22(
+static void
+d_tests_arg_config_e22(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
                                    config);
 
     struct dj_arg_option* const b = d_tests_arg_make_flag(_run,
-                                                         "b",
-                                                         _app,
-                                                         "--b");
+                                                          "b",
+                                                          _app,
+                                                          "--b");
 
     d_arg_option_set_multi_option_policy(b,
                                          (int)D_ARG_MULTI_TAKE_ALL);
@@ -8979,9 +9010,9 @@ void d_tests_arg_config_e22(
                                            true);
 
     struct dj_arg_option* const c = d_tests_arg_make_flag(_run,
-                                                         "c",
-                                                         _app,
-                                                         "--c");
+                                                          "c",
+                                                          _app,
+                                                          "--c");
 
     d_arg_option_set_disable_flag_override(c,
                                            true);
@@ -8995,17 +9026,17 @@ void d_tests_arg_config_e22(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e23(
+static void
+d_tests_arg_config_e23(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
@@ -9036,17 +9067,17 @@ void d_tests_arg_config_e23(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e30(
+static void
+d_tests_arg_config_e30(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
@@ -9065,17 +9096,17 @@ void d_tests_arg_config_e30(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e38(
+static void
+d_tests_arg_config_e38(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
@@ -9094,17 +9125,17 @@ void d_tests_arg_config_e38(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e40(
+static void
+d_tests_arg_config_e40(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
@@ -9127,26 +9158,26 @@ void d_tests_arg_config_e40(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e46(
+static void
+d_tests_arg_config_e46(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
                                    config);
 
     struct dj_arg_option* const a = d_tests_arg_make_option(_run,
-                                                           "a",
-                                                           _app,
-                                                           "--a");
+                                                            "a",
+                                                            _app,
+                                                            "--a");
 
     (void)d_arg_option_check(a,
                              d_arg_validator_range_long(1,
@@ -9162,17 +9193,17 @@ void d_tests_arg_config_e46(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e59(
+static void
+d_tests_arg_config_e59(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
@@ -9187,9 +9218,9 @@ void d_tests_arg_config_e59(
                                 "--b");
 
     struct dj_arg_option* const v = d_tests_arg_make_all(_run,
-                                                        "v",
-                                                        _app,
-                                                        "--v");
+                                                         "v",
+                                                         _app,
+                                                         "--v");
 
     d_arg_option_set_expected_range(v,
                                     0,
@@ -9336,7 +9367,8 @@ d_tests_arg_config_file_values
   - a flag given a list, and a value its validator refuses
   - empty values for an option, a flag and a list
 */
-bool d_tests_arg_config_file_values(void)
+bool
+d_tests_arg_config_file_values(void)
 {
     return d_tests_arg_cases("FILE_VALUES",
                              FILE_VALUE_CASES,
@@ -9358,25 +9390,25 @@ bool d_tests_arg_config_file_values(void)
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e05(
+static void
+d_tests_arg_config_e05(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
                                    config);
 
     struct dj_arg_command* const sub = d_tests_arg_make_subcommand(_run,
-                                                                  _app,
-                                                                  "sub");
+                                                                   _app,
+                                                                   "sub");
 
     (void)d_tests_arg_make_option(_run,
                                   "x",
@@ -9396,28 +9428,28 @@ void d_tests_arg_config_e05(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e06(
+static void
+d_tests_arg_config_e06(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
                                    config);
 
     struct dj_arg_command* const sub  = d_tests_arg_make_subcommand(_run,
-                                                                   _app,
-                                                                   "sub");
+                                                                    _app,
+                                                                    "sub");
     struct dj_arg_command* const deep = d_tests_arg_make_subcommand(_run,
-                                                                   sub,
-                                                                   "deep");
+                                                                    sub,
+                                                                    "deep");
 
     (void)d_tests_arg_make_option(_run,
                                   "y",
@@ -9437,25 +9469,25 @@ void d_tests_arg_config_e06(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e07(
+static void
+d_tests_arg_config_e07(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
                                    config);
 
     struct dj_arg_command* const sub = d_tests_arg_make_subcommand(_run,
-                                                                  _app,
-                                                                  "sub");
+                                                                   _app,
+                                                                   "sub");
 
     (void)d_tests_arg_make_option(_run,
                                   "x",
@@ -9463,8 +9495,8 @@ void d_tests_arg_config_e07(
                                   "--x");
 
     struct dj_arg_command* const deep = d_tests_arg_make_subcommand(_run,
-                                                                   sub,
-                                                                   "deep");
+                                                                    sub,
+                                                                    "deep");
 
     (void)d_tests_arg_make_option(_run,
                                   "y",
@@ -9480,17 +9512,17 @@ void d_tests_arg_config_e07(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e19(
+static void
+d_tests_arg_config_e19(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
@@ -9501,8 +9533,8 @@ void d_tests_arg_config_e19(
                                   0u);
 
     struct dj_arg_command* const sub = d_tests_arg_make_subcommand(_run,
-                                                                  _app,
-                                                                  "sub");
+                                                                   _app,
+                                                                   "sub");
 
     (void)d_tests_arg_make_option(_run,
                                   "x",
@@ -9510,9 +9542,9 @@ void d_tests_arg_config_e19(
                                   "--x");
 
     struct dj_arg_option* const v = d_tests_arg_make_all(_run,
-                                                        "v",
-                                                        sub,
-                                                        "--v");
+                                                         "v",
+                                                         sub,
+                                                         "--v");
 
     d_arg_option_set_expected(v,
                               -1);
@@ -9530,25 +9562,25 @@ void d_tests_arg_config_e19(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e24(
+static void
+d_tests_arg_config_e24(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
                                    config);
 
     struct dj_arg_command* const grp = d_tests_arg_make_group(_run,
-                                                             _app,
-                                                             "grp");
+                                                              _app,
+                                                              "grp");
 
     (void)d_tests_arg_make_option(_run,
                                   "gx",
@@ -9556,8 +9588,8 @@ void d_tests_arg_config_e24(
                                   "--gx");
 
     struct dj_arg_command* const plus = d_arg_command_add_option_group(_app,
-                                                                      "+plus",
-                                                                      NULL);
+                                                                       "+plus",
+                                                                       NULL);
 
     (void)d_tests_arg_watch_command(_run,
                                     "plus",
@@ -9576,17 +9608,17 @@ void d_tests_arg_config_e24(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e25(
+static void
+d_tests_arg_config_e25(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
@@ -9597,8 +9629,8 @@ void d_tests_arg_config_e25(
                                   "--a");
 
     struct dj_arg_command* const sub = d_tests_arg_make_subcommand(_run,
-                                                                  _app,
-                                                                  "sub");
+                                                                   _app,
+                                                                   "sub");
 
     d_arg_command_set_fallthrough(sub,
                                   true);
@@ -9616,17 +9648,17 @@ void d_tests_arg_config_e25(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e26(
+static void
+d_tests_arg_config_e26(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
@@ -9641,8 +9673,8 @@ void d_tests_arg_config_e26(
                                   "--b");
 
     struct dj_arg_command* const sub = d_tests_arg_make_subcommand(_run,
-                                                                  _app,
-                                                                  "sub");
+                                                                   _app,
+                                                                   "sub");
 
     (void)d_tests_arg_make_option(_run,
                                   "x",
@@ -9658,25 +9690,25 @@ void d_tests_arg_config_e26(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e27(
+static void
+d_tests_arg_config_e27(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
                                    config);
 
     struct dj_arg_command* const sub = d_tests_arg_make_subcommand(_run,
-                                                                  _app,
-                                                                  "sub");
+                                                                   _app,
+                                                                   "sub");
 
     d_arg_command_set_configurable(sub,
                                    false);
@@ -9694,25 +9726,25 @@ void d_tests_arg_config_e27(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e33(
+static void
+d_tests_arg_config_e33(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
                                    config);
 
     struct dj_arg_command* const sub = d_tests_arg_make_subcommand(_run,
-                                                                  _app,
-                                                                  "sub");
+                                                                   _app,
+                                                                   "sub");
 
     (void)d_tests_arg_make_all(_run,
                                "x",
@@ -9728,28 +9760,28 @@ void d_tests_arg_config_e33(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e39(
+static void
+d_tests_arg_config_e39(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
                                    config);
 
     struct dj_arg_command* const sub = d_tests_arg_make_subcommand(_run,
-                                                                  _app,
-                                                                  "sub");
+                                                                   _app,
+                                                                   "sub");
     struct dj_arg_command* const og  = d_tests_arg_make_group(_run,
-                                                             sub,
-                                                             "og");
+                                                              sub,
+                                                              "og");
 
     (void)d_tests_arg_make_option(_run,
                                   "gx",
@@ -9765,17 +9797,17 @@ void d_tests_arg_config_e39(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e42(
+static void
+d_tests_arg_config_e42(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
@@ -9784,8 +9816,8 @@ void d_tests_arg_config_e42(
                                           "sub");
 
     struct dj_arg_command* const sub = d_tests_arg_make_subcommand(_run,
-                                                                  _app,
-                                                                  "sub");
+                                                                   _app,
+                                                                   "sub");
 
     (void)d_tests_arg_make_option(_run,
                                   "x",
@@ -9805,17 +9837,17 @@ void d_tests_arg_config_e42(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e48(
+static void
+d_tests_arg_config_e48(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
@@ -9826,8 +9858,8 @@ void d_tests_arg_config_e48(
                                   "--a");
 
     struct dj_arg_command* const sub = d_tests_arg_make_subcommand(_run,
-                                                                  _app,
-                                                                  "sub");
+                                                                   _app,
+                                                                   "sub");
 
     (void)d_tests_arg_make_option(_run,
                                   "x",
@@ -10016,7 +10048,8 @@ configurable.
   - a group inside a subcommand, a format reading one section, and a subcommand
     the command line used
 */
-bool d_tests_arg_config_file_commands(void)
+bool
+d_tests_arg_config_file_commands(void)
 {
     return d_tests_arg_cases("FILE_COMMANDS",
                              FILE_COMMAND_CASES,
@@ -10038,25 +10071,25 @@ bool d_tests_arg_config_file_commands(void)
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e60(
+static void
+d_tests_arg_config_e60(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
                                    config);
 
     struct dj_arg_command* const sub = d_tests_arg_make_subcommand(_run,
-                                                                  _app,
-                                                                  "sub");
+                                                                   _app,
+                                                                   "sub");
 
     (void)d_arg_command_add_alias(sub,
                                   "s");
@@ -10074,25 +10107,25 @@ void d_tests_arg_config_e60(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e61(
+static void
+d_tests_arg_config_e61(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
                                    config);
 
     struct dj_arg_command* const sub = d_tests_arg_make_subcommand(_run,
-                                                                  _app,
-                                                                  "sub");
+                                                                   _app,
+                                                                   "sub");
 
     (void)d_arg_command_set_ignore_case(sub,
                                         true);
@@ -10110,28 +10143,28 @@ void d_tests_arg_config_e61(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e62(
+static void
+d_tests_arg_config_e62(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
                                    config);
 
     struct dj_arg_command* const grp   = d_tests_arg_make_group(_run,
-                                                               _app,
-                                                               "grp");
+                                                                _app,
+                                                                "grp");
     struct dj_arg_command* const insub = d_tests_arg_make_subcommand(_run,
-                                                                    grp,
-                                                                    "insub");
+                                                                     grp,
+                                                                     "insub");
 
     (void)d_tests_arg_make_option(_run,
                                   "x",
@@ -10147,17 +10180,17 @@ void d_tests_arg_config_e62(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e63(
+static void
+d_tests_arg_config_e63(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
@@ -10189,20 +10222,20 @@ void d_tests_arg_config_e63(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e64(
+static void
+d_tests_arg_config_e64(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_command* const sub    = d_tests_arg_make_subcommand(_run,
-                                                                     _app,
-                                                                     "sub");
+                                                                      _app,
+                                                                      "sub");
     struct dj_arg_option* const  config = d_arg_command_set_config(sub,
-                                                                  "--config",
-                                                                  NULL,
-                                                                  NULL,
-                                                                  false);
+                                                                   "--config",
+                                                                   NULL,
+                                                                   NULL,
+                                                                   false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
@@ -10303,7 +10336,8 @@ d_tests_arg_config_file_names
   - a subcommand inside an option group, and a nameless subcommand's option
   - a configuration option of a subcommand's, which the root does not read
 */
-bool d_tests_arg_config_file_names(void)
+bool
+d_tests_arg_config_file_names(void)
 {
     return d_tests_arg_cases("FILE_NAMES",
                              FILE_NAME_CASES,
@@ -10326,17 +10360,17 @@ bool d_tests_arg_config_file_names(void)
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e35(
+static void
+d_tests_arg_config_e35(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
@@ -10355,8 +10389,8 @@ void d_tests_arg_config_e35(
                                    a);
 
     struct dj_arg_command* const sub = d_tests_arg_make_subcommand(_run,
-                                                                  _app,
-                                                                  "sub");
+                                                                   _app,
+                                                                   "sub");
 
     (void)d_tests_arg_make_option(_run,
                                   "x",
@@ -10380,25 +10414,25 @@ void d_tests_arg_config_e35(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e51(
+static void
+d_tests_arg_config_e51(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
                                    config);
 
     struct dj_arg_command* const sub = d_tests_arg_make_subcommand(_run,
-                                                                  _app,
-                                                                  "sub");
+                                                                   _app,
+                                                                   "sub");
 
     d_arg_command_set_configurable(sub,
                                    true);
@@ -10424,32 +10458,32 @@ void d_tests_arg_config_e51(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e52(
+static void
+d_tests_arg_config_e52(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
                                    config);
 
     struct dj_arg_command* const sub = d_tests_arg_make_subcommand(_run,
-                                                                  _app,
-                                                                  "sub");
+                                                                   _app,
+                                                                   "sub");
 
     d_arg_command_set_configurable(sub,
                                    true);
 
     struct dj_arg_command* const deep = d_tests_arg_make_subcommand(_run,
-                                                                   sub,
-                                                                   "deep");
+                                                                    sub,
+                                                                    "deep");
 
     d_arg_command_set_configurable(deep,
                                    true);
@@ -10475,25 +10509,25 @@ void d_tests_arg_config_e52(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e53(
+static void
+d_tests_arg_config_e53(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
                                    config);
 
     struct dj_arg_command* const sub = d_tests_arg_make_subcommand(_run,
-                                                                  _app,
-                                                                  "sub");
+                                                                   _app,
+                                                                   "sub");
 
     d_arg_command_set_configurable(sub,
                                    true);
@@ -10519,25 +10553,25 @@ void d_tests_arg_config_e53(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e54(
+static void
+d_tests_arg_config_e54(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
                                    config);
 
     struct dj_arg_command* const sub = d_tests_arg_make_subcommand(_run,
-                                                                  _app,
-                                                                  "sub");
+                                                                   _app,
+                                                                   "sub");
 
     d_arg_command_set_configurable(sub,
                                    true);
@@ -10555,25 +10589,25 @@ void d_tests_arg_config_e54(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e55(
+static void
+d_tests_arg_config_e55(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
                                    config);
 
     struct dj_arg_command* const sub = d_tests_arg_make_subcommand(_run,
-                                                                  _app,
-                                                                  "sub");
+                                                                   _app,
+                                                                   "sub");
 
     d_arg_command_set_configurable(sub,
                                    true);
@@ -10583,8 +10617,8 @@ void d_tests_arg_config_e55(
                                   "--x");
 
     struct dj_arg_command* const other = d_tests_arg_make_subcommand(_run,
-                                                                    _app,
-                                                                    "other");
+                                                                     _app,
+                                                                     "other");
 
     d_arg_command_set_configurable(other,
                                    true);
@@ -10604,25 +10638,25 @@ void d_tests_arg_config_e55(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e56(
+static void
+d_tests_arg_config_e56(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
                                    config);
 
     struct dj_arg_command* const sub = d_tests_arg_make_subcommand(_run,
-                                                                  _app,
-                                                                  "sub");
+                                                                   _app,
+                                                                   "sub");
 
     d_arg_command_set_configurable(sub,
                                    true);
@@ -10751,7 +10785,8 @@ d_tests_arg_config_file_subcommands
   - a parse-complete callback, and an immediate one
   - two configurable subcommands where one is required
 */
-bool d_tests_arg_config_file_subcommands(void)
+bool
+d_tests_arg_config_file_subcommands(void)
 {
     return d_tests_arg_cases("FILE_SUBCOMMANDS",
                              FILE_SUBCOMMAND_CASES,
@@ -10773,26 +10808,26 @@ bool d_tests_arg_config_file_subcommands(void)
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e08(
+static void
+d_tests_arg_config_e08(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
                                    config);
 
     struct dj_arg_option* const a = d_tests_arg_make_option(_run,
-                                                           "a",
-                                                           _app,
-                                                           "--a");
+                                                            "a",
+                                                            _app,
+                                                            "--a");
 
     d_arg_option_set_configurable(a,
                                   false);
@@ -10806,17 +10841,17 @@ void d_tests_arg_config_e08(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e09(
+static void
+d_tests_arg_config_e09(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
@@ -10835,17 +10870,17 @@ void d_tests_arg_config_e09(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e10(
+static void
+d_tests_arg_config_e10(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
@@ -10866,17 +10901,17 @@ void d_tests_arg_config_e10(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e11(
+static void
+d_tests_arg_config_e11(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
@@ -10897,26 +10932,26 @@ void d_tests_arg_config_e11(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e12(
+static void
+d_tests_arg_config_e12(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
                                    config);
 
     struct dj_arg_option* const a = d_tests_arg_make_option(_run,
-                                                           "a",
-                                                           _app,
-                                                           "--a");
+                                                            "a",
+                                                            _app,
+                                                            "--a");
 
     d_arg_option_set_configurable(a,
                                   false);
@@ -10932,34 +10967,34 @@ void d_tests_arg_config_e12(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e15(
+static void
+d_tests_arg_config_e15(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
                                    config);
 
     struct dj_arg_option* const a = d_tests_arg_make_option(_run,
-                                                           "a",
-                                                           _app,
-                                                           "--a");
+                                                            "a",
+                                                            _app,
+                                                            "--a");
 
     d_arg_option_set_required(a,
                               true);
 
     struct dj_arg_option* const b = d_tests_arg_make_option(_run,
-                                                           "b",
-                                                           _app,
-                                                           "--b");
+                                                            "b",
+                                                            _app,
+                                                            "--b");
 
     d_arg_option_set_required(b,
                               true);
@@ -10973,17 +11008,17 @@ void d_tests_arg_config_e15(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e45(
+static void
+d_tests_arg_config_e45(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
@@ -10996,8 +11031,8 @@ void d_tests_arg_config_e45(
                                           D_ARG_CONFIG_EXTRAS_ERROR);
 
     struct dj_arg_command* const sub = d_tests_arg_make_subcommand(_run,
-                                                                  _app,
-                                                                  "sub");
+                                                                   _app,
+                                                                   "sub");
 
     (void)d_tests_arg_make_option(_run,
                                   "x",
@@ -11013,26 +11048,26 @@ void d_tests_arg_config_e45(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e65(
+static void
+d_tests_arg_config_e65(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
                                    config);
 
     struct dj_arg_option* const a = d_tests_arg_make_option(_run,
-                                                           "a",
-                                                           _app,
-                                                           "--a");
+                                                            "a",
+                                                            _app,
+                                                            "--a");
 
     d_arg_option_set_configurable(a,
                                   false);
@@ -11167,7 +11202,8 @@ for configuration extras.
   - a required option a file leaves out
   - a name no option of a subcommand's section takes
 */
-bool d_tests_arg_config_file_extras(void)
+bool
+d_tests_arg_config_file_extras(void)
 {
     return d_tests_arg_cases("FILE_EXTRAS",
                              FILE_EXTRA_CASES,
@@ -11189,17 +11225,17 @@ bool d_tests_arg_config_file_extras(void)
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e17(
+static void
+d_tests_arg_config_e17(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 "E17.cfg",
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  "E17.cfg",
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
@@ -11218,17 +11254,17 @@ void d_tests_arg_config_e17(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e41(
+static void
+d_tests_arg_config_e41(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
@@ -11251,17 +11287,17 @@ void d_tests_arg_config_e41(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e47(
+static void
+d_tests_arg_config_e47(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 "",
-                                                                 "",
-                                                                 true);
+                                                                  "--config",
+                                                                  "",
+                                                                  "",
+                                                                  true);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
@@ -11280,17 +11316,17 @@ void d_tests_arg_config_e47(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e66(
+static void
+d_tests_arg_config_e66(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
@@ -11309,17 +11345,17 @@ void d_tests_arg_config_e66(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e67(
+static void
+d_tests_arg_config_e67(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 "E67a.cfg",
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  "E67a.cfg",
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
@@ -11423,7 +11459,8 @@ of the caller's.
   - a required configuration option given its file
   - a second file that is not there
 */
-bool d_tests_arg_config_file_sources(void)
+bool
+d_tests_arg_config_file_sources(void)
 {
     return d_tests_arg_cases("FILE_SOURCES",
                              FILE_SOURCE_CASES,
@@ -11446,17 +11483,17 @@ bool d_tests_arg_config_file_sources(void)
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e16(
+static void
+d_tests_arg_config_e16(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
@@ -11477,17 +11514,17 @@ void d_tests_arg_config_e16(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e68(
+static void
+d_tests_arg_config_e68(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
@@ -11512,26 +11549,26 @@ void d_tests_arg_config_e68(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e58(
+static void
+d_tests_arg_config_e58(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
                                    config);
 
     struct dj_arg_option* const a = d_tests_arg_make_option(_run,
-                                                           "a",
-                                                           _app,
-                                                           "--a");
+                                                            "a",
+                                                            _app,
+                                                            "--a");
 
     (void)d_arg_option_set_env_name(a,
                                     "DJ_CFG_E58");
@@ -11622,7 +11659,8 @@ d_tests_arg_config_file_environment
   - a file given in place of the one the variable names
   - an option's variable, which a file's value comes before
 */
-bool d_tests_arg_config_file_environment(void)
+bool
+d_tests_arg_config_file_environment(void)
 {
     return d_tests_arg_cases("FILE_ENVIRONMENT",
                              FILE_ENVIRONMENT_CASES,
@@ -11645,44 +11683,44 @@ bool d_tests_arg_config_file_environment(void)
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e74(
+static void
+d_tests_arg_config_e74(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
                                    config);
 
     struct dj_arg_option* const o = d_tests_arg_make_option(_run,
-                                                           "o",
-                                                           _app,
-                                                           "--o");
+                                                            "o",
+                                                            _app,
+                                                            "--o");
 
     d_arg_option_set_expected_range(o,
                                     0,
                                     1);
 
     struct dj_arg_option* const p = d_tests_arg_make_option(_run,
-                                                           "p",
-                                                           _app,
-                                                           "--p");
+                                                            "p",
+                                                            _app,
+                                                            "--p");
 
     d_arg_option_set_expected_range(p,
                                     0,
                                     2);
 
     struct dj_arg_option* const q = d_tests_arg_make_option(_run,
-                                                           "q",
-                                                           _app,
-                                                           "--q");
+                                                            "q",
+                                                            _app,
+                                                            "--q");
 
     d_arg_option_set_expected_range(q,
                                     0,
@@ -11691,9 +11729,9 @@ void d_tests_arg_config_e74(
                                         "d");
 
     struct dj_arg_option* const r = d_tests_arg_make_option(_run,
-                                                           "r",
-                                                           _app,
-                                                           "--r");
+                                                            "r",
+                                                            _app,
+                                                            "--r");
 
     d_arg_option_set_expected_range(r,
                                     0,
@@ -11710,34 +11748,34 @@ void d_tests_arg_config_e74(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e75(
+static void
+d_tests_arg_config_e75(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
                                    config);
 
     struct dj_arg_option* const f = d_tests_arg_make_flag(_run,
-                                                         "f",
-                                                         _app,
-                                                         "--f");
+                                                          "f",
+                                                          _app,
+                                                          "--f");
 
     d_arg_option_set_disable_flag_override(f,
                                            true);
 
     struct dj_arg_option* const g = d_tests_arg_make_flag(_run,
-                                                         "g",
-                                                         _app,
-                                                         "--g{1},--h{2}");
+                                                          "g",
+                                                          _app,
+                                                          "--g{1},--h{2}");
 
     d_arg_option_set_disable_flag_override(g,
                                            true);
@@ -11752,26 +11790,26 @@ void d_tests_arg_config_e75(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e76(
+static void
+d_tests_arg_config_e76(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
                                    config);
 
     struct dj_arg_option* const g = d_tests_arg_make_flag(_run,
-                                                         "g",
-                                                         _app,
-                                                         "--g{1},--h{2}");
+                                                          "g",
+                                                          _app,
+                                                          "--g{1},--h{2}");
 
     d_arg_option_set_disable_flag_override(g,
                                            true);
@@ -11785,26 +11823,26 @@ void d_tests_arg_config_e76(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e77(
+static void
+d_tests_arg_config_e77(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
                                    config);
 
     struct dj_arg_option* const a = d_tests_arg_make_option(_run,
-                                                           "a",
-                                                           _app,
-                                                           "--a");
+                                                            "a",
+                                                            _app,
+                                                            "--a");
 
     d_arg_option_set_expected_range(a,
                                     0,
@@ -11819,26 +11857,26 @@ void d_tests_arg_config_e77(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e78(
+static void
+d_tests_arg_config_e78(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
                                    config);
 
     struct dj_arg_option* const b = d_tests_arg_make_option(_run,
-                                                           "b",
-                                                           _app,
-                                                           "--b");
+                                                            "b",
+                                                            _app,
+                                                            "--b");
 
     d_arg_option_set_expected_range(b,
                                     0,
@@ -11853,26 +11891,26 @@ void d_tests_arg_config_e78(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e79(
+static void
+d_tests_arg_config_e79(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
                                    config);
 
     struct dj_arg_option* const b = d_tests_arg_make_option(_run,
-                                                           "b",
-                                                           _app,
-                                                           "--b");
+                                                            "b",
+                                                            _app,
+                                                            "--b");
 
     d_arg_option_set_expected_range(b,
                                     0,
@@ -11888,26 +11926,26 @@ void d_tests_arg_config_e79(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e80(
+static void
+d_tests_arg_config_e80(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
                                    config);
 
     struct dj_arg_option* const c = d_tests_arg_make_option(_run,
-                                                           "c",
-                                                           _app,
-                                                           "--c");
+                                                            "c",
+                                                            _app,
+                                                            "--c");
 
     d_arg_option_set_expected_range(c,
                                     0,
@@ -11925,26 +11963,26 @@ void d_tests_arg_config_e80(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e81(
+static void
+d_tests_arg_config_e81(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
                                    config);
 
     struct dj_arg_option* const d = d_tests_arg_make_option(_run,
-                                                           "d",
-                                                           _app,
-                                                           "--d");
+                                                            "d",
+                                                            _app,
+                                                            "--d");
 
     d_arg_option_set_expected_range(d,
                                     0,
@@ -12083,7 +12121,8 @@ _add_flag_like_result takes them.
   - a list within what an option takes
   - options refusing an override, given lists within and past what they take
 */
-bool d_tests_arg_config_file_flags(void)
+bool
+d_tests_arg_config_file_flags(void)
 {
     return d_tests_arg_cases("FILE_FLAGS",
                              FILE_FLAG_CASES,
@@ -12105,26 +12144,26 @@ bool d_tests_arg_config_file_flags(void)
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e82(
+static void
+d_tests_arg_config_e82(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
                                    config);
 
     struct dj_arg_option* const x = d_tests_arg_make_option(_run,
-                                                           "x",
-                                                           _app,
-                                                           "-x");
+                                                            "x",
+                                                            _app,
+                                                            "-x");
 
     d_arg_option_set_configurable(x,
                                   false);
@@ -12138,26 +12177,26 @@ void d_tests_arg_config_e82(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e83(
+static void
+d_tests_arg_config_e83(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
                                    config);
 
     struct dj_arg_option* const pos = d_tests_arg_make_option(_run,
-                                                             "pos",
-                                                             _app,
-                                                             "pos");
+                                                              "pos",
+                                                              _app,
+                                                              "pos");
 
     d_arg_option_set_configurable(pos,
                                   false);
@@ -12172,33 +12211,33 @@ void d_tests_arg_config_e83(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e84(
+static void
+d_tests_arg_config_e84(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
                                    config);
 
     struct dj_arg_option* const name = d_tests_arg_make_option(_run,
-                                                              "name",
-                                                              _app,
-                                                              "--name");
+                                                               "name",
+                                                               _app,
+                                                               "--name");
 
     d_arg_option_set_configurable(name,
                                   false);
 
     struct dj_arg_command* const grp = d_tests_arg_make_group(_run,
-                                                             _app,
-                                                             "grp");
+                                                              _app,
+                                                              "grp");
 
     (void)d_tests_arg_make_option(_run,
                                   "pname",
@@ -12214,25 +12253,25 @@ void d_tests_arg_config_e84(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e85(
+static void
+d_tests_arg_config_e85(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
                                    config);
 
     struct dj_arg_command* const s = d_tests_arg_make_subcommand(_run,
-                                                                _app,
-                                                                "s");
+                                                                 _app,
+                                                                 "s");
 
     (void)d_arg_command_set_group(s,
                                   "+g");
@@ -12251,17 +12290,17 @@ void d_tests_arg_config_e85(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e86(
+static void
+d_tests_arg_config_e86(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
@@ -12272,16 +12311,16 @@ void d_tests_arg_config_e86(
                                   "a");
 
     struct dj_arg_command* const s = d_tests_arg_make_subcommand(_run,
-                                                                _app,
-                                                                "s");
+                                                                 _app,
+                                                                 "s");
 
     d_arg_command_set_fallthrough(s,
                                   true);
 
     struct dj_arg_option* const sa = d_tests_arg_make_option(_run,
-                                                            "sa",
-                                                            s,
-                                                            "--a");
+                                                             "sa",
+                                                             s,
+                                                             "--a");
 
     d_arg_option_set_configurable(sa,
                                   false);
@@ -12295,17 +12334,17 @@ void d_tests_arg_config_e86(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e87(
+static void
+d_tests_arg_config_e87(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
@@ -12316,12 +12355,12 @@ void d_tests_arg_config_e87(
                                   "a");
 
     struct dj_arg_command* const s  = d_tests_arg_make_subcommand(_run,
-                                                                 _app,
-                                                                 "s");
+                                                                  _app,
+                                                                  "s");
     struct dj_arg_option* const  sa = d_tests_arg_make_option(_run,
-                                                             "sa",
-                                                             s,
-                                                             "--a");
+                                                              "sa",
+                                                              s,
+                                                              "--a");
 
     d_arg_option_set_configurable(sa,
                                   false);
@@ -12336,32 +12375,32 @@ void d_tests_arg_config_e87(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e100(
+static void
+d_tests_arg_config_e100(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
                                    config);
 
     struct dj_arg_command* const s = d_tests_arg_make_subcommand(_run,
-                                                                _app,
-                                                                "s");
+                                                                 _app,
+                                                                 "s");
 
     d_arg_command_set_fallthrough(s,
                                   true);
 
     struct dj_arg_command* const g = d_tests_arg_make_group(_run,
-                                                           s,
-                                                           "g");
+                                                            s,
+                                                            "g");
 
     (void)d_tests_arg_make_option(_run,
                                   "px",
@@ -12369,9 +12408,9 @@ void d_tests_arg_config_e100(
                                   "x");
 
     struct dj_arg_option* const lx = d_tests_arg_make_option(_run,
-                                                            "lx",
-                                                            s,
-                                                            "--x");
+                                                             "lx",
+                                                             s,
+                                                             "--x");
 
     d_arg_option_set_configurable(lx,
                                   false);
@@ -12389,25 +12428,25 @@ void d_tests_arg_config_e100(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e101(
+static void
+d_tests_arg_config_e101(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
                                    config);
 
     struct dj_arg_command* const g = d_tests_arg_make_group(_run,
-                                                           _app,
-                                                           "g");
+                                                            _app,
+                                                            "g");
 
     (void)d_tests_arg_make_option(_run,
                                   "lx",
@@ -12427,25 +12466,25 @@ void d_tests_arg_config_e101(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e102(
+static void
+d_tests_arg_config_e102(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
                                    config);
 
     struct dj_arg_command* const sub = d_tests_arg_make_subcommand(_run,
-                                                                  _app,
-                                                                  "sub");
+                                                                   _app,
+                                                                   "sub");
 
     d_arg_command_set_disabled(sub,
                                true);
@@ -12463,17 +12502,17 @@ void d_tests_arg_config_e102(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e103(
+static void
+d_tests_arg_config_e103(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
@@ -12643,7 +12682,8 @@ d_tests_arg_config_file_lookups
     configurable, and a long option in an option group before a short one
   - a disabled subcommand's section, and a section no subcommand has
 */
-bool d_tests_arg_config_file_lookups(void)
+bool
+d_tests_arg_config_file_lookups(void)
 {
     return d_tests_arg_cases("FILE_LOOKUPS",
                              FILE_LOOKUP_CASES,
@@ -12665,17 +12705,17 @@ bool d_tests_arg_config_file_lookups(void)
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e88(
+static void
+d_tests_arg_config_e88(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
@@ -12697,17 +12737,17 @@ void d_tests_arg_config_e88(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e90(
+static void
+d_tests_arg_config_e90(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
@@ -12786,7 +12826,8 @@ option's callback.
   - an option's callback run as the file gives its value, before one the command
     line gave
 */
-bool d_tests_arg_config_file_marks(void)
+bool
+d_tests_arg_config_file_marks(void)
 {
     return d_tests_arg_cases("FILE_MARKS",
                              FILE_MARK_CASES,
@@ -12808,17 +12849,17 @@ bool d_tests_arg_config_file_marks(void)
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e91(
+static void
+d_tests_arg_config_e91(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
@@ -12837,17 +12878,17 @@ void d_tests_arg_config_e91(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e92(
+static void
+d_tests_arg_config_e92(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
@@ -12866,17 +12907,17 @@ void d_tests_arg_config_e92(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e93(
+static void
+d_tests_arg_config_e93(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
@@ -12895,17 +12936,17 @@ void d_tests_arg_config_e93(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e94(
+static void
+d_tests_arg_config_e94(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
@@ -12924,17 +12965,17 @@ void d_tests_arg_config_e94(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e95(
+static void
+d_tests_arg_config_e95(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
@@ -12953,17 +12994,17 @@ void d_tests_arg_config_e95(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e104(
+static void
+d_tests_arg_config_e104(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
@@ -12982,17 +13023,17 @@ void d_tests_arg_config_e104(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e105(
+static void
+d_tests_arg_config_e105(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 "{}",
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  "{}",
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
@@ -13011,17 +13052,17 @@ void d_tests_arg_config_e105(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e98(
+static void
+d_tests_arg_config_e98(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 "E98x.cfg",
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  "E98x.cfg",
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
@@ -13040,17 +13081,17 @@ void d_tests_arg_config_e98(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e99(
+static void
+d_tests_arg_config_e99(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 "E99.cfg",
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  "E99.cfg",
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
@@ -13069,17 +13110,17 @@ void d_tests_arg_config_e99(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e109(
+static void
+d_tests_arg_config_e109(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
@@ -13102,17 +13143,17 @@ void d_tests_arg_config_e109(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e110(
+static void
+d_tests_arg_config_e110(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
@@ -13275,7 +13316,8 @@ take no value, or two.
   - an empty name before `{}` where the option may take two values, which leaves
     `{}` alone
 */
-bool d_tests_arg_config_file_named(void)
+bool
+d_tests_arg_config_file_named(void)
 {
     return d_tests_arg_cases("FILE_NAMED",
                              FILE_NAMED_CASES,
@@ -13299,25 +13341,25 @@ bool d_tests_arg_config_file_named(void)
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e89(
+static void
+d_tests_arg_config_e89(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
                                    config);
 
     struct dj_arg_command* const sub = d_tests_arg_make_subcommand(_run,
-                                                                  _app,
-                                                                  "sub");
+                                                                   _app,
+                                                                   "sub");
 
     d_arg_command_set_configurable(sub,
                                    true);
@@ -13327,9 +13369,9 @@ void d_tests_arg_config_e89(
                                   "--x");
 
     struct dj_arg_option* const y = d_tests_arg_make_option(_run,
-                                                           "y",
-                                                           sub,
-                                                           "--y");
+                                                            "y",
+                                                            sub,
+                                                            "--y");
 
     (void)d_arg_option_set_env_name(y,
                                     "DJ_CFG_E89");
@@ -13347,17 +13389,17 @@ void d_tests_arg_config_e89(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e96(
+static void
+d_tests_arg_config_e96(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
@@ -13378,17 +13420,17 @@ void d_tests_arg_config_e96(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e97(
+static void
+d_tests_arg_config_e97(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
@@ -13409,17 +13451,17 @@ void d_tests_arg_config_e97(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e106(
+static void
+d_tests_arg_config_e106(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
@@ -13531,7 +13573,8 @@ and the configuration option's variable of one letter, and set to nothing.
   - a variable of one letter naming a file of one
   - a variable set to nothing, and one set to `{}`
 */
-bool d_tests_arg_config_file_variables(void)
+bool
+d_tests_arg_config_file_variables(void)
 {
     return d_tests_arg_cases("FILE_VARIABLES",
                              FILE_VARIABLE_CASES,
@@ -13555,8 +13598,8 @@ bool d_tests_arg_config_file_variables(void)
  * @param[in] _name  the file's name, relative to the scratch directory.
  * @return whether it opened.
  */
-static
-bool d_tests_arg_config_readable(
+static bool
+d_tests_arg_config_readable(
     const char* _name
 )
 {
@@ -13581,8 +13624,8 @@ bool d_tests_arg_config_readable(
  * @param[in]     _content  what it holds.
  * @return whether it was made and its permissions taken.
  */
-static
-bool d_tests_arg_config_unreadable(
+static bool
+d_tests_arg_config_unreadable(
     struct dj_tests_arg_files* _scratch,
     const char*                _name,
     const char*                _content
@@ -13609,8 +13652,8 @@ bool d_tests_arg_config_unreadable(
  * @param[in]     _count    how many.
  * @return whether the run was made and kept what it made.
  */
-static
-bool d_tests_arg_config_permitted(
+static bool
+d_tests_arg_config_permitted(
     struct dj_arg_buffer* _out,
     const char*           _tag,
     const char*           _default,
@@ -13664,7 +13707,8 @@ root, or FILE_PERMISSIONS_DENIED, its run by a user who cannot.
   - a default file that cannot be read, skipped
   - both read where the process can read them
 */
-bool d_tests_arg_config_file_permissions(void)
+bool
+d_tests_arg_config_file_permissions(void)
 {
     // GIVEN
     //   constant: the arguments of the case whose file is given.
@@ -13675,7 +13719,7 @@ bool d_tests_arg_config_file_permissions(void)
 
     struct dj_tests_arg_files scratch = { 0 };
     struct dj_arg_buffer      written = D_ARG_BUFFER_INIT;
-    const bool               made    =
+    const bool                made    =
         ( (d_tests_arg_files_enter(&scratch))                       &&
           (d_tests_arg_config_unreadable(&scratch,
                                          "E107.cfg",
@@ -13683,11 +13727,11 @@ bool d_tests_arg_config_file_permissions(void)
           (d_tests_arg_config_unreadable(&scratch,
                                          "E108.cfg",
                                          "a=2\n")) );
-    const bool               denied  =
+    const bool                denied  =
         ( (made) &&
           (!d_tests_arg_config_readable("E107.cfg")) );
-    const bool               ran     =
-        ( (made)                                                     &&
+    const bool                ran     =
+        ( (made)                                                           &&
           (d_tests_arg_config_permitted(&written,
                                         "E107",
                                         NULL,
@@ -13698,14 +13742,14 @@ bool d_tests_arg_config_file_permissions(void)
                                         "E108.cfg",
                                         NULL,
                                         0u)) );
-    const bool               same    =
+    const bool                same    =
         d_tests_arg_same("FILE_PERMISSIONS",
                          d_arg_buffer_text(&written),
                          (denied)
                          ? FILE_PERMISSIONS_DENIED
                          : FILE_PERMISSIONS);
-    const bool               kept    = ( (written.failed == 0) &&
-                                         (!scratch.failed) );
+    const bool                kept    = ( (written.failed == 0) &&
+                                          (!scratch.failed) );
 
     // the permissions given back, so that every system removes the files
     (void)d_tests_arg_files_mode(&scratch,
@@ -13736,8 +13780,8 @@ bool d_tests_arg_config_file_permissions(void)
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e28(
+static void
+d_tests_arg_config_e28(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -13779,8 +13823,8 @@ void d_tests_arg_config_e28(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e29(
+static void
+d_tests_arg_config_e29(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -13791,8 +13835,8 @@ void d_tests_arg_config_e29(
                                   "--a");
 
     struct dj_arg_command* const sub = d_tests_arg_make_subcommand(_run,
-                                                                  _app,
-                                                                  "sub");
+                                                                   _app,
+                                                                   "sub");
 
     (void)d_tests_arg_make_option(_run,
                                   "x",
@@ -13811,8 +13855,8 @@ void d_tests_arg_config_e29(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e31(
+static void
+d_tests_arg_config_e31(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -13834,15 +13878,15 @@ void d_tests_arg_config_e31(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e57(
+static void
+d_tests_arg_config_e57(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_command* const sub = d_tests_arg_make_subcommand(_run,
-                                                                  _app,
-                                                                  "sub");
+                                                                   _app,
+                                                                   "sub");
 
     d_arg_command_set_configurable(sub,
                                    true);
@@ -13879,8 +13923,8 @@ void d_tests_arg_config_e57(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e69(
+static void
+d_tests_arg_config_e69(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -13891,9 +13935,9 @@ void d_tests_arg_config_e69(
                                   0u);
 
     struct dj_arg_option* const v = d_tests_arg_make_all(_run,
-                                                        "v",
-                                                        _app,
-                                                        "--v");
+                                                         "v",
+                                                         _app,
+                                                         "--v");
 
     d_arg_option_set_expected(v,
                               -1);
@@ -13914,16 +13958,16 @@ void d_tests_arg_config_e69(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e70(
+static void
+d_tests_arg_config_e70(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const a = d_tests_arg_make_option(_run,
-                                                           "a",
-                                                           _app,
-                                                           "--a");
+                                                            "a",
+                                                            _app,
+                                                            "--a");
 
     d_arg_option_set_configurable(a,
                                   false);
@@ -13941,8 +13985,8 @@ void d_tests_arg_config_e70(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e111(
+static void
+d_tests_arg_config_e111(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -13968,15 +14012,15 @@ void d_tests_arg_config_e111(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e112(
+static void
+d_tests_arg_config_e112(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_command* const s = d_tests_arg_make_subcommand(_run,
-                                                                _app,
-                                                                "s");
+                                                                 _app,
+                                                                 "s");
 
     d_arg_command_set_required(s,
                                true);
@@ -14000,8 +14044,8 @@ void d_tests_arg_config_e112(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e113(
+static void
+d_tests_arg_config_e113(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -14031,8 +14075,8 @@ void d_tests_arg_config_e113(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e114(
+static void
+d_tests_arg_config_e114(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -14094,7 +14138,8 @@ and without a parse before it.
     parse: not checked again
   - the root's pre-parse, parse-complete and final callbacks
 */
-bool d_tests_arg_config_streams(void)
+bool
+d_tests_arg_config_streams(void)
 {
     return d_tests_arg_steps("STREAMS",
                              STREAM_STEPS,
@@ -14116,17 +14161,17 @@ bool d_tests_arg_config_streams(void)
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e37(
+static void
+d_tests_arg_config_e37(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
@@ -14149,17 +14194,17 @@ void d_tests_arg_config_e37(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e71(
+static void
+d_tests_arg_config_e71(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
@@ -14182,17 +14227,17 @@ void d_tests_arg_config_e71(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e72(
+static void
+d_tests_arg_config_e72(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
@@ -14215,17 +14260,17 @@ void d_tests_arg_config_e72(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_e73(
+static void
+d_tests_arg_config_e73(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
@@ -14316,7 +14361,8 @@ to the first Ctrl-Z (ISSUES 15).
   - a Ctrl-Z, which ends the text on Windows
   - plain values and a section, the same everywhere
 */
-bool d_tests_arg_config_text_mode(void)
+bool
+d_tests_arg_config_text_mode(void)
 {
     // the transcript of the system: a file read as text on Windows
     const char* const expected = (D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID))
@@ -14343,15 +14389,15 @@ bool d_tests_arg_config_text_mode(void)
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_w01(
+static void
+d_tests_arg_config_w01(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const a = d_arg_command_add_option(_app,
-                                                            "--a",
-                                                            "first option");
+                                                             "--a",
+                                                             "first option");
 
     (void)d_tests_arg_watch_option(_run,
                                    "a",
@@ -14362,9 +14408,9 @@ void d_tests_arg_config_w01(
                                 "--b");
 
     struct dj_arg_option* const v = d_tests_arg_make_all(_run,
-                                                        "v",
-                                                        _app,
-                                                        "--v");
+                                                         "v",
+                                                         _app,
+                                                         "--v");
 
     d_arg_option_set_expected(v,
                               -1);
@@ -14395,24 +14441,24 @@ void d_tests_arg_config_w01(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_w02(
+static void
+d_tests_arg_config_w02(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const s = d_tests_arg_make_option(_run,
-                                                           "s",
-                                                           _app,
-                                                           "--s");
+                                                            "s",
+                                                            _app,
+                                                            "--s");
 
     (void)d_arg_option_set_default_text(s,
                                         "abc");
 
     struct dj_arg_option* const n = d_tests_arg_make_option(_run,
-                                                           "n",
-                                                           _app,
-                                                           "--n");
+                                                            "n",
+                                                            _app,
+                                                            "--n");
 
     (void)d_arg_option_set_default_text(n,
                                         "5");
@@ -14420,9 +14466,9 @@ void d_tests_arg_config_w02(
                               true);
 
     struct dj_arg_option* const r = d_tests_arg_make_option(_run,
-                                                           "r",
-                                                           _app,
-                                                           "--r");
+                                                            "r",
+                                                            _app,
+                                                            "--r");
 
     d_arg_option_set_required(r,
                               true);
@@ -14432,26 +14478,26 @@ void d_tests_arg_config_w02(
                                 "--f");
 
     struct dj_arg_option* const c = d_tests_arg_make_option(_run,
-                                                           "c",
-                                                           _app,
-                                                           "--c");
+                                                            "c",
+                                                            _app,
+                                                            "--c");
 
     d_arg_option_set_run_callback_for_default(c,
                                               true);
 
     struct dj_arg_option* const e = d_tests_arg_make_option(_run,
-                                                           "e",
-                                                           _app,
-                                                           "--e");
+                                                            "e",
+                                                            _app,
+                                                            "--e");
 
     d_arg_option_set_expected_range(e,
                                     0,
                                     1);
 
     struct dj_arg_option* const l = d_tests_arg_make_all(_run,
-                                                        "l",
-                                                        _app,
-                                                        "--l");
+                                                         "l",
+                                                         _app,
+                                                         "--l");
 
     d_arg_option_set_expected(l,
                               -1);
@@ -14480,8 +14526,8 @@ void d_tests_arg_config_w02(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_w10(
+static void
+d_tests_arg_config_w10(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -14500,9 +14546,9 @@ void d_tests_arg_config_w10(
                                 "--g{7}");
 
     struct dj_arg_option* const h = d_tests_arg_make_flag(_run,
-                                                         "h",
-                                                         _app,
-                                                         "--h{7}");
+                                                          "h",
+                                                          _app,
+                                                          "--h{7}");
 
     d_arg_option_set_disable_flag_override(h,
                                            true);
@@ -14537,8 +14583,8 @@ void d_tests_arg_config_w10(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_w11(
+static void
+d_tests_arg_config_w11(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -14549,9 +14595,9 @@ void d_tests_arg_config_w11(
                                   D_ARG_CONFIG_COMMENT_DEFAULTS);
 
     struct dj_arg_option* const s = d_tests_arg_make_option(_run,
-                                                           "s",
-                                                           _app,
-                                                           "--s");
+                                                            "s",
+                                                            _app,
+                                                            "--s");
 
     (void)d_arg_option_set_default_text(s,
                                         "abc");
@@ -14565,9 +14611,9 @@ void d_tests_arg_config_w11(
                                   "--g");
 
     struct dj_arg_option* const h = d_tests_arg_make_option(_run,
-                                                           "h",
-                                                           _app,
-                                                           "--h");
+                                                            "h",
+                                                            _app,
+                                                            "--h");
 
     d_arg_option_set_required(h,
                               true);
@@ -14598,25 +14644,25 @@ void d_tests_arg_config_w11(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_w14(
+static void
+d_tests_arg_config_w14(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const v = d_tests_arg_make_all(_run,
-                                                        "v",
-                                                        _app,
-                                                        "--v");
+                                                         "v",
+                                                         _app,
+                                                         "--v");
 
     d_arg_option_set_expected_range(v,
                                     0,
                                     10);
 
     struct dj_arg_option* const w = d_tests_arg_make_all(_run,
-                                                        "w",
-                                                        _app,
-                                                        "--w");
+                                                         "w",
+                                                         _app,
+                                                         "--w");
 
     d_arg_option_set_expected(w,
                               -1);
@@ -14643,8 +14689,8 @@ void d_tests_arg_config_w14(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_w15(
+static void
+d_tests_arg_config_w15(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -14655,9 +14701,9 @@ void d_tests_arg_config_w15(
                                   "pos");
 
     struct dj_arg_option* const only = d_tests_arg_make_option(_run,
-                                                              "only",
-                                                              _app,
-                                                              "--only");
+                                                               "only",
+                                                               _app,
+                                                               "--only");
 
     (void)d_arg_option_set_env_name(only,
                                     "ONLY_ENV");
@@ -14692,16 +14738,16 @@ void d_tests_arg_config_w15(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_w16(
+static void
+d_tests_arg_config_w16(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const n = d_tests_arg_make_option(_run,
-                                                           "n",
-                                                           _app,
-                                                           "--n");
+                                                            "n",
+                                                            _app,
+                                                            "--n");
 
     d_arg_option_set_expected(n,
                               -1);
@@ -14734,8 +14780,8 @@ void d_tests_arg_config_w16(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_w17(
+static void
+d_tests_arg_config_w17(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -14751,9 +14797,9 @@ void d_tests_arg_config_w17(
                                          NULL);
 
     struct dj_arg_option* const a = d_tests_arg_make_option(_run,
-                                                           "a",
-                                                           _app,
-                                                           "--a");
+                                                            "a",
+                                                            _app,
+                                                            "--a");
 
     (void)d_arg_option_set_default_text(a,
                                         "1");
@@ -14780,16 +14826,16 @@ void d_tests_arg_config_w17(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_w19(
+static void
+d_tests_arg_config_w19(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const t = d_tests_arg_make_option(_run,
-                                                           "t",
-                                                           _app,
-                                                           "--t");
+                                                            "t",
+                                                            _app,
+                                                            "--t");
 
     (void)d_arg_option_add_result(t,
                                   d_pack_text_from_cstr("1"),
@@ -14840,7 +14886,8 @@ d_tests_arg_config_write_basics
     options, a validated sum
   - values given to an option without a parse
 */
-bool d_tests_arg_config_write_basics(void)
+bool
+d_tests_arg_config_write_basics(void)
 {
     return d_tests_arg_steps("WRITE_BASICS",
                              WRITE_BASIC_STEPS,
@@ -14862,16 +14909,16 @@ bool d_tests_arg_config_write_basics(void)
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_w03(
+static void
+d_tests_arg_config_w03(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const s = d_tests_arg_make_all(_run,
-                                                        "s",
-                                                        _app,
-                                                        "--s");
+                                                         "s",
+                                                         _app,
+                                                         "--s");
 
     d_arg_option_set_expected(s,
                               -1);
@@ -14984,8 +15031,8 @@ void d_tests_arg_config_w03(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_w05(
+static void
+d_tests_arg_config_w05(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -15063,7 +15110,8 @@ d_tests_arg_config_write_text
   - names holding the characters that mark comments, quotes, arrays, sections
     and values
 */
-bool d_tests_arg_config_write_text(void)
+bool
+d_tests_arg_config_write_text(void)
 {
     return d_tests_arg_steps("WRITE_TEXT",
                              WRITE_TEXT_STEPS,
@@ -15085,8 +15133,8 @@ bool d_tests_arg_config_write_text(void)
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_w04(
+static void
+d_tests_arg_config_w04(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -15146,7 +15194,8 @@ d_tests_arg_config_write_long
   - one holding the triple quote that would end it
   - one beginning and ending with newlines
 */
-bool d_tests_arg_config_write_long(void)
+bool
+d_tests_arg_config_write_long(void)
 {
     return d_tests_arg_steps("WRITE_LONG",
                              WRITE_LONG_STEPS,
@@ -15168,8 +15217,8 @@ bool d_tests_arg_config_write_long(void)
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_w26(
+static void
+d_tests_arg_config_w26(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -15184,9 +15233,9 @@ void d_tests_arg_config_w26(
                                   "--l5");
 
     struct dj_arg_option* const l6 = d_tests_arg_make_all(_run,
-                                                         "l6",
-                                                         _app,
-                                                         "--l6");
+                                                          "l6",
+                                                          _app,
+                                                          "--l6");
 
     d_arg_option_set_expected(l6,
                               -1);
@@ -15232,7 +15281,8 @@ d_tests_arg_config_write_longer
   - a long value, and one ending in quotes, each on its line
   - a long value with a newline in a list
 */
-bool d_tests_arg_config_write_longer(void)
+bool
+d_tests_arg_config_write_longer(void)
 {
     return d_tests_arg_steps("WRITE_LONGER",
                              WRITE_LONGER_STEPS,
@@ -15254,16 +15304,16 @@ bool d_tests_arg_config_write_longer(void)
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_w09(
+static void
+d_tests_arg_config_w09(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const rev = d_tests_arg_make_all(_run,
-                                                          "rev",
-                                                          _app,
-                                                          "--rev");
+                                                           "rev",
+                                                           _app,
+                                                           "--rev");
 
     d_arg_option_set_expected(rev,
                               -1);
@@ -15271,9 +15321,9 @@ void d_tests_arg_config_w09(
                                          (int)D_ARG_MULTI_REVERSE);
 
     struct dj_arg_option* const sum = d_tests_arg_make_option(_run,
-                                                             "sum",
-                                                             _app,
-                                                             "--sum");
+                                                              "sum",
+                                                              _app,
+                                                              "--sum");
 
     d_arg_option_set_expected(sum,
                               -1);
@@ -15281,9 +15331,9 @@ void d_tests_arg_config_w09(
                                          (int)D_ARG_MULTI_SUM);
 
     struct dj_arg_option* const join = d_tests_arg_make_option(_run,
-                                                              "join",
-                                                              _app,
-                                                              "--join");
+                                                               "join",
+                                                               _app,
+                                                               "--join");
 
     d_arg_option_set_delimiter(join,
                                ',');
@@ -15291,17 +15341,17 @@ void d_tests_arg_config_w09(
                                          (int)D_ARG_MULTI_JOIN);
 
     struct dj_arg_option* const join0 = d_tests_arg_make_option(_run,
-                                                               "join0",
-                                                               _app,
-                                                               "--join0");
+                                                                "join0",
+                                                                _app,
+                                                                "--join0");
 
     d_arg_option_set_multi_option_policy(join0,
                                          (int)D_ARG_MULTI_JOIN);
 
     struct dj_arg_option* const joinbad = d_tests_arg_make_option(_run,
-                                                                 "joinbad",
-                                                                 _app,
-                                                                 "--joinbad");
+                                                                  "joinbad",
+                                                                  _app,
+                                                                  "--joinbad");
 
     d_arg_option_set_delimiter(joinbad,
                                ',');
@@ -15309,17 +15359,17 @@ void d_tests_arg_config_w09(
                                          (int)D_ARG_MULTI_JOIN);
 
     struct dj_arg_option* const first = d_tests_arg_make_option(_run,
-                                                               "first",
-                                                               _app,
-                                                               "--first");
+                                                                "first",
+                                                                _app,
+                                                                "--first");
 
     d_arg_option_set_multi_option_policy(first,
                                          (int)D_ARG_MULTI_TAKE_FIRST);
 
     struct dj_arg_option* const last = d_tests_arg_make_option(_run,
-                                                              "last",
-                                                              _app,
-                                                              "--last");
+                                                               "last",
+                                                               _app,
+                                                               "--last");
 
     d_arg_option_set_multi_option_policy(last,
                                          (int)D_ARG_MULTI_TAKE_LAST);
@@ -15348,16 +15398,16 @@ void d_tests_arg_config_w09(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_w23(
+static void
+d_tests_arg_config_w23(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const j = d_tests_arg_make_option(_run,
-                                                           "j",
-                                                           _app,
-                                                           "--j");
+                                                            "j",
+                                                            _app,
+                                                            "--j");
 
     d_arg_option_set_delimiter(j,
                                ',');
@@ -15365,9 +15415,9 @@ void d_tests_arg_config_w23(
                                          (int)D_ARG_MULTI_JOIN);
 
     struct dj_arg_option* const k = d_tests_arg_make_option(_run,
-                                                           "k",
-                                                           _app,
-                                                           "--k");
+                                                            "k",
+                                                            _app,
+                                                            "--k");
 
     d_arg_option_set_delimiter(k,
                                ',');
@@ -15375,9 +15425,9 @@ void d_tests_arg_config_w23(
                                          (int)D_ARG_MULTI_JOIN);
 
     struct dj_arg_option* const m = d_tests_arg_make_option(_run,
-                                                           "m",
-                                                           _app,
-                                                           "--m");
+                                                            "m",
+                                                            _app,
+                                                            "--m");
 
     d_arg_option_set_delimiter(m,
                                ',');
@@ -15385,9 +15435,9 @@ void d_tests_arg_config_w23(
                                          (int)D_ARG_MULTI_JOIN);
 
     struct dj_arg_option* const s = d_tests_arg_make_option(_run,
-                                                           "s",
-                                                           _app,
-                                                           "--s");
+                                                            "s",
+                                                            _app,
+                                                            "--s");
 
     d_arg_option_set_expected(s,
                               -1);
@@ -15433,7 +15483,8 @@ d_tests_arg_config_write_policies
   - a join whose values hold the delimiter, or are empty, written as given; a
     sum of what is not a number
 */
-bool d_tests_arg_config_write_policies(void)
+bool
+d_tests_arg_config_write_policies(void)
 {
     return d_tests_arg_steps("WRITE_POLICIES",
                              WRITE_POLICY_STEPS,
@@ -15455,8 +15506,8 @@ bool d_tests_arg_config_write_policies(void)
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_w06(
+static void
+d_tests_arg_config_w06(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -15467,8 +15518,8 @@ void d_tests_arg_config_w06(
                                   "--a");
 
     struct dj_arg_command* const sub = d_arg_command_add_subcommand(_app,
-                                                                   "sub",
-                                                                   "the sub");
+                                                                    "sub",
+                                                                    "the sub");
 
     (void)d_tests_arg_watch_command(_run,
                                     "sub",
@@ -15479,8 +15530,8 @@ void d_tests_arg_config_w06(
                                   "--x");
 
     struct dj_arg_command* const deep = d_tests_arg_make_subcommand(_run,
-                                                                   sub,
-                                                                   "deep");
+                                                                    sub,
+                                                                    "deep");
 
     (void)d_tests_arg_make_option(_run,
                                   "y",
@@ -15488,12 +15539,12 @@ void d_tests_arg_config_w06(
                                   "--y");
 
     struct dj_arg_command* const idle = d_tests_arg_make_subcommand(_run,
-                                                                   _app,
-                                                                   "idle");
+                                                                    _app,
+                                                                    "idle");
     struct dj_arg_option* const  z    = d_tests_arg_make_option(_run,
-                                                               "z",
-                                                               idle,
-                                                               "--z");
+                                                                "z",
+                                                                idle,
+                                                                "--z");
 
     (void)d_arg_option_set_default_text(z,
                                         "zz");
@@ -15520,8 +15571,8 @@ void d_tests_arg_config_w06(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_w07(
+static void
+d_tests_arg_config_w07(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -15532,8 +15583,8 @@ void d_tests_arg_config_w07(
                                   "--a");
 
     struct dj_arg_command* const sub = d_arg_command_add_subcommand(_app,
-                                                                   "sub",
-                                                                   "the sub");
+                                                                    "sub",
+                                                                    "the sub");
 
     (void)d_tests_arg_watch_command(_run,
                                     "sub",
@@ -15545,9 +15596,10 @@ void d_tests_arg_config_w07(
                                   sub,
                                   "--x");
 
-    struct dj_arg_command* const deep = d_arg_command_add_subcommand(sub,
-                                                                    "deep",
-                                                                    "the deep");
+    struct dj_arg_command* const deep =
+        d_arg_command_add_subcommand(sub,
+                                     "deep",
+                                     "the deep");
 
     (void)d_tests_arg_watch_command(_run,
                                     "deep",
@@ -15560,8 +15612,8 @@ void d_tests_arg_config_w07(
                                   "--y");
 
     struct dj_arg_command* const plain = d_tests_arg_make_subcommand(_run,
-                                                                    _app,
-                                                                    "plain");
+                                                                     _app,
+                                                                     "plain");
 
     (void)d_tests_arg_make_option(_run,
                                   "p",
@@ -15590,30 +15642,30 @@ void d_tests_arg_config_w07(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_w18(
+static void
+d_tests_arg_config_w18(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_command* const a = d_tests_arg_make_subcommand(_run,
-                                                                _app,
-                                                                "a");
+                                                                 _app,
+                                                                 "a");
     struct dj_arg_option* const  x = d_tests_arg_make_option(_run,
-                                                            "x",
-                                                            a,
-                                                            "--x");
+                                                             "x",
+                                                             a,
+                                                             "--x");
 
     (void)d_arg_option_set_default_text(x,
                                         "1");
 
     struct dj_arg_command* const b = d_tests_arg_make_subcommand(_run,
-                                                                _app,
-                                                                "b");
+                                                                 _app,
+                                                                 "b");
     struct dj_arg_option* const  y = d_tests_arg_make_option(_run,
-                                                            "y",
-                                                            b,
-                                                            "--y");
+                                                             "y",
+                                                             b,
+                                                             "--y");
 
     (void)d_arg_option_set_default_text(y,
                                         "2");
@@ -15644,18 +15696,18 @@ void d_tests_arg_config_w18(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_w21(
+static void
+d_tests_arg_config_w21(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_command* const grp   = d_tests_arg_make_group(_run,
-                                                               _app,
-                                                               "grp");
+                                                                _app,
+                                                                "grp");
     struct dj_arg_command* const insub = d_tests_arg_make_subcommand(_run,
-                                                                    grp,
-                                                                    "insub");
+                                                                     grp,
+                                                                     "insub");
 
     d_arg_command_set_configurable(insub,
                                    true);
@@ -15704,7 +15756,8 @@ d_tests_arg_config_write_commands
   - subcommands not used, written by the modes for defaults
   - a configurable subcommand inside an option group
 */
-bool d_tests_arg_config_write_commands(void)
+bool
+d_tests_arg_config_write_commands(void)
 {
     return d_tests_arg_steps("WRITE_COMMANDS",
                              WRITE_COMMAND_STEPS,
@@ -15726,26 +15779,27 @@ bool d_tests_arg_config_write_commands(void)
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_w08(
+static void
+d_tests_arg_config_w08(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
-    struct dj_arg_command* const grp = d_arg_command_add_option_group(_app,
-                                                                     "grp",
-                                                                     "grouped");
+    struct dj_arg_command* const grp =
+        d_arg_command_add_option_group(_app,
+                                       "grp",
+                                       "grouped");
     struct dj_arg_option* const  gx  = d_arg_command_add_option(grp,
-                                                               "--gx",
-                                                               "gx option");
+                                                                "--gx",
+                                                                "gx option");
 
     (void)d_tests_arg_watch_option(_run,
                                    "gx",
                                    gx);
 
     struct dj_arg_command* const plus = d_arg_command_add_option_group(_app,
-                                                                      "+plus",
-                                                                      NULL);
+                                                                       "+plus",
+                                                                       NULL);
 
     (void)d_tests_arg_make_option(_run,
                                   "hx",
@@ -15753,25 +15807,25 @@ void d_tests_arg_config_w08(
                                   "--hx");
 
     struct dj_arg_option* const top = d_tests_arg_make_option(_run,
-                                                             "top",
-                                                             _app,
-                                                             "--top");
+                                                              "top",
+                                                              _app,
+                                                              "--top");
 
     (void)d_arg_option_set_group(top,
                                  "Other");
 
     struct dj_arg_option* const top2 = d_tests_arg_make_option(_run,
-                                                              "top2",
-                                                              _app,
-                                                              "--top2");
+                                                               "top2",
+                                                               _app,
+                                                               "--top2");
 
     (void)d_arg_option_set_group(top2,
                                  "Other");
 
     struct dj_arg_option* const hid = d_tests_arg_make_option(_run,
-                                                             "hid",
-                                                             _app,
-                                                             "--hid");
+                                                              "hid",
+                                                              _app,
+                                                              "--hid");
 
     (void)d_arg_option_set_group(hid,
                                  "");
@@ -15802,8 +15856,8 @@ void d_tests_arg_config_w08(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_w13(
+static void
+d_tests_arg_config_w13(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -15812,19 +15866,20 @@ void d_tests_arg_config_w13(
                                         "line1\nline2\r\nline3");
 
     struct dj_arg_option* const a = d_arg_command_add_option(_app,
-                                                            "--a",
-                                                            "a\nb");
+                                                             "--a",
+                                                             "a\nb");
 
     (void)d_tests_arg_watch_option(_run,
                                    "a",
                                    a);
 
-    struct dj_arg_command* const grp = d_arg_command_add_option_group(_app,
-                                                                     "grp",
-                                                                     "g\ndesc");
+    struct dj_arg_command* const grp =
+        d_arg_command_add_option_group(_app,
+                                       "grp",
+                                       "g\ndesc");
     struct dj_arg_option* const  b   = d_arg_command_add_option(grp,
-                                                               "--b",
-                                                               "bdesc");
+                                                                "--b",
+                                                                "bdesc");
 
     (void)d_tests_arg_watch_option(_run,
                                    "b",
@@ -15852,8 +15907,8 @@ void d_tests_arg_config_w13(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_w22(
+static void
+d_tests_arg_config_w22(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -15913,7 +15968,8 @@ descriptions over lines.
   - descriptions holding newlines
   - a nameless subcommand's option
 */
-bool d_tests_arg_config_write_groups(void)
+bool
+d_tests_arg_config_write_groups(void)
 {
     return d_tests_arg_steps("WRITE_GROUPS",
                              WRITE_GROUP_STEPS,
@@ -15935,8 +15991,8 @@ bool d_tests_arg_config_write_groups(void)
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_w12(
+static void
+d_tests_arg_config_w12(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -15947,9 +16003,9 @@ void d_tests_arg_config_w12(
                                   0u);
 
     struct dj_arg_option* const v = d_tests_arg_make_all(_run,
-                                                        "v",
-                                                        _app,
-                                                        "--v");
+                                                         "v",
+                                                         _app,
+                                                         "--v");
 
     d_arg_option_set_expected(v,
                               -1);
@@ -15959,8 +16015,8 @@ void d_tests_arg_config_w12(
                                   "--s");
 
     struct dj_arg_command* const sub = d_tests_arg_make_subcommand(_run,
-                                                                  _app,
-                                                                  "sub");
+                                                                   _app,
+                                                                   "sub");
 
     d_arg_command_set_configurable(sub,
                                    true);
@@ -15991,8 +16047,8 @@ void d_tests_arg_config_w12(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_w25(
+static void
+d_tests_arg_config_w25(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -16001,8 +16057,8 @@ void d_tests_arg_config_w25(
                                         _app);
 
     struct dj_arg_option* const v = d_arg_command_add_option(_app,
-                                                            "--v",
-                                                            "values");
+                                                             "--v",
+                                                             "values");
 
     (void)d_tests_arg_watch_option(_run,
                                    "v",
@@ -16029,8 +16085,8 @@ void d_tests_arg_config_w25(
                                   "--p/q<r>");
 
     struct dj_arg_command* const sub = d_arg_command_add_subcommand(_app,
-                                                                   "sub",
-                                                                   "a sub");
+                                                                    "sub",
+                                                                    "a sub");
 
     (void)d_tests_arg_watch_command(_run,
                                     "sub",
@@ -16041,8 +16097,8 @@ void d_tests_arg_config_w25(
                                   "--x");
 
     struct dj_arg_command* const deep = d_tests_arg_make_subcommand(_run,
-                                                                   sub,
-                                                                   "deep");
+                                                                    sub,
+                                                                    "deep");
 
     d_arg_command_set_configurable(deep,
                                    true);
@@ -16089,7 +16145,8 @@ d_tests_arg_config_write_formats
   - characters of the caller's marking comments, values, arrays, quotes and
     sections, in values, names and a section
 */
-bool d_tests_arg_config_write_formats(void)
+bool
+d_tests_arg_config_write_formats(void)
 {
     return d_tests_arg_steps("WRITE_FORMATS",
                              WRITE_FORMAT_STEPS,
@@ -16111,8 +16168,8 @@ bool d_tests_arg_config_write_formats(void)
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_w24(
+static void
+d_tests_arg_config_w24(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -16123,8 +16180,8 @@ void d_tests_arg_config_w24(
                                   "--a");
 
     struct dj_arg_command* const sub = d_tests_arg_make_subcommand(_run,
-                                                                  _app,
-                                                                  "sub");
+                                                                   _app,
+                                                                   "sub");
 
     d_arg_command_set_configurable(sub,
                                    true);
@@ -16134,8 +16191,8 @@ void d_tests_arg_config_w24(
                                   "--x");
 
     struct dj_arg_command* const plain = d_tests_arg_make_subcommand(_run,
-                                                                    _app,
-                                                                    "plain");
+                                                                     _app,
+                                                                     "plain");
 
     (void)d_tests_arg_make_option(_run,
                                   "p",
@@ -16164,8 +16221,8 @@ void d_tests_arg_config_w24(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_w27(
+static void
+d_tests_arg_config_w27(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -16176,8 +16233,8 @@ void d_tests_arg_config_w27(
                                   "--a");
 
     struct dj_arg_command* const pg = d_arg_command_add_option_group(_app,
-                                                                    "+pg",
-                                                                    NULL);
+                                                                     "+pg",
+                                                                     NULL);
 
     (void)d_tests_arg_make_option(_run,
                                   "p",
@@ -16185,8 +16242,8 @@ void d_tests_arg_config_w27(
                                   "--p");
 
     struct dj_arg_command* const grp = d_tests_arg_make_group(_run,
-                                                             _app,
-                                                             "grp");
+                                                              _app,
+                                                              "grp");
 
     (void)d_tests_arg_make_option(_run,
                                   "g",
@@ -16194,8 +16251,8 @@ void d_tests_arg_config_w27(
                                   "--g");
 
     struct dj_arg_command* const nl = d_arg_command_add_subcommand(_app,
-                                                                  "",
-                                                                  "nl");
+                                                                   "",
+                                                                   "nl");
 
     (void)d_tests_arg_make_option(_run,
                                   "n",
@@ -16241,7 +16298,8 @@ a nameless subcommand.
   - a prefix through an option group, one shown with its parent, and a nameless
     subcommand
 */
-bool d_tests_arg_config_write_prefix(void)
+bool
+d_tests_arg_config_write_prefix(void)
 {
     return d_tests_arg_steps("WRITE_PREFIX",
                              WRITE_PREFIX_STEPS,
@@ -16263,8 +16321,8 @@ bool d_tests_arg_config_write_prefix(void)
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_w28(
+static void
+d_tests_arg_config_w28(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -16383,7 +16441,8 @@ binary string.
   - numbers in other bases holding a zero, and digits their base does not have
   - a control character first, and one quote or backslash alone
 */
-bool d_tests_arg_config_write_values(void)
+bool
+d_tests_arg_config_write_values(void)
 {
     return d_tests_arg_steps("WRITE_VALUES",
                              WRITE_VALUE_STEPS,
@@ -16405,8 +16464,8 @@ bool d_tests_arg_config_write_values(void)
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_w29(
+static void
+d_tests_arg_config_w29(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -16460,7 +16519,8 @@ holding quotes.
   - a value of 100 bytes needing escapes, still in quotes
   - a long one holding single quotes and pairs of them, as a literal
 */
-bool d_tests_arg_config_write_quoting(void)
+bool
+d_tests_arg_config_write_quoting(void)
 {
     return d_tests_arg_steps("WRITE_QUOTING",
                              WRITE_QUOTING_STEPS,
@@ -16482,8 +16542,8 @@ bool d_tests_arg_config_write_quoting(void)
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_w44(
+static void
+d_tests_arg_config_w44(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -16543,7 +16603,8 @@ as binary strings.
   - the triple quote starting a value, and ending one
   - the triple quote in a value with nothing that does not print
 */
-bool d_tests_arg_config_write_triples(void)
+bool
+d_tests_arg_config_write_triples(void)
 {
     return d_tests_arg_steps("WRITE_TRIPLES",
                              WRITE_TRIPLE_STEPS,
@@ -16565,8 +16626,8 @@ bool d_tests_arg_config_write_triples(void)
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_w30(
+static void
+d_tests_arg_config_w30(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -16606,8 +16667,8 @@ void d_tests_arg_config_w30(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_w31(
+static void
+d_tests_arg_config_w31(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -16665,7 +16726,8 @@ arrays are not.
   - names in brackets, and half in them, for a format whose arrays are in
     parentheses
 */
-bool d_tests_arg_config_write_names(void)
+bool
+d_tests_arg_config_write_names(void)
 {
     return d_tests_arg_steps("WRITE_NAMES",
                              WRITE_NAME_STEPS,
@@ -16687,8 +16749,8 @@ bool d_tests_arg_config_write_names(void)
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_w32(
+static void
+d_tests_arg_config_w32(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -16739,17 +16801,17 @@ void d_tests_arg_config_w32(
                                          (int)D_ARG_MULTI_TAKE_ALL);
 
     struct dj_arg_option* const x5 = d_tests_arg_make_flag(_run,
-                                                          "x5",
-                                                          _app,
-                                                          "--x5,--f5{false}");
+                                                           "x5",
+                                                           _app,
+                                                           "--x5,--f5{false}");
 
     d_arg_option_set_disable_flag_override(x5,
                                            true);
 
     struct dj_arg_option* const o = d_tests_arg_make_option(_run,
-                                                           "o",
-                                                           _app,
-                                                           "--o");
+                                                            "o",
+                                                            _app,
+                                                            "--o");
 
     d_arg_option_set_disable_flag_override(o,
                                            true);
@@ -16794,7 +16856,8 @@ d_tests_arg_config_write_flags
     Sum and TakeAll; one whose default is false
   - an option refusing an override, which has no names to read it
 */
-bool d_tests_arg_config_write_flags(void)
+bool
+d_tests_arg_config_write_flags(void)
 {
     return d_tests_arg_steps("WRITE_FLAGS",
                              WRITE_FLAG_STEPS,
@@ -16816,16 +16879,16 @@ bool d_tests_arg_config_write_flags(void)
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_w33(
+static void
+d_tests_arg_config_w33(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const r1 = d_tests_arg_make_option(_run,
-                                                            "r1",
-                                                            _app,
-                                                            "--r1");
+                                                             "r1",
+                                                             _app,
+                                                             "--r1");
 
     d_arg_option_set_expected_range(r1,
                                     1,
@@ -16834,9 +16897,9 @@ void d_tests_arg_config_w33(
                                          (int)D_ARG_MULTI_REVERSE);
 
     struct dj_arg_option* const r2 = d_tests_arg_make_option(_run,
-                                                            "r2",
-                                                            _app,
-                                                            "--r2");
+                                                             "r2",
+                                                             _app,
+                                                             "--r2");
 
     d_arg_option_set_expected(r2,
                               2);
@@ -16877,7 +16940,8 @@ d_tests_arg_config_write_orders
   Tests the following:
   - three values of an option taking one to three, and two of one taking two
 */
-bool d_tests_arg_config_write_orders(void)
+bool
+d_tests_arg_config_write_orders(void)
 {
     return d_tests_arg_steps("WRITE_ORDERS",
                              WRITE_ORDER_STEPS,
@@ -16899,16 +16963,16 @@ bool d_tests_arg_config_write_orders(void)
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_w34(
+static void
+d_tests_arg_config_w34(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const s1 = d_tests_arg_make_option(_run,
-                                                            "s1",
-                                                            _app,
-                                                            "--s1");
+                                                             "s1",
+                                                             _app,
+                                                             "--s1");
 
     d_arg_option_set_expected(s1,
                               -1);
@@ -16916,9 +16980,9 @@ void d_tests_arg_config_w34(
                                          (int)D_ARG_MULTI_SUM);
 
     struct dj_arg_option* const s2 = d_tests_arg_make_option(_run,
-                                                            "s2",
-                                                            _app,
-                                                            "--s2");
+                                                             "s2",
+                                                             _app,
+                                                             "--s2");
 
     d_arg_option_set_expected(s2,
                               -1);
@@ -16926,9 +16990,9 @@ void d_tests_arg_config_w34(
                                          (int)D_ARG_MULTI_SUM);
 
     struct dj_arg_option* const s3 = d_tests_arg_make_option(_run,
-                                                            "s3",
-                                                            _app,
-                                                            "--s3");
+                                                             "s3",
+                                                             _app,
+                                                             "--s3");
 
     d_arg_option_set_expected(s3,
                               -1);
@@ -16936,9 +17000,9 @@ void d_tests_arg_config_w34(
                                          (int)D_ARG_MULTI_SUM);
 
     struct dj_arg_option* const s4 = d_tests_arg_make_option(_run,
-                                                            "s4",
-                                                            _app,
-                                                            "--s4");
+                                                             "s4",
+                                                             _app,
+                                                             "--s4");
 
     d_arg_option_set_expected(s4,
                               -1);
@@ -16946,7 +17010,7 @@ void d_tests_arg_config_w34(
                                          (int)D_ARG_MULTI_SUM);
 
     struct dj_arg_validator range = d_arg_validator_range_long(0,
-                                                              5);
+                                                               5);
 
     d_arg_validator_set_application_index(&range,
                                           0);
@@ -17019,7 +17083,8 @@ d_tests_arg_config_write_sums
   - a validator refusing it with a message of one character
   - a transformation, given two values and one
 */
-bool d_tests_arg_config_write_sums(void)
+bool
+d_tests_arg_config_write_sums(void)
 {
     return d_tests_arg_steps("WRITE_SUMS",
                              WRITE_SUM_STEPS,
@@ -17041,16 +17106,16 @@ bool d_tests_arg_config_write_sums(void)
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_w35(
+static void
+d_tests_arg_config_w35(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const j1 = d_tests_arg_make_option(_run,
-                                                            "j1",
-                                                            _app,
-                                                            "--j1");
+                                                             "j1",
+                                                             _app,
+                                                             "--j1");
 
     d_arg_option_set_delimiter(j1,
                                ',');
@@ -17058,9 +17123,9 @@ void d_tests_arg_config_w35(
                                          (int)D_ARG_MULTI_JOIN);
 
     struct dj_arg_option* const j2 = d_tests_arg_make_option(_run,
-                                                            "j2",
-                                                            _app,
-                                                            "--j2");
+                                                             "j2",
+                                                             _app,
+                                                             "--j2");
 
     d_arg_option_set_delimiter(j2,
                                ',');
@@ -17068,9 +17133,9 @@ void d_tests_arg_config_w35(
                                          (int)D_ARG_MULTI_JOIN);
 
     struct dj_arg_option* const j3 = d_tests_arg_make_option(_run,
-                                                            "j3",
-                                                            _app,
-                                                            "--j3");
+                                                             "j3",
+                                                             _app,
+                                                             "--j3");
 
     d_arg_option_set_delimiter(j3,
                                ',');
@@ -17078,9 +17143,9 @@ void d_tests_arg_config_w35(
                                          (int)D_ARG_MULTI_JOIN);
 
     struct dj_arg_option* const j4 = d_tests_arg_make_option(_run,
-                                                            "j4",
-                                                            _app,
-                                                            "--j4");
+                                                             "j4",
+                                                             _app,
+                                                             "--j4");
 
     d_arg_option_set_delimiter(j4,
                                ',');
@@ -17088,16 +17153,16 @@ void d_tests_arg_config_w35(
                                          (int)D_ARG_MULTI_JOIN);
 
     struct dj_arg_option* const j5 = d_tests_arg_make_option(_run,
-                                                            "j5",
-                                                            _app,
-                                                            "--j5");
+                                                             "j5",
+                                                             _app,
+                                                             "--j5");
 
     d_arg_option_set_multi_option_policy(j5,
                                          (int)D_ARG_MULTI_JOIN);
 
     struct dj_arg_validator one = d_arg_validator_custom(d_tests_arg_config_one,
-                                                        NULL,
-                                                        "one");
+                                                         NULL,
+                                                         "one");
 
     (void)d_arg_option_transform(j5,
                                  one,
@@ -17105,9 +17170,9 @@ void d_tests_arg_config_w35(
                                  NULL);
 
     struct dj_arg_option* const j6 = d_tests_arg_make_option(_run,
-                                                            "j6",
-                                                            _app,
-                                                            "--j6");
+                                                             "j6",
+                                                             _app,
+                                                             "--j6");
 
     d_arg_option_set_delimiter(j6,
                                ',');
@@ -17138,32 +17203,32 @@ void d_tests_arg_config_w35(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_w36(
+static void
+d_tests_arg_config_w36(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const j = d_tests_arg_make_option(_run,
-                                                           "j",
-                                                           _app,
-                                                           "--j");
+                                                            "j",
+                                                            _app,
+                                                            "--j");
 
     d_arg_option_set_multi_option_policy(j,
                                          (int)D_ARG_MULTI_JOIN);
 
     struct dj_arg_option* const j2 = d_tests_arg_make_option(_run,
-                                                            "j2",
-                                                            _app,
-                                                            "--j2");
+                                                             "j2",
+                                                             _app,
+                                                             "--j2");
 
     d_arg_option_set_multi_option_policy(j2,
                                          (int)D_ARG_MULTI_JOIN);
 
     struct dj_arg_option* const j3 = d_tests_arg_make_option(_run,
-                                                            "j3",
-                                                            _app,
-                                                            "--j3");
+                                                             "j3",
+                                                             _app,
+                                                             "--j3");
 
     d_arg_option_set_multi_option_policy(j3,
                                          (int)D_ARG_MULTI_JOIN);
@@ -17216,7 +17281,8 @@ value transformed.
   - delimiters set after the parse, which the joined values hold: as often as
     values were given, first, and last
 */
-bool d_tests_arg_config_write_joins(void)
+bool
+d_tests_arg_config_write_joins(void)
 {
     return d_tests_arg_steps("WRITE_JOINS",
                              WRITE_JOIN_STEPS,
@@ -17238,24 +17304,24 @@ bool d_tests_arg_config_write_joins(void)
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_w37(
+static void
+d_tests_arg_config_w37(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const v = d_tests_arg_make_option(_run,
-                                                           "v",
-                                                           _app,
-                                                           "--v");
+                                                            "v",
+                                                            _app,
+                                                            "--v");
 
     (void)d_arg_option_set_default_text(v,
                                         "{}");
 
     struct dj_arg_option* const w = d_tests_arg_make_option(_run,
-                                                           "w",
-                                                           _app,
-                                                           "--w");
+                                                            "w",
+                                                            _app,
+                                                            "--w");
 
     (void)d_arg_option_set_default_text(w,
                                         "[{},%%]");
@@ -17263,9 +17329,9 @@ void d_tests_arg_config_w37(
                               -1);
 
     struct dj_arg_option* const z = d_tests_arg_make_option(_run,
-                                                           "z",
-                                                           _app,
-                                                           "--z");
+                                                            "z",
+                                                            _app,
+                                                            "--z");
 
     (void)d_arg_option_set_default_text(z,
                                         "{},%%");
@@ -17275,17 +17341,17 @@ void d_tests_arg_config_w37(
                               -1);
 
     struct dj_arg_option* const u = d_tests_arg_make_option(_run,
-                                                           "u",
-                                                           _app,
-                                                           "--u");
+                                                            "u",
+                                                            _app,
+                                                            "--u");
 
     (void)d_arg_option_set_default_text(u,
                                         "[{},\"\"]");
 
     struct dj_arg_option* const e = d_tests_arg_make_option(_run,
-                                                           "e",
-                                                           _app,
-                                                           "--e");
+                                                            "e",
+                                                            _app,
+                                                            "--e");
 
     d_arg_option_set_expected_range(e,
                                     0,
@@ -17294,9 +17360,9 @@ void d_tests_arg_config_w37(
                                         "{}");
 
     struct dj_arg_option* const f = d_tests_arg_make_option(_run,
-                                                           "f",
-                                                           _app,
-                                                           "--f");
+                                                            "f",
+                                                            _app,
+                                                            "--f");
 
     d_arg_option_set_expected_range(f,
                                     0,
@@ -17318,16 +17384,16 @@ void d_tests_arg_config_w37(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_w38(
+static void
+d_tests_arg_config_w38(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const v = d_tests_arg_make_option(_run,
-                                                           "v",
-                                                           _app,
-                                                           "--v");
+                                                            "v",
+                                                            _app,
+                                                            "--v");
 
     (void)d_arg_option_set_default_text(v,
                                         "[{},x]");
@@ -17348,16 +17414,16 @@ void d_tests_arg_config_w38(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_w45(
+static void
+d_tests_arg_config_w45(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const k = d_tests_arg_make_option(_run,
-                                                           "k",
-                                                           _app,
-                                                           "--k");
+                                                            "k",
+                                                            _app,
+                                                            "--k");
 
     d_arg_option_set_delimiter(k,
                                ',');
@@ -17380,16 +17446,16 @@ void d_tests_arg_config_w45(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_w46(
+static void
+d_tests_arg_config_w46(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const k = d_tests_arg_make_option(_run,
-                                                           "k",
-                                                           _app,
-                                                           "--k");
+                                                            "k",
+                                                            _app,
+                                                            "--k");
 
     d_arg_option_set_delimiter(k,
                                ',');
@@ -17432,7 +17498,8 @@ only the delimiter.
   - a default of only the delimiter, which splits into no values: nothing
     written where every value is kept, and refused where one is needed
 */
-bool d_tests_arg_config_write_defaults(void)
+bool
+d_tests_arg_config_write_defaults(void)
 {
     return d_tests_arg_steps("WRITE_DEFAULTS",
                              WRITE_DEFAULT_STEPS,
@@ -17454,15 +17521,15 @@ bool d_tests_arg_config_write_defaults(void)
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_w39(
+static void
+d_tests_arg_config_w39(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const a = d_arg_command_add_option(_app,
-                                                            "--a",
-                                                            "adesc");
+                                                             "--a",
+                                                             "adesc");
 
     (void)d_tests_arg_watch_option(_run,
                                    "a",
@@ -17471,11 +17538,11 @@ void d_tests_arg_config_w39(
                                  "G");
 
     struct dj_arg_command* const h = d_arg_command_add_option_group(_app,
-                                                                   "H",
-                                                                   "hdesc");
+                                                                    "H",
+                                                                    "hdesc");
     struct dj_arg_option* const  b = d_arg_command_add_option(h,
-                                                             "--b",
-                                                             "bdesc");
+                                                              "--b",
+                                                              "bdesc");
 
     (void)d_tests_arg_watch_option(_run,
                                    "b",
@@ -17503,8 +17570,8 @@ void d_tests_arg_config_w39(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_w40(
+static void
+d_tests_arg_config_w40(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -17514,9 +17581,9 @@ void d_tests_arg_config_w40(
                                       NULL);
 
     struct dj_arg_option* const a = d_tests_arg_make_option(_run,
-                                                           "a",
-                                                           _app,
-                                                           "--a");
+                                                            "a",
+                                                            _app,
+                                                            "--a");
 
     (void)d_arg_option_set_group(a,
                                  "G");
@@ -17526,9 +17593,9 @@ void d_tests_arg_config_w40(
                                   "--b");
 
     struct dj_arg_option* const c = d_tests_arg_make_option(_run,
-                                                           "c",
-                                                           _app,
-                                                           "--c");
+                                                            "c",
+                                                            _app,
+                                                            "--c");
 
     (void)d_arg_option_set_group(c,
                                  "G");
@@ -17555,19 +17622,19 @@ void d_tests_arg_config_w40(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_w41(
+static void
+d_tests_arg_config_w41(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_command* const og = d_arg_command_add_option_group(_app,
-                                                                    "og",
-                                                                    "ogdesc");
+                                                                     "og",
+                                                                     "ogdesc");
     struct dj_arg_option* const  x  = d_tests_arg_make_option(_run,
-                                                             "x",
-                                                             og,
-                                                             "--x");
+                                                              "x",
+                                                              og,
+                                                              "--x");
 
     (void)d_arg_option_set_default_text(x,
                                         "7");
@@ -17598,18 +17665,18 @@ void d_tests_arg_config_w41(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_w42(
+static void
+d_tests_arg_config_w42(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_command* const s = d_tests_arg_make_subcommand(_run,
-                                                                _app,
-                                                                "s");
+                                                                 _app,
+                                                                 "s");
     struct dj_arg_command* const t = d_tests_arg_make_subcommand(_run,
-                                                                s,
-                                                                "t");
+                                                                 s,
+                                                                 "t");
 
     d_arg_command_set_configurable(t,
                                    true);
@@ -17644,18 +17711,18 @@ void d_tests_arg_config_w42(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_w43(
+static void
+d_tests_arg_config_w43(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_command* const n = d_arg_command_add_subcommand(_app,
-                                                                 "",
-                                                                 "nl");
+                                                                  "",
+                                                                  "nl");
     struct dj_arg_command* const t = d_tests_arg_make_subcommand(_run,
-                                                                n,
-                                                                "t");
+                                                                 n,
+                                                                 "t");
 
     d_arg_command_set_configurable(t,
                                    true);
@@ -17712,7 +17779,8 @@ first, an option group not used, and prefixes through subcommands.
   - a prefix through a subcommand that is not configurable, and one of one
     character through a nameless subcommand
 */
-bool d_tests_arg_config_write_layout(void)
+bool
+d_tests_arg_config_write_layout(void)
 {
     return d_tests_arg_steps("WRITE_LAYOUT",
                              WRITE_LAYOUT_STEPS,
@@ -17734,30 +17802,30 @@ bool d_tests_arg_config_write_layout(void)
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_w20(
+static void
+d_tests_arg_config_w20(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const  moved = d_tests_arg_make_option(_run,
-                                                                "moved",
-                                                                _app,
-                                                                "--moved");
+                                                                 "moved",
+                                                                 _app,
+                                                                 "--moved");
     struct dj_arg_command* const grp   = d_tests_arg_make_group(_run,
-                                                               _app,
-                                                               "grp");
+                                                                _app,
+                                                                "grp");
 
     (void)d_arg_command_group_add_option(grp,
                                          moved);
 
     struct dj_arg_command* const pg     = d_arg_command_add_option_group(_app,
-                                                                        "+pg",
-                                                                        NULL);
+                                                                         "+pg",
+                                                                         NULL);
     struct dj_arg_option* const  moved2 = d_tests_arg_make_option(_run,
-                                                                 "moved2",
-                                                                 _app,
-                                                                 "--moved2");
+                                                                  "moved2",
+                                                                  _app,
+                                                                  "--moved2");
 
     (void)d_arg_command_group_add_option(pg,
                                          moved2);
@@ -17796,7 +17864,8 @@ d_tests_arg_config_departed_moved
   Tests the following:
   - an option moved into an option group, and into one shown with its parent
 */
-bool d_tests_arg_config_departed_moved(void)
+bool
+d_tests_arg_config_departed_moved(void)
 {
     return d_tests_arg_steps("DEPARTED_MOVED",
                              DEPARTED_MOVED_STEPS,
@@ -17819,8 +17888,8 @@ bool d_tests_arg_config_departed_moved(void)
  * @param[in] _characters  the eight characters expected; may hold NULs.
  * @return whether each is the format's.
  */
-static
-bool d_tests_arg_config_marks(
+static bool
+d_tests_arg_config_marks(
     const struct dj_arg_config_format* _format,
     const char*                        _characters
 )
@@ -17850,8 +17919,8 @@ bool d_tests_arg_config_marks(
  * @param[in] _format  the format.
  * @return whether it is.
  */
-static
-bool d_tests_arg_config_plain(
+static bool
+d_tests_arg_config_plain(
     const struct dj_arg_config_format* _format
 )
 {
@@ -17869,8 +17938,8 @@ bool d_tests_arg_config_plain(
  *
  * @return whether every check held.
  */
-static
-bool d_tests_arg_config_made_formats(void)
+static bool
+d_tests_arg_config_made_formats(void)
 {
     struct dj_arg_config_format toml = { 0 };
     struct dj_arg_config_format ini  = { 0 };
@@ -17879,14 +17948,14 @@ bool d_tests_arg_config_made_formats(void)
     d_arg_config_format_init_ini(&ini);
 
     const bool made = ( (d_tests_arg_config_held(
-                             (d_tests_arg_config_plain(&toml)) &&
-                             (d_tests_arg_config_marks(&toml,
-                                                       "#[],=\"'.")),
+                             ( (d_tests_arg_config_plain(&toml)) &&
+                               (d_tests_arg_config_marks(&toml,
+                                                         "#[],=\"'.")) ),
                              "init: CLI11's ConfigTOML")) &&
                         (d_tests_arg_config_held(
-                             (d_tests_arg_config_plain(&ini)) &&
-                             (d_tests_arg_config_marks(&ini,
-                                                       ";\0\0 =\"'.")),
+                             ( (d_tests_arg_config_plain(&ini)) &&
+                               (d_tests_arg_config_marks(&ini,
+                                                         ";\0\0 =\"'.")) ),
                              "init_ini: CLI11's ConfigINI")) );
     const int  named = d_arg_config_format_set_section(&ini,
                                                        "sub");
@@ -17896,13 +17965,13 @@ bool d_tests_arg_config_made_formats(void)
                                  true);
     d_arg_config_format_release(&ini);
 
-    const bool released = d_tests_arg_config_held(
-                              (named == D_ARG_OK)                     &&
-                              (d_tests_arg_config_plain(&ini))        &&
-                              (d_tests_arg_config_marks(&ini,
-                                                        "#[],=\"'.")),
-                              "release: ConfigTOML again, the section "
-                              "freed");
+    const bool released =
+        d_tests_arg_config_held(( (named == D_ARG_OK)              &&
+                                  (d_tests_arg_config_plain(&ini)) &&
+                                  (d_tests_arg_config_marks(&ini,
+                                                            "#[],=\"'.")) ),
+                                "release: ConfigTOML again, the section "
+                                "freed");
 
     d_arg_config_format_release(&toml);
 
@@ -17916,11 +17985,11 @@ bool d_tests_arg_config_made_formats(void)
  *
  * @return whether every check held.
  */
-static
-bool d_tests_arg_config_sections_set(void)
+static bool
+d_tests_arg_config_sections_set(void)
 {
     struct dj_arg_config_format format = { 0 };
-    char                       name[] = "sub";
+    char                        name[] = "sub";
 
     d_arg_config_format_init(&format);
 
@@ -17954,9 +18023,9 @@ bool d_tests_arg_config_sections_set(void)
     d_arg_config_format_release(&format);
 
     return ( (d_tests_arg_config_held(copied,
-                                      "a section copied")) &&
+                                      "a section copied"))       &&
              (d_tests_arg_config_held(other,
-                                      "a section replaced")) &&
+                                      "a section replaced"))     &&
              (d_tests_arg_config_held(none,
                                       "\"\" for every section")) &&
              (d_tests_arg_config_held(clear,
@@ -17970,8 +18039,8 @@ bool d_tests_arg_config_sections_set(void)
  *
  * @return whether each was stored so.
  */
-static
-bool d_tests_arg_config_layers_set(void)
+static bool
+d_tests_arg_config_layers_set(void)
 {
     struct dj_arg_config_format format = { 0 };
 
@@ -18009,8 +18078,8 @@ bool d_tests_arg_config_layers_set(void)
  *
  * @return whether the switches were stored so.
  */
-static
-bool d_tests_arg_config_switches_set(void)
+static bool
+d_tests_arg_config_switches_set(void)
 {
     struct dj_arg_config_format format = { 0 };
 
@@ -18064,8 +18133,8 @@ bool d_tests_arg_config_switches_set(void)
  * @param[in,out] _later  another.
  * @return whether every check held.
  */
-static
-bool d_tests_arg_config_resolution(
+static bool
+d_tests_arg_config_resolution(
     struct dj_tests_arg_run*     _run,
     struct dj_arg_config_format* _first,
     struct dj_arg_config_format* _later
@@ -18078,7 +18147,7 @@ bool d_tests_arg_config_resolution(
         d_arg_command_add_subcommand(app,
                                      "before",
                                      NULL);
-    const bool                              own    =
+    const bool                               own    =
         ( (d_arg_command_config_format(app) == parser)    &&
           (d_arg_command_config_format(before) == parser) );
 
@@ -18086,8 +18155,8 @@ bool d_tests_arg_config_resolution(
                                     _first);
 
     struct dj_arg_command* const after = d_arg_command_add_subcommand(app,
-                                                                     "after",
-                                                                     NULL);
+                                                                      "after",
+                                                                      NULL);
 
     d_arg_command_set_config_format(app,
                                     _later);
@@ -18109,7 +18178,7 @@ bool d_tests_arg_config_resolution(
                                       "subcommand")) &&
              (d_tests_arg_config_held(shared,
                                       "the parent's, and one shared when "
-                                      "made")) &&
+                                      "made"))       &&
              (d_tests_arg_config_held(nothing,
                                       "no command's")) );
 }
@@ -18125,7 +18194,8 @@ every build.
   - each setter given no format
   - the format a command reads and writes with
 */
-bool d_tests_arg_config_formats(void)
+bool
+d_tests_arg_config_formats(void)
 {
     struct dj_arg_config_format  first = { 0 };
     struct dj_arg_config_format  later = { 0 };
@@ -18167,29 +18237,29 @@ bool d_tests_arg_config_formats(void)
  *
  * @return whether every check held.
  */
-static
-bool d_tests_arg_config_built(void)
+static bool
+d_tests_arg_config_built(void)
 {
     struct dj_arg_config_item item   = D_ARG_CONFIG_ITEM_INIT;
-    const int                first  = d_arg_config_item_set_name(
-                                          &item,
-                                          d_pack_text_from_cstr("x"));
-    const int                named  = d_arg_config_item_set_name(
-                                          &item,
-                                          d_pack_text_from_span("n\0m",
-                                                                3u));
-    const int                parent = d_arg_config_item_add_parent(
-                                          &item,
-                                          d_pack_text_from_cstr("s"));
-    const int                empty  = d_arg_config_item_add_parent(
-                                          &item,
-                                          d_pack_text_from_span(NULL,
-                                                                0u));
-    const int                input  = d_arg_config_item_add_input(
-                                          &item,
-                                          d_pack_text_from_span("a\0b",
-                                                                3u));
-    const bool               made   =
+    const int                 first  =
+        d_arg_config_item_set_name(&item,
+                                   d_pack_text_from_cstr("x"));
+    const int                 named  =
+        d_arg_config_item_set_name(&item,
+                                   d_pack_text_from_span("n\0m",
+                                                         3u));
+    const int                 parent =
+        d_arg_config_item_add_parent(&item,
+                                     d_pack_text_from_cstr("s"));
+    const int                 empty  =
+        d_arg_config_item_add_parent(&item,
+                                     d_pack_text_from_span(NULL,
+                                                           0u));
+    const int                 input  =
+        d_arg_config_item_add_input(&item,
+                                    d_pack_text_from_span("a\0b",
+                                                          3u));
+    const bool                made   =
         ( (first == D_ARG_OK)                       &&
           (named == D_ARG_OK)                       &&
           (parent == D_ARG_OK)                      &&
@@ -18229,21 +18299,21 @@ bool d_tests_arg_config_built(void)
  *
  * @return whether every call was refused.
  */
-static
-bool d_tests_arg_config_parts_refused(void)
+static bool
+d_tests_arg_config_parts_refused(void)
 {
     const struct dj_pack_text none   = { NULL, 1u };
     struct dj_arg_config_item item   = D_ARG_CONFIG_ITEM_INIT;
-    const int                named  = d_arg_config_item_set_name(
-                                          &item,
-                                          d_pack_text_from_cstr("n"));
-    const int                parent = d_arg_config_item_add_parent(&item,
+    const int                 named  =
+        d_arg_config_item_set_name(&item,
+                                   d_pack_text_from_cstr("n"));
+    const int                 parent = d_arg_config_item_add_parent(&item,
+                                                                    none);
+    const int                 input  = d_arg_config_item_add_input(&item,
                                                                    none);
-    const int                input  = d_arg_config_item_add_input(&item,
+    const int                 again  = d_arg_config_item_set_name(&item,
                                                                   none);
-    const int                again  = d_arg_config_item_set_name(&item,
-                                                                 none);
-    const bool               held   =
+    const bool                held   =
         ( (named == D_ARG_OK)                                   &&
           (parent == D_ARG_ERROR_BAD_ARGUMENT)                  &&
           (input == D_ARG_ERROR_BAD_ARGUMENT)                   &&
@@ -18275,21 +18345,21 @@ bool d_tests_arg_config_parts_refused(void)
  *
  * @return whether every check held.
  */
-static
-bool d_tests_arg_config_adopted(void)
+static bool
+d_tests_arg_config_adopted(void)
 {
     struct dj_arg_config_item_list list    = D_ARG_LIST_INIT;
     struct dj_arg_config_item      item    = D_ARG_CONFIG_ITEM_INIT;
-    bool                          adopted = true;
+    bool                           adopted = true;
 
     // twenty items, each named by a letter in turn
     for (size_t index = 0u; index < 20u; ++index)
     {
         const char letter = (char)('a' + (int)index);
-        const int  named  = d_arg_config_item_set_name(
-                                &item,
-                                d_pack_text_from_span(&letter,
-                                                      1u));
+        const int  named  =
+            d_arg_config_item_set_name(&item,
+                                       d_pack_text_from_span(&letter,
+                                                             1u));
         const int  taken  = d_arg_config_item_list_adopt(&list,
                                                          &item);
 
@@ -18320,17 +18390,17 @@ bool d_tests_arg_config_adopted(void)
     d_arg_config_item_list_release(&list);
     d_arg_config_item_list_release(NULL);
 
-    return ( (d_tests_arg_config_held(adopted && kept,
+    return ( (d_tests_arg_config_held(( (adopted) &&
+                                        (kept) ),
                                       "twenty items adopted, each left "
                                       "empty")) &&
              (d_tests_arg_config_held(refused,
                                       "adoption without a list or an "
-                                      "item")) &&
-             (d_tests_arg_config_held(
-                  ( (list.count == 0u)      &&
-                    (list.capacity == 0u)   &&
-                    (list.items == NULL) ),
-                  "a list released")) );
+                                      "item"))  &&
+             (d_tests_arg_config_held(( (list.count == 0u)      &&
+                                        (list.capacity == 0u)   &&
+                                        (list.items == NULL) ),
+                                      "a list released")) );
 }
 
 /**
@@ -18342,8 +18412,8 @@ bool d_tests_arg_config_adopted(void)
  * @param[in,out] _out     receives the text.
  * @return the buffer's status.
  */
-static
-int d_tests_arg_config_flag_text(
+static int
+d_tests_arg_config_flag_text(
     const struct dj_arg_config_format* _format,
     const struct dj_arg_config_item*   _item,
     struct dj_arg_buffer*              _out
@@ -18363,8 +18433,8 @@ int d_tests_arg_config_flag_text(
  *
  * @return whether the buffer came to what it should.
  */
-static
-bool d_tests_arg_config_appended(void)
+static bool
+d_tests_arg_config_appended(void)
 {
     // OWN_FLAG
     //   constant: a table whose to_flag is the caller's, the rest CLI11's.
@@ -18376,7 +18446,7 @@ bool d_tests_arg_config_appended(void)
     struct dj_arg_config_format format = { 0 };
     struct dj_arg_config_item   item   = D_ARG_CONFIG_ITEM_INIT;
     struct dj_arg_buffer        text   = D_ARG_BUFFER_INIT;
-    char                       yes[]  = "yes";
+    char                        yes[]  = "yes";
 
     d_arg_config_format_init(&format);
     format.vtable  = &OWN_FLAG;
@@ -18386,9 +18456,9 @@ bool d_tests_arg_config_appended(void)
 
     const int  empty   = d_arg_config_item_fullname(&item,
                                                     &text);
-    const int  section = d_arg_config_item_add_parent(
-                             &item,
-                             d_pack_text_from_cstr("a"));
+    const int  section =
+        d_arg_config_item_add_parent(&item,
+                                     d_pack_text_from_cstr("a"));
     const int  dotted  = d_arg_config_item_fullname(&item,
                                                     &text);
     const int  own     = d_arg_config_to_flag(&format,
@@ -18418,8 +18488,8 @@ bool d_tests_arg_config_appended(void)
  *
  * @return whether every call was refused.
  */
-static
-bool d_tests_arg_config_names_refused(void)
+static bool
+d_tests_arg_config_names_refused(void)
 {
     struct dj_arg_config_format format = { 0 };
     struct dj_arg_config_item   item   = D_ARG_CONFIG_ITEM_INIT;
@@ -18473,14 +18543,15 @@ them; in every build.
   - a full name and a flag's text refused without an item, a buffer or a
     format
 */
-bool d_tests_arg_config_building(void)
+bool
+d_tests_arg_config_building(void)
 {
     const bool built    = d_tests_arg_config_built();
     const bool parts    = d_tests_arg_config_parts_refused();
     const bool adopted  = d_tests_arg_config_adopted();
-    const bool appended = d_tests_arg_config_held(
-                              d_tests_arg_config_appended(),
-                              "a full name and flags, appended");
+    const bool appended =
+        d_tests_arg_config_held(d_tests_arg_config_appended(),
+                                "a full name and flags, appended");
     const bool refused  = d_tests_arg_config_names_refused();
 
     return ( (built)    &&
@@ -18507,8 +18578,8 @@ bool d_tests_arg_config_building(void)
  * @param[in,out] _error  receives the refusal's description.
  * @return D_ARG_OK, D_ARG_ERROR_PARSE for `!`, or what refused the item.
  */
-static
-int d_tests_arg_config_line_item(
+static int
+d_tests_arg_config_line_item(
     const struct dj_tests_arg_config_table* _table,
     struct dj_pack_text                     _line,
     struct dj_arg_config_item_list*         _out,
@@ -18525,17 +18596,17 @@ int d_tests_arg_config_line_item(
         return D_ARG_ERROR_PARSE;
     }
 
-    const char* const        space = memchr(_line.data,
-                                            ' ',
-                                            _line.length);
-    const size_t             name  = (space != NULL)
-                                     ? (size_t)(space - _line.data)
-                                     : _line.length;
+    const char* const         space = memchr(_line.data,
+                                             ' ',
+                                             _line.length);
+    const size_t              name  = (space != NULL)
+                                      ? (size_t)(space - _line.data)
+                                      : _line.length;
     struct dj_arg_config_item item  = D_ARG_CONFIG_ITEM_INIT;
-    int                      made  = d_arg_config_item_set_name(
-                                         &item,
-                                         d_pack_text_from_span(_line.data,
-                                                               name));
+    int                       made  =
+        d_arg_config_item_set_name(&item,
+                                   d_pack_text_from_span(_line.data,
+                                                         name));
 
     // the value, when there is one
     if ( (made == D_ARG_OK) &&
@@ -18567,8 +18638,8 @@ int d_tests_arg_config_line_item(
  * @param[in,out] _error   receives a refusal's description.
  * @return the first status that is not D_ARG_OK, or D_ARG_OK.
  */
-static
-int d_tests_arg_config_lines(
+static int
+d_tests_arg_config_lines(
     const struct dj_arg_config_format* _format,
     struct dj_pack_text                _input,
     struct dj_arg_config_item_list*    _out,
@@ -18576,8 +18647,8 @@ int d_tests_arg_config_lines(
 )
 {
     struct dj_tests_arg_config_table* const table  = _format->context;
-    size_t                                 start  = 0u;
-    int                                    status = D_ARG_OK;
+    size_t                                  start  = 0u;
+    int                                     status = D_ARG_OK;
 
     ++table->calls;
 
@@ -18617,8 +18688,8 @@ int d_tests_arg_config_lines(
  * @param[in,out] _out                receives the line.
  * @return the buffer's status.
  */
-static
-int d_tests_arg_config_summary(
+static int
+d_tests_arg_config_summary(
     const struct dj_arg_config_format* _format,
     const struct dj_arg_command*       _command,
     int                                _mode,
@@ -18649,8 +18720,8 @@ int d_tests_arg_config_summary(
  * @param[in,out] _out     receives `true`.
  * @return the buffer's status.
  */
-static
-int d_tests_arg_config_always(
+static int
+d_tests_arg_config_always(
     const struct dj_arg_config_format* _format,
     const struct dj_arg_config_item*   _item,
     struct dj_arg_buffer*              _out
@@ -18675,8 +18746,8 @@ int d_tests_arg_config_always(
  * @param[in]     _plain   whether CLI11's own reading is asked for, the
  *                         table passed over.
  */
-static
-void d_tests_arg_config_read_through(
+static void
+d_tests_arg_config_read_through(
     struct dj_arg_buffer*              _out,
     const struct dj_arg_config_format* _format,
     const char*                        _text,
@@ -18686,16 +18757,16 @@ void d_tests_arg_config_read_through(
     struct dj_arg_config_item_list items  = D_ARG_LIST_INIT;
     struct dj_arg_buffer           error  = D_ARG_BUFFER_INIT;
     const struct dj_pack_text      text   = d_pack_text_from_cstr(_text);
-    const int                     status = (_plain)
-                                           ? d_arg_config_from_text_default(
-                                                 _format,
-                                                 text,
-                                                 &items,
-                                                 &error)
-                                           : d_arg_config_from_text(_format,
-                                                                    text,
-                                                                    &items,
-                                                                    &error);
+    const int                      status = (_plain)
+                                            ? d_arg_config_from_text_default(
+                                                  _format,
+                                                  text,
+                                                  &items,
+                                                  &error)
+                                            : d_arg_config_from_text(_format,
+                                                                     text,
+                                                                     &items,
+                                                                     &error);
 
     // each item, then the failure's line
     for (size_t index = 0u; index < items.count; ++index)
@@ -18729,8 +18800,8 @@ void d_tests_arg_config_read_through(
  * @param[in] _flags  a format whose table replaces only to_flag.
  * @return whether every text came to what it should.
  */
-static
-bool d_tests_arg_config_tables_read(
+static bool
+d_tests_arg_config_tables_read(
     const struct dj_arg_config_format* _lines,
     const struct dj_arg_config_format* _flags
 )
@@ -18785,15 +18856,15 @@ bool d_tests_arg_config_tables_read(
  *                          the run's root borrows while this runs.
  * @return whether every text came to what it should.
  */
-static
-bool d_tests_arg_config_tables_write(
+static bool
+d_tests_arg_config_tables_write(
     struct dj_tests_arg_run*     _run,
     struct dj_arg_config_format* _summary
 )
 {
     struct dj_arg_command* const app     = &_run->parser.command;
     struct dj_arg_buffer         written = D_ARG_BUFFER_INIT;
-    const char* const           args[]  = { "--a", "1" };
+    const char* const            args[]  = { "--a", "1" };
 
     d_arg_command_set_config_format(app,
                                     _summary);
@@ -18811,18 +18882,17 @@ bool d_tests_arg_config_tables_write(
                                             true,
                                             d_pack_text_from_cstr("p."),
                                             &written);
-    const int sunk   = d_arg_command_config_to_sink(
-                           app,
-                           1,
-                           false,
-                           d_arg_buffer_sink(&written));
-    const int plain  = d_arg_config_to_text_default(
-                           _summary,
-                           app,
-                           0,
-                           false,
-                           d_pack_text_from_cstr(""),
-                           &written);
+    const int sunk   =
+        d_arg_command_config_to_sink(app,
+                                     1,
+                                     false,
+                                     d_arg_buffer_sink(&written));
+    const int plain  = d_arg_config_to_text_default(_summary,
+                                                    app,
+                                                    0,
+                                                    false,
+                                                    d_pack_text_from_cstr(""),
+                                                    &written);
 
     const bool same = d_tests_arg_same("writing through tables",
                                        d_arg_buffer_text(&written),
@@ -18851,8 +18921,8 @@ bool d_tests_arg_config_tables_write(
  * @param[in,out] _table    the format's context, whose refusal is set.
  * @param[in]     _refusal  the description, which may be empty.
  */
-static
-void d_tests_arg_config_tables_refused(
+static void
+d_tests_arg_config_tables_refused(
     struct dj_tests_arg_run*          _run,
     struct dj_tests_arg_config_table* _table,
     const char*                       _refusal
@@ -18883,20 +18953,20 @@ void d_tests_arg_config_tables_refused(
  *                     flag's text `true`.
  * @return whether every parse came to what it should.
  */
-static
-bool d_tests_arg_config_tables_parse(
+static bool
+d_tests_arg_config_tables_parse(
     struct dj_arg_config_format* _format
 )
 {
     struct dj_tests_arg_config_table* const table   = _format->context;
-    const char* const                      refusal = table->refusal;
+    const char* const                       refusal = table->refusal;
     struct dj_tests_arg_files               scratch = { 0 };
-    const bool                             entered =
+    const bool                              entered =
         d_tests_arg_files_enter(&scratch);
     struct dj_tests_arg_run                 run     = { 0 };
     struct dj_arg_command* const            app     = d_tests_arg_begin(&run);
-    const char* const                      good[]  = { "--config",
-                                                       "lines.cfg" };
+    const char* const                       good[]  = { "--config",
+                                                        "lines.cfg" };
 
     (void)d_tests_arg_files_file(&scratch,
                                  "lines.cfg",
@@ -18973,19 +19043,19 @@ bool d_tests_arg_config_tables_parse(
  * @param[in] _format  a format whose table counts its calls.
  * @return whether every call was refused without the table.
  */
-static
-bool d_tests_arg_config_tables_unread(
+static bool
+d_tests_arg_config_tables_unread(
     const struct dj_arg_config_format* _format
 )
 {
     const struct dj_tests_arg_config_table* const table  = _format->context;
-    const size_t                                 before = table->calls;
+    const size_t                                  before = table->calls;
     struct dj_arg_config_item_list                items  = D_ARG_LIST_INIT;
     struct dj_arg_buffer                          text   = D_ARG_BUFFER_INIT;
     const struct dj_pack_text                     lines  =
         d_pack_text_from_cstr("a 1");
     const struct dj_pack_text                     none   = { NULL, 1u };
-    const bool                                   held   =
+    const bool                                    held   =
         ( (d_arg_config_from_text(_format,
                                   lines,
                                   NULL,
@@ -19017,21 +19087,21 @@ bool d_tests_arg_config_tables_unread(
  * @param[in] _command  a command to write.
  * @return whether every call was refused without the table.
  */
-static
-bool d_tests_arg_config_tables_unwritten(
+static bool
+d_tests_arg_config_tables_unwritten(
     const struct dj_arg_config_format* _format,
     const struct dj_arg_command*       _command
 )
 {
     const struct dj_tests_arg_config_table* const table  = _format->context;
-    const size_t                                 before = table->calls;
+    const size_t                                  before = table->calls;
     struct dj_arg_buffer                          text   = D_ARG_BUFFER_INIT;
     struct dj_arg_config_item                     item   =
         D_ARG_CONFIG_ITEM_INIT;
     const struct dj_pack_text                     plain  =
         d_pack_text_from_cstr("");
     const struct dj_pack_text                     none   = { NULL, 1u };
-    const bool                                   held   =
+    const bool                                    held   =
         ( (d_arg_config_to_text(_format,
                                 NULL,
                                 0,
@@ -19073,30 +19143,30 @@ bool d_tests_arg_config_tables_unwritten(
  * @param[in] _command  a command to write.
  * @return whether both reached the table and came to what they should.
  */
-static
-bool d_tests_arg_config_tables_passed(
+static bool
+d_tests_arg_config_tables_passed(
     const struct dj_arg_config_format* _format,
     const struct dj_arg_command*       _command
 )
 {
     const struct dj_tests_arg_config_table* const table  = _format->context;
-    const size_t                                 before = table->calls;
+    const size_t                                  before = table->calls;
     const struct dj_pack_text                     empty  = { NULL, 0u };
     struct dj_arg_config_item_list                items  = D_ARG_LIST_INIT;
     struct dj_arg_buffer                          text   = D_ARG_BUFFER_INIT;
-    const int                                    read   =
+    const int                                     read   =
         d_arg_config_from_text(_format,
                                empty,
                                &items,
                                &text);
-    const int                                    wrote  =
+    const int                                     wrote  =
         d_arg_config_to_text(_format,
                              _command,
                              0,
                              false,
                              empty,
                              &text);
-    const bool                                   passed =
+    const bool                                    passed =
         ( (read == D_ARG_OK)                          &&
           (wrote == D_ARG_OK)                         &&
           (items.count == 0u)                         &&
@@ -19130,7 +19200,8 @@ and CLI11's own asked for past a table.
   - what a table would be given refused before it is called, and an empty
     text and prefix given to it
 */
-bool d_tests_arg_config_tables(void)
+bool
+d_tests_arg_config_tables(void)
 {
     // LINES
     //   constant: a table reading lines, writing a summary, and making every
@@ -19204,8 +19275,8 @@ bool d_tests_arg_config_tables(void)
  * @param[in]     _items   the items read.
  * @param[in]     _error   the description of a failure.
  */
-static
-void d_tests_arg_config_outcome(
+static void
+d_tests_arg_config_outcome(
     struct dj_arg_buffer*                 _out,
     int                                   _status,
     const struct dj_arg_config_item_list* _items,
@@ -19243,8 +19314,8 @@ void d_tests_arg_config_outcome(
  * @param[in]     _format   the format read with.
  * @return whether both were read, and the same.
  */
-static
-bool d_tests_arg_config_files_same(
+static bool
+d_tests_arg_config_files_same(
     struct dj_tests_arg_files*         _scratch,
     const struct dj_arg_config_format* _format
 )
@@ -19258,20 +19329,18 @@ bool d_tests_arg_config_files_same(
     struct dj_arg_buffer           error   = D_ARG_BUFFER_INIT;
     struct dj_arg_buffer           written = D_ARG_BUFFER_INIT;
     struct dj_arg_buffer           read    = D_ARG_BUFFER_INIT;
-    const bool                    made    = d_tests_arg_files_file(
-                                                _scratch,
-                                                "plain.cfg",
-                                                TEXT);
-    const int                     plain   = d_arg_config_from_file(
-                                                _format,
-                                                "plain.cfg",
-                                                &items,
-                                                &error);
-    const int                     text    = d_arg_config_from_text(
-                                                _format,
-                                                d_pack_text_from_cstr(TEXT),
-                                                &texts,
-                                                &error);
+    const bool                     made    = d_tests_arg_files_file(_scratch,
+                                                                    "plain.cfg",
+                                                                    TEXT);
+    const int                      plain   = d_arg_config_from_file(_format,
+                                                                    "plain.cfg",
+                                                                    &items,
+                                                                    &error);
+    const int                      text    =
+        d_arg_config_from_text(_format,
+                               d_pack_text_from_cstr(TEXT),
+                               &texts,
+                               &error);
 
     d_tests_arg_config_outcome(&written,
                                plain,
@@ -19308,34 +19377,33 @@ bool d_tests_arg_config_files_same(
  * @param[in]     _format   the format read with.
  * @return whether the reads came to what they should.
  */
-static
-bool d_tests_arg_config_files_appended(
+static bool
+d_tests_arg_config_files_appended(
     struct dj_tests_arg_files*         _scratch,
     const struct dj_arg_config_format* _format
 )
 {
     struct dj_arg_config_item_list items   = D_ARG_LIST_INIT;
     struct dj_arg_buffer           error   = D_ARG_BUFFER_INIT;
-    const bool                    named   = d_tests_arg_files_file(
-                                                _scratch,
-                                                "\xc3\xa9t\xc3\xa9.cfg",
-                                                "u=\xc3\xbc\n");
-    const int                     wide    = d_arg_config_from_file(
-                                                _format,
-                                                "\xc3\xa9t\xc3\xa9.cfg",
-                                                &items,
-                                                &error);
-    const int                     missing = d_arg_config_from_file(
-                                                _format,
-                                                "missing.cfg",
-                                                &items,
-                                                &error);
-    const int                     again   = d_arg_config_from_file(
-                                                _format,
-                                                "gone.cfg",
-                                                &items,
-                                                &error);
-    const bool                    held    =
+    const bool                     named   =
+        d_tests_arg_files_file(_scratch,
+                               "\xc3\xa9t\xc3\xa9.cfg",
+                               "u=\xc3\xbc\n");
+    const int                      wide    =
+        d_arg_config_from_file(_format,
+                               "\xc3\xa9t\xc3\xa9.cfg",
+                               &items,
+                               &error);
+    const int                      missing =
+        d_arg_config_from_file(_format,
+                               "missing.cfg",
+                               &items,
+                               &error);
+    const int                      again   = d_arg_config_from_file(_format,
+                                                                    "gone.cfg",
+                                                                    &items,
+                                                                    &error);
+    const bool                     held    =
         ( (named)                                                    &&
           (wide == D_ARG_OK)                                         &&
           (missing == D_ARG_ERROR_FILE)                              &&
@@ -19363,8 +19431,8 @@ bool d_tests_arg_config_files_appended(
  * @param[in] _format  a format.
  * @return whether every call was refused.
  */
-static
-bool d_tests_arg_config_files_refused(
+static bool
+d_tests_arg_config_files_refused(
     const struct dj_arg_config_format* _format
 )
 {
@@ -19372,7 +19440,7 @@ bool d_tests_arg_config_files_refused(
     struct dj_arg_buffer           error = D_ARG_BUFFER_INIT;
     const struct dj_pack_text      text  = d_pack_text_from_cstr("a=1");
     const struct dj_pack_text      none  = { NULL, 1u };
-    const bool                    held  =
+    const bool                     held  =
         ( (d_arg_config_from_text(NULL,
                                   text,
                                   &items,
@@ -19424,7 +19492,8 @@ items a file comes to, and what cannot be read.
     appended to the last, as each read's items are
   - reading refused without a format, a text, items or a buffer
 */
-bool d_tests_arg_config_files(void)
+bool
+d_tests_arg_config_files(void)
 {
     struct dj_tests_arg_files   scratch = { 0 };
     struct dj_arg_config_format format  = { 0 };
@@ -19464,8 +19533,8 @@ bool d_tests_arg_config_files(void)
  * @param[in] _size     unused.
  * @return 0, the bytes taken.
  */
-static
-size_t d_tests_arg_config_refusing(
+static size_t
+d_tests_arg_config_refusing(
     void*       _context,
     const void* _data,
     size_t      _size
@@ -19486,15 +19555,15 @@ size_t d_tests_arg_config_refusing(
  * @param[in] _run  the run, parsed.
  * @return whether each was written, and the same.
  */
-static
-bool d_tests_arg_config_sunk(
+static bool
+d_tests_arg_config_sunk(
     const struct dj_tests_arg_run* _run
 )
 {
     const struct dj_arg_command* const       app    = &_run->parser.command;
     const struct dj_arg_config_format* const format =
         d_arg_command_config_format(app);
-    bool                                    held   = true;
+    bool                                     held   = true;
 
     // each mode, and each choice of descriptions
     for (int mode = 0; mode < 3; ++mode)
@@ -19504,18 +19573,18 @@ bool d_tests_arg_config_sunk(
         {
             struct dj_arg_buffer text = D_ARG_BUFFER_INIT;
             struct dj_arg_buffer sunk = D_ARG_BUFFER_INIT;
-            const int           made = d_arg_config_to_text(
-                                           format,
-                                           app,
-                                           mode,
-                                           (described != 0),
-                                           d_pack_text_from_cstr(""),
-                                           &text);
-            const int           sent = d_arg_command_config_to_sink(
-                                           app,
-                                           mode,
-                                           (described != 0),
-                                           d_arg_buffer_sink(&sunk));
+            const int            made =
+                d_arg_config_to_text(format,
+                                     app,
+                                     mode,
+                                     (described != 0),
+                                     d_pack_text_from_cstr(""),
+                                     &text);
+            const int            sent =
+                d_arg_command_config_to_sink(app,
+                                             mode,
+                                             (described != 0),
+                                             d_arg_buffer_sink(&sunk));
 
             held = ( (made == D_ARG_OK)                            &&
                      (sent == D_ARG_OK)                            &&
@@ -19538,24 +19607,24 @@ bool d_tests_arg_config_sunk(
  * @param[in] _run  the run, parsed.
  * @return whether it was appended.
  */
-static
-bool d_tests_arg_config_sinks_appended(
+static bool
+d_tests_arg_config_sinks_appended(
     const struct dj_tests_arg_run* _run
 )
 {
     const struct dj_arg_command* const app      = &_run->parser.command;
     struct dj_arg_buffer               text     = D_ARG_BUFFER_INIT;
-    const int                         held     =
+    const int                          held     =
         d_arg_buffer_append_cstr(&text,
                                  "x\n");
-    const int                         appended =
+    const int                          appended =
         d_arg_config_to_text(d_arg_command_config_format(app),
                              app,
                              0,
                              false,
                              d_pack_text_from_cstr(""),
                              &text);
-    const bool                        after    =
+    const bool                         after    =
         ( (held == D_ARG_OK)       &&
           (appended == D_ARG_OK)   &&
           (text.length > 6u)       &&
@@ -19576,8 +19645,8 @@ bool d_tests_arg_config_sinks_appended(
  * @param[in] _run  the run, parsed.
  * @return whether every call was refused.
  */
-static
-bool d_tests_arg_config_sinks_unsent(
+static bool
+d_tests_arg_config_sinks_unsent(
     const struct dj_tests_arg_run* _run
 )
 {
@@ -19589,10 +19658,9 @@ bool d_tests_arg_config_sinks_unsent(
         d_tests_arg_config_refusing,
         NULL
     };
-    const struct dj_pack_text                empty    =
-        d_pack_text_from_cstr("");
-    struct dj_arg_buffer                     text     = D_ARG_BUFFER_INIT;
-    const bool                              refused  =
+    const struct dj_pack_text empty   = d_pack_text_from_cstr("");
+    struct dj_arg_buffer      text    = D_ARG_BUFFER_INIT;
+    const bool                refused =
         ( (d_arg_command_config_to_sink(app,
                                         0,
                                         false,
@@ -19630,8 +19698,8 @@ bool d_tests_arg_config_sinks_unsent(
  * @param[in] _run  the run, parsed.
  * @return whether every call was refused.
  */
-static
-bool d_tests_arg_config_sinks_refused(
+static bool
+d_tests_arg_config_sinks_refused(
     const struct dj_tests_arg_run* _run
 )
 {
@@ -19642,7 +19710,7 @@ bool d_tests_arg_config_sinks_refused(
     const struct dj_pack_text                empty   =
         d_pack_text_from_cstr("");
     struct dj_arg_buffer                     text    = D_ARG_BUFFER_INIT;
-    const bool                              refused =
+    const bool                               refused =
         ( (d_arg_config_to_text(NULL,
                                 app,
                                 0,
@@ -19693,7 +19761,8 @@ and the writing calls given what they refuse.
   - modes outside dj_arg_config_output_mode, and no format, command or
     buffer, refused
 */
-bool d_tests_arg_config_sinks(void)
+bool
+d_tests_arg_config_sinks(void)
 {
     // ARGS
     //   constant: the arguments parsed.
@@ -19705,11 +19774,11 @@ bool d_tests_arg_config_sinks(void)
     struct dj_tests_arg_run      run = { 0 };
     struct dj_arg_command* const app = d_tests_arg_begin(&run);
     struct dj_arg_command* const sub = d_tests_arg_make_subcommand(&run,
-                                                                  app,
-                                                                  "sub");
+                                                                   app,
+                                                                   "sub");
     struct dj_arg_command* const off = d_tests_arg_make_subcommand(&run,
-                                                                  app,
-                                                                  "plain");
+                                                                   app,
+                                                                   "plain");
 
     (void)d_tests_arg_make_option(&run,
                                   "a",
@@ -19761,8 +19830,8 @@ bool d_tests_arg_config_sinks(void)
  *
  * @return whether every call came to what it should.
  */
-static
-bool d_tests_arg_config_defaults_read(void)
+static bool
+d_tests_arg_config_defaults_read(void)
 {
     struct dj_arg_config_format    format = { 0 };
     struct dj_arg_config_item_list items  = D_ARG_LIST_INIT;
@@ -19820,8 +19889,8 @@ bool d_tests_arg_config_defaults_read(void)
  * @param[in] _run  the run, parsed.
  * @return whether every call was refused.
  */
-static
-bool d_tests_arg_config_defaults_unwritten(
+static bool
+d_tests_arg_config_defaults_unwritten(
     const struct dj_tests_arg_run* _run
 )
 {
@@ -19831,7 +19900,7 @@ bool d_tests_arg_config_defaults_unwritten(
     const struct dj_pack_text                plain   =
         d_pack_text_from_cstr("");
     struct dj_arg_buffer                     text    = D_ARG_BUFFER_INIT;
-    const bool                              refused =
+    const bool                               refused =
         ( (d_arg_config_to_text_default(NULL,
                                         app,
                                         0,
@@ -19868,8 +19937,8 @@ bool d_tests_arg_config_defaults_unwritten(
  * @param[in] _run  the run, parsed.
  * @return whether every call was refused.
  */
-static
-bool d_tests_arg_config_defaults_unmoded(
+static bool
+d_tests_arg_config_defaults_unmoded(
     const struct dj_tests_arg_run* _run
 )
 {
@@ -19880,7 +19949,7 @@ bool d_tests_arg_config_defaults_unmoded(
         d_pack_text_from_cstr("");
     const struct dj_pack_text                none    = { NULL, 1u };
     struct dj_arg_buffer                     text    = D_ARG_BUFFER_INIT;
-    const bool                              refused =
+    const bool                               refused =
         ( (d_arg_config_to_text_default(format,
                                         app,
                                         3,
@@ -19916,8 +19985,8 @@ bool d_tests_arg_config_defaults_unmoded(
  * @param[in] _run  the run, its root given `--a 1`.
  * @return whether it was written so.
  */
-static
-bool d_tests_arg_config_defaults_written(
+static bool
+d_tests_arg_config_defaults_written(
     const struct dj_tests_arg_run* _run
 )
 {
@@ -19926,14 +19995,14 @@ bool d_tests_arg_config_defaults_written(
         d_arg_command_config_format(app);
     const struct dj_pack_text                empty   = { NULL, 0u };
     struct dj_arg_buffer                     text    = D_ARG_BUFFER_INIT;
-    const int                               written =
+    const int                                written =
         d_arg_config_to_text_default(format,
                                      app,
                                      0,
                                      false,
                                      empty,
                                      &text);
-    const bool                              same    =
+    const bool                               same    =
         ( (written == D_ARG_OK)                                &&
           (d_tests_arg_same("a prefix of no data, written",
                             d_arg_buffer_text(&text),
@@ -19958,7 +20027,8 @@ they refuse and what they take as nothing.
     is none, or for a prefix of a length but no data
   - a prefix of no data written as the empty prefix
 */
-bool d_tests_arg_config_defaults(void)
+bool
+d_tests_arg_config_defaults(void)
 {
     // ARGS
     //   constant: the arguments parsed.
@@ -20012,7 +20082,8 @@ which no CLI11 call can be given.
   - text that is not there, of no length, parsed as empty text, which gives
     no item - an unknown one would be an error here
 */
-bool d_tests_arg_config_stream_nulls(void)
+bool
+d_tests_arg_config_stream_nulls(void)
 {
     // BROKEN
     //   constant: text whose name holds a malformed escape, CLI11's
@@ -20027,26 +20098,26 @@ bool d_tests_arg_config_stream_nulls(void)
     d_arg_command_set_allow_config_extras(app,
                                           (int)D_ARG_CONFIG_EXTRAS_ERROR);
 
-    const int                       broken    = d_arg_parser_parse_config(
-                                                    &run.parser,
-                                                    d_pack_text_from_cstr(
-                                                        BROKEN));
-    const int                       no_parser = d_arg_parser_parse_config(
-                                                    NULL,
-                                                    d_pack_text_from_cstr(
-                                                        "x=1\n"));
-    const int                       no_text   = d_arg_parser_parse_config(
-                                                    &run.parser,
-                                                    gone);
+    const int                        broken    =
+        d_arg_parser_parse_config(&run.parser,
+                                  d_pack_text_from_cstr(
+                                      BROKEN));
+    const int                        no_parser =
+        d_arg_parser_parse_config(NULL,
+                                  d_pack_text_from_cstr(
+                                      "x=1\n"));
+    const int                        no_text   =
+        d_arg_parser_parse_config(&run.parser,
+                                  gone);
     const struct dj_arg_error* const error     = d_arg_parser_error(
-                                                    &run.parser);
-    const bool                      kept      =
+                                                     &run.parser);
+    const bool                       kept      =
         ( (error != NULL)                        &&
           (error->status == D_ARG_ERROR_PARSE) );
-    const int                       empty     = d_arg_parser_parse_config(
-                                                    &run.parser,
-                                                    none);
-    const bool                      held      =
+    const int                        empty     =
+        d_arg_parser_parse_config(&run.parser,
+                                  none);
+    const bool                       held      =
         ( (app != NULL)                            &&
           (broken == D_ARG_ERROR_PARSE)            &&
           (no_parser == D_ARG_ERROR_BAD_ARGUMENT)  &&
@@ -20073,17 +20144,17 @@ bool d_tests_arg_config_stream_nulls(void)
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_u01(
+static void
+d_tests_arg_config_u01(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
@@ -20102,17 +20173,17 @@ void d_tests_arg_config_u01(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_u02(
+static void
+d_tests_arg_config_u02(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 NULL,
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
@@ -20131,17 +20202,17 @@ void d_tests_arg_config_u02(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_config_u03(
+static void
+d_tests_arg_config_u03(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                 "--config",
-                                                                 "gone.cfg",
-                                                                 NULL,
-                                                                 false);
+                                                                  "--config",
+                                                                  "gone.cfg",
+                                                                  NULL,
+                                                                  false);
 
     (void)d_tests_arg_watch_option(_run,
                                    "config",
@@ -20197,7 +20268,8 @@ d_tests_arg_config_unbuilt
   - a file named that is not there, and a default that is not, as with
     configuration files built in
 */
-bool d_tests_arg_config_unbuilt(void)
+bool
+d_tests_arg_config_unbuilt(void)
 {
     return d_tests_arg_cases("UNBUILT",
                              UNBUILT_CASES,

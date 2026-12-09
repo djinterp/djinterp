@@ -23,7 +23,7 @@
 * path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_option_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.10.19
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./arg_option_tests.h"  // corresponding header
 // std
@@ -162,18 +162,19 @@ static const char* const MATCH_FLAG[] =
 
 // dj_tests_arg_option_check_fn
 //   type: one of an option's name checks, which share this signature.
-typedef bool (*dj_tests_arg_option_check_fn)(const struct dj_arg_option* _option,
-                                            struct dj_pack_text         _name);
+typedef bool (*dj_tests_arg_option_check_fn)(
+    const struct dj_arg_option* _option,
+    struct dj_pack_text         _name);
 
 // dj_tests_arg_option_match_line
 //   struct: one line of MATCH: its label, the check, whether the flag is
 // asked rather than the option, and the names asked about, ending in NULL.
 struct dj_tests_arg_option_match_line
 {
-    const char*                 label;
+    const char*                  label;
     dj_tests_arg_option_check_fn check;
-    bool                        flag;
-    const char* const*          names;
+    bool                         flag;
+    const char* const*           names;
 };
 
 // MATCH_LINES
@@ -2826,8 +2827,7 @@ static const char DEPARTED_COUNTS[] =
 //   constant: an `int` bound to an option after the default `x` was refused:
 // the 12 it held, kept, where CLI11's conversion leaves the 0 it wrote
 // before it failed.
-static const char DEPARTED_DEFAULT[] =
-    "n=12\n";
+static const char DEPARTED_DEFAULT[] = "n=12\n";
 
 // dj_tests_arg_option_transcript
 //   struct: a transcript, and the name it is compared under.
@@ -2883,8 +2883,8 @@ struct dj_tests_arg_option_called
  * @param[in]     _status  the status the refusal returned.
  * @param[in]     _error   the report the refusal was recorded in.
  */
-static
-void d_tests_arg_option_err(
+static void
+d_tests_arg_option_err(
     struct dj_arg_buffer*      _out,
     int                        _status,
     const struct dj_arg_error* _error
@@ -2906,8 +2906,8 @@ void d_tests_arg_option_err(
  * @param[in,out] _out  the transcript.
  * @param[in,out] _run  the run whose parser refused the definition.
  */
-static
-void d_tests_arg_option_refused(
+static void
+d_tests_arg_option_refused(
     struct dj_arg_buffer*    _out,
     struct dj_tests_arg_run* _run
 )
@@ -2931,8 +2931,8 @@ void d_tests_arg_option_refused(
  * @param[in]     _values  the values; may be NULL when `_count` is 0.
  * @param[in]     _count   how many.
  */
-static
-void d_tests_arg_option_list(
+static void
+d_tests_arg_option_list(
     struct dj_arg_buffer*      _out,
     const struct dj_pack_text* _values,
     size_t                     _count
@@ -2963,8 +2963,8 @@ void d_tests_arg_option_list(
  * @param[in] _text   the text, not empty.
  * @return whether the two are the same.
  */
-static
-bool d_tests_arg_option_is(
+static bool
+d_tests_arg_option_is(
     struct dj_pack_text _value,
     const char*         _text
 )
@@ -2986,8 +2986,8 @@ bool d_tests_arg_option_is(
  * @param[in]     _flag        whether a flag is added rather than an option.
  * @return the option; NULL when it was refused.
  */
-static
-struct dj_arg_option* d_tests_arg_option_add(
+static struct dj_arg_option*
+d_tests_arg_option_add(
     struct dj_arg_command* _app,
     const char*            _definition,
     bool                   _flag
@@ -3015,8 +3015,8 @@ struct dj_arg_option* d_tests_arg_option_add(
  * @param[in]     _number  the number after it.
  * @return the option; NULL when it could not be made.
  */
-static
-struct dj_arg_option* d_tests_arg_option_numbered(
+static struct dj_arg_option*
+d_tests_arg_option_numbered(
     struct dj_arg_command* _app,
     const char*            _prefix,
     size_t                 _number
@@ -3046,8 +3046,8 @@ struct dj_arg_option* d_tests_arg_option_numbered(
  * @param[in,out] _option  the option.
  * @param[in]     _values  the values, ending in NULL.
  */
-static
-void d_tests_arg_option_give(
+static void
+d_tests_arg_option_give(
     struct dj_arg_option* _option,
     const char* const*    _values
 )
@@ -3073,8 +3073,8 @@ void d_tests_arg_option_give(
  * @param[in]     _forms   the forms, with their labels.
  * @param[in]     _count   how many forms.
  */
-static
-void d_tests_arg_option_named(
+static void
+d_tests_arg_option_named(
     struct dj_arg_buffer*                  _out,
     const struct dj_arg_option*            _option,
     const struct dj_tests_arg_option_form* _forms,
@@ -3101,8 +3101,8 @@ void d_tests_arg_option_named(
  * @param[in,out] _out         the transcript.
  * @param[in]     _definition  the definition.
  */
-static
-void d_tests_arg_option_define(
+static void
+d_tests_arg_option_define(
     struct dj_arg_buffer* _out,
     const char*           _definition
 )
@@ -3110,8 +3110,8 @@ void d_tests_arg_option_define(
     struct dj_tests_arg_run      run    = { 0 };
     struct dj_arg_command* const app    = d_tests_arg_begin(&run);
     struct dj_arg_option* const  option = d_tests_arg_option_add(app,
-                                                                _definition,
-                                                                false);
+                                                                 _definition,
+                                                                 false);
 
     (void)d_arg_buffer_printf(_out,
                               "[%s] ",
@@ -3148,8 +3148,8 @@ void d_tests_arg_option_define(
  * @param[in,out] _out         the transcript.
  * @param[in]     _definition  the definition.
  */
-static
-void d_tests_arg_option_define_flag(
+static void
+d_tests_arg_option_define_flag(
     struct dj_arg_buffer* _out,
     const char*           _definition
 )
@@ -3157,8 +3157,8 @@ void d_tests_arg_option_define_flag(
     struct dj_tests_arg_run      run  = { 0 };
     struct dj_arg_command* const app  = d_tests_arg_begin(&run);
     struct dj_arg_option* const  flag = d_tests_arg_option_add(app,
-                                                              _definition,
-                                                              true);
+                                                               _definition,
+                                                               true);
 
     (void)d_arg_buffer_printf(_out,
                               "[%s] ",
@@ -3196,8 +3196,8 @@ void d_tests_arg_option_define_flag(
  * @param[in]     _definition  the names.
  * @param[in]     _flag        whether a flag is added rather than an option.
  */
-static
-void d_tests_arg_option_try(
+static void
+d_tests_arg_option_try(
     struct dj_arg_buffer*    _out,
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app,
@@ -3206,8 +3206,8 @@ void d_tests_arg_option_try(
 )
 {
     struct dj_arg_option* const option = d_tests_arg_option_add(_app,
-                                                               _definition,
-                                                               _flag);
+                                                                _definition,
+                                                                _flag);
 
     (void)d_arg_buffer_printf(_out,
                               "[%s%s] ",
@@ -3243,8 +3243,8 @@ void d_tests_arg_option_try(
  * @param[in]     _option  the option asked, `-a,--alpha_beta,pos`.
  * @param[in]     _flag    the flag asked, `-n,--no-flag{false}`.
  */
-static
-void d_tests_arg_option_checked(
+static void
+d_tests_arg_option_checked(
     struct dj_arg_buffer*                        _out,
     const struct dj_tests_arg_option_match_line* _line,
     const struct dj_arg_option*                  _option,
@@ -3252,8 +3252,8 @@ void d_tests_arg_option_checked(
 )
 {
     const struct dj_arg_option* const asked = (_line->flag)
-                                             ? _flag
-                                             : _option;
+                                              ? _flag
+                                              : _option;
 
     (void)d_arg_buffer_append_cstr(_out,
                                    _line->label);
@@ -3286,8 +3286,8 @@ void d_tests_arg_option_checked(
  * @param[in,out] _out      the transcript.
  * @param[in]     _setting  bit 1 ignores case, bit 2 underscores.
  */
-static
-void d_tests_arg_option_match(
+static void
+d_tests_arg_option_match(
     struct dj_arg_buffer* _out,
     unsigned int          _setting
 )
@@ -3302,8 +3302,8 @@ void d_tests_arg_option_match(
         d_arg_command_add_flag(app,
                                "-n,--no-flag{false}",
                                NULL);
-    const bool                  cased  = ((_setting & 1u) != 0u);
-    const bool                  under  = ((_setting & 2u) != 0u);
+    const bool                   cased  = ((_setting & 1u) != 0u);
+    const bool                   under  = ((_setting & 2u) != 0u);
 
     (void)d_arg_option_set_env_name(option,
                                     "ENV_X");
@@ -3343,8 +3343,8 @@ void d_tests_arg_option_match(
  *                             case.
  * @return the setter's status.
  */
-static
-int d_tests_arg_option_ignore(
+static int
+d_tests_arg_option_ignore(
     struct dj_arg_option* _option,
     bool                  _underscore
 )
@@ -3367,20 +3367,20 @@ int d_tests_arg_option_ignore(
  * @param[in,out] _out   the transcript.
  * @param[in]     _case  the case.
  */
-static
-void d_tests_arg_option_ignored(
+static void
+d_tests_arg_option_ignored(
     struct dj_arg_buffer*                    _out,
     const struct dj_tests_arg_option_ignore* _case
 )
 {
     struct dj_tests_arg_run      run     = { 0 };
     struct dj_arg_command* const app     = d_tests_arg_begin(&run);
-    const char* const           setting = (_case->underscore)
-                                          ? "ignore_underscore"
-                                          : "ignore_case";
-    const uint32_t              which   = (_case->underscore)
-                                          ? D_ARG_OPTION_IGNORE_UNDERSCORE
-                                          : D_ARG_OPTION_IGNORE_CASE;
+    const char* const            setting = (_case->underscore)
+                                           ? "ignore_underscore"
+                                           : "ignore_case";
+    const uint32_t               which   = (_case->underscore)
+                                           ? D_ARG_OPTION_IGNORE_UNDERSCORE
+                                           : D_ARG_OPTION_IGNORE_CASE;
 
     (void)d_arg_command_add_option(app,
                                    _case->held,
@@ -3390,7 +3390,7 @@ void d_tests_arg_option_ignored(
         d_arg_command_add_option(app,
                                  _case->added,
                                  NULL);
-    const int                  status =
+    const int                   status =
         d_tests_arg_option_ignore(added,
                                   _case->underscore);
 
@@ -3432,8 +3432,8 @@ void d_tests_arg_option_ignored(
  * @param[in]     _pairs    the pairs asked about.
  * @param[in]     _count    how many pairs.
  */
-static
-void d_tests_arg_option_shared(
+static void
+d_tests_arg_option_shared(
     struct dj_arg_buffer*                  _out,
     const char*                            _label,
     struct dj_arg_option* const*           _options,
@@ -3474,8 +3474,8 @@ void d_tests_arg_option_shared(
  * @param[in]     _index  the option's index.
  * @return the option; NULL when it could not be made.
  */
-static
-struct dj_arg_option* d_tests_arg_option_alone(
+static struct dj_arg_option*
+d_tests_arg_option_alone(
     struct dj_arg_command* _app,
     size_t                 _index
 )
@@ -3505,8 +3505,8 @@ struct dj_arg_option* d_tests_arg_option_alone(
  *
  * @param[in,out] _out  the transcript.
  */
-static
-void d_tests_arg_option_sharing(
+static void
+d_tests_arg_option_sharing(
     struct dj_arg_buffer* _out
 )
 {
@@ -3552,8 +3552,8 @@ void d_tests_arg_option_sharing(
  * @param[in,out] _option  the option.
  * @param[in]     _step    the step.
  */
-static
-void d_tests_arg_option_count_apply(
+static void
+d_tests_arg_option_count_apply(
     struct dj_arg_option*                        _option,
     const struct dj_tests_arg_option_count_step* _step
 )
@@ -3612,8 +3612,8 @@ void d_tests_arg_option_count_apply(
  * @param[in]     _label   what the line starts with.
  * @param[in]     _option  the option.
  */
-static
-void d_tests_arg_option_count_show(
+static void
+d_tests_arg_option_count_show(
     struct dj_arg_buffer*       _out,
     const char*                 _label,
     const struct dj_arg_option* _option
@@ -3649,8 +3649,8 @@ void d_tests_arg_option_count_show(
  * @param[in] _expected  the transcript expected.
  * @return whether the steps wrote it.
  */
-static
-bool d_tests_arg_option_counted(
+static bool
+d_tests_arg_option_counted(
     const char*                                  _what,
     const struct dj_tests_arg_option_count_step* _steps,
     size_t                                       _count,
@@ -3661,7 +3661,7 @@ bool d_tests_arg_option_counted(
     struct dj_arg_command* const app    = d_tests_arg_begin(&run);
     struct dj_arg_buffer         out    = D_ARG_BUFFER_INIT;
     struct dj_arg_option*        option = NULL;
-    size_t                      made   = 0u;
+    size_t                       made   = 0u;
 
     // each step, on a fresh option or on the last
     for (size_t index = 0u; index < _count; ++index)
@@ -3715,14 +3715,13 @@ bool d_tests_arg_option_counted(
  * @param[in]     _index  the configuration's index.
  * @return the option; NULL when it could not be made.
  */
-static
-struct dj_arg_option* d_tests_arg_option_configure(
+static struct dj_arg_option*
+d_tests_arg_option_configure(
     struct dj_arg_command* _app,
     size_t                 _index
 )
 {
-    const struct dj_tests_arg_option_config* const config =
-        &CONFIGS[_index];
+    const struct dj_tests_arg_option_config* const config = &CONFIGS[_index];
     struct dj_arg_option* const                    option =
         d_tests_arg_option_numbered(_app,
                                     "--o",
@@ -3751,8 +3750,8 @@ struct dj_arg_option* d_tests_arg_option_configure(
  * @param[in,out] _out     the transcript.
  * @param[in,out] _option  the option, cleared before each input.
  */
-static
-void d_tests_arg_option_added(
+static void
+d_tests_arg_option_added(
     struct dj_arg_buffer* _out,
     struct dj_arg_option* _option
 )
@@ -3767,7 +3766,7 @@ void d_tests_arg_option_added(
                                       d_pack_text_from_cstr(INPUTS[index]),
                                       &added);
 
-        size_t                          count   = 0u;
+        size_t                           count   = 0u;
         const struct dj_pack_text* const results =
             d_arg_option_results(_option,
                                  &count);
@@ -3796,8 +3795,8 @@ void d_tests_arg_option_added(
  * @param[in,out] _option  the option, holding the list's values.
  * @param[in]     _list    the list's index in LISTS.
  */
-static
-void d_tests_arg_option_reduced(
+static void
+d_tests_arg_option_reduced(
     struct dj_arg_buffer*    _out,
     struct dj_tests_arg_run* _run,
     struct dj_arg_option*    _option,
@@ -3822,7 +3821,7 @@ void d_tests_arg_option_reduced(
         return;
     }
 
-    size_t                          count  = 0u;
+    size_t                           count  = 0u;
     const struct dj_pack_text* const values =
         d_arg_option_values(_option,
                             &count);
@@ -3845,8 +3844,8 @@ void d_tests_arg_option_reduced(
  * @param[in,out] _option  the option, whose values are reduced if they are
  *                         not yet.
  */
-static
-void d_tests_arg_option_as_text(
+static void
+d_tests_arg_option_as_text(
     struct dj_arg_buffer*    _out,
     struct dj_tests_arg_run* _run,
     struct dj_arg_option*    _option
@@ -3854,10 +3853,10 @@ void d_tests_arg_option_as_text(
 {
     const struct dj_arg_type* const string =
         d_arg_type_builtin(D_ARG_BUILTIN_STRING);
-    const char*                    text   = NULL;
-    const int                      status = d_arg_option_as(_option,
-                                                            string,
-                                                            &text);
+    const char*                     text   = NULL;
+    const int                       status = d_arg_option_as(_option,
+                                                             string,
+                                                             &text);
 
     // the values refused
     if (status != (int)D_ARG_OK)
@@ -3887,8 +3886,8 @@ void d_tests_arg_option_as_text(
  * values as given, as CLI11's does: its reduced_results leaves the option
  * as it was, where d_arg_option_reduce keeps what it made.
  */
-static
-bool d_tests_arg_option_configured(
+static bool
+d_tests_arg_option_configured(
     size_t _index
 )
 {
@@ -3897,7 +3896,6 @@ bool d_tests_arg_option_configured(
     struct dj_arg_option* const  option =
         d_tests_arg_option_configure(app,
                                      _index);
-    struct dj_arg_buffer         out    = D_ARG_BUFFER_INIT;
 
     // an option that could not be made
     if (!option)
@@ -3906,6 +3904,8 @@ bool d_tests_arg_option_configured(
 
         return false;
     }
+
+    struct dj_arg_buffer out = D_ARG_BUFFER_INIT;
 
     (void)d_arg_buffer_printf(&out,
                               "cfg %lu: %d %d %d %d\n",
@@ -3962,8 +3962,8 @@ bool d_tests_arg_option_configured(
  * - the marker of an empty container - a list of `{}` alone, as CLI11's
  * conversion stops after the first value; any other values are the list.
  */
-static
-int d_tests_arg_option_to_list(
+static int
+d_tests_arg_option_to_list(
     const struct dj_arg_type*            _type,
     const struct dj_pack_text*           _values,
     size_t                               _count,
@@ -3972,11 +3972,11 @@ int d_tests_arg_option_to_list(
 )
 {
     struct dj_arg_text_list* const list   = _target;
-    const bool                    marked =
+    const bool                     marked =
         ( (_count > 0u) &&
           (d_tests_arg_option_is(_values[0],
                                  "{}")) );
-    size_t                        taken  = _count;
+    size_t                         taken  = _count;
 
     (void)_type;
     (void)_context;
@@ -4040,8 +4040,8 @@ static const struct dj_arg_type LIST_TYPE =
  * @param[in,out] _option  the option, whose values are reduced if they are
  *                         not yet.
  */
-static
-void d_tests_arg_option_as_list(
+static void
+d_tests_arg_option_as_list(
     struct dj_arg_buffer*    _out,
     struct dj_tests_arg_run* _run,
     struct dj_arg_option*    _option
@@ -4054,9 +4054,9 @@ void d_tests_arg_option_as_list(
         0u,
         (size_t)AS_LIST_MAX
     };
-    const int              status             = d_arg_option_as(_option,
-                                                                &LIST_TYPE,
-                                                                &list);
+    const int               status             = d_arg_option_as(_option,
+                                                                 &LIST_TYPE,
+                                                                 &list);
 
     // the values refused
     if (status != (int)D_ARG_OK)
@@ -4085,14 +4085,13 @@ void d_tests_arg_option_as_list(
  * @param[in,out] _out    the transcript.
  * @param[in]     _index  the case's index.
  */
-static
-void d_tests_arg_option_as_one(
+static void
+d_tests_arg_option_as_one(
     struct dj_arg_buffer* _out,
     size_t                _index
 )
 {
-    const struct dj_tests_arg_option_as_case* const as_case =
-        &AS_CASES[_index];
+    const struct dj_tests_arg_option_as_case* const as_case = &AS_CASES[_index];
     struct dj_tests_arg_run                         run     = { 0 };
     struct dj_arg_command* const                    app     =
         d_tests_arg_begin(&run);
@@ -4141,8 +4140,8 @@ void d_tests_arg_option_as_one(
  * @param[in,out] _flag    the flag.
  * @param[in]     _config  the configuration.
  */
-static
-void d_tests_arg_option_flag_configure(
+static void
+d_tests_arg_option_flag_configure(
     struct dj_arg_option*                         _flag,
     const struct dj_tests_arg_option_flag_config* _config
 )
@@ -4179,8 +4178,8 @@ void d_tests_arg_option_flag_configure(
  * @param[in]     _name   the name asked for, without dashes.
  * @param[in]     _input  the input after `=`, or empty.
  */
-static
-void d_tests_arg_option_flag_line(
+static void
+d_tests_arg_option_flag_line(
     struct dj_arg_buffer*       _out,
     struct dj_tests_arg_run*    _run,
     const struct dj_arg_option* _flag,
@@ -4189,7 +4188,7 @@ void d_tests_arg_option_flag_line(
 )
 {
     struct dj_arg_buffer value  = D_ARG_BUFFER_INIT;
-    const int           status =
+    const int            status =
         d_arg_option_flag_value(_flag,
                                 d_pack_text_from_cstr(_name),
                                 d_pack_text_from_cstr(_input),
@@ -4231,12 +4230,12 @@ void d_tests_arg_option_flag_line(
  *                    and one more for the second half.
  * @return whether the transcript was CLI11's.
  */
-static
-bool d_tests_arg_option_flag_half(
+static bool
+d_tests_arg_option_flag_half(
     size_t _index
 )
 {
-    const size_t                first = (_index % 2u) * (size_t)FLAG_HALF;
+    const size_t                 first = (_index % 2u) * (size_t)FLAG_HALF;
     struct dj_tests_arg_run      run   = { 0 };
     struct dj_arg_command* const app   = d_tests_arg_begin(&run);
     struct dj_arg_option* const  flag  =
@@ -4284,8 +4283,8 @@ bool d_tests_arg_option_flag_half(
  *         with no message, for one that refuses, as CLI11's callback
  *         returning `false`.
  */
-static
-int d_tests_arg_option_callback(
+static int
+d_tests_arg_option_callback(
     struct dj_arg_option*      _option,
     const struct dj_pack_text* _results,
     size_t                     _count,
@@ -4318,8 +4317,8 @@ int d_tests_arg_option_callback(
  * @param[in]     _called  the callback's context, borrowed.
  * @return the option; NULL when it could not be made.
  */
-static
-struct dj_arg_option* d_tests_arg_option_add_called(
+static struct dj_arg_option*
+d_tests_arg_option_add_called(
     struct dj_arg_command*             _app,
     const char*                        _names,
     struct dj_tests_arg_option_called* _called
@@ -4351,8 +4350,8 @@ struct dj_arg_option* d_tests_arg_option_add_called(
  *                         to; borrowed by the callback.
  * @return the option; NULL when it could not be made.
  */
-static
-struct dj_arg_option* d_tests_arg_option_call_option(
+static struct dj_arg_option*
+d_tests_arg_option_call_option(
     struct dj_arg_command*             _app,
     struct dj_tests_arg_option_called* _called
 )
@@ -4401,8 +4400,8 @@ struct dj_arg_option* d_tests_arg_option_call_option(
  * @param[in,out] _out    the transcript.
  * @param[in]     _index  the case's index.
  */
-static
-void d_tests_arg_option_call(
+static void
+d_tests_arg_option_call(
     struct dj_arg_buffer* _out,
     size_t                _index
 )
@@ -4412,14 +4411,13 @@ void d_tests_arg_option_call(
         &CALLBACK_CASES[_index],
         _out
     };
-    struct dj_tests_arg_run           run    = { 0 };
-    struct dj_arg_command* const      app    = d_tests_arg_begin(&run);
-    struct dj_arg_option* const       option =
+    struct dj_tests_arg_run      run    = { 0 };
+    struct dj_arg_command* const app    = d_tests_arg_begin(&run);
+    struct dj_arg_option* const  option =
         d_tests_arg_option_call_option(app,
                                        &called);
-    const int                        status =
-        d_arg_option_run_callback(option);
-    size_t                           count  = 0u;
+    const int                    status = d_arg_option_run_callback(option);
+    size_t                       count  = 0u;
 
     (void)d_arg_buffer_printf(_out,
                               "%s ",
@@ -4465,8 +4463,8 @@ void d_tests_arg_option_call(
  * @param[in]     _label   what the line starts with.
  * @param[in]     _option  the option.
  */
-static
-void d_tests_arg_option_text_show(
+static void
+d_tests_arg_option_text_show(
     struct dj_arg_buffer*       _out,
     const char*                 _label,
     const struct dj_arg_option* _option
@@ -4501,8 +4499,8 @@ void d_tests_arg_option_text_show(
  * @param[in] _context  unused.
  * @return D_ARG_OK, or the sink's refusal.
  */
-static
-int d_tests_arg_option_type_fn(
+static int
+d_tests_arg_option_type_fn(
     const struct dj_arg_option* _option,
     struct dj_pack_sink         _sink,
     void*                       _context
@@ -4524,8 +4522,8 @@ int d_tests_arg_option_type_fn(
  * @param[in] _context  unused.
  * @return D_ARG_OK, or the sink's refusal.
  */
-static
-int d_tests_arg_option_default_fn(
+static int
+d_tests_arg_option_default_fn(
     const struct dj_arg_option* _option,
     struct dj_pack_sink         _sink,
     void*                       _context
@@ -4547,8 +4545,8 @@ int d_tests_arg_option_default_fn(
  * @param[in] _context  unused.
  * @return D_ARG_OK.
  */
-static
-int d_tests_arg_option_each_nothing(
+static int
+d_tests_arg_option_each_nothing(
     const struct dj_arg_option* _option,
     struct dj_pack_text         _value,
     void*                       _context
@@ -4568,8 +4566,8 @@ int d_tests_arg_option_each_nothing(
  * @param[in,out] _out     the transcript.
  * @param[in,out] _option  the option.
  */
-static
-void d_tests_arg_option_text_named(
+static void
+d_tests_arg_option_text_named(
     struct dj_arg_buffer* _out,
     struct dj_arg_option* _option
 )
@@ -4601,8 +4599,8 @@ void d_tests_arg_option_text_named(
  * @param[in,out] _out     the transcript.
  * @param[in,out] _option  the option.
  */
-static
-void d_tests_arg_option_text_validated(
+static void
+d_tests_arg_option_text_validated(
     struct dj_arg_buffer* _out,
     struct dj_arg_option* _option
 )
@@ -4648,8 +4646,8 @@ void d_tests_arg_option_text_validated(
  * @param[in,out] _run     the run, whose parser records the refusal.
  * @param[in,out] _option  the option.
  */
-static
-void d_tests_arg_option_text_grouped(
+static void
+d_tests_arg_option_text_grouped(
     struct dj_arg_buffer*    _out,
     struct dj_tests_arg_run* _run,
     struct dj_arg_option*    _option
@@ -4700,8 +4698,8 @@ void d_tests_arg_option_text_grouped(
  * @param[in,out] _out     the transcript.
  * @param[in,out] _option  the option.
  */
-static
-void d_tests_arg_option_text_cleared(
+static void
+d_tests_arg_option_text_cleared(
     struct dj_arg_buffer* _out,
     struct dj_arg_option* _option
 )
@@ -4734,8 +4732,8 @@ struct dj_tests_arg_option_defaulted
     struct dj_arg_option*    unbound;
     struct dj_arg_option*    number;
     struct dj_arg_option*    text;
-    int                     n;
-    const char*             s;
+    int                      n;
+    const char*              s;
 };
 
 /**
@@ -4746,14 +4744,14 @@ struct dj_tests_arg_option_defaulted
  * @param[in]     _label   what the line starts with.
  * @param[in]     _option  the option.
  */
-static
-void d_tests_arg_option_default_show(
+static void
+d_tests_arg_option_default_show(
     struct dj_arg_buffer*       _out,
     const char*                 _label,
     const struct dj_arg_option* _option
 )
 {
-    size_t                          count   = 0u;
+    size_t                           count   = 0u;
     const struct dj_pack_text* const results =
         d_arg_option_results(_option,
                              &count);
@@ -4780,8 +4778,8 @@ void d_tests_arg_option_default_show(
  * @param[in,out] _option     the option.
  * @param[in]     _text       the default.
  */
-static
-void d_tests_arg_option_default_try(
+static void
+d_tests_arg_option_default_try(
     struct dj_tests_arg_option_defaulted* _defaulted,
     const char*                           _label,
     struct dj_arg_option*                 _option,
@@ -4822,8 +4820,8 @@ void d_tests_arg_option_default_try(
  * @param[in]     _type    the value's type.
  * @param[in]     _value   the value.
  */
-static
-void d_tests_arg_option_typed_try(
+static void
+d_tests_arg_option_typed_try(
     struct dj_tests_arg_run*  _run,
     struct dj_arg_buffer*     _out,
     const char*               _label,
@@ -4859,8 +4857,8 @@ void d_tests_arg_option_typed_try(
  *
  * @param[in,out] _defaulted  what DEFAULTS works on.
  */
-static
-void d_tests_arg_option_defaults_captured(
+static void
+d_tests_arg_option_defaults_captured(
     struct dj_tests_arg_option_defaulted* _defaulted
 )
 {
@@ -4903,8 +4901,8 @@ void d_tests_arg_option_defaults_captured(
  *
  * @param[in,out] _defaulted  what DEFAULTS works on.
  */
-static
-void d_tests_arg_option_defaults_valued(
+static void
+d_tests_arg_option_defaults_valued(
     struct dj_tests_arg_option_defaulted* _defaulted
 )
 {
@@ -4959,8 +4957,8 @@ void d_tests_arg_option_defaults_valued(
  *
  * @param[in,out] _defaulted  what DEFAULTS works on.
  */
-static
-void d_tests_arg_option_defaults_checked(
+static void
+d_tests_arg_option_defaults_checked(
     struct dj_tests_arg_option_defaulted* _defaulted
 )
 {
@@ -5014,8 +5012,8 @@ enum
  *                          that listing the ones the list holds in this
  *                          order sorts them.
  */
-static
-void d_tests_arg_option_related(
+static void
+d_tests_arg_option_related(
     struct dj_arg_buffer*            _out,
     const struct dj_arg_option_list* _list,
     struct dj_arg_option* const*     _options
@@ -5059,8 +5057,8 @@ void d_tests_arg_option_related(
  * @param[in]     _label    what the line starts with.
  * @param[in]     _options  RELATIONS' options.
  */
-static
-void d_tests_arg_option_relations_show(
+static void
+d_tests_arg_option_relations_show(
     struct dj_arg_buffer*        _out,
     const char*                  _label,
     struct dj_arg_option* const* _options
@@ -5103,8 +5101,8 @@ void d_tests_arg_option_relations_show(
  * @param[in,out] _run     the run, whose parser records a refusal.
  * @param[in]     _status  the relation's status.
  */
-static
-void d_tests_arg_option_relation_tried(
+static void
+d_tests_arg_option_relation_tried(
     struct dj_arg_buffer*    _out,
     struct dj_tests_arg_run* _run,
     int                      _status
@@ -5132,8 +5130,8 @@ void d_tests_arg_option_relation_tried(
  * @param[in,out] _app      the command.
  * @param[out]    _options  receives the options, in that order.
  */
-static
-void d_tests_arg_option_relatable(
+static void
+d_tests_arg_option_relatable(
     struct dj_arg_command* _app,
     struct dj_arg_option** _options
 )
@@ -5172,8 +5170,8 @@ static const char* const MISSING_NAMES[] =
  * @param[in,out] _run      the run, whose parser records the refusals.
  * @param[in,out] _options  RELATIONS' options.
  */
-static
-void d_tests_arg_option_relations_refused(
+static void
+d_tests_arg_option_relations_refused(
     struct dj_arg_buffer*        _out,
     struct dj_tests_arg_run*     _run,
     struct dj_arg_option* const* _options
@@ -5200,11 +5198,10 @@ void d_tests_arg_option_relations_refused(
                                                             _options[0]));
     (void)d_arg_buffer_append_cstr(_out,
                                    "[excludes --zz] ");
-    d_tests_arg_option_relation_tried(
-        _out,
-        _run,
-        d_arg_option_excludes_name(_options[0],
-                                   "--zz"));
+    d_tests_arg_option_relation_tried(_out,
+                                      _run,
+                                      d_arg_option_excludes_name(_options[0],
+                                                                 "--zz"));
 
     return;
 }
@@ -5217,8 +5214,8 @@ void d_tests_arg_option_relations_refused(
  * @param[in,out] _out      the transcript.
  * @param[in,out] _options  RELATIONS' options.
  */
-static
-void d_tests_arg_option_relations_removed(
+static void
+d_tests_arg_option_relations_removed(
     struct dj_arg_buffer*        _out,
     struct dj_arg_option* const* _options
 )
@@ -5252,8 +5249,8 @@ void d_tests_arg_option_relations_removed(
  * @param[in,out] _validation  the value, and where the verdict goes.
  * @return D_ARG_OK, or the rejection's status.
  */
-static
-int d_tests_arg_option_nox(
+static int
+d_tests_arg_option_nox(
     const struct dj_arg_validator* _validator,
     struct dj_arg_validation*      _validation
 )
@@ -5280,8 +5277,8 @@ int d_tests_arg_option_nox(
  * @param[in,out] _validation  the value, replaced.
  * @return D_ARG_OK, or the status of the copy that failed.
  */
-static
-int d_tests_arg_option_upper(
+static int
+d_tests_arg_option_upper(
     const struct dj_arg_validator* _validator,
     struct dj_arg_validation*      _validation
 )
@@ -5319,8 +5316,8 @@ int d_tests_arg_option_upper(
  * @param[in,out] _validation  the value, and where the verdict goes.
  * @return D_ARG_OK, or the rejection's status.
  */
-static
-int d_tests_arg_option_bad(
+static int
+d_tests_arg_option_bad(
     const struct dj_arg_validator* _validator,
     struct dj_arg_validation*      _validation
 )
@@ -5341,8 +5338,8 @@ int d_tests_arg_option_bad(
  * @param[in,out] _validation  the value, and where the verdict goes.
  * @return D_ARG_OK, or the rejection's status.
  */
-static
-int d_tests_arg_option_zero(
+static int
+d_tests_arg_option_zero(
     const struct dj_arg_validator* _validator,
     struct dj_arg_validation*      _validation
 )
@@ -5363,8 +5360,8 @@ int d_tests_arg_option_zero(
  * @param[in,out] _validation  the value, and where the verdict goes.
  * @return D_ARG_OK, or the rejection's status.
  */
-static
-int d_tests_arg_option_empty(
+static int
+d_tests_arg_option_empty(
     const struct dj_arg_validator* _validator,
     struct dj_arg_validation*      _validation
 )
@@ -5385,8 +5382,8 @@ int d_tests_arg_option_empty(
  * @param[in] _context  the dj_arg_buffer the log is kept in.
  * @return D_ARG_OK, or the buffer's status.
  */
-static
-int d_tests_arg_option_log(
+static int
+d_tests_arg_option_log(
     const struct dj_arg_option* _option,
     struct dj_pack_text         _value,
     void*                       _context
@@ -5412,8 +5409,8 @@ int d_tests_arg_option_log(
  * @param[in,out] _option  the option.
  * @param[in,out] _log     the buffer the log is kept in, borrowed.
  */
-static
-void d_tests_arg_option_validators_added(
+static void
+d_tests_arg_option_validators_added(
     struct dj_arg_option* _option,
     struct dj_arg_buffer* _log
 )
@@ -5424,12 +5421,12 @@ void d_tests_arg_option_validators_added(
                                                     "NOX"),
                              "nox");
     (void)d_arg_option_transform(
-              _option,
-              d_arg_validator_custom(d_tests_arg_option_upper,
-                                     NULL,
-                                     NULL),
-              "upper",
-              "UPPER");
+        _option,
+        d_arg_validator_custom(d_tests_arg_option_upper,
+                               NULL,
+                               NULL),
+        "upper",
+        "UPPER");
     (void)d_arg_option_each(_option,
                             d_tests_arg_option_log,
                             _log,
@@ -5450,8 +5447,8 @@ void d_tests_arg_option_validators_added(
  * @param[in,out] _out        the transcript.
  * @param[in]     _validator  the validator; NULL for none.
  */
-static
-void d_tests_arg_option_validator_found(
+static void
+d_tests_arg_option_validator_found(
     struct dj_arg_buffer*          _out,
     const struct dj_arg_validator* _validator
 )
@@ -5501,8 +5498,8 @@ enum
  * @param[in,out] _out     the transcript.
  * @param[in,out] _option  `--v`, with its validators.
  */
-static
-void d_tests_arg_option_validators_found(
+static void
+d_tests_arg_option_validators_found(
     struct dj_arg_buffer* _out,
     struct dj_arg_option* _option
 )
@@ -5532,10 +5529,9 @@ void d_tests_arg_option_validators_found(
         (void)d_arg_buffer_printf(_out,
                                   "[get %d] ",
                                   (int)index);
-        d_tests_arg_option_validator_found(
-            _out,
-            d_arg_option_validator_at(_option,
-                                      index));
+        d_tests_arg_option_validator_found(_out,
+                                           d_arg_option_validator_at(_option,
+                                                                     index));
     }
 
     return;
@@ -5552,8 +5548,8 @@ void d_tests_arg_option_validators_found(
  * @param[in]     _label   what the line starts with.
  * @param[in,out] _option  the option, holding the values.
  */
-static
-void d_tests_arg_option_validated(
+static void
+d_tests_arg_option_validated(
     struct dj_arg_buffer*    _out,
     struct dj_tests_arg_run* _run,
     const char*              _label,
@@ -5576,11 +5572,11 @@ void d_tests_arg_option_validated(
         return;
     }
 
-    size_t                          kept    = 0u;
+    size_t                           kept    = 0u;
     const struct dj_pack_text* const values  =
         d_arg_option_values(_option,
                             &kept);
-    size_t                          given   = 0u;
+    size_t                           given   = 0u;
     const struct dj_pack_text* const results =
         d_arg_option_results(_option,
                              &given);
@@ -5630,8 +5626,8 @@ static const char* const INDEXED_VALUES[][4] =
  * @param[in,out] _option  `--v`, with its validators.
  * @param[in,out] _log     the buffer the log is kept in.
  */
-static
-void d_tests_arg_option_validators_reduced(
+static void
+d_tests_arg_option_validators_reduced(
     struct dj_arg_buffer*    _out,
     struct dj_tests_arg_run* _run,
     struct dj_arg_option*    _option,
@@ -5670,16 +5666,16 @@ void d_tests_arg_option_validators_reduced(
  * @param[in,out] _run  the run, whose parser reports a refusal.
  * @param[in,out] _app  the command.
  */
-static
-void d_tests_arg_option_validators_indexed(
+static void
+d_tests_arg_option_validators_indexed(
     struct dj_arg_buffer*    _out,
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
 {
     struct dj_arg_option* const option = d_arg_command_add_option(_app,
-                                                                 "--t",
-                                                                 NULL);
+                                                                  "--t",
+                                                                  NULL);
     struct dj_arg_validator     zero   =
         d_arg_validator_custom(d_tests_arg_option_zero,
                                NULL,
@@ -5722,8 +5718,8 @@ void d_tests_arg_option_validators_indexed(
  * @param[in,out] _run  the run, whose parser reports a refusal.
  * @param[in,out] _app  the command.
  */
-static
-void d_tests_arg_option_validators_empty(
+static void
+d_tests_arg_option_validators_empty(
     struct dj_arg_buffer*    _out,
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
@@ -5731,11 +5727,11 @@ void d_tests_arg_option_validators_empty(
 {
     static const char* const EMPTY[] = { "", NULL };
     struct dj_arg_option* const optional = d_arg_command_add_option(_app,
-                                                                   "--e",
-                                                                   NULL);
+                                                                    "--e",
+                                                                    NULL);
     struct dj_arg_option* const required = d_arg_command_add_option(_app,
-                                                                   "--f",
-                                                                   NULL);
+                                                                    "--f",
+                                                                    NULL);
 
     d_arg_option_set_expected_range(optional,
                                     0,
@@ -5786,8 +5782,8 @@ struct dj_tests_arg_option_bound
  * @param[in]     _label   what the line starts with.
  * @param[in]     _option  the option, bound.
  */
-static
-void d_tests_arg_option_bound_show(
+static void
+d_tests_arg_option_bound_show(
     struct dj_arg_buffer*       _out,
     const char*                 _label,
     const struct dj_arg_option* _option
@@ -5823,8 +5819,8 @@ void d_tests_arg_option_bound_show(
  * @param[in,out] _option  the option, bound, cleared first.
  * @param[in]     _given   the value.
  */
-static
-void d_tests_arg_option_bound_run(
+static void
+d_tests_arg_option_bound_run(
     struct dj_arg_buffer*    _out,
     struct dj_tests_arg_run* _run,
     const char*              _label,
@@ -5916,31 +5912,31 @@ enum
  * @param[in,out] _bound    the variables, borrowed by the options.
  * @param[out]    _options  receives the options, in BINDING_LABELS' order.
  */
-static
-void d_tests_arg_option_bind_all(
+static void
+d_tests_arg_option_bind_all(
     struct dj_arg_command*            _app,
     struct dj_tests_arg_option_bound* _bound,
     struct dj_arg_option**            _options
 )
 {
-    _options[0] = d_arg_command_add_option_bound(
-                      _app,
-                      "--i",
-                      &_bound->i,
-                      d_arg_type_builtin(D_ARG_BUILTIN_INT),
-                      NULL);
-    _options[1] = d_arg_command_add_option_bound(
-                      _app,
-                      "--d",
-                      &_bound->d,
-                      d_arg_type_builtin(D_ARG_BUILTIN_DOUBLE),
-                      NULL);
-    _options[2] = d_arg_command_add_option_bound(
-                      _app,
-                      "--s",
-                      &_bound->s,
-                      d_arg_type_builtin(D_ARG_BUILTIN_STRING),
-                      NULL);
+    _options[0] =
+        d_arg_command_add_option_bound(_app,
+                                       "--i",
+                                       &_bound->i,
+                                       d_arg_type_builtin(D_ARG_BUILTIN_INT),
+                                       NULL);
+    _options[1] =
+        d_arg_command_add_option_bound(_app,
+                                       "--d",
+                                       &_bound->d,
+                                       d_arg_type_builtin(D_ARG_BUILTIN_DOUBLE),
+                                       NULL);
+    _options[2] =
+        d_arg_command_add_option_bound(_app,
+                                       "--s",
+                                       &_bound->s,
+                                       d_arg_type_builtin(D_ARG_BUILTIN_STRING),
+                                       NULL);
     _options[3] = d_arg_command_add_option_bound(
                       _app,
                       "--u",
@@ -5966,8 +5962,8 @@ void d_tests_arg_option_bind_all(
  * @param[in] _context  unused.
  * @return D_ARG_OK.
  */
-static
-int d_tests_arg_option_accept(
+static int
+d_tests_arg_option_accept(
     struct dj_arg_option*      _option,
     const struct dj_pack_text* _results,
     size_t                     _count,
@@ -5990,14 +5986,14 @@ int d_tests_arg_option_accept(
  * @param[in]     _label   what the line starts with.
  * @param[in]     _option  the option.
  */
-static
-void d_tests_arg_option_results_show(
+static void
+d_tests_arg_option_results_show(
     struct dj_arg_buffer*       _out,
     const char*                 _label,
     const struct dj_arg_option* _option
 )
 {
-    size_t                          count   = 0u;
+    size_t                           count   = 0u;
     const struct dj_pack_text* const results =
         d_arg_option_results(_option,
                              &count);
@@ -6024,8 +6020,8 @@ void d_tests_arg_option_results_show(
  * @param[in,out] _out     the transcript.
  * @param[in,out] _option  `--r`.
  */
-static
-void d_tests_arg_option_results_added(
+static void
+d_tests_arg_option_results_added(
     struct dj_arg_buffer* _out,
     struct dj_arg_option* _option
 )
@@ -6067,8 +6063,8 @@ void d_tests_arg_option_results_added(
  * @param[in,out] _out     the transcript.
  * @param[in,out] _option  `--r`.
  */
-static
-void d_tests_arg_option_results_forced(
+static void
+d_tests_arg_option_results_forced(
     struct dj_arg_buffer* _out,
     struct dj_arg_option* _option
 )
@@ -6126,12 +6122,12 @@ void d_tests_arg_option_results_forced(
  *
  * @return whether the transcript was DEPARTED_DEFAULT.
  */
-static
-bool d_tests_arg_option_default_kept(void)
+static bool
+d_tests_arg_option_default_kept(void)
 {
     struct dj_tests_arg_run      run    = { 0 };
     struct dj_arg_command* const app    = d_tests_arg_begin(&run);
-    int                         n      = 12;
+    int                          n      = 12;
     struct dj_arg_option* const  option =
         d_arg_command_add_option_bound(app,
                                        "--b",
@@ -6176,7 +6172,8 @@ d_tests_arg_option_names
     character, the reserved names, a long name holding `=` or a space, two
     positional names, and a short name that is no name character
 */
-bool d_tests_arg_option_names(void)
+bool
+d_tests_arg_option_names(void)
 {
     struct dj_arg_buffer out = D_ARG_BUFFER_INIT;
 
@@ -6208,7 +6205,8 @@ add_flag does.
   - a positional name refused with IncorrectConstruction, "Flags cannot be
     positional"
 */
-bool d_tests_arg_option_flag_names(void)
+bool
+d_tests_arg_option_flag_names(void)
 {
     struct dj_arg_buffer out = D_ARG_BUFFER_INIT;
 
@@ -6239,7 +6237,8 @@ d_tests_arg_option_taken
   - flags refused alike for a name an option or a flag holds, `!--x`
     holding `x`
 */
-bool d_tests_arg_option_taken(void)
+bool
+d_tests_arg_option_taken(void)
 {
     struct dj_tests_arg_run      run = { 0 };
     struct dj_arg_command* const app = d_tests_arg_begin(&run);
@@ -6294,7 +6293,8 @@ check_sname, check_lname and check_fname.
     dashes, under the same settings; check_fname, only the names that
     carry a value
 */
-bool d_tests_arg_option_matching(void)
+bool
+d_tests_arg_option_matching(void)
 {
     struct dj_arg_buffer out = D_ARG_BUFFER_INIT;
 
@@ -6330,7 +6330,8 @@ and the names two options share, as CLI11's matching_name.
     options are configurable; a name in another case once either option
     ignores case
 */
-bool d_tests_arg_option_conflicts(void)
+bool
+d_tests_arg_option_conflicts(void)
 {
     struct dj_arg_buffer out = D_ARG_BUFFER_INIT;
 
@@ -6370,11 +6371,12 @@ d_tests_arg_option_text
     the group kept; the empty group, which hides the option, so that its
     name is written as nothing
 */
-bool d_tests_arg_option_text(void)
+bool
+d_tests_arg_option_text(void)
 {
     struct dj_tests_arg_run      run    = { 0 };
     struct dj_arg_command* const app    = d_tests_arg_begin(&run);
-    int                         bound  = 0;
+    int                          bound  = 0;
     struct dj_arg_option* const  option =
         d_arg_command_add_option(app,
                                  "-t,--text",
@@ -6430,7 +6432,8 @@ d_tests_arg_option_counts
     unlimited ones limits it to its minimum; another change does not
   - allow_extra_args and required, set and cleared
 */
-bool d_tests_arg_option_counts(void)
+bool
+d_tests_arg_option_counts(void)
 {
     return d_tests_arg_option_counted("COUNTS",
                                       COUNT_STEPS,
@@ -6454,11 +6457,12 @@ capture_default_str, default_val and default_function.
     ValidationError
   - a default function, captured in place of the variable
 */
-bool d_tests_arg_option_defaults(void)
+bool
+d_tests_arg_option_defaults(void)
 {
-    struct dj_tests_arg_run              run       = { 0 };
-    struct dj_arg_command* const         app       = d_tests_arg_begin(&run);
-    struct dj_arg_buffer                 out       = D_ARG_BUFFER_INIT;
+    struct dj_tests_arg_run      run = { 0 };
+    struct dj_arg_command* const app = d_tests_arg_begin(&run);
+    struct dj_arg_buffer         out = D_ARG_BUFFER_INIT;
     struct dj_tests_arg_option_defaulted defaulted =
     {
         &run,
@@ -6473,18 +6477,18 @@ bool d_tests_arg_option_defaults(void)
     defaulted.unbound = d_arg_command_add_option(app,
                                                  "--a",
                                                  NULL);
-    defaulted.number  = d_arg_command_add_option_bound(
-                            app,
-                            "--b",
-                            &defaulted.n,
-                            d_arg_type_builtin(D_ARG_BUILTIN_INT),
-                            NULL);
-    defaulted.text    = d_arg_command_add_option_bound(
-                            app,
-                            "--c",
-                            &defaulted.s,
-                            d_arg_type_builtin(D_ARG_BUILTIN_STRING),
-                            NULL);
+    defaulted.number  =
+        d_arg_command_add_option_bound(app,
+                                       "--b",
+                                       &defaulted.n,
+                                       d_arg_type_builtin(D_ARG_BUILTIN_INT),
+                                       NULL);
+    defaulted.text    =
+        d_arg_command_add_option_bound(app,
+                                       "--c",
+                                       &defaulted.s,
+                                       d_arg_type_builtin(D_ARG_BUILTIN_STRING),
+                                       NULL);
     d_tests_arg_option_defaults_captured(&defaulted);
     d_tests_arg_option_defaults_valued(&defaulted);
     d_tests_arg_option_defaults_checked(&defaulted);
@@ -6512,49 +6516,50 @@ value rather than text.
     error, the default kept
   - NULL arguments refused, nothing recorded
 */
-bool d_tests_arg_option_default_typed(void)
+bool
+d_tests_arg_option_default_typed(void)
 {
     struct dj_tests_arg_run      run         = { 0 };
     struct dj_arg_command* const app         = d_tests_arg_begin(&run);
     struct dj_arg_buffer         out         = D_ARG_BUFFER_INIT;
     const struct dj_arg_type*    int_type    = d_arg_type_builtin(
-                                                  D_ARG_BUILTIN_INT);
+                                                   D_ARG_BUILTIN_INT);
     const struct dj_arg_type*    double_type = d_arg_type_builtin(
-                                                  D_ARG_BUILTIN_DOUBLE);
+                                                   D_ARG_BUILTIN_DOUBLE);
     const struct dj_arg_type*    string_type = d_arg_type_builtin(
-                                                  D_ARG_BUILTIN_STRING);
+                                                   D_ARG_BUILTIN_STRING);
     struct dj_arg_type           unwritable  = *int_type;
-    int                         n           = 3;
-    double                      d           = 0.0;
-    const char*                 s           = "start";
-    const int                   twelve      = 12;
-    const double                real        = 2.5;
-    const char* const           given       = "given";
-    const int                   four        = 4;
-    const int                   minus_one   = -1;
-    const int                   twenty      = 20;
+    int                          n           = 3;
+    double                       d           = 0.0;
+    const char*                  s           = "start";
+    const int                    twelve      = 12;
+    const double                 real        = 2.5;
+    const char* const            given       = "given";
+    const int                    four        = 4;
+    const int                    minus_one   = -1;
+    const int                    twenty      = 20;
 
-    struct dj_arg_option* const number = d_arg_command_add_option_bound(
-                                            app,
-                                            "--b",
-                                            &n,
-                                            int_type,
-                                            NULL);
-    struct dj_arg_option* const ratio  = d_arg_command_add_option_bound(
-                                            app,
-                                            "--d",
-                                            &d,
-                                            double_type,
-                                            NULL);
-    struct dj_arg_option* const text   = d_arg_command_add_option_bound(
-                                            app,
-                                            "--c",
-                                            &s,
-                                            string_type,
-                                            NULL);
+    struct dj_arg_option* const number =
+        d_arg_command_add_option_bound(app,
+                                       "--b",
+                                       &n,
+                                       int_type,
+                                       NULL);
+    struct dj_arg_option* const ratio  =
+        d_arg_command_add_option_bound(app,
+                                       "--d",
+                                       &d,
+                                       double_type,
+                                       NULL);
+    struct dj_arg_option* const text   =
+        d_arg_command_add_option_bound(app,
+                                       "--c",
+                                       &s,
+                                       string_type,
+                                       NULL);
     struct dj_arg_option* const plain  = d_arg_command_add_option(app,
-                                                                 "-p",
-                                                                 NULL);
+                                                                  "-p",
+                                                                  NULL);
 
     (void)d_arg_option_check(plain,
                              d_arg_validator_positive_number(),
@@ -6686,7 +6691,8 @@ remove_needs and remove_excludes.
   - removal of a need or of one side of an exclusion, true only the first
     time
 */
-bool d_tests_arg_option_relations(void)
+bool
+d_tests_arg_option_relations(void)
 {
     struct dj_tests_arg_run      run                    = { 0 };
     struct dj_arg_command* const app                    =
@@ -6753,13 +6759,14 @@ get_validator.
   - a validator applied to one index, counted from the end for TakeLast
   - an empty value not validated where no value is expected
 */
-bool d_tests_arg_option_validators(void)
+bool
+d_tests_arg_option_validators(void)
 {
     struct dj_tests_arg_run      run    = { 0 };
     struct dj_arg_command* const app    = d_tests_arg_begin(&run);
     struct dj_arg_option* const  option = d_arg_command_add_option(app,
-                                                                  "--v",
-                                                                  NULL);
+                                                                   "--v",
+                                                                   NULL);
     struct dj_arg_buffer         out    = D_ARG_BUFFER_INIT;
     struct dj_arg_buffer         log    = D_ARG_BUFFER_INIT;
 
@@ -6813,7 +6820,8 @@ CLI11's add_result, reduced_results and as<std::string>.
   - the values read as one text: the first of several, the empty text for
     none
 */
-bool d_tests_arg_option_configurations(void)
+bool
+d_tests_arg_option_configurations(void)
 {
     bool all = true;
 
@@ -6839,7 +6847,8 @@ as<std::vector<std::string>> and as<std::string>.
   - `[]`, which leaves no values: Throw refuses it, TakeAll reads none
   - values given rather than the default
 */
-bool d_tests_arg_option_as(void)
+bool
+d_tests_arg_option_as(void)
 {
     struct dj_arg_buffer out = D_ARG_BUFFER_INIT;
 
@@ -6876,7 +6885,8 @@ flag `--flag,--no-flag{false},-f{2}`.
   - names matched as the flag matches them: with case and underscores
     ignored, `NO-FLAG` and `no_flag` are `no-flag`
 */
-bool d_tests_arg_option_flag_values(void)
+bool
+d_tests_arg_option_flag_values(void)
 {
     bool all = true;
 
@@ -6909,7 +6919,8 @@ d_tests_arg_option_callbacks
   - Throw's refusal of too many or too few values before any callback;
     Sum's total; Reverse's values
 */
-bool d_tests_arg_option_callbacks(void)
+bool
+d_tests_arg_option_callbacks(void)
 {
     struct dj_arg_buffer out = D_ARG_BUFFER_INIT;
 
@@ -6942,12 +6953,12 @@ d_tests_arg_option_binding
     convert: <name> = <value>": a word, an `int` past its range, a negative
     `unsigned`
 */
-bool d_tests_arg_option_binding(void)
+bool
+d_tests_arg_option_binding(void)
 {
-    struct dj_tests_arg_run          run                    = { 0 };
-    struct dj_arg_command* const     app                    =
-        d_tests_arg_begin(&run);
-    struct dj_tests_arg_option_bound bound                  =
+    struct dj_tests_arg_run      run = { 0 };
+    struct dj_arg_command* const app = d_tests_arg_begin(&run);
+    struct dj_tests_arg_option_bound bound =
     {
         1,
         0.5,
@@ -6955,9 +6966,8 @@ bool d_tests_arg_option_binding(void)
         2u,
         3LL
     };
-    struct dj_arg_option*            options[BINDING_COUNT] = { NULL };
-    struct dj_arg_buffer             out                    =
-        D_ARG_BUFFER_INIT;
+    struct dj_arg_option* options[BINDING_COUNT] = { NULL };
+    struct dj_arg_buffer  out                    = D_ARG_BUFFER_INIT;
 
     d_tests_arg_option_bind_all(app,
                                 &bound,
@@ -7011,7 +7021,8 @@ get_callback_run and clear.
     none; unforced, it is not given again
   - values added several at once, read as a list
 */
-bool d_tests_arg_option_results(void)
+bool
+d_tests_arg_option_results(void)
 {
     struct dj_tests_arg_run      run    = { 0 };
     struct dj_arg_command* const app    = d_tests_arg_begin(&run);
@@ -7058,7 +7069,8 @@ says what CLI11 does instead.
     for the maximum
   - a bound `int` keeps its value when a default it cannot take is refused
 */
-bool d_tests_arg_option_departures(void)
+bool
+d_tests_arg_option_departures(void)
 {
     const bool counts = d_tests_arg_option_counted("DEPARTED_COUNTS",
                                                    DEPARTED_STEPS,

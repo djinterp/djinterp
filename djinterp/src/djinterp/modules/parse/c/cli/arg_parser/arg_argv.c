@@ -17,7 +17,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_argv.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.11
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_argv.h"  // corresponding header
 // std
@@ -54,7 +54,8 @@ static const char CLOSERS[] = "\"'`])>}";
  * is neither, though strchr would find it.
  */
 D_STATIC
-int d_arg_internal_bracket_index(
+int
+d_arg_internal_bracket_index(
     const char* _table,
     char        _c
 )
@@ -84,7 +85,8 @@ int d_arg_internal_bracket_index(
  * end, by one, when a backslash is last - or the length.
  */
 D_STATIC
-size_t d_arg_internal_close_quote(
+size_t
+d_arg_internal_close_quote(
     struct dj_pack_text _text,
     size_t              _start,
     char                _closure
@@ -121,16 +123,16 @@ size_t d_arg_internal_close_quote(
  * the search - of nothing, after a quote that is last - stays within it.
  */
 D_STATIC
-size_t d_arg_internal_close_literal(
+size_t
+d_arg_internal_close_literal(
     struct dj_pack_text _text,
     size_t              _start,
     char                _closure
 )
 {
-    const char* const found = (const char*)memchr(
-                                  _text.data + _start + 1u,
-                                  (unsigned char)_closure,
-                                  _text.length - _start - 1u);
+    const char* const found = (const char*)memchr(_text.data + _start + 1u,
+                                                  (unsigned char)_closure,
+                                                  _text.length - _start - 1u);
 
     return (found != NULL)
            ? (size_t)(found - _text.data)
@@ -153,7 +155,8 @@ size_t d_arg_internal_close_literal(
  * taken.
  */
 D_STATIC
-size_t d_arg_internal_skip_inner(
+size_t
+d_arg_internal_skip_inner(
     struct dj_pack_text   _text,
     size_t                _at,
     struct dj_arg_buffer* _awaited
@@ -205,7 +208,8 @@ size_t d_arg_internal_skip_inner(
  * length when it never does.
  */
 D_STATIC
-int d_arg_internal_close_brackets(
+int
+d_arg_internal_close_brackets(
     struct dj_pack_text _text,
     size_t              _start,
     char                _closure,
@@ -213,7 +217,7 @@ int d_arg_internal_close_brackets(
 )
 {
     struct dj_arg_buffer awaited = D_ARG_BUFFER_INIT;
-    size_t              at      = _start + 1u;
+    size_t               at      = _start + 1u;
 
     (void)d_arg_buffer_append_char(&awaited,
                                    _closure);
@@ -257,7 +261,8 @@ d_arg_internal_close_sequence
 single or back quote as close_literal finds, and a bracket as
 close_brackets finds.
 */
-int d_arg_internal_close_sequence(
+int
+d_arg_internal_close_sequence(
     struct dj_pack_text _text,
     size_t              _start,
     char                _closure,
@@ -305,7 +310,8 @@ int d_arg_internal_close_sequence(
  * delimiter otherwise.
  */
 D_STATIC
-bool d_arg_internal_is_split_point(
+bool
+d_arg_internal_is_split_point(
     char _c,
     char _delimiter
 )
@@ -333,7 +339,8 @@ bool d_arg_internal_is_split_point(
  * sequence of its own.
  */
 D_STATIC
-int d_arg_internal_split_sequence(
+int
+d_arg_internal_split_sequence(
     struct dj_pack_text  _text,
     char                 _delimiter,
     struct dj_pack_text* _word,
@@ -343,11 +350,10 @@ int d_arg_internal_split_sequence(
     const int kind   = d_arg_internal_bracket_index(OPENERS,
                                                     _text.data[0]);
     size_t    end    = 0u;
-    const int status = d_arg_internal_close_sequence(
-                           _text,
-                           0u,
-                           CLOSERS[kind],
-                           &end);
+    const int status = d_arg_internal_close_sequence(_text,
+                                                     0u,
+                                                     CLOSERS[kind],
+                                                     &end);
 
     // a sequence that never closes is the rest of the text
     if (end >= _text.length)
@@ -388,7 +394,8 @@ int d_arg_internal_split_sequence(
  * Any other word: up to the next split point, which is taken with it.
  */
 D_STATIC
-void d_arg_internal_split_plain(
+void
+d_arg_internal_split_plain(
     struct dj_pack_text  _text,
     char                 _delimiter,
     struct dj_pack_text* _word,
@@ -418,7 +425,8 @@ d_arg_internal_split_step
 word, a sequence or a plain word, a span of the text; the rest after it
 trimmed again.
 */
-int d_arg_internal_split_step(
+int
+d_arg_internal_split_step(
     struct dj_pack_text* _rest,
     char                 _delimiter,
     struct dj_pack_text* _word
@@ -455,21 +463,22 @@ d_arg_internal_split_up
   CLI11's split_up over the trimmed text: one word at a time, each copied
 into `_out`.
 */
-int d_arg_internal_split_up(
+int
+d_arg_internal_split_up(
     struct dj_pack_text        _text,
     char                       _delimiter,
     struct dj_arg_string_list* _out
 )
 {
     struct dj_pack_text rest   = d_arg_internal_trim(_text);
-    int                status = D_ARG_OK;
+    int                 status = D_ARG_OK;
 
     // a word at a time
     while ( (status == D_ARG_OK) &&
             (rest.length > 0u) )
     {
         struct dj_pack_text word = d_arg_internal_span(rest.data,
-                                                      0u);
+                                                       0u);
 
         status = d_arg_internal_split_step(&rest,
                                            _delimiter,
@@ -493,7 +502,8 @@ d_arg_internal_words_add
   The copy first, then, where asked, its span, to the word's length; a span
 refused leaves the copy, which the split's failure cuts back.
 */
-int d_arg_internal_words_add(
+int
+d_arg_internal_words_add(
     const struct dj_arg_internal_words* _words,
     struct dj_pack_text                 _word
 )
@@ -520,7 +530,7 @@ struct dj_arg_internal_split_word
 {
     const struct dj_arg_internal_words* out;
     struct dj_arg_buffer                bytes;
-    bool                               begun;
+    bool                                begun;
 };
 
 /**
@@ -533,7 +543,8 @@ struct dj_arg_internal_split_word
  * bytes failed, which ending the word reports.
  */
 D_STATIC
-void d_arg_internal_split_take(
+void
+d_arg_internal_split_take(
     struct dj_arg_internal_split_word* _word,
     char                               _c
 )
@@ -554,7 +565,8 @@ void d_arg_internal_split_take(
  * Bytes of the word under way, which begin it, as d_arg_internal_split_take.
  */
 D_STATIC
-void d_arg_internal_split_take_text(
+void
+d_arg_internal_split_take_text(
     struct dj_arg_internal_split_word* _word,
     struct dj_pack_text                _text
 )
@@ -576,7 +588,8 @@ void d_arg_internal_split_take_text(
  * A byte taken `_count` times.
  */
 D_STATIC
-void d_arg_internal_split_repeat(
+void
+d_arg_internal_split_repeat(
     struct dj_arg_internal_split_word* _word,
     char                               _c,
     size_t                             _count
@@ -604,7 +617,8 @@ void d_arg_internal_split_repeat(
  * bytes then emptied for the next. A byte refused on the way is the failure.
  */
 D_STATIC
-int d_arg_internal_split_end(
+int
+d_arg_internal_split_end(
     struct dj_arg_internal_split_word* _word
 )
 {
@@ -637,7 +651,8 @@ int d_arg_internal_split_end(
  * Text that breaks the rules: described, where there is a buffer for it.
  */
 D_STATIC
-int d_arg_internal_split_refuse(
+int
+d_arg_internal_split_refuse(
     struct dj_arg_buffer* _error,
     const char*           _description
 )
@@ -664,7 +679,8 @@ int d_arg_internal_split_refuse(
  * line or at its end, or the length.
  */
 D_STATIC
-size_t d_arg_internal_split_find(
+size_t
+d_arg_internal_split_find(
     struct dj_pack_text _line,
     size_t              _from,
     char                _c
@@ -690,7 +706,8 @@ size_t d_arg_internal_split_find(
  * How many `_c` in a row start at `_from`.
  */
 D_STATIC
-size_t d_arg_internal_split_run(
+size_t
+d_arg_internal_split_run(
     struct dj_pack_text _line,
     size_t              _from,
     char                _c
@@ -724,7 +741,8 @@ size_t d_arg_internal_split_run(
  * and bash take one.
  */
 D_STATIC
-void d_arg_internal_split_posix_escape(
+void
+d_arg_internal_split_posix_escape(
     struct dj_pack_text                _line,
     size_t*                            _at,
     struct dj_arg_internal_split_word* _word
@@ -767,7 +785,8 @@ void d_arg_internal_split_posix_escape(
  * Single quotes: every byte up to the next one, as it is.
  */
 D_STATIC
-int d_arg_internal_split_posix_single(
+int
+d_arg_internal_split_posix_single(
     struct dj_pack_text                _line,
     size_t*                            _at,
     struct dj_arg_internal_split_word* _word,
@@ -806,7 +825,8 @@ int d_arg_internal_split_posix_single(
  * backquote, `"`, a backslash or a line break.
  */
 D_STATIC
-bool d_arg_internal_split_posix_special(
+bool
+d_arg_internal_split_posix_special(
     char _c
 )
 {
@@ -832,7 +852,8 @@ bool d_arg_internal_split_posix_special(
  * line break dropped with it, and any other kept.
  */
 D_STATIC
-int d_arg_internal_split_posix_double(
+int
+d_arg_internal_split_posix_double(
     struct dj_pack_text                _line,
     size_t*                            _at,
     struct dj_arg_internal_split_word* _word,
@@ -895,7 +916,8 @@ int d_arg_internal_split_posix_double(
  * as the shells read one.
  */
 D_STATIC
-bool d_arg_internal_split_posix_blank(
+bool
+d_arg_internal_split_posix_blank(
     char _c
 )
 {
@@ -920,7 +942,8 @@ bool d_arg_internal_split_posix_blank(
  * any other byte is taken.
  */
 D_STATIC
-int d_arg_internal_split_posix_step(
+int
+d_arg_internal_split_posix_step(
     struct dj_pack_text                _line,
     size_t*                            _at,
     struct dj_arg_internal_split_word* _word,
@@ -985,7 +1008,8 @@ int d_arg_internal_split_posix_step(
  * word.
  */
 D_STATIC
-int d_arg_internal_split_posix(
+int
+d_arg_internal_split_posix(
     struct dj_pack_text                _line,
     struct dj_arg_internal_split_word* _word,
     struct dj_arg_buffer*              _error
@@ -1026,7 +1050,8 @@ int d_arg_internal_split_posix(
  * with line breaks asked for, `\\n` and `\\r`.
  */
 D_STATIC
-bool d_arg_internal_split_windows_separates(
+bool
+d_arg_internal_split_windows_separates(
     char _c,
     bool _line_breaks
 )
@@ -1053,7 +1078,8 @@ bool d_arg_internal_split_windows_separates(
  * and is taken with it. The name is a word even when empty.
  */
 D_STATIC
-int d_arg_internal_split_windows_name(
+int
+d_arg_internal_split_windows_name(
     struct dj_pack_text                _line,
     bool                               _line_breaks,
     size_t*                            _at,
@@ -1109,7 +1135,8 @@ int d_arg_internal_split_windows_name(
  * quote; otherwise it opens or closes a quote and is dropped.
  */
 D_STATIC
-void d_arg_internal_split_windows_quote(
+void
+d_arg_internal_split_windows_quote(
     struct dj_pack_text                _line,
     size_t*                            _at,
     bool*                              _in_quotes,
@@ -1151,7 +1178,8 @@ void d_arg_internal_split_windows_quote(
  * ends the argument. An argument is a word even when empty.
  */
 D_STATIC
-int d_arg_internal_split_windows_argument(
+int
+d_arg_internal_split_windows_argument(
     struct dj_pack_text                _line,
     bool                               _line_breaks,
     size_t*                            _at,
@@ -1188,9 +1216,8 @@ int d_arg_internal_split_windows_argument(
         }
         else if ( (at >= _line.length) ||
                   ( (!in_quotes) &&
-                    (d_arg_internal_split_windows_separates(
-                         _line.data[at],
-                         _line_breaks)) ) )
+                    (d_arg_internal_split_windows_separates(_line.data[at],
+                                                            _line_breaks)) ) )
         {
             break;
         }
@@ -1220,7 +1247,8 @@ int d_arg_internal_split_windows_argument(
  * one, then each argument after the separators before it.
  */
 D_STATIC
-int d_arg_internal_split_windows(
+int
+d_arg_internal_split_windows(
     struct dj_pack_text                _line,
     uint32_t                           _flags,
     struct dj_arg_internal_split_word* _word
@@ -1274,7 +1302,8 @@ int d_arg_internal_split_windows(
  * close. Returns the quote open after it, or NUL.
  */
 D_STATIC
-char d_arg_internal_split_gnu_byte(
+char
+d_arg_internal_split_gnu_byte(
     struct dj_arg_internal_split_word* _word,
     char                               _c,
     char                               _quote
@@ -1316,7 +1345,8 @@ char d_arg_internal_split_gnu_byte(
  * outside quotes ends the argument. An argument is a word even when empty.
  */
 D_STATIC
-int d_arg_internal_split_gnu_argument(
+int
+d_arg_internal_split_gnu_argument(
     struct dj_pack_text                _line,
     size_t*                            _at,
     struct dj_arg_internal_split_word* _word
@@ -1368,7 +1398,8 @@ int d_arg_internal_split_gnu_argument(
  * alone holds none, as expandargv reads a response file.
  */
 D_STATIC
-int d_arg_internal_split_gnu(
+int
+d_arg_internal_split_gnu(
     struct dj_pack_text                _line,
     struct dj_arg_internal_split_word* _word
 )
@@ -1409,7 +1440,8 @@ int d_arg_internal_split_gnu(
  * Whether a byte is one of the quotes CLI11's escape_detect looks for.
  */
 D_STATIC
-bool d_arg_internal_split_cli11_quote(
+bool
+d_arg_internal_split_cli11_quote(
     char _c
 )
 {
@@ -1431,7 +1463,8 @@ bool d_arg_internal_split_cli11_quote(
  * those bytes before `_at`, or NUL when there is none.
  */
 D_STATIC
-char d_arg_internal_split_cli11_lead(
+char
+d_arg_internal_split_cli11_lead(
     const struct dj_arg_buffer* _text,
     size_t                      _at
 )
@@ -1468,7 +1501,8 @@ char d_arg_internal_split_cli11_lead(
  * its own.
  */
 D_STATIC
-void d_arg_internal_split_cli11_detect(
+void
+d_arg_internal_split_cli11_detect(
     struct dj_arg_buffer* _text,
     char                  _trigger
 )
@@ -1505,7 +1539,8 @@ void d_arg_internal_split_cli11_detect(
  * same quote around it, or the word itself.
  */
 D_STATIC
-struct dj_pack_text d_arg_internal_quotes_inner(
+struct dj_pack_text
+d_arg_internal_quotes_inner(
     struct dj_pack_text _word
 )
 {
@@ -1530,7 +1565,8 @@ struct dj_pack_text d_arg_internal_quotes_inner(
  * remove_quotes resolves its escapes once the quotes are gone.
  */
 D_STATIC
-bool d_arg_internal_quotes_double(
+bool
+d_arg_internal_quotes_double(
     struct dj_pack_text _word
 )
 {
@@ -1545,7 +1581,8 @@ bytes the word resolves to: a word in double quotes loses them and then its
 escapes, a malformed one breaking the rules; one in single quotes or
 backquotes loses them alone; any other is kept as it is.
 */
-int d_arg_internal_remove_quotes_text(
+int
+d_arg_internal_remove_quotes_text(
     struct dj_pack_text   _word,
     struct dj_arg_buffer* _out,
     struct dj_arg_buffer* _error
@@ -1561,9 +1598,9 @@ int d_arg_internal_remove_quotes_text(
     }
 
     struct dj_arg_buffer message = D_ARG_BUFFER_INIT;
-    int                 status  = d_arg_internal_unescape(inner,
-                                                          _out,
-                                                          &message);
+    int                  status  = d_arg_internal_unescape(inner,
+                                                           _out,
+                                                           &message);
 
     status = (status == D_ARG_ERROR_VALIDATION)
              ? d_arg_internal_split_refuse(_error,
@@ -1581,7 +1618,8 @@ d_arg_internal_remove_quotes
   d_arg_internal_remove_quotes_text where the words go: a word that keeps
 its bytes stored straight away, a double-quoted one resolved first.
 */
-int d_arg_internal_remove_quotes(
+int
+d_arg_internal_remove_quotes(
     struct dj_pack_text                 _word,
     const struct dj_arg_internal_words* _out,
     struct dj_arg_buffer*               _error
@@ -1595,10 +1633,9 @@ int d_arg_internal_remove_quotes(
     }
 
     struct dj_arg_buffer resolved = D_ARG_BUFFER_INIT;
-    int                 status   = d_arg_internal_remove_quotes_text(
-                                       _word,
-                                       &resolved,
-                                       _error);
+    int                  status   = d_arg_internal_remove_quotes_text(_word,
+                                                                      &resolved,
+                                                                      _error);
 
     status = (status == D_ARG_OK)
              ? d_arg_internal_words_add(_out,
@@ -1629,7 +1666,8 @@ int d_arg_internal_remove_quotes(
  * found.
  */
 D_STATIC
-int d_arg_internal_split_cli11(
+int
+d_arg_internal_split_cli11(
     struct dj_pack_text                 _line,
     uint32_t                            _flags,
     const struct dj_arg_internal_words* _out,
@@ -1637,9 +1675,9 @@ int d_arg_internal_split_cli11(
 )
 {
     struct dj_arg_buffer text   = D_ARG_BUFFER_INIT;
-    int                 status = d_arg_buffer_append_text(
-                                     &text,
-                                     d_arg_internal_trim(_line));
+    int                  status =
+        d_arg_buffer_append_text(&text,
+                                 d_arg_internal_trim(_line));
 
     // the triggers
     if (status == D_ARG_OK)
@@ -1663,7 +1701,7 @@ int d_arg_internal_split_cli11(
             (rest.length > 0u) )
     {
         struct dj_pack_text word = d_arg_internal_span(rest.data,
-                                                      0u);
+                                                       0u);
 
         status = d_arg_internal_split_step(&rest,
                                            '\0',
@@ -1686,9 +1724,11 @@ int d_arg_internal_split_cli11(
 
 /*
 d_arg_internal_quoting_known
-  Whether a value is one of the four sets of rules.
+  Compares with each named value rather than a range, so the test holds whatever
+values the enum gives them.
 */
-bool d_arg_internal_quoting_known(
+bool
+d_arg_internal_quoting_known(
     int _quoting
 )
 {
@@ -1712,7 +1752,8 @@ bool d_arg_internal_quoting_known(
  * The split by one set of rules.
  */
 D_STATIC
-int d_arg_internal_split_by(
+int
+d_arg_internal_split_by(
     struct dj_pack_text                _line,
     int                                _quoting,
     uint32_t                           _flags,
@@ -1758,7 +1799,8 @@ d_arg_internal_split_words
 both lists are cut back to what they held - the spans borrow, so cutting
 them back is forgetting them.
 */
-int d_arg_internal_split_words(
+int
+d_arg_internal_split_words(
     struct dj_pack_text                 _line,
     int                                 _quoting,
     uint32_t                            _flags,
@@ -1776,23 +1818,22 @@ int d_arg_internal_split_words(
         return D_ARG_ERROR_BAD_ARGUMENT;
     }
 
-    const size_t                     before = _words->strings->count;
-    const size_t                     spans  = (_words->spans != NULL)
-                                              ? _words->spans->count
-                                              : 0u;
+    const size_t                      before = _words->strings->count;
+    const size_t                      spans  = (_words->spans != NULL)
+                                               ? _words->spans->count
+                                               : 0u;
     const struct dj_pack_text         line   = (_line.data != NULL)
-                                              ? _line
-                                              : d_arg_internal_span("",
-                                                                    0u);
+                                             ? _line
+                                             : d_arg_internal_span("",
+                                                                   0u);
     struct dj_arg_internal_split_word word   = { _words,
-                                                D_ARG_BUFFER_INIT,
-                                                false };
-    const int                        status = d_arg_internal_split_by(
-                                                  line,
-                                                  _quoting,
-                                                  _flags,
-                                                  &word,
-                                                  _error);
+                                                 D_ARG_BUFFER_INIT,
+                                                 false };
+    const int                         status = d_arg_internal_split_by(line,
+                                                                       _quoting,
+                                                                       _flags,
+                                                                       &word,
+                                                                       _error);
 
     // a failure leaves the lists as they were
     if (status != D_ARG_OK)
@@ -1816,7 +1857,8 @@ d_arg_split_line
   d_arg_internal_split_words into a string list alone, which validates the
 parameters.
 */
-int d_arg_split_line(
+int
+d_arg_split_line(
     struct dj_pack_text        _line,
     int                        _quoting,
     uint32_t                   _flags,
@@ -1825,7 +1867,7 @@ int d_arg_split_line(
 )
 {
     const struct dj_arg_internal_words words = { _out,
-                                                NULL };
+                                                 NULL };
 
     return d_arg_internal_split_words(_line,
                                       _quoting,
@@ -1866,7 +1908,8 @@ static const char POSIX_SAFE[] = "@%+=:,./-_";
  * tab, a line break or a double quote; for CLI11's, whitespace.
  */
 D_STATIC
-bool d_arg_internal_quote_special(
+bool
+d_arg_internal_quote_special(
     char _c,
     int  _quoting
 )
@@ -1915,7 +1958,8 @@ bool d_arg_internal_quote_special(
  * escape_detect would turn into a space.
  */
 D_STATIC
-bool d_arg_internal_quote_cli11_trigger(
+bool
+d_arg_internal_quote_cli11_trigger(
     struct dj_pack_text _word,
     size_t              _at
 )
@@ -1940,7 +1984,8 @@ bool d_arg_internal_quote_cli11_trigger(
  * opening with a quote or a bracket, or holding a `=` or `:` before a quote.
  */
 D_STATIC
-bool d_arg_internal_quote_needed(
+bool
+d_arg_internal_quote_needed(
     struct dj_pack_text _word,
     int                 _quoting
 )
@@ -1983,7 +2028,8 @@ bool d_arg_internal_quote_needed(
  * A byte written `_count` times.
  */
 D_STATIC
-void d_arg_internal_quote_repeat(
+void
+d_arg_internal_quote_repeat(
     struct dj_arg_buffer* _out,
     char                  _c,
     size_t                _count
@@ -2009,7 +2055,8 @@ void d_arg_internal_quote_repeat(
  * written `'\''`, closing the quotes around an escaped one.
  */
 D_STATIC
-void d_arg_internal_quote_posix(
+void
+d_arg_internal_quote_posix(
     struct dj_pack_text   _word,
     struct dj_arg_buffer* _out
 )
@@ -2049,7 +2096,8 @@ void d_arg_internal_quote_posix(
  * closing quote; any other run left as it is.
  */
 D_STATIC
-void d_arg_internal_quote_windows(
+void
+d_arg_internal_quote_windows(
     struct dj_pack_text   _word,
     struct dj_arg_buffer* _out
 )
@@ -2113,7 +2161,8 @@ void d_arg_internal_quote_windows(
  * or last, as a `\\u` escape; any other as it is.
  */
 D_STATIC
-void d_arg_internal_quote_cli11_byte(
+void
+d_arg_internal_quote_cli11_byte(
     struct dj_pack_text   _word,
     size_t                _at,
     struct dj_arg_buffer* _out
@@ -2159,7 +2208,8 @@ void d_arg_internal_quote_cli11_byte(
  * d_arg_internal_quote_cli11_byte writes it.
  */
 D_STATIC
-void d_arg_internal_quote_cli11(
+void
+d_arg_internal_quote_cli11(
     struct dj_pack_text   _word,
     struct dj_arg_buffer* _out
 )
@@ -2191,7 +2241,8 @@ void d_arg_internal_quote_cli11(
  * two single quotes.
  */
 D_STATIC
-void d_arg_internal_quote_gnu(
+void
+d_arg_internal_quote_gnu(
     struct dj_pack_text   _word,
     struct dj_arg_buffer* _out
 )
@@ -2227,7 +2278,8 @@ d_arg_quote_word
   A word written so that its rules give it back: as it is where they would
 not change it, quoted by the rules otherwise.
 */
-int d_arg_quote_word(
+int
+d_arg_quote_word(
     struct dj_pack_text   _word,
     int                   _quoting,
     struct dj_arg_buffer* _out
@@ -2243,9 +2295,9 @@ int d_arg_quote_word(
     }
 
     const struct dj_pack_text word = (_word.data != NULL)
-                                    ? _word
-                                    : d_arg_internal_span("",
-                                                          0u);
+                                   ? _word
+                                   : d_arg_internal_span("",
+                                                         0u);
 
     // a word the rules leave alone
     if (!d_arg_internal_quote_needed(word,

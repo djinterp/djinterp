@@ -44,7 +44,7 @@
 * path:      /inc/djinterp/modules/parse/c/cli/arg_parser/arg_parser.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.11
-*                                                            revised: 2026.11.21
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -124,19 +124,19 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>                          // size_t, wchar_t
 // djinterp
-#include "../../../../../c/djinterp.h"     // framework root
-#include "../../../../../c/util/sink_common.h" // dj_pack_text, dj_pack_sink
-#include "./arg_common.h"                    // statuses, lists, errors
-#include "./arg_type.h"                      // umbrella: types
-#include "./arg_validator.h"                 // umbrella: validators
-#include "./arg_validator_extra.h"           // umbrella: more validators
-#include "./arg_validator_path.h"            // umbrella: path validators
-#include "./arg_option.h"                    // umbrella: options
-#include "./arg_command.h"                   // dj_arg_command
-#include "./arg_formatter.h"                 // dj_arg_formatter
-#include "./arg_config.h"                    // dj_arg_config_format
-#include "./arg_argv.h"                      // umbrella: splitting lines
-#include "./arg_completion.h"                // umbrella: completion
+#include "../../../../../c/djinterp.h"          // framework root
+#include "../../../../../c/util/sink_common.h"  // dj_pack_text, dj_pack_sink
+#include "./arg_common.h"                       // statuses, lists, errors
+#include "./arg_type.h"                         // umbrella: types
+#include "./arg_validator.h"                    // umbrella: validators
+#include "./arg_validator_extra.h"              // umbrella: more validators
+#include "./arg_validator_path.h"               // umbrella: path validators
+#include "./arg_option.h"                       // umbrella: options
+#include "./arg_command.h"                      // dj_arg_command
+#include "./arg_formatter.h"                    // dj_arg_formatter
+#include "./arg_config.h"                       // dj_arg_config_format
+#include "./arg_argv.h"                         // umbrella: splitting lines
+#include "./arg_completion.h"                   // umbrella: completion
 // re_std
 #include "../../../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
 
@@ -237,15 +237,15 @@ struct dj_arg_parser
     struct dj_pack_sink         err;
     struct dj_arg_text_list     pending;
     struct dj_arg_string_list   pool;
-    char*                      program;
+    char*                       program;
     struct dj_arg_string_list   utf8_argv;
     struct dj_arg_option*       completion;
-    int                        response_quoting;
-    uint32_t                   flags;
+    int                         response_quoting;
+    uint32_t                    flags;
     dj_arg_setting_fn           setting_hook;
-    void*                      setting_context;
+    void*                       setting_context;
     struct dj_arg_text_list     setting_args;
-    int32_t                    setting_status;
+    int32_t                     setting_status;
 };
 
 
@@ -273,17 +273,18 @@ D_EXTERN_C_BEGIN
  *       files off.
  *
  * @param[out] _parser       the parser; whatever it held is ignored.
- * @param[in]  _description  the program's description, copied; NULL for
- *                           none.
- * @param[in]  _name         the program's name, copied; NULL or "" to take
- *                           it from `argv[0]` at each parse.
+ * @param[in]  _description  the program's description, copied; NULL for none.
+ * @param[in]  _name         the program's name, copied; NULL or "" to take it
+ *                           from `argv[0]` at each parse.
  * @post   the parser can be released, and parsed, even when this fails: the
  *         failure is its definition error, which every parse reports.
  * @retval D_ARG_OK                   made.
  * @retval D_ARG_ERROR_OUT_OF_MEMORY  a copy could not be made.
  * @retval D_ARG_ERROR_BAD_ARGUMENT   `_parser` is NULL.
  */
-D_ARG_PARSER_API int d_arg_parser_init(
+D_ARG_PARSER_API
+int
+d_arg_parser_init(
     struct dj_arg_parser* _parser,
     const char*           _description,
     const char*           _name
@@ -299,7 +300,9 @@ D_ARG_PARSER_API int d_arg_parser_init(
  *         invalid, as are the arguments d_arg_parser_ensure_utf8 recovered;
  *         the parser can be made again with d_arg_parser_init.
  */
-D_ARG_PARSER_API void d_arg_parser_release(
+D_ARG_PARSER_API
+void
+d_arg_parser_release(
     struct dj_arg_parser* _parser
 );
 
@@ -318,7 +321,9 @@ D_ARG_PARSER_API void d_arg_parser_release(
  *         values, the remaining arguments, the program's name and the
  *         error the last parse gave are invalid.
  */
-D_ARG_PARSER_API void d_arg_parser_clear(
+D_ARG_PARSER_API
+void
+d_arg_parser_clear(
     struct dj_arg_parser* _parser
 );
 
@@ -326,7 +331,7 @@ D_ARG_PARSER_API void d_arg_parser_clear(
 //==============================================================================
 // 4.  PARSING
 //==============================================================================
-// Each parse first forgets the last one, then reports the parser's
+// each parse first forgets the last one, then reports the parser's
 // definition error, if it has one, without parsing. Otherwise it checks the
 // definitions CLI11 checks only when parsing, parses, and processes:
 // configuration files, environment variables, the callbacks in priority
@@ -355,14 +360,16 @@ D_ARG_PARSER_API void d_arg_parser_clear(
  * @param[in,out] _parser  the parser.
  * @param[in]     _argc    the argument count; 0 or less for none.
  * @param[in]     _argv    the arguments, never modified; `_argv[0]` is the
- *                         program's name. Typed as POSIX's getopt types it,
- *                         so main's `argv` converts without a cast.
+ *                         program's name. Typed as POSIX's getopt types it, so
+ *                         main's `argv` converts without a cast.
  * @pre    `_argv` outlives the values the parse gives.
  * @return D_ARG_OK, a completed request or an error, as described above;
  *         D_ARG_ERROR_BAD_ARGUMENT for a NULL parser, a NULL `_argv` with a
  *         positive `_argc`, or a NULL argument before `_argv[_argc]`.
  */
-D_ARG_PARSER_API int d_arg_parser_parse(
+D_ARG_PARSER_API
+int
+d_arg_parser_parse(
     struct dj_arg_parser* _parser,
     int                   _argc,
     char* const*          _argv
@@ -385,7 +392,9 @@ D_ARG_PARSER_API int d_arg_parser_parse(
  * @return a status, as d_arg_parser_parse's; D_ARG_ERROR_OUT_OF_MEMORY when
  *         the arguments could not be copied or held.
  */
-D_ARG_PARSER_API int d_arg_parser_parse_args(
+D_ARG_PARSER_API
+int
+d_arg_parser_parse_args(
     struct dj_arg_parser*      _parser,
     const struct dj_pack_text* _args,
     size_t                     _count,
@@ -411,14 +420,16 @@ D_ARG_PARSER_API int d_arg_parser_parse_args(
  * @param[in,out] _parser             the parser.
  * @param[in]     _line               the command line; its data may be NULL
  *                                    when its length is 0.
- * @param[in]     _with_program_name  whether the line starts with the
- *                                    program's name.
+ * @param[in]     _with_program_name  whether the line starts with the program's
+ *                                    name.
  * @return a status, as d_arg_parser_parse's; D_ARG_ERROR_PARSE for a
  *         malformed escape, CLI11's ParseError; D_ARG_ERROR_BAD_ARGUMENT
  *         for a NULL parser, or a line whose data is NULL with a nonzero
  *         length.
  */
-D_ARG_PARSER_API int d_arg_parser_parse_line(
+D_ARG_PARSER_API
+int
+d_arg_parser_parse_line(
     struct dj_arg_parser* _parser,
     struct dj_pack_text   _line,
     bool                  _with_program_name
@@ -445,7 +456,9 @@ D_ARG_PARSER_API int d_arg_parser_parse_line(
  * @return a status, as d_arg_parser_parse's; D_ARG_ERROR_OUT_OF_MEMORY when
  *         the arguments could not be converted.
  */
-D_ARG_PARSER_API int d_arg_parser_parse_wide(
+D_ARG_PARSER_API
+int
+d_arg_parser_parse_wide(
     struct dj_arg_parser* _parser,
     int                   _argc,
     wchar_t* const*       _argv
@@ -465,12 +478,14 @@ D_ARG_PARSER_API int d_arg_parser_parse_wide(
  * @param[in]     _line               the command line; may be NULL when
  *                                    `_length` is 0.
  * @param[in]     _length             its length in `wchar_t` units.
- * @param[in]     _with_program_name  whether the line starts with the
- *                                    program's name.
+ * @param[in]     _with_program_name  whether the line starts with the program's
+ *                                    name.
  * @return a status, as d_arg_parser_parse_line's; D_ARG_ERROR_OUT_OF_MEMORY
  *         when the line could not be converted.
  */
-D_ARG_PARSER_API int d_arg_parser_parse_line_wide(
+D_ARG_PARSER_API
+int
+d_arg_parser_parse_line_wide(
     struct dj_arg_parser* _parser,
     const wchar_t*        _line,
     size_t                _length,
@@ -498,7 +513,9 @@ D_ARG_PARSER_API int d_arg_parser_parse_line_wide(
  *         copies could not be made, `_argv`, after recording
  *         D_ARG_ERROR_OUT_OF_MEMORY as the parser's definition error.
  */
-D_ARG_PARSER_API char** d_arg_parser_ensure_utf8(
+D_ARG_PARSER_API
+char**
+d_arg_parser_ensure_utf8(
     struct dj_arg_parser* _parser,
     char**                _argv
 );
@@ -522,15 +539,17 @@ D_ARG_PARSER_API char** d_arg_parser_ensure_utf8(
  *       the definitions are checked first, as a parse checks them.
  *
  * @param[in,out] _parser  the parser.
- * @param[in]     _text    the configuration text; its data may be NULL when
- *                         its length is 0.
+ * @param[in]     _text    the configuration text; its data may be NULL when its
+ *                         length is 0.
  * @return a status, as d_arg_parser_parse's; D_ARG_ERROR_PARSE for a
  *         malformed escape in the text, CLI11's ParseError, described in
  *         its words; D_ARG_ERROR_CONFIG for an item no option claims, when
  *         configuration extras are errors; D_ARG_ERROR_BAD_ARGUMENT for a
  *         NULL parser, or text whose data is NULL with a nonzero length.
  */
-D_ARG_PARSER_API int d_arg_parser_parse_config(
+D_ARG_PARSER_API
+int
+d_arg_parser_parse_config(
     struct dj_arg_parser* _parser,
     struct dj_pack_text   _text
 );
@@ -569,16 +588,28 @@ D_ARG_PARSER_API int d_arg_parser_parse_config(
  *         one a runtime error chose; D_ARG_EXIT_BASE_CLASS for a NULL
  *         parser.
  */
-D_ARG_PARSER_API int d_arg_parser_exit(
+D_ARG_PARSER_API
+int
+d_arg_parser_exit(
     const struct dj_arg_parser* _parser,
     int                         _status
 );
 
 // 5.1.2
 // d_arg_parser_exit_to
-//   ending: d_arg_parser_exit writing to the sinks given rather than the
-// parser's, as CLI11's exit(error, out, err).
-D_ARG_PARSER_API int d_arg_parser_exit_to(
+/**
+ * @brief d_arg_parser_exit, writing to the sinks given rather than the
+ *        parser's; CLI11's exit(error, out, err).
+ *
+ * @param[in] _parser  the parser.
+ * @param[in] _status  the status to end with, usually the last parse's.
+ * @param[in] _out     where help, a version or a completion script goes.
+ * @param[in] _err     where a failure message goes.
+ * @return the code to end the process with, as d_arg_parser_exit's.
+ */
+D_ARG_PARSER_API
+int
+d_arg_parser_exit_to(
     const struct dj_arg_parser* _parser,
     int                         _status,
     struct dj_pack_sink         _out,
@@ -605,16 +636,28 @@ D_ARG_PARSER_API int d_arg_parser_exit_to(
  * @return the error's exit code; D_ARG_EXIT_BASE_CLASS when the command or
  *         the error is NULL.
  */
-D_ARG_PARSER_API int d_arg_command_exit(
+D_ARG_PARSER_API
+int
+d_arg_command_exit(
     const struct dj_arg_command* _command,
     const struct dj_arg_error*   _error
 );
 
 // 5.1.4
 // d_arg_command_exit_to
-//   ending: d_arg_command_exit writing to the sinks given rather than the
-// parser's, as CLI11's exit(error, out, err).
-D_ARG_PARSER_API int d_arg_command_exit_to(
+/**
+ * @brief d_arg_command_exit, writing to the sinks given rather than the
+ *        parser's; CLI11's exit(error, out, err).
+ *
+ * @param[in] _command  the command.
+ * @param[in] _error    the error to end with.
+ * @param[in] _out      where help, a version or a completion script goes.
+ * @param[in] _err      where a failure message goes.
+ * @return the error's exit code, as d_arg_command_exit's.
+ */
+D_ARG_PARSER_API
+int
+d_arg_command_exit_to(
     const struct dj_arg_command* _command,
     const struct dj_arg_error*   _error,
     struct dj_pack_sink          _out,
@@ -633,15 +676,16 @@ D_ARG_PARSER_API int d_arg_command_exit_to(
  * @param[in,out] _parser     the parser.
  * @param[in]     _argc       the argument count.
  * @param[in]     _argv       the arguments.
- * @param[out]    _exit_code  receives d_arg_parser_exit's code when the
- *                            program is to end.
+ * @param[out]    _exit_code  receives d_arg_parser_exit's code when the program
+ *                            is to end.
  * @return `true` when the program is to end with `*_exit_code`; `false`
  *         when it goes on.
  */
 #if !defined(__cplusplus)
 
 D_INLINE
-bool d_arg_parser_parse_or_exit(
+bool
+d_arg_parser_parse_or_exit(
     struct dj_arg_parser* _parser,
     int                   _argc,
     char* const*          _argv,
@@ -667,7 +711,8 @@ bool d_arg_parser_parse_or_exit(
 #else
 
 D_INLINE
-bool d_arg_parser_parse_or_exit(
+bool
+d_arg_parser_parse_or_exit(
     struct dj_arg_parser* _parser,
     int                   _argc,
     const char* const*    _argv,
@@ -724,12 +769,23 @@ bool d_arg_parser_parse_or_exit(
 
 // 5.2.1
 // d_arg_failure_simple
-//   failure message: CLI11's FailureMessage::simple, the default: the error's
-// message and a newline, then "Run with <help> for more information." when
-// the command has a help flag - "<help> or <help-all>" when it has both. A
-// setting the hook refused (D_ARG_ERROR_SETTING), whose message is the
-// argument alone, reads "Setting refused: <argument>".
-D_ARG_PARSER_API int d_arg_failure_simple(
+/**
+ * @brief CLI11's FailureMessage::simple, the default: the error's message and a
+ *        newline, then "Run with <help> for more information." when the command
+ *        has a help flag, "<help> or <help-all>" when it has both.
+ *
+ * @note A setting the hook refused (D_ARG_ERROR_SETTING), whose message is the
+ *       argument alone, reads "Setting refused: <argument>".
+ *
+ * @param[in]     _command  the command the error is reported from.
+ * @param[in]     _error    the error.
+ * @param[in]     _sink     where the text goes.
+ * @param[in,out] _context  unused.
+ * @return D_ARG_OK, or D_ARG_ERROR_FILE when the sink refused the text.
+ */
+D_ARG_PARSER_API
+int
+d_arg_failure_simple(
     const struct dj_arg_command* _command,
     const struct dj_arg_error*   _error,
     struct dj_pack_sink          _sink,
@@ -738,9 +794,19 @@ D_ARG_PARSER_API int d_arg_failure_simple(
 
 // 5.2.2
 // d_arg_failure_help
-//   failure message: CLI11's FailureMessage::help: "ERROR: <name>: <message>"
-// and a newline, then the command's help.
-D_ARG_PARSER_API int d_arg_failure_help(
+/**
+ * @brief CLI11's FailureMessage::help: "ERROR: <name>: <message>" and a
+ *        newline, then the command's help.
+ *
+ * @param[in]     _command  the command the error is reported from.
+ * @param[in]     _error    the error.
+ * @param[in]     _sink     where the text goes.
+ * @param[in,out] _context  unused.
+ * @return D_ARG_OK, or D_ARG_ERROR_FILE when the sink refused the text.
+ */
+D_ARG_PARSER_API
+int
+d_arg_failure_help(
     const struct dj_arg_command* _command,
     const struct dj_arg_error*   _error,
     struct dj_pack_sink          _sink,
@@ -761,29 +827,54 @@ D_ARG_PARSER_API int d_arg_failure_help(
  * @param[in,out] _command  the command whose callback failed.
  * @param[in]     _status   the dj_arg_status to end with: D_ARG_SUCCESS,
  *                          D_ARG_RUNTIME_ERROR or an error.
- * @param[in]     _format   the message's format string; NULL for the
- *                          status's own text.
+ * @param[in]     _format   the message's format string; NULL for the status's
+ *                          own text.
  * @return `_status`; D_ARG_ERROR_BAD_ARGUMENT for a NULL command.
  */
-D_ARG_PARSER_API int d_arg_command_fail(
+D_ARG_PARSER_API
+D_FORMAT_PRINTF(3, 4)
+int
+d_arg_command_fail(
     const struct dj_arg_command* _command,
     int                          _status,
     const char*                  _format,
     ...
-) D_FORMAT_PRINTF(3, 4);
-D_ARG_PARSER_API int d_arg_option_fail(
+);
+
+/**
+ * @brief Records why an option's callback ends the parse, as
+ *        d_arg_command_fail, naming the option in the error.
+ *
+ * @param[in] _option  the option whose callback failed.
+ * @param[in] _status  the dj_arg_status to end with: D_ARG_SUCCESS,
+ *                     D_ARG_RUNTIME_ERROR or an error.
+ * @param[in] _format  the message's format string; NULL for the status's own
+ *                     text.
+ * @return `_status`; D_ARG_ERROR_BAD_ARGUMENT for a NULL option.
+ */
+D_ARG_PARSER_API
+D_FORMAT_PRINTF(3, 4)
+int
+d_arg_option_fail(
     const struct dj_arg_option* _option,
     int                         _status,
     const char*                 _format,
     ...
-) D_FORMAT_PRINTF(3, 4);
+);
 
 // 5.3.2
 // d_arg_command_fail_runtime
-//   failure: CLI11's RuntimeError(exit_code): records D_ARG_RUNTIME_ERROR,
-// with no message and the code the process is to end with, and returns
-// D_ARG_RUNTIME_ERROR; D_ARG_ERROR_BAD_ARGUMENT for a NULL command.
-D_ARG_PARSER_API int d_arg_command_fail_runtime(
+/**
+ * @brief Records D_ARG_RUNTIME_ERROR, with no message and the code the process
+ *        is to end with; CLI11's RuntimeError(exit_code).
+ *
+ * @param[in] _command    the command whose callback failed.
+ * @param[in] _exit_code  the code the process is to end with.
+ * @return D_ARG_RUNTIME_ERROR; D_ARG_ERROR_BAD_ARGUMENT for a NULL command.
+ */
+D_ARG_PARSER_API
+int
+d_arg_command_fail_runtime(
     const struct dj_arg_command* _command,
     int                          _exit_code
 );
@@ -798,11 +889,19 @@ D_ARG_PARSER_API int d_arg_command_fail_runtime(
 //------------------------------------------------------------------------------
 // 6.1.1
 // d_arg_parser_set_output
-//   setting: where help, versions, completion scripts and deprecation
-// warnings are written (`_out`, standard output at first) and where failure
-// messages are (`_err`, standard error at first), as CLI11's exit() takes
-// its streams. Each sink must outlive its use. Does not fail.
-D_ARG_PARSER_API void d_arg_parser_set_output(
+/**
+ * @brief Sets where a parser writes, as CLI11's exit() takes its streams.
+ *
+ * @param[in,out] _parser  the parser; ignored if NULL.
+ * @param[in]     _out     where help, versions, completion scripts and
+ *                         deprecation warnings go, standard output at first; it
+ *                         must outlive its use.
+ * @param[in]     _err     where failure messages go, standard error at first;
+ *                         it must outlive its use.
+ */
+D_ARG_PARSER_API
+void
+d_arg_parser_set_output(
     struct dj_arg_parser* _parser,
     struct dj_pack_sink   _out,
     struct dj_pack_sink   _err
@@ -834,7 +933,9 @@ D_ARG_PARSER_API void d_arg_parser_set_output(
  *                          by; D_ARG_QUOTING_NATIVE_RESPONSE for the
  *                          platform's.
  */
-D_ARG_PARSER_API void d_arg_parser_set_response_files(
+D_ARG_PARSER_API
+void
+d_arg_parser_set_response_files(
     struct dj_arg_parser* _parser,
     bool                  _enabled,
     int                   _quoting
@@ -846,19 +947,28 @@ D_ARG_PARSER_API void d_arg_parser_set_response_files(
 
 // 6.2.2
 // d_arg_parser_set_suggestions
-//   setting: whether the message for arguments the parse did not expect
-// adds a line for each one with the option or subcommand name it most
-// likely meant - "Did you mean '--verbose'?", or, among several, "Did you
-// mean '--verbose' for '--verbse'?" - the one name nearest by optimal string
-// alignment distance (Damerau-Levenshtein's, a swap of neighbours one edit),
-// within D_INTERNAL_ARG_PARSER_SUGGESTION_DISTANCE edits and no more than
-// half the longer name, among those the command and its option groups -
-// and, for a subcommand's name, the parents its subcommands fall through
-// to - and the subcommands the parse used would have taken; hidden and
-// disabled ones are never named, nor is anything for an argument that is
-// empty, or starts with a dash and is no option's. On at first; off, the
-// message is CLI11's. Does not fail.
-D_ARG_PARSER_API void d_arg_parser_set_suggestions(
+/**
+ * @brief Sets whether the message for arguments the parse did not expect
+ *        suggests, for each, the name it most likely meant.
+ *
+ * @note The line is "Did you mean '--verbose'?", or, among several, "Did you
+ *       mean '--verbose' for '--verbse'?". The name is the one nearest by
+ *       optimal string alignment distance (Damerau-Levenshtein's, a swap of
+ *       neighbours one edit), within D_INTERNAL_ARG_PARSER_SUGGESTION_DISTANCE
+ *       edits and no more than half the longer name, among the options and
+ *       subcommands that the command and its option groups - and, for a
+ *       subcommand's name, the parents its subcommands fall through to - and
+ *       the subcommands the parse used would have taken. Hidden and disabled
+ *       ones are never named, nor is anything for an argument that is empty, or
+ *       starts with a dash and is no option's.
+ *
+ * @param[in,out] _parser   the parser; ignored if NULL.
+ * @param[in]     _enabled  whether names are suggested; on at first, and off
+ *                          the message is CLI11's.
+ */
+D_ARG_PARSER_API
+void
+d_arg_parser_set_suggestions(
     struct dj_arg_parser* _parser,
     bool                  _enabled
 );
@@ -882,7 +992,9 @@ D_ARG_PARSER_API void d_arg_parser_set_suggestions(
  * @param[in,out] _parser   the parser.
  * @param[in]     _enabled  whether `--name=` is an empty value.
  */
-D_ARG_PARSER_API void d_arg_parser_set_empty_values(
+D_ARG_PARSER_API
+void
+d_arg_parser_set_empty_values(
     struct dj_arg_parser* _parser,
     bool                  _enabled
 );
@@ -910,7 +1022,9 @@ D_ARG_PARSER_API void d_arg_parser_set_empty_values(
  * @param[in,out] _parser   the parser.
  * @param[in]     _enabled  whether a prefix stands for a long name.
  */
-D_ARG_PARSER_API void d_arg_parser_set_abbreviations(
+D_ARG_PARSER_API
+void
+d_arg_parser_set_abbreviations(
     struct dj_arg_parser* _parser,
     bool                  _enabled
 );
@@ -956,10 +1070,12 @@ D_ARG_PARSER_API void d_arg_parser_set_abbreviations(
  *
  * @param[in,out] _parser  the parser.
  * @param[in]     _hook    the hook; NULL for none, as at first.
- * @param[in]     _ctx     the hook's context, given it first at each call;
- *                         the parser neither reads nor frees it.
+ * @param[in]     _ctx     the hook's context, given it first at each call; the
+ *                         parser neither reads nor frees it.
  */
-D_ARG_PARSER_API void d_arg_parser_set_setting_hook(
+D_ARG_PARSER_API
+void
+d_arg_parser_set_setting_hook(
     struct dj_arg_parser* _parser,
     dj_arg_setting_fn     _hook,
     void*                 _ctx
@@ -975,10 +1091,16 @@ D_ARG_PARSER_API void d_arg_parser_set_setting_hook(
 //------------------------------------------------------------------------------
 // 7.1.1
 // d_arg_parser_error
-//   lookup: what the last parse ended with - D_ARG_OK for one that did not
-// fail - valid until the next parse, clear or release; NULL for a NULL
-// parser.
-D_ARG_PARSER_API const struct dj_arg_error* d_arg_parser_error(
+/**
+ * @brief What the last parse ended with.
+ *
+ * @param[in] _parser  the parser; may be NULL.
+ * @return the error, D_ARG_OK for a parse that did not fail, valid until the
+ *         next parse, clear or release; NULL for a NULL parser.
+ */
+D_ARG_PARSER_API
+const struct dj_arg_error*
+d_arg_parser_error(
     const struct dj_arg_parser* _parser
 );
 
@@ -992,18 +1114,29 @@ D_ARG_PARSER_API const struct dj_arg_error* d_arg_parser_error(
 
 // 7.2.1
 // d_arg_parser_definition_error
-//   lookup: the definition error; D_ARG_OK when there is none. NULL for a
-// NULL parser.
-D_ARG_PARSER_API const struct dj_arg_error* d_arg_parser_definition_error(
+/**
+ * @brief The parser's definition error, the first definition that failed.
+ *
+ * @param[in] _parser  the parser; may be NULL.
+ * @return the error, D_ARG_OK when there is none; NULL for a NULL parser.
+ */
+D_ARG_PARSER_API
+const struct dj_arg_error*
+d_arg_parser_definition_error(
     const struct dj_arg_parser* _parser
 );
 
 // 7.2.2
 // d_arg_parser_clear_definition_error
-//   operation: forgets the definition error, for a caller that has dealt with
-// the failed definition - as catching CLI11's exception there does - so
-// that parsing goes ahead. Ignores NULL.
-D_ARG_PARSER_API void d_arg_parser_clear_definition_error(
+/**
+ * @brief Forgets a parser's definition error, so that parses go on.
+ *
+ * @param[in,out] _parser  the parser; may be NULL.
+ * @post a pointer to the error's message is invalid.
+ */
+D_ARG_PARSER_API
+void
+d_arg_parser_clear_definition_error(
     struct dj_arg_parser* _parser
 );
 

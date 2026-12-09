@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_setting_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.20
-*                                                            revised: 2026.11.20
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./arg_setting_tests.h"  // corresponding header
 // std
@@ -46,13 +46,22 @@
 // knew the plugin search path.
 static const char SETTING_KNOWN[] = "cli.plugin_search";
 
-// SETTING_UNKNOWN / SETTING_UNVALUED / SETTING_UNPAIRED / SETTING_OTHER
-//   constant: the reasons the stand-in hook gives for a refusal: a name it
+// refusals
+//   the reasons the stand-in hook gives for a refusal: a name it
 // does not know, a dotted name without a value, `--set` or `--put` without
 // a `NAME=VALUE` after it, and the refusal that returns another count.
+// SETTING_UNKNOWN
+//   constant: the refusal of a name the stand-in hook does not know.
 #define SETTING_UNKNOWN  7
+// SETTING_UNVALUED
+//   constant: the refusal of a dotted name without a value.
 #define SETTING_UNVALUED 9
+// SETTING_UNPAIRED
+//   constant: the refusal of `--set` or `--put` without a `NAME=VALUE` after
+// it.
 #define SETTING_UNPAIRED 8
+// SETTING_OTHER
+//   constant: the refusal that returns another count.
 #define SETTING_OTHER    5
 
 // PROBE
@@ -642,7 +651,6 @@ static const char REFUSALS[] =
     "R03 refused kept=4 status=7\n"
     "R03 cleared kept=0 status=0\n";
 
-
 //==============================================================================
 // THE STAND-IN HOOK
 //==============================================================================
@@ -655,8 +663,8 @@ static const char REFUSALS[] =
  * @param[out] _status  receives the reason, where it does not bind.
  * @return `true` when it binds.
  */
-static
-bool d_tests_arg_setting_binds(
+static bool
+d_tests_arg_setting_binds(
     const char* _text,
     int32_t*    _status
 )
@@ -697,8 +705,8 @@ bool d_tests_arg_setting_binds(
  * @param[in]     _return  what the hook returns.
  * @param[in]     _status  its reason, for a refusal.
  */
-static
-void d_tests_arg_setting_saw(
+static void
+d_tests_arg_setting_saw(
     struct dj_tests_arg_run* _run,
     int                      _argc,
     char* const*             _argv,
@@ -714,6 +722,7 @@ void d_tests_arg_setting_saw(
     // each argument, as the parser gave it
     for (int index = 0; index < _argc; ++index)
     {
+        // a bar between the transcript's entries
         if (index > 0)
         {
             (void)d_arg_buffer_append_char(&_run->transcript,
@@ -766,8 +775,8 @@ void d_tests_arg_setting_saw(
  * and returns 1, and `--neg.NAME` refuses with -5. Anything else is not its
  * own.
  */
-static
-int d_tests_arg_setting_kit(
+static int
+d_tests_arg_setting_kit(
     void*        _ctx,
     int          _argc,
     char* const* _argv,
@@ -776,18 +785,22 @@ int d_tests_arg_setting_kit(
 )
 {
     struct dj_tests_arg_run* const run    = (struct dj_tests_arg_run*)_ctx;
-    const int                     at     = *_at;
-    const char* const             given  = _argv[at];
-    const char*                   bound  = NULL;
-    int                           result = 0;
+    const int                      at     = *_at;
+    const char* const              given  = _argv[at];
+    const char*                    bound  = NULL;
+    int                            result = 0;
 
     // two arguments, counted or pointed at
-    if ( (strcmp(given, "--set") == 0) ||
-         (strcmp(given, "--put") == 0) )
+    if ( (strcmp(given,
+                 "--set") == 0) ||
+         (strcmp(given,
+                 "--put") == 0) )
     {
         const bool paired = ( (at + 1 < _argc) &&
-                              (strchr(_argv[at + 1], '=') != NULL) );
+                              (strchr(_argv[at + 1],
+                                      '=') != NULL) );
 
+        // `--put` with no `name=value` after it
         if (!paired)
         {
             *_status = SETTING_UNPAIRED;
@@ -806,29 +819,39 @@ int d_tests_arg_setting_kit(
         }
     }
     // more than there is
-    else if (strncmp(given, "--greedy.", 9u) == 0)
+    else if (strncmp(given,
+                     "--greedy.",
+                     9u) == 0)
     {
         result = 99;
     }
     // pointed before itself
-    else if (strncmp(given, "--back.", 7u) == 0)
+    else if (strncmp(given,
+                     "--back.",
+                     7u) == 0)
     {
         bound  = given + 2;
         result = 1;
         *_at   = 0;
     }
     // another negative count
-    else if (strncmp(given, "--neg.", 6u) == 0)
+    else if (strncmp(given,
+                     "--neg.",
+                     6u) == 0)
     {
         *_status = SETTING_OTHER;
         result   = -5;
     }
     // a dotted setting
-    else if ( (strncmp(given, "--", 2u) == 0) &&
+    else if ( (strncmp(given,
+                       "--",
+                       2u) == 0) &&
               (memchr(given + 2,
                       '.',
-                      strcspn(given + 2, "=")) != NULL) )
+                      strcspn(given + 2,
+                              "=")) != NULL) )
     {
+        // a dotted name the hook binds
         if (d_tests_arg_setting_binds(given + 2,
                                       _status))
         {
@@ -859,7 +882,6 @@ int d_tests_arg_setting_kit(
     return result;
 }
 
-
 //==============================================================================
 // DEFINITIONS
 //==============================================================================
@@ -874,8 +896,8 @@ int d_tests_arg_setting_kit(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_setting_probe_app(
+static void
+d_tests_arg_setting_probe_app(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -918,8 +940,8 @@ void d_tests_arg_setting_probe_app(
                                   "-ab");
 
     struct dj_arg_command* const show = d_tests_arg_make_subcommand(_run,
-                                                                   _app,
-                                                                   "show");
+                                                                    _app,
+                                                                    "show");
 
     (void)d_tests_arg_make_option(_run,
                                   "mode",
@@ -931,8 +953,8 @@ void d_tests_arg_setting_probe_app(
                                   "word");
 
     struct dj_arg_command* const pre = d_tests_arg_make_subcommand(_run,
-                                                                  _app,
-                                                                  "pre");
+                                                                   _app,
+                                                                   "pre");
 
     d_arg_command_set_prefix_command(pre,
                                      (int)D_ARG_PREFIX_ON);
@@ -947,8 +969,8 @@ void d_tests_arg_setting_probe_app(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_setting_probe_settings(
+static void
+d_tests_arg_setting_probe_settings(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -974,8 +996,8 @@ void d_tests_arg_setting_probe_settings(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_setting_reach_app(
+static void
+d_tests_arg_setting_reach_app(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -987,9 +1009,9 @@ void d_tests_arg_setting_reach_app(
                                   _run);
 
     struct dj_arg_option* const level = d_tests_arg_make_option(_run,
-                                                               "level",
-                                                               _app,
-                                                               "--level");
+                                                                "level",
+                                                                _app,
+                                                                "--level");
 
     if (level != NULL)
     {
@@ -1005,9 +1027,9 @@ void d_tests_arg_setting_reach_app(
                                   "-o,--output");
 
     struct dj_arg_option* const many = d_tests_arg_make_all(_run,
-                                                           "many",
-                                                           _app,
-                                                           "--many");
+                                                            "many",
+                                                            _app,
+                                                            "--many");
 
     if (many != NULL)
     {
@@ -1017,8 +1039,8 @@ void d_tests_arg_setting_reach_app(
     }
 
     struct dj_arg_command* const group = d_arg_command_add_option_group(_app,
-                                                                       "grp",
-                                                                       NULL);
+                                                                        "grp",
+                                                                        NULL);
 
     (void)d_tests_arg_make_option(_run,
                                   "color",
@@ -1026,8 +1048,8 @@ void d_tests_arg_setting_reach_app(
                                   "--color");
 
     struct dj_arg_command* const show = d_tests_arg_make_subcommand(_run,
-                                                                   _app,
-                                                                   "show");
+                                                                    _app,
+                                                                    "show");
 
     d_arg_command_set_fallthrough(show,
                                   true);
@@ -1041,8 +1063,8 @@ void d_tests_arg_setting_reach_app(
                                   "word");
 
     struct dj_arg_command* const list = d_tests_arg_make_subcommand(_run,
-                                                                   _app,
-                                                                   "list");
+                                                                    _app,
+                                                                    "list");
 
     (void)d_tests_arg_make_option(_run,
                                   "item",
@@ -1050,8 +1072,8 @@ void d_tests_arg_setting_reach_app(
                                   "item");
 
     struct dj_arg_command* const pre = d_tests_arg_make_subcommand(_run,
-                                                                  _app,
-                                                                  "pre");
+                                                                   _app,
+                                                                   "pre");
 
     d_arg_command_set_prefix_command(pre,
                                      (int)D_ARG_PREFIX_ON);
@@ -1068,8 +1090,8 @@ void d_tests_arg_setting_reach_app(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_setting_keeper_app(
+static void
+d_tests_arg_setting_keeper_app(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1081,8 +1103,8 @@ void d_tests_arg_setting_keeper_app(
                                      (int)D_ARG_PREFIX_ON);
 
     struct dj_arg_command* const show = d_tests_arg_make_subcommand(_run,
-                                                                   _app,
-                                                                   "show");
+                                                                    _app,
+                                                                    "show");
 
     d_arg_command_set_fallthrough(show,
                                   true);
@@ -1090,8 +1112,8 @@ void d_tests_arg_setting_keeper_app(
                                      (int)D_ARG_PREFIX_OFF);
 
     struct dj_arg_command* const list = d_tests_arg_make_subcommand(_run,
-                                                                   _app,
-                                                                   "list");
+                                                                    _app,
+                                                                    "list");
 
     d_arg_command_set_prefix_command(list,
                                      (int)D_ARG_PREFIX_OFF);
@@ -1107,8 +1129,8 @@ void d_tests_arg_setting_keeper_app(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_setting_through_app(
+static void
+d_tests_arg_setting_through_app(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1118,8 +1140,8 @@ void d_tests_arg_setting_through_app(
                                   _run);
 
     struct dj_arg_command* const show = d_tests_arg_make_subcommand(_run,
-                                                                   _app,
-                                                                   "show");
+                                                                    _app,
+                                                                    "show");
 
     d_arg_command_set_prefix_command(show,
                                      (int)D_ARG_PREFIX_ON);
@@ -1136,8 +1158,8 @@ void d_tests_arg_setting_through_app(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_setting_separator_app(
+static void
+d_tests_arg_setting_separator_app(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1158,8 +1180,8 @@ void d_tests_arg_setting_separator_app(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_setting_positional_app(
+static void
+d_tests_arg_setting_positional_app(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1180,8 +1202,8 @@ void d_tests_arg_setting_positional_app(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_setting_windows_app(
+static void
+d_tests_arg_setting_windows_app(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1208,8 +1230,8 @@ void d_tests_arg_setting_windows_app(
  * @param[in,out] _run  the case's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_setting_suggest_app(
+static void
+d_tests_arg_setting_suggest_app(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1231,8 +1253,8 @@ void d_tests_arg_setting_suggest_app(
  * @param[in,out] _run  the step's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_setting_plain_app(
+static void
+d_tests_arg_setting_plain_app(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1245,7 +1267,6 @@ void d_tests_arg_setting_plain_app(
 
     return;
 }
-
 
 //==============================================================================
 // STEPS' HELPERS
@@ -1262,8 +1283,8 @@ void d_tests_arg_setting_plain_app(
  * @param[in]     _words    the arguments after it, separated by spaces.
  * @return the parse's status.
  */
-static
-int d_tests_arg_setting_main(
+static int
+d_tests_arg_setting_main(
     struct dj_tests_arg_run* _run,
     const char*              _tag,
     const char*              _program,
@@ -1305,8 +1326,8 @@ int d_tests_arg_setting_main(
  * @param[in]     _program  whether the line starts with the program's name.
  * @return the parse's status.
  */
-static
-int d_tests_arg_setting_line(
+static int
+d_tests_arg_setting_line(
     struct dj_tests_arg_run* _run,
     const char*              _tag,
     const char*              _line,
@@ -1338,8 +1359,8 @@ int d_tests_arg_setting_line(
  * @param[in,out] _run  the run.
  * @param[in]     _tag  the step's tag.
  */
-static
-void d_tests_arg_setting_kept(
+static void
+d_tests_arg_setting_kept(
     struct dj_tests_arg_run* _run,
     const char*              _tag
 )
@@ -1362,8 +1383,8 @@ void d_tests_arg_setting_kept(
  * @param[in]     _tag     the step's tag.
  * @param[in]     _status  the parse's status.
  */
-static
-void d_tests_arg_setting_exit(
+static void
+d_tests_arg_setting_exit(
     struct dj_tests_arg_run* _run,
     const char*              _tag,
     int                      _status
@@ -1391,7 +1412,6 @@ void d_tests_arg_setting_exit(
 
     return;
 }
-
 
 //==============================================================================
 // 1.  THE PROBE'S CASES
@@ -1471,8 +1491,7 @@ static const struct dj_tests_arg_case PROBE_CASES[] =
 
 // PROBE_COUNT
 //   constant: how many cases PROBE_CASES holds.
-static const size_t PROBE_COUNT =
-    sizeof(PROBE_CASES) / sizeof(PROBE_CASES[0]);
+static const size_t PROBE_COUNT = sizeof(PROBE_CASES) / sizeof(PROBE_CASES[0]);
 
 /*
 d_tests_arg_setting_probe
@@ -1487,7 +1506,8 @@ d_tests_arg_setting_probe
   - a refusal: SettingError, exit code 2, the argument as typed
   - `--set` offered before it abbreviates `--settings`
 */
-bool d_tests_arg_setting_probe(void)
+bool
+d_tests_arg_setting_probe(void)
 {
     return d_tests_arg_cases("PROBE",
                              PROBE_CASES,
@@ -1565,7 +1585,8 @@ d_tests_arg_setting_offered
   - an abbreviation offered before it is expanded
   - a suggestion for an option declined, as without a hook
 */
-bool d_tests_arg_setting_offered(void)
+bool
+d_tests_arg_setting_offered(void)
 {
     return d_tests_arg_cases("OFFERED",
                              OFFERED_CASES,
@@ -1653,7 +1674,8 @@ d_tests_arg_setting_offered_place
   - an argument that ends an option's values, offered; a value, never
   - a Windows-style option, never
 */
-bool d_tests_arg_setting_offered_place(void)
+bool
+d_tests_arg_setting_offered_place(void)
 {
     return d_tests_arg_cases("OFFERED_PLACE",
                              OFFERED_PLACE_CASES,
@@ -1703,8 +1725,7 @@ static const struct dj_tests_arg_case SEES_CASES[] =
 
 // SEES_COUNT
 //   constant: how many cases SEES_CASES holds.
-static const size_t SEES_COUNT =
-    sizeof(SEES_CASES) / sizeof(SEES_CASES[0]);
+static const size_t SEES_COUNT = sizeof(SEES_CASES) / sizeof(SEES_CASES[0]);
 
 /**
  * @brief S04: main's arguments, the program's name `argv[0]`.
@@ -1712,8 +1733,8 @@ static const size_t SEES_COUNT =
  * @param[in,out] _run  the step's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_setting_s04(
+static void
+d_tests_arg_setting_s04(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1734,8 +1755,8 @@ void d_tests_arg_setting_s04(
  * @param[in,out] _run  the step's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_setting_s05(
+static void
+d_tests_arg_setting_s05(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1761,8 +1782,8 @@ void d_tests_arg_setting_s05(
  * @param[in,out] _run  the step's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_setting_s06(
+static void
+d_tests_arg_setting_s06(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1816,17 +1837,19 @@ d_tests_arg_setting_sees
     for a line without one; NULL after the last
   - the arguments kept only while a hook is set, and forgotten on clear
 */
-bool d_tests_arg_setting_sees(void)
+bool
+d_tests_arg_setting_sees(void)
 {
     bool held = d_tests_arg_cases("SEES",
                                   SEES_CASES,
                                   SEES_COUNT,
                                   SEES);
 
-    held = d_tests_arg_steps("SEES_STEPS",
-                             SEES_STEP_TABLE,
-                             SEES_STEP_COUNT,
-                             SEES_STEPS) && held;
+    held = ( (d_tests_arg_steps("SEES_STEPS",
+                                SEES_STEP_TABLE,
+                                SEES_STEP_COUNT,
+                                SEES_STEPS)) &&
+             (held) );
 
     return held;
 }
@@ -1883,8 +1906,7 @@ static const struct dj_tests_arg_case TAKES_CASES[] =
 
 // TAKES_COUNT
 //   constant: how many cases TAKES_CASES holds.
-static const size_t TAKES_COUNT =
-    sizeof(TAKES_CASES) / sizeof(TAKES_CASES[0]);
+static const size_t TAKES_COUNT = sizeof(TAKES_CASES) / sizeof(TAKES_CASES[0]);
 
 /*
 d_tests_arg_setting_takes
@@ -1897,7 +1919,8 @@ d_tests_arg_setting_takes
   - refusals: a `--set` without its pair, another negative count, a dotted
     name without a value
 */
-bool d_tests_arg_setting_takes(void)
+bool
+d_tests_arg_setting_takes(void)
 {
     return d_tests_arg_cases("TAKES",
                              TAKES_CASES,
@@ -1917,8 +1940,8 @@ bool d_tests_arg_setting_takes(void)
  * @param[in,out] _run  the step's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_setting_r01(
+static void
+d_tests_arg_setting_r01(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1947,8 +1970,8 @@ void d_tests_arg_setting_r01(
  * @param[in,out] _run  the step's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_setting_r02(
+static void
+d_tests_arg_setting_r02(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -1984,8 +2007,8 @@ void d_tests_arg_setting_r02(
  * @param[in,out] _run  the step's run.
  * @param[in,out] _app  the run's root.
  */
-static
-void d_tests_arg_setting_r03(
+static void
+d_tests_arg_setting_r03(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _app
 )
@@ -2041,7 +2064,8 @@ d_tests_arg_setting_refusals
     d_arg_failure_help's error name, and the subcommand's help
   - the reason forgotten by the next parse and by a clear
 */
-bool d_tests_arg_setting_refusals(void)
+bool
+d_tests_arg_setting_refusals(void)
 {
     return d_tests_arg_steps("REFUSALS",
                              REFUSAL_STEPS,

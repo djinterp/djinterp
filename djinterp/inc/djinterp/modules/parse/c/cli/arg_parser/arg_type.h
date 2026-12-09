@@ -39,7 +39,7 @@
 * path:      /inc/djinterp/modules/parse/c/cli/arg_parser/arg_type.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.11.21
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -87,12 +87,13 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>                          // size_t
 // djinterp
-#include "../../../../../c/djinterp.h"     // framework root
-#include "../../../../../c/util/sink_common.h" // dj_pack_text, dj_pack_sink
-#include "./arg_common.h"                    // dj_arg_buffer, dj_arg_status
+#include "../../../../../c/djinterp.h"          // framework root
+#include "../../../../../c/util/sink_common.h"  // dj_pack_text, dj_pack_sink
+#include "./arg_common.h"                       // dj_arg_buffer, dj_arg_status
 // re_std
 #include "../../../../../../re_std/c/cstdint/dstdint.h"  // uint32_t, intmax_t,
-                                                    // uintmax_t, INTMAX_MAX
+                                                         // uintmax_t,
+                                                         // INTMAX_MAX
 
 
 //==============================================================================
@@ -109,7 +110,7 @@ TABLE OF CONTENTS
 // receives the reason a conversion failed (NULL when nobody asks).
 struct dj_arg_convert_context
 {
-    int                        integer_rule;
+    int                         integer_rule;
     const struct dj_arg_option* option;
     struct dj_arg_buffer*       message;
 };
@@ -208,15 +209,15 @@ typedef int (*dj_arg_format_fn)(const struct dj_arg_type* _type,
 // bound through it - a static object, as every built-in one is.
 struct dj_arg_type
 {
-    const char*      name;
+    const char*       name;
     dj_arg_convert_fn convert;
     dj_arg_format_fn  format;
-    const void*      data;
-    size_t           size;
-    int              type_size_min;
-    int              type_size_max;
-    int              expected;
-    uint32_t         flags;
+    const void*       data;
+    size_t            size;
+    int               type_size_min;
+    int               type_size_max;
+    int               expected;
+    uint32_t          flags;
 };
 
 // 1.2    Built-in types
@@ -276,7 +277,9 @@ D_EXTERN_C_BEGIN
  * @return the descriptor, which lives as long as the program; NULL for a
  *         value outside the enum.
  */
-D_ARG_PARSER_API const struct dj_arg_type* d_arg_type_builtin(
+D_ARG_PARSER_API
+const struct dj_arg_type*
+d_arg_type_builtin(
     int _builtin
 );
 
@@ -284,7 +287,7 @@ D_ARG_PARSER_API const struct dj_arg_type* d_arg_type_builtin(
 //==============================================================================
 // 2.  CONVERSIONS
 //==============================================================================
-// The conversions the built-in descriptors use, for a caller converting text
+// the conversions the built-in descriptors use, for a caller converting text
 // itself - in an option callback, say. Each reads the whole span, accepting
 // spaces around the value, and on failure leaves its output untouched.
 
@@ -308,11 +311,14 @@ D_ARG_PARSER_API const struct dj_arg_type* d_arg_type_builtin(
  * @retval D_ARG_ERROR_CONVERSION    not an integer, or out of range.
  * @retval D_ARG_ERROR_BAD_ARGUMENT  `_out` is NULL.
  */
-D_ARG_PARSER_API int d_arg_parse_long(
+D_ARG_PARSER_API
+int
+d_arg_parse_long(
     struct dj_pack_text _text,
     int                 _rule,
     long*               _out
 );
+
 /**
  * @brief Converts text to an `unsigned long`, refusing any negative value.
  *
@@ -321,7 +327,9 @@ D_ARG_PARSER_API int d_arg_parse_long(
  * @param[out] _out   receives the value on success.
  * @return a status, as d_arg_parse_long's.
  */
-D_ARG_PARSER_API int d_arg_parse_ulong(
+D_ARG_PARSER_API
+int
+d_arg_parse_ulong(
     struct dj_pack_text _text,
     int                 _rule,
     unsigned long*      _out
@@ -342,11 +350,14 @@ D_ARG_PARSER_API int d_arg_parse_ulong(
  * @param[out] _out   receives the value on success.
  * @return a status, as d_arg_parse_long's.
  */
-D_ARG_PARSER_API int d_arg_parse_intmax(
+D_ARG_PARSER_API
+int
+d_arg_parse_intmax(
     struct dj_pack_text _text,
     int                 _rule,
     intmax_t*           _out
 );
+
 /**
  * @brief Converts text to a `uintmax_t`, as d_arg_parse_ulong.
  *
@@ -355,7 +366,9 @@ D_ARG_PARSER_API int d_arg_parse_intmax(
  * @param[out] _out   receives the value on success.
  * @return a status, as d_arg_parse_long's.
  */
-D_ARG_PARSER_API int d_arg_parse_uintmax(
+D_ARG_PARSER_API
+int
+d_arg_parse_uintmax(
     struct dj_pack_text _text,
     int                 _rule,
     uintmax_t*          _out
@@ -382,10 +395,13 @@ D_ARG_PARSER_API int d_arg_parse_uintmax(
  *                                    conversion.
  * @retval D_ARG_ERROR_BAD_ARGUMENT   `_out` is NULL.
  */
-D_ARG_PARSER_API int d_arg_parse_double(
+D_ARG_PARSER_API
+int
+d_arg_parse_double(
     struct dj_pack_text _text,
     double*             _out
 );
+
 /**
  * @brief Converts text to a `long double`, as d_arg_parse_double.
  *
@@ -393,7 +409,9 @@ D_ARG_PARSER_API int d_arg_parse_double(
  * @param[out] _out   receives the value on success.
  * @return a status, as d_arg_parse_double's.
  */
-D_ARG_PARSER_API int d_arg_parse_long_double(
+D_ARG_PARSER_API
+int
+d_arg_parse_long_double(
     struct dj_pack_text _text,
     long double*        _out
 );
@@ -421,7 +439,9 @@ D_ARG_PARSER_API int d_arg_parse_long_double(
  * @retval D_ARG_ERROR_CONVERSION    not a truth value.
  * @retval D_ARG_ERROR_BAD_ARGUMENT  `_out` is NULL.
  */
-D_ARG_PARSER_API int d_arg_parse_bool(
+D_ARG_PARSER_API
+int
+d_arg_parse_bool(
     struct dj_pack_text _text,
     int                 _rule,
     bool*               _out
@@ -449,7 +469,9 @@ D_ARG_PARSER_API int d_arg_parse_bool(
  *                                   range.
  * @retval D_ARG_ERROR_BAD_ARGUMENT  `_out` is NULL.
  */
-D_ARG_PARSER_API int d_arg_flag_value(
+D_ARG_PARSER_API
+int
+d_arg_flag_value(
     struct dj_pack_text _text,
     int                 _rule,
     long*               _out
@@ -475,7 +497,9 @@ D_ARG_PARSER_API int d_arg_flag_value(
  *                                   long`'s range.
  * @retval D_ARG_ERROR_BAD_ARGUMENT  `_out` is NULL.
  */
-D_ARG_PARSER_API int d_arg_flag_value_intmax(
+D_ARG_PARSER_API
+int
+d_arg_flag_value_intmax(
     struct dj_pack_text _text,
     int                 _rule,
     intmax_t*           _out
@@ -500,13 +524,16 @@ D_ARG_PARSER_API int d_arg_flag_value_intmax(
  * @return the descriptor's status; D_ARG_ERROR_BAD_ARGUMENT for a NULL
  *         descriptor, converter or target.
  */
-D_ARG_PARSER_API int d_arg_convert(
+D_ARG_PARSER_API
+int
+d_arg_convert(
     const struct dj_arg_type*            _type,
     const struct dj_pack_text*           _values,
     size_t                               _count,
     void*                                _target,
     const struct dj_arg_convert_context* _context
 );
+
 /**
  * @brief Writes an object's value as text through its type's descriptor.
  *
@@ -516,7 +543,9 @@ D_ARG_PARSER_API int d_arg_convert(
  * @return the descriptor's status; D_ARG_ERROR_UNSUPPORTED when the type has
  *         no format function; D_ARG_ERROR_BAD_ARGUMENT for a NULL argument.
  */
-D_ARG_PARSER_API int d_arg_format(
+D_ARG_PARSER_API
+int
+d_arg_format(
     const struct dj_arg_type* _type,
     const void*               _value,
     struct dj_pack_sink       _sink
@@ -543,7 +572,9 @@ D_ARG_PARSER_API int d_arg_format(
  *         D_ARG_ERROR_BAD_ARGUMENT for a NULL buffer, or NULL values with a
  *         nonzero count.
  */
-D_ARG_PARSER_API int d_arg_sum_values(
+D_ARG_PARSER_API
+int
+d_arg_sum_values(
     const struct dj_pack_text* _values,
     size_t                     _count,
     int                        _rule,

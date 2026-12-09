@@ -12,7 +12,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_option.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.11
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_option.h"  // corresponding header
 // std
@@ -22,8 +22,7 @@
 #include <string.h>  // memchr, strlen
 // djinterp
 #include "../../../../../../../inc/djinterp/c/djinterp.h"  // framework root
-#include "../../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text,
-                                                                // dj_pack_sink
+#include "../../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text, dj_pack_sink
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_command.h"  // dj_arg_command
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_common.h"  // lists, statuses
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_type.h"  // dj_arg_type
@@ -48,7 +47,8 @@ d_arg_internal_option_replace_text
 text is freed only once the copy exists, so a refused copy changes nothing
 but the parser's definition error.
 */
-int d_arg_internal_option_replace_text(
+int
+d_arg_internal_option_replace_text(
     struct dj_arg_option* _option,
     char**                _field,
     const char*           _text
@@ -96,14 +96,15 @@ int d_arg_internal_option_replace_text(
  * CLI11 does - if not.
  */
 D_STATIC
-int d_arg_internal_option_take_short(
+int
+d_arg_internal_option_take_short(
     struct dj_arg_option* _option,
     struct dj_pack_text   _name,
     bool                  _non_standard
 )
 {
     const struct dj_pack_text bare = d_arg_internal_span(_name.data + 1,
-                                                        _name.length - 1u);
+                                                         _name.length - 1u);
 
     // one valid character
     if ( (_name.length == 2u) &&
@@ -141,13 +142,12 @@ int d_arg_internal_option_take_short(
     // a non-standard short name must still be a valid name
     if (!d_arg_internal_valid_name(bare))
     {
-        return d_arg_internal_fail_definition(
-                   NULL,
-                   _option,
-                   D_ARG_ERROR_BAD_NAME,
-                   "Bad long name: %.*s",
-                   d_arg_internal_print_length(bare),
-                   bare.data);
+        return d_arg_internal_fail_definition(NULL,
+                                              _option,
+                                              D_ARG_ERROR_BAD_NAME,
+                                              "Bad long name: %.*s",
+                                              d_arg_internal_print_length(bare),
+                                              bare.data);
     }
 
     return d_arg_internal_string_copy(&_option->short_names,
@@ -168,24 +168,24 @@ int d_arg_internal_option_take_short(
  * name, and is named without its dashes when it is not.
  */
 D_STATIC
-int d_arg_internal_option_take_long(
+int
+d_arg_internal_option_take_long(
     struct dj_arg_option* _option,
     struct dj_pack_text   _name
 )
 {
     const struct dj_pack_text bare = d_arg_internal_span(_name.data + 2,
-                                                        _name.length - 2u);
+                                                         _name.length - 2u);
 
     // the name after the dashes must be valid
     if (!d_arg_internal_valid_name(bare))
     {
-        return d_arg_internal_fail_definition(
-                   NULL,
-                   _option,
-                   D_ARG_ERROR_BAD_NAME,
-                   "Bad long name: %.*s",
-                   d_arg_internal_print_length(bare),
-                   bare.data);
+        return d_arg_internal_fail_definition(NULL,
+                                              _option,
+                                              D_ARG_ERROR_BAD_NAME,
+                                              "Bad long name: %.*s",
+                                              d_arg_internal_print_length(bare),
+                                              bare.data);
     }
 
     return d_arg_internal_string_copy(&_option->long_names,
@@ -206,7 +206,8 @@ int d_arg_internal_option_take_long(
  * refused, then a second positional name, then an invalid one.
  */
 D_STATIC
-int d_arg_internal_option_take_positional(
+int
+d_arg_internal_option_take_positional(
     struct dj_arg_option* _option,
     struct dj_pack_text   _name
 )
@@ -273,7 +274,8 @@ int d_arg_internal_option_take_positional(
  * `-x`, then `--name`, then everything else.
  */
 D_STATIC
-int d_arg_internal_option_take_name(
+int
+d_arg_internal_option_take_name(
     struct dj_arg_option* _option,
     struct dj_pack_text   _name,
     bool                  _non_standard
@@ -317,7 +319,8 @@ int d_arg_internal_option_take_name(
  * names nothing.
  */
 D_STATIC
-int d_arg_internal_option_take_names(
+int
+d_arg_internal_option_take_names(
     struct dj_arg_option* _option,
     struct dj_pack_text   _names,
     bool                  _non_standard
@@ -328,19 +331,19 @@ int d_arg_internal_option_take_names(
     // each piece up to a comma or the end
     while (start <= _names.length)
     {
-        const char* const        comma = (start < _names.length)
-                                         ? (const char*)memchr(
-                                               _names.data + start,
-                                               ',',
-                                               _names.length - start)
-                                         : NULL;
-        const size_t             end   = (comma != NULL)
-                                         ? (size_t)(comma - _names.data)
-                                         : _names.length;
+        const char* const         comma = (start < _names.length)
+                                          ? (const char*)memchr(
+                                                _names.data + start,
+                                                ',',
+                                                _names.length - start)
+                                          : NULL;
+        const size_t              end   = (comma != NULL)
+                                          ? (size_t)(comma - _names.data)
+                                          : _names.length;
         const struct dj_pack_text piece = d_arg_internal_trim(
-                                             d_arg_internal_span(
-                                                 _names.data + start,
-                                                 end - start));
+                                              d_arg_internal_span(
+                                                  _names.data + start,
+                                                  end - start));
 
         // an empty piece names nothing; the first bad one fails the option
         if (piece.length > 0u)
@@ -371,7 +374,8 @@ int d_arg_internal_option_take_names(
  * policy THROW, NORMAL priority, the configured integer rule, configurable.
  */
 D_STATIC
-void d_arg_internal_option_defaults(
+void
+d_arg_internal_option_defaults(
     struct dj_arg_option*  _option,
     struct dj_arg_command* _command
 )
@@ -398,7 +402,8 @@ the record with CLI11's member defaults, its names, its description. A bad
 name has recorded its own BadNameString; any other failure is recorded
 here, and a failed option is not kept.
 */
-struct dj_arg_option* d_arg_internal_option_create(
+struct dj_arg_option*
+d_arg_internal_option_create(
     struct dj_arg_command* _command,
     struct dj_pack_text    _names,
     const char*            _description
@@ -461,7 +466,8 @@ d_arg_internal_option_destroy
 copies live in `owned` - the definition, the three contexts through their
 release functions, and the record.
 */
-void d_arg_internal_option_destroy(
+void
+d_arg_internal_option_destroy(
     struct dj_arg_option* _option
 )
 {
@@ -510,8 +516,8 @@ void d_arg_internal_option_destroy(
 struct dj_arg_internal_name_writer
 {
     struct dj_arg_buffer* out;
-    bool                 first;
-    bool                 flag_values;
+    bool                  first;
+    bool                  flag_values;
 };
 
 /**
@@ -528,7 +534,8 @@ struct dj_arg_internal_name_writer
  * flag name stands for in braces, each after a comma but the first written.
  */
 D_STATIC
-int d_arg_internal_option_append_names(
+int
+d_arg_internal_option_append_names(
     const struct dj_arg_option*         _option,
     const struct dj_arg_string_list*    _names,
     const char*                         _dashes,
@@ -539,7 +546,7 @@ int d_arg_internal_option_append_names(
     for (size_t index = 0u; index < _names->count; ++index)
     {
         const struct dj_pack_text name = d_arg_internal_text_of(
-                                            _names->items[index]);
+                                             _names->items[index]);
 
         // a comma before every name but the first
         if (!_writer->first)
@@ -562,12 +569,11 @@ int d_arg_internal_option_append_names(
             (void)d_arg_buffer_append_char(_writer->out,
                                            '{');
 
-            const int status = d_arg_option_flag_value(
-                                   _option,
-                                   name,
-                                   d_arg_internal_span("",
-                                                       0u),
-                                   _writer->out);
+            const int status = d_arg_option_flag_value(_option,
+                                                       name,
+                                                       d_arg_internal_span("",
+                                                                           0u),
+                                                       _writer->out);
 
             // without an input a flag value cannot fail; a buffer can
             if (status != D_ARG_OK)
@@ -596,19 +602,20 @@ int d_arg_internal_option_append_names(
  * expects no values and has flag names at all.
  */
 D_STATIC
-int d_arg_internal_option_name_all(
+int
+d_arg_internal_option_name_all(
     const struct dj_arg_option* _option,
     uint32_t                    _form,
     struct dj_arg_buffer*       _out
 )
 {
-    const bool                        flag_values =
+    const bool                         flag_values =
         ( (d_arg_option_items_expected_min(_option) == 0) &&
           (_option->flag_names.count > 0u)                &&
           ((_form & D_ARG_NAME_NO_FLAG_VALUES) == 0u) );
     struct dj_arg_internal_name_writer writer      = { _out,
-                                                      true,
-                                                      flag_values };
+                                                       true,
+                                                       flag_values };
 
     // the positional name when asked for, or when it is the only one
     if ( ( ((_form & D_ARG_NAME_POSITIONAL) != 0u) &&
@@ -621,11 +628,10 @@ int d_arg_internal_option_name_all(
         writer.first = false;
     }
 
-    const int status = d_arg_internal_option_append_names(
-                           _option,
-                           &_option->short_names,
-                           "-",
-                           &writer);
+    const int status = d_arg_internal_option_append_names(_option,
+                                                          &_option->short_names,
+                                                          "-",
+                                                          &writer);
 
     return (status == D_ARG_OK)
            ? d_arg_internal_option_append_names(_option,
@@ -641,7 +647,8 @@ d_arg_option_name
 function; the single forms prefer the positional name when asked, then a
 long name, then a short one, then the positional name again.
 */
-int d_arg_option_name(
+int
+d_arg_option_name(
     const struct dj_arg_option* _option,
     uint32_t                    _form,
     struct dj_arg_buffer*       _out
@@ -702,7 +709,8 @@ int d_arg_option_name(
 d_arg_option_single_name
   The first of the four kinds of name the option has.
 */
-const char* d_arg_option_single_name(
+const char*
+d_arg_option_single_name(
     const struct dj_arg_option* _option
 )
 {
@@ -738,7 +746,8 @@ with the positional name under both switches, and then, exactly, with the
 environment variable's name - which is asked only when the positional
 name did not match.
 */
-bool d_arg_option_check_name(
+bool
+d_arg_option_check_name(
     const struct dj_arg_option* _option,
     struct dj_pack_text         _name
 )
@@ -794,7 +803,8 @@ bool d_arg_option_check_name(
 d_arg_option_check_short_name
   CLI11's check_sname, which ignores case when asked but never underscores.
 */
-bool d_arg_option_check_short_name(
+bool
+d_arg_option_check_short_name(
     const struct dj_arg_option* _option,
     struct dj_pack_text         _name
 )
@@ -812,7 +822,8 @@ bool d_arg_option_check_short_name(
 d_arg_option_check_long_name
   CLI11's check_lname, under both switches.
 */
-bool d_arg_option_check_long_name(
+bool
+d_arg_option_check_long_name(
     const struct dj_arg_option* _option,
     struct dj_pack_text         _name
 )
@@ -832,7 +843,8 @@ bool d_arg_option_check_long_name(
 d_arg_option_check_flag_name
   CLI11's check_fname, under both switches.
 */
-bool d_arg_option_check_flag_name(
+bool
+d_arg_option_check_flag_name(
     const struct dj_arg_option* _option,
     struct dj_pack_text         _name
 )
@@ -862,7 +874,8 @@ bool d_arg_option_check_flag_name(
  * one-character long name against its short names.
  */
 D_STATIC
-const char* d_arg_internal_option_matching_dashed(
+const char*
+d_arg_internal_option_matching_dashed(
     const struct dj_arg_option* _option,
     const struct dj_arg_option* _other,
     bool                        _both_configurable
@@ -871,7 +884,7 @@ const char* d_arg_internal_option_matching_dashed(
     // short names
     for (size_t index = 0u; index < _option->short_names.count; ++index)
     {
-        const char* const        name = _option->short_names.items[index];
+        const char* const         name = _option->short_names.items[index];
         const struct dj_pack_text text = d_arg_internal_text_of(name);
 
         if ( (d_arg_option_check_short_name(_other,
@@ -887,7 +900,7 @@ const char* d_arg_internal_option_matching_dashed(
     // long names
     for (size_t index = 0u; index < _option->long_names.count; ++index)
     {
-        const char* const        name = _option->long_names.items[index];
+        const char* const         name = _option->long_names.items[index];
         const struct dj_pack_text text = d_arg_internal_text_of(name);
 
         if ( (d_arg_option_check_long_name(_other,
@@ -918,15 +931,16 @@ const char* d_arg_internal_option_matching_dashed(
  * with any of this option's.
  */
 D_STATIC
-const char* d_arg_internal_option_matching_positional(
+const char*
+d_arg_internal_option_matching_positional(
     const struct dj_arg_option* _option,
     const struct dj_arg_option* _other
 )
 {
     const struct dj_pack_text mine   = d_arg_internal_text_of(
-                                          _option->positional_name);
+                                           _option->positional_name);
     const struct dj_pack_text theirs = d_arg_internal_text_of(
-                                          _other->positional_name);
+                                           _other->positional_name);
 
     // this option has only its positional name
     if ( (_option->short_names.count == 0u) &&
@@ -969,7 +983,8 @@ d_arg_option_matching_name
 ignores case or underscores also looks for the other's names among its
 own, since the other's tests would not fold them.
 */
-const char* d_arg_option_matching_name(
+const char*
+d_arg_option_matching_name(
     const struct dj_arg_option* _option,
     const struct dj_arg_option* _other
 )

@@ -41,7 +41,7 @@
 * path:      /inc/djinterp/modules/parse/c/cli/arg_parser/arg_config.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.11.21
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -101,7 +101,7 @@ TABLE OF CONTENTS
 #include <stddef.h>                          // size_t
 // djinterp
 #include "../../../../../c/djinterp.h"     // framework root
-#include "../../../../../c/util/sink_common.h" // dj_pack_text, dj_pack_sink
+#include "../../../../../c/util/sink_common.h"  // dj_pack_text, dj_pack_sink
 #include "./arg_common.h"                    // dj_arg_buffer, lists, statuses
 #include "./arg_command.h"                   // dj_arg_command
 // re_std
@@ -153,7 +153,7 @@ struct dj_arg_config_item
     struct dj_arg_text_list   parents;
     struct dj_pack_text       name;
     struct dj_arg_text_list   inputs;
-    bool                     multiline;
+    bool                      multiline;
     struct dj_arg_string_list storage;
 };
 
@@ -170,8 +170,8 @@ struct dj_arg_config_item
 struct dj_arg_config_item_list
 {
     struct dj_arg_config_item* items;
-    size_t                    count;
-    size_t                    capacity;
+    size_t                     count;
+    size_t                     capacity;
 };
 
 // 2.2    Formats
@@ -215,19 +215,19 @@ struct dj_arg_config_format_vtable
 struct dj_arg_config_format
 {
     const struct dj_arg_config_format_vtable* vtable;
-    void*                                    context;
-    char*                                    section;
-    int                                      index;
-    int                                      max_layers;
-    uint32_t                                 flags;
-    char                                     comment;
-    char                                     array_start;
-    char                                     array_end;
-    char                                     array_separator;
-    char                                     value_delimiter;
-    char                                     string_quote;
-    char                                     literal_quote;
-    char                                     parent_separator;
+    void*                                     context;
+    char*                                     section;
+    int                                       index;
+    int                                       max_layers;
+    uint32_t                                  flags;
+    char                                      comment;
+    char                                      array_start;
+    char                                      array_end;
+    char                                      array_separator;
+    char                                      value_delimiter;
+    char                                      string_quote;
+    char                                      literal_quote;
+    char                                      parent_separator;
 };
 
 
@@ -242,23 +242,43 @@ D_EXTERN_C_BEGIN
 //------------------------------------------------------------------------------
 // 3.1.1
 // d_arg_config_format_init / d_arg_config_format_init_ini
-//   lifetime: init makes CLI11's ConfigTOML - `#` comments, `[` `]` arrays
-// separated by `,`, `=` between name and value, `"` and `'` quotes, `.`
-// between section names, 255 layers - and init_ini its ConfigINI, which
-// comments with `;`, has no array brackets and separates values with
-// spaces. Neither fails, and each ignores NULL.
-D_ARG_PARSER_API void d_arg_config_format_init(
+/**
+ * @brief Makes CLI11's ConfigTOML: `#` comments, `[` `]` arrays separated by
+ *        `,`, `=` between name and value, `"` and `'` quotes, `.` between
+ *        section names, 255 layers.
+ *
+ * @param[out] _format  the format; ignored if NULL.
+ */
+D_ARG_PARSER_API
+void
+d_arg_config_format_init(
     struct dj_arg_config_format* _format
 );
-D_ARG_PARSER_API void d_arg_config_format_init_ini(
+
+/**
+ * @brief Makes CLI11's ConfigINI, which is ConfigTOML but for comments with
+ *        `;`, no array brackets and values separated by spaces.
+ *
+ * @param[out] _format  the format; ignored if NULL.
+ */
+D_ARG_PARSER_API
+void
+d_arg_config_format_init_ini(
     struct dj_arg_config_format* _format
 );
 
 // 3.1.2
 // d_arg_config_format_release
-//   lifetime: frees the section name and leaves the format as init makes it.
-// Ignores NULL.
-D_ARG_PARSER_API void d_arg_config_format_release(
+/**
+ * @brief Frees a format's section name and leaves it as
+ *        d_arg_config_format_init makes it.
+ *
+ * @param[in,out] _format  the format; may be NULL.
+ * @post a pointer to the section name is invalid.
+ */
+D_ARG_PARSER_API
+void
+d_arg_config_format_release(
     struct dj_arg_config_format* _format
 );
 
@@ -271,31 +291,63 @@ D_ARG_PARSER_API void d_arg_config_format_release(
  *        CLI11's section().
  *
  * @param[in,out] _format   the format.
- * @param[in]     _section  the section's name, copied; NULL or "" reads
- *                          every section.
+ * @param[in]     _section  the section's name, copied; NULL or "" reads every
+ *                          section.
  * @retval D_ARG_OK                   set.
- * @retval D_ARG_ERROR_OUT_OF_MEMORY  the copy could not be made; the format
- *                                    is unchanged.
+ * @retval D_ARG_ERROR_OUT_OF_MEMORY  the copy could not be made; the format is
+ *                                    unchanged.
  * @retval D_ARG_ERROR_BAD_ARGUMENT   `_format` is NULL.
  */
-D_ARG_PARSER_API int d_arg_config_format_set_section(
+D_ARG_PARSER_API
+int
+d_arg_config_format_set_section(
     struct dj_arg_config_format* _format,
     const char*                  _section
 );
 
 // 3.2.2
 // d_arg_config_format_set_index and kin
-//   settings: CLI11's index(), maxLayers() (0 to 255), commentDefaults() and
-// allowDuplicateFields(). None fails.
-D_ARG_PARSER_API void d_arg_config_format_set_index(
+/**
+ * @brief Picks the occurrence of a repeated section a format reads; CLI11's
+ *        index().
+ *
+ * @param[in,out] _format  the format; ignored if NULL.
+ * @param[in]     _index   the occurrence, from 0; -1 for all.
+ */
+D_ARG_PARSER_API
+void
+d_arg_config_format_set_index(
     struct dj_arg_config_format* _format,
     int                          _index
 );
-D_ARG_PARSER_API void d_arg_config_format_set_max_layers(
+
+/**
+ * @brief Sets how deeply sections may nest and still be read; CLI11's
+ *        maxLayers().
+ *
+ * @param[in,out] _format  the format; ignored if NULL.
+ * @param[in]     _layers  the layers, 0 to 255; a value outside is held at the
+ *                         nearer end.
+ */
+D_ARG_PARSER_API
+void
+d_arg_config_format_set_max_layers(
     struct dj_arg_config_format* _format,
     int                          _layers
 );
-D_ARG_PARSER_API void d_arg_config_format_set_flag(
+
+/**
+ * @brief Sets or clears D_ARG_CONFIG_COMMENT_DEFAULTS or
+ *        D_ARG_CONFIG_ALLOW_DUPLICATE_FIELDS; CLI11's commentDefaults() and
+ *        allowDuplicateFields().
+ *
+ * @param[in,out] _format  the format; ignored if NULL.
+ * @param[in]     _flag    the switches; any other bit is ignored.
+ * @param[in]     _value   whether they are set.
+ */
+D_ARG_PARSER_API
+void
+d_arg_config_format_set_flag(
     struct dj_arg_config_format* _format,
     uint32_t                     _flag,
     bool                         _value
@@ -305,9 +357,16 @@ D_ARG_PARSER_API void d_arg_config_format_set_flag(
 //------------------------------------------------------------------------------
 // 3.3.1
 // d_arg_command_config_format
-//   lookup: the format a command reads and writes with: its own, else the
-// nearest ancestor's, else its parser's; NULL for NULL.
-D_ARG_PARSER_API const struct dj_arg_config_format* d_arg_command_config_format(
+/**
+ * @brief The format a command reads and writes with: its own, else the nearest
+ *        ancestor's, else its parser's.
+ *
+ * @param[in] _command  the command; may be NULL.
+ * @return the format, or NULL for a NULL command.
+ */
+D_ARG_PARSER_API
+const struct dj_arg_config_format*
+d_arg_command_config_format(
     const struct dj_arg_command* _command
 );
 
@@ -321,19 +380,34 @@ D_ARG_PARSER_API const struct dj_arg_config_format* d_arg_command_config_format(
 //------------------------------------------------------------------------------
 // 4.1.1
 // d_arg_config_item_release / d_arg_config_item_list_release
-//   lifetime: item_release frees an item's lists and copies, leaving it as
-// D_ARG_CONFIG_ITEM_INIT makes one; list_release frees every item and the
-// list's storage, leaving it empty. Each ignores NULL.
-D_ARG_PARSER_API void d_arg_config_item_release(
+/**
+ * @brief Frees an item's lists and copies, leaving it as D_ARG_CONFIG_ITEM_INIT
+ *        makes one.
+ *
+ * @param[in,out] _item  the item; may be NULL.
+ * @post any pointer into its lists or copies is invalid.
+ */
+D_ARG_PARSER_API
+void
+d_arg_config_item_release(
     struct dj_arg_config_item* _item
 );
-D_ARG_PARSER_API void d_arg_config_item_list_release(
+
+/**
+ * @brief Frees every item of a list and the list's storage, leaving it empty.
+ *
+ * @param[in,out] _items  the list; may be NULL.
+ * @post any pointer into it is invalid.
+ */
+D_ARG_PARSER_API
+void
+d_arg_config_item_list_release(
     struct dj_arg_config_item_list* _items
 );
 
 // 4.2    Building
 //------------------------------------------------------------------------------
-//   How a format that reads its own way - a table's from_config - makes the
+//   how a format that reads its own way - a table's from_config - makes the
 // items it appends: each started as D_ARG_CONFIG_ITEM_INIT makes it, named,
 // given its sections and values, then adopted by the list.
 
@@ -352,15 +426,45 @@ D_ARG_PARSER_API void d_arg_config_item_list_release(
  * @retval D_ARG_ERROR_BAD_ARGUMENT   `_item` is NULL, or `_text` has a length
  *                                    but no data.
  */
-D_ARG_PARSER_API int d_arg_config_item_set_name(
+D_ARG_PARSER_API
+int
+d_arg_config_item_set_name(
     struct dj_arg_config_item* _item,
     struct dj_pack_text        _text
 );
-D_ARG_PARSER_API int d_arg_config_item_add_parent(
+
+/**
+ * @brief Appends a section to an item's sections, innermost last.
+ *
+ * @param[in,out] _item  the item.
+ * @param[in]     _text  the section, copied; it may hold NUL bytes.
+ * @retval D_ARG_OK                   appended.
+ * @retval D_ARG_ERROR_OUT_OF_MEMORY  the copy could not be made, or the list
+ *                                    could not grow; the item is unchanged.
+ * @retval D_ARG_ERROR_BAD_ARGUMENT   `_item` is NULL, or `_text` has a length
+ *                                    but no data.
+ */
+D_ARG_PARSER_API
+int
+d_arg_config_item_add_parent(
     struct dj_arg_config_item* _item,
     struct dj_pack_text        _text
 );
-D_ARG_PARSER_API int d_arg_config_item_add_input(
+
+/**
+ * @brief Appends a value to an item's values.
+ *
+ * @param[in,out] _item  the item.
+ * @param[in]     _text  the value, copied; it may hold NUL bytes.
+ * @retval D_ARG_OK                   appended.
+ * @retval D_ARG_ERROR_OUT_OF_MEMORY  the copy could not be made, or the list
+ *                                    could not grow; the item is unchanged.
+ * @retval D_ARG_ERROR_BAD_ARGUMENT   `_item` is NULL, or `_text` has a length
+ *                                    but no data.
+ */
+D_ARG_PARSER_API
+int
+d_arg_config_item_add_input(
     struct dj_arg_config_item* _item,
     struct dj_pack_text        _text
 );
@@ -374,11 +478,13 @@ D_ARG_PARSER_API int d_arg_config_item_add_input(
  * @param[in,out] _item   the item; left as D_ARG_CONFIG_ITEM_INIT makes one
  *                        once adopted.
  * @retval D_ARG_OK                   appended.
- * @retval D_ARG_ERROR_OUT_OF_MEMORY  the list could not grow; the list and
- *                                    the item are unchanged.
+ * @retval D_ARG_ERROR_OUT_OF_MEMORY  the list could not grow; the list and the
+ *                                    item are unchanged.
  * @retval D_ARG_ERROR_BAD_ARGUMENT   an argument is NULL.
  */
-D_ARG_PARSER_API int d_arg_config_item_list_adopt(
+D_ARG_PARSER_API
+int
+d_arg_config_item_list_adopt(
     struct dj_arg_config_item_list* _items,
     struct dj_arg_config_item*      _item
 );
@@ -387,9 +493,17 @@ D_ARG_PARSER_API int d_arg_config_item_list_adopt(
 //------------------------------------------------------------------------------
 // 4.3.1
 // d_arg_config_item_fullname
-//   writing: CLI11's fullname(): the parents and the name joined by `.`.
-// Returns D_ARG_OK or the buffer's status.
-D_ARG_PARSER_API int d_arg_config_item_fullname(
+/**
+ * @brief An item's full name: its sections and its name joined by `.`, as
+ *        CLI11's fullname() gives it.
+ *
+ * @param[in]     _item  the item.
+ * @param[in,out] _out   receives the name, appended.
+ * @return D_ARG_OK, or the buffer's status.
+ */
+D_ARG_PARSER_API
+int
+d_arg_config_item_fullname(
     const struct dj_arg_config_item* _item,
     struct dj_arg_buffer*            _out
 );
@@ -400,22 +514,27 @@ D_ARG_PARSER_API int d_arg_config_item_fullname(
 // d_arg_config_to_flag / d_arg_config_to_flag_default
 /**
  * @brief Writes the text a flag-like option takes from an item through a
- *        format's table; CLI11's to_flag. In every build: the parse asks it
- *        of a positional that expects no values.
+ *        format's table; CLI11's to_flag.
+ *
+ * @note In every build: the parse asks it of a positional that expects no
+ *       values.
  *
  * @param[in]     _format  the format.
  * @param[in]     _item    the item.
- * @param[in,out] _out     receives the text, appended: the single value,
- *                         or `{}` for none.
+ * @param[in,out] _out     receives the text, appended: the single value, or
+ *                         `{}` for none.
  * @return D_ARG_OK, or the buffer's status; D_ARG_ERROR_CONVERSION for an
  *         item with more than one value, "<name>: too many inputs for a
  *         flag"; D_ARG_ERROR_BAD_ARGUMENT for a NULL argument.
  */
-D_ARG_PARSER_API int d_arg_config_to_flag(
+D_ARG_PARSER_API
+int
+d_arg_config_to_flag(
     const struct dj_arg_config_format* _format,
     const struct dj_arg_config_item*   _item,
     struct dj_arg_buffer*              _out
 );
+
 /**
  * @brief CLI11's Config::to_flag itself, which d_arg_config_to_flag runs
  *        for a table without the entry, for a replacement to call.
@@ -425,7 +544,9 @@ D_ARG_PARSER_API int d_arg_config_to_flag(
  * @param[in,out] _out     receives the text, appended.
  * @return a status, as d_arg_config_to_flag's.
  */
-D_ARG_PARSER_API int d_arg_config_to_flag_default(
+D_ARG_PARSER_API
+int
+d_arg_config_to_flag_default(
     const struct dj_arg_config_format* _format,
     const struct dj_arg_config_item*   _item,
     struct dj_arg_buffer*              _out
@@ -457,7 +578,9 @@ D_ARG_PARSER_API int d_arg_config_to_flag_default(
  *                                    read before it stay.
  * @retval D_ARG_ERROR_BAD_ARGUMENT   an argument is NULL.
  */
-D_ARG_PARSER_API int d_arg_config_from_text(
+D_ARG_PARSER_API
+int
+d_arg_config_from_text(
     const struct dj_arg_config_format* _format,
     struct dj_pack_text                _input,
     struct dj_arg_config_item_list*    _out,
@@ -481,7 +604,9 @@ D_ARG_PARSER_API int d_arg_config_from_text(
  * @return a status, as d_arg_config_from_text's; D_ARG_ERROR_FILE for a file
  *         that cannot be read: "<path> was not readable (missing?)".
  */
-D_ARG_PARSER_API int d_arg_config_from_file(
+D_ARG_PARSER_API
+int
+d_arg_config_from_file(
     const struct dj_arg_config_format* _format,
     const char*                        _path,
     struct dj_arg_config_item_list*    _out,
@@ -514,7 +639,9 @@ D_ARG_PARSER_API int d_arg_config_from_file(
  *         it; D_ARG_ERROR_BAD_ARGUMENT for a NULL argument or a mode that is
  *         none of dj_arg_config_output_mode's.
  */
-D_ARG_PARSER_API int d_arg_config_to_text(
+D_ARG_PARSER_API
+int
+d_arg_config_to_text(
     const struct dj_arg_config_format* _format,
     const struct dj_arg_command*       _command,
     int                                _mode,
@@ -527,16 +654,40 @@ D_ARG_PARSER_API int d_arg_config_to_text(
 //------------------------------------------------------------------------------
 // 5.2.1
 // d_arg_config_from_text_default / d_arg_config_to_text_default
-//   operations: CLI11's ConfigBase implementations of the reading and
-// writing table entries, for a replacement to call, with the same
-// parameters and statuses.
-D_ARG_PARSER_API int d_arg_config_from_text_default(
+/**
+ * @brief CLI11's ConfigBase reading, for a replacement of the format's reading
+ *        entry to call.
+ *
+ * @param[in]     _format  the format.
+ * @param[in]     _input   the text.
+ * @param[in,out] _out     receives the items, appended.
+ * @param[in,out] _error   receives the description of a failure, appended.
+ * @return a status, as d_arg_config_from_text's.
+ */
+D_ARG_PARSER_API
+int
+d_arg_config_from_text_default(
     const struct dj_arg_config_format* _format,
     struct dj_pack_text                _input,
     struct dj_arg_config_item_list*    _out,
     struct dj_arg_buffer*              _error
 );
-D_ARG_PARSER_API int d_arg_config_to_text_default(
+
+/**
+ * @brief CLI11's ConfigBase writing, for a replacement of the format's writing
+ *        entry to call.
+ *
+ * @param[in]     _format    the format.
+ * @param[in]     _command   the command.
+ * @param[in]     _mode      a dj_arg_config_output_mode value.
+ * @param[in]     _describe  whether descriptions are written as comments.
+ * @param[in]     _prefix    what precedes each name; empty for none.
+ * @param[in,out] _out       receives the text, appended.
+ * @return a status, as d_arg_config_to_text's.
+ */
+D_ARG_PARSER_API
+int
+d_arg_config_to_text_default(
     const struct dj_arg_config_format* _format,
     const struct dj_arg_command*       _command,
     int                                _mode,
@@ -560,7 +711,9 @@ D_ARG_PARSER_API int d_arg_config_to_text_default(
  * @return D_ARG_OK, D_ARG_ERROR_FILE when the sink refused the text, or a
  *         status of d_arg_config_to_text.
  */
-D_ARG_PARSER_API int d_arg_command_config_to_sink(
+D_ARG_PARSER_API
+int
+d_arg_command_config_to_sink(
     const struct dj_arg_command* _command,
     int                          _mode,
     bool                         _describe,

@@ -14,7 +14,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_process_config.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.11
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./arg_internal.h"  // corresponding header
 // std
@@ -29,7 +29,8 @@
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_parser.h"  // dj_arg_parser
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_type.h"  // d_arg_flag_value_intmax
 // re_std
-#include "../../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t, intmax_t
+#include "../../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t,
+                                                                // intmax_t
 
 
 //==============================================================================
@@ -54,7 +55,8 @@
  * that takes several values.
  */
 D_STATIC
-int d_arg_internal_process_flag_choice(
+int
+d_arg_internal_process_flag_choice(
     const struct dj_arg_option* _option,
     struct dj_pack_text         _name,
     struct dj_pack_text         _read,
@@ -68,7 +70,7 @@ int d_arg_internal_process_flag_choice(
                                 D_ARG_OPTION_DISABLE_FLAG_OVERRIDE)) &&
          (d_arg_flag_value_intmax(_read,
                                   _option->integer_rule,
-                                  &flag) == D_ARG_OK)               &&
+                                  &flag) == D_ARG_OK)                &&
          (flag == 1) )
     {
         return d_arg_option_flag_value(_option,
@@ -107,7 +109,8 @@ int d_arg_internal_process_flag_choice(
  * added as the option's value, which then owns it.
  */
 D_STATIC
-int d_arg_internal_process_flag_one(
+int
+d_arg_internal_process_flag_one(
     const struct dj_arg_command*     _command,
     struct dj_arg_option*            _option,
     const struct dj_arg_config_item* _item
@@ -115,10 +118,10 @@ int d_arg_internal_process_flag_one(
 {
     struct dj_arg_buffer read   = D_ARG_BUFFER_INIT;
     struct dj_arg_buffer value  = D_ARG_BUFFER_INIT;
-    int                 status = d_arg_config_to_flag(
-                                     d_arg_command_config_format(_command),
-                                     _item,
-                                     &read);
+    int                  status =
+        d_arg_config_to_flag(d_arg_command_config_format(_command),
+                             _item,
+                             &read);
 
     status = (status == D_ARG_OK)
              ? d_arg_internal_process_flag_choice(_option,
@@ -164,7 +167,8 @@ int d_arg_internal_process_flag_one(
  * words CLI11 allows.
  */
 D_STATIC
-bool d_arg_internal_process_flag_listed(
+bool
+d_arg_internal_process_flag_listed(
     const struct dj_arg_option* _option,
     struct dj_pack_text         _input
 )
@@ -211,17 +215,18 @@ bool d_arg_internal_process_flag_listed(
  * or a TooManyInputsFlag conversion error for one that allows overrides.
  */
 D_STATIC
-int d_arg_internal_process_flag_refusal(
+int
+d_arg_internal_process_flag_refusal(
     const struct dj_arg_option*      _option,
     const struct dj_arg_config_item* _item,
     size_t                           _count
 )
 {
-    const int           maximum = d_arg_option_items_expected_max(_option);
+    const int            maximum = d_arg_option_items_expected_max(_option);
     struct dj_arg_buffer name    = D_ARG_BUFFER_INIT;
-    int                 status  = d_arg_config_item_fullname(_item,
-                                                             &name);
-    const char* const   text    = (name.data != NULL) ? name.data : "";
+    int                  status  = d_arg_config_item_fullname(_item,
+                                                              &name);
+    const char* const    text    = (name.data != NULL) ? name.data : "";
 
     // the item's name, then the error
     if (status != D_ARG_OK)
@@ -277,7 +282,8 @@ int d_arg_internal_process_flag_refusal(
  * positionals that do not come into it.
  */
 D_STATIC
-int d_arg_internal_process_flag_several(
+int
+d_arg_internal_process_flag_several(
     struct dj_arg_option*            _option,
     const struct dj_arg_config_item* _item,
     const struct dj_arg_text_list*   _inputs,
@@ -285,7 +291,6 @@ int d_arg_internal_process_flag_several(
 )
 {
     const int policy = _option->multi_option_policy;
-    int       status = D_ARG_OK;
 
     // within what the option takes
     if ( ( (int)_inputs->count <=
@@ -297,6 +302,8 @@ int d_arg_internal_process_flag_several(
 
         return D_ARG_OK;
     }
+
+    int status = D_ARG_OK;
 
     *_handled = true;
 
@@ -312,7 +319,8 @@ int d_arg_internal_process_flag_several(
 
     // each input, which must be one of its values
     for (size_t index = 0u;
-         (status == D_ARG_OK) && (index < _inputs->count);
+         ( (status == D_ARG_OK) &&
+           (index < _inputs->count) );
          ++index)
     {
         const struct dj_pack_text input = _inputs->items[index];
@@ -340,7 +348,8 @@ flag's - counted by the item's own inputs, whatever was filtered out of
 `_inputs` - and one with several is checked against what the option
 takes.
 */
-int d_arg_internal_flag_like_result(
+int
+d_arg_internal_flag_like_result(
     const struct dj_arg_command*     _command,
     struct dj_arg_option*            _option,
     const struct dj_arg_config_item* _item,
@@ -385,7 +394,8 @@ int d_arg_internal_flag_like_result(
  * and, with fallthrough, its parent.
  */
 D_STATIC
-int d_arg_internal_process_lookup(
+int
+d_arg_internal_process_lookup(
     const struct dj_arg_command* _command,
     const char*                  _prefix,
     struct dj_pack_text          _name,
@@ -406,9 +416,8 @@ int d_arg_internal_process_lookup(
 
     const int status = (text.failed == 0)
                        ? D_ARG_OK
-                       : d_arg_internal_parse_stored(
-                             _command,
-                             D_ARG_ERROR_OUT_OF_MEMORY);
+                       : d_arg_internal_parse_stored(_command,
+                                                     D_ARG_ERROR_OUT_OF_MEMORY);
 
     d_arg_buffer_release(&text);
 
@@ -430,7 +439,8 @@ int d_arg_internal_process_lookup(
  * falls through, its fallthrough parent's.
  */
 D_STATIC
-struct dj_arg_option* d_arg_internal_process_configurable(
+struct dj_arg_option*
+d_arg_internal_process_configurable(
     const struct dj_arg_command* _command,
     struct dj_pack_text          _name
 )
@@ -495,21 +505,21 @@ struct dj_arg_option* d_arg_internal_process_configurable(
  * configurable `-n` exists.
  */
 D_STATIC
-int d_arg_internal_process_short_first(
+int
+d_arg_internal_process_short_first(
     const struct dj_arg_command*     _command,
     const struct dj_arg_config_item* _item,
     struct dj_arg_option**           _option
 )
 {
     struct dj_arg_option* found  = NULL;
-    const bool           single = (_item->name.length == 1u);
-    int                  status = (single)
-                                  ? d_arg_internal_process_lookup(
-                                        _command,
-                                        "-",
-                                        _item->name,
-                                        &found)
-                                  : D_ARG_OK;
+    const bool            single = (_item->name.length == 1u);
+    int                   status = (single)
+                                   ? d_arg_internal_process_lookup(_command,
+                                                                   "-",
+                                                                   _item->name,
+                                                                   &found)
+                                   : D_ARG_OK;
 
     // nothing yet: the short name's, else the bare name's
     if ( (status == D_ARG_OK) &&
@@ -548,7 +558,8 @@ int d_arg_internal_process_short_first(
  * configurable option answering to the name in any form.
  */
 D_STATIC
-int d_arg_internal_process_item_option(
+int
+d_arg_internal_process_item_option(
     const struct dj_arg_command*     _command,
     const struct dj_arg_config_item* _item,
     struct dj_arg_option**           _option
@@ -576,9 +587,9 @@ int d_arg_internal_process_item_option(
            (!d_arg_option_has_flag(*_option,
                                    D_ARG_OPTION_CONFIGURABLE)) ) )
     {
-        struct dj_arg_option* const any = d_arg_internal_process_configurable(
-                                             _command,
-                                             _item->name);
+        struct dj_arg_option* const any =
+            d_arg_internal_process_configurable(_command,
+                                                _item->name);
 
         *_option = (any != NULL) ? any : *_option;
     }
@@ -598,7 +609,8 @@ int d_arg_internal_process_item_option(
  * a command's unused arguments as a positional.
  */
 D_STATIC
-int d_arg_internal_process_keep_copy(
+int
+d_arg_internal_process_keep_copy(
     struct dj_arg_command* _command,
     struct dj_pack_text    _text
 )
@@ -631,14 +643,15 @@ int d_arg_internal_process_keep_copy(
  * positionals.
  */
 D_STATIC
-int d_arg_internal_process_capture_item(
+int
+d_arg_internal_process_capture_item(
     struct dj_arg_command*           _command,
     const struct dj_arg_config_item* _item
 )
 {
     struct dj_arg_buffer name   = D_ARG_BUFFER_INIT;
-    int                 status = d_arg_config_item_fullname(_item,
-                                                            &name);
+    int                  status = d_arg_config_item_fullname(_item,
+                                                             &name);
 
     status = (status == D_ARG_OK)
              ? d_arg_internal_process_keep_copy(_command,
@@ -649,7 +662,8 @@ int d_arg_internal_process_capture_item(
 
     // each input after it
     for (size_t index = 0u;
-         (status == D_ARG_OK) && (index < _item->inputs.count);
+         ( (status == D_ARG_OK) &&
+           (index < _item->inputs.count) );
          ++index)
     {
         status = d_arg_internal_process_keep_copy(_command,
@@ -673,16 +687,17 @@ int d_arg_internal_process_capture_item(
  * allowed in a configuration file".
  */
 D_STATIC
-int d_arg_internal_process_item_error(
+int
+d_arg_internal_process_item_error(
     const struct dj_arg_command*     _command,
     const struct dj_arg_config_item* _item,
     bool                             _configurable
 )
 {
     struct dj_arg_buffer name   = D_ARG_BUFFER_INIT;
-    int                 status = d_arg_config_item_fullname(_item,
-                                                            &name);
-    const char* const   text   = (name.data != NULL) ? name.data : "";
+    int                  status = d_arg_config_item_fullname(_item,
+                                                             &name);
+    const char* const    text   = (name.data != NULL) ? name.data : "";
 
     // the item's name, then the error
     if (status != D_ARG_OK)
@@ -727,19 +742,20 @@ int d_arg_internal_process_item_error(
  * callback.
  */
 D_STATIC
-int d_arg_internal_process_section(
+int
+d_arg_internal_process_section(
     struct dj_arg_command* _command,
     bool                   _open
 )
 {
-    int status = D_ARG_OK;
-
     // a command that is not configurable takes no sections
     if (!d_arg_command_has_flag(_command,
                                 D_ARG_COMMAND_CONFIGURABLE))
     {
         return D_ARG_OK;
     }
+
+    int status = D_ARG_OK;
 
     // opened: counted, pre-parsed, listed
     if (_open)
@@ -775,7 +791,8 @@ int d_arg_internal_process_section(
  * for an option that does not inject separators of its own.
  */
 D_STATIC
-int d_arg_internal_process_filtered(
+int
+d_arg_internal_process_filtered(
     const struct dj_arg_config_item* _item,
     struct dj_arg_text_list*         _out
 )
@@ -784,7 +801,8 @@ int d_arg_internal_process_filtered(
 
     // each input but the separators
     for (size_t index = 0u;
-         (status == D_ARG_OK) && (index < _item->inputs.count);
+         ( (status == D_ARG_OK) &&
+           (index < _item->inputs.count) );
          ++index)
     {
         const struct dj_pack_text input = _item->inputs.items[index];
@@ -814,7 +832,8 @@ int d_arg_internal_process_filtered(
  * each as CLI11's add_result(vector) gives them, and its callback run.
  */
 D_STATIC
-int d_arg_internal_process_item_inputs(
+int
+d_arg_internal_process_item_inputs(
     const struct dj_arg_command*     _command,
     struct dj_arg_option*            _option,
     const struct dj_arg_config_item* _item,
@@ -845,7 +864,8 @@ int d_arg_internal_process_item_inputs(
 
     // each added as given
     for (size_t index = 0u;
-         (status == D_ARG_OK) && (index < _inputs->count);
+         ( (status == D_ARG_OK) &&
+           (index < _inputs->count) );
          ++index)
     {
         status = d_arg_option_add_result(_option,
@@ -872,7 +892,8 @@ int d_arg_internal_process_item_inputs(
  * injects its own.
  */
 D_STATIC
-int d_arg_internal_process_item_values(
+int
+d_arg_internal_process_item_values(
     const struct dj_arg_command*     _command,
     struct dj_arg_option*            _option,
     const struct dj_arg_config_item* _item
@@ -890,11 +911,10 @@ int d_arg_internal_process_item_values(
     }
 
     struct dj_arg_text_list filtered = D_ARG_LIST_INIT;
-    int                    status   =
-        d_arg_internal_parse_stored(
-            _command,
-            d_arg_internal_process_filtered(_item,
-                                            &filtered));
+    int                     status   =
+        d_arg_internal_parse_stored(_command,
+                                    d_arg_internal_process_filtered(_item,
+                                                                    &filtered));
 
     status = (status == D_ARG_OK)
              ? d_arg_internal_process_item_inputs(_command,
@@ -924,17 +944,18 @@ int d_arg_internal_process_item_values(
  * value. `_handled` receives CLI11's result.
  */
 D_STATIC
-int d_arg_internal_process_item_to(
+int
+d_arg_internal_process_item_to(
     struct dj_arg_command*           _command,
     const struct dj_arg_config_item* _item,
     bool*                            _handled
 )
 {
     struct dj_arg_option* option = NULL;
-    const int            mode   = _command->allow_config_extras;
-    const int            status = d_arg_internal_process_item_option(_command,
-                                                                     _item,
-                                                                     &option);
+    const int             mode   = _command->allow_config_extras;
+    const int             status = d_arg_internal_process_item_option(_command,
+                                                                      _item,
+                                                                      &option);
 
     *_handled = ( (option != NULL)                                     &&
                   (d_arg_option_has_flag(option,
@@ -987,23 +1008,22 @@ int d_arg_internal_process_item_to(
  * item goes to the option it names.
  */
 D_STATIC
-int d_arg_internal_process_item(
+int
+d_arg_internal_process_item(
     struct dj_arg_command*           _command,
     const struct dj_arg_config_item* _item,
     size_t                           _level,
     bool*                            _handled
 )
 {
-    const struct dj_pack_text name = _item->name;
-
     // an item in a section, for the subcommand the section names
     if (_level < _item->parents.count)
     {
-        struct dj_arg_command* const sub = d_arg_internal_find_subcommand(
-                                              _command,
-                                              _item->parents.items[_level],
-                                              false,
-                                              false);
+        struct dj_arg_command* const sub =
+            d_arg_internal_find_subcommand(_command,
+                                           _item->parents.items[_level],
+                                           false,
+                                           false);
 
         *_handled = false;
 
@@ -1015,6 +1035,8 @@ int d_arg_internal_process_item(
                : D_ARG_OK;
     }
 
+    const struct dj_pack_text name = _item->name;
+
     // a section opened, or closed
     if ( (d_arg_internal_equal_cstr(name,
                                     "++")) ||
@@ -1023,10 +1045,9 @@ int d_arg_internal_process_item(
     {
         *_handled = true;
 
-        return d_arg_internal_process_section(
-                   _command,
-                   d_arg_internal_equal_cstr(name,
-                                             "++"));
+        return d_arg_internal_process_section(_command,
+                                              d_arg_internal_equal_cstr(name,
+                                                                        "++"));
     }
 
     return d_arg_internal_process_item_to(_command,
@@ -1039,7 +1060,8 @@ d_arg_internal_parse_config
   CLI11's _parse_config: each item in turn, one that nothing took refused
 -- CLI11's ConfigError::Extras - when configuration extras are errors.
 */
-int d_arg_internal_parse_config(
+int
+d_arg_internal_parse_config(
     struct dj_arg_command*                _command,
     const struct dj_arg_config_item_list* _items
 )
@@ -1048,7 +1070,8 @@ int d_arg_internal_parse_config(
 
     // each item in turn
     for (size_t index = 0u;
-         (status == D_ARG_OK) && (index < _items->count);
+         ( (status == D_ARG_OK) &&
+           (index < _items->count) );
          ++index)
     {
         bool handled = false;
@@ -1063,10 +1086,9 @@ int d_arg_internal_parse_config(
              (_command->allow_config_extras ==
               (int)D_ARG_CONFIG_EXTRAS_ERROR) )
         {
-            status = d_arg_internal_process_item_error(
-                         _command,
-                         &_items->items[index],
-                         true);
+            status = d_arg_internal_process_item_error(_command,
+                                                       &_items->items[index],
+                                                       true);
         }
     }
 
@@ -1089,7 +1111,8 @@ int d_arg_internal_parse_config(
  * CLI11's FileError::Missing: "<path> was not readable (missing?)".
  */
 D_STATIC
-int d_arg_internal_process_file_missing(
+int
+d_arg_internal_process_file_missing(
     const struct dj_arg_command* _command,
     struct dj_pack_text          _path
 )
@@ -1121,7 +1144,8 @@ int d_arg_internal_process_file_missing(
  * is skipped otherwise; any other failure of the reading stands.
  */
 D_STATIC
-int d_arg_internal_process_config_file(
+int
+d_arg_internal_process_config_file(
     struct dj_arg_command* _command,
     struct dj_pack_text    _path,
     bool                   _must,
@@ -1139,12 +1163,12 @@ int d_arg_internal_process_config_file(
 
     struct dj_arg_config_item_list items  = D_ARG_LIST_INIT;
     struct dj_arg_buffer           error  = D_ARG_BUFFER_INIT;
-    int                           status = d_arg_config_from_file(
-                                               d_arg_command_config_format(
-                                                   _command),
-                                               _path.data,
-                                               &items,
-                                               &error);
+    int                            status =
+        d_arg_config_from_file(d_arg_command_config_format(
+                                   _command),
+                               _path.data,
+                               &items,
+                               &error);
 
     // read, then parsed into the options; or skipped, or refused
     if (status == D_ARG_OK)
@@ -1191,7 +1215,8 @@ int d_arg_internal_process_config_file(
  * has it.
  */
 D_STATIC
-int d_arg_internal_process_config_file(
+int
+d_arg_internal_process_config_file(
     struct dj_arg_command* _command,
     struct dj_pack_text    _path,
     bool                   _must,
@@ -1235,7 +1260,8 @@ int d_arg_internal_process_config_file(
  * goes through.
  */
 D_STATIC
-int d_arg_internal_process_config_env(
+int
+d_arg_internal_process_config_env(
     struct dj_arg_command* _command,
     struct dj_arg_option*  _config
 )
@@ -1248,10 +1274,10 @@ int d_arg_internal_process_config_env(
     }
 
     struct dj_arg_buffer value  = D_ARG_BUFFER_INIT;
-    int                 status = d_arg_internal_parse_stored(
-                                     _command,
-                                     d_arg_internal_getenv(_config->env_name,
-                                                           &value));
+    int                  status =
+        d_arg_internal_parse_stored(_command,
+                                    d_arg_internal_getenv(_config->env_name,
+                                                          &value));
 
     status = ( (status == D_ARG_OK) &&
                (value.length > 0u) )
@@ -1277,7 +1303,8 @@ int d_arg_internal_process_config_env(
  * Without the environment built in, nothing to read.
  */
 D_STATIC
-int d_arg_internal_process_config_env(
+int
+d_arg_internal_process_config_env(
     struct dj_arg_command* _command,
     struct dj_arg_option*  _config
 )
@@ -1303,7 +1330,8 @@ int d_arg_internal_process_config_env(
  * none for a lone `{}`, and only the `{}` of `{}` and a separator.
  */
 D_STATIC
-size_t d_arg_internal_process_config_count(
+size_t
+d_arg_internal_process_config_count(
     const struct dj_arg_option* _option,
     const struct dj_pack_text** _files
 )
@@ -1341,7 +1369,8 @@ size_t d_arg_internal_process_config_count(
  * were not forced.
  */
 D_STATIC
-int d_arg_internal_process_config_unused(
+int
+d_arg_internal_process_config_unused(
     struct dj_arg_option* _config
 )
 {
@@ -1372,19 +1401,18 @@ int d_arg_internal_process_config_unused(
  * when one is required, and none read leaves the option as if unused.
  */
 D_STATIC
-int d_arg_internal_process_config_read(
+int
+d_arg_internal_process_config_read(
     struct dj_arg_command* _command,
     struct dj_arg_option*  _config,
     bool                   _required,
     bool                   _given
 )
 {
-    const struct dj_pack_text* files  = NULL;
-    const size_t              count  = d_arg_internal_process_config_count(
-                                           _config,
-                                           &files);
-    bool                      used   = _given;
-    int                       status = D_ARG_OK;
+    const struct dj_pack_text* files = NULL;
+    const size_t               count =
+        d_arg_internal_process_config_count(_config,
+                                            &files);
 
     // no file named
     if ( (count == 0u) ||
@@ -1399,17 +1427,20 @@ int d_arg_internal_process_config_read(
                : D_ARG_OK;
     }
 
+    bool used   = _given;
+    int  status = D_ARG_OK;
+
     // each file in turn
     for (size_t index = 0u;
-         (status == D_ARG_OK) && (index < count);
+         ( (status == D_ARG_OK) &&
+           (index < count) );
          ++index)
     {
-        status = d_arg_internal_process_config_file(
-                     _command,
-                     files[index],
-                     ( (_required) ||
-                       (_given) ),
-                     &used);
+        status = d_arg_internal_process_config_file(_command,
+                                                    files[index],
+                                                    ( (_required) ||
+                                                      (_given) ),
+                                                    &used);
     }
 
     return ( (status == D_ARG_OK) &&
@@ -1424,7 +1455,8 @@ d_arg_internal_process_config
 takes its environment variable's value; is called back, a forced default
 taking a value's place; then the files it names are read.
 */
-int d_arg_internal_process_config(
+int
+d_arg_internal_process_config(
     struct dj_arg_command* _command
 )
 {

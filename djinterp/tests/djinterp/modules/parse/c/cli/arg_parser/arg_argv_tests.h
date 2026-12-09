@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_argv_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.10.17
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_CLI_ARG_PARSER_C_ARG_ARGV_TESTS_H
@@ -31,119 +31,146 @@
 
 
 // 1.  SPLITTING: POSIX
-bool d_tests_arg_argv_split_posix(void);
+bool
+d_tests_arg_argv_split_posix(void);
 
 // 2.  SPLITTING: WINDOWS
-bool d_tests_arg_argv_split_windows(void);
+bool
+d_tests_arg_argv_split_windows(void);
 
 // 3.  SPLITTING: WINDOWS, LINE BREAKS
-bool d_tests_arg_argv_split_windows_breaks(void);
+bool
+d_tests_arg_argv_split_windows_breaks(void);
 
 // 4.  SPLITTING: WINDOWS, PROGRAM NAMES
-bool d_tests_arg_argv_split_windows_names(void);
+bool
+d_tests_arg_argv_split_windows_names(void);
 
 // 5.  SPLITTING: WINDOWS, PROGRAM NAMES AND LINE BREAKS
-bool d_tests_arg_argv_split_windows_names_breaks(void);
+bool
+d_tests_arg_argv_split_windows_names_breaks(void);
 
 // 6.  SPLITTING: CLI11
-bool d_tests_arg_argv_split_cli11(void);
+bool
+d_tests_arg_argv_split_cli11(void);
 
 // 7.  SPLITTING: CLI11, WINDOWS STYLE
-bool d_tests_arg_argv_split_cli11_windows(void);
+bool
+d_tests_arg_argv_split_cli11_windows(void);
 
 // 8.  SPLITTING: GNU
-bool d_tests_arg_argv_split_gnu(void);
+bool
+d_tests_arg_argv_split_gnu(void);
 
 // 9.  SPLITTING: SWITCHES IGNORED
-bool d_tests_arg_argv_split_flags(void);
+bool
+d_tests_arg_argv_split_flags(void);
 
 // 10. SPLITTING: THE MODULE'S OWN
-bool d_tests_arg_argv_split_own(void);
+bool
+d_tests_arg_argv_split_own(void);
 
 // 11. SPLITTING: CALLS REFUSED AND KEPT
-bool d_tests_arg_argv_split_refusals(void);
+bool
+d_tests_arg_argv_split_refusals(void);
 
 // 12. QUOTING: POSIX
-bool d_tests_arg_argv_quote_posix(void);
+bool
+d_tests_arg_argv_quote_posix(void);
 
 // 13. QUOTING: WINDOWS
-bool d_tests_arg_argv_quote_windows(void);
+bool
+d_tests_arg_argv_quote_windows(void);
 
 // 14. QUOTING: CLI11
-bool d_tests_arg_argv_quote_cli11(void);
+bool
+d_tests_arg_argv_quote_cli11(void);
 
 // 15. QUOTING: GNU
-bool d_tests_arg_argv_quote_gnu(void);
+bool
+d_tests_arg_argv_quote_gnu(void);
 
 // 16. QUOTING: CALLS REFUSED AND KEPT
-bool d_tests_arg_argv_quote_refusals(void);
+bool
+d_tests_arg_argv_quote_refusals(void);
 
 // 17. PROGRAM NAMES
-bool d_tests_arg_argv_program_names(void);
+bool
+d_tests_arg_argv_program_names(void);
 
 // 18. PROGRAM NAMES: CALLS REFUSED AND KEPT
-bool d_tests_arg_argv_program_refusals(void);
+bool
+d_tests_arg_argv_program_refusals(void);
 
 #if (D_INTERNAL_ARG_PARSER_RESPONSE_FILES == 1)
 
 // 19. RESPONSE FILES: READING
-bool d_tests_arg_argv_response_read(void);
+bool
+d_tests_arg_argv_response_read(void);
 
 #endif  // D_INTERNAL_ARG_PARSER_RESPONSE_FILES
 
 #if (D_INTERNAL_ARG_PARSER_RESPONSE_FILES == 1)
 
 // 20. RESPONSE FILES: GCC'S
-bool d_tests_arg_argv_response_expand_gnu(void);
+bool
+d_tests_arg_argv_response_expand_gnu(void);
 
 #endif  // D_INTERNAL_ARG_PARSER_RESPONSE_FILES
 
 #if (D_INTERNAL_ARG_PARSER_RESPONSE_FILES == 1)
 
 // 21. RESPONSE FILES: WINDOWS'
-bool d_tests_arg_argv_response_expand_windows(void);
+bool
+d_tests_arg_argv_response_expand_windows(void);
 
 #endif  // D_INTERNAL_ARG_PARSER_RESPONSE_FILES
 
 #if (D_INTERNAL_ARG_PARSER_RESPONSE_FILES == 1)
 
 // 22. RESPONSE FILES: THE MODULE'S OWN
-bool d_tests_arg_argv_response_expand_own(void);
+bool
+d_tests_arg_argv_response_expand_own(void);
 
 #endif  // D_INTERNAL_ARG_PARSER_RESPONSE_FILES
 
 #if (D_INTERNAL_ARG_PARSER_RESPONSE_FILES == 1)
 
 // 23. RESPONSE FILES: THE OTHER PARSES
-bool d_tests_arg_argv_response_expand_entries(void);
+bool
+d_tests_arg_argv_response_expand_entries(void);
 
 #endif  // D_INTERNAL_ARG_PARSER_RESPONSE_FILES
 
 #if (D_INTERNAL_ARG_PARSER_RESPONSE_FILES == 1)
 
 // 24. RESPONSE FILES: CALLS REFUSED AND KEPT
-bool d_tests_arg_argv_response_refusals(void);
+bool
+d_tests_arg_argv_response_refusals(void);
 
 #endif  // D_INTERNAL_ARG_PARSER_RESPONSE_FILES
 
 #if (D_INTERNAL_ARG_PARSER_WIDE_ARGV == 1)
 
 // 25. WIDE TEXT
-bool d_tests_arg_argv_wide_text(void);
+bool
+d_tests_arg_argv_wide_text(void);
 
 #endif  // D_INTERNAL_ARG_PARSER_WIDE_ARGV
 
 #if (D_INTERNAL_ARG_PARSER_WIDE_ARGV == 1)
 
 // 26. WIDE TEXT FROM UTF-8
-bool d_tests_arg_argv_wide_back(void);
+bool
+d_tests_arg_argv_wide_back(void);
 
 #endif  // D_INTERNAL_ARG_PARSER_WIDE_ARGV
 
 #if (D_INTERNAL_ARG_PARSER_WIDE_ARGV == 1)
 
 // 27. WIDE ARGUMENTS
-bool d_tests_arg_argv_wide_parse(void);
+bool
+d_tests_arg_argv_wide_parse(void);
 
 #endif  // D_INTERNAL_ARG_PARSER_WIDE_ARGV
 

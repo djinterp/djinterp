@@ -19,7 +19,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_completion_sh.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./arg_internal.h"  // corresponding header
 // std
@@ -675,8 +675,7 @@ static const size_t WALK_LINE_COUNT =
     sizeof(WALK_LINES) / sizeof(WALK_LINES[0]);
 static const size_t BASH_LINE_COUNT =
     sizeof(BASH_LINES) / sizeof(BASH_LINES[0]);
-static const size_t ZSH_LINE_COUNT =
-    sizeof(ZSH_LINES) / sizeof(ZSH_LINES[0]);
+static const size_t ZSH_LINE_COUNT = sizeof(ZSH_LINES) / sizeof(ZSH_LINES[0]);
 
 //==============================================================================
 // 1.  QUOTING
@@ -694,7 +693,8 @@ static const size_t ZSH_LINE_COUNT =
  * '\'' does it; as a line of a description, each control character a space.
  */
 D_STATIC
-void d_arg_internal_complete_sh_text(
+void
+d_arg_internal_complete_sh_text(
     struct dj_arg_buffer* _out,
     struct dj_pack_text   _text,
     bool                  _line
@@ -739,7 +739,8 @@ void d_arg_internal_complete_sh_text(
  * Text as one single-quoted word, after a space.
  */
 D_STATIC
-void d_arg_internal_complete_sh_word(
+void
+d_arg_internal_complete_sh_word(
     struct dj_arg_buffer* _out,
     struct dj_pack_text   _text,
     bool                  _line
@@ -768,7 +769,8 @@ void d_arg_internal_complete_sh_word(
  * space.
  */
 D_STATIC
-void d_arg_internal_complete_sh_entry(
+void
+d_arg_internal_complete_sh_entry(
     struct dj_arg_buffer*                        _out,
     const struct dj_arg_internal_complete_entry* _entry
 )
@@ -800,7 +802,8 @@ void d_arg_internal_complete_sh_entry(
  * `case` over `_subject`.
  */
 D_STATIC
-void d_arg_internal_complete_sh_open(
+void
+d_arg_internal_complete_sh_open(
     struct dj_arg_buffer* _out,
     struct dj_pack_text   _ident,
     const char*           _name,
@@ -829,7 +832,8 @@ void d_arg_internal_complete_sh_open(
  * `_fallback`, and the ends.
  */
 D_STATIC
-void d_arg_internal_complete_sh_close(
+void
+d_arg_internal_complete_sh_close(
     struct dj_arg_buffer* _out,
     const char*           _fallback
 )
@@ -853,7 +857,8 @@ void d_arg_internal_complete_sh_close(
  * r, empty for none.
  */
 D_STATIC
-void d_arg_internal_complete_sh_commands(
+void
+d_arg_internal_complete_sh_commands(
     const struct dj_arg_internal_model* _model,
     struct dj_pack_text                 _ident,
     struct dj_arg_buffer*               _out
@@ -920,7 +925,8 @@ void d_arg_internal_complete_sh_commands(
  * the letter of its kind, as n, x and k.
  */
 D_STATIC
-void d_arg_internal_complete_sh_options(
+void
+d_arg_internal_complete_sh_options(
     const struct dj_arg_internal_model* _model,
     struct dj_pack_text                 _ident,
     struct dj_arg_buffer*               _out
@@ -987,7 +993,8 @@ void d_arg_internal_complete_sh_options(
  * option, r - empty past the last - and the most values it takes, y.
  */
 D_STATIC
-void d_arg_internal_complete_sh_slots(
+void
+d_arg_internal_complete_sh_slots(
     const struct dj_arg_internal_model* _model,
     struct dj_pack_text                 _ident,
     struct dj_arg_buffer*               _out
@@ -1043,7 +1050,8 @@ void d_arg_internal_complete_sh_slots(
  * from `_first`, or of its option names, with their dashes.
  */
 D_STATIC
-void d_arg_internal_complete_sh_list_names(
+void
+d_arg_internal_complete_sh_list_names(
     const struct dj_arg_internal_model* _model,
     size_t                              _first,
     size_t                              _count,
@@ -1085,7 +1093,8 @@ void d_arg_internal_complete_sh_list_names(
  * writes, as single-quoted words, each a line.
  */
 D_STATIC
-void d_arg_internal_complete_sh_list_texts(
+void
+d_arg_internal_complete_sh_list_texts(
     const struct dj_arg_internal_model* _model,
     size_t                              _first,
     size_t                              _count,
@@ -1123,7 +1132,8 @@ void d_arg_internal_complete_sh_list_texts(
  * array d; nothing for a command without any.
  */
 D_STATIC
-void d_arg_internal_complete_sh_list(
+void
+d_arg_internal_complete_sh_list(
     const struct dj_arg_internal_model* _model,
     size_t                              _command,
     bool                                _options,
@@ -1133,8 +1143,6 @@ void d_arg_internal_complete_sh_list(
 {
     const struct dj_arg_internal_complete_command* const command =
         &_model->commands[_command];
-    const size_t first = (_options) ? command->first_entry
-                                    : command->first_name;
     const size_t count = (_options) ? command->entries
                                     : command->names;
 
@@ -1143,6 +1151,9 @@ void d_arg_internal_complete_sh_list(
     {
         return;
     }
+
+    const size_t first = (_options) ? command->first_entry
+                                    : command->first_name;
 
     (void)d_arg_buffer_printf(_out,
                               "        %zu) c=(",
@@ -1185,7 +1196,8 @@ void d_arg_internal_complete_sh_list(
  * as the array c - and for zsh their descriptions, as the array d.
  */
 D_STATIC
-void d_arg_internal_complete_sh_names(
+void
+d_arg_internal_complete_sh_names(
     const struct dj_arg_internal_model* _model,
     struct dj_pack_text                 _ident,
     bool                                _described,
@@ -1242,7 +1254,8 @@ void d_arg_internal_complete_sh_names(
  * _vals: each option's choices, as the array c.
  */
 D_STATIC
-void d_arg_internal_complete_sh_values(
+void
+d_arg_internal_complete_sh_values(
     const struct dj_arg_internal_model* _model,
     struct dj_pack_text                 _ident,
     struct dj_arg_buffer*               _out
@@ -1301,7 +1314,8 @@ void d_arg_internal_complete_sh_values(
  * Every data function, the descriptions only when asked.
  */
 D_STATIC
-void d_arg_internal_complete_sh_data(
+void
+d_arg_internal_complete_sh_data(
     const struct dj_arg_internal_model* _model,
     struct dj_pack_text                 _ident,
     bool                                _described,
@@ -1343,7 +1357,8 @@ void d_arg_internal_complete_sh_data(
  * A script's first comment: the shell, the program and how to load it.
  */
 D_STATIC
-void d_arg_internal_complete_sh_header(
+void
+d_arg_internal_complete_sh_header(
     struct dj_arg_buffer* _out,
     const char*           _shell,
     struct dj_pack_text   _program,
@@ -1369,15 +1384,16 @@ d_arg_internal_complete_bash
   The header, the data, the shared walk, bash's own functions, and the
 completion function registered for the program.
 */
-int d_arg_internal_complete_bash(
+int
+d_arg_internal_complete_bash(
     const struct dj_arg_internal_model* _model,
     struct dj_pack_text                 _program,
     struct dj_arg_buffer*               _out
 )
 {
     struct dj_arg_buffer ident  = D_ARG_BUFFER_INIT;
-    int                 status = d_arg_internal_complete_ident(_program,
-                                                               &ident);
+    int                  status = d_arg_internal_complete_ident(_program,
+                                                                &ident);
 
     d_arg_internal_complete_sh_header(
         _out,
@@ -1426,7 +1442,8 @@ int d_arg_internal_complete_bash(
  * option of it, and without a space or a control character.
  */
 D_STATIC
-bool d_arg_internal_complete_zsh_tag(
+bool
+d_arg_internal_complete_zsh_tag(
     struct dj_pack_text _program
 )
 {
@@ -1463,7 +1480,8 @@ bool d_arg_internal_complete_zsh_tag(
  * when it is not.
  */
 D_STATIC
-void d_arg_internal_complete_zsh_footer(
+void
+d_arg_internal_complete_zsh_footer(
     struct dj_arg_buffer* _out,
     struct dj_pack_text   _program,
     struct dj_pack_text   _ident
@@ -1509,15 +1527,16 @@ d_arg_internal_complete_zsh
   `#compdef` for the program, when its name allows; the header, the data
 with descriptions, the shared walk, zsh's own functions, and the footer.
 */
-int d_arg_internal_complete_zsh(
+int
+d_arg_internal_complete_zsh(
     const struct dj_arg_internal_model* _model,
     struct dj_pack_text                 _program,
     struct dj_arg_buffer*               _out
 )
 {
     struct dj_arg_buffer ident  = D_ARG_BUFFER_INIT;
-    int                 status = d_arg_internal_complete_ident(_program,
-                                                               &ident);
+    int                  status = d_arg_internal_complete_ident(_program,
+                                                                &ident);
 
     // loaded by `#compdef` when saved as _<program>
     if (d_arg_internal_complete_zsh_tag(_program))

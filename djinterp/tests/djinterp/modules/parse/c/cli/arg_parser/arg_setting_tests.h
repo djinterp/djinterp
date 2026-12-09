@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_setting_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.20
-*                                                            revised: 2026.11.20
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_CLI_ARG_PARSER_C_ARG_SETTING_TESTS_H
@@ -33,20 +33,27 @@
 
 
 // 1.  THE PROBE'S CASES
-bool d_tests_arg_setting_probe(void);
+bool
+d_tests_arg_setting_probe(void);
 
 // 2.  WHEN IT IS OFFERED
-bool d_tests_arg_setting_offered(void);
-bool d_tests_arg_setting_offered_place(void);
+bool
+d_tests_arg_setting_offered(void);
+
+bool
+d_tests_arg_setting_offered_place(void);
 
 // 3.  WHAT IT SEES
-bool d_tests_arg_setting_sees(void);
+bool
+d_tests_arg_setting_sees(void);
 
 // 4.  WHAT IT TAKES
-bool d_tests_arg_setting_takes(void);
+bool
+d_tests_arg_setting_takes(void);
 
 // 5.  REFUSALS
-bool d_tests_arg_setting_refusals(void);
+bool
+d_tests_arg_setting_refusals(void);
 
 // the suite's sections, in the order they run
 extern const struct dj_tests_section d_tests_arg_setting[];

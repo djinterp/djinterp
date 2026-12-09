@@ -43,7 +43,7 @@
 * path:      /inc/djinterp/modules/parse/c/cli/arg_parser/arg_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.11.21
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -94,7 +94,7 @@ TABLE OF CONTENTS
          7.  dj_arg_command_text_fn
          8.  dj_arg_option_text_fn
          9.  dj_arg_failure_fn
-        10.  dj_arg_setting_fn
+         10. dj_arg_setting_fn
     4.  The error report
          1.  dj_arg_error
          2.  D_ARG_ERROR_INIT
@@ -135,7 +135,7 @@ TABLE OF CONTENTS
 #include <stdio.h>                           // FILE
 // djinterp
 #include "../../../../../c/djinterp.h"     // framework root
-#include "../../../../../c/util/sink_common.h" // dj_pack_text, dj_pack_sink
+#include "../../../../../c/util/sink_common.h"  // dj_pack_text, dj_pack_sink
 #include "../../../config/c/cli/arg_parser/cfg_arg_parser.h"                      // knobs
 #include "../../../../../env/c/env_vendor_attributes.h"  // D_FORMAT_PRINTF
 // re_std
@@ -163,7 +163,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 1.  STATUS
 //==============================================================================
-// Every fallible call returns an `int` holding one of the statuses below:
+// every fallible call returns an `int` holding one of the statuses below:
 // D_ARG_OK, a completed request that ends the program successfully (help,
 // version), or an error. The errors are CLI11's, one for one, and each maps
 // to CLI11's exit code; the last five have no CLI11 counterpart: CLI11
@@ -261,7 +261,8 @@ D_EXTERN_C_BEGIN
  *         with D_ARG_EXIT_BASE_CLASS.
  */
 D_INLINE
-bool d_arg_status_is_error(
+bool
+d_arg_status_is_error(
     int _status
 )
 {
@@ -273,17 +274,41 @@ bool d_arg_status_is_error(
 
 // 1.2.2
 // d_arg_status_name / d_arg_status_message / d_arg_status_exit_code
-//   pure lookups; none allocates or fails. The message is the one a status
-// carries when none was recorded - CLI11's default where CLI11 has one -
-// as d_arg_error_message reads it. A status outside the enum is named and
-// described "Error" and exits with D_ARG_EXIT_BASE_CLASS.
-D_ARG_PARSER_API const char* d_arg_status_name(
+/**
+ * @brief A status's name, as CLI11 names its exception classes: "OK",
+ *        "CallForHelp" and so on.
+ *
+ * @param[in] _status  a dj_arg_status value.
+ * @return the name; "Error" for a status outside the enum. Never NULL.
+ */
+D_ARG_PARSER_API
+const char*
+d_arg_status_name(
     int _status
 );
-D_ARG_PARSER_API const char* d_arg_status_message(
+
+/**
+ * @brief The message a status carries when none was recorded, CLI11's default
+ *        where CLI11 has one, as d_arg_error_message reads it.
+ *
+ * @param[in] _status  a dj_arg_status value.
+ * @return the message; "Error" for a status outside the enum. Never NULL.
+ */
+D_ARG_PARSER_API
+const char*
+d_arg_status_message(
     int _status
 );
-D_ARG_PARSER_API int d_arg_status_exit_code(
+
+/**
+ * @brief The code a status ends the process with.
+ *
+ * @param[in] _status  a dj_arg_status value.
+ * @return the code; D_ARG_EXIT_BASE_CLASS for a status outside the enum.
+ */
+D_ARG_PARSER_API
+int
+d_arg_status_exit_code(
     int _status
 );
 
@@ -531,7 +556,7 @@ struct dj_arg_buffer
 
 // 3.3    Callbacks
 //------------------------------------------------------------------------------
-//   Each callback receives the context it was registered with. Those that
+//   each callback receives the context it was registered with. Those that
 // return `int` return a dj_arg_status: D_ARG_OK to go on, D_ARG_SUCCESS or
 // D_ARG_RUNTIME_ERROR to end the program (CLI11's Success and RuntimeError),
 // or an error, ideally after describing it with d_arg_command_fail. The
@@ -652,9 +677,9 @@ typedef int (*dj_arg_setting_fn)(void*        _ctx,
 // reports it.
 struct dj_arg_error
 {
-    int                         status;
-    int                         exit_code;
-    char*                       message;
+    int                          status;
+    int                          exit_code;
+    char*                        message;
     const struct dj_arg_command* command;
     const struct dj_arg_option*  option;
 };
@@ -667,7 +692,7 @@ struct dj_arg_error
 
 // 3.5    Lists
 //------------------------------------------------------------------------------
-//   The growable arrays the records keep their parts in: `items` holds `count`
+//   the growable arrays the records keep their parts in: `items` holds `count`
 // elements in room for `capacity`, and is NULL while `capacity` is 0. Each
 // is public-payload layout: read `items` and `count` directly; only the
 // module's calls grow, shrink or free them.
@@ -691,8 +716,8 @@ struct dj_arg_string_list
 struct dj_arg_text_list
 {
     struct dj_pack_text* items;
-    size_t              count;
-    size_t              capacity;
+    size_t               count;
+    size_t               capacity;
 };
 
 // 3.5.3
@@ -702,7 +727,7 @@ struct dj_arg_text_list
 struct dj_arg_extra
 {
     struct dj_pack_text text;
-    int                classifier;
+    int                 classifier;
 };
 
 // 3.5.4
@@ -711,8 +736,8 @@ struct dj_arg_extra
 struct dj_arg_extra_list
 {
     struct dj_arg_extra* items;
-    size_t              count;
-    size_t              capacity;
+    size_t               count;
+    size_t               capacity;
 };
 
 // 3.5.5
@@ -723,8 +748,8 @@ struct dj_arg_extra_list
 struct dj_arg_option_list
 {
     struct dj_arg_option** items;
-    size_t                count;
-    size_t                capacity;
+    size_t                 count;
+    size_t                 capacity;
 };
 
 // 3.5.6
@@ -734,8 +759,8 @@ struct dj_arg_option_list
 struct dj_arg_command_list
 {
     struct dj_arg_command** items;
-    size_t                 count;
-    size_t                 capacity;
+    size_t                  count;
+    size_t                  capacity;
 };
 
 // 3.5.7
@@ -744,8 +769,8 @@ struct dj_arg_command_list
 struct dj_arg_validator_list
 {
     struct dj_arg_validator* items;
-    size_t                  count;
-    size_t                  capacity;
+    size_t                   count;
+    size_t                   capacity;
 };
 
 // 3.5.8
@@ -766,25 +791,53 @@ D_EXTERN_C_BEGIN
 //------------------------------------------------------------------------------
 // 4.1.1
 // d_arg_buffer_init / d_arg_buffer_release / d_arg_buffer_clear
-//   lifetime: init makes an empty buffer that owns nothing; release frees the
-// storage and leaves an empty buffer; clear empties it and keeps the storage.
-// None fails, and each accepts NULL.
-D_ARG_PARSER_API void d_arg_buffer_init(
+/**
+ * @brief Makes an empty buffer that owns nothing.
+ *
+ * @param[out] _buffer  the buffer; ignored if NULL.
+ */
+D_ARG_PARSER_API
+void
+d_arg_buffer_init(
     struct dj_arg_buffer* _buffer
 );
-D_ARG_PARSER_API void d_arg_buffer_release(
+
+/**
+ * @brief Frees a buffer's storage and leaves it empty.
+ *
+ * @param[in,out] _buffer  the buffer; may be NULL.
+ * @post a view of its content is invalid.
+ */
+D_ARG_PARSER_API
+void
+d_arg_buffer_release(
     struct dj_arg_buffer* _buffer
 );
-D_ARG_PARSER_API void d_arg_buffer_clear(
+
+/**
+ * @brief Empties a buffer, keeping its storage.
+ *
+ * @param[in,out] _buffer  the buffer; ignored if NULL.
+ */
+D_ARG_PARSER_API
+void
+d_arg_buffer_clear(
     struct dj_arg_buffer* _buffer
 );
 
 // 4.1.2
 // d_arg_buffer_truncate
-//   shortening: cuts the content back to its first `_length` bytes, keeping
-// the storage and the terminator; a longer `_length` changes nothing. Does
-// not fail, and accepts NULL.
-D_ARG_PARSER_API void d_arg_buffer_truncate(
+/**
+ * @brief Cuts a buffer's content back to its first bytes, keeping the storage
+ *        and the terminator.
+ *
+ * @param[in,out] _buffer  the buffer; ignored if NULL.
+ * @param[in]     _length  how many bytes to keep; a longer length changes
+ *                         nothing.
+ */
+D_ARG_PARSER_API
+void
+d_arg_buffer_truncate(
     struct dj_arg_buffer* _buffer,
     size_t                _length
 );
@@ -804,14 +857,17 @@ D_ARG_PARSER_API void d_arg_buffer_truncate(
  * @post   on failure `_buffer->failed` is set and the content is unchanged.
  * @retval D_ARG_OK                   the bytes were appended.
  * @retval D_ARG_ERROR_OUT_OF_MEMORY  storage could not be grown.
- * @retval D_ARG_ERROR_BAD_ARGUMENT   `_buffer` is NULL, or `_data` is NULL
- *                                    with a nonzero `_length`.
+ * @retval D_ARG_ERROR_BAD_ARGUMENT   `_buffer` is NULL, or `_data` is NULL with
+ *                                    a nonzero `_length`.
  */
-D_ARG_PARSER_API int d_arg_buffer_append(
+D_ARG_PARSER_API
+int
+d_arg_buffer_append(
     struct dj_arg_buffer* _buffer,
     const char*           _data,
     size_t                _length
 );
+
 /**
  * @brief Appends a NUL-terminated string, as d_arg_buffer_append.
  *
@@ -819,10 +875,13 @@ D_ARG_PARSER_API int d_arg_buffer_append(
  * @param[in]     _text    the string; NULL appends nothing.
  * @return a status, as d_arg_buffer_append's.
  */
-D_ARG_PARSER_API int d_arg_buffer_append_cstr(
+D_ARG_PARSER_API
+int
+d_arg_buffer_append_cstr(
     struct dj_arg_buffer* _buffer,
     const char*           _text
 );
+
 /**
  * @brief Appends a span, as d_arg_buffer_append.
  *
@@ -830,10 +889,13 @@ D_ARG_PARSER_API int d_arg_buffer_append_cstr(
  * @param[in]     _text    the span.
  * @return a status, as d_arg_buffer_append's.
  */
-D_ARG_PARSER_API int d_arg_buffer_append_text(
+D_ARG_PARSER_API
+int
+d_arg_buffer_append_text(
     struct dj_arg_buffer* _buffer,
     struct dj_pack_text   _text
 );
+
 /**
  * @brief Appends one character, as d_arg_buffer_append.
  *
@@ -841,10 +903,13 @@ D_ARG_PARSER_API int d_arg_buffer_append_text(
  * @param[in]     _character  the character.
  * @return a status, as d_arg_buffer_append's.
  */
-D_ARG_PARSER_API int d_arg_buffer_append_char(
+D_ARG_PARSER_API
+int
+d_arg_buffer_append_char(
     struct dj_arg_buffer* _buffer,
     char                  _character
 );
+
 /**
  * @brief Appends `printf`-style formatted text.
  *
@@ -853,11 +918,14 @@ D_ARG_PARSER_API int d_arg_buffer_append_char(
  * @return a status, as d_arg_buffer_append's; D_ARG_ERROR_BAD_ARGUMENT also
  *         when the format cannot be expanded.
  */
-D_ARG_PARSER_API int d_arg_buffer_printf(
+D_ARG_PARSER_API
+D_FORMAT_PRINTF(2, 3)
+int
+d_arg_buffer_printf(
     struct dj_arg_buffer* _buffer,
     const char*           _format,
     ...
-) D_FORMAT_PRINTF(2, 3);
+);
 
 // 4.1.4
 // d_arg_buffer_detach
@@ -869,19 +937,35 @@ D_ARG_PARSER_API int d_arg_buffer_printf(
  * @return the NUL-terminated content, which the caller frees with free();
  *         NULL when the buffer holds no storage or `_buffer` is NULL.
  */
-D_ARG_PARSER_API char* d_arg_buffer_detach(
+D_ARG_PARSER_API
+char*
+d_arg_buffer_detach(
     struct dj_arg_buffer* _buffer
 );
 
 // 4.1.5
 // d_arg_buffer_text / d_arg_buffer_sink
-//   views: text spans the current content, valid until the next change; sink
-// appends whatever is written to it, reporting a short write once `failed`
-// is set. Neither allocates.
-D_ARG_PARSER_API struct dj_pack_text d_arg_buffer_text(
+/**
+ * @brief A view of a buffer's current content.
+ *
+ * @param[in] _buffer  the buffer.
+ * @return the content, valid until the buffer's next change.
+ */
+D_ARG_PARSER_API
+struct dj_pack_text
+d_arg_buffer_text(
     const struct dj_arg_buffer* _buffer
 );
-D_ARG_PARSER_API struct dj_pack_sink d_arg_buffer_sink(
+
+/**
+ * @brief A sink that appends whatever is written to it to a buffer.
+ *
+ * @param[in,out] _buffer  the buffer, which grows as text is written.
+ * @return the sink; it reports a short write once the buffer's `failed` is set.
+ */
+D_ARG_PARSER_API
+struct dj_pack_sink
+d_arg_buffer_sink(
     struct dj_arg_buffer* _buffer
 );
 
@@ -889,47 +973,116 @@ D_ARG_PARSER_API struct dj_pack_sink d_arg_buffer_sink(
 //------------------------------------------------------------------------------
 // 4.2.1
 // d_arg_sink_file / d_arg_sink_stdout / d_arg_sink_stderr
-//   sinks over a C stream, which they write with fwrite and neither open nor
-// close. A NULL stream gives a sink that refuses every write.
-D_ARG_PARSER_API struct dj_pack_sink d_arg_sink_file(
+/**
+ * @brief A sink over a C stream, written with fwrite, neither opened nor
+ *        closed.
+ *
+ * @param[in,out] _stream  the stream; NULL gives a sink that refuses every
+ *                         write.
+ * @return the sink.
+ */
+D_ARG_PARSER_API
+struct dj_pack_sink
+d_arg_sink_file(
     FILE* _stream
 );
-D_ARG_PARSER_API struct dj_pack_sink d_arg_sink_stdout(void);
-D_ARG_PARSER_API struct dj_pack_sink d_arg_sink_stderr(void);
+
+/**
+ * @brief A sink over stdout, as d_arg_sink_file.
+ *
+ * @return the sink.
+ */
+D_ARG_PARSER_API
+struct dj_pack_sink
+d_arg_sink_stdout(void);
+
+/**
+ * @brief A sink over stderr, as d_arg_sink_file.
+ *
+ * @return the sink.
+ */
+D_ARG_PARSER_API
+struct dj_pack_sink
+d_arg_sink_stderr(void);
 
 // 4.2.2
 // d_arg_sink_write / d_arg_sink_cstr / d_arg_sink_printf
-//   writing: each returns D_ARG_OK when the sink took every byte, and
-// D_ARG_ERROR_FILE when it refused any; NULL text writes nothing, but NULL
-// data with a nonzero length is D_ARG_ERROR_BAD_ARGUMENT. d_arg_sink_printf
-// also returns D_ARG_ERROR_OUT_OF_MEMORY when its text could not be
-// formatted, and D_ARG_ERROR_BAD_ARGUMENT when the format cannot be
-// expanded.
-D_ARG_PARSER_API int d_arg_sink_write(
+/**
+ * @brief Writes bytes to a sink.
+ *
+ * @param[in] _sink    where the bytes go.
+ * @param[in] _data    the bytes; may be NULL when `_length` is 0.
+ * @param[in] _length  how many.
+ * @retval D_ARG_OK                  the sink took every byte.
+ * @retval D_ARG_ERROR_FILE          it refused one.
+ * @retval D_ARG_ERROR_BAD_ARGUMENT  `_data` is NULL with a nonzero length.
+ */
+D_ARG_PARSER_API
+int
+d_arg_sink_write(
     struct dj_pack_sink _sink,
     const char*         _data,
     size_t              _length
 );
-D_ARG_PARSER_API int d_arg_sink_cstr(
+
+/**
+ * @brief Writes a terminated text to a sink.
+ *
+ * @param[in] _sink  where the text goes.
+ * @param[in] _text  the text; NULL writes nothing.
+ * @retval D_ARG_OK          the sink took every byte.
+ * @retval D_ARG_ERROR_FILE  it refused one.
+ */
+D_ARG_PARSER_API
+int
+d_arg_sink_cstr(
     struct dj_pack_sink _sink,
     const char*         _text
 );
-D_ARG_PARSER_API int d_arg_sink_printf(
+
+/**
+ * @brief Writes a `printf`-style text to a sink.
+ *
+ * @param[in] _sink    where the text goes.
+ * @param[in] _format  the text's format; NULL writes nothing.
+ * @retval D_ARG_OK                   the sink took every byte.
+ * @retval D_ARG_ERROR_FILE           it refused one.
+ * @retval D_ARG_ERROR_OUT_OF_MEMORY  the text could not be formatted.
+ * @retval D_ARG_ERROR_BAD_ARGUMENT   the format cannot be expanded.
+ */
+D_ARG_PARSER_API
+D_FORMAT_PRINTF(2, 3)
+int
+d_arg_sink_printf(
     struct dj_pack_sink _sink,
     const char*         _format,
     ...
-) D_FORMAT_PRINTF(2, 3);
+);
 
 // 4.3    Errors
 //------------------------------------------------------------------------------
 // 4.3.1
 // d_arg_error_init / d_arg_error_release
-//   lifetime: init makes an error reporting D_ARG_OK; release frees its
-// message and makes it D_ARG_OK again. Neither fails.
-D_ARG_PARSER_API void d_arg_error_init(
+/**
+ * @brief Makes an error reporting D_ARG_OK.
+ *
+ * @param[out] _error  the error; ignored if NULL.
+ */
+D_ARG_PARSER_API
+void
+d_arg_error_init(
     struct dj_arg_error* _error
 );
-D_ARG_PARSER_API void d_arg_error_release(
+
+/**
+ * @brief Frees an error's message and makes it D_ARG_OK again.
+ *
+ * @param[in,out] _error  the error; may be NULL.
+ * @post a pointer to its message is invalid.
+ */
+D_ARG_PARSER_API
+void
+d_arg_error_release(
     struct dj_arg_error* _error
 );
 
@@ -947,13 +1100,16 @@ D_ARG_PARSER_API void d_arg_error_release(
  *         cannot be copied, `_error->message` is NULL and the status stands.
  * @return `_status`, so a caller may `return d_arg_error_set(...)`.
  */
-D_ARG_PARSER_API int d_arg_error_set(
+D_ARG_PARSER_API
+int
+d_arg_error_set(
     struct dj_arg_error*         _error,
     int                          _status,
     const struct dj_arg_command* _command,
     const struct dj_arg_option*  _option,
     const char*                  _message
 );
+
 /**
  * @brief Records a failure with a `printf`-style message, as d_arg_error_set
  *        does with no command or option.
@@ -963,22 +1119,40 @@ D_ARG_PARSER_API int d_arg_error_set(
  * @param[in]     _format  the message's format string; NULL for none.
  * @return `_status`.
  */
-D_ARG_PARSER_API int d_arg_error_setf(
+D_ARG_PARSER_API
+D_FORMAT_PRINTF(3, 4)
+int
+d_arg_error_setf(
     struct dj_arg_error* _error,
     int                  _status,
     const char*          _format,
     ...
-) D_FORMAT_PRINTF(3, 4);
+);
 
 // 4.3.3
 // d_arg_error_message / d_arg_error_exit_code
-//   reading: message is never NULL - the recorded text, or the status's own,
-// d_arg_status_message's, when none was recorded - and exit_code is the
-// code to end the process with. Both accept NULL, which reads as D_ARG_OK.
-D_ARG_PARSER_API const char* d_arg_error_message(
+/**
+ * @brief An error's message.
+ *
+ * @param[in] _error  the error; NULL reads as D_ARG_OK.
+ * @return the recorded text, or else the status's own, d_arg_status_message's;
+ *         never NULL.
+ */
+D_ARG_PARSER_API
+const char*
+d_arg_error_message(
     const struct dj_arg_error* _error
 );
-D_ARG_PARSER_API int d_arg_error_exit_code(
+
+/**
+ * @brief The code an error ends the process with.
+ *
+ * @param[in] _error  the error; NULL reads as D_ARG_OK.
+ * @return the code.
+ */
+D_ARG_PARSER_API
+int
+d_arg_error_exit_code(
     const struct dj_arg_error* _error
 );
 
@@ -986,14 +1160,29 @@ D_ARG_PARSER_API int d_arg_error_exit_code(
 //------------------------------------------------------------------------------
 // 4.4.1
 // d_arg_string_list_release / d_arg_text_list_release
-//   lifetime: free what a list owns - every string and the array of a string
-// list, the array of a text list - and leave it empty. A zeroed list is an
-// empty one, so a caller's list needs no initialization. Neither fails, and
-// each ignores NULL.
-D_ARG_PARSER_API void d_arg_string_list_release(
+//   lifetime: a zeroed list is an empty one, so a caller's list needs no
+// initialization.
+/**
+ * @brief Frees every string of a string list and its array, leaving it empty.
+ *
+ * @param[in,out] _list  the list; may be NULL.
+ * @post a pointer to any of its strings is invalid.
+ */
+D_ARG_PARSER_API
+void
+d_arg_string_list_release(
     struct dj_arg_string_list* _list
 );
-D_ARG_PARSER_API void d_arg_text_list_release(
+
+/**
+ * @brief Frees a text list's array, leaving it empty.
+ *
+ * @param[in,out] _list  the list; may be NULL.
+ * @post a pointer into its array is invalid.
+ */
+D_ARG_PARSER_API
+void
+d_arg_text_list_release(
     struct dj_arg_text_list* _list
 );
 
@@ -1006,11 +1195,13 @@ D_ARG_PARSER_API void d_arg_text_list_release(
  * @param[in]     _text  the text, copied with a terminator; it may hold NUL
  *                       bytes.
  * @retval D_ARG_OK                   appended.
- * @retval D_ARG_ERROR_OUT_OF_MEMORY  the copy or the array could not grow;
- *                                    the list is unchanged.
+ * @retval D_ARG_ERROR_OUT_OF_MEMORY  the copy or the array could not grow; the
+ *                                    list is unchanged.
  * @retval D_ARG_ERROR_BAD_ARGUMENT   `_list` is NULL.
  */
-D_ARG_PARSER_API int d_arg_string_list_append(
+D_ARG_PARSER_API
+int
+d_arg_string_list_append(
     struct dj_arg_string_list* _list,
     struct dj_pack_text        _text
 );

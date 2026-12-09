@@ -14,7 +14,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_parser.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.11
-*                                                            revised: 2026.11.20
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_parser.h"  // corresponding header
 // std
@@ -23,8 +23,7 @@
 #include <stdlib.h>  // free
 // djinterp
 #include "../../../../../../../inc/djinterp/c/djinterp.h"  // framework root
-#include "../../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text,
-                                                                // dj_pack_sink
+#include "../../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text, dj_pack_sink
 #include "../../../../../../../inc/djinterp/env/c/env_vendor_attributes.h"  // D_FORMAT_PRINTF
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_common.h"  // errors, buffers, sinks
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_config.h"  // dj_arg_config_format
@@ -49,10 +48,12 @@
  * as a printf format.
  */
 D_STATIC
-char* d_arg_internal_parser_message(
+D_FORMAT_PRINTF(1, 0)
+char*
+d_arg_internal_parser_message(
     const char* _format,
     va_list     _arguments
-) D_FORMAT_PRINTF(1, 0);
+);
 
 /**
  * @brief Records a failure of the parse in place of whatever the parser's
@@ -61,8 +62,8 @@ char* d_arg_internal_parser_message(
  * @param[in] _command    the command concerned; may be NULL.
  * @param[in] _option     the option concerned; may be NULL.
  * @param[in] _status     the dj_arg_status to record.
- * @param[in] _format     the message's format string; NULL for the status's
- *                        own text.
+ * @param[in] _format     the message's format string; NULL for the status's own
+ *                        text.
  * @param[in] _arguments  the format's arguments.
  * @return `_status`.
  *
@@ -71,13 +72,15 @@ char* d_arg_internal_parser_message(
  * as a printf format.
  */
 D_STATIC
-int d_arg_internal_parser_vfail(
+D_FORMAT_PRINTF(4, 0)
+int
+d_arg_internal_parser_vfail(
     const struct dj_arg_command* _command,
     const struct dj_arg_option*  _option,
     int                          _status,
     const char*                  _format,
     va_list                      _arguments
-) D_FORMAT_PRINTF(4, 0);
+);
 
 /**
  * @brief Finds the parser a failure belongs to.
@@ -89,7 +92,8 @@ int d_arg_internal_parser_vfail(
  * The parser a failure belongs to: the command's, or else the option's.
  */
 D_STATIC
-struct dj_arg_parser* d_arg_internal_parser_for(
+struct dj_arg_parser*
+d_arg_internal_parser_for(
     const struct dj_arg_command* _command,
     const struct dj_arg_option*  _option
 )
@@ -101,22 +105,23 @@ struct dj_arg_parser* d_arg_internal_parser_for(
 
 /*
 d_arg_internal_parser_message
-  A failure's message, formatted onto the heap: NULL for no format - the
-status then speaks for itself - or for one that could not be expanded.
+  A failure's message, formatted onto the heap: NULL for no format - the status
+then speaks for itself - or for one that could not be expanded.
 */
 D_STATIC
-char* d_arg_internal_parser_message(
+char*
+d_arg_internal_parser_message(
     const char* _format,
     va_list     _arguments
 )
 {
-    struct dj_arg_buffer text = D_ARG_BUFFER_INIT;
-
     // no format, no message
     if (!_format)
     {
         return NULL;
     }
+
+    struct dj_arg_buffer text = D_ARG_BUFFER_INIT;
 
     // a message that cannot be formatted is none
     if (d_arg_internal_vformat(&text,
@@ -152,7 +157,8 @@ char* d_arg_internal_parser_message(
  * named.
  */
 D_STATIC
-void d_arg_internal_parser_store(
+void
+d_arg_internal_parser_store(
     struct dj_arg_error*         _report,
     const struct dj_arg_command* _command,
     const struct dj_arg_option*  _option,
@@ -176,11 +182,12 @@ void d_arg_internal_parser_store(
 
 /*
 d_arg_internal_parser_vfail
-  A failure of the parse, recorded in place of whatever the parser's error
-held; with no parser to record in, only the status stands.
+  A failure of the parse, recorded in place of whatever the parser's error held;
+with no parser to record in, only the status stands.
 */
 D_STATIC
-int d_arg_internal_parser_vfail(
+int
+d_arg_internal_parser_vfail(
     const struct dj_arg_command* _command,
     const struct dj_arg_option*  _option,
     int                          _status,
@@ -189,7 +196,7 @@ int d_arg_internal_parser_vfail(
 )
 {
     struct dj_arg_parser* const parser = d_arg_internal_parser_for(_command,
-                                                                  _option);
+                                                                   _option);
 
     // nowhere to record it
     if (!parser)
@@ -209,9 +216,10 @@ int d_arg_internal_parser_vfail(
 
 /*
 d_arg_internal_fail_definition
-  A failed definition, recorded unless one is kept already.
+  Only the first is kept: once one is held, the format is not even expanded.
 */
-int d_arg_internal_fail_definition(
+int
+d_arg_internal_fail_definition(
     const struct dj_arg_command* _command,
     const struct dj_arg_option*  _option,
     int                          _status,
@@ -220,8 +228,7 @@ int d_arg_internal_fail_definition(
 )
 {
     struct dj_arg_parser* const parser = d_arg_internal_parser_for(_command,
-                                                                  _option);
-    va_list                    arguments;
+                                                                   _option);
 
     // nowhere to record it, or the first is kept
     if ( (!parser) ||
@@ -229,6 +236,8 @@ int d_arg_internal_fail_definition(
     {
         return _status;
     }
+
+    va_list arguments;
 
     va_start(arguments,
              _format);
@@ -245,9 +254,11 @@ int d_arg_internal_fail_definition(
 
 /*
 d_arg_internal_fail
-  A failure of the parse.
+  Packs its variable arguments into a va_list for d_arg_internal_parser_vfail,
+which does the work.
 */
-int d_arg_internal_fail(
+int
+d_arg_internal_fail(
     const struct dj_arg_command* _command,
     const struct dj_arg_option*  _option,
     int                          _status,
@@ -277,7 +288,8 @@ d_arg_internal_fail_adopt
 a completed request whose message is what it asked for - a version, a
 completion script - and has none is a refused allocation instead.
 */
-int d_arg_internal_fail_adopt(
+int
+d_arg_internal_fail_adopt(
     const struct dj_arg_command* _command,
     const struct dj_arg_option*  _option,
     int                          _status,
@@ -285,14 +297,14 @@ int d_arg_internal_fail_adopt(
 )
 {
     struct dj_arg_parser* const parser = d_arg_internal_parser_for(_command,
-                                                                  _option);
-    const bool                 lost   =
+                                                                   _option);
+    const bool                  lost   =
         ( (!_message) &&
           ( (_status == (int)D_ARG_CALL_FOR_VERSION) ||
             (_status == (int)D_ARG_CALL_FOR_COMPLETION) ) );
-    const int                  status = (lost)
-                                        ? (int)D_ARG_ERROR_OUT_OF_MEMORY
-                                        : _status;
+    const int                   status = (lost)
+                                         ? (int)D_ARG_ERROR_OUT_OF_MEMORY
+                                         : _status;
 
     // nowhere to record it
     if (!parser)
@@ -316,7 +328,8 @@ d_arg_internal_fail_text
   A failure of the parse whose message is a span, copied whole - adopted,
 so that a request whose copy was refused is reported as the refusal.
 */
-int d_arg_internal_fail_text(
+int
+d_arg_internal_fail_text(
     const struct dj_arg_command* _command,
     const struct dj_arg_option*  _option,
     int                          _status,
@@ -333,7 +346,8 @@ int d_arg_internal_fail_text(
 d_arg_internal_watch_begin
   The parser's error moved into the watch, the parser left a clean one.
 */
-void d_arg_internal_watch_begin(
+void
+d_arg_internal_watch_begin(
     struct dj_arg_internal_watch* _watch,
     struct dj_arg_parser*         _parser
 )
@@ -357,7 +371,8 @@ d_arg_internal_watch_end
 dropped; otherwise what was set aside comes back over whatever the
 function recorded.
 */
-bool d_arg_internal_watch_end(
+bool
+d_arg_internal_watch_end(
     struct dj_arg_internal_watch* _watch,
     int                           _status
 )
@@ -392,7 +407,8 @@ d_arg_internal_watch_close
 recorded with nothing but its status, the report then reading the status's
 own text.
 */
-int d_arg_internal_watch_close(
+int
+d_arg_internal_watch_close(
     struct dj_arg_internal_watch* _watch,
     const struct dj_arg_command*  _command,
     int                           _status
@@ -414,7 +430,8 @@ int d_arg_internal_watch_close(
 d_arg_internal_unreport
   Each of the two reports forgets the command and the option given.
 */
-void d_arg_internal_unreport(
+void
+d_arg_internal_unreport(
     struct dj_arg_parser*        _parser,
     const struct dj_arg_command* _command,
     const struct dj_arg_option*  _option
@@ -427,7 +444,7 @@ void d_arg_internal_unreport(
     }
 
     struct dj_arg_error* const reports[2] = { &_parser->error,
-                                             &_parser->definition };
+                                              &_parser->definition };
 
     // each report, by pointer
     for (size_t index = 0u; index < 2u; ++index)
@@ -464,7 +481,8 @@ formatter, configuration format, standard output and error, suggestions on
 -- then the root, then CLI11's help flag; a failure is the definition
 error, the parser left whole.
 */
-int d_arg_parser_init(
+int
+d_arg_parser_init(
     struct dj_arg_parser* _parser,
     const char*           _description,
     const char*           _name
@@ -512,7 +530,8 @@ d_arg_parser_release
 reports, the formatter, the configuration format and the storage; the
 parser is left as d_arg_parser_init finds any.
 */
-void d_arg_parser_release(
+void
+d_arg_parser_release(
     struct dj_arg_parser* _parser
 )
 {
@@ -543,7 +562,8 @@ d_arg_parser_clear
 the program's name and the arguments kept for the setting hook among it:
 the values that borrowed from the storage are gone first.
 */
-void d_arg_parser_clear(
+void
+d_arg_parser_clear(
     struct dj_arg_parser* _parser
 )
 {
@@ -584,7 +604,8 @@ void d_arg_parser_clear(
  * message as it was made.
  */
 D_STATIC
-void d_arg_internal_command_request(
+void
+d_arg_internal_command_request(
     const struct dj_arg_command* _command,
     const struct dj_arg_error*   _error,
     struct dj_pack_sink          _out
@@ -637,7 +658,8 @@ void d_arg_internal_command_request(
  * failed parse goes unreported (ISSUES 63).
  */
 D_STATIC
-void d_arg_internal_command_failure(
+void
+d_arg_internal_command_failure(
     const struct dj_arg_command* _command,
     const struct dj_arg_error*   _error,
     struct dj_pack_sink          _err
@@ -653,15 +675,15 @@ void d_arg_internal_command_failure(
     }
 
     const dj_arg_failure_fn write   = (owner != NULL)
-                                     ? owner->failure_fn
-                                     : d_arg_failure_simple;
-    void* const            context = (owner != NULL)
-                                     ? owner->failure_context
-                                     : NULL;
-    const int              written = write(_command,
-                                           _error,
-                                           _err,
-                                           context);
+                                      ? owner->failure_fn
+                                      : d_arg_failure_simple;
+    void* const             context = (owner != NULL)
+                                      ? owner->failure_context
+                                      : NULL;
+    const int               written = write(_command,
+                                            _error,
+                                            _err,
+                                            context);
 
     // a message that could not be written gives way to CLI11's default
     if ( (written != D_ARG_OK) &&
@@ -682,7 +704,8 @@ d_arg_command_exit_to
 it asked for; an error that does not exit with success the nearest failure
 message.
 */
-int d_arg_command_exit_to(
+int
+d_arg_command_exit_to(
     const struct dj_arg_command* _command,
     const struct dj_arg_error*   _error,
     struct dj_pack_sink          _out,
@@ -719,7 +742,8 @@ int d_arg_command_exit_to(
 d_arg_command_exit
   d_arg_command_exit_to with the sinks of the command's parser.
 */
-int d_arg_command_exit(
+int
+d_arg_command_exit(
     const struct dj_arg_command* _command,
     const struct dj_arg_error*   _error
 )
@@ -743,7 +767,8 @@ d_arg_parser_exit_to
 is its status, and otherwise the status described by its own text and exit
 code.
 */
-int d_arg_parser_exit_to(
+int
+d_arg_parser_exit_to(
     const struct dj_arg_parser* _parser,
     int                         _status,
     struct dj_pack_sink         _out,
@@ -773,7 +798,8 @@ int d_arg_parser_exit_to(
 d_arg_parser_exit
   d_arg_parser_exit_to with the parser's own sinks.
 */
-int d_arg_parser_exit(
+int
+d_arg_parser_exit(
     const struct dj_arg_parser* _parser,
     int                         _status
 )
@@ -798,14 +824,15 @@ int d_arg_parser_exit(
  * has either flag.
  */
 D_STATIC
-int d_arg_internal_parser_run_with(
+int
+d_arg_internal_parser_run_with(
     const struct dj_arg_command* _command,
     struct dj_arg_buffer*        _text
 )
 {
     const struct dj_arg_option* const first = (_command->help != NULL)
-                                             ? _command->help
-                                             : _command->help_all;
+                                              ? _command->help
+                                              : _command->help_all;
 
     // no help flag, nothing to suggest
     if (!first)
@@ -855,7 +882,8 @@ int d_arg_internal_parser_run_with(
  * built is reported as such.
  */
 D_STATIC
-int d_arg_internal_parser_emit(
+int
+d_arg_internal_parser_emit(
     struct dj_arg_buffer* _text,
     int                   _status,
     struct dj_pack_sink   _sink
@@ -878,25 +906,26 @@ d_arg_failure_simple
 setting's argument after its status's text, as the message holds only the
 argument - then the line naming the help flags.
 */
-int d_arg_failure_simple(
+int
+d_arg_failure_simple(
     const struct dj_arg_command* _command,
     const struct dj_arg_error*   _error,
     struct dj_pack_sink          _sink,
     void*                        _context
 )
 {
-    const bool          setting = ( (_error != NULL)                        &&
-                                    (_error->status == D_ARG_ERROR_SETTING) &&
-                                    (_error->message != NULL) );
+    const bool           setting = ( (_error != NULL)                        &&
+                                     (_error->status == D_ARG_ERROR_SETTING) &&
+                                     (_error->message != NULL) );
     struct dj_arg_buffer text    = D_ARG_BUFFER_INIT;
-    int                 status  = d_arg_buffer_printf(
-                                      &text,
-                                      "%s%s%s\n",
-                                      setting
-                                      ? d_arg_status_message(_error->status)
-                                      : "",
-                                      setting ? ": " : "",
-                                      d_arg_error_message(_error));
+    int                  status  =
+        d_arg_buffer_printf(&text,
+                            "%s%s%s\n",
+                            setting
+                            ? d_arg_status_message(_error->status)
+                            : "",
+                            setting ? ": " : "",
+                            d_arg_error_message(_error));
 
     (void)_context;
 
@@ -915,28 +944,29 @@ int d_arg_failure_simple(
 
 /*
 d_arg_failure_help
-  CLI11's FailureMessage::help: "ERROR: <error name>: <message>" and a
-newline, then the command's help.
+  The ERROR line goes out through d_arg_internal_parser_emit, and the help
+follows only when that write succeeded and there is a command.
 */
-int d_arg_failure_help(
+int
+d_arg_failure_help(
     const struct dj_arg_command* _command,
     const struct dj_arg_error*   _error,
     struct dj_pack_sink          _sink,
     void*                        _context
 )
 {
-    struct dj_arg_buffer text   = D_ARG_BUFFER_INIT;
-    const int           status = d_arg_buffer_printf(
-                                     &text,
-                                     "ERROR: %s: %s\n",
-                                     d_arg_status_name(
-                                         (_error != NULL)
-                                         ? _error->status
-                                         : (int)D_ARG_OK),
-                                     d_arg_error_message(_error));
-    const int           written = d_arg_internal_parser_emit(&text,
-                                                             status,
-                                                             _sink);
+    struct dj_arg_buffer text    = D_ARG_BUFFER_INIT;
+    const int            status  =
+        d_arg_buffer_printf(&text,
+                            "ERROR: %s: %s\n",
+                            d_arg_status_name(
+                                (_error != NULL)
+                                ? _error->status
+                                : (int)D_ARG_OK),
+                            d_arg_error_message(_error));
+    const int            written = d_arg_internal_parser_emit(&text,
+                                                              status,
+                                                              _sink);
 
     (void)_context;
 
@@ -954,7 +984,8 @@ int d_arg_failure_help(
 d_arg_command_fail
   A callback's failure, recorded as the parse's error.
 */
-int d_arg_command_fail(
+int
+d_arg_command_fail(
     const struct dj_arg_command* _command,
     int                          _status,
     const char*                  _format,
@@ -985,9 +1016,11 @@ int d_arg_command_fail(
 
 /*
 d_arg_option_fail
-  An option's callback's failure, naming the option.
+  No command goes to d_arg_internal_parser_vfail, which finds the parser through
+the option.
 */
-int d_arg_option_fail(
+int
+d_arg_option_fail(
     const struct dj_arg_option* _option,
     int                         _status,
     const char*                 _format,
@@ -1018,9 +1051,11 @@ int d_arg_option_fail(
 
 /*
 d_arg_command_fail_runtime
-  CLI11's RuntimeError(exit_code): no message, and the code chosen.
+  A command outside any parser has nowhere to record it, and only the status
+comes back.
 */
-int d_arg_command_fail_runtime(
+int
+d_arg_command_fail_runtime(
     const struct dj_arg_command* _command,
     int                          _exit_code
 )
@@ -1053,7 +1088,8 @@ int d_arg_command_fail_runtime(
 d_arg_parser_set_output
   The two sinks, as given.
 */
-void d_arg_parser_set_output(
+void
+d_arg_parser_set_output(
     struct dj_arg_parser* _parser,
     struct dj_pack_sink   _out,
     struct dj_pack_sink   _err
@@ -1075,7 +1111,8 @@ void d_arg_parser_set_output(
 d_arg_parser_set_response_files
   The switch, and the quoting rules when they are a dj_arg_quoting value.
 */
-void d_arg_parser_set_response_files(
+void
+d_arg_parser_set_response_files(
     struct dj_arg_parser* _parser,
     bool                  _enabled,
     int                   _quoting
@@ -1110,7 +1147,8 @@ void d_arg_parser_set_response_files(
 d_arg_parser_set_suggestions
   The switch.
 */
-void d_arg_parser_set_suggestions(
+void
+d_arg_parser_set_suggestions(
     struct dj_arg_parser* _parser,
     bool                  _enabled
 )
@@ -1132,7 +1170,8 @@ void d_arg_parser_set_suggestions(
 d_arg_parser_set_empty_values
   The switch.
 */
-void d_arg_parser_set_empty_values(
+void
+d_arg_parser_set_empty_values(
     struct dj_arg_parser* _parser,
     bool                  _enabled
 )
@@ -1152,7 +1191,8 @@ void d_arg_parser_set_empty_values(
 d_arg_parser_set_abbreviations
   The switch.
 */
-void d_arg_parser_set_abbreviations(
+void
+d_arg_parser_set_abbreviations(
     struct dj_arg_parser* _parser,
     bool                  _enabled
 )
@@ -1173,7 +1213,8 @@ d_arg_parser_set_setting_hook
   The hook and its context; the arguments the last parse kept for a hook
 stay until the next parse, clear or release.
 */
-void d_arg_parser_set_setting_hook(
+void
+d_arg_parser_set_setting_hook(
     struct dj_arg_parser* _parser,
     dj_arg_setting_fn     _hook,
     void*                 _ctx
@@ -1197,7 +1238,8 @@ void d_arg_parser_set_setting_hook(
 d_arg_parser_error
   The last parse's report.
 */
-const struct dj_arg_error* d_arg_parser_error(
+const struct dj_arg_error*
+d_arg_parser_error(
     const struct dj_arg_parser* _parser
 )
 {
@@ -1208,9 +1250,11 @@ const struct dj_arg_error* d_arg_parser_error(
 
 /*
 d_arg_parser_definition_error
-  The first failed definition's report.
+  The parser's own record, by address; its status is D_ARG_OK while no
+definition has failed.
 */
-const struct dj_arg_error* d_arg_parser_definition_error(
+const struct dj_arg_error*
+d_arg_parser_definition_error(
     const struct dj_arg_parser* _parser
 )
 {
@@ -1223,7 +1267,8 @@ const struct dj_arg_error* d_arg_parser_definition_error(
 d_arg_parser_clear_definition_error
   The definition report emptied, so that parsing goes ahead.
 */
-void d_arg_parser_clear_definition_error(
+void
+d_arg_parser_clear_definition_error(
     struct dj_arg_parser* _parser
 )
 {

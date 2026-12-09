@@ -23,7 +23,7 @@
 * path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_sweep_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.11.20
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./arg_sweep_tests.h"  // corresponding header
 // std
@@ -95,34 +95,42 @@ struct dj_tests_arg_sweep_digest
 #endif
 
 // the allocator the wrappers stand in front of, as the linker names it
-void* __real_malloc(
+void*
+__real_malloc(
     size_t _size
 );
-void* __real_calloc(
+void*
+__real_calloc(
     size_t _count,
     size_t _size
 );
-void* __real_realloc(
+void*
+__real_realloc(
     void*  _memory,
     size_t _size
 );
-void __real_free(
+void
+__real_free(
     void* _memory
 );
 
 // the wrappers, which every call of the library and of this suite reaches
-void* __wrap_malloc(
+void*
+__wrap_malloc(
     size_t _size
 );
-void* __wrap_calloc(
+void*
+__wrap_calloc(
     size_t _count,
     size_t _size
 );
-void* __wrap_realloc(
+void*
+__wrap_realloc(
     void*  _memory,
     size_t _size
 );
-void __wrap_free(
+void
+__wrap_free(
     void* _memory
 );
 
@@ -138,8 +146,8 @@ void __wrap_free(
  *
  * @return `true` for the allocation the ledger refuses.
  */
-static
-bool d_tests_arg_sweep_refused(void)
+static bool
+d_tests_arg_sweep_refused(void)
 {
     ++d_tests_arg_sweep_book.asked;
 
@@ -154,7 +162,8 @@ bool d_tests_arg_sweep_refused(void)
  * @param[in] _size  the size asked for.
  * @return the block; NULL when it is refused or cannot be had.
  */
-void* __wrap_malloc(
+void*
+__wrap_malloc(
     size_t _size
 )
 {
@@ -178,7 +187,8 @@ void* __wrap_malloc(
  * @param[in] _size   the size of each.
  * @return the zeroed block; NULL when it is refused or cannot be had.
  */
-void* __wrap_calloc(
+void*
+__wrap_calloc(
     size_t _count,
     size_t _size
 )
@@ -208,7 +218,8 @@ void* __wrap_calloc(
  * Only a new block, from NULL, adds to the live count: a block moved by
  * growing it is the same block to the ledger.
  */
-void* __wrap_realloc(
+void*
+__wrap_realloc(
     void*  _memory,
     size_t _size
 )
@@ -233,7 +244,8 @@ void* __wrap_realloc(
  *
  * @param[in] _memory  the block; NULL frees nothing.
  */
-void __wrap_free(
+void
+__wrap_free(
     void* _memory
 )
 {
@@ -251,8 +263,8 @@ void __wrap_free(
  * @param[in] _size     how many bytes.
  * @return `_size`: all of them taken.
  */
-static
-size_t d_tests_arg_sweep_discard(
+static size_t
+d_tests_arg_sweep_discard(
     void*       _context,
     const void* _data,
     size_t      _size
@@ -280,15 +292,15 @@ static const struct dj_pack_sink DISCARD =
  * @param[in]     _size     how many.
  * @return `_size`: all of them taken.
  */
-static
-size_t d_tests_arg_sweep_digest_write(
+static size_t
+d_tests_arg_sweep_digest_write(
     void*       _context,
     const void* _data,
     size_t      _size
 )
 {
     struct dj_tests_arg_sweep_digest* const digest = _context;
-    const unsigned char* const             bytes  = _data;
+    const unsigned char* const              bytes  = _data;
 
     // FNV-1a, a byte at a time
     for (size_t index = 0u; index < _size; ++index)
@@ -308,13 +320,13 @@ size_t d_tests_arg_sweep_digest_write(
  * @param[out] _digest  the digest the sink writes into.
  * @return the sink.
  */
-static
-struct dj_pack_sink d_tests_arg_sweep_digest_sink(
+static struct dj_pack_sink
+d_tests_arg_sweep_digest_sink(
     struct dj_tests_arg_sweep_digest* _digest
 )
 {
     const struct dj_pack_sink sink = { d_tests_arg_sweep_digest_write,
-                                      _digest };
+                                       _digest };
 
     _digest->length = 0u;
     _digest->hash   = 2166136261u;
@@ -332,8 +344,8 @@ struct dj_pack_sink d_tests_arg_sweep_digest_sink(
  * @param[in] _second       the second's.
  * @param[in] _second_text  what it wrote.
  */
-static
-void d_tests_arg_sweep_whole(
+static void
+d_tests_arg_sweep_whole(
     int                                     _first,
     const struct dj_tests_arg_sweep_digest* _first_text,
     int                                     _second,
@@ -359,8 +371,8 @@ void d_tests_arg_sweep_whole(
  * @return the block; NULL when its allocation is the one refused, and
  *         then there is no context to give.
  */
-static
-void* d_tests_arg_sweep_context(void)
+static void*
+d_tests_arg_sweep_context(void)
 {
     int* const context = malloc(sizeof(*context));
 
@@ -379,8 +391,8 @@ void* d_tests_arg_sweep_context(void)
  * @param[in] _context  the context.
  * @return the copy; NULL when it could not be made.
  */
-static
-void* d_tests_arg_sweep_copy(
+static void*
+d_tests_arg_sweep_copy(
     const void* _context
 )
 {
@@ -408,8 +420,8 @@ void* d_tests_arg_sweep_copy(
  * to its own: a run refuses one allocation, so no failure of an earlier
  * call stands in for a later one's.
  */
-static
-void d_tests_arg_sweep_recorded(
+static void
+d_tests_arg_sweep_recorded(
     const struct dj_arg_command* _command,
     bool                         _refused
 )
@@ -439,8 +451,8 @@ void d_tests_arg_sweep_recorded(
  * @param[in] _before   how many options it had before the call.
  * @param[in] _made     what the call returned.
  */
-static
-void d_tests_arg_sweep_option_held(
+static void
+d_tests_arg_sweep_option_held(
     const struct dj_arg_command* _command,
     size_t                       _before,
     const struct dj_arg_option*  _made
@@ -472,8 +484,8 @@ void d_tests_arg_sweep_option_held(
  * refused maker leaves, has no parser to record its D_ARG_ERROR_BAD_ARGUMENT
  * in, and the refusals a definition makes by design are its own business.
  */
-static
-void d_tests_arg_sweep_set(
+static void
+d_tests_arg_sweep_set(
     const struct dj_arg_command* _command,
     int                          _status
 )
@@ -492,8 +504,8 @@ void d_tests_arg_sweep_set(
  * @param[in] _before   how many subcommands it had before the call.
  * @param[in] _made     what the call returned.
  */
-static
-void d_tests_arg_sweep_command_held(
+static void
+d_tests_arg_sweep_command_held(
     const struct dj_arg_command* _command,
     size_t                       _before,
     const struct dj_arg_command* _made
@@ -523,8 +535,8 @@ void d_tests_arg_sweep_command_held(
  * @param[in] _made     what the call returned.
  * @param[in] _slot     the command's pointer to the option, after the call.
  */
-static
-void d_tests_arg_sweep_special_held(
+static void
+d_tests_arg_sweep_special_held(
     const struct dj_arg_command* _command,
     size_t                       _before,
     const struct dj_arg_option*  _made,
@@ -551,8 +563,8 @@ void d_tests_arg_sweep_special_held(
  * @param[in] _special  the special option it points at; NULL for none.
  * @return the count, the special option left out when the command owns it.
  */
-static
-size_t d_tests_arg_sweep_without(
+static size_t
+d_tests_arg_sweep_without(
     const struct dj_arg_command* _command,
     const struct dj_arg_option*  _special
 )
@@ -579,8 +591,8 @@ typedef void (*dj_tests_arg_sweep_fn)(void);
  * @param[in] _refuse_at  the allocation the run refuses, counting from 1; 0
  *                        for none.
  */
-static
-void d_tests_arg_sweep_reset(
+static void
+d_tests_arg_sweep_reset(
     size_t _refuse_at
 )
 {
@@ -604,8 +616,8 @@ void d_tests_arg_sweep_reset(
  * @param[in] _total  how many allocations the scenario makes.
  * @return whether the run held on every count.
  */
-static
-bool d_tests_arg_sweep_judge(
+static bool
+d_tests_arg_sweep_judge(
     const char* _name,
     size_t      _at,
     size_t      _total
@@ -676,8 +688,8 @@ bool d_tests_arg_sweep_judge(
  *         every refusal recorded, and every text reported written written
  *         whole.
  */
-static
-bool d_tests_arg_sweep_run(
+static bool
+d_tests_arg_sweep_run(
     const char*           _name,
     dj_tests_arg_sweep_fn _scenario
 )
@@ -714,8 +726,8 @@ bool d_tests_arg_sweep_run(
  * @param[out] _parser  the parser; made even when its making fails, as the
  *                      parser can then still be used and released.
  */
-static
-void d_tests_arg_sweep_parser(
+static void
+d_tests_arg_sweep_parser(
     struct dj_arg_parser* _parser
 )
 {
@@ -738,8 +750,8 @@ void d_tests_arg_sweep_parser(
  *                         them.
  * @param[in]     _argv    the arguments.
  */
-static
-void d_tests_arg_sweep_parse(
+static void
+d_tests_arg_sweep_parse(
     struct dj_arg_parser* _parser,
     int                   _argc,
     char* const*          _argv
@@ -763,8 +775,8 @@ void d_tests_arg_sweep_parse(
  *
  * @param[in] _command  the command.
  */
-static
-void d_tests_arg_sweep_help(
+static void
+d_tests_arg_sweep_help(
     const struct dj_arg_command* _command
 )
 {
@@ -779,14 +791,14 @@ void d_tests_arg_sweep_help(
          index < (sizeof(MODES) / sizeof(MODES[0]));
          ++index)
     {
-        struct dj_tests_arg_sweep_digest first;
-        struct dj_tests_arg_sweep_digest second;
-        const int                       wrote  =
+        struct dj_tests_arg_sweep_digest first  = {0};
+        struct dj_tests_arg_sweep_digest second = {0};
+        const int                        wrote  =
             d_arg_help(_command,
                        d_pack_text_from_cstr(""),
                        MODES[index],
                        d_tests_arg_sweep_digest_sink(&first));
-        const int                       again  =
+        const int                        again  =
             d_arg_help(_command,
                        d_pack_text_from_cstr(""),
                        MODES[index],
@@ -814,8 +826,8 @@ void d_tests_arg_sweep_help(
  * @param[in] _context  unused.
  * @return D_ARG_OK.
  */
-static
-int d_tests_arg_sweep_on_values(
+static int
+d_tests_arg_sweep_on_values(
     struct dj_arg_option*      _option,
     const struct dj_pack_text* _results,
     size_t                     _count,
@@ -838,8 +850,8 @@ int d_tests_arg_sweep_on_values(
  * @param[in] _context  unused.
  * @return D_ARG_OK.
  */
-static
-int d_tests_arg_sweep_on_each(
+static int
+d_tests_arg_sweep_on_each(
     const struct dj_arg_option* _option,
     struct dj_pack_text         _value,
     void*                       _context
@@ -860,8 +872,8 @@ int d_tests_arg_sweep_on_each(
  * @param[in] _context  unused.
  * @return D_ARG_OK.
  */
-static
-int d_tests_arg_sweep_on_flag(
+static int
+d_tests_arg_sweep_on_flag(
     struct dj_arg_option* _option,
     long                  _count,
     void*                 _context
@@ -883,8 +895,8 @@ int d_tests_arg_sweep_on_flag(
  * @param[in] _context  unused.
  * @return D_ARG_OK.
  */
-static
-int d_tests_arg_sweep_on_wide(
+static int
+d_tests_arg_sweep_on_wide(
     struct dj_arg_option* _option,
     intmax_t              _count,
     void*                 _context
@@ -904,8 +916,8 @@ int d_tests_arg_sweep_on_wide(
  * @param[in] _context  unused.
  * @return D_ARG_OK.
  */
-static
-int d_tests_arg_sweep_on_command(
+static int
+d_tests_arg_sweep_on_command(
     struct dj_arg_command* _command,
     void*                  _context
 )
@@ -924,8 +936,8 @@ int d_tests_arg_sweep_on_command(
  * @param[in] _context    unused.
  * @return D_ARG_OK.
  */
-static
-int d_tests_arg_sweep_on_preparse(
+static int
+d_tests_arg_sweep_on_preparse(
     struct dj_arg_command* _command,
     size_t                 _remaining,
     void*                  _context
@@ -946,8 +958,8 @@ int d_tests_arg_sweep_on_preparse(
  * @param[in] _context  unused.
  * @return the sink's status.
  */
-static
-int d_tests_arg_sweep_command_text(
+static int
+d_tests_arg_sweep_command_text(
     const struct dj_arg_command* _command,
     struct dj_pack_sink          _sink,
     void*                        _context
@@ -968,8 +980,8 @@ int d_tests_arg_sweep_command_text(
  * @param[in] _context  unused.
  * @return the sink's status.
  */
-static
-int d_tests_arg_sweep_option_text(
+static int
+d_tests_arg_sweep_option_text(
     const struct dj_arg_option* _option,
     struct dj_pack_sink         _sink,
     void*                       _context
@@ -992,8 +1004,8 @@ int d_tests_arg_sweep_option_text(
  * @param[in] _context  unused.
  * @return the first failure among the writes; D_ARG_OK.
  */
-static
-int d_tests_arg_sweep_failure(
+static int
+d_tests_arg_sweep_failure(
     const struct dj_arg_command* _command,
     const struct dj_arg_error*   _error,
     struct dj_pack_sink          _sink,
@@ -1021,8 +1033,8 @@ int d_tests_arg_sweep_failure(
  * @param[in,out] _validation  the value, and its verdict.
  * @return D_ARG_OK, or the status of keeping the reason.
  */
-static
-int d_tests_arg_sweep_validate(
+static int
+d_tests_arg_sweep_validate(
     const struct dj_arg_validator* _validator,
     struct dj_arg_validation*      _validation
 )
@@ -1044,10 +1056,10 @@ int d_tests_arg_sweep_validate(
  * @return the validator; a failed one when it could not be made, the
  *         context then freed here, as nothing took it.
  */
-static
-struct dj_arg_validator d_tests_arg_sweep_custom(void)
+static struct dj_arg_validator
+d_tests_arg_sweep_custom(void)
 {
-    void* const            context   = d_tests_arg_sweep_context();
+    void* const             context   = d_tests_arg_sweep_context();
     struct dj_arg_validator validator =
         d_arg_validator_custom(d_tests_arg_sweep_validate,
                                context,
@@ -1087,8 +1099,8 @@ struct dj_arg_validator d_tests_arg_sweep_custom(void)
  * @param[in,out] _name   the name's variable, which the option is bound to.
  * @return the name's option; NULL when it was refused.
  */
-static
-struct dj_arg_option* d_tests_arg_sweep_options_bound(
+static struct dj_arg_option*
+d_tests_arg_sweep_options_bound(
     struct dj_arg_command* _app,
     int*                   _count,
     double*                _ratio,
@@ -1097,16 +1109,13 @@ struct dj_arg_option* d_tests_arg_sweep_options_bound(
 {
     static const int SEVEN = 7;
 
-    struct dj_arg_option* made   = NULL;
-    size_t               before = 0u;
-
-    before = _app->options.count;
-    made   = d_arg_command_add_option_bound(
-                 _app,
-                 "-c,--count",
-                 _count,
-                 d_arg_type_builtin((int)D_ARG_BUILTIN_INT),
-                 "a count");
+    size_t before = _app->options.count;
+    struct dj_arg_option* made = d_arg_command_add_option_bound(
+                                     _app,
+                                     "-c,--count",
+                                     _count,
+                                     d_arg_type_builtin((int)D_ARG_BUILTIN_INT),
+                                     "a count");
     d_tests_arg_sweep_option_held(_app,
                                   before,
                                   made);
@@ -1127,9 +1136,8 @@ struct dj_arg_option* d_tests_arg_sweep_options_bound(
                                   before,
                                   made);
     d_tests_arg_sweep_set(_app,
-                          d_arg_option_set_env_name(
-                              made,
-                              "D_TESTS_ARG_SWEEP_RATIO"));
+                          d_arg_option_set_env_name(made,
+                                                    "D_TESTS_ARG_SWEEP_RATIO"));
 
     before = _app->options.count;
     made   = d_arg_command_add_option_bound(
@@ -1155,16 +1163,16 @@ struct dj_arg_option* d_tests_arg_sweep_options_bound(
  * @param[in,out] _app  the root.
  * @return the option; NULL when it was refused.
  */
-static
-struct dj_arg_option* d_tests_arg_sweep_options_plain(
+static struct dj_arg_option*
+d_tests_arg_sweep_options_plain(
     struct dj_arg_command* _app
 )
 {
-    const size_t               before = _app->options.count;
-    struct dj_arg_option* const plain  = d_arg_command_add_option(
-                                            _app,
-                                            "--plain",
-                                            "values taken as they come");
+    const size_t                before = _app->options.count;
+    struct dj_arg_option* const plain  =
+        d_arg_command_add_option(_app,
+                                 "--plain",
+                                 "values taken as they come");
 
     d_tests_arg_sweep_option_held(_app,
                                   before,
@@ -1194,21 +1202,19 @@ struct dj_arg_option* d_tests_arg_sweep_options_plain(
  *
  * @param[in,out] _app  the root.
  */
-static
-void d_tests_arg_sweep_options_called(
+static void
+d_tests_arg_sweep_options_called(
     struct dj_arg_command* _app
 )
 {
-    struct dj_arg_option* made   = NULL;
-    size_t               before = 0u;
-
-    before = _app->options.count;
-    made   = d_arg_command_add_option_callback(_app,
-                                               "--cb",
-                                               d_tests_arg_sweep_on_values,
-                                               d_tests_arg_sweep_context(),
-                                               free,
-                                               "a callback");
+    size_t before = _app->options.count;
+    struct dj_arg_option* made =
+        d_arg_command_add_option_callback(_app,
+                                          "--cb",
+                                          d_tests_arg_sweep_on_values,
+                                          d_tests_arg_sweep_context(),
+                                          free,
+                                          "a callback");
     d_tests_arg_sweep_option_held(_app,
                                   before,
                                   made);
@@ -1260,19 +1266,16 @@ void d_tests_arg_sweep_options_called(
  * @param[in,out] _app    the root.
  * @param[in]     _named  the name's option, which the positional needs.
  */
-static
-void d_tests_arg_sweep_options_linked(
+static void
+d_tests_arg_sweep_options_linked(
     struct dj_arg_command* _app,
     struct dj_arg_option*  _named
 )
 {
-    struct dj_arg_option* made   = NULL;
-    size_t               before = 0u;
-
-    before = _app->options.count;
-    made   = d_arg_command_add_option(_app,
-                                      "pos",
-                                      "a positional");
+    size_t before = _app->options.count;
+    struct dj_arg_option* made = d_arg_command_add_option(_app,
+                                                          "pos",
+                                                          "a positional");
     d_tests_arg_sweep_option_held(_app,
                                   before,
                                   made);
@@ -1302,20 +1305,20 @@ void d_tests_arg_sweep_options_linked(
  *        take, their text, links and functions, and a non-standard short
  *        name, parsed and described.
  */
-static
-void d_tests_arg_sweep_options_run(void)
+static void
+d_tests_arg_sweep_options_run(void)
 {
     static char* ARGV[] =
     {
         "prog", "--count", "3", "--ratio=0.5", "--name", "joe", "--each",
         "a", "--cb", "x", "--plain", "p", "q", "--CASE", "c", "first"
     };
-    struct dj_arg_parser   parser;
+    struct dj_arg_parser   parser  = {0};
     struct dj_arg_command* app     = &parser.command;
-    int                   count   = 0;
-    double                ratio   = 0.0;
-    const char*           name    = NULL;
-    size_t                results = 0u;
+    int                    count   = 0;
+    double                 ratio   = 0.0;
+    const char*            name    = NULL;
+    size_t                 results = 0u;
 
     d_tests_arg_sweep_parser(&parser);
 
@@ -1327,9 +1330,9 @@ void d_tests_arg_sweep_options_run(void)
                                    true);
 
     struct dj_arg_option* const named = d_tests_arg_sweep_options_bound(app,
-                                                                       &count,
-                                                                       &ratio,
-                                                                       &name);
+                                                                        &count,
+                                                                        &ratio,
+                                                                        &name);
     struct dj_arg_option* const plain = d_tests_arg_sweep_options_plain(app);
 
     d_tests_arg_sweep_options_called(app);
@@ -1355,18 +1358,15 @@ void d_tests_arg_sweep_options_run(void)
  *
  * @param[in,out] _app  the root.
  */
-static
-void d_tests_arg_sweep_flags_plain(
+static void
+d_tests_arg_sweep_flags_plain(
     struct dj_arg_command* _app
 )
 {
-    struct dj_arg_option* made   = NULL;
-    size_t               before = 0u;
-
-    before = _app->options.count;
-    made   = d_arg_command_add_flag(_app,
-                                    "-v,--verbose",
-                                    "say more");
+    size_t before = _app->options.count;
+    struct dj_arg_option* made = d_arg_command_add_flag(_app,
+                                                        "-v,--verbose",
+                                                        "say more");
     d_tests_arg_sweep_option_held(_app,
                                   before,
                                   made);
@@ -1398,23 +1398,22 @@ void d_tests_arg_sweep_flags_plain(
  * @param[in,out] _count  the integer, which the flag is bound to.
  * @param[in,out] _on     the bool, which the flag is bound to.
  */
-static
-void d_tests_arg_sweep_flags_bound(
+static void
+d_tests_arg_sweep_flags_bound(
     struct dj_arg_command* _app,
     int*                   _count,
     bool*                  _on
 )
 {
-    struct dj_arg_option* made   = NULL;
-    size_t               before = 0u;
+    struct dj_arg_option* made = NULL;
 
-    before = _app->options.count;
-    made   = d_arg_command_add_flag_bound(
-                 _app,
-                 "--count",
-                 _count,
-                 d_arg_type_builtin((int)D_ARG_BUILTIN_INT),
-                 "counted");
+    size_t before = _app->options.count;
+    made   =
+        d_arg_command_add_flag_bound(_app,
+                                     "--count",
+                                     _count,
+                                     d_arg_type_builtin((int)D_ARG_BUILTIN_INT),
+                                     "counted");
     d_tests_arg_sweep_option_held(_app,
                                   before,
                                   made);
@@ -1440,21 +1439,19 @@ void d_tests_arg_sweep_flags_bound(
  *
  * @param[in,out] _app  the root.
  */
-static
-void d_tests_arg_sweep_flags_called(
+static void
+d_tests_arg_sweep_flags_called(
     struct dj_arg_command* _app
 )
 {
-    struct dj_arg_option* made   = NULL;
-    size_t               before = 0u;
-
-    before = _app->options.count;
-    made   = d_arg_command_add_flag_callback(_app,
-                                             "--trigger",
-                                             d_tests_arg_sweep_on_flag,
-                                             d_tests_arg_sweep_context(),
-                                             free,
-                                             "calls back");
+    size_t before = _app->options.count;
+    struct dj_arg_option* made =
+        d_arg_command_add_flag_callback(_app,
+                                        "--trigger",
+                                        d_tests_arg_sweep_on_flag,
+                                        d_tests_arg_sweep_context(),
+                                        free,
+                                        "calls back");
     d_tests_arg_sweep_option_held(_app,
                                   before,
                                   made);
@@ -1471,13 +1468,12 @@ void d_tests_arg_sweep_flags_called(
                                   made);
 
     before = _app->options.count;
-    made   = d_arg_command_add_flag_function_intmax(
-                 _app,
-                 "--wide",
-                 d_tests_arg_sweep_on_wide,
-                 d_tests_arg_sweep_context(),
-                 free,
-                 "sums widely");
+    made   = d_arg_command_add_flag_function_intmax(_app,
+                                                    "--wide",
+                                                    d_tests_arg_sweep_on_wide,
+                                                    d_tests_arg_sweep_context(),
+                                                    free,
+                                                    "sums widely");
     d_tests_arg_sweep_option_held(_app,
                                   before,
                                   made);
@@ -1491,18 +1487,16 @@ void d_tests_arg_sweep_flags_called(
  *
  * @param[in,out] _app  the root.
  */
-static
-void d_tests_arg_sweep_flags_refused(
+static void
+d_tests_arg_sweep_flags_refused(
     struct dj_arg_command* _app
 )
 {
-    struct dj_arg_option* made   = NULL;
-    size_t               before = 0u;
-
-    before = _app->options.count;
-    made   = d_arg_command_add_flag(_app,
-                                    "--Mixed",
-                                    "made before the defaults change");
+    size_t before = _app->options.count;
+    struct dj_arg_option* made =
+        d_arg_command_add_flag(_app,
+                               "--Mixed",
+                               "made before the defaults change");
     d_tests_arg_sweep_option_held(_app,
                                   before,
                                   made);
@@ -1526,18 +1520,18 @@ void d_tests_arg_sweep_flags_refused(
  *        contexts; then one whose name another takes once case is ignored,
  *        which the option defaults refuse.
  */
-static
-void d_tests_arg_sweep_flags_run(void)
+static void
+d_tests_arg_sweep_flags_run(void)
 {
     static char* ARGV[] =
     {
         "prog", "-vvv", "--level", "--no-quiet", "--count", "--count",
         "--on", "--trigger", "--sum", "--sum", "--wide"
     };
-    struct dj_arg_parser   parser;
-    struct dj_arg_command* app   = &parser.command;
-    int                   count = 0;
-    bool                  on    = false;
+    struct dj_arg_parser   parser = {0};
+    struct dj_arg_command* app    = &parser.command;
+    int                    count  = 0;
+    bool                   on     = false;
 
     d_tests_arg_sweep_parser(&parser);
     d_tests_arg_sweep_flags_plain(app);
@@ -1569,19 +1563,17 @@ void d_tests_arg_sweep_flags_run(void)
  * @param[in,out] _app  the root.
  * @return the subcommand; NULL when it was refused.
  */
-static
-struct dj_arg_command* d_tests_arg_sweep_commands_sub(
+static struct dj_arg_command*
+d_tests_arg_sweep_commands_sub(
     struct dj_arg_command* _app
 )
 {
-    struct dj_arg_command* sub    = NULL;
-    struct dj_arg_option*  made   = NULL;
-    size_t                before = 0u;
+    struct dj_arg_option* made = NULL;
 
-    before = _app->subcommands.count;
-    sub    = d_arg_command_add_subcommand(_app,
-                                          "sub",
-                                          "a subcommand");
+    size_t before = _app->subcommands.count;
+    struct dj_arg_command* sub = d_arg_command_add_subcommand(_app,
+                                                              "sub",
+                                                              "a subcommand");
     d_tests_arg_sweep_command_held(_app,
                                    before,
                                    sub);
@@ -1589,9 +1581,8 @@ struct dj_arg_command* d_tests_arg_sweep_commands_sub(
                           d_arg_command_add_alias(sub,
                                                   "s"));
     d_tests_arg_sweep_set(_app,
-                          d_arg_command_set_footer(
-                              sub,
-                              "the subcommand's footer"));
+                          d_arg_command_set_footer(sub,
+                                                   "the subcommand's footer"));
 
     // an option of the subcommand's
     if (sub != NULL)
@@ -1614,20 +1605,18 @@ struct dj_arg_command* d_tests_arg_sweep_commands_sub(
  *
  * @param[in,out] _app  the root.
  */
-static
-void d_tests_arg_sweep_commands_groups(
+static void
+d_tests_arg_sweep_commands_groups(
     struct dj_arg_command* _app
 )
 {
-    struct dj_arg_command* group  = NULL;
-    struct dj_arg_command* inner  = NULL;
-    struct dj_arg_option*  made   = NULL;
-    size_t                before = 0u;
+    struct dj_arg_command* inner = NULL;
+    struct dj_arg_option*  made  = NULL;
 
-    before = _app->subcommands.count;
-    group  = d_arg_command_add_option_group(_app,
-                                            "Group",
-                                            "a group");
+    size_t before = _app->subcommands.count;
+    struct dj_arg_command* group = d_arg_command_add_option_group(_app,
+                                                                  "Group",
+                                                                  "a group");
     d_tests_arg_sweep_command_held(_app,
                                    before,
                                    group);
@@ -1672,19 +1661,17 @@ void d_tests_arg_sweep_commands_groups(
  *
  * @param[in,out] _app  the root.
  */
-static
-void d_tests_arg_sweep_commands_special(
+static void
+d_tests_arg_sweep_commands_special(
     struct dj_arg_command* _app
 )
 {
-    struct dj_arg_option* made   = NULL;
-    size_t               before = 0u;
-
-    before = d_tests_arg_sweep_without(_app,
-                                       _app->help_all);
-    made   = d_arg_command_set_help_all_flag(_app,
-                                             "--help-all",
-                                             "all the help");
+    size_t before = d_tests_arg_sweep_without(_app,
+                                              _app->help_all);
+    struct dj_arg_option* made =
+        d_arg_command_set_help_all_flag(_app,
+                                        "--help-all",
+                                        "all the help");
     d_tests_arg_sweep_special_held(_app,
                                    before,
                                    made,
@@ -1736,17 +1723,14 @@ void d_tests_arg_sweep_commands_special(
  *
  * @param[in,out] _app  the root.
  */
-static
-void d_tests_arg_sweep_commands_retired(
+static void
+d_tests_arg_sweep_commands_retired(
     struct dj_arg_command* _app
 )
 {
-    struct dj_arg_option* made   = NULL;
-    size_t               before = 0u;
-
-    before = _app->options.count;
-    made   = d_arg_command_retire_option_name(_app,
-                                              "--gone");
+    size_t before = _app->options.count;
+    struct dj_arg_option* made = d_arg_command_retire_option_name(_app,
+                                                                  "--gone");
     d_tests_arg_sweep_option_held(_app,
                                   before,
                                   made);
@@ -1806,8 +1790,8 @@ void d_tests_arg_sweep_commands_retired(
  * @param[in,out] _app  the root.
  * @param[in,out] _sub  the subcommand; NULL when it was refused.
  */
-static
-void d_tests_arg_sweep_commands_called(
+static void
+d_tests_arg_sweep_commands_called(
     struct dj_arg_command* _app,
     struct dj_arg_command* _sub
 )
@@ -1851,8 +1835,8 @@ void d_tests_arg_sweep_commands_called(
  *        owning its context; a subcommand required; a parse that runs the
  *        subcommand, and one that fails and is written as a main writes it.
  */
-static
-void d_tests_arg_sweep_commands_run(void)
+static void
+d_tests_arg_sweep_commands_run(void)
 {
     static char* GOOD[] =
     {
@@ -1863,7 +1847,7 @@ void d_tests_arg_sweep_commands_run(void)
     {
         "prog", "--nope", "sub"
     };
-    struct dj_arg_parser   parser;
+    struct dj_arg_parser   parser = {0};
     struct dj_arg_command* app = &parser.command;
 
     d_tests_arg_sweep_parser(&parser);
@@ -1906,19 +1890,19 @@ void d_tests_arg_sweep_commands_run(void)
  * @param[in]     _validator  the check, consumed.
  * @param[in]     _transform  whether it is given as a transformation.
  */
-static
-void d_tests_arg_sweep_checked(
+static void
+d_tests_arg_sweep_checked(
     struct dj_arg_command*  _app,
     const char*             _names,
     struct dj_arg_validator _validator,
     bool                    _transform
 )
 {
-    const size_t               before = _app->options.count;
-    struct dj_arg_option* const made   = d_arg_command_add_option(
-                                            _app,
-                                            _names,
-                                            "a checked option");
+    const size_t                before = _app->options.count;
+    struct dj_arg_option* const made   =
+        d_arg_command_add_option(_app,
+                                 _names,
+                                 "a checked option");
 
     d_tests_arg_sweep_option_held(_app,
                                   before,
@@ -1954,8 +1938,8 @@ void d_tests_arg_sweep_checked(
  * @param[in]     _context  unused.
  * @return the buffer's status.
  */
-static
-int d_tests_arg_sweep_filter(
+static int
+d_tests_arg_sweep_filter(
     struct dj_pack_text   _value,
     struct dj_arg_buffer* _out,
     void*                 _context
@@ -1973,8 +1957,8 @@ int d_tests_arg_sweep_filter(
  *
  * @param[in,out] _app  the command.
  */
-static
-void d_tests_arg_sweep_extra_numbers(
+static void
+d_tests_arg_sweep_extra_numbers(
     struct dj_arg_command* _app
 )
 {
@@ -2006,13 +1990,13 @@ void d_tests_arg_sweep_extra_numbers(
  * @param[in,out] _app     the command.
  * @param[in]     _filter  the filter, whose context each copies.
  */
-static
-void d_tests_arg_sweep_extra_sets(
+static void
+d_tests_arg_sweep_extra_sets(
     struct dj_arg_command*      _app,
     const struct dj_arg_filter* _filter
 )
 {
-    static const char* const          MEMBERS[] =
+    static const char* const           MEMBERS[] =
     {
         "alpha", "Beta", "gamma_ray"
     };
@@ -2055,8 +2039,8 @@ void d_tests_arg_sweep_extra_sets(
  *
  * @param[in,out] _app  the command.
  */
-static
-void d_tests_arg_sweep_extra(
+static void
+d_tests_arg_sweep_extra(
     struct dj_arg_command* _app
 )
 {
@@ -2065,7 +2049,7 @@ void d_tests_arg_sweep_extra(
         { "k", "1000" },
         { "m", "1000000" }
     };
-    void* const               context = d_tests_arg_sweep_context();
+    void* const                context = d_tests_arg_sweep_context();
     const struct dj_arg_filter filter  =
     {
         D_ARG_FILTER_IGNORE_CASE | D_ARG_FILTER_IGNORE_UNDERSCORE,
@@ -2078,16 +2062,15 @@ void d_tests_arg_sweep_extra(
     d_tests_arg_sweep_extra_numbers(_app);
     d_tests_arg_sweep_extra_sets(_app,
                                  &filter);
-    d_tests_arg_sweep_checked(
-        _app,
-        "--size",
-        d_arg_validator_as_number_with_unit(
-            d_arg_type_builtin((int)D_ARG_BUILTIN_DOUBLE),
-            UNITS,
-            2u,
-            D_ARG_UNIT_DEFAULT,
-            "SIZE"),
-        true);
+    d_tests_arg_sweep_checked(_app,
+                              "--size",
+                              d_arg_validator_as_number_with_unit(
+                                  d_arg_type_builtin((int)D_ARG_BUILTIN_DOUBLE),
+                                  UNITS,
+                                  2u,
+                                  D_ARG_UNIT_DEFAULT,
+                                  "SIZE"),
+                              true);
 
     // each set kept a copy of its own
     free(context);
@@ -2104,8 +2087,8 @@ void d_tests_arg_sweep_extra(
  *
  * @param[in,out] _app  the command.
  */
-static
-void d_tests_arg_sweep_validators_core(
+static void
+d_tests_arg_sweep_validators_core(
     struct dj_arg_command* _app
 )
 {
@@ -2142,8 +2125,8 @@ void d_tests_arg_sweep_validators_core(
  *        units; the file system's; then values that pass, and values that
  *        do not.
  */
-static
-void d_tests_arg_sweep_validators_run(void)
+static void
+d_tests_arg_sweep_validators_run(void)
 {
     static char* GOOD[] =
     {
@@ -2161,7 +2144,7 @@ void d_tests_arg_sweep_validators_run(void)
     {
         "prog", "--range", "50", "--custom", "bad"
     };
-    struct dj_arg_parser   parser;
+    struct dj_arg_parser   parser = {0};
     struct dj_arg_command* app = &parser.command;
 
     d_tests_arg_sweep_parser(&parser);
@@ -2200,8 +2183,8 @@ void d_tests_arg_sweep_validators_run(void)
  *
  * @param[in] _line  the line.
  */
-static
-void d_tests_arg_sweep_split(
+static void
+d_tests_arg_sweep_split(
     const char* _line
 )
 {
@@ -2250,21 +2233,21 @@ void d_tests_arg_sweep_split(
  * @param[in] _mode               a dj_arg_config_output_mode value.
  * @param[in] _write_description  whether descriptions are written.
  */
-static
-void d_tests_arg_sweep_config(
+static void
+d_tests_arg_sweep_config(
     const struct dj_arg_command* _command,
     int                          _mode,
     bool                         _write_description
 )
 {
-    struct dj_tests_arg_sweep_digest first;
-    struct dj_tests_arg_sweep_digest second;
-    const int                       wrote  =
+    struct dj_tests_arg_sweep_digest first  = {0};
+    struct dj_tests_arg_sweep_digest second = {0};
+    const int                        wrote  =
         d_arg_command_config_to_sink(_command,
                                      _mode,
                                      _write_description,
                                      d_tests_arg_sweep_digest_sink(&first));
-    const int                       again  =
+    const int                        again  =
         d_arg_command_config_to_sink(_command,
                                      _mode,
                                      _write_description,
@@ -2287,19 +2270,15 @@ void d_tests_arg_sweep_config(
  *
  * @param[in,out] _app  the root.
  */
-static
-void d_tests_arg_sweep_text_defined(
+static void
+d_tests_arg_sweep_text_defined(
     struct dj_arg_command* _app
 )
 {
-    struct dj_arg_command* sub    = NULL;
-    struct dj_arg_option*  made   = NULL;
-    size_t                before = 0u;
-
-    before = _app->options.count;
-    made   = d_arg_command_add_flag(_app,
-                                    "-v,--verbose",
-                                    "say more");
+    size_t before = _app->options.count;
+    struct dj_arg_option* made = d_arg_command_add_flag(_app,
+                                                        "-v,--verbose",
+                                                        "say more");
     d_tests_arg_sweep_option_held(_app,
                                   before,
                                   made);
@@ -2321,9 +2300,9 @@ void d_tests_arg_sweep_text_defined(
                                     1,
                                     D_ARG_EXPECTED_UNLIMITED);
     before = _app->subcommands.count;
-    sub    = d_arg_command_add_subcommand(_app,
-                                          "sub",
-                                          "a subcommand");
+    struct dj_arg_command* sub = d_arg_command_add_subcommand(_app,
+                                                              "sub",
+                                                              "a subcommand");
     d_tests_arg_sweep_command_held(_app,
                                    before,
                                    sub);
@@ -2339,8 +2318,8 @@ void d_tests_arg_sweep_text_defined(
  *
  * @param[in,out] _parser  the parser.
  */
-static
-void d_tests_arg_sweep_text_config(
+static void
+d_tests_arg_sweep_text_config(
     struct dj_arg_parser* _parser
 )
 {
@@ -2370,17 +2349,17 @@ void d_tests_arg_sweep_text_config(
  *
  * @param[in,out] _parser  the parser.
  */
-static
-void d_tests_arg_sweep_text_completion(
+static void
+d_tests_arg_sweep_text_completion(
     struct dj_arg_parser* _parser
 )
 {
     struct dj_arg_command* const app    = &_parser->command;
-    const size_t                before = app->options.count;
-    struct dj_arg_option* const  made   = d_arg_parser_set_completion_flag(
-                                             _parser,
-                                             "--completion",
-                                             NULL);
+    const size_t                 before = app->options.count;
+    struct dj_arg_option* const  made   =
+        d_arg_parser_set_completion_flag(_parser,
+                                         "--completion",
+                                         NULL);
 
     d_tests_arg_sweep_option_held(app,
                                   before,
@@ -2389,14 +2368,14 @@ void d_tests_arg_sweep_text_completion(
     // each shell, twice
     for (int shell = 0; shell < (int)D_ARG_SHELL_COUNT; ++shell)
     {
-        struct dj_tests_arg_sweep_digest first;
-        struct dj_tests_arg_sweep_digest second;
-        const int                       wrote  =
+        struct dj_tests_arg_sweep_digest first  = {0};
+        struct dj_tests_arg_sweep_digest second = {0};
+        const int                        wrote  =
             d_arg_completion_script(app,
                                     shell,
                                     d_pack_text_from_cstr(""),
                                     d_tests_arg_sweep_digest_sink(&first));
-        const int                       again  =
+        const int                        again  =
             d_arg_completion_script(app,
                                     shell,
                                     d_pack_text_from_cstr(""),
@@ -2419,14 +2398,14 @@ void d_tests_arg_sweep_text_completion(
  *        completion option and every shell's script; and a name given
  *        wrong, which the parse answers with the one it most likely meant.
  */
-static
-void d_tests_arg_sweep_text_run(void)
+static void
+d_tests_arg_sweep_text_run(void)
 {
     static char* MISSPELT[] =
     {
         "prog", "--verbos"
     };
-    struct dj_arg_parser parser;
+    struct dj_arg_parser parser = {0};
 
     d_tests_arg_sweep_split("prog --name \"two words\" 'quoted' a\\ b "
                             "--list=1,2 \"unclosed");
@@ -2467,8 +2446,8 @@ void d_tests_arg_sweep_text_run(void)
  * @param[out]    _status  the reason for a refusal.
  * @return how many arguments it took, 0, or -1.
  */
-static
-int d_tests_arg_sweep_setting_hook(
+static int
+d_tests_arg_sweep_setting_hook(
     void*        _ctx,
     int          _argc,
     char* const* _argv,
@@ -2481,7 +2460,9 @@ int d_tests_arg_sweep_setting_hook(
     (void)_ctx;
 
     // refused
-    if (strncmp(given, "--cli.bad=", 10u) == 0)
+    if (strncmp(given,
+                "--cli.bad=",
+                10u) == 0)
     {
         *_status = 7;
 
@@ -2489,13 +2470,16 @@ int d_tests_arg_sweep_setting_hook(
     }
 
     // `--set NAME=VALUE`, two arguments
-    if ( (strcmp(given, "--set") == 0) &&
+    if ( (strcmp(given,
+                 "--set") == 0) &&
          (*_at + 1 < _argc) )
     {
         return 2;
     }
 
-    return (strncmp(given, "--cli.", 6u) == 0) ? 1 : 0;
+    return (strncmp(given,
+                    "--cli.",
+                    6u) == 0) ? 1 : 0;
 }
 
 /**
@@ -2504,8 +2488,8 @@ int d_tests_arg_sweep_setting_hook(
  *        the search then finds, a subcommand's setting, a refusal, and once
  *        more after it, each run ended as main ends one.
  */
-static
-void d_tests_arg_sweep_settings_run(void)
+static void
+d_tests_arg_sweep_settings_run(void)
 {
     static char* TAKEN[] =
     {
@@ -2516,7 +2500,7 @@ void d_tests_arg_sweep_settings_run(void)
     {
         "prog", "--level", "1", "--cli.bad=5", "sub"
     };
-    struct dj_arg_parser parser;
+    struct dj_arg_parser parser = {0};
 
     d_tests_arg_sweep_parser(&parser);
     d_arg_parser_set_abbreviations(&parser,
@@ -2531,10 +2515,11 @@ void d_tests_arg_sweep_settings_run(void)
                                    "--level",
                                    "a level");
 
-    struct dj_arg_command* const sub = d_arg_command_add_subcommand(app,
-                                                                   "sub",
-                                                                   "a "
-                                                                   "subcommand");
+    struct dj_arg_command* const sub =
+        d_arg_command_add_subcommand(app,
+                                     "sub",
+                                     "a "
+                                     "subcommand");
 
     (void)d_arg_command_add_option(sub,
                                    "word",
@@ -2569,7 +2554,8 @@ d_tests_arg_sweep_options
   - a parse, the results, help in each mode; nothing live after release,
     no refused option kept
 */
-bool d_tests_arg_sweep_options(void)
+bool
+d_tests_arg_sweep_options(void)
 {
     return d_tests_arg_sweep_run("options",
                                  d_tests_arg_sweep_options_run);
@@ -2584,7 +2570,8 @@ d_tests_arg_sweep_flags
   - a flag the option defaults refuse once case is ignored, removed whole
   - a parse and help; nothing live after release, no refused flag kept
 */
-bool d_tests_arg_sweep_flags(void)
+bool
+d_tests_arg_sweep_flags(void)
 {
     return d_tests_arg_sweep_run("flags",
                                  d_tests_arg_sweep_flags_run);
@@ -2603,7 +2590,8 @@ d_tests_arg_sweep_commands
   - a parse running the subcommand, a failed one written as main writes it,
     help; nothing live after release, no refused definition kept
 */
-bool d_tests_arg_sweep_commands(void)
+bool
+d_tests_arg_sweep_commands(void)
 {
     return d_tests_arg_sweep_run("commands",
                                  d_tests_arg_sweep_commands_run);
@@ -2621,7 +2609,8 @@ d_tests_arg_sweep_validators
   - the file system's, where PATH_VALIDATORS builds them
   - values that pass and values that do not; nothing live after release
 */
-bool d_tests_arg_sweep_validators(void)
+bool
+d_tests_arg_sweep_validators(void)
 {
     return d_tests_arg_sweep_run("validators",
                                  d_tests_arg_sweep_validators_run);
@@ -2640,7 +2629,8 @@ d_tests_arg_sweep_text
   - a name given wrong, answered with a suggestion where SUGGESTIONS
     builds them; nothing live after release
 */
-bool d_tests_arg_sweep_text(void)
+bool
+d_tests_arg_sweep_text(void)
 {
     return d_tests_arg_sweep_run("text",
                                  d_tests_arg_sweep_text_run);
@@ -2655,7 +2645,8 @@ d_tests_arg_sweep_settings
     subcommand; an abbreviation the hook declines; a refusal
   - a parse after a refusal; nothing live after release
 */
-bool d_tests_arg_sweep_settings(void)
+bool
+d_tests_arg_sweep_settings(void)
 {
     return d_tests_arg_sweep_run("settings",
                                  d_tests_arg_sweep_settings_run);

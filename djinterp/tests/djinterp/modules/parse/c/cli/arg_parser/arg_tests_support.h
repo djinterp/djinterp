@@ -32,7 +32,7 @@
 * path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_tests_support.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.10.15
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -148,7 +148,7 @@ TABLE OF CONTENTS
 //   struct: a command a run reports on, and the label its line carries.
 struct dj_tests_arg_command_watch
 {
-    const char*                 label;
+    const char*                  label;
     const struct dj_arg_command* command;
 };
 
@@ -157,7 +157,7 @@ struct dj_tests_arg_command_watch
 //   struct: an option a run reports on, and the label its line carries.
 struct dj_tests_arg_option_watch
 {
-    const char*                label;
+    const char*                 label;
     const struct dj_arg_option* option;
 };
 
@@ -175,15 +175,15 @@ struct dj_tests_arg_run
 {
     struct dj_arg_parser              parser;
     struct dj_tests_arg_command_watch commands[D_TESTS_ARG_WATCH_MAX];
-    size_t                           command_count;
+    size_t                            command_count;
     struct dj_tests_arg_option_watch  options[D_TESTS_ARG_WATCH_MAX];
-    size_t                           option_count;
+    size_t                            option_count;
     struct dj_arg_buffer              transcript;
     struct dj_arg_buffer              out;
     struct dj_arg_buffer              err;
-    void*                            kept[D_TESTS_ARG_KEEP_MAX];
-    size_t                           kept_count;
-    bool                             failed;
+    void*                             kept[D_TESTS_ARG_KEEP_MAX];
+    size_t                            kept_count;
+    bool                              failed;
 };
 
 // 1.3    Case tables
@@ -226,9 +226,9 @@ struct dj_tests_arg_file
 // in (arg_tests_files.h).
 struct dj_tests_arg_case
 {
-    const char*                       tag;
+    const char*                        tag;
     dj_tests_arg_define_fn             define;
-    const char*                       args[D_TESTS_ARG_CASE_ARGS];
+    const char*                        args[D_TESTS_ARG_CASE_ARGS];
     const struct dj_tests_arg_env_var* variables;
     const struct dj_tests_arg_file*    files;
 };
@@ -254,7 +254,8 @@ struct dj_tests_arg_case
  * @return the root command; NULL when the parser could not be made, which
  *         fails the run.
  */
-struct dj_arg_command* d_tests_arg_begin(
+struct dj_arg_command*
+d_tests_arg_begin(
     struct dj_tests_arg_run* _run
 );
 
@@ -267,7 +268,8 @@ struct dj_arg_command* d_tests_arg_begin(
  * @post   the parser, its commands and options, the buffers and the storage
  *         the run kept are freed.
  */
-void d_tests_arg_end(
+void
+d_tests_arg_end(
     struct dj_tests_arg_run* _run
 );
 
@@ -284,7 +286,8 @@ void d_tests_arg_end(
  *         run, when it cannot be had or the run keeps D_TESTS_ARG_KEEP_MAX
  *         blocks already.
  */
-void* d_tests_arg_keep(
+void*
+d_tests_arg_keep(
     struct dj_tests_arg_run* _run,
     size_t                   _size
 );
@@ -296,12 +299,33 @@ void* d_tests_arg_keep(
 //   registration: names a command, or an option, for the report, under a
 // label; each returns what it was given, so a definition can be wrapped in
 // it. A NULL command or option - a definition that failed - fails the run.
-struct dj_arg_command* d_tests_arg_watch_command(
+/**
+ * @brief Names a command for the report, under a label.
+ *
+ * @param[in,out] _run      the run.
+ * @param[in]     _label    the label.
+ * @param[in,out] _command  the command; NULL, a definition that failed, fails
+ *                          the run.
+ * @return `_command`, so a definition can be wrapped in the call.
+ */
+struct dj_arg_command*
+d_tests_arg_watch_command(
     struct dj_tests_arg_run* _run,
     const char*              _label,
     struct dj_arg_command*   _command
 );
-struct dj_arg_option* d_tests_arg_watch_option(
+
+/**
+ * @brief Names an option for the report, under a label.
+ *
+ * @param[in,out] _run     the run.
+ * @param[in]     _label   the label.
+ * @param[in,out] _option  the option; NULL, a definition that failed, fails the
+ *                         run.
+ * @return `_option`, so a definition can be wrapped in the call.
+ */
+struct dj_arg_option*
+d_tests_arg_watch_option(
     struct dj_tests_arg_run* _run,
     const char*              _label,
     struct dj_arg_option*    _option
@@ -309,11 +333,18 @@ struct dj_arg_option* d_tests_arg_watch_option(
 
 // 2.2.2
 // d_tests_arg_watch_all
-//   registration: d_tests_arg_watch_option for an option that is also made
-// to keep every value it is given - CLI11's MultiOptionPolicy::TakeAll -
-// as the checks against CLI11 made the options they gave several values,
-// so that none of them is an error.
-struct dj_arg_option* d_tests_arg_watch_all(
+/**
+ * @brief d_tests_arg_watch_option for an option also made to keep every value
+ *        it is given, CLI11's MultiOptionPolicy::TakeAll.
+ *
+ * @param[in,out] _run     the run.
+ * @param[in]     _label   the label.
+ * @param[in,out] _option  the option; NULL, a definition that failed, fails the
+ *                         run.
+ * @return `_option`, so a definition can be wrapped in the call.
+ */
+struct dj_arg_option*
+d_tests_arg_watch_all(
     struct dj_tests_arg_run* _run,
     const char*              _label,
     struct dj_arg_option*    _option
@@ -321,13 +352,19 @@ struct dj_arg_option* d_tests_arg_watch_all(
 
 // 2.2.3
 // d_tests_arg_note
-//   transcript: adds a line, `printf`-style, to the transcript; for
-// callbacks, which are given the run as their context.
-void d_tests_arg_note(
+/**
+ * @brief Adds a line, `printf`-style, to the transcript.
+ *
+ * @param[in,out] _run     the run, which callbacks are given as their context.
+ * @param[in]     _format  the line's format.
+ */
+D_FORMAT_PRINTF(2, 3)
+void
+d_tests_arg_note(
     struct dj_tests_arg_run* _run,
     const char*              _format,
     ...
-) D_FORMAT_PRINTF(2, 3);
+);
 
 // 2.2.4
 // d_tests_arg_make_option and kin
@@ -336,19 +373,54 @@ void d_tests_arg_note(
 // same keeping every value it is given (make_all, as d_tests_arg_watch_all
 // does), or a flag (make_flag). Each returns the option, or NULL, which
 // fails the run, when it could not be made - also on a NULL command.
-struct dj_arg_option* d_tests_arg_make_option(
+/**
+ * @brief Makes an option of the names given on a command, with no description,
+ *        and watches it under a label.
+ *
+ * @param[in,out] _run      the run.
+ * @param[in]     _label    the label.
+ * @param[in,out] _command  the command; may be NULL, which fails the run.
+ * @param[in]     _names    the option's names.
+ * @return the option, or NULL, which fails the run, when it could not be made.
+ */
+struct dj_arg_option*
+d_tests_arg_make_option(
     struct dj_tests_arg_run* _run,
     const char*              _label,
     struct dj_arg_command*   _command,
     const char*              _names
 );
-struct dj_arg_option* d_tests_arg_make_all(
+
+/**
+ * @brief d_tests_arg_make_option, the option keeping every value it is given,
+ *        as d_tests_arg_watch_all makes it.
+ *
+ * @param[in,out] _run      the run.
+ * @param[in]     _label    the label.
+ * @param[in,out] _command  the command; may be NULL, which fails the run.
+ * @param[in]     _names    the option's names.
+ * @return the option, or NULL, which fails the run, when it could not be made.
+ */
+struct dj_arg_option*
+d_tests_arg_make_all(
     struct dj_tests_arg_run* _run,
     const char*              _label,
     struct dj_arg_command*   _command,
     const char*              _names
 );
-struct dj_arg_option* d_tests_arg_make_flag(
+
+/**
+ * @brief Makes a flag of the names given on a command, with no description, and
+ *        watches it under a label.
+ *
+ * @param[in,out] _run      the run.
+ * @param[in]     _label    the label.
+ * @param[in,out] _command  the command; may be NULL, which fails the run.
+ * @param[in]     _names    the flag's names.
+ * @return the flag, or NULL, which fails the run, when it could not be made.
+ */
+struct dj_arg_option*
+d_tests_arg_make_flag(
     struct dj_tests_arg_run* _run,
     const char*              _label,
     struct dj_arg_command*   _command,
@@ -361,12 +433,34 @@ struct dj_arg_option* d_tests_arg_make_flag(
 // no description, and watches it under its name. Each returns the command,
 // or NULL, which fails the run, when it could not be made - also on a NULL
 // parent.
-struct dj_arg_command* d_tests_arg_make_subcommand(
+/**
+ * @brief Makes a subcommand of a command, with no description, and watches it
+ *        under its name.
+ *
+ * @param[in,out] _run     the run.
+ * @param[in,out] _parent  the command; may be NULL, which fails the run.
+ * @param[in]     _name    the subcommand's name, its label too.
+ * @return the subcommand, or NULL, which fails the run, when it could not be
+ *         made.
+ */
+struct dj_arg_command*
+d_tests_arg_make_subcommand(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _parent,
     const char*              _name
 );
-struct dj_arg_command* d_tests_arg_make_group(
+
+/**
+ * @brief Makes an option group of a command, with no description, and watches
+ *        it under its name.
+ *
+ * @param[in,out] _run     the run.
+ * @param[in,out] _parent  the command; may be NULL, which fails the run.
+ * @param[in]     _name    the group's name, its label too.
+ * @return the group, or NULL, which fails the run, when it could not be made.
+ */
+struct dj_arg_command*
+d_tests_arg_make_group(
     struct dj_tests_arg_run* _run,
     struct dj_arg_command*   _parent,
     const char*              _name
@@ -377,11 +471,30 @@ struct dj_arg_command* d_tests_arg_make_group(
 //   query: the label a run reports a command, or an option, under - what a
 // callback's note names it by, as the reference programs' callbacks name
 // theirs; "?" for one the run does not report.
-const char* d_tests_arg_command_label(
+/**
+ * @brief The label a run reports a command under, which a callback's note names
+ *        it by.
+ *
+ * @param[in] _run      the run.
+ * @param[in] _command  the command.
+ * @return the label; "?" for a command the run does not report.
+ */
+const char*
+d_tests_arg_command_label(
     const struct dj_tests_arg_run* _run,
     const struct dj_arg_command*   _command
 );
-const char* d_tests_arg_option_label(
+
+/**
+ * @brief The label a run reports an option under, which a callback's note names
+ *        it by.
+ *
+ * @param[in] _run     the run.
+ * @param[in] _option  the option.
+ * @return the label; "?" for an option the run does not report.
+ */
+const char*
+d_tests_arg_option_label(
     const struct dj_tests_arg_run* _run,
     const struct dj_arg_option*    _option
 );
@@ -402,11 +515,13 @@ const char* d_tests_arg_option_label(
  * @param[in]     _count  how many, at most D_TESTS_ARG_ARGS_MAX.
  * @return the parse's status.
  */
-int d_tests_arg_parse(
+int
+d_tests_arg_parse(
     struct dj_tests_arg_run* _run,
     const char* const*       _args,
     size_t                   _count
 );
+
 /**
  * @brief Parses arguments with the run's parser as d_tests_arg_parse does,
  *        adding nothing to the transcript, for a section that writes what
@@ -417,7 +532,8 @@ int d_tests_arg_parse(
  * @param[in]     _count  how many, at most D_TESTS_ARG_ARGS_MAX.
  * @return the parse's status.
  */
-int d_tests_arg_parse_quiet(
+int
+d_tests_arg_parse_quiet(
     struct dj_tests_arg_run* _run,
     const char* const*       _args,
     size_t                   _count
@@ -433,16 +549,16 @@ int d_tests_arg_parse_quiet(
  *       make an empty word, and an empty text has none.
  *
  * @param[in,out] _run      the run.
- * @param[in]     _program  the program's name, `argv[0]`; NULL for none,
- *                          the words alone, as d_arg_parser_parse_args
- *                          takes them.
+ * @param[in]     _program  the program's name, `argv[0]`; NULL for none, the
+ *                          words alone, as d_arg_parser_parse_args takes them.
  * @param[in]     _words    the words after it.
  * @param[out]    _argc     receives how many arguments were built.
  * @return the arguments, a NULL after the last, as main's; NULL, failing
  *         the run, for more than D_TESTS_ARG_ARGS_MAX arguments, more than
  *         D_TESTS_ARG_KEEP_MAX blocks, or storage that cannot be had.
  */
-char* const* d_tests_arg_argv(
+char* const*
+d_tests_arg_argv(
     struct dj_tests_arg_run* _run,
     const char*              _program,
     const char*              _words,
@@ -457,15 +573,20 @@ char* const* d_tests_arg_argv(
 // lines. record_error adds the ERR line alone and report the lines after
 // it, for a section that writes more between the two, as the parser
 // suite's reference writes the root's name.
-void d_tests_arg_record(
+void
+d_tests_arg_record(
     struct dj_tests_arg_run* _run,
     int                      _status
 );
-void d_tests_arg_record_error(
+
+void
+d_tests_arg_record_error(
     struct dj_tests_arg_run* _run,
     int                      _status
 );
-void d_tests_arg_report(
+
+void
+d_tests_arg_report(
     struct dj_tests_arg_run* _run
 );
 
@@ -481,7 +602,8 @@ void d_tests_arg_report(
  *                           newline.
  * @return whether the two are the same and the run has not failed.
  */
-bool d_tests_arg_matches(
+bool
+d_tests_arg_matches(
     struct dj_tests_arg_run* _run,
     const char*              _expected
 );
@@ -499,7 +621,8 @@ bool d_tests_arg_matches(
  * @param[in]     _expected  the transcript expected.
  * @return whether the transcript was as expected.
  */
-bool d_tests_arg_expect(
+bool
+d_tests_arg_expect(
     struct dj_tests_arg_run* _run,
     const char* const*       _args,
     size_t                   _count,
@@ -529,7 +652,8 @@ bool d_tests_arg_expect(
  *         notes, variables and files kept - and the transcript was as
  *         expected.
  */
-bool d_tests_arg_cases(
+bool
+d_tests_arg_cases(
     const char*                     _name,
     const struct dj_tests_arg_case* _cases,
     size_t                          _count,
@@ -552,7 +676,8 @@ bool d_tests_arg_cases(
  * @return whether every case ran - its run made, its watches, notes and
  *         storage kept - and the transcript was as expected.
  */
-bool d_tests_arg_steps(
+bool
+d_tests_arg_steps(
     const char*                   _name,
     const dj_tests_arg_define_fn* _steps,
     size_t                        _count,
@@ -571,7 +696,8 @@ bool d_tests_arg_steps(
  * @return whether the environment was changed; `false` also on a system
  *         whose environment the suites cannot change.
  */
-bool d_tests_arg_setenv(
+bool
+d_tests_arg_setenv(
     const char* _name,
     const char* _value
 );
@@ -594,7 +720,8 @@ bool d_tests_arg_setenv(
  * @param[in] _expected  the text expected; NULL expects none at all.
  * @return whether the two are the same.
  */
-bool d_tests_arg_same(
+bool
+d_tests_arg_same(
     const char*         _what,
     struct dj_pack_text _got,
     const char*         _expected
@@ -607,7 +734,8 @@ bool d_tests_arg_same(
 //   transcript: appends text with each control character written as its
 // escape - `\t`, `\n`, or `\x` and two hexadecimal digits - so that a
 // transcript line stays one line.
-void d_tests_arg_render(
+void
+d_tests_arg_render(
     struct dj_arg_buffer* _out,
     struct dj_pack_text   _text
 );
@@ -618,7 +746,8 @@ void d_tests_arg_render(
 // as `\\`, so that the text written can be read back: a tab apart from a
 // backslash and a `t`, a NUL byte apart from the end of the text. How a
 // report writes arguments, values and messages.
-void d_tests_arg_escape(
+void
+d_tests_arg_escape(
     struct dj_arg_buffer* _out,
     struct dj_pack_text   _text
 );
@@ -643,7 +772,8 @@ void d_tests_arg_escape(
 // description's line, then a line for each value - to a buffer, without
 // releasing the validator; for a section that compares several
 // validators' transcripts as one.
-void d_tests_arg_transcribe(
+void
+d_tests_arg_transcribe(
     struct dj_arg_buffer*          _out,
     const struct dj_arg_validator* _validator,
     const char* const*             _inputs,
@@ -663,7 +793,8 @@ void d_tests_arg_transcribe(
  * @param[in] _expected   the transcript expected.
  * @return whether the transcript was as expected.
  */
-bool d_tests_arg_holds(
+bool
+d_tests_arg_holds(
     const char*             _what,
     struct dj_arg_validator _validator,
     const char* const*      _inputs,
@@ -703,7 +834,8 @@ struct dj_tests_arg_checked
  * @param[in] _expected   the transcript expected.
  * @return whether the transcript was as expected.
  */
-bool d_tests_arg_validates(
+bool
+d_tests_arg_validates(
     const struct dj_tests_arg_checked* _option,
     struct dj_arg_validator            _validator,
     const char*                        _value,
@@ -716,7 +848,8 @@ bool d_tests_arg_validates(
 // d_tests_arg_kind_of
 //   query: what a validator completes as - its D_ARG_VALIDATOR_PATH,
 // _DIRECTORY and _NUMBER flags - after which it is released.
-unsigned int d_tests_arg_kind_of(
+unsigned int
+d_tests_arg_kind_of(
     struct dj_arg_validator _validator
 );
 

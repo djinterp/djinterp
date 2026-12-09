@@ -20,7 +20,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_parse_text.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_parser.h"  // corresponding header
 // std
@@ -56,26 +56,27 @@
  * recorded as CLI11's ParseError, in its words.
  */
 D_STATIC
-int d_arg_internal_parse_text_split(
+int
+d_arg_internal_parse_text_split(
     struct dj_arg_parser*    _parser,
     struct dj_pack_text      _text,
     struct dj_arg_text_list* _words
 )
 {
     const struct dj_arg_internal_words words  = { &_parser->pool,
-                                                 _words };
+                                                  _words };
     struct dj_arg_buffer               error  = D_ARG_BUFFER_INIT;
-    const uint32_t                    flags  =
+    const uint32_t                     flags  =
         (d_arg_command_has_flag(&_parser->command,
                                 D_ARG_COMMAND_WINDOWS_STYLE))
         ? D_ARG_SPLIT_WINDOWS_STYLE
         : 0u;
-    int                               status = d_arg_internal_split_words(
-                                                   _text,
-                                                   D_ARG_QUOTING_CLI11,
-                                                   flags,
-                                                   &words,
-                                                   &error);
+    int                                status =
+        d_arg_internal_split_words(_text,
+                                   D_ARG_QUOTING_CLI11,
+                                   flags,
+                                   &words,
+                                   &error);
 
     // the escape CLI11 refuses, in its words; or a refused copy
     if ( (status == D_ARG_ERROR_INVALID) &&
@@ -113,7 +114,8 @@ int d_arg_internal_parse_text_split(
  * otherwise.
  */
 D_STATIC
-int d_arg_internal_parse_text_line(
+int
+d_arg_internal_parse_text_line(
     struct dj_arg_parser* _parser,
     struct dj_pack_text   _line,
     bool                  _with_program_name
@@ -122,20 +124,18 @@ int d_arg_internal_parse_text_line(
     struct dj_arg_buffer    name   = D_ARG_BUFFER_INIT;
     struct dj_arg_text_list words  = D_ARG_LIST_INIT;
     struct dj_pack_text     rest   = d_arg_internal_trim(_line);
-    int                    status = D_ARG_OK;
+    int                     status = D_ARG_OK;
 
     // the program's name, which names the root
     if (_with_program_name)
     {
-        status = d_arg_internal_parse_stored(
-                     &_parser->command,
-                     d_arg_split_program_name(_line,
-                                              &name,
-                                              &rest));
+        status = d_arg_internal_parse_stored(&_parser->command,
+                                             d_arg_split_program_name(_line,
+                                                                      &name,
+                                                                      &rest));
         status = (status == D_ARG_OK)
-                 ? d_arg_internal_parse_name(
-                       _parser,
-                       d_arg_buffer_text(&name).data)
+                 ? d_arg_internal_parse_name(_parser,
+                                             d_arg_buffer_text(&name).data)
                  : status;
     }
 
@@ -160,7 +160,8 @@ d_arg_parser_parse_line
   CLI11's parse(string, program_name_included): begun, split, stacked and
 parsed.
 */
-int d_arg_parser_parse_line(
+int
+d_arg_parser_parse_line(
     struct dj_arg_parser* _parser,
     struct dj_pack_text   _line,
     bool                  _with_program_name
@@ -177,13 +178,12 @@ int d_arg_parser_parse_line(
     int status = d_arg_internal_parse_begin(_parser);
 
     status = (status == D_ARG_OK)
-             ? d_arg_internal_parse_text_line(
-                   _parser,
-                   (_line.data != NULL)
-                   ? _line
-                   : d_arg_internal_span("",
-                                         0u),
-                   _with_program_name)
+             ? d_arg_internal_parse_text_line(_parser,
+                                              (_line.data != NULL)
+                                              ? _line
+                                              : d_arg_internal_span("",
+                                                                    0u),
+                                              _with_program_name)
              : status;
 
     return (status == D_ARG_OK)
@@ -210,7 +210,8 @@ int d_arg_parser_parse_line(
  * one's span after `_words`'s; a refusal recorded.
  */
 D_STATIC
-int d_arg_internal_parse_text_wide(
+int
+d_arg_internal_parse_text_wide(
     struct dj_arg_parser*    _parser,
     int                      _argc,
     wchar_t* const*          _argv,
@@ -218,13 +219,14 @@ int d_arg_internal_parse_text_wide(
 )
 {
     const struct dj_arg_internal_words words  = { &_parser->pool,
-                                                 _words };
+                                                  _words };
     struct dj_arg_buffer               word   = D_ARG_BUFFER_INIT;
-    int                               status = D_ARG_OK;
+    int                                status = D_ARG_OK;
 
     // each argument in turn
     for (int index = 0;
-         (status == D_ARG_OK) && (index < _argc);
+         ( (status == D_ARG_OK) &&
+           (index < _argc) );
          ++index)
     {
         d_arg_buffer_clear(&word);
@@ -248,7 +250,8 @@ d_arg_parser_parse_wide
   CLI11's parse(argc, const wchar_t* const* argv): the arguments converted
 into the pool, the first naming the root, the rest stacked and parsed.
 */
-int d_arg_parser_parse_wide(
+int
+d_arg_parser_parse_wide(
     struct dj_arg_parser* _parser,
     int                   _argc,
     wchar_t* const*       _argv
@@ -272,7 +275,7 @@ int d_arg_parser_parse_wide(
     }
 
     struct dj_arg_text_list words  = D_ARG_LIST_INIT;
-    int                    status = d_arg_internal_parse_begin(_parser);
+    int                     status = d_arg_internal_parse_begin(_parser);
 
     // the arguments converted, the first the name, the rest stacked
     if ( (status == D_ARG_OK) &&
@@ -305,7 +308,8 @@ d_arg_parser_parse_line_wide
   CLI11's parse(wstring, program_name_included): the line converted to
 UTF-8, which then parses as d_arg_parser_parse_line parses it.
 */
-int d_arg_parser_parse_line_wide(
+int
+d_arg_parser_parse_line_wide(
     struct dj_arg_parser* _parser,
     const wchar_t*        _line,
     size_t                _length,
@@ -321,14 +325,13 @@ int d_arg_parser_parse_line_wide(
     }
 
     struct dj_arg_buffer line   = D_ARG_BUFFER_INIT;
-    int                 status = d_arg_internal_parse_begin(_parser);
+    int                  status = d_arg_internal_parse_begin(_parser);
 
     status = (status == D_ARG_OK)
-             ? d_arg_internal_parse_stored(
-                   &_parser->command,
-                   d_arg_utf8_from_wide(_line,
-                                        _length,
-                                        &line))
+             ? d_arg_internal_parse_stored(&_parser->command,
+                                           d_arg_utf8_from_wide(_line,
+                                                                _length,
+                                                                &line))
              : status;
     status = (status == D_ARG_OK)
              ? d_arg_internal_parse_text_line(_parser,
@@ -354,17 +357,18 @@ returned, a NULL after its last as `argv` has, when it holds as many
 arguments as `argv` - which it does not when the runtime expanded
 wildcards; `argv` where there is no such line.
 */
-char** d_arg_parser_ensure_utf8(
+char**
+d_arg_parser_ensure_utf8(
     struct dj_arg_parser* _parser,
     char**                _argv
 )
 {
     struct dj_arg_buffer      line   = D_ARG_BUFFER_INIT;
     struct dj_arg_string_list words  = D_ARG_LIST_INIT;
-    size_t                   count  = 0u;
-    int                      status = (_parser != NULL)
-                                      ? d_arg_internal_command_line(&line)
-                                      : D_ARG_ERROR_BAD_ARGUMENT;
+    size_t                    count  = 0u;
+    int                       status = (_parser != NULL)
+                                       ? d_arg_internal_command_line(&line)
+                                       : D_ARG_ERROR_BAD_ARGUMENT;
 
     // `argv` as it is, counted
     while ( (_argv != NULL) &&
@@ -434,19 +438,20 @@ char** d_arg_parser_ensure_utf8(
  * the processing that ends a parse.
  */
 D_STATIC
-int d_arg_internal_parse_text_stream(
+int
+d_arg_internal_parse_text_stream(
     struct dj_arg_command* _root,
     struct dj_pack_text    _text
 )
 {
     struct dj_arg_config_item_list items  = D_ARG_LIST_INIT;
     struct dj_arg_buffer           error  = D_ARG_BUFFER_INIT;
-    int                           status = d_arg_config_from_text(
-                                               d_arg_command_config_format(
-                                                   _root),
-                                               _text,
-                                               &items,
-                                               &error);
+    int                            status =
+        d_arg_config_from_text(d_arg_command_config_format(
+                                   _root),
+                               _text,
+                               &items,
+                               &error);
 
     // the reading's failure, in its words
     if (status != D_ARG_OK)
@@ -489,7 +494,8 @@ d_arg_parser_parse_config
 whose definitions are checked and configured unless it has parsed before;
 then the text parsed as _parse_stream parses it, and the callbacks run.
 */
-int d_arg_parser_parse_config(
+int
+d_arg_parser_parse_config(
     struct dj_arg_parser* _parser,
     struct dj_pack_text   _text
 )
@@ -503,7 +509,7 @@ int d_arg_parser_parse_config(
     }
 
     struct dj_arg_command* const root   = &_parser->command;
-    int                         status = d_arg_internal_parse_resume(_parser);
+    int                          status = d_arg_internal_parse_resume(_parser);
 
     // a root that has not parsed is checked and configured first
     if ( (status == D_ARG_OK) &&
@@ -518,12 +524,11 @@ int d_arg_parser_parse_config(
     }
 
     status = (status == D_ARG_OK)
-             ? d_arg_internal_parse_text_stream(
-                   root,
-                   (_text.data != NULL)
-                   ? _text
-                   : d_arg_internal_span("",
-                                         0u))
+             ? d_arg_internal_parse_text_stream(root,
+                                                (_text.data != NULL)
+                                                ? _text
+                                                : d_arg_internal_span("",
+                                                                      0u))
              : status;
 
     return (status == D_ARG_OK)
