@@ -317,7 +317,9 @@ t_codec(void)
     return;
 }
 
-// the in-process server
+// dj_tests_sftp_file
+//   struct: a file or directory the in-process server holds: its name, contents
+// and permissions, and whether its slot is in use.
 struct dj_tests_sftp_file
 {
     char           name[128];
@@ -329,6 +331,11 @@ struct dj_tests_sftp_file
     int            dir;
 };
 
+// dj_tests_sftp_fake
+//   struct: the in-process server: its end of the socket pair and its thread,
+// how it is told to behave, its files, and the replies it holds back to
+// reorder; it counts its reads and writes, and how often it reordered or
+// shortened one.
 struct dj_tests_sftp_fake
 {
     int       fd;
@@ -1387,9 +1394,10 @@ fake_stop(void)
     return;
 }
 
-// a connection that fails as told
-// reads serve `data`, then end (`read_error` D_NET_OK) or fail with it;
-// writes fail with `write_error` once `budget` bytes have gone; closes count
+// dj_tests_sftp_failing
+//   struct: a connection that fails as told: reads serve `data`, then end
+// (`read_error` D_NET_OK) or fail with it; writes fail with `write_error` once
+// `budget` bytes have gone; closes count.
 struct dj_tests_sftp_failing
 {
     struct dj_net_connection base;
@@ -1916,6 +1924,9 @@ sink_mem(
     return D_SFTP_OK;
 }
 
+// dj_tests_sftp_source
+//   struct: an upload's octets, where it has got to, and the most a block may
+// give, or 0 for no limit.
 struct dj_tests_sftp_source
 {
     const unsigned char* data;

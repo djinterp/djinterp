@@ -44,7 +44,7 @@
 * path:      /inc/djinterp/modules/net/cpp/smtp/smtp.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -64,7 +64,7 @@ TABLE OF CONTENTS
     3.  Replies and failures
          1.  reply
          2.  failure
-         3.  results
+         3.  reply_result, report_result, port_result, void_result, result
 2.  CLIENT
     ------
     1.  Options
@@ -348,13 +348,13 @@ struct failure
     smtp::reply        server_reply;
 };
 
-// 1.3.3
-// results
-//   type: the value of an operation, or the failure that prevented it: one
-// name for each payload at every level, and from C++11 the alias template
-// result<T> as well, which names the same types.
 struct send_report;
 
+// 1.3.3
+// reply_result, report_result, port_result, void_result, result
+//   type: the value of an operation, or the failure that prevented it: one name
+// for each payload at every level, and from C++11 the alias template result<T>
+// as well, which names the same types.
 typedef ::re_std::expected<smtp::reply, failure>  reply_result;
 typedef ::re_std::expected<send_report, failure>  report_result;
 typedef ::re_std::expected<unsigned int, failure> port_result;

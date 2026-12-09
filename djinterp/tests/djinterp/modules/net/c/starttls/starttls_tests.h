@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/modules/net/c/starttls/starttls_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -32,7 +32,7 @@ TABLE OF CONTENTS
     2.  Types
          1.  dj_tests_starttls_case
          2.  dj_tests_starttls_smtp
-         3.  d_tests_starttls_forget
+         3.  dj_tests_starttls_forget
          4.  dj_tests_starttls_fixture
     3.  Helpers
 2.  TESTS
@@ -104,7 +104,7 @@ struct dj_tests_starttls_smtp
 };
 
 // 1.2.3
-// d_tests_starttls_forget
+// dj_tests_starttls_forget
 //   struct: what an on_upgrade callback saw.
 struct dj_tests_starttls_forget
 {

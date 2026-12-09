@@ -41,8 +41,9 @@
 // and write, so a test whose transfer never comes still ends.
 #define D_TESTS_CURL_PEER_WAIT_MS 10000L
 
-// HTTP/2's frame types and flags, those the peer reads or writes
-// (RFC 9113, section 6)
+// D_TESTS_H2_<frame type or flag>
+//   constant: HTTP/2's frame types and flags, those the peer reads or writes
+// (RFC 9113, section 6).
 #define D_TESTS_H2_DATA          0x0u
 #define D_TESTS_H2_HEADERS       0x1u
 #define D_TESTS_H2_SETTINGS      0x4u
@@ -56,9 +57,12 @@
 // D_TESTS_H2_PREFACE
 //   constant: the client's connection preface (RFC 9113, section 3.4).
 static const char D_TESTS_H2_PREFACE[] = "PRI * HTTP/2.0\r\n\r\nSM\r\n\r\n";
+
+// D_TESTS_H2_PREFACE_SIZE
+//   constant: the preface's length, without its NUL.
 #define D_TESTS_H2_PREFACE_SIZE 24u
 
-// D_TESTS_CURL_BODY
+// D_TESTS_CURL_BODY_H2, D_TESTS_CURL_BODY_H1
 //   constant: every answer's body; the HTTP/1 answer says "h1" instead.
 #define D_TESTS_CURL_BODY_H2 "hello h2"
 #define D_TESTS_CURL_BODY_H1 "hello h1"

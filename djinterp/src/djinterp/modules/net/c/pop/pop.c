@@ -547,7 +547,7 @@ d_pop_error_from_net(
 //==============================================================================
 
 // D_INTERNAL_POP_IN_AUTH / D_INTERNAL_POP_IN_TRANS
-//   the state masks the command table is written in.
+//   constant: the state masks the command table is written in.
 #define D_INTERNAL_POP_IN_AUTH  D_POP_STATE_BIT(D_POP_STATE_AUTHORIZATION)
 #define D_INTERNAL_POP_IN_TRANS D_POP_STATE_BIT(D_POP_STATE_TRANSACTION)
 
@@ -867,7 +867,7 @@ static const struct
 };
 
 // D_INTERNAL_POP_CAPABILITY_COUNT
-//   the number of rows in d_internal_pop_capability_names.
+//   constant: the number of rows in d_internal_pop_capability_names.
 #define D_INTERNAL_POP_CAPABILITY_COUNT                                        \
     (sizeof(d_internal_pop_capability_names) /                                 \
      sizeof(d_internal_pop_capability_names[0]))
@@ -2112,8 +2112,8 @@ d_pop_send_response(
 //==============================================================================
 
 // dj_internal_pop_decode_state
-//   decoder states. LINE_START follows a line end; DOT and DOT_CR have seen a
-// leading "." and ".\r" that may yet turn out to be the terminator.
+//   enum: decoder states. LINE_START follows a line end; DOT and DOT_CR have
+// seen a leading "." and ".\r" that may yet turn out to be the terminator.
 enum dj_internal_pop_decode_state
 {
     D_INTERNAL_POP_DECODE_LINE_START = 0,
@@ -2125,9 +2125,9 @@ enum dj_internal_pop_decode_state
 };
 
 // dj_internal_pop_decode_action
-//   what the decode loop does with the current byte. KEEP extends the current
-// run of content; DROP ends the run and discards the byte; REPLAY re-examines
-// the byte in the new state; REPLAY_CR first emits a withheld CR.
+//   enum: what the decode loop does with the current byte. KEEP extends the
+// current run of content; DROP ends the run and discards the byte; REPLAY
+// re-examines the byte in the new state; REPLAY_CR first emits a withheld CR.
 enum dj_internal_pop_decode_action
 {
     D_INTERNAL_POP_DECODE_KEEP      = 0,

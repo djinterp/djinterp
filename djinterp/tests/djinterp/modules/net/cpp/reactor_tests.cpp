@@ -76,9 +76,9 @@ NS_INTERNAL
         net::event_mask::value* seen;
     };
 
-    // echo
-    //   struct: the server's three callbacks: connections and closes are
-    // counted, data is sent straight back, and "bye" is answered and closes.
+    // echo_counts
+    //   struct: what the echo server's callbacks counted: connections, closes,
+    // and the bytes received.
     struct echo_counts
     {
         echo_counts()
@@ -92,6 +92,8 @@ NS_INTERNAL
         std::size_t received;
     };
 
+    // on_connect
+    //   struct: the echo server's on_connect: counts the connection.
     struct on_connect
     {
         void operator()(
@@ -107,6 +109,10 @@ NS_INTERNAL
         echo_counts* tallied;
     };
 
+    // on_data
+    //   struct: the echo server's on_data: counts the bytes and sends them
+    // straight back; "bye" is answered with "farewell", and the connection
+    // closes.
     struct on_data
     {
         void operator()(
@@ -138,6 +144,8 @@ NS_INTERNAL
         echo_counts* tallied;
     };
 
+    // on_close
+    //   struct: the echo server's on_close: counts the close.
     struct on_close
     {
         void operator()(

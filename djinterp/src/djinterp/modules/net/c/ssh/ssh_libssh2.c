@@ -47,7 +47,7 @@ enum
 };
 
 // dj_ssh_internal_libssh2
-//   one libssh2 engine session. It tracks its channel wrappers, because
+//   struct: one libssh2 engine session. It tracks its channel wrappers, because
 // libssh2_session_free releases libssh2's channels but cannot know about the
 // wrappers, and it caches the server's method list, because each call to
 // libssh2_userauth_list leaks the list the previous call returned.
@@ -63,7 +63,7 @@ struct dj_ssh_internal_libssh2
 };
 
 // dj_ssh_internal_libssh2_channel
-//   one libssh2 channel, linked into its engine session's list.
+//   struct: one libssh2 channel, linked into its engine session's list.
 struct dj_ssh_internal_libssh2_channel
 {
     LIBSSH2_CHANNEL*                       channel;   // the libssh2 channel

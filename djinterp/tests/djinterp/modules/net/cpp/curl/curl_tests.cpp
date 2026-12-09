@@ -250,9 +250,8 @@ NS_INTERNAL
         return options;
     }
 
-    // counter, refuser, thrower, odd_thrower
-    //   struct: sinks: one that counts, one that ends the transfer, one
-    // that throws a std::runtime_error, one that throws an int.
+    // counter
+    //   struct: a sink that counts the bytes into a total of the caller's.
     struct counter
     {
         explicit
@@ -276,6 +275,8 @@ NS_INTERNAL
         std::size_t* total;
     };
 
+    // refuser
+    //   struct: a sink that ends the transfer.
     struct refuser
     {
         bool operator()(
@@ -290,6 +291,8 @@ NS_INTERNAL
         }
     };
 
+    // thrower
+    //   struct: a sink that throws a std::runtime_error.
     struct thrower
     {
         bool operator()(
@@ -304,6 +307,8 @@ NS_INTERNAL
         }
     };
 
+    // odd_thrower
+    //   struct: a sink that throws an int.
     struct odd_thrower
     {
         bool operator()(

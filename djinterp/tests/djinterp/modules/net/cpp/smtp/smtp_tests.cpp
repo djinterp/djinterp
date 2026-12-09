@@ -90,10 +90,8 @@ NS_INTERNAL
         dj_mutex_t                mutex;
     };
 
-    // record_mail, record_rcpt, record_message, record_auth
-    //   struct: the handlers, as function objects over a seen; a recipient
-    // at refused.example is refused with 550, and only alice's secret
-    // authenticates.
+    // record_mail
+    //   struct: the MAIL handler: records the sender in its seen.
     struct record_mail
     {
         unsigned int operator()(
@@ -112,6 +110,9 @@ NS_INTERNAL
         seen* into;
     };
 
+    // record_rcpt
+    //   struct: the RCPT handler: refuses a recipient at refused.example with
+    // 550, and records the rest in its seen.
     struct record_rcpt
     {
         unsigned int operator()(
@@ -137,6 +138,9 @@ NS_INTERNAL
         seen* into;
     };
 
+    // record_message
+    //   struct: the message handler: records the message, and the session's
+    // user, in its seen.
     struct record_message
     {
         unsigned int operator()(
@@ -156,6 +160,8 @@ NS_INTERNAL
         seen* into;
     };
 
+    // record_auth
+    //   struct: the AUTH handler: only alice's secret authenticates.
     struct record_auth
     {
         bool operator()(

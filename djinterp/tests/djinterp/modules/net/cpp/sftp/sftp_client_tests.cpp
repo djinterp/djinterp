@@ -58,7 +58,9 @@ namespace sftp = djinterp::net::sftp;
                                __FILE__,                                       \
                                __LINE__)
 
-// the child server, and our end of the socket pair its stdin and stdout are
+// child
+//   struct: the child server, and our end of the socket pair its stdin and
+// stdout are.
 struct child
 {
     pid_t pid;
@@ -126,8 +128,9 @@ reap(
     return;
 }
 
-// a connection whose reads fail as told - io_error::none ends the stream -
-// and whose writes all succeed; it counts its closes
+// failing
+//   class: a connection whose reads fail as told - io_error::none ends the
+// stream - and whose writes all succeed; it counts its closes.
 class failing : public net::connection
 {
 public:
@@ -227,7 +230,9 @@ tests_sftp_client_failing(void)
     return true;
 }
 
-// a functor sink: counts and compares against the expected bytes
+// compare
+//   struct: a sink, as a function object: counts the bytes, and compares them
+// with the expected ones.
 struct compare
 {
     const std::string* expected;
@@ -259,7 +264,8 @@ struct compare
     }
 };
 
-// a directory walker that looks for one name
+// finder
+//   struct: a directory walker that looks for one name, and counts the entries.
 struct finder
 {
     const char* wanted;

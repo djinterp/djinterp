@@ -356,13 +356,11 @@ d_imap_internal_emit_after(
                                 _size);
 }
 
-/*
-dj_imap_internal_writer
-  One buffered write in progress. Output gathers on the stack and reaches the
-sink in blocks, so a codec that produces a character at a time does not cost a
-sink call per character. The first failure sticks in `error`, and later
-operations become no-ops that preserve it.
-*/
+// dj_imap_internal_writer
+//   struct: one buffered write in progress. Output gathers on the stack and
+// reaches the sink in blocks, so a codec that produces a character at a time
+// does not cost a sink call per character. The first failure sticks in `error`,
+// and later operations become no-ops that preserve it.
 struct dj_imap_internal_writer
 {
     struct dj_pack_sink sink;
@@ -494,14 +492,12 @@ d_imap_internal_writer_finish(
 
 // internal helpers: UTF-8
 
-/*
-dj_imap_internal_utf8_row
-  One row of the strict UTF-8 decoding table (RFC 3629 section 4): the lead
-octets it covers, the sequence length, and the range the SECOND octet must fall
-in. Narrowing that range for the leads E0, ED, F0, and F4 is what excludes
-overlong forms, surrogates, and values above U+10FFFF without decoding first;
-every later octet is simply 80..BF.
-*/
+// dj_imap_internal_utf8_row
+//   struct: one row of the strict UTF-8 decoding table (RFC 3629 section 4):
+// the lead octets it covers, the sequence length, and the range the SECOND
+// octet must fall in. Narrowing that range for the leads E0, ED, F0, and F4 is
+// what excludes overlong forms, surrogates, and values above U+10FFFF without
+// decoding first; every later octet is simply 80..BF.
 struct dj_imap_internal_utf8_row
 {
     unsigned char first;   // the lowest lead octet of the row
@@ -2611,12 +2607,10 @@ d_imap_status_data_parse(
     return error;
 }
 
-/*
-dj_imap_internal_string_class
-  What one pass over a string learns: whether every octet may appear in an
-atom, whether no octet forbids a quoted string, and whether the string holds
-a NUL, which no form can carry.
-*/
+// dj_imap_internal_string_class
+//   struct: what one pass over a string learns: whether every octet may appear
+// in an atom, whether no octet forbids a quoted string, and whether the string
+// holds a NUL, which no form can carry.
 struct dj_imap_internal_string_class
 {
     bool atom;
@@ -3012,12 +3006,10 @@ d_imap_quoted_unescape(
                                       _content.length - start);
 }
 
-/*
-dj_imap_internal_mutf7_encoder
-  An encoding in progress: whether a BASE64 run is open, and the bits not yet
-written out as a character. At most 16 + 5 bits are ever pending, so 32 bits
-of storage never overflow.
-*/
+// dj_imap_internal_mutf7_encoder
+//   struct: an encoding in progress: whether a BASE64 run is open, and the bits
+// not yet written out as a character. At most 16 + 5 bits are ever pending, so
+// 32 bits of storage never overflow.
 struct dj_imap_internal_mutf7_encoder
 {
     struct dj_imap_internal_writer writer;
@@ -4262,10 +4254,8 @@ d_imap_datetime_write(
                                 used);
 }
 
-/*
-dj_imap_internal_cursor
-  A read position in text, for the character-level date grammar.
-*/
+// dj_imap_internal_cursor
+//   struct: a read position in text, for the character-level date grammar.
 struct dj_imap_internal_cursor
 {
     struct dj_pack_text text;

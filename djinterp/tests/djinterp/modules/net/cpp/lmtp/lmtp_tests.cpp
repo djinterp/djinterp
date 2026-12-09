@@ -89,10 +89,8 @@ NS_INTERNAL
         dj_mutex_t                mutex;
     };
 
-    // refuse_rcpt, deliver
-    //   struct: the handlers, as function objects: RCPT refuses a local
-    // part of "reject" with 550; delivery refuses one of "full" with 452,
-    // as a mailbox over its quota would, and records the rest.
+    // refuse_rcpt
+    //   struct: the RCPT handler: refuses a local part of "reject" with 550.
     struct refuse_rcpt
     {
         unsigned int operator()(
@@ -108,6 +106,9 @@ NS_INTERNAL
         }
     };
 
+    // deliver
+    //   struct: the delivery handler: refuses a local part of "full" with 452,
+    // as a mailbox over its quota would, and records the rest in its seen.
     struct deliver
     {
         explicit

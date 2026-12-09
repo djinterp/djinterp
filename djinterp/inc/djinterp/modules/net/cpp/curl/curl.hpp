@@ -33,7 +33,7 @@
 * path:      /inc/djinterp/modules/net/cpp/curl/curl.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.16
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -576,6 +576,8 @@ NS_INTERNAL
         }
 
     private:
+        // kind
+        //   enum: which of the standard kinds was caught, if any.
         enum kind
         {
             none,
@@ -590,6 +592,9 @@ NS_INTERNAL
 
 #endif  // D_ENV_CPP98_HAS_EXCEPTION
 
+    // stream_state
+    //   struct: what a transfer's callbacks share: the caller's sink, the
+    // header list being filled, and, with exceptions, what a callback caught.
     struct stream_state
     {
         stream_state(

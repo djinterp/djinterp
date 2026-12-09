@@ -77,7 +77,9 @@ checksum(
     return sum;
 }
 
-// a functor sink: counts the bytes and folds them into a checksum
+// tally
+//   struct: a sink, as a function object: counts the bytes, and folds them into
+// a checksum.
 struct tally
 {
     std::size_t   size;
@@ -104,7 +106,8 @@ struct tally
     }
 };
 
-// a const functor sink that refuses the data
+// refuser
+//   struct: a const sink, as a function object, that refuses the data.
 struct refuser
 {
     ftp::error::value operator()(

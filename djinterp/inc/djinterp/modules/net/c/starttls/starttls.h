@@ -37,7 +37,7 @@
 * path:      /inc/djinterp/modules/net/c/starttls/starttls.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -249,6 +249,8 @@ enum dj_starttls_reply
 
 // 1.2    Session
 //------------------------------------------------------------------------------
+struct dj_starttls_session;
+
 // 1.2.1
 // fn_starttls_on_upgrade
 //   typedef: called once, after a successful upgrade and before the upgrade
@@ -256,8 +258,6 @@ enum dj_starttls_reply
 // what was learned from the peer before the handshake - its greeting, its
 // capability or extension list - be discarded, because an attacker could
 // have written it.
-struct dj_starttls_session;
-
 typedef void (*fn_starttls_on_upgrade)(struct dj_starttls_session* _session,
                                        void*                      _context);
 

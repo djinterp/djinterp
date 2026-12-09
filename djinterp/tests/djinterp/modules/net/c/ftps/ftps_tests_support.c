@@ -33,6 +33,10 @@
 // the toy engine
 struct dj_tests_ftps_toy_settings g_toy = { 1, "localhost", 0u };
 
+// dj_tests_ftps_toy_context
+//   struct: the toy engine's context: the side it serves, whether a client
+// keeps a session to resume, the one it keeps and for which host, and the
+// session ids a server has issued.
 struct dj_tests_ftps_toy_context
 {
     int      server;
@@ -44,6 +48,10 @@ struct dj_tests_ftps_toy_context
     size_t   issued_n;
 };
 
+// dj_tests_ftps_toy_session
+//   struct: one toy session: its context and side, the handshake's state,
+// whether it resumed, the close_notify each way, the host, the session ids
+// offered and in force, and its records in and out.
 struct dj_tests_ftps_toy_session
 {
     struct dj_tests_ftps_toy_context* ctx;
@@ -681,7 +689,9 @@ static const char         CERT_PEM[] =
 static const char KEY_PEM[] =
     "-----BEGIN PRIVATE KEY-----\nMAMCAQE=\n-----END PRIVATE KEY-----\n";
 
-// the test server
+// dj_tests_ftps_connection
+//   struct: one of the test server's connections: TCP, the TLS session over it
+// once secured, and the bytes read and not yet consumed, [start, end) of buf.
 struct dj_tests_ftps_connection
 {
     struct dj_tcp_connection tcp;

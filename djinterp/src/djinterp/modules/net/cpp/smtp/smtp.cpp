@@ -565,9 +565,9 @@ NS_INTERNAL
         return lifted;
     }
 
-    // ask_mail, ask_rcpt, ask_message, ask_deliver, ask_auth
-    //   struct: each handler's call, as a function object the guard can
-    // make.
+    // ask_mail
+    //   struct: the call of the handler's on_mail, as a function object guarded
+    // can make.
     struct ask_mail
     {
         unsigned int operator()() const
@@ -581,6 +581,9 @@ NS_INTERNAL
         const char*                  sender;
     };
 
+    // ask_rcpt
+    //   struct: the call of the handler's on_rcpt, as a function object guarded
+    // can make.
     struct ask_rcpt
     {
         unsigned int operator()() const
@@ -594,6 +597,9 @@ NS_INTERNAL
         const char*                  recipient;
     };
 
+    // ask_message
+    //   struct: the call of the handler's on_message, as a function object
+    // guarded can make.
     struct ask_message
     {
         unsigned int operator()() const
@@ -609,6 +615,9 @@ NS_INTERNAL
         std::size_t                  length;
     };
 
+    // ask_deliver
+    //   struct: the call of the handler's on_deliver, as a function object
+    // guarded can make.
     struct ask_deliver
     {
         unsigned int operator()() const
@@ -628,6 +637,9 @@ NS_INTERNAL
         std::size_t                  length;
     };
 
+    // ask_auth
+    //   struct: the call of the handler's on_auth, as a function object guarded
+    // can make.
     struct ask_auth
     {
         bool operator()() const

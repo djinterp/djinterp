@@ -27,7 +27,8 @@
 
 
 // dj_ssh_internal_password
-//   the context of the answerer that gives keyboard-interactive the password.
+//   struct: the context of the answerer that gives keyboard-interactive the
+// password.
 struct dj_ssh_internal_password
 {
     const char* password;  // borrowed from the credentials

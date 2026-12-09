@@ -47,7 +47,7 @@
 * path:      /inc/djinterp/modules/net/cpp/reactor.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.17
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -619,6 +619,9 @@ private:
     D_DELETED_FN(reactor(const reactor&))
     D_DELETED_FN(reactor& operator=(const reactor&))
 
+    // entry
+    //   struct: a registered descriptor: its callback, the events it wants, and
+    // whether it has been removed while a dispatch was under way.
     struct entry
     {
         callback          cb;
@@ -1068,6 +1071,8 @@ private:
 class event_server
 {
 public:
+    // callbacks
+    //   struct: the server's three callbacks: on_connect, on_data and on_close.
     struct callbacks
     {
         re_std::function<void(event_connection&)> on_connect;
@@ -1191,8 +1196,9 @@ private:
     D_DELETED_FN(event_server(const event_server&))
     D_DELETED_FN(event_server& operator=(const event_server&))
 
-    // listener_ready, connection_ready
-    //   struct: the reactor callbacks, as function objects over the server.
+    // listener_ready
+    //   struct: the listener's reactor callback, as a function object over the
+    // server.
     struct listener_ready
     {
         explicit
@@ -1216,6 +1222,9 @@ private:
         event_server* server;
     };
 
+    // connection_ready
+    //   struct: a connection's reactor callback, as a function object over the
+    // server.
     struct connection_ready
     {
         explicit

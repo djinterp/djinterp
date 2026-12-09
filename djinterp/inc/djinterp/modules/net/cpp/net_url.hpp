@@ -21,7 +21,7 @@
 * path:      /inc/djinterp/modules/net/cpp/net_url.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -346,9 +346,9 @@ NS_INTERNAL
         return from_c(found);
     }
 
-    // url_resolver, url_normalizer, url_encoder, url_decoder
-    //   struct: url_produce's producers, each the C call it is named for
-    // over the arguments it was made with.
+    // url_resolver
+    //   struct: url_produce's producer for d_net_url_resolve, over a base and a
+    // reference.
     struct url_resolver
     {
         url_resolver(
@@ -376,6 +376,9 @@ NS_INTERNAL
         const ::dj_net_url* reference;
     };
 
+    // url_normalizer
+    //   struct: url_produce's producer for d_net_url_normalize, over a URL's
+    // parts.
     struct url_normalizer
     {
         explicit
@@ -400,6 +403,9 @@ NS_INTERNAL
         const ::dj_net_url* parts;
     };
 
+    // url_encoder
+    //   struct: url_produce's producer for d_net_url_encode, over raw text and
+    // the part it is for.
     struct url_encoder
     {
         url_encoder(
@@ -427,6 +433,8 @@ NS_INTERNAL
         dj_net_url_part part;
     };
 
+    // url_decoder
+    //   struct: url_produce's producer for d_net_url_decode, over encoded text.
     struct url_decoder
     {
         explicit

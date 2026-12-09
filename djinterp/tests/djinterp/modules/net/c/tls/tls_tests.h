@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/modules/net/c/tls/tls_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -28,7 +28,7 @@ TABLE OF CONTENTS
     -------
     1.  Types
          1.  dj_tests_tls_case
-         2.  d_tests_tls_world
+         2.  dj_tests_tls_world
          3.  dj_tests_tls_pair
     2.  Helpers
 2.  TESTS
@@ -75,10 +75,10 @@ struct dj_tests_tls_case
 };
 
 // 1.1.2
-// d_tests_tls_world
-//   struct: what every test shares: the run's certificates, a client
-// context that trusts their CA and checks names, and a server context that
-// presents the server certificate.
+// dj_tests_tls_world
+//   struct: what every test shares: the run's certificates, a client context
+// that trusts their CA and checks names, and a server context that presents the
+// server certificate.
 struct dj_tests_tls_world
 {
     struct dj_tests_net_pki pki;

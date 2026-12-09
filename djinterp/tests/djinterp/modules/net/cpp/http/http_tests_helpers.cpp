@@ -166,10 +166,8 @@ header_lookup()
                                "accept") == &list[2]) );
 }
 
-/*
-split_case
-  A URL split_url accepts, and the parts it must give.
-*/
+// split_case
+//   struct: a URL split_url accepts, and the parts it must give.
 struct split_case
 {
     const char* url;

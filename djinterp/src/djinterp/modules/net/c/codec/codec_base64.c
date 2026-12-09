@@ -41,9 +41,9 @@
 D_STATIC const char d_internal_net_base64_alphabet[] =
     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
-// d_internal_net_base64_scan
-//   what the first pass of a decode learns of a text: how many digits and how
-// much padding it holds, and the value of its last digit.
+// dj_internal_net_base64_scan
+//   struct: what the first pass of a decode learns of a text: how many digits
+// and how much padding it holds, and the value of its last digit.
 struct dj_internal_net_base64_scan
 {
     size_t digits;   // characters of the alphabet

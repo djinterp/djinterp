@@ -40,7 +40,7 @@
 * path:      /inc/djinterp/modules/net/cpp/tls/tls.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.17
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -219,6 +219,7 @@ NS_END  // internal
 // 1.2    Contexts
 //------------------------------------------------------------------------------
 class tls_connection;
+class tls_context;
 
 // 1.2.1
 // tls_lease
@@ -226,8 +227,6 @@ class tls_connection;
 // facade's sessions to use - smtp.hpp's tls_options take one - which
 // keeps that context alive for as long as the lease lives, whatever becomes
 // of the tls_context; copies share it. An empty lease holds nothing.
-class tls_context;
-
 class tls_lease
 {
 public:
