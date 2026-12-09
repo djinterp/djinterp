@@ -1,99 +1,120 @@
 /*******************************************************************************
 * djinterp [c][utility]                                        compress_common.h
 *
-*   The shared compression kernel: tier 0.  One definition of every codec
-* identity, every option layout, and every transform, compiled by BOTH C and
-* C++.  compress.h (the C face) and compress.hpp (the C++ face) are notation
-* over this file and add no semantics of their own.
+* The shared compression kernel: tier 0.
+*   One definition of every codec identity, every option layout, and every
+* transform, compiled by both C and C++. compress.h (the C face) and
+* compress.hpp (the C++ face) are notation over this file and add no semantics
+* of their own.
 *
-*   THE THREE-FILE SPLIT:
-*     compress_common.h / .c   this kernel, compiled by BOTH languages.
+*   The three-file split:
+*     compress_common.h / .c   this kernel, compiled by both languages.
 *     compress.h               the C face      - macros, _Generic, builders.
 *     compress.hpp / .cpp      the C++ face    - byte_blob, tags, try_*.
-*   A header that must compile in both languages includes THIS file.  Only
+*   A header that must compile in both languages includes this file. Only
 * language-specific code reaches for a face, and a face never computes anything
 * the other language cannot: if a change to a face would move an output byte,
 * the change belongs here instead.
 *
 *   compress_common.c is compiled once and linked by both, which is what
-* D_EXTERN_C_BEGIN below is for - see cfg_qualifiers.h on
-* D_CFG_EXTERN_C_LINKAGE for the one case where that is not what you want.
+* D_EXTERN_C_BEGIN below is for - see cfg_qualifiers.h on D_CFG_EXTERN_C_LINKAGE
+* for the one case where that is not what you want.
 *
-*   WHAT LIVES HERE:
-*   The boundary criterion applied to compression puts the codec set, the knob
-* set, the status set, and the four transforms (bound, compress, decompress,
-* signature) in the core.  Tag types, fluent builders, `byte_blob`, and the
-* try_* templates are C++ notation and live in the C++ face; _Generic dispatch
-* and the option macros are C notation and live in the C face.
+*   What lives here. The boundary criterion applied to compression puts the
+* codec set, the knob set, the status set, and the four transforms (bound,
+* compress, decompress, signature) in the core. Tag types, fluent builders,
+* `byte_blob`, and the try_* templates are C++ notation and live in the C++
+* face; _Generic dispatch and the option macros are C notation and live in the C
+* face.
 *
-*   NO ALLOCATION, EVER:
-*   Nothing here allocates.  The C fork has no growable byte buffer yet (no
-* dj_string, no dj_vector), and inventing one inside a codec facade would put an
-* allocator in tier 0 where every other module would then inherit it.  Instead
-* every transform writes into caller-owned memory under the two-call protocol
-* below, or streams through a sink.  When dj_string arrives it becomes one more
-* sink, and nothing in this header changes.
+*   No allocation, ever. Nothing here allocates. The C fork has no growable byte
+* buffer yet (no dj_string, no dj_vector), and inventing one inside a codec
+* facade would put an allocator in tier 0 where every other module would then
+* inherit it. Instead every transform writes into caller-owned memory under the
+* two-call protocol below, or streams through a sink. When dj_string arrives it
+* becomes one more sink, and nothing in this header changes.
 *
-*   THE TWO-CALL BUFFER PROTOCOL:
-*   Every buffer-form transform takes (_out, _out_capacity, _out_size).
+*   The two-call buffer protocol. Every buffer-form transform takes (_out,
+* _out_capacity, _out_size):
 *     - MEASURE: pass _out == NULL and _out_capacity == 0.  *_out_size receives
 *       the exact byte count the transform would write; nothing is written; the
 *       status is D_PACK_STATUS_OK.
 *     - PRODUCE: pass a buffer of at least that many bytes.
 *     - A buffer that is too small yields D_PACK_STATUS_BUFFER_TOO_SMALL and
-*       STILL sets *_out_size to the required count, so a caller may grow and
+*       still sets *_out_size to the required count, so a caller may grow and
 *       retry without a separate measuring pass.
 *   The failure carries its own remedy; that is deliberate, and it is the only
 * status in this header that a caller is expected to recover from in place.
 *
-*   THE SINK FORM:
-*   A measure pass costs a full encode for most codecs.  A consumer that can
-* grow (the C++ face appending to a byte_blob, a FILE*, a socket) therefore
-* drives the sink form instead and pays one pass.  The buffer form is defined
-* AS the sink form against a bounded-array sink, so there is one algorithm per
-* codec and not two.
+*   The sink form. A measure pass costs a full encode for most codecs. A
+* consumer that can grow (the C++ face appending to a byte_blob, a FILE*, a
+* socket) therefore drives the sink form instead and pays one pass. The buffer
+* form is defined as the sink form against a bounded-array sink, so there is one
+* algorithm per codec and not two.
 *
-*   WHY NOT fn_write:
-*   djinterp.h's fn_write is `size_t (*)(char* const, size_t)` - no context
-* pointer, so it cannot drive a growable buffer or a file handle without
-* global mutable state.  struct dj_pack_sink carries a context and is otherwise
-* the same idea.
+*   Why not fn_write. djinterp.h's fn_write is `size_t (*)(char* const,
+* size_t)`, with no context pointer, so it cannot drive a growable buffer or a
+* file handle without global mutable state. struct dj_pack_sink carries a
+* context and is otherwise the same idea.
 *
-*   EVERY KNOB IS AN int32_t:
-*   A struct member whose type is an enum, or `bool`, has a size the standard
-* leaves to the implementation, and C and C++ compilers are free to disagree
-* about it for the SAME declaration.  That is a byte-level determinacy break at
-* the root of the layout, so no option member is an enum or a bool: every knob
-* is an int32_t, and the enums below are named constant sets that populate
-* them.  Existing C++ call sites (`opt.zstd.strategy = zstd_strategy_btlazy2`,
-* `opt.store_only = true`) continue to compile unchanged through the ordinary
-* integral conversion.
+*   Every knob is an int32_t. A struct member whose type is an enum, or `bool`,
+* has a size the standard leaves to the implementation, and C and C++ compilers
+* are free to disagree about it for the same declaration. That is a byte-level
+* determinacy break at the root of the layout, so no option member is an enum or
+* a bool: every knob is an int32_t, and the enums below are named constant sets
+* that populate them. Existing C++ call sites (`opt.zstd.strategy =
+* zstd_strategy_btlazy2`, `opt.store_only = true`) continue to compile unchanged
+* through the ordinary integral conversion.
 *
 *   Consequently struct dj_compress_options is exactly int32_t[51] with no
 * padding, which is asserted below and is what lets the knob table be a dense
 * offset table rather than fifty-one hand-written cases.
 *
-*   PRISTINE MEANS UNSET, AND THE CORE RESOLVES IT:
-*   Every knob defaults to D_COMPRESS_KNOB_UNSET rather than to a number.  A
-* backend's own default differs between libraries and between versions of one
-* library, so letting the backend choose would break parity for environmental
-* reasons - the same defect already recorded against the BUILTIN backend.
-* d_compress_options_resolve substitutes the core's pinned default for every
-* UNSET knob, and both faces call it before dispatching, so C and C++ hand the
-* backend byte-identical parameters.
+*   Pristine means unset, and the core resolves it. Every knob defaults to
+* D_COMPRESS_KNOB_UNSET rather than to a number. A backend's own default differs
+* between libraries and between versions of one library, so letting the backend
+* choose would break parity for environmental reasons - the same defect already
+* recorded against the BUILTIN backend. d_compress_options_resolve substitutes
+* the core's pinned default for every UNSET knob, and both faces call it before
+* dispatching, so C and C++ hand the backend byte-identical parameters.
 *
-*   PORTABILITY:
-*   C99 / C++11 and upward, per the framework floors. Presence-only codec
-* detection lives in env_compress.h, which compress.h includes and this header
-* deliberately does not, so a module that shares this kernel does not pay for
-* the codec probes. This header includes no third-party header and adds no
+*   Portability. C99 / C++11 and upward, per the framework floors. Presence-only
+* codec detection lives in env_compress.h, which compress.h includes and this
+* header deliberately does not, so a module that shares this kernel does not pay
+* for the codec probes. This header includes no third-party header and adds no
 * link dependency.
+*
+* HOW TO USE
+* ----------
+*   Include this header where C and C++ must agree; C code includes compress.h,
+* C++ compress.hpp. Compress with d_compress into a caller's buffer, measured
+* first by passing none, or with d_compress_to_sink into any sink; decompress
+* with d_decompress or d_decompress_to_sink. d_codec_is_available says whether
+* this build has a codec, and d_pack_status_name and d_pack_status_message
+* describe a status.
+*
+* OPTIONS
+* -------
+*   Each call's struct dj_compress_options, pristine from
+* D_COMPRESS_OPTIONS_INIT or d_compress_options_init: the generic level and
+* every codec's own knobs, as members or by name through
+* d_compress_knob_from_name and d_compress_options_knob_set. A knob left UNSET
+* resolves to the core's pinned default. A gzip header's name, time and OS byte
+* go through d_compress_gzip_to_sink.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_COMPRESS_ALL and the D_CFG_COMPRESS_CODEC_* knobs, which codecs are
+* compiled in; D_CFG_COMPRESS_PIN_THREADS and D_CFG_COMPRESS_PIN_DEFAULTS,
+* determinism; D_CFG_COMPRESS_CHUNK, D_CFG_COMPRESS_DEFAULT_LEVEL and
+* D_CFG_COMPRESS_GZIP_OS, sizes and defaults; and D_CFG_COMPRESS_VALIDATE, the
+* range checks. All are in config/c/util/compress/cfg_compress.h.
 *
 *
 * path:      /inc/djinterp/c/util/compress/compress_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.29
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -164,11 +185,11 @@ TABLE OF CONTENTS
     2.  gzip's header
 */
 
-#ifndef DJINTERP_C_UTIL_COMPRESS_COMPRESS_COMMON_H
-#define DJINTERP_C_UTIL_COMPRESS_COMPRESS_COMMON_H 1
+#ifndef DJINTERP_C_UTIL_COMPRESS_COMMON_H
+#define DJINTERP_C_UTIL_COMPRESS_COMMON_H 1
 
 // std
-#include <stddef.h>          // size_t, offsetof
+#include <stddef.h>  // size_t, offsetof
 // djinterp
 #include "../../djinterp.h"  // framework root
 #include "../../../config/c/util/compress/cfg_compress.h"  // D_INTERNAL_COMPRESS_*
@@ -193,9 +214,9 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 1.  STATUS
 //==============================================================================
-//   Two kinds of failure, kept apart on purpose.  A FORMAL failure says the
+//   Two kinds of failure, kept apart on purpose.  A formal failure says the
 // operation is not defined - this codec was not compiled in, this stream is
-// not what it claims to be.  A MECHANICAL failure says the operation is
+// not what it claims to be.  A mechanical failure says the operation is
 // defined and the machinery ran short - the buffer was small, the backend
 // could not allocate.  Reporting them identically reads as correct behaviour
 // and is not, so they occupy disjoint numeric ranges: formal below 0x100,
@@ -288,10 +309,31 @@ enum dj_pack_status
 
 // 1.2    Status descriptions
 //------------------------------------------------------------------------------
-const char* d_pack_status_name(
+/**
+ * @brief The enumerator's own spelling, for a diagnostic that must be greppable
+ *        back to the source. Distinct from d_pack_status_message, which is
+ *        prose.
+ *
+ * @param[in] _status  the status to name.
+ * @return a static, NUL-terminated name, or "unknown" for a value outside the
+ *         enum.
+ */
+const char*
+d_pack_status_name(
     enum dj_pack_status _status
 );
-const char* d_pack_status_message(
+
+/**
+ * @brief A one-line explanation. The formal statuses say what is not defined;
+ *        the mechanical ones say what ran short. Keeping the two readable apart
+ *        in prose is the same discipline the disjoint numeric ranges enforce in
+ *        code.
+ *
+ * @param[in] _status  the status to describe.
+ * @return a static, NUL-terminated sentence.
+ */
+const char*
+d_pack_status_message(
     enum dj_pack_status _status
 );
 
@@ -299,7 +341,7 @@ const char* d_pack_status_message(
 //==============================================================================
 // 2.  CODEC IDENTITY
 //==============================================================================
-//   Values are pinned explicitly and MUST NOT be reordered: document_bundle,
+//   Values are pinned explicitly and must not be reordered: document_bundle,
 // output_packaging and the DTest bridge all pass a dj_codec_id by value, and
 // test_packaging.hpp records that the neighbouring format enum already differs
 // in order from DTest's own.  An implicit ordering is one insertion away from
@@ -335,17 +377,49 @@ enum dj_codec_id
 //   macro: 1 when _c names a codec this framework knows.  Says nothing about
 // whether the build can perform it - that is d_codec_is_available.
 #define D_CODEC_ID_IS_VALID(_c)                                                \
-    ( ((int)(_c) >= 0) && ((int)(_c) < D_CODEC_ID_COUNT) )
+    ( ((int)(_c) >= 0) &&                                                      \
+      ((int)(_c) < D_CODEC_ID_COUNT) )
 
 // 2.2    Codec names and suffixes
 //------------------------------------------------------------------------------
-const char* d_codec_id_name(
+/**
+ * @brief The codec's canonical name.
+ *
+ * @param[in] _codec  the codec to name.
+ * @return a static, NUL-terminated name, or "unknown" for a value outside the
+ *         enum.
+ */
+const char*
+d_codec_id_name(
     enum dj_codec_id _codec
 );
-const char* d_codec_suffix(
+
+/**
+ * @brief The conventional file suffix, leading dot included.
+ *
+ * @param[in] _codec  the codec to describe.
+ * @return a static, NUL-terminated suffix, or "" when the codec has none.
+ */
+const char*
+d_codec_suffix(
     enum dj_codec_id _codec
 );
-int d_codec_id_from_name(
+
+/**
+ * @brief Resolve a codec name. Accepts the canonical name and the common
+ *        aliases a command line or config file is likely to carry, so that a
+ *        caller does not have to normalise before asking. Matching is exact and
+ *        case-sensitive: a case-insensitive match would need a
+ *        locale-independent fold, and quietly accepting "GZIP" on one platform
+ *        and not another is a parity break.
+ *
+ * @param[in]  _name       the name to resolve; may be null, which never
+ *                         matches.
+ * @param[out] _out_codec  receives the codec on success; untouched on failure.
+ * @return 1 when the name resolved, 0 otherwise.
+ */
+int
+d_codec_id_from_name(
     const char*       _name,
     enum dj_codec_id* _out_codec
 );
@@ -355,7 +429,7 @@ int d_codec_id_from_name(
 // 3.  KNOB CONSTANT SETS
 //==============================================================================
 //   Named values for the knobs whose domain is an enumeration.  These are
-// constant sets, not member types: see EVERY KNOB IS AN int32_t in the header
+// constant sets, not member types: see "Every knob is an int32_t" in the
 // banner for why no option member is declared with one of these types.
 
 // 3.1    Generic knob values
@@ -374,10 +448,25 @@ int d_codec_id_from_name(
 // whose native scale differs (brotli 0-11, zstd -7-22) is mapped onto it by
 // d_compress_resolve_level rather than by each call site. The default is
 // D_CFG_COMPRESS_DEFAULT_LEVEL's, resolved in cfg_compress.h (6 unless set).
+
+// D_COMPRESS_LEVEL_NONE
+//   constant: the scale's 0, the least effort.
 #define D_COMPRESS_LEVEL_NONE       0
+
+// D_COMPRESS_LEVEL_FASTEST
+//   constant: 1, the fastest that still compresses.
 #define D_COMPRESS_LEVEL_FASTEST    1
+
+// D_COMPRESS_LEVEL_FAST
+//   constant: 3, fast.
 #define D_COMPRESS_LEVEL_FAST       3
+
+// D_COMPRESS_LEVEL_DEFAULT
+//   constant: the build's default, D_CFG_COMPRESS_DEFAULT_LEVEL (6 unless set).
 #define D_COMPRESS_LEVEL_DEFAULT    D_INTERNAL_COMPRESS_DEFAULT_LEVEL
+
+// D_COMPRESS_LEVEL_BEST
+//   constant: 9, the scale's smallest output.
 #define D_COMPRESS_LEVEL_BEST       9
 
 // 3.2    Per-codec knob enumerations
@@ -490,8 +579,18 @@ enum dj_brotli_mode
 //                        versions.
 //   The build's default is D_GZIP_OS_UNKNOWN, so the same input gives the same
 // bytes on every machine.
+
+// D_GZIP_OS_DEFAULT
+//   constant: in a header, the option set's gzip.os; in an option set, the
+// build's D_CFG_COMPRESS_GZIP_OS.
 #define D_GZIP_OS_DEFAULT  (-1)
+
+// D_GZIP_OS_ZLIB
+//   constant: the byte zlib writes on this platform in a header of its own.
 #define D_GZIP_OS_ZLIB     (-2)
+
+// D_GZIP_OS_UNKNOWN
+//   constant: 255, RFC 1952's unknown, the build's default.
 #define D_GZIP_OS_UNKNOWN  255
 
 
@@ -549,7 +648,7 @@ struct dj_lzma_options
 
 // 4.1.4
 // dj_zstd_options
-//   struct: the Zstandard tuning block (19 knobs).  `level` is zstd's OWN
+//   struct: the Zstandard tuning block (19 knobs).  `level` is zstd's own
 // level and is distinct from the generic effort in dj_compress_options;
 // `strategy` takes a dj_zstd_strategy value; the three *_flag members and
 // `long_distance_matching` are flags.
@@ -678,42 +777,64 @@ struct dj_compress_options
 
 D_STATIC_ASSERT(sizeof(struct dj_deflate_options) == (3 * sizeof(int32_t)),
                 "dj_deflate_options: layout drift");
+
 D_STATIC_ASSERT(sizeof(struct dj_bzip2_options) == (4 * sizeof(int32_t)),
                 "dj_bzip2_options: layout drift");
+
 D_STATIC_ASSERT(sizeof(struct dj_lzma_options) == (11 * sizeof(int32_t)),
                 "dj_lzma_options: layout drift");
+
 D_STATIC_ASSERT(sizeof(struct dj_zstd_options) == (19 * sizeof(int32_t)),
                 "dj_zstd_options: layout drift");
+
 D_STATIC_ASSERT(sizeof(struct dj_lz4_options) == (7 * sizeof(int32_t)),
                 "dj_lz4_options: layout drift");
+
 D_STATIC_ASSERT(sizeof(struct dj_brotli_options) == (5 * sizeof(int32_t)),
                 "dj_brotli_options: layout drift");
+
 D_STATIC_ASSERT(sizeof(struct dj_gzip_options) == (1 * sizeof(int32_t)),
                 "dj_gzip_options: layout drift");
+
 D_STATIC_ASSERT(sizeof(struct dj_compress_options) == (51 * sizeof(int32_t)),
                 "dj_compress_options: not densely packed; knob table is stale");
 
-D_STATIC_ASSERT(offsetof(struct dj_compress_options, level) == 0,
+D_STATIC_ASSERT(offsetof(struct dj_compress_options,
+                         level) == 0,
                 "dj_compress_options: field drift at level");
-D_STATIC_ASSERT(offsetof(struct dj_compress_options, deflate) ==
+
+D_STATIC_ASSERT(offsetof(struct dj_compress_options,
+                         deflate) ==
                 (1 * sizeof(int32_t)),
                 "dj_compress_options: field drift at deflate");
-D_STATIC_ASSERT(offsetof(struct dj_compress_options, bzip2) ==
+
+D_STATIC_ASSERT(offsetof(struct dj_compress_options,
+                         bzip2) ==
                 (4 * sizeof(int32_t)),
                 "dj_compress_options: field drift at bzip2");
-D_STATIC_ASSERT(offsetof(struct dj_compress_options, lzma) ==
+
+D_STATIC_ASSERT(offsetof(struct dj_compress_options,
+                         lzma) ==
                 (8 * sizeof(int32_t)),
                 "dj_compress_options: field drift at lzma");
-D_STATIC_ASSERT(offsetof(struct dj_compress_options, zstd) ==
+
+D_STATIC_ASSERT(offsetof(struct dj_compress_options,
+                         zstd) ==
                 (19 * sizeof(int32_t)),
                 "dj_compress_options: field drift at zstd");
-D_STATIC_ASSERT(offsetof(struct dj_compress_options, lz4) ==
+
+D_STATIC_ASSERT(offsetof(struct dj_compress_options,
+                         lz4) ==
                 (38 * sizeof(int32_t)),
                 "dj_compress_options: field drift at lz4");
-D_STATIC_ASSERT(offsetof(struct dj_compress_options, brotli) ==
+
+D_STATIC_ASSERT(offsetof(struct dj_compress_options,
+                         brotli) ==
                 (45 * sizeof(int32_t)),
                 "dj_compress_options: field drift at brotli");
-D_STATIC_ASSERT(offsetof(struct dj_compress_options, gzip) ==
+
+D_STATIC_ASSERT(offsetof(struct dj_compress_options,
+                         gzip) ==
                 (50 * sizeof(int32_t)),
                 "dj_compress_options: field drift at gzip");
 
@@ -723,11 +844,11 @@ D_STATIC_ASSERT(offsetof(struct dj_compress_options, gzip) ==
 //==============================================================================
 //   A dense index over the flat option set.  It exists so that comparison,
 // "is this pristine?", diff reporting, serialisation and CLI binding are each
-// ONE loop over fifty-one entries instead of fifty-one hand-written cases -
+// One loop over fifty-one entries instead of fifty-one hand-written cases -
 // the field-by-field walk test_compress_options.hpp records as re-derived by
 // hand at every boundary.  A diff is a fold over this table.
 //
-//   Enumerator order MUST match declaration order in section 4.1; the layout
+//   Enumerator order must match declaration order in section 4.1; the layout
 // assertions above are what guarantee the correspondence is dense.
 //
 //   Access goes through d_compress_options_knob_get / _set, which resolve an
@@ -737,7 +858,7 @@ D_STATIC_ASSERT(offsetof(struct dj_compress_options, gzip) ==
 //
 //   Because the struct is asserted to be exactly fifty-one int32_t with no
 // padding,
-// the offset table is the IDENTITY - knob k lives at byte offset
+// the offset table is the identity - knob k lives at byte offset
 // k * sizeof(int32_t), verified: D_COMPRESS_KNOB_ZSTD_WINDOW_LOG is 20 and
 // offsetof(struct dj_compress_options, zstd.window_log) is 80.  So
 // d_compress_knob_offset needs no stored table and cannot fall out of step with
@@ -825,24 +946,82 @@ D_STATIC_ASSERT((D_COMPRESS_KNOB_GZIP_OS + 1) ==
 
 // 5.2    Knob access
 //------------------------------------------------------------------------------
-const char* d_compress_knob_name(
+/**
+ * @brief The knob's qualified name.
+ *
+ * @param[in] _knob  the knob to name.
+ * @return a static, NUL-terminated name, or "unknown" for an out-of-range
+ *         index.
+ */
+const char*
+d_compress_knob_name(
     enum dj_compress_knob _knob
 );
-size_t d_compress_knob_offset(
+
+/**
+ * @brief The knob's byte offset within a dj_compress_options.
+ *
+ * @param[in] _knob  the knob to locate.
+ * @return the byte offset, or 0 for an out-of-range index.
+ */
+size_t
+d_compress_knob_offset(
     enum dj_compress_knob _knob
 );
-enum dj_codec_id d_compress_knob_codec(
+
+/**
+ * @brief Which codec a knob tunes.
+ *
+ * @param[in] _knob  the knob to classify.
+ * @return the owning codec, or D_CODEC_ID_STORE for the generic effort and for
+ *         an out-of-range index.
+ */
+enum dj_codec_id
+d_compress_knob_codec(
     enum dj_compress_knob _knob
 );
-int d_compress_knob_from_name(
+
+/**
+ * @brief Resolve a qualified knob name ("zstd.window_log") to its index. The
+ *        reverse of d_compress_knob_name over the same table, which is what a
+ *        config file, a CLI, and the interpreter's `djinterp` addressing all
+ *        need.
+ *
+ * @param[in]  _name      the qualified name; may be null, which never matches.
+ * @param[out] _out_knob  receives the index on success; untouched on failure.
+ * @return 1 when the name resolved, 0 otherwise.
+ */
+int
+d_compress_knob_from_name(
     const char*            _name,
     enum dj_compress_knob* _out_knob
 );
-int32_t d_compress_options_knob_get(
+
+/**
+ * @brief Read one knob by index.
+ *
+ * @param[in] _options  the set to read; may be null, which reads as UNSET.
+ * @param[in] _knob     the knob to read.
+ * @return the knob's value, or D_COMPRESS_KNOB_UNSET for a null set or an
+ *         out-of-range index.
+ */
+int32_t
+d_compress_options_knob_get(
     const struct dj_compress_options* _options,
     enum dj_compress_knob             _knob
 );
-int d_compress_options_knob_set(
+
+/**
+ * @brief Write one knob by index.
+ *
+ * @param[in,out] _options  the set to modify; may be null, which does nothing.
+ * @param[in]     _knob     the knob to write.
+ * @param[in]     _value    the value to store; D_COMPRESS_KNOB_UNSET restores
+ *                          it to pristine.
+ * @return 1 when the write happened, 0 for a null set or an out-of-range index.
+ */
+int
+d_compress_options_knob_set(
     struct dj_compress_options* _options,
     enum dj_compress_knob       _knob,
     int32_t                     _value
@@ -872,33 +1051,108 @@ int d_compress_options_knob_set(
 
 // 6.1    Option-set operations
 //------------------------------------------------------------------------------
-void d_compress_options_init(
+/**
+ * @brief Set every knob to UNSET. Produces the same bytes as
+ *        D_COMPRESS_OPTIONS_INIT; the macro is for static storage, this is for
+ *        a set already in hand.
+ *
+ * @param[out] _options  the set to reset; may be null, which does nothing.
+ */
+void
+d_compress_options_init(
     struct dj_compress_options* _options
 );
-int d_compress_options_equal(
+
+/**
+ * @brief Whether two sets are knob-for-knob identical.
+ *
+ * @param[in] _a  the first set; may be null.
+ * @param[in] _b  the second set; may be null.
+ * @return 1 when both are null or every knob matches, 0 otherwise. A null set
+ *         never equals a non-null one, even a pristine one - absence and
+ *         pristine are different answers.
+ */
+int
+d_compress_options_equal(
     const struct dj_compress_options* _a,
     const struct dj_compress_options* _b
 );
-int d_compress_options_are_default(
+
+/**
+ * @brief Whether nothing anywhere in the set has been touched.
+ *
+ * @param[in] _options  the set to inspect; may be null, which is not pristine.
+ * @return 1 when every knob is still UNSET, 0 otherwise.
+ */
+int
+d_compress_options_are_default(
     const struct dj_compress_options* _options
 );
-size_t d_compress_options_diff(
+
+/**
+ * @brief The knobs that differ between two sets.
+ *
+ * @param[in]  _a             the first set.
+ * @param[in]  _b             the second set.
+ * @param[out] _out_knobs     receives the differing indices; may be null to
+ *                            count only.
+ * @param[in]  _out_capacity  how many indices _out_knobs holds.
+ * @return the total number of differing knobs, which may exceed _out_capacity.
+ */
+size_t
+d_compress_options_diff(
     const struct dj_compress_options* _a,
     const struct dj_compress_options* _b,
     enum dj_compress_knob*            _out_knobs,
     size_t                            _out_capacity
 );
-enum dj_pack_status d_compress_options_resolve(
+
+/**
+ * @brief Produce a fully specified option set from one that may carry UNSET
+ *        knobs.
+ *
+ * @param[in]  _codec  the codec the set is being resolved for.
+ * @param[in]  _in     the set to resolve; may be null, which resolves as fully
+ *                     pristine.
+ * @param[out] _out    receives the resolved set; must not be null and may alias
+ *                     _in.
+ * @return D_PACK_STATUS_OK, or D_PACK_STATUS_INVALID_ARGUMENT for a null _out
+ *         or an unknown codec.
+ */
+enum dj_pack_status
+d_compress_options_resolve(
     enum dj_codec_id                  _codec,
     const struct dj_compress_options* _in,
     struct dj_compress_options*       _out
 );
-enum dj_pack_status d_compress_options_validate(
+
+/**
+ * @brief Whether every knob relevant to a codec is inside its permitted range.
+ *
+ * @param[in]  _codec         the codec whose ranges apply.
+ * @param[in]  _options       the set to check; may be null, which is trivially
+ *                            valid.
+ * @param[out] _out_offender  receives the first out-of-range knob; may be null.
+ * @return D_PACK_STATUS_OK, or D_PACK_STATUS_INVALID_ARGUMENT naming the
+ *         offender.
+ */
+enum dj_pack_status
+d_compress_options_validate(
     enum dj_codec_id                  _codec,
     const struct dj_compress_options* _options,
     enum dj_compress_knob*            _out_offender
 );
-int32_t d_compress_resolve_level(
+
+/**
+ * @brief Map the generic effort onto a codec's own scale.
+ *
+ * @param[in] _codec          the codec whose scale is wanted.
+ * @param[in] _generic_level  a value on the 0-9 generic scale, or UNSET for the
+ *                            default.
+ * @return the level to hand that codec, clamped into its native range.
+ */
+int32_t
+d_compress_resolve_level(
     enum dj_codec_id _codec,
     int32_t          _generic_level
 );
@@ -908,7 +1162,7 @@ int32_t d_compress_resolve_level(
 // 7.  AVAILABILITY
 //==============================================================================
 //   Availability is a build fact, and a codec that is merely absent is a
-// FORMAL condition (D_PACK_STATUS_UNAVAILABLE), not an error: a correct caller
+// Formal condition (D_PACK_STATUS_UNAVAILABLE), not an error: a correct caller
 // either round-trips or is told the codec is not there.  test_compress.hpp's
 // facade_roundtrip_ok already encodes exactly that contract.
 //
@@ -920,22 +1174,72 @@ int32_t d_compress_resolve_level(
 
 // 7.1    Codec availability
 //------------------------------------------------------------------------------
-int d_codec_is_available(
+/**
+ * @brief Whether this build can both compress and decompress with a codec.
+ *
+ * @param[in] _codec  the codec to query.
+ * @return 1 when the codec is fully usable, 0 otherwise. Store is always 1.
+ */
+int
+d_codec_is_available(
     enum dj_codec_id _codec
 );
-int d_codec_can_compress(
+
+/**
+ * @brief Whether this build can produce a stream in a codec.
+ *
+ * @param[in] _codec  the codec to query.
+ * @return 1 when compression is possible, 0 otherwise.
+ */
+int
+d_codec_can_compress(
     enum dj_codec_id _codec
 );
-int d_codec_can_decompress(
+
+/**
+ * @brief Whether this build can consume a stream in a codec.
+ *
+ * @param[in] _codec  the codec to query.
+ * @return 1 when decompression is possible, 0 otherwise.
+ */
+int
+d_codec_can_decompress(
     enum dj_codec_id _codec
 );
-int d_codec_backend_id(
+
+/**
+ * @brief Which library provides a codec on this build.
+ *
+ * @param[in] _codec  the codec to query.
+ * @return a D_ENV_COMPRESSION_CODEC_* constant, or
+ *         D_ENV_COMPRESSION_CODEC_NONE.
+ */
+int
+d_codec_backend_id(
     enum dj_codec_id _codec
 );
-const char* d_codec_backend_name(
+
+/**
+ * @brief The name of the library providing a codec.
+ *
+ * @param[in] _codec  the codec to query.
+ * @return a static, NUL-terminated backend name. "builtin" for store, which
+ *         needs no library, and "none" for a codec this build cannot perform.
+ */
+const char*
+d_codec_backend_name(
     enum dj_codec_id _codec
 );
-size_t d_codec_available_list(
+
+/**
+ * @brief The codecs this build can perform, in enumeration order.
+ *
+ * @param[out] _out_codecs    receives the codecs; may be null to count only.
+ * @param[in]  _out_capacity  how many entries _out_codecs holds.
+ * @return the total number available, which may exceed _out_capacity.
+ */
+size_t
+d_codec_available_list(
     enum dj_codec_id* _out_codecs,
     size_t            _out_capacity
 );
@@ -954,7 +1258,7 @@ size_t d_codec_available_list(
 // property of the formats, not a shortcut, and a conformance test should
 // assert it rather than treat it as a gap.
 //
-//   d_pack_crc32 is here rather than in archive_common.h because BOTH layers
+//   d_pack_crc32 is here rather than in archive_common.h because both layers
 // need it - the gzip trailer carries a CRC32 of the uncompressed data, and
 // every ZIP local header and central-directory record carries one per entry.
 // Defining it once in the lower layer is what stops the two from becoming two
@@ -963,20 +1267,57 @@ size_t d_codec_available_list(
 
 // 8.1    Signatures and checksums
 //------------------------------------------------------------------------------
-int d_codec_signature_matches(
+/**
+ * @brief Whether a buffer opens with a codec's framing.
+ *
+ * @param[in] _codec  the framing to test for.
+ * @param[in] _data   the buffer; may be null, which never matches.
+ * @param[in] _size   the buffer's length.
+ * @return 1 when the buffer opens with that framing, 0 otherwise.
+ */
+int
+d_codec_signature_matches(
     enum dj_codec_id _codec,
     const void*      _data,
     size_t           _size
 );
-int d_codec_signature_length(
+
+/**
+ * @brief How many leading bytes are needed to recognise a codec's framing.
+ *
+ * @param[in] _codec  the codec to query.
+ * @return the byte count, or 0 for a codec with no fixed magic.
+ */
+int
+d_codec_signature_length(
     enum dj_codec_id _codec
 );
-int d_codec_detect(
+
+/**
+ * @brief Identify a stream from its opening bytes.
+ *
+ * @param[in]  _data       the buffer to inspect.
+ * @param[in]  _size       its length.
+ * @param[out] _out_codec  receives the codec on success; untouched on failure.
+ * @return 1 when a framing was recognised, 0 otherwise.
+ */
+int
+d_codec_detect(
     const void*       _data,
     size_t            _size,
     enum dj_codec_id* _out_codec
 );
-uint32_t d_pack_crc32(
+
+/**
+ * @brief The IEEE 802.3 CRC-32 the gzip trailer and every ZIP record carry.
+ *
+ * @param[in] _seed  0 to begin, or the previous result to continue.
+ * @param[in] _data  the bytes to fold in; may be null when _size is 0.
+ * @param[in] _size  how many bytes.
+ * @return the running CRC-32.
+ */
+uint32_t
+d_pack_crc32(
     uint32_t    _seed,
     const void* _data,
     size_t      _size
@@ -990,14 +1331,14 @@ uint32_t d_pack_crc32(
 // form is defined as the sink form against a dj_pack_buffer_sink, so there is
 // one algorithm per codec.
 //
-//   BUFFER FORM contract, restated because it is the one thing a caller gets
-// wrong: _out == NULL with _out_capacity == 0 MEASURES; a too-small buffer
+//   Buffer form contract, restated because it is the one thing a caller gets
+// wrong: _out == NULL with _out_capacity == 0 measures; a too-small buffer
 // returns D_PACK_STATUS_BUFFER_TOO_SMALL with *_out_size set to the required
 // count.  _out_size is never NULL.
 //
 //   d_compress_bound is an upper bound computed from _in_size alone and is
 // cheap; it always exceeds the true output for an incompressible input, which
-// is the case that makes compressed output LARGER than its input.  A caller
+// is the case that makes compressed output larger than its input.  A caller
 // sizing a buffer once should use it.  A caller that needs the exact size
 // should MEASURE instead, and pay the extra pass knowingly.
 //
@@ -1008,13 +1349,40 @@ uint32_t d_pack_crc32(
 
 // 9.1    Bound, compress, and decompress
 //------------------------------------------------------------------------------
-enum dj_pack_status d_compress_bound(
+/**
+ * @brief An upper bound on the compressed size of an input of _in_size bytes.
+ *
+ * @param[in]  _codec      the codec to bound.
+ * @param[in]  _in_size    the input length.
+ * @param[in]  _options    the tuning; may be null.
+ * @param[out] _out_bound  receives the bound; must not be null.
+ * @return D_PACK_STATUS_OK, or D_PACK_STATUS_INVALID_ARGUMENT.
+ */
+enum dj_pack_status
+d_compress_bound(
     enum dj_codec_id                  _codec,
     size_t                            _in_size,
     const struct dj_compress_options* _options,
     size_t*                           _out_bound
 );
-enum dj_pack_status d_compress(
+
+/**
+ * @brief Compress into a caller-owned buffer under the two-call protocol.
+ *
+ * @param[in]  _codec         the codec to use.
+ * @param[in]  _in            the input bytes.
+ * @param[in]  _in_size       how many.
+ * @param[in]  _options       the tuning; null requests the core's pinned
+ *                            defaults.
+ * @param[out] _out           the destination; null with _out_capacity 0
+ *                            measures.
+ * @param[in]  _out_capacity  how many bytes _out holds.
+ * @param[out] _out_size      receives the produced or required size.
+ * @return D_PACK_STATUS_OK, D_PACK_STATUS_BUFFER_TOO_SMALL with the requirement
+ *         in *_out_size, or a status describing the failure.
+ */
+enum dj_pack_status
+d_compress(
     enum dj_codec_id                  _codec,
     const void*                       _in,
     size_t                            _in_size,
@@ -1023,7 +1391,22 @@ enum dj_pack_status d_compress(
     size_t                            _out_capacity,
     size_t*                           _out_size
 );
-enum dj_pack_status d_decompress(
+
+/**
+ * @brief Decompress into a caller-owned buffer under the two-call protocol.
+ *
+ * @param[in]  _codec         the codec the stream is in.
+ * @param[in]  _in            the compressed bytes.
+ * @param[in]  _in_size       how many.
+ * @param[out] _out           the destination; null with _out_capacity 0
+ *                            measures.
+ * @param[in]  _out_capacity  how many bytes _out holds.
+ * @param[out] _out_size      receives the produced or required size.
+ * @return D_PACK_STATUS_OK, D_PACK_STATUS_BUFFER_TOO_SMALL with the requirement
+ *         in *_out_size, or a status describing the failure.
+ */
+enum dj_pack_status
+d_decompress(
     enum dj_codec_id _codec,
     const void*      _in,
     size_t           _in_size,
@@ -1031,7 +1414,23 @@ enum dj_pack_status d_decompress(
     size_t           _out_capacity,
     size_t*          _out_size
 );
-enum dj_pack_status d_compress_to_sink(
+
+/**
+ * @brief Compress _in into _sink under _codec.
+ *
+ * @param[in]  _codec     the codec to use.
+ * @param[in]  _in        the input bytes; may be null when _in_size is 0.
+ * @param[in]  _in_size   how many.
+ * @param[in]  _options   the tuning; null requests the core's pinned defaults.
+ * @param[in]  _sink      the destination.
+ * @param[out] _out_size  receives the number of bytes produced; may be null.
+ * @return D_PACK_STATUS_OK, or a status describing the failure. A codec this
+ *         build cannot perform yields D_PACK_STATUS_UNAVAILABLE, which is a
+ *         formal answer and not an error - see facade_roundtrip_ok in
+ *         test_compress.hpp.
+ */
+enum dj_pack_status
+d_compress_to_sink(
     enum dj_codec_id                  _codec,
     const void*                       _in,
     size_t                            _in_size,
@@ -1039,7 +1438,19 @@ enum dj_pack_status d_compress_to_sink(
     struct dj_pack_sink               _sink,
     size_t*                           _out_size
 );
-enum dj_pack_status d_decompress_to_sink(
+
+/**
+ * @brief Decompress _in into _sink under _codec.
+ *
+ * @param[in]  _codec     the codec the stream is in.
+ * @param[in]  _in        the compressed bytes; may be null when _in_size is 0.
+ * @param[in]  _in_size   how many.
+ * @param[in]  _sink      the destination.
+ * @param[out] _out_size  receives the number of bytes produced; may be null.
+ * @return D_PACK_STATUS_OK, or a status describing the failure.
+ */
+enum dj_pack_status
+d_decompress_to_sink(
     enum dj_codec_id    _codec,
     const void*         _in,
     size_t              _in_size,
@@ -1084,7 +1495,24 @@ struct dj_gzip_header
 //   constant: a header with no name and no time, as a brace initialiser.
 #define D_GZIP_HEADER_NONE  { { NULL, 0u }, 0u, D_GZIP_OS_DEFAULT, 0 }
 
-enum dj_pack_status d_compress_gzip_to_sink(
+/**
+ * @brief Compress _in into _sink as gzip, with the header given: its name, its
+ *        time, and its OS byte. With a null header, exactly d_compress_to_sink
+ *        under GZIP.
+ *
+ * @param[in]  _in        the bytes; may be null when _in_size is 0.
+ * @param[in]  _in_size   how many.
+ * @param[in]  _options   the tuning; may be null.
+ * @param[in]  _header    the header to write; may be null. Its name is written
+ *                        as the bytes given, and may not hold a NUL.
+ * @param[in]  _sink      the destination.
+ * @param[out] _out_size  receives the number of bytes produced; may be null.
+ * @return D_PACK_STATUS_OK; D_PACK_STATUS_INVALID_ARGUMENT for a name with a
+ *         NUL, or an OS byte outside 0 to 255 that isn't a D_GZIP_OS_* choice;
+ *         otherwise as d_compress_to_sink.
+ */
+enum dj_pack_status
+d_compress_gzip_to_sink(
     const void*                       _in,
     size_t                            _in_size,
     const struct dj_compress_options* _options,
@@ -1092,7 +1520,30 @@ enum dj_pack_status d_compress_gzip_to_sink(
     struct dj_pack_sink               _sink,
     size_t*                           _out_size
 );
-enum dj_pack_status d_decompress_gzip_to_sink(
+
+/**
+ * @brief Decompress a gzip stream into _sink, and read its header: the name
+ *        into _name, and the time and OS byte into _header. With a null header,
+ *        exactly d_decompress_to_sink under GZIP.
+ *
+ * @param[in]  _in             the compressed bytes; may be null when _in_size
+ *                             is 0.
+ * @param[in]  _in_size        how many.
+ * @param[out] _header         receives the header; may be null. On success its
+ *                             name points into _name, and is empty when the
+ *                             stream has none.
+ * @param[out] _name           receives FNAME, NUL-terminated; may be null.
+ * @param[in]  _name_capacity  _name's size, NUL included. A longer name is cut,
+ *                             and sets name_truncated, as does any name when
+ *                             _name is null.
+ * @param[in]  _sink           the destination.
+ * @param[out] _out_size       receives the number of bytes produced; may be
+ *                             null.
+ * @return As d_decompress_to_sink. The header is filled only on success;
+ *         otherwise it is left as D_GZIP_HEADER_NONE.
+ */
+enum dj_pack_status
+d_decompress_gzip_to_sink(
     const void*            _in,
     size_t                 _in_size,
     struct dj_gzip_header* _header,
@@ -1106,4 +1557,4 @@ enum dj_pack_status d_decompress_gzip_to_sink(
 D_EXTERN_C_END
 
 
-#endif  // DJINTERP_C_UTIL_COMPRESS_COMPRESS_COMMON_H
+#endif  // DJINTERP_C_UTIL_COMPRESS_COMMON_H
