@@ -9,59 +9,34 @@
 * path:      /tests/djinterp/c/container/buffer/text_buffer_tests_filter.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.15
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // djinterp
-#include "./text_buffer_tests.h"
+#include "./text_buffer_tests.h"  // d_tests_text_buffer_filter
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
 
-/******************************************************************************
- * SECTION X: FILTER FUNCTIONS
- *
- * NOTE ON API MIGRATION:
- *   text_buffer.h currently declares filter functions with
- *   `const struct d_filter_expr*` which no longer exists in filter.h.
- *
- *   These tests assume text_buffer.h will be updated to use:
- *       const struct dj_filter_chain* _chain
- *   in place of:
- *       const struct d_filter_expr* _expression
- *
- *   The updated signatures would be:
- *     d_text_buffer_filter(buffer, chain)          -> struct dj_text_buffer*
- *     d_text_buffer_filter_in_place(buffer, chain) -> bool
- *     d_text_buffer_filter_indices(buffer, chain,
- *                                  out_idx, out_count) -> bool
- *     d_text_buffer_count_matching(buffer, chain)  -> size_t
- *     d_text_buffer_filter_chunked(buffer, chain)  -> struct dj_text_buffer*
- *
- *   If a different replacement type is chosen, update these tests
- *   accordingly.  The test logic itself (NULL checks, content
- *   validation, boundary conditions) will remain the same.
- *****************************************************************************/
+//==============================================================================
+// 1.  HELPER PREDICATES
+//==============================================================================
+//   filter operations on a text buffer treat each character as an
+// element.  The predicate receives a `const void*` pointing to a
+// single char, and fn_predicate's context, which it does not use.
 
-
-/******************************************************************************
- * HELPER PREDICATES
+/**
+ * @brief Returns true if the character is uppercase A-Z, as a predicate.
  *
- *   Filter operations on a text buffer treat each character as an
- *   element.  The predicate receives a `const void*` pointing to a
- *   single char, and fn_predicate's context, which it does not use.
- *****************************************************************************/
-
-
-/*
-pred_is_uppercase
-  Predicate: returns true if the character is uppercase A-Z.
-*/
+ * @param[in] _element  the element tested.
+ * @param[in] _context  unused.
+ * @return `true` if the character is uppercase A-Z.
+ */
 D_STATIC
-bool pred_is_uppercase(
+bool
+pred_is_uppercase(
     const void* _element,
     void*       _context
 )
 {
-    char c;
 
     // fn_predicate's context, which these do not use
     (void)_context;
@@ -71,23 +46,27 @@ bool pred_is_uppercase(
         return false;
     }
 
-    c = *(const char*)_element;
+    char c = *(const char*)_element;
 
-    return (c >= 'A' && c <= 'Z');
+    return ( (c >= 'A') &&
+             (c <= 'Z') );
 }
 
-/*
-pred_is_vowel
-  Predicate: returns true if the character is a vowel (a/e/i/o/u,
-  case-insensitive).
-*/
+/**
+ * @brief Returns true if the character is a vowel (a/e/i/o/u,
+ *        case-insensitive), as a predicate.
+ *
+ * @param[in] _element  the element tested.
+ * @param[in] _context  unused.
+ * @return `true` if the character is a vowel (a/e/i/o/u, case-insensitive).
+ */
 D_STATIC
-bool pred_is_vowel(
+bool
+pred_is_vowel(
     const void* _element,
     void*       _context
 )
 {
-    char c;
 
     // fn_predicate's context, which these do not use
     (void)_context;
@@ -97,29 +76,36 @@ bool pred_is_vowel(
         return false;
     }
 
-    c = *(const char*)_element;
+    char c = *(const char*)_element;
 
     // convert to lowercase for comparison
-    if (c >= 'A' && c <= 'Z')
+    if ( (c >= 'A') &&
+         (c <= 'Z') )
     {
         c = (char)(c + ('a' - 'A'));
     }
 
-    return (c == 'a' || c == 'e' || c == 'i'
-            || c == 'o' || c == 'u');
+    return ( (c == 'a') ||
+             (c == 'e') ||
+             (c == 'i') ||
+             (c == 'o') ||
+             (c == 'u') );
 }
 
-/*
-pred_is_digit
-  Predicate: returns true if the character is a digit 0-9.
-*/
+/**
+ * @brief Returns true if the character is a digit 0-9, as a predicate.
+ *
+ * @param[in] _element  the element tested.
+ * @param[in] _context  unused.
+ * @return `true` if the character is a digit 0-9.
+ */
 D_STATIC
-bool pred_is_digit(
+bool
+pred_is_digit(
     const void* _element,
     void*       _context
 )
 {
-    char c;
 
     // fn_predicate's context, which these do not use
     (void)_context;
@@ -129,43 +115,47 @@ bool pred_is_digit(
         return false;
     }
 
-    c = *(const char*)_element;
+    char c = *(const char*)_element;
 
-    return (c >= '0' && c <= '9');
+    return ( (c >= '0') &&
+             (c <= '9') );
 }
 
-/******************************************************************************
- * HELPER: build a simple "where" filter chain from a predicate
- *****************************************************************************/
+//==============================================================================
+// 2.  HELPER: BUILD A SIMPLE "WHERE" FILTER CHAIN FROM A PREDICATE
+//==============================================================================
 
-
-/*
-build_where_chain
-  Creates a dj_filter_chain containing a single WHERE operation
-  using the supplied predicate.  Caller must free with
-  d_filter_chain_free().
-*/
+/**
+ * @brief Creates a dj_filter_chain containing a single WHERE operation using
+ *        the supplied predicate.
+ *
+ * @note Caller must free with d_filter_chain_free().
+ *
+ * @param[in] _test  the predicate.
+ * @return the chain, to free with d_filter_chain_free(), or NULL if it could
+ *         not be made.
+ */
 D_STATIC
-struct dj_filter_chain* build_where_chain(
+struct dj_filter_chain*
+build_where_chain(
     fn_predicate _test
 )
 {
-    struct dj_filter_chain* chain;
 
-    chain = d_filter_chain_new();
+    struct dj_filter_chain* chain = d_filter_chain_new();
 
     if (chain)
     {
-        d_filter_chain_add_where(chain, _test);
+        d_filter_chain_add_where(chain,
+                                 _test);
     }
 
     return chain;
 }
 
-/******************************************************************************
- * TEST FUNCTIONS
- *****************************************************************************/
-
+//==============================================================================
+// 3.  TEST FUNCTIONS
+//==============================================================================
 
 /**
  * @brief Part 1 of d_tests_text_buffer_filter.
@@ -182,79 +172,95 @@ struct dj_filter_chain* build_where_chain(
  *   - test 2: NULL chain
  *   - test 3: filter uppercase from mixed string
  */
-static bool
+static
+bool
 d_internal_tests_text_buffer_filter_part1(
     struct dj_test_suite* _suite
 )
 {
-    bool                    result;
-    struct dj_text_buffer*  buffer;
-    struct dj_text_buffer*  filtered;
-    struct dj_filter_chain* chain;
-    struct dj_text_buffer*  got_buffer;
-
-    result = true;
+    bool result = true;
 
     // test 1: NULL buffer
-    chain = build_where_chain(pred_is_uppercase);
+    struct dj_filter_chain* chain = build_where_chain(pred_is_uppercase);
+
+    struct dj_text_buffer* got_buffer = NULL;
 
     if (chain)
     {
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "filter_null_buf",
-                                  d_container_code(d_text_buffer_filter(NULL, chain, &got_buffer)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
-                                  "NULL buffer should return NULL") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "filter_null_buf",
+                                   d_container_code(d_text_buffer_filter(
+                                                        NULL,
+                                                        chain,
+                                                        &got_buffer)) ==
+                                   D_CONTAINER_STATUS_NULL_ARGUMENT,
+                                   "NULL buffer should return NULL");
 
         d_filter_chain_free(chain);
     }
 
+    struct dj_text_buffer* buffer = NULL;
+
     // test 2: NULL chain
-    (void)d_text_buffer_new_from_string("Hello", &buffer);
+    (void)d_text_buffer_new_from_string("Hello",
+                                        &buffer);
 
     if (buffer)
     {
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "filter_null_chain",
-                                  d_container_code(d_text_buffer_filter(buffer, NULL, &got_buffer)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
-                                  "NULL chain should return NULL") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "filter_null_chain",
+                                   d_container_code(d_text_buffer_filter(
+                                                        buffer,
+                                                        NULL,
+                                                        &got_buffer)) ==
+                                   D_CONTAINER_STATUS_NULL_ARGUMENT,
+                                   "NULL chain should return NULL");
 
         d_text_buffer_free(buffer);
     }
 
     // test 3: filter uppercase from mixed string
-    (void)d_text_buffer_new_from_string("Hello World", &buffer);
+    (void)d_text_buffer_new_from_string("Hello World",
+                                        &buffer);
     chain = build_where_chain(pred_is_uppercase);
 
-    if (buffer && chain)
-    {
-        (void)d_text_buffer_filter(buffer, chain, &filtered);
+    struct dj_text_buffer* filtered = NULL;
 
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "filter_upper_not_null",
-                                  filtered != NULL,
-                                  "Filtered result should not be NULL") && result;
+    if ( (buffer) &&
+         (chain) )
+    {
+        (void)d_text_buffer_filter(buffer,
+                                   chain,
+                                   &filtered);
+
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "filter_upper_not_null",
+                                   filtered != NULL,
+                                   "Filtered result should not be NULL");
 
         if (filtered)
         {
             // "Hello World" uppercase chars: H, W
-            result = D_TEST_CHECK_MSG(_suite,
-                                      "filter_upper_len",
-                                      d_text_buffer_length(filtered) == 2,
-                                      "Filtered buffer should have 2 uppercase chars") && result;
+            result &= D_TEST_CHECK_MSG(
+                          _suite,
+                          "filter_upper_len",
+                          d_text_buffer_length(filtered) == 2,
+                          "Filtered buffer should have 2 uppercase chars");
 
-            result = D_TEST_CHECK_MSG(_suite,
-                                      "filter_upper_content",
-                                      filtered->data[0] == 'H' && filtered->data[1] == 'W',
-                                      "Filtered buffer should contain 'HW'") && result;
+            result &= D_TEST_CHECK_MSG(_suite,
+                                       "filter_upper_content",
+                                       ( (filtered->data[0] == 'H') &&
+                                         (filtered->data[1] == 'W') ),
+                                       "Filtered buffer should contain 'HW'");
 
             d_text_buffer_free(filtered);
         }
 
         // test 4: original unchanged
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "filter_original_unchanged",
-                                  d_text_buffer_length(buffer) == 11,
-                                  "Original buffer should be unchanged") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "filter_original_unchanged",
+                                   d_text_buffer_length(buffer) == 11,
+                                   "Original buffer should be unchanged");
 
         d_filter_chain_free(chain);
         d_text_buffer_free(buffer);
@@ -267,7 +273,6 @@ d_internal_tests_text_buffer_filter_part1(
 
     return result;
 }
-
 
 /**
  * @brief Part 2 of d_tests_text_buffer_filter.
@@ -283,42 +288,47 @@ d_internal_tests_text_buffer_filter_part1(
  *   - test 5: no matches -> empty or NULL result
  *   - test 6: all characters match
  */
-static bool
+static
+bool
 d_internal_tests_text_buffer_filter_part2(
     struct dj_test_suite* _suite
 )
 {
-    bool                    result;
-    struct dj_text_buffer*  buffer;
-    struct dj_text_buffer*  filtered;
-    struct dj_filter_chain* chain;
+    bool result = true;
 
-    result = true;
+    struct dj_text_buffer* buffer = NULL;
 
     // test 5: no matches -> empty or NULL result
-    (void)d_text_buffer_new_from_string("hello", &buffer);
-    chain = build_where_chain(pred_is_digit);
+    (void)d_text_buffer_new_from_string("hello",
+                                        &buffer);
+    struct dj_filter_chain* chain = build_where_chain(pred_is_digit);
 
-    if (buffer && chain)
+    struct dj_text_buffer* filtered = NULL;
+
+    if ( (buffer) &&
+         (chain) )
     {
-        (void)d_text_buffer_filter(buffer, chain, &filtered);
+        (void)d_text_buffer_filter(buffer,
+                                   chain,
+                                   &filtered);
 
         // depending on implementation, may return empty buffer or NULL
         if (filtered)
         {
-            result = D_TEST_CHECK_MSG(_suite,
-                                      "filter_no_match_empty",
-                                      d_text_buffer_length(filtered) == 0,
-                                      "No matches should produce empty buffer") && result;
+            result &= D_TEST_CHECK_MSG(
+                          _suite,
+                          "filter_no_match_empty",
+                          d_text_buffer_length(filtered) == 0,
+                          "No matches should produce empty buffer");
 
             d_text_buffer_free(filtered);
         }
         else
         {
-            result = D_TEST_CHECK_MSG(_suite,
-                                      "filter_no_match_null",
-                                      true,
-                                      "No matches may return NULL") && result;
+            result &= D_TEST_CHECK_MSG(_suite,
+                                       "filter_no_match_null",
+                                       true,
+                                       "No matches may return NULL");
         }
 
         d_filter_chain_free(chain);
@@ -331,29 +341,36 @@ d_internal_tests_text_buffer_filter_part2(
     }
 
     // test 6: all characters match
-    (void)d_text_buffer_new_from_string("12345", &buffer);
+    (void)d_text_buffer_new_from_string("12345",
+                                        &buffer);
     chain = build_where_chain(pred_is_digit);
 
-    if (buffer && chain)
+    if ( (buffer) &&
+         (chain) )
     {
-        (void)d_text_buffer_filter(buffer, chain, &filtered);
+        (void)d_text_buffer_filter(buffer,
+                                   chain,
+                                   &filtered);
 
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "filter_all_match_not_null",
-                                  filtered != NULL,
-                                  "All-match filter should not return NULL") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "filter_all_match_not_null",
+                                   filtered != NULL,
+                                   "All-match filter should not return NULL");
 
         if (filtered)
         {
-            result = D_TEST_CHECK_MSG(_suite,
-                                      "filter_all_match_len",
-                                      d_text_buffer_length(filtered) == 5,
-                                      "All-match filter should return all 5 chars") && result;
+            result &= D_TEST_CHECK_MSG(
+                          _suite,
+                          "filter_all_match_len",
+                          d_text_buffer_length(filtered) == 5,
+                          "All-match filter should return all 5 chars");
 
-            result = D_TEST_CHECK_MSG(_suite,
-                                      "filter_all_match_content",
-                                      d_strcasecmp(filtered->data, "12345") == 0,
-                                      "All-match filter should return '12345'") && result;
+            result &= D_TEST_CHECK_MSG(
+                          _suite,
+                          "filter_all_match_content",
+                          d_strcasecmp(filtered->data,
+                                       "12345") == 0,
+                          "All-match filter should return '12345'");
 
             d_text_buffer_free(filtered);
         }
@@ -370,7 +387,6 @@ d_internal_tests_text_buffer_filter_part2(
     return result;
 }
 
-
 /*
 d_tests_text_buffer_filter
   Tests the d_text_buffer_filter function.
@@ -382,15 +398,16 @@ d_tests_text_buffer_filter
   - empty result when no characters match
   - all characters match returns full copy
 */
-bool d_tests_text_buffer_filter(
+bool
+d_tests_text_buffer_filter(
     struct dj_test_suite* _suite
 )
 {
-    bool result;
 
-    d_test_suite_test(_suite, "text_buffer_filter");
+    d_test_suite_test(_suite,
+                      "text_buffer_filter");
 
-    result = true;
+    bool result = true;
     result &= d_internal_tests_text_buffer_filter_part1(_suite);
     result &= d_internal_tests_text_buffer_filter_part2(_suite);
 
@@ -407,65 +424,78 @@ d_tests_text_buffer_filter_in_place
   - length is updated correctly
   - empty result when no characters match
 */
-bool d_tests_text_buffer_filter_in_place(
+bool
+d_tests_text_buffer_filter_in_place(
     struct dj_test_suite* _suite
 )
 {
-    bool                   result;
-    struct dj_text_buffer*  buffer;
-    struct dj_filter_chain* chain;
+    d_test_suite_test(_suite,
+                      "text_buffer_filter_in_place");
 
-    d_test_suite_test(_suite, "text_buffer_filter_in_place");
-
-    result = true;
+    bool result = true;
 
     // test 1: NULL buffer
-    chain = build_where_chain(pred_is_uppercase);
+    struct dj_filter_chain* chain = build_where_chain(pred_is_uppercase);
 
     if (chain)
     {
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "filter_ip_null_buf",
-                                  d_container_code(d_text_buffer_filter_in_place(NULL, chain)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
-                                  "NULL buffer should return false") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "filter_ip_null_buf",
+                                   d_container_code(
+                                       d_text_buffer_filter_in_place(NULL,
+                                                                     chain)) ==
+                                   D_CONTAINER_STATUS_NULL_ARGUMENT,
+                                   "NULL buffer should return false");
 
         d_filter_chain_free(chain);
     }
 
+    struct dj_text_buffer* buffer = NULL;
+
     // test 2: NULL chain
-    (void)d_text_buffer_new_from_string("Hello", &buffer);
+    (void)d_text_buffer_new_from_string("Hello",
+                                        &buffer);
 
     if (buffer)
     {
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "filter_ip_null_chain",
-                                  d_container_code(d_text_buffer_filter_in_place(buffer, NULL)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
-                                  "NULL chain should return false") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "filter_ip_null_chain",
+                                   d_container_code(
+                                       d_text_buffer_filter_in_place(buffer,
+                                                                     NULL)) ==
+                                   D_CONTAINER_STATUS_NULL_ARGUMENT,
+                                   "NULL chain should return false");
 
         d_text_buffer_free(buffer);
     }
 
     // test 3: filter vowels in place
-    (void)d_text_buffer_new_from_string("Hello World", &buffer);
+    (void)d_text_buffer_new_from_string("Hello World",
+                                        &buffer);
     chain = build_where_chain(pred_is_vowel);
 
-    if (buffer && chain)
+    if ( (buffer) &&
+         (chain) )
     {
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "filter_ip_vowels",
-                                  d_container_ok(d_text_buffer_filter_in_place(buffer, chain)),
-                                  "In-place vowel filter should succeed") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "filter_ip_vowels",
+                                   d_container_ok(d_text_buffer_filter_in_place(
+                                                      buffer,
+                                                      chain)),
+                                   "In-place vowel filter should succeed");
 
         // "Hello World" vowels: e, o, o
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "filter_ip_vowels_len",
-                                  d_text_buffer_length(buffer) == 3,
-                                  "Length should be 3 after vowel filter") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "filter_ip_vowels_len",
+                                   d_text_buffer_length(buffer) == 3,
+                                   "Length should be 3 after vowel filter");
 
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "filter_ip_vowels_content",
-                                  buffer->data[0] == 'e' && buffer->data[1] == 'o' && buffer->data[2] == 'o',
-                                  "Content should be 'eoo'") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "filter_ip_vowels_content",
+                                   ( (buffer->data[0] == 'e') &&
+                                     (buffer->data[1] == 'o') &&
+                                     (buffer->data[2] == 'o') ),
+                                   "Content should be 'eoo'");
 
         d_filter_chain_free(chain);
         d_text_buffer_free(buffer);
@@ -477,17 +507,20 @@ bool d_tests_text_buffer_filter_in_place(
     }
 
     // test 4: no matches -> buffer becomes empty
-    (void)d_text_buffer_new_from_string("bcdfg", &buffer);
+    (void)d_text_buffer_new_from_string("bcdfg",
+                                        &buffer);
     chain = build_where_chain(pred_is_vowel);
 
-    if (buffer && chain)
+    if ( (buffer) &&
+         (chain) )
     {
-        d_text_buffer_filter_in_place(buffer, chain);
+        d_text_buffer_filter_in_place(buffer,
+                                      chain);
 
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "filter_ip_no_match",
-                                  d_text_buffer_length(buffer) == 0,
-                                  "No matches should leave buffer empty") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "filter_ip_no_match",
+                                   d_text_buffer_length(buffer) == 0,
+                                   "No matches should leave buffer empty");
 
         d_filter_chain_free(chain);
         d_text_buffer_free(buffer);
@@ -517,57 +550,73 @@ bool d_tests_text_buffer_filter_in_place(
  *   - test 3: NULL out_indices
  *   - test 4: NULL out_count
  */
-static bool
+static
+bool
 d_internal_tests_text_buffer_filter_indices_part1(
     struct dj_test_suite* _suite
 )
 {
-    bool                    result;
-    struct dj_text_buffer*  buffer;
-    struct dj_filter_chain* chain;
-    dj_index*               indices;
-    size_t                  count;
-
-    result  = true;
-    indices = NULL;
-    count   = 0;
+    bool result = true;
 
     // test 1: NULL buffer
-    chain = build_where_chain(pred_is_uppercase);
+    struct dj_filter_chain* chain = build_where_chain(pred_is_uppercase);
+
+    dj_index* indices = NULL;
+    size_t    count   = 0;
 
     if (chain)
     {
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "filter_idx_null_buf",
-                                  d_container_code(d_text_buffer_filter_indices(NULL, chain, &indices, &count)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
-                                  "NULL buffer should return false") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "filter_idx_null_buf",
+                                   d_container_code(
+                                       d_text_buffer_filter_indices(NULL,
+                                                                    chain,
+                                                                    &indices,
+                                                                    &count)) ==
+                                   D_CONTAINER_STATUS_NULL_ARGUMENT,
+                                   "NULL buffer should return false");
 
         d_filter_chain_free(chain);
     }
 
+    struct dj_text_buffer* buffer = NULL;
+
     // test 2: NULL chain
-    (void)d_text_buffer_new_from_string("Hello", &buffer);
+    (void)d_text_buffer_new_from_string("Hello",
+                                        &buffer);
 
     if (buffer)
     {
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "filter_idx_null_chain",
-                                  d_container_code(d_text_buffer_filter_indices(buffer, NULL, &indices, &count)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
-                                  "NULL chain should return false") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "filter_idx_null_chain",
+                                   d_container_code(
+                                       d_text_buffer_filter_indices(buffer,
+                                                                    NULL,
+                                                                    &indices,
+                                                                    &count)) ==
+                                   D_CONTAINER_STATUS_NULL_ARGUMENT,
+                                   "NULL chain should return false");
 
         d_text_buffer_free(buffer);
     }
 
     // test 3: NULL out_indices
-    (void)d_text_buffer_new_from_string("Hello", &buffer);
+    (void)d_text_buffer_new_from_string("Hello",
+                                        &buffer);
     chain = build_where_chain(pred_is_uppercase);
 
-    if (buffer && chain)
+    if ( (buffer) &&
+         (chain) )
     {
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "filter_idx_null_out",
-                                  d_container_code(d_text_buffer_filter_indices(buffer, chain, NULL, &count)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
-                                  "NULL out_indices should return false") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "filter_idx_null_out",
+                                   d_container_code(
+                                       d_text_buffer_filter_indices(buffer,
+                                                                    chain,
+                                                                    NULL,
+                                                                    &count)) ==
+                                   D_CONTAINER_STATUS_NULL_ARGUMENT,
+                                   "NULL out_indices should return false");
 
         d_filter_chain_free(chain);
         d_text_buffer_free(buffer);
@@ -579,15 +628,22 @@ d_internal_tests_text_buffer_filter_indices_part1(
     }
 
     // test 4: NULL out_count
-    (void)d_text_buffer_new_from_string("Hello", &buffer);
+    (void)d_text_buffer_new_from_string("Hello",
+                                        &buffer);
     chain = build_where_chain(pred_is_uppercase);
 
-    if (buffer && chain)
+    if ( (buffer) &&
+         (chain) )
     {
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "filter_idx_null_count",
-                                  d_container_code(d_text_buffer_filter_indices(buffer, chain, &indices, NULL)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
-                                  "NULL out_count should return false") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "filter_idx_null_count",
+                                   d_container_code(
+                                       d_text_buffer_filter_indices(buffer,
+                                                                    chain,
+                                                                    &indices,
+                                                                    NULL)) ==
+                                   D_CONTAINER_STATUS_NULL_ARGUMENT,
+                                   "NULL out_count should return false");
 
         d_filter_chain_free(chain);
         d_text_buffer_free(buffer);
@@ -600,7 +656,6 @@ d_internal_tests_text_buffer_filter_indices_part1(
 
     return result;
 }
-
 
 /**
  * @brief Part 2 of d_tests_text_buffer_filter_indices.
@@ -616,51 +671,55 @@ d_internal_tests_text_buffer_filter_indices_part1(
  *   - test 5: correct indices returned
  *   - test 6: no matches -> count = 0
  */
-static bool
+static
+bool
 d_internal_tests_text_buffer_filter_indices_part2(
     struct dj_test_suite* _suite
 )
 {
-    bool                    result;
-    struct dj_text_buffer*  buffer;
-    struct dj_filter_chain* chain;
-    dj_index*               indices;
-    size_t                  count;
+    bool result = true;
 
-    result  = true;
-    indices = NULL;
-    count   = 0;
+    struct dj_text_buffer* buffer = NULL;
 
     // test 5: correct indices returned
     // "Hello World" -> uppercase at indices 0 ('H') and 6 ('W')
-    (void)d_text_buffer_new_from_string("Hello World", &buffer);
-    chain = build_where_chain(pred_is_uppercase);
-    indices = NULL;
-    count   = 0;
+    (void)d_text_buffer_new_from_string("Hello World",
+                                        &buffer);
+    struct dj_filter_chain* chain   = build_where_chain(pred_is_uppercase);
+    dj_index*               indices = NULL;
+    size_t                  count   = 0;
 
-    if (buffer && chain)
+    if ( (buffer) &&
+         (chain) )
     {
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "filter_idx_success",
-                                  d_container_ok(d_text_buffer_filter_indices(buffer, chain, &indices, &count)),
-                                  "Index retrieval should succeed") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "filter_idx_success",
+                                   d_container_ok(d_text_buffer_filter_indices(
+                                                      buffer,
+                                                      chain,
+                                                      &indices,
+                                                      &count)),
+                                   "Index retrieval should succeed");
 
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "filter_idx_count",
-                                  count == 2,
-                                  "Should find 2 uppercase indices") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "filter_idx_count",
+                                   count == 2,
+                                   "Should find 2 uppercase indices");
 
-        if (indices && count == 2)
+        if ( (indices) &&
+             (count == 2) )
         {
-            result = D_TEST_CHECK_MSG(_suite,
-                                      "filter_idx_first",
-                                      indices[0] == 0,
-                                      "First uppercase index should be 0 ('H')") && result;
+            result &= D_TEST_CHECK_MSG(
+                          _suite,
+                          "filter_idx_first",
+                          indices[0] == 0,
+                          "First uppercase index should be 0 ('H')");
 
-            result = D_TEST_CHECK_MSG(_suite,
-                                      "filter_idx_second",
-                                      indices[1] == 6,
-                                      "Second uppercase index should be 6 ('W')") && result;
+            result &= D_TEST_CHECK_MSG(
+                          _suite,
+                          "filter_idx_second",
+                          indices[1] == 6,
+                          "Second uppercase index should be 6 ('W')");
 
             free(indices);
             indices = NULL;
@@ -676,19 +735,24 @@ d_internal_tests_text_buffer_filter_indices_part2(
     }
 
     // test 6: no matches -> count = 0
-    (void)d_text_buffer_new_from_string("hello", &buffer);
+    (void)d_text_buffer_new_from_string("hello",
+                                        &buffer);
     chain = build_where_chain(pred_is_digit);
     indices = NULL;
     count   = 0;
 
-    if (buffer && chain)
+    if ( (buffer) &&
+         (chain) )
     {
-        d_text_buffer_filter_indices(buffer, chain, &indices, &count);
+        d_text_buffer_filter_indices(buffer,
+                                     chain,
+                                     &indices,
+                                     &count);
 
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "filter_idx_no_match",
-                                  count == 0,
-                                  "No matches should set count to 0") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "filter_idx_no_match",
+                                   count == 0,
+                                   "No matches should set count to 0");
 
         if (indices)
         {
@@ -707,7 +771,6 @@ d_internal_tests_text_buffer_filter_indices_part2(
     return result;
 }
 
-
 /*
 d_tests_text_buffer_filter_indices
   Tests the d_text_buffer_filter_indices function.
@@ -720,15 +783,16 @@ d_tests_text_buffer_filter_indices
   - out_count is set correctly
   - caller must free returned index array
 */
-bool d_tests_text_buffer_filter_indices(
+bool
+d_tests_text_buffer_filter_indices(
     struct dj_test_suite* _suite
 )
 {
-    bool result;
 
-    d_test_suite_test(_suite, "text_buffer_filter_indices");
+    d_test_suite_test(_suite,
+                      "text_buffer_filter_indices");
 
-    result = true;
+    bool result = true;
     result &= d_internal_tests_text_buffer_filter_indices_part1(_suite);
     result &= d_internal_tests_text_buffer_filter_indices_part2(_suite);
 
@@ -751,57 +815,61 @@ bool d_tests_text_buffer_filter_indices(
  *   - test 3: count vowels in "Hello World"
  *   - test 4: no matches
  */
-static bool
+static
+bool
 d_internal_tests_text_buffer_count_matching_part1(
     struct dj_test_suite* _suite
 )
 {
-    bool                    result;
-    struct dj_text_buffer*  buffer;
-    struct dj_filter_chain* chain;
-    size_t                  count;
-
-    result = true;
+    bool result = true;
 
     // test 1: NULL buffer
-    chain = build_where_chain(pred_is_uppercase);
+    struct dj_filter_chain* chain = build_where_chain(pred_is_uppercase);
 
     if (chain)
     {
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "count_match_null_buf",
-                                  d_text_buffer_count_matching(NULL, chain) == 0,
-                                  "NULL buffer should return 0") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "count_match_null_buf",
+                                   d_text_buffer_count_matching(NULL,
+                                                                chain) == 0,
+                                   "NULL buffer should return 0");
 
         d_filter_chain_free(chain);
     }
 
+    struct dj_text_buffer* buffer = NULL;
+
     // test 2: NULL chain
-    (void)d_text_buffer_new_from_string("Hello", &buffer);
+    (void)d_text_buffer_new_from_string("Hello",
+                                        &buffer);
 
     if (buffer)
     {
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "count_match_null_chain",
-                                  d_text_buffer_count_matching(buffer, NULL) == 0,
-                                  "NULL chain should return 0") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "count_match_null_chain",
+                                   d_text_buffer_count_matching(buffer,
+                                                                NULL) == 0,
+                                   "NULL chain should return 0");
 
         d_text_buffer_free(buffer);
     }
 
     // test 3: count vowels in "Hello World"
     // vowels: e, o, o -> 3
-    (void)d_text_buffer_new_from_string("Hello World", &buffer);
+    (void)d_text_buffer_new_from_string("Hello World",
+                                        &buffer);
     chain = build_where_chain(pred_is_vowel);
 
-    if (buffer && chain)
+    if ( (buffer) &&
+         (chain) )
     {
-        count = d_text_buffer_count_matching(buffer, chain);
+        size_t count = d_text_buffer_count_matching(buffer,
+                                                    chain);
 
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "count_match_vowels",
-                                  count == 3,
-                                  "Should count 3 vowels in 'Hello World'") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "count_match_vowels",
+                                   count == 3,
+                                   "Should count 3 vowels in 'Hello World'");
 
         d_filter_chain_free(chain);
         d_text_buffer_free(buffer);
@@ -813,15 +881,18 @@ d_internal_tests_text_buffer_count_matching_part1(
     }
 
     // test 4: no matches
-    (void)d_text_buffer_new_from_string("bcdfg", &buffer);
+    (void)d_text_buffer_new_from_string("bcdfg",
+                                        &buffer);
     chain = build_where_chain(pred_is_digit);
 
-    if (buffer && chain)
+    if ( (buffer) &&
+         (chain) )
     {
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "count_match_zero",
-                                  d_text_buffer_count_matching(buffer, chain) == 0,
-                                  "Should count 0 digits in 'bcdfg'") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "count_match_zero",
+                                   d_text_buffer_count_matching(buffer,
+                                                                chain) == 0,
+                                   "Should count 0 digits in 'bcdfg'");
 
         d_filter_chain_free(chain);
         d_text_buffer_free(buffer);
@@ -834,7 +905,6 @@ d_internal_tests_text_buffer_count_matching_part1(
 
     return result;
 }
-
 
 /**
  * @brief Part 2 of d_tests_text_buffer_count_matching.
@@ -850,27 +920,29 @@ d_internal_tests_text_buffer_count_matching_part1(
  *   - test 5: all match
  *   - test 6: empty buffer
  */
-static bool
+static
+bool
 d_internal_tests_text_buffer_count_matching_part2(
     struct dj_test_suite* _suite
 )
 {
-    bool                    result;
-    struct dj_text_buffer*  buffer;
-    struct dj_filter_chain* chain;
+    bool result = true;
 
-    result = true;
+    struct dj_text_buffer* buffer = NULL;
 
     // test 5: all match
-    (void)d_text_buffer_new_from_string("98765", &buffer);
-    chain = build_where_chain(pred_is_digit);
+    (void)d_text_buffer_new_from_string("98765",
+                                        &buffer);
+    struct dj_filter_chain* chain = build_where_chain(pred_is_digit);
 
-    if (buffer && chain)
+    if ( (buffer) &&
+         (chain) )
     {
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "count_match_all",
-                                  d_text_buffer_count_matching(buffer, chain) == 5,
-                                  "Should count 5 digits in '98765'") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "count_match_all",
+                                   d_text_buffer_count_matching(buffer,
+                                                                chain) == 5,
+                                   "Should count 5 digits in '98765'");
 
         d_filter_chain_free(chain);
         d_text_buffer_free(buffer);
@@ -885,12 +957,14 @@ d_internal_tests_text_buffer_count_matching_part2(
     (void)d_text_buffer_new_default_capacity(&buffer);
     chain = build_where_chain(pred_is_digit);
 
-    if (buffer && chain)
+    if ( (buffer) &&
+         (chain) )
     {
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "count_match_empty",
-                                  d_text_buffer_count_matching(buffer, chain) == 0,
-                                  "Empty buffer should count 0") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "count_match_empty",
+                                   d_text_buffer_count_matching(buffer,
+                                                                chain) == 0,
+                                   "Empty buffer should count 0");
 
         d_filter_chain_free(chain);
         d_text_buffer_free(buffer);
@@ -904,7 +978,6 @@ d_internal_tests_text_buffer_count_matching_part2(
     return result;
 }
 
-
 /*
 d_tests_text_buffer_count_matching
   Tests the d_text_buffer_count_matching function.
@@ -915,15 +988,16 @@ d_tests_text_buffer_count_matching
   - returns 0 when no characters match
   - returns full length when all characters match
 */
-bool d_tests_text_buffer_count_matching(
+bool
+d_tests_text_buffer_count_matching(
     struct dj_test_suite* _suite
 )
 {
-    bool result;
 
-    d_test_suite_test(_suite, "text_buffer_count_matching");
+    d_test_suite_test(_suite,
+                      "text_buffer_count_matching");
 
-    result = true;
+    bool result = true;
     result &= d_internal_tests_text_buffer_count_matching_part1(_suite);
     result &= d_internal_tests_text_buffer_count_matching_part2(_suite);
 
@@ -945,74 +1019,91 @@ bool d_tests_text_buffer_count_matching(
  *   - test 2: NULL chain
  *   - test 3: filter digits from mixed string
  */
-static bool
+static
+bool
 d_internal_tests_text_buffer_filter_chunked_part1(
     struct dj_test_suite* _suite
 )
 {
-    bool                    result;
-    struct dj_text_buffer*  buffer;
-    struct dj_text_buffer*  filtered;
-    struct dj_filter_chain* chain;
-    struct dj_text_buffer*  got_buffer;
-
-    result = true;
+    bool result = true;
 
     // test 1: NULL buffer
-    chain = build_where_chain(pred_is_digit);
+    struct dj_filter_chain* chain = build_where_chain(pred_is_digit);
+
+    struct dj_text_buffer* got_buffer = NULL;
 
     if (chain)
     {
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "filter_chunk_null_buf",
-                                  d_container_code(d_text_buffer_filter_chunked(NULL, chain, &got_buffer)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
-                                  "NULL buffer should return NULL") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "filter_chunk_null_buf",
+                                   d_container_code(
+                                       d_text_buffer_filter_chunked(
+                                           NULL,
+                                           chain,
+                                           &got_buffer)) ==
+                                   D_CONTAINER_STATUS_NULL_ARGUMENT,
+                                   "NULL buffer should return NULL");
 
         d_filter_chain_free(chain);
     }
 
+    struct dj_text_buffer* buffer = NULL;
+
     // test 2: NULL chain
-    (void)d_text_buffer_new_from_string("abc123", &buffer);
+    (void)d_text_buffer_new_from_string("abc123",
+                                        &buffer);
 
     if (buffer)
     {
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "filter_chunk_null_chain",
-                                  d_container_code(d_text_buffer_filter_chunked(buffer, NULL, &got_buffer)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
-                                  "NULL chain should return NULL") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "filter_chunk_null_chain",
+                                   d_container_code(
+                                       d_text_buffer_filter_chunked(
+                                           buffer,
+                                           NULL,
+                                           &got_buffer)) ==
+                                   D_CONTAINER_STATUS_NULL_ARGUMENT,
+                                   "NULL chain should return NULL");
 
         d_text_buffer_free(buffer);
     }
 
     // test 3: filter digits from mixed string
-    (void)d_text_buffer_new_from_string("abc123def456", &buffer);
+    (void)d_text_buffer_new_from_string("abc123def456",
+                                        &buffer);
     chain = build_where_chain(pred_is_digit);
 
-    if (buffer && chain)
-    {
-        (void)d_text_buffer_filter_chunked(buffer, chain, &filtered);
+    struct dj_text_buffer* filtered = NULL;
 
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "filter_chunk_not_null",
-                                  filtered != NULL,
-                                  "Chunked filter result should not be NULL") && result;
+    if ( (buffer) &&
+         (chain) )
+    {
+        (void)d_text_buffer_filter_chunked(buffer,
+                                           chain,
+                                           &filtered);
+
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "filter_chunk_not_null",
+                                   filtered != NULL,
+                                   "Chunked filter result should not be NULL");
 
         if (filtered)
         {
             // "abc123def456" digits: 1,2,3,4,5,6  -> 6 chars
-            result = D_TEST_CHECK_MSG(_suite,
-                                      "filter_chunk_total_len",
-                                      d_text_buffer_total_length(filtered) == 6,
-                                      "Total length should be 6 digits") && result;
+            result &= D_TEST_CHECK_MSG(_suite,
+                                       "filter_chunk_total_len",
+                                       d_text_buffer_total_length(
+                                           filtered) == 6,
+                                       "Total length should be 6 digits");
 
             d_text_buffer_free(filtered);
         }
 
         // test 4: original unchanged
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "filter_chunk_orig_unchanged",
-                                  d_text_buffer_length(buffer) == 12,
-                                  "Original buffer should remain length 12") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "filter_chunk_orig_unchanged",
+                                   d_text_buffer_length(buffer) == 12,
+                                   "Original buffer should remain length 12");
 
         d_filter_chain_free(chain);
         d_text_buffer_free(buffer);
@@ -1025,7 +1116,6 @@ d_internal_tests_text_buffer_filter_chunked_part1(
 
     return result;
 }
-
 
 /**
  * @brief Part 2 of d_tests_text_buffer_filter_chunked.
@@ -1041,37 +1131,43 @@ d_internal_tests_text_buffer_filter_chunked_part1(
  *   - test 5: all characters match
  *   - test 6: no matches
  */
-static bool
+static
+bool
 d_internal_tests_text_buffer_filter_chunked_part2(
     struct dj_test_suite* _suite
 )
 {
-    bool                    result;
-    struct dj_text_buffer*  buffer;
-    struct dj_text_buffer*  filtered;
-    struct dj_filter_chain* chain;
+    bool result = true;
 
-    result = true;
+    struct dj_text_buffer* buffer = NULL;
 
     // test 5: all characters match
-    (void)d_text_buffer_new_from_string("HELLO", &buffer);
-    chain = build_where_chain(pred_is_uppercase);
+    (void)d_text_buffer_new_from_string("HELLO",
+                                        &buffer);
+    struct dj_filter_chain* chain = build_where_chain(pred_is_uppercase);
 
-    if (buffer && chain)
+    struct dj_text_buffer* filtered = NULL;
+
+    if ( (buffer) &&
+         (chain) )
     {
-        (void)d_text_buffer_filter_chunked(buffer, chain, &filtered);
+        (void)d_text_buffer_filter_chunked(buffer,
+                                           chain,
+                                           &filtered);
 
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "filter_chunk_all_not_null",
-                                  filtered != NULL,
-                                  "All-match chunked filter should not return NULL") && result;
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "filter_chunk_all_not_null",
+                      filtered != NULL,
+                      "All-match chunked filter should not return NULL");
 
         if (filtered)
         {
-            result = D_TEST_CHECK_MSG(_suite,
-                                      "filter_chunk_all_len",
-                                      d_text_buffer_total_length(filtered) == 5,
-                                      "All-match total length should be 5") && result;
+            result &= D_TEST_CHECK_MSG(_suite,
+                                       "filter_chunk_all_len",
+                                       d_text_buffer_total_length(
+                                           filtered) == 5,
+                                       "All-match total length should be 5");
 
             d_text_buffer_free(filtered);
         }
@@ -1086,28 +1182,33 @@ d_internal_tests_text_buffer_filter_chunked_part2(
     }
 
     // test 6: no matches
-    (void)d_text_buffer_new_from_string("hello", &buffer);
+    (void)d_text_buffer_new_from_string("hello",
+                                        &buffer);
     chain = build_where_chain(pred_is_digit);
 
-    if (buffer && chain)
+    if ( (buffer) &&
+         (chain) )
     {
-        (void)d_text_buffer_filter_chunked(buffer, chain, &filtered);
+        (void)d_text_buffer_filter_chunked(buffer,
+                                           chain,
+                                           &filtered);
 
         if (filtered)
         {
-            result = D_TEST_CHECK_MSG(_suite,
-                                      "filter_chunk_no_match",
-                                      d_text_buffer_total_length(filtered) == 0,
-                                      "No matches should produce total length 0") && result;
+            result &= D_TEST_CHECK_MSG(
+                          _suite,
+                          "filter_chunk_no_match",
+                          d_text_buffer_total_length(filtered) == 0,
+                          "No matches should produce total length 0");
 
             d_text_buffer_free(filtered);
         }
         else
         {
-            result = D_TEST_CHECK_MSG(_suite,
-                                      "filter_chunk_no_match_null",
-                                      true,
-                                      "No matches may return NULL") && result;
+            result &= D_TEST_CHECK_MSG(_suite,
+                                       "filter_chunk_no_match_null",
+                                       true,
+                                       "No matches may return NULL");
         }
 
         d_filter_chain_free(chain);
@@ -1122,7 +1223,6 @@ d_internal_tests_text_buffer_filter_chunked_part2(
     return result;
 }
 
-
 /*
 d_tests_text_buffer_filter_chunked
   Tests the d_text_buffer_filter_chunked function.
@@ -1133,15 +1233,16 @@ d_tests_text_buffer_filter_chunked
   - original buffer unchanged
   - total length of returned buffer (primary + chunks) is correct
 */
-bool d_tests_text_buffer_filter_chunked(
+bool
+d_tests_text_buffer_filter_chunked(
     struct dj_test_suite* _suite
 )
 {
-    bool result;
 
-    d_test_suite_test(_suite, "text_buffer_filter_chunked");
+    d_test_suite_test(_suite,
+                      "text_buffer_filter_chunked");
 
-    result = true;
+    bool result = true;
     result &= d_internal_tests_text_buffer_filter_chunked_part1(_suite);
     result &= d_internal_tests_text_buffer_filter_chunked_part2(_suite);
 
@@ -1152,21 +1253,22 @@ bool d_tests_text_buffer_filter_chunked(
 d_tests_text_buffer_filter_all
   Aggregation function that runs all filter tests.
 */
-bool d_tests_text_buffer_filter_all(
+bool
+d_tests_text_buffer_filter_all(
     struct dj_test_suite* _suite
 )
 {
-    bool result;
 
-    d_test_suite_block(_suite, "text_buffer_filter_all");
+    d_test_suite_block(_suite,
+                       "text_buffer_filter_all");
 
-    result = true;
+    bool result = true;
 
-    result = d_tests_text_buffer_filter(_suite) && result;
-    result = d_tests_text_buffer_filter_in_place(_suite) && result;
-    result = d_tests_text_buffer_filter_indices(_suite) && result;
-    result = d_tests_text_buffer_count_matching(_suite) && result;
-    result = d_tests_text_buffer_filter_chunked(_suite) && result;
+    result &= d_tests_text_buffer_filter(_suite);
+    result &= d_tests_text_buffer_filter_in_place(_suite);
+    result &= d_tests_text_buffer_filter_indices(_suite);
+    result &= d_tests_text_buffer_count_matching(_suite);
+    result &= d_tests_text_buffer_filter_chunked(_suite);
 
     return result;
 }

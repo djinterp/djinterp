@@ -39,6 +39,10 @@
 * "container" (section 4 holds its rows): d_log_code_find("container", 9u,
 * (int32_t)d_container_code(s)).
 *
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
 * CONFIGURATION
 * -------------
 *   D_CFG_CONTAINER_STRICT_STATUS (cfg_container.h, default 0): when 1,
@@ -55,7 +59,7 @@
 * path:      /inc/djinterp/c/container/container_codes.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.27
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -63,22 +67,31 @@ TABLE OF CONTENTS
 =================
 1.  THE CODES
     ---------
+    1.  dj_container_status
 2.  THE STATUS TYPE
     ---------------
+    1.  dj_container_status_t
+    2.  dj_container_status_t
+    3.  d_container_status_of
+    4.  d_container_code
 3.  THE CHECKS
     ----------
+    1.  d_container_failed
+    2.  d_container_ok
+    3.  d_container_yes
 4.  THE LOG'S ROWS
     --------------
-    1.  D_CONTAINER_LOG_CODES
+    1.  The D_CONTAINER_LOG_CODES
+         1.  D_CONTAINER_LOG_CODES
 */
 
-#ifndef DJINTERP_C_CONTAINER_CONTAINER_CODES_H
-#define DJINTERP_C_CONTAINER_CONTAINER_CODES_H 1
+#ifndef DJINTERP_C_CONTAINER_CODES_H
+#define DJINTERP_C_CONTAINER_CODES_H 1
 
 // std
 #include <stdbool.h>  // bool
 // djinterp
-#include "../djinterp.h"                               // framework root
+#include "../djinterp.h"                             // framework root
 #include "../../config/c/container/cfg_container.h"  // D_CFG_CONTAINER_*
 
 
@@ -89,6 +102,8 @@ D_EXTERN_C_BEGIN
 // 1.  THE CODES
 //==============================================================================
 
+
+// 1.1
 // dj_container_status
 //   enum: the codes. Each value is its number in the container module's code
 // table, sign and all. 0 has no row there, nor has D_CONTAINER_STATUS_NO: a
@@ -140,8 +155,10 @@ enum dj_container_status
 // 2.  THE STATUS TYPE
 //==============================================================================
 
+
 #if D_CFG_CONTAINER_STRICT_STATUS
 
+// 2.1
 // dj_container_status_t
 //   type: in the strict build, a one-member struct, so that only the checks
 // below read it.
@@ -152,25 +169,31 @@ typedef struct dj_container_status_strict
 
 #else
 
+// 2.2
 // dj_container_status_t
 //   type: what every container function that can fail returns: the enum.
 typedef enum dj_container_status dj_container_status_t;
 
 #endif  // D_CFG_CONTAINER_STRICT_STATUS
 
-// d_container_status_of
-//   function: the status that carries _code. A container returns its codes
-// through this, so that its sources compile in the strict build too.
-D_INLINE dj_container_status_t
-d_container_status_of
-(
+// 2.3
+/**
+ * @brief The status that carries _code.
+ *
+ * @note A container returns its codes through this, so that its sources compile
+ *       in the strict build too.
+ *
+ * @param[in] _code  the code.
+ * @return the status.
+ */
+D_INLINE
+dj_container_status_t
+d_container_status_of(
     enum dj_container_status _code
 )
 {
 #if D_CFG_CONTAINER_STRICT_STATUS
-    dj_container_status_t status;
-
-    status.code = _code;
+    dj_container_status_t status = { _code };
 
     return status;
 #else
@@ -178,12 +201,16 @@ d_container_status_of
 #endif
 }
 
-// d_container_code
-//   function: the code a status carries, to compare with one code or to
-// switch on.
-D_INLINE enum dj_container_status
-d_container_code
-(
+// 2.4
+/**
+ * @brief The code a status carries, to compare with one code or to switch on.
+ *
+ * @param[in] _status  the status.
+ * @return the code.
+ */
+D_INLINE
+enum dj_container_status
+d_container_code(
     dj_container_status_t _status
 )
 {
@@ -199,34 +226,50 @@ d_container_code
 // 3.  THE CHECKS
 //==============================================================================
 
-// d_container_failed
-//   function: whether the call failed: a positive code.
-D_INLINE bool
-d_container_failed
-(
+
+// 3.1
+/**
+ * @brief Whether the call failed: a positive code.
+ *
+ * @param[in] _status  the status.
+ * @return `true` if the code is positive.
+ */
+D_INLINE
+bool
+d_container_failed(
     dj_container_status_t _status
 )
 {
     return (d_container_code(_status) > 0);
 }
 
-// d_container_ok
-//   function: whether the call succeeded, with or without a note: 0 or a
-// negative code.
-D_INLINE bool
-d_container_ok
-(
+// 3.2
+/**
+ * @brief Whether the call succeeded, with or without a note: 0 or a negative
+ *        code.
+ *
+ * @param[in] _status  the status.
+ * @return `true` if the code is 0 or negative.
+ */
+D_INLINE
+bool
+d_container_ok(
     dj_container_status_t _status
 )
 {
     return (d_container_code(_status) <= 0);
 }
 
-// d_container_yes
-//   function: whether a predicate said yes, or a find found: exactly 0.
-D_INLINE bool
-d_container_yes
-(
+// 3.3
+/**
+ * @brief Whether a predicate said yes, or a find found: exactly 0.
+ *
+ * @param[in] _status  the status.
+ * @return `true` if the code is D_CONTAINER_STATUS_OK.
+ */
+D_INLINE
+bool
+d_container_yes(
     dj_container_status_t _status
 )
 {
@@ -238,8 +281,10 @@ d_container_yes
 // 4.  THE LOG'S ROWS
 //==============================================================================
 
-// 4.1    D_CONTAINER_LOG_CODES
+
+// 4.1    The D_CONTAINER_LOG_CODES
 //------------------------------------------------------------------------------
+// 4.1.1
 // D_CONTAINER_LOG_CODES
 //   table: the module "container", a row a code, numbered as the enum
 // numbers it (log.h, 2.4). The containers are below the log and never log
@@ -288,13 +333,11 @@ d_container_yes
       "{?operation}{operation}: {/}a path or a tree is too deep",              \
       (operation))                                                             \
     X(m, 11, lock, SYNC_BUSY, FAILED,                                          \
-      "{?operation}{operation}: {/}a lock could not be taken", (operation))   \
+      "{?operation}{operation}: {/}a lock could not be taken", (operation))    \
     X(m, 12, io, IO_FAILED, FAILED,                                            \
       "{?operation}{operation}: {/}the file system refused an operation",      \
       (operation))
 
-
 D_EXTERN_C_END
 
-
-#endif  // DJINTERP_C_CONTAINER_CONTAINER_CODES_H
+#endif  // DJINTERP_C_CONTAINER_CODES_H

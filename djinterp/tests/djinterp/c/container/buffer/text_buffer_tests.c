@@ -5,10 +5,10 @@
 * path:      /tests/djinterp/c/container/buffer/text_buffer_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
+#include "./text_buffer_tests.h"  // corresponding header
 // djinterp
-#include "./text_buffer_tests.h"
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
 
@@ -30,7 +30,8 @@ d_tests_text_buffer_run_all
   - Conversion functions
   - Memory management functions
 */
-bool d_tests_text_buffer_run_all(
+bool
+d_tests_text_buffer_run_all(
     struct dj_test_suite* _suite
 )
 {

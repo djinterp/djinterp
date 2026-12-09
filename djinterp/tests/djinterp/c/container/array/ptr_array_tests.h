@@ -10,142 +10,199 @@
 * path:      /tests/djinterp/c/container/array/ptr_array_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.01.31
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_PTR_ARRAY_
 #define DJINTERP_TESTS_PTR_ARRAY_ 1
 
 // std
-#include <stddef.h>
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // fixed-width integers
-#include <stdlib.h>
+#include <stddef.h>  // NULL, size_t (the suite's)
+#include <stdlib.h>  // NULL, size_t, free (the suite's)
 // djinterp
-#include "../../../../../inc/djinterp/c/container/array/ptr_array.h"
-#include "../../../../../inc/djinterp/c/string_fn.h"
-#include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../../inc/djinterp/c/container/array/ptr_array.h"  // dj_ptr_array (the suite's)
+#include "../../../../../inc/djinterp/modules/test/c/test_suite.h"    // DTest's C face
+// re_std
+#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // fixed-width integers
 
 
-/******************************************************************************
- * I. CONSTRUCTOR FUNCTION TESTS
- *****************************************************************************/
-bool d_tests_ptr_array_new(
+//==============================================================================
+// 1.  CONSTRUCTOR FUNCTION TESTS
+//==============================================================================
+
+bool
+d_tests_ptr_array_new(
     struct dj_test_suite* _suite
 );
-bool d_tests_ptr_array_new_default_size(
+
+bool
+d_tests_ptr_array_new_default_size(
     struct dj_test_suite* _suite
 );
-bool d_tests_ptr_array_new_from_arr(
+
+bool
+d_tests_ptr_array_new_from_arr(
     struct dj_test_suite* _suite
 );
-bool d_tests_ptr_array_new_from_args(
+
+bool
+d_tests_ptr_array_new_from_args(
     struct dj_test_suite* _suite
 );
-bool d_tests_ptr_array_new_copy(
+
+bool
+d_tests_ptr_array_new_copy(
     struct dj_test_suite* _suite
 );
-bool d_tests_ptr_array_new_merge(
+
+bool
+d_tests_ptr_array_new_merge(
     struct dj_test_suite* _suite
 );
-bool d_tests_ptr_array_new_slice(
+
+bool
+d_tests_ptr_array_new_slice(
     struct dj_test_suite* _suite
 );
-bool d_tests_ptr_array_new_slice_through(
+
+bool
+d_tests_ptr_array_new_slice_through(
     struct dj_test_suite* _suite
 );
 
 // I.   aggregation function
-bool d_tests_ptr_array_constructor_all(
+bool
+d_tests_ptr_array_constructor_all(
     struct dj_test_suite* _suite
 );
 
+//==============================================================================
+// 2.  ELEMENT MANIPULATION FUNCTION TESTS
+//==============================================================================
 
-/******************************************************************************
- * II. ELEMENT MANIPULATION FUNCTION TESTS
- *****************************************************************************/
-bool d_tests_ptr_array_append_element(
+bool
+d_tests_ptr_array_append_element(
     struct dj_test_suite* _suite
 );
-bool d_tests_ptr_array_append_elements(
+
+bool
+d_tests_ptr_array_append_elements(
     struct dj_test_suite* _suite
 );
-bool d_tests_ptr_array_append_array(
+
+bool
+d_tests_ptr_array_append_array(
     struct dj_test_suite* _suite
 );
-bool d_tests_ptr_array_contains(
+
+bool
+d_tests_ptr_array_contains(
     struct dj_test_suite* _suite
 );
-bool d_tests_ptr_array_fill(
+
+bool
+d_tests_ptr_array_fill(
     struct dj_test_suite* _suite
 );
-bool d_tests_ptr_array_find(
+
+bool
+d_tests_ptr_array_find(
     struct dj_test_suite* _suite
 );
-bool d_tests_ptr_array_insert_element(
+
+bool
+d_tests_ptr_array_insert_element(
     struct dj_test_suite* _suite
 );
-bool d_tests_ptr_array_insert_elements(
+
+bool
+d_tests_ptr_array_insert_elements(
     struct dj_test_suite* _suite
 );
-bool d_tests_ptr_array_insert_array(
+
+bool
+d_tests_ptr_array_insert_array(
     struct dj_test_suite* _suite
 );
-bool d_tests_ptr_array_is_empty(
+
+bool
+d_tests_ptr_array_is_empty(
     struct dj_test_suite* _suite
 );
-bool d_tests_ptr_array_prepend_element(
+
+bool
+d_tests_ptr_array_prepend_element(
     struct dj_test_suite* _suite
 );
-bool d_tests_ptr_array_prepend_elements(
+
+bool
+d_tests_ptr_array_prepend_elements(
     struct dj_test_suite* _suite
 );
-bool d_tests_ptr_array_prepend_array(
+
+bool
+d_tests_ptr_array_prepend_array(
     struct dj_test_suite* _suite
 );
-bool d_tests_ptr_array_reverse(
+
+bool
+d_tests_ptr_array_reverse(
     struct dj_test_suite* _suite
 );
-bool d_tests_ptr_array_resize_amount(
+
+bool
+d_tests_ptr_array_resize_amount(
     struct dj_test_suite* _suite
 );
-bool d_tests_ptr_array_resize_factor(
+
+bool
+d_tests_ptr_array_resize_factor(
     struct dj_test_suite* _suite
 );
-bool d_tests_ptr_array_sort(
+
+bool
+d_tests_ptr_array_sort(
     struct dj_test_suite* _suite
 );
 
 // II.  aggregation function
-bool d_tests_ptr_array_element_all(
+bool
+d_tests_ptr_array_element_all(
     struct dj_test_suite* _suite
 );
 
+//==============================================================================
+// 3.  DESTRUCTOR FUNCTION TESTS
+//==============================================================================
 
-/******************************************************************************
- * III. DESTRUCTOR FUNCTION TESTS
- *****************************************************************************/
-bool d_tests_ptr_array_free(
+bool
+d_tests_ptr_array_free(
     struct dj_test_suite* _suite
 );
-bool d_tests_ptr_array_deep_free(
+
+bool
+d_tests_ptr_array_deep_free(
     struct dj_test_suite* _suite
 );
 
 // III. aggregation function
-bool d_tests_ptr_array_destructor_all(
-    struct dj_test_suite* _suite
-);
-bool d_tests_ptr_array_storage_all(
-    struct dj_test_suite* _suite
-);
-
-
-/******************************************************************************
- * MODULE-LEVEL AGGREGATION
- *****************************************************************************/
-bool d_tests_ptr_array_run_all(
+bool
+d_tests_ptr_array_destructor_all(
     struct dj_test_suite* _suite
 );
 
+bool
+d_tests_ptr_array_storage_all(
+    struct dj_test_suite* _suite
+);
+
+//==============================================================================
+// 4.  MODULE-LEVEL AGGREGATION
+//==============================================================================
+
+bool
+d_tests_ptr_array_run_all(
+    struct dj_test_suite* _suite
+);
 
 #endif  // DJINTERP_TESTS_PTR_ARRAY_

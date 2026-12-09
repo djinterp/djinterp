@@ -5,10 +5,10 @@
 * path:      /tests/djinterp/c/container/vector/vector_common_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.25
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
+#include "./vector_common_tests.h"  // corresponding header
 // djinterp
-#include "./vector_common_tests.h"
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
 
@@ -26,24 +26,24 @@ d_tests_vector_common_run_all
   - Utility functions
   - Cleanup functions
 */
-bool d_tests_vector_common_run_all(
+bool
+d_tests_vector_common_run_all(
     struct dj_test_suite* _suite
 )
 {
-    bool result;
 
-    result = true;
+    bool result = true;
 
     // run all test categories
-    result = d_tests_vector_common_init_all(_suite) && result;
-    result = d_tests_vector_common_capacity_all(_suite) && result;
-    result = d_tests_vector_common_element_all(_suite) && result;
-    result = d_tests_vector_common_append_all(_suite) && result;
-    result = d_tests_vector_common_resize_all(_suite) && result;
-    result = d_tests_vector_common_access_all(_suite) && result;
-    result = d_tests_vector_common_query_all(_suite) && result;
-    result = d_tests_vector_common_utility_all(_suite) && result;
-    result = d_tests_vector_common_cleanup_all(_suite) && result;
+    result &= d_tests_vector_common_init_all(_suite);
+    result &= d_tests_vector_common_capacity_all(_suite);
+    result &= d_tests_vector_common_element_all(_suite);
+    result &= d_tests_vector_common_append_all(_suite);
+    result &= d_tests_vector_common_resize_all(_suite);
+    result &= d_tests_vector_common_access_all(_suite);
+    result &= d_tests_vector_common_query_all(_suite);
+    result &= d_tests_vector_common_utility_all(_suite);
+    result &= d_tests_vector_common_cleanup_all(_suite);
 
     return result;
 }

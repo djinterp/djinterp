@@ -10,11 +10,11 @@
 * path:      /tests/djinterp/c/container/array/ptr_array_tests_storage.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.28
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 // djinterp
-#include "./ptr_array_tests.h"
+#include "./ptr_array_tests.h"  // d_tests_ptr_array_storage_all
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
 
@@ -45,45 +45,73 @@
             "storage changed the answer");                                    \
     } while (0)
 
-
 /*
 d_tests_ptr_array_without_storage
   Tests that a pointer array made with a size of 0 answers every call as an
 empty one with room does, and that an insert at the end position appends.
 */
-bool d_tests_ptr_array_without_storage(
+bool
+d_tests_ptr_array_without_storage(
     struct dj_test_suite* _suite
 )
 {
     bool        test_result = true;
     int         x           = 5;
     const void* px[2]       = { &x, &x };
-    size_t      i;
 
-    d_test_suite_test(_suite, "ptr_array_without_storage");
+    d_test_suite_test(_suite,
+                      "ptr_array_without_storage");
 
-    D_TESTS_PTR_ARRAY_BOTH("append_element", D_CONTAINER_STATUS_OK,
-                           d_ptr_array_append_element(v, &x));
-    D_TESTS_PTR_ARRAY_BOTH("append_elements", D_CONTAINER_STATUS_OK,
-                           d_ptr_array_append_elements(v, px, 2));
-    D_TESTS_PTR_ARRAY_BOTH("insert_element_at_end", D_CONTAINER_STATUS_OK,
-                           d_ptr_array_insert_element(v, &x, 0));
-    D_TESTS_PTR_ARRAY_BOTH("insert_elements_at_end", D_CONTAINER_STATUS_OK,
-                           d_ptr_array_insert_elements(v, px, 2, 0));
-    D_TESTS_PTR_ARRAY_BOTH("prepend_element", D_CONTAINER_STATUS_OK,
-                           d_ptr_array_prepend_element(v, &x));
-    D_TESTS_PTR_ARRAY_BOTH("contains", D_CONTAINER_STATUS_NO,
-                           d_ptr_array_contains(v, &x));
-    D_TESTS_PTR_ARRAY_BOTH("find", D_CONTAINER_STATUS_NO,
-                           d_ptr_array_find(v, &x, &i));
-    D_TESTS_PTR_ARRAY_BOTH("is_empty", D_CONTAINER_STATUS_OK,
+    D_TESTS_PTR_ARRAY_BOTH("append_element",
+                           D_CONTAINER_STATUS_OK,
+                           d_ptr_array_append_element(v,
+                                                      &x));
+    D_TESTS_PTR_ARRAY_BOTH("append_elements",
+                           D_CONTAINER_STATUS_OK,
+                           d_ptr_array_append_elements(v,
+                                                       px,
+                                                       2));
+    D_TESTS_PTR_ARRAY_BOTH("insert_element_at_end",
+                           D_CONTAINER_STATUS_OK,
+                           d_ptr_array_insert_element(v,
+                                                      &x,
+                                                      0));
+    D_TESTS_PTR_ARRAY_BOTH("insert_elements_at_end",
+                           D_CONTAINER_STATUS_OK,
+                           d_ptr_array_insert_elements(v,
+                                                       px,
+                                                       2,
+                                                       0));
+    D_TESTS_PTR_ARRAY_BOTH("prepend_element",
+                           D_CONTAINER_STATUS_OK,
+                           d_ptr_array_prepend_element(v,
+                                                       &x));
+    D_TESTS_PTR_ARRAY_BOTH("contains",
+                           D_CONTAINER_STATUS_NO,
+                           d_ptr_array_contains(v,
+                                                &x));
+
+    size_t i = 0;
+
+    D_TESTS_PTR_ARRAY_BOTH("find",
+                           D_CONTAINER_STATUS_NO,
+                           d_ptr_array_find(v,
+                                            &x,
+                                            &i));
+    D_TESTS_PTR_ARRAY_BOTH("is_empty",
+                           D_CONTAINER_STATUS_OK,
                            d_ptr_array_is_empty(v));
-    D_TESTS_PTR_ARRAY_BOTH("fill", D_CONTAINER_STATUS_OK,
-                           d_ptr_array_fill(v, &x));
-    D_TESTS_PTR_ARRAY_BOTH("reverse", D_CONTAINER_STATUS_OK,
+    D_TESTS_PTR_ARRAY_BOTH("fill",
+                           D_CONTAINER_STATUS_OK,
+                           d_ptr_array_fill(v,
+                                            &x));
+    D_TESTS_PTR_ARRAY_BOTH("reverse",
+                           D_CONTAINER_STATUS_OK,
                            d_ptr_array_reverse(v));
-    D_TESTS_PTR_ARRAY_BOTH("resize_amount", D_CONTAINER_STATUS_OK,
-                           d_ptr_array_resize_amount(v, 2));
+    D_TESTS_PTR_ARRAY_BOTH("resize_amount",
+                           D_CONTAINER_STATUS_OK,
+                           d_ptr_array_resize_amount(v,
+                                                     2));
 
     return test_result;
 }
@@ -92,7 +120,8 @@ bool d_tests_ptr_array_without_storage(
 d_tests_ptr_array_storage_all
   Runs the storage tests.
 */
-bool d_tests_ptr_array_storage_all(
+bool
+d_tests_ptr_array_storage_all(
     struct dj_test_suite* _suite
 )
 {

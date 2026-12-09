@@ -5,15 +5,15 @@
 * path:      /tests/djinterp/c/container/array/array_filter_tests_fixtures.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.20
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // djinterp
-#include "array_filter_tests.h"
+#include "./array_filter_tests.h"  // d_test_af_fill_sequential
 
 
-/******************************************************************************
- * TEST FIXTURE HELPERS
- *****************************************************************************/
+//==============================================================================
+// 1.  TEST FIXTURE HELPERS
+//==============================================================================
 
 /*
 d_test_af_fill_sequential
@@ -25,26 +25,24 @@ Parameter(s):
 Return:
   none.
 */
-void d_test_af_fill_sequential(
+void
+d_test_af_fill_sequential(
     int*   _arr,
     size_t _count
 )
 {
-    size_t i;
-
     if (!_arr)
     {
         return;
     }
 
-    for (i = 0; i < _count; ++i)
+    for (size_t i = 0; i < _count; ++i)
     {
         _arr[i] = (int)i;
     }
 
     return;
 }
-
 
 /*
 d_test_af_fill_with_duplicates
@@ -58,30 +56,28 @@ Parameter(s):
 Return:
   none.
 */
-void d_test_af_fill_with_duplicates(
+void
+d_test_af_fill_with_duplicates(
     int*   _arr,
     size_t _count
 )
 {
     static const int pattern[] = { 3, 1, 4, 1, 5, 9, 2, 6, 5, 3 };
-    size_t           pattern_len;
-    size_t           i;
 
     if (!_arr)
     {
         return;
     }
 
-    pattern_len = sizeof(pattern) / sizeof(pattern[0]);
+    size_t pattern_len = sizeof(pattern) / sizeof(pattern[0]);
 
-    for (i = 0; i < _count; ++i)
+    for (size_t i = 0; i < _count; ++i)
     {
         _arr[i] = (i < pattern_len) ? pattern[i] : 0;
     }
 
     return;
 }
-
 
 /*
 d_test_af_is_even
@@ -93,7 +89,8 @@ Parameter(s):
 Return:
   true if *_element is divisible by 2, false otherwise.
 */
-bool d_test_af_is_even(
+bool
+d_test_af_is_even(
     const void* _element,
     void*       _context
 )
@@ -108,7 +105,6 @@ bool d_test_af_is_even(
     return (*(const int*)_element % 2) == 0;
 }
 
-
 /*
 d_test_af_is_positive
   Predicate: returns true if the int element is strictly positive.
@@ -119,7 +115,8 @@ Parameter(s):
 Return:
   true if *_element > 0, false otherwise.
 */
-bool d_test_af_is_positive(
+bool
+d_test_af_is_positive(
     const void* _element,
     void*       _context
 )
@@ -134,7 +131,6 @@ bool d_test_af_is_positive(
     return *(const int*)_element > 0;
 }
 
-
 /*
 d_test_af_is_greater_than
   Predicate: returns true if the int element is greater than the
@@ -146,7 +142,8 @@ Parameter(s):
 Return:
   true if *_element > *(int*)_context, false otherwise.
 */
-bool d_test_af_is_greater_than(
+bool
+d_test_af_is_greater_than(
     const void* _element,
     void*       _context
 )
@@ -160,7 +157,6 @@ bool d_test_af_is_greater_than(
     return *(const int*)_element > *(const int*)_context;
 }
 
-
 /*
 d_test_af_always_true
   Predicate: returns true for any element.
@@ -171,7 +167,8 @@ Parameter(s):
 Return:
   true.
 */
-bool d_test_af_always_true(
+bool
+d_test_af_always_true(
     const void* _element,
     void*       _context
 )
@@ -181,7 +178,6 @@ bool d_test_af_always_true(
 
     return true;
 }
-
 
 /*
 d_test_af_always_false
@@ -193,7 +189,8 @@ Parameter(s):
 Return:
   false.
 */
-bool d_test_af_always_false(
+bool
+d_test_af_always_false(
     const void* _element,
     void*       _context
 )
@@ -203,7 +200,6 @@ bool d_test_af_always_false(
 
     return false;
 }
-
 
 /*
 d_test_af_compare_int
@@ -216,14 +212,13 @@ Parameter(s):
 Return:
   negative if *_a < *_b, 0 if equal, positive if *_a > *_b.
 */
-int d_test_af_compare_int(
+int
+d_test_af_compare_int(
     const void* _a,
     const void* _b,
     void*       _context
 )
 {
-    int va;
-    int vb;
 
     (void)_context;
 
@@ -233,8 +228,8 @@ int d_test_af_compare_int(
         return 0;
     }
 
-    va = *(const int*)_a;
-    vb = *(const int*)_b;
+    int va = *(const int*)_a;
+    int vb = *(const int*)_b;
 
     if (va < vb)
     {

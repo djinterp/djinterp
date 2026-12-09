@@ -14,17 +14,16 @@
 * path:      /tests/djinterp/c/container/array/array_common_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.10.25
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
-
+#include "./array_common_tests.h"  // corresponding header
 // djinterp
-#include "./array_common_tests.h"
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
 
-/******************************************************************************
- * HELPER FUNCTIONS
- *****************************************************************************/
+//==============================================================================
+// 1.  HELPER FUNCTIONS
+//==============================================================================
 
 /*
 d_test_init_from_args_wrapper
@@ -43,7 +42,8 @@ Return:
   - true, if initialization was successful, or
   - false, if memory allocation failed.
 */
-bool d_test_init_from_args_wrapper(
+bool
+d_test_init_from_args_wrapper(
     void**  _elements,
     size_t* _count,
     size_t  _element_size,
@@ -52,15 +52,15 @@ bool d_test_init_from_args_wrapper(
 )
 {
     va_list args;
-    bool    result;
 
-    va_start(args, _arg_count);
+    va_start(args,
+             _arg_count);
 
-    result = d_container_ok(d_array_common_init_from_args(_elements,
-                                           _count,
-                                           _element_size,
-                                           _arg_count,
-                                           args));
+    bool result = d_container_ok(d_array_common_init_from_args(_elements,
+                                                               _count,
+                                                               _element_size,
+                                                               _arg_count,
+                                                               args));
     va_end(args);
 
     return result;
@@ -79,17 +79,16 @@ Return:
   - zero if *_a == *_b
   - positive value if *_a > *_b
 */
-int d_test_int_comparator(
+int
+d_test_int_comparator(
     const void* _a,
     const void* _b
 )
 {
-    int ia;
-    int ib;
 
     // extract integer values from void pointers
-    ia = *(const int*)_a;
-    ib = *(const int*)_b;
+    int ia = *(const int*)_a;
+    int ib = *(const int*)_b;
 
     // standard three-way comparison
     if (ia < ib)
@@ -115,7 +114,8 @@ Parameter(s):
 Return:
   none.
 */
-void d_test_free_int_ptr(
+void
+d_test_free_int_ptr(
     void* _ptr
 )
 {
@@ -141,14 +141,13 @@ Return:
   - true, if all elements match, or
   - false, if any element differs or parameters are invalid.
 */
-bool d_test_verify_array_contents(
+bool
+d_test_verify_array_contents(
     const int* _array,
     size_t     _count,
     const int* _expected
 )
 {
-    size_t i;
-
     // validate parameters
     if ( (!_array)    ||
          (!_expected) ||
@@ -158,7 +157,7 @@ bool d_test_verify_array_contents(
     }
 
     // compare each element
-    for (i = 0; i < _count; i++)
+    for (size_t i = 0; i < _count; i++)
     {
         if (_array[i] != _expected[i])
         {
@@ -183,14 +182,13 @@ Return:
   - true, if array is correctly reversed, or
   - false, if reversal is incorrect or parameters are invalid.
 */
-bool d_test_verify_array_reversed(
+bool
+d_test_verify_array_reversed(
     const int* _array,
     size_t     _count,
     const int* _original
 )
 {
-    size_t i;
-
     // validate parameters
     if ( (!_array)    ||
          (!_original) ||
@@ -200,7 +198,7 @@ bool d_test_verify_array_reversed(
     }
 
     // verify reversed order
-    for (i = 0; i < _count; i++)
+    for (size_t i = 0; i < _count; i++)
     {
         if (_array[i] != _original[_count - 1 - i])
         {
@@ -211,10 +209,9 @@ bool d_test_verify_array_reversed(
     return true;
 }
 
-
-/******************************************************************************
- * COMPREHENSIVE TEST SUITE RUNNERS
- *****************************************************************************/
+//==============================================================================
+// 2.  COMPREHENSIVE TEST SUITE RUNNERS
+//==============================================================================
 
 /*
 d_tests_array_common_all
@@ -228,7 +225,8 @@ Return:
   - true, if all tests passed, or
   - false, if any test failed.
 */
-bool d_tests_array_common_all(
+bool
+d_tests_array_common_all(
     struct dj_test_suite* _suite
 )
 {
@@ -252,7 +250,8 @@ Return:
   - true, if all tests passed, or
   - false, if any test failed.
 */
-bool d_tests_array_common_all_extended(
+bool
+d_tests_array_common_all_extended(
     struct dj_test_suite* _suite
 )
 {
@@ -273,7 +272,8 @@ Return:
   - true, if all tests passed, or
   - false, if any test failed.
 */
-bool d_tests_array_common_run_all(
+bool
+d_tests_array_common_run_all(
     struct dj_test_suite* _suite
 )
 {

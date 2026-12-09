@@ -5,10 +5,10 @@
 * path:      /tests/djinterp/c/container/vector/vector_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.25
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
+#include "./vector_tests.h"  // corresponding header
 // djinterp
-#include "./vector_tests.h"
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
 
@@ -27,26 +27,26 @@ d_tests_vector_run_all
   - Utility functions
   - Destructor functions
 */
-bool d_tests_vector_run_all(
+bool
+d_tests_vector_run_all(
     struct dj_test_suite* _suite
 )
 {
-    bool result;
 
-    result = true;
+    bool result = true;
 
     // run all test categories
-    result = d_tests_vector_constructor_all(_suite) && result;
-    result = d_tests_vector_capacity_all(_suite) && result;
-    result = d_tests_vector_element_all(_suite) && result;
-    result = d_tests_vector_append_all(_suite) && result;
-    result = d_tests_vector_resize_all(_suite) && result;
-    result = d_tests_vector_access_all(_suite) && result;
-    result = d_tests_vector_query_all(_suite) && result;
-    result = d_tests_vector_search_all(_suite) && result;
-    result = d_tests_vector_utility_all(_suite) && result;
-    result = d_tests_vector_storage_all(_suite) && result;
-    result = d_tests_vector_destructor_all(_suite) && result;
+    result &= d_tests_vector_constructor_all(_suite);
+    result &= d_tests_vector_capacity_all(_suite);
+    result &= d_tests_vector_element_all(_suite);
+    result &= d_tests_vector_append_all(_suite);
+    result &= d_tests_vector_resize_all(_suite);
+    result &= d_tests_vector_access_all(_suite);
+    result &= d_tests_vector_query_all(_suite);
+    result &= d_tests_vector_search_all(_suite);
+    result &= d_tests_vector_utility_all(_suite);
+    result &= d_tests_vector_storage_all(_suite);
+    result &= d_tests_vector_destructor_all(_suite);
 
     return result;
 }

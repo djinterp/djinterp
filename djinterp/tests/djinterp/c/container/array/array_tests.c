@@ -8,11 +8,10 @@
 * path:      /tests/djinterp/c/container/array/array_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.01.30
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
-
+#include "./array_tests.h"  // corresponding header
 // djinterp
-#include "./array_tests.h"
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
 
@@ -20,7 +19,8 @@
 d_tests_array_all
   Runs all core array tests.
 */
-bool d_tests_array_all(
+bool
+d_tests_array_all(
     struct dj_test_suite* _suite
 )
 {
@@ -37,7 +37,8 @@ bool d_tests_array_all(
 d_tests_array_all_extended
   Runs all array tests including integration and edge cases.
 */
-bool d_tests_array_all_extended(
+bool
+d_tests_array_all_extended(
     struct dj_test_suite* _suite
 )
 {
@@ -55,7 +56,8 @@ bool d_tests_array_all_extended(
 d_tests_array_run_all
   Main entry point for the test module runner.
 */
-bool d_tests_array_run_all(
+bool
+d_tests_array_run_all(
     struct dj_test_suite* _suite
 )
 {

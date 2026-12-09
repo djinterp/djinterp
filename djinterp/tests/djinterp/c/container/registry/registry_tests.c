@@ -5,10 +5,10 @@
 * path:      /tests/djinterp/c/container/registry/registry_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
+#include "./registry_tests.h"  // corresponding header
 // djinterp
-#include "./registry_tests.h"
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
 
@@ -28,27 +28,27 @@ d_tests_registry_run_all
   - Internal comparison functions
   - Registry common functions
 */
-bool d_tests_registry_run_all(
+bool
+d_tests_registry_run_all(
     struct dj_test_suite* _suite
 )
 {
-    bool result;
 
-    result = true;
+    bool result = true;
 
     // run all test categories
-    result = d_tests_registry_constructors_all(_suite) && result;
-    result = d_tests_registry_lookup_all(_suite) && result;
-    result = d_tests_registry_row_manipulation_all(_suite) && result;
-    result = d_tests_registry_aliases_all(_suite) && result;
-    result = d_tests_registry_queries_all(_suite) && result;
-    result = d_tests_registry_lookup_maint_all(_suite) && result;
-    result = d_tests_registry_iterators_all(_suite) && result;
-    result = d_tests_registry_utility_all(_suite) && result;
-    result = d_tests_registry_destructor_all(_suite) && result;
-    result = d_tests_registry_comparison_all(_suite) && result;
-    result = d_tests_registry_common_all(_suite) && result;
-    result = d_tests_registry_batch_all(_suite) && result;
+    result &= d_tests_registry_constructors_all(_suite);
+    result &= d_tests_registry_lookup_all(_suite);
+    result &= d_tests_registry_row_manipulation_all(_suite);
+    result &= d_tests_registry_aliases_all(_suite);
+    result &= d_tests_registry_queries_all(_suite);
+    result &= d_tests_registry_lookup_maint_all(_suite);
+    result &= d_tests_registry_iterators_all(_suite);
+    result &= d_tests_registry_utility_all(_suite);
+    result &= d_tests_registry_destructor_all(_suite);
+    result &= d_tests_registry_comparison_all(_suite);
+    result &= d_tests_registry_common_all(_suite);
+    result &= d_tests_registry_batch_all(_suite);
 
     return result;
 }

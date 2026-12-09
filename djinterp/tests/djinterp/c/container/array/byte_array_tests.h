@@ -9,8 +9,10 @@
 *   NOTE: The byte_array macros have the following MSVC limitations:
 *   - 1D arrays (D_BYTE_ARRAY*) require at least 2 elements
 *   - 8-byte count macros (D_BYTE_ARRAY_8_*) skipped on MSVC (shift warnings)
-*   - 2D arrays (D_BYTE_ARRAY_2D*) skipped on MSVC (preprocessor incompatibility)
-*   - Jagged arrays (D_BYTE_ARRAY_JAGGED*) skipped on MSVC (preprocessor incompatibility)
+*   - 2D arrays (D_BYTE_ARRAY_2D*) skipped on MSVC (preprocessor
+*     incompatibility)
+*   - Jagged arrays (D_BYTE_ARRAY_JAGGED*) skipped on MSVC (preprocessor
+*     incompatibility)
 *
 *   The 2D and JAGGED macros use a GCC/Clang-specific preprocessor trick
 *   that MSVC does not support (zero-argument macro detection via argument
@@ -20,150 +22,190 @@
 * path:      /tests/djinterp/c/container/array/byte_array_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.04
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_BYTE_ARRAY_
 #define DJINTERP_TESTS_BYTE_ARRAY_ 1
 
-// std
-#include <stddef.h>
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // fixed-width integers
-#include <stdlib.h>
 // djinterp
-#include "../../../../../inc/djinterp/c/container/array/byte_array.h"
-#include "../../../../../inc/djinterp/c/string_fn.h"
-#include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../../inc/djinterp/c/container/array/byte_array.h"  // D_BYTE_ARRAY (the suite's)
+#include "../../../../../inc/djinterp/modules/test/c/test_suite.h"     // DTest's C face
+// re_std
+#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // fixed-width integers
 
 
-/******************************************************************************
- * I. BYTE EXTRACTION MACRO TESTS
- *****************************************************************************/
-bool d_tests_byte_array_byte_0_of_1(
+//==============================================================================
+// 1.  BYTE EXTRACTION MACRO TESTS
+//==============================================================================
+
+bool
+d_tests_byte_array_byte_0_of_1(
     struct dj_test_suite* _suite
 );
-bool d_tests_byte_array_bytes_of_2(
+
+bool
+d_tests_byte_array_bytes_of_2(
     struct dj_test_suite* _suite
 );
-bool d_tests_byte_array_bytes_of_4(
+
+bool
+d_tests_byte_array_bytes_of_4(
     struct dj_test_suite* _suite
 );
-bool d_tests_byte_array_bytes_of_8(
+
+bool
+d_tests_byte_array_bytes_of_8(
     struct dj_test_suite* _suite
 );
 
 // I.   aggregation function
-bool d_tests_byte_array_extraction_all(
+bool
+d_tests_byte_array_extraction_all(
     struct dj_test_suite* _suite
 );
 
+//==============================================================================
+// 2.  BYTE EXPANSION MACRO TESTS
+//==============================================================================
 
-/******************************************************************************
- * II. BYTE EXPANSION MACRO TESTS
- *****************************************************************************/
-bool d_tests_byte_array_bytes_1(
+bool
+d_tests_byte_array_bytes_1(
     struct dj_test_suite* _suite
 );
-bool d_tests_byte_array_bytes_2(
+
+bool
+d_tests_byte_array_bytes_2(
     struct dj_test_suite* _suite
 );
-bool d_tests_byte_array_bytes_4(
+
+bool
+d_tests_byte_array_bytes_4(
     struct dj_test_suite* _suite
 );
-bool d_tests_byte_array_bytes_8(
+
+bool
+d_tests_byte_array_bytes_8(
     struct dj_test_suite* _suite
 );
-bool d_tests_byte_array_bytes_n(
+
+bool
+d_tests_byte_array_bytes_n(
     struct dj_test_suite* _suite
 );
 
 // II.  aggregation function
-bool d_tests_byte_array_expansion_all(
+bool
+d_tests_byte_array_expansion_all(
     struct dj_test_suite* _suite
 );
 
+//==============================================================================
+// 3.  1D ARRAY BUILDER TESTS
+//==============================================================================
 
-/******************************************************************************
- * III. 1D ARRAY BUILDER TESTS
- *****************************************************************************/
-bool d_tests_byte_array_default(
+bool
+d_tests_byte_array_default(
     struct dj_test_suite* _suite
 );
-bool d_tests_byte_array_init(
+
+bool
+d_tests_byte_array_init(
     struct dj_test_suite* _suite
 );
-bool d_tests_byte_array_1_x(
+
+bool
+d_tests_byte_array_1_x(
     struct dj_test_suite* _suite
 );
-bool d_tests_byte_array_2_x(
+
+bool
+d_tests_byte_array_2_x(
     struct dj_test_suite* _suite
 );
-bool d_tests_byte_array_4_x(
+
+bool
+d_tests_byte_array_4_x(
     struct dj_test_suite* _suite
 );
 #if !defined(_MSC_VER)
-bool d_tests_byte_array_8_x(
+bool
+d_tests_byte_array_8_x(
     struct dj_test_suite* _suite
 );
 #endif
-bool d_tests_byte_array_custom(
+bool
+d_tests_byte_array_custom(
     struct dj_test_suite* _suite
 );
 
 // III. aggregation function
-bool d_tests_byte_array_1d_all(
+bool
+d_tests_byte_array_1d_all(
     struct dj_test_suite* _suite
 );
 
+//==============================================================================
+// 4.  2D ARRAY BUILDER TESTS (GCC/CLANG ONLY)
+//==============================================================================
 
-/******************************************************************************
- * IV. 2D ARRAY BUILDER TESTS (GCC/Clang only)
- *****************************************************************************/
 #if !defined(_MSC_VER)
-bool d_tests_byte_array_2d_basic(
+bool
+d_tests_byte_array_2d_basic(
     struct dj_test_suite* _suite
 );
-bool d_tests_byte_array_2d_layout(
+
+bool
+d_tests_byte_array_2d_layout(
     struct dj_test_suite* _suite
 );
-bool d_tests_byte_array_2d_ex(
+
+bool
+d_tests_byte_array_2d_ex(
     struct dj_test_suite* _suite
 );
 
 // IV.  aggregation function
-bool d_tests_byte_array_2d_all(
+bool
+d_tests_byte_array_2d_all(
     struct dj_test_suite* _suite
 );
 #endif
 
+//==============================================================================
+// 5.  JAGGED ARRAY BUILDER TESTS (GCC/CLANG ONLY)
+//==============================================================================
 
-/******************************************************************************
- * V. JAGGED ARRAY BUILDER TESTS (GCC/Clang only)
- *****************************************************************************/
 #if !defined(_MSC_VER)
-bool d_tests_byte_array_jagged_basic(
+bool
+d_tests_byte_array_jagged_basic(
     struct dj_test_suite* _suite
 );
-bool d_tests_byte_array_jagged_layout(
+
+bool
+d_tests_byte_array_jagged_layout(
     struct dj_test_suite* _suite
 );
-bool d_tests_byte_array_jagged_ex(
+
+bool
+d_tests_byte_array_jagged_ex(
     struct dj_test_suite* _suite
 );
 
 // V.   aggregation function
-bool d_tests_byte_array_jagged_all(
+bool
+d_tests_byte_array_jagged_all(
     struct dj_test_suite* _suite
 );
 #endif
 
+//==============================================================================
+// 6.  MODULE-LEVEL AGGREGATION
+//==============================================================================
 
-/******************************************************************************
- * MODULE-LEVEL AGGREGATION
- *****************************************************************************/
-bool d_tests_byte_array_run_all(
+bool
+d_tests_byte_array_run_all(
     struct dj_test_suite* _suite
 );
-
 
 #endif  // DJINTERP_TESTS_BYTE_ARRAY_

@@ -33,11 +33,11 @@
 * in the corresponding *_filter.h module. This keeps the per-container
 * symbols out of every translation unit that includes cfg_container.h.
 *
-* ZERO-OVERHEAD GUARANTEE:
+*   Zero-overhead guarantee:
 *   All toggles are resolved at compile time via preprocessor conditionals.
 * When a feature is disabled, no code is generated and no symbols are emitted.
 *
-* USAGE:
+*   USAGE:
 *   To disable filter for all associative containers:
 *       #define D_CFG_CONTAINER_FILTER_ASSOCIATIVE 0
 *       #include "container.h"
@@ -52,11 +52,28 @@
 *                 these aggregates
 *   requires: cfg_common.h (D_CFG_IS_BOOL, user overrides)
 *
+* HOW TO USE
+* ----------
+*   Included by container.h; a build sets a knob before it (on the command line,
+* or in a header it includes first) to change a default.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_CONTAINER_ALL, D_CFG_FILTER, D_CFG_CONTAINER_FILTER and the
+* per-container filter toggles choose what the containers build;
+* D_CFG_CONTAINER_STRICT_STATUS, D_CFG_CONTAINER_LOG and
+* D_CFG_CONTAINER_BATCH_ATOMIC set the status type, logging and a batch's
+* default. Each is defined here only where the build has not set it.
+*
 *
 * path:      /inc/djinterp/config/c/container/cfg_container.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.19
-*                                                            revised: 2026.11.01
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -64,12 +81,26 @@ TABLE OF CONTENTS
 =================
 1.  ALL-CONTAINER TOGGLE
     --------------------
+    1.  D_CFG_CONTAINER_ALL
+    2.  D_CFG_FILTER
+    3.  D_CFG_CONTAINER_FILTER
 2.  CATEGORY-LEVEL TOGGLES
     ----------------------
+    1.  D_CFG_CONTAINER_ARRAY_FILTER
+    2.  D_CFG_CONTAINER_FILTER_ASSOCIATIVE
+    3.  D_CFG_CONTAINER_FILTER_LINKED
+    4.  D_CFG_CONTAINER_FILTER_SET
 3.  ADDITIONAL CATEGORY GROUPINGS
     -----------------------------
+    1.  D_CFG_CONTAINER_FILTER_ORDERED
+    2.  D_CFG_CONTAINER_FILTER_INDEXED
+    3.  D_CFG_CONTAINER_FILTER_HIERARCHICAL
 4.  INTERNAL RESOLUTION HELPERS
     ---------------------------
+    1.  D_INTERNAL_CFG_CONTAINER_RESOLVE
+    2.  D_CFG_CONTAINER_STRICT_STATUS
+    3.  D_CFG_CONTAINER_LOG
+    4.  D_CFG_CONTAINER_BATCH_ATOMIC
 */
 
 #ifndef DJINTERP_CONFIG_C_CONTAINER_CFG_CONTAINER_H
@@ -83,16 +114,20 @@ TABLE OF CONTENTS
 // 1.  ALL-CONTAINER TOGGLE
 //==============================================================================
 
+
+// 1.1
 // D_CFG_CONTAINER_ALL
 //   configuration: optional aggregate for the container subframework's
 // boolean gates. NOT defaulted - its absence is meaningful. Define it to 0 or
 // 1 and every gate with no explicit value of its own falls back to it;
 // individual knobs still win. Mirrors D_CFG_FILE_ALL.
 
+// 1.2
 // D_CFG_FILTER
 //   configuration: optional aggregate one level higher again - filter support
 // across every subframework that has it. Also not defaulted.
 
+// 1.3
 // D_CFG_CONTAINER_FILTER
 //   configuration: enable filter functionality for all container types.
 // Inherits D_CFG_FILTER, then D_CFG_CONTAINER_ALL, then off. Override to 0 to
@@ -114,6 +149,8 @@ TABLE OF CONTENTS
 // 2.  CATEGORY-LEVEL TOGGLES
 //==============================================================================
 
+
+// 2.1
 // D_CFG_CONTAINER_ARRAY_FILTER
 //   configuration: enable filter for contiguous (array-like) containers.
 // Applies to: array, vector, buffer, matrix, bit, stack.
@@ -130,6 +167,7 @@ TABLE OF CONTENTS
     #error "D_CFG_CONTAINER_ARRAY_FILTER must be 0 or 1"
 #endif
 
+// 2.2
 // D_CFG_CONTAINER_FILTER_ASSOCIATIVE
 //   configuration: enable filter for associative (key-value) containers.
 // Applies to: dictionary, hash, map, table, registry.
@@ -139,6 +177,7 @@ TABLE OF CONTENTS
     #define D_CFG_CONTAINER_FILTER_ASSOCIATIVE D_CFG_CONTAINER_FILTER
 #endif  // D_CFG_CONTAINER_FILTER_ASSOCIATIVE
 
+// 2.3
 // D_CFG_CONTAINER_FILTER_LINKED
 //   configuration: enable filter for linked (pointer-based) containers.
 // Applies to: list, graph, tree, node.
@@ -148,6 +187,7 @@ TABLE OF CONTENTS
     #define D_CFG_CONTAINER_FILTER_LINKED D_CFG_CONTAINER_FILTER
 #endif  // D_CFG_CONTAINER_FILTER_LINKED
 
+// 2.4
 // D_CFG_CONTAINER_FILTER_SET
 //   configuration: enable filter for set-like containers.
 // Applies to: set.
@@ -161,9 +201,11 @@ TABLE OF CONTENTS
 //==============================================================================
 // 3.  ADDITIONAL CATEGORY GROUPINGS
 //==============================================================================
-// These are convenience aliases that group categories differently. Each
+// these are convenience aliases that group categories differently. Each
 // inherits from D_CFG_CONTAINER_FILTER unless overridden.
 
+
+// 3.1
 // D_CFG_CONTAINER_FILTER_ORDERED
 //   configuration: enable filter for ordered containers (those that maintain
 // insertion or sorted order).
@@ -174,6 +216,7 @@ TABLE OF CONTENTS
     #define D_CFG_CONTAINER_FILTER_ORDERED D_CFG_CONTAINER_FILTER
 #endif  // D_CFG_CONTAINER_FILTER_ORDERED
 
+// 3.2
 // D_CFG_CONTAINER_FILTER_INDEXED
 //   configuration: enable filter for containers supporting O(1) indexed
 // access.
@@ -184,6 +227,7 @@ TABLE OF CONTENTS
     #define D_CFG_CONTAINER_FILTER_INDEXED D_CFG_CONTAINER_FILTER
 #endif  // D_CFG_CONTAINER_FILTER_INDEXED
 
+// 3.3
 // D_CFG_CONTAINER_FILTER_HIERARCHICAL
 //   configuration: enable filter for hierarchical (tree-based) containers.
 // Applies to: tree, graph.
@@ -217,19 +261,21 @@ TABLE OF CONTENTS
 //==============================================================================
 // 4.  INTERNAL RESOLUTION HELPERS
 //==============================================================================
-// These macros are used by individual container headers to resolve their
+// these macros are used by individual container headers to resolve their
 // own toggle from the category they belong to.  They are NOT intended for
 // direct use by consumers.
 
+
+// 4.1
 // D_INTERNAL_CFG_CONTAINER_RESOLVE
 //   macro: resolves a per-container toggle from its category default.
 // If D_CFG_CONTAINER_FILTER_<TYPE> is already defined, it is kept.
 // Otherwise it inherits from _category_default.
 // This macro is expanded in the container's own header, not here.
-#define D_INTERNAL_CFG_CONTAINER_RESOLVE(type_upper, category_default)       \
+#define D_INTERNAL_CFG_CONTAINER_RESOLVE(type_upper, category_default)         \
     D_CFG_CONTAINER_FILTER_##type_upper
 
-
+// 4.2
 // D_CFG_CONTAINER_STRICT_STATUS
 //   knob: when 1, dj_container_status_t (container_codes.h) is a one-member
 // struct, so a status read without d_container_failed, d_container_ok or
@@ -237,8 +283,9 @@ TABLE OF CONTENTS
 // default 0, the enum.
 #ifndef D_CFG_CONTAINER_STRICT_STATUS
     #define D_CFG_CONTAINER_STRICT_STATUS 0
-#endif
+#endif  // D_CFG_CONTAINER_STRICT_STATUS
 
+// 4.3
 // D_CFG_CONTAINER_LOG
 //   knob: when 1, a container logs, through log.h, the conditions a caller
 // cannot see in its code, a broken invariant above all, at the point where
@@ -246,8 +293,9 @@ TABLE OF CONTENTS
 // callers log them.
 #ifndef D_CFG_CONTAINER_LOG
     #define D_CFG_CONTAINER_LOG 0
-#endif
+#endif  // D_CFG_CONTAINER_LOG
 
+// 4.4
 // D_CFG_CONTAINER_BATCH_ATOMIC
 //   knob: how a batch (a registry's add_rows or add_aliases) that fails
 // partway ends, when neither the call (D_CONTAINER_BATCH_ATOMIC or
@@ -258,7 +306,7 @@ TABLE OF CONTENTS
 // failure.
 #ifndef D_CFG_CONTAINER_BATCH_ATOMIC
     #define D_CFG_CONTAINER_BATCH_ATOMIC 1
-#endif
+#endif  // D_CFG_CONTAINER_BATCH_ATOMIC
 
 // validation: the three knobs are booleans
 #if !D_CFG_IS_BOOL(D_CFG_CONTAINER_STRICT_STATUS)

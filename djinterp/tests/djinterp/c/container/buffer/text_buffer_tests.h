@@ -15,363 +15,556 @@
 * path:      /tests/djinterp/c/container/buffer/text_buffer_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.15
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_TEXT_BUFFER_
 #define DJINTERP_TESTS_TEXT_BUFFER_ 1
 
 // std
-#include <stddef.h>
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // fixed-width integers
-#include <stdlib.h>
+#include <stddef.h>  // NULL, size_t (the suite's)
+#include <stdlib.h>  // NULL, free, size_t (the suite's)
 // djinterp
-#include "../../../../../inc/djinterp/c/djinterp.h"
-#include "../../../../../inc/djinterp/c/container/buffer/text_buffer.h"
-#include "../../../../../inc/djinterp/c/string_fn.h"
+#include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
+#include "../../../../../inc/djinterp/c/container/buffer/text_buffer.h"  // dj_text_buffer (the suite's)
+#include "../../../../../inc/djinterp/c/string_fn.h"  // d_strcasecmp (the suite's)
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+// re_std
+#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // fixed-width integers
 
 
 // I. creation function tests
-bool d_tests_text_buffer_new(
+bool
+d_tests_text_buffer_new(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_new_default_capacity(
+
+bool
+d_tests_text_buffer_new_default_capacity(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_new_from_string(
+
+bool
+d_tests_text_buffer_new_from_string(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_new_from_string_n(
+
+bool
+d_tests_text_buffer_new_from_string_n(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_new_from_strings(
+
+bool
+d_tests_text_buffer_new_from_strings(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_new_from_buffer(
+
+bool
+d_tests_text_buffer_new_from_buffer(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_new_copy(
+
+bool
+d_tests_text_buffer_new_copy(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_new_copy_range(
+
+bool
+d_tests_text_buffer_new_copy_range(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_new_fill(
+
+bool
+d_tests_text_buffer_new_fill(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_new_formatted(
+
+bool
+d_tests_text_buffer_new_formatted(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_creation_all(
+
+bool
+d_tests_text_buffer_creation_all(
     struct dj_test_suite* _suite
 );
 
 // capacity management function tests
-bool d_tests_text_buffer_ensure_capacity(
+bool
+d_tests_text_buffer_ensure_capacity(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_resize_to_fit(
+
+bool
+d_tests_text_buffer_resize_to_fit(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_reserve(
+
+bool
+d_tests_text_buffer_reserve(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_capacity_all(
+
+bool
+d_tests_text_buffer_capacity_all(
     struct dj_test_suite* _suite
 );
 
 // string operations (resize mode) function tests
-bool d_tests_text_buffer_append_string(
+bool
+d_tests_text_buffer_append_string(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_append_string_n(
+
+bool
+d_tests_text_buffer_append_string_n(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_append_buffer(
+
+bool
+d_tests_text_buffer_append_buffer(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_append_char(
+
+bool
+d_tests_text_buffer_append_char(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_append_chars(
+
+bool
+d_tests_text_buffer_append_chars(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_append_formatted(
+
+bool
+d_tests_text_buffer_append_formatted(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_append_buffer_obj(
+
+bool
+d_tests_text_buffer_append_buffer_obj(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_prepend_string(
+
+bool
+d_tests_text_buffer_prepend_string(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_prepend_buffer(
+
+bool
+d_tests_text_buffer_prepend_buffer(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_prepend_char(
+
+bool
+d_tests_text_buffer_prepend_char(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_insert_string(
+
+bool
+d_tests_text_buffer_insert_string(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_insert_buffer(
+
+bool
+d_tests_text_buffer_insert_buffer(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_insert_char(
+
+bool
+d_tests_text_buffer_insert_char(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_string_ops_all(
+
+bool
+d_tests_text_buffer_string_ops_all(
     struct dj_test_suite* _suite
 );
 
 // string operations (append mode) function tests
-bool d_tests_text_buffer_append_string_chunked(
+bool
+d_tests_text_buffer_append_string_chunked(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_append_buffer_chunked(
+
+bool
+d_tests_text_buffer_append_buffer_chunked(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_append_char_chunked(
+
+bool
+d_tests_text_buffer_append_char_chunked(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_append_formatted_chunked(
+
+bool
+d_tests_text_buffer_append_formatted_chunked(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_consolidate(
+
+bool
+d_tests_text_buffer_consolidate(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_total_length(
+
+bool
+d_tests_text_buffer_total_length(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_has_chunks(
+
+bool
+d_tests_text_buffer_has_chunks(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_append_mode_all(
+
+bool
+d_tests_text_buffer_append_mode_all(
     struct dj_test_suite* _suite
 );
 
 // modification operations function tests
-bool d_tests_text_buffer_set_string(
+bool
+d_tests_text_buffer_set_string(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_set_buffer(
+
+bool
+d_tests_text_buffer_set_buffer(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_set_formatted(
+
+bool
+d_tests_text_buffer_set_formatted(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_replace_char(
+
+bool
+d_tests_text_buffer_replace_char(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_replace_string(
+
+bool
+d_tests_text_buffer_replace_string(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_replace_range(
+
+bool
+d_tests_text_buffer_replace_range(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_remove_char(
+
+bool
+d_tests_text_buffer_remove_char(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_remove_range(
+
+bool
+d_tests_text_buffer_remove_range(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_consume_front(
+
+bool
+d_tests_text_buffer_consume_front(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_consume_back(
+
+bool
+d_tests_text_buffer_consume_back(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_modification_all(
+
+bool
+d_tests_text_buffer_modification_all(
     struct dj_test_suite* _suite
 );
 
 // access operations function test
-bool d_tests_text_buffer_get_char(
+bool
+d_tests_text_buffer_get_char(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_set_char(
+
+bool
+d_tests_text_buffer_set_char(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_get_string(
+
+bool
+d_tests_text_buffer_get_string(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_get_range_string(
+
+bool
+d_tests_text_buffer_get_range_string(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_access_all(
+
+bool
+d_tests_text_buffer_access_all(
     struct dj_test_suite* _suite
 );
 
 // search operations function tests
-bool d_tests_text_buffer_find_char(
+bool
+d_tests_text_buffer_find_char(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_find_char_from(
+
+bool
+d_tests_text_buffer_find_char_from(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_find_string(
+
+bool
+d_tests_text_buffer_find_string(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_find_string_from(
+
+bool
+d_tests_text_buffer_find_string_from(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_find_last_char(
+
+bool
+d_tests_text_buffer_find_last_char(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_find_last_string(
+
+bool
+d_tests_text_buffer_find_last_string(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_contains_char(
+
+bool
+d_tests_text_buffer_contains_char(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_contains_string(
+
+bool
+d_tests_text_buffer_contains_string(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_starts_with(
+
+bool
+d_tests_text_buffer_starts_with(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_ends_with(
+
+bool
+d_tests_text_buffer_ends_with(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_count_char(
+
+bool
+d_tests_text_buffer_count_char(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_count_string(
+
+bool
+d_tests_text_buffer_count_string(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_search_all(
+
+bool
+d_tests_text_buffer_search_all(
     struct dj_test_suite* _suite
 );
 
 // comparison operations function tests
-bool d_tests_text_buffer_compare(
+bool
+d_tests_text_buffer_compare(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_compare_string(
+
+bool
+d_tests_text_buffer_compare_string(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_compare_n(
+
+bool
+d_tests_text_buffer_compare_n(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_equals(
+
+bool
+d_tests_text_buffer_equals(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_equals_string(
+
+bool
+d_tests_text_buffer_equals_string(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_comparison_all(
+
+bool
+d_tests_text_buffer_comparison_all(
     struct dj_test_suite* _suite
 );
 
 // text processing function tests
-bool d_tests_text_buffer_trim_whitespace(
+bool
+d_tests_text_buffer_trim_whitespace(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_trim_front(
+
+bool
+d_tests_text_buffer_trim_front(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_trim_back(
+
+bool
+d_tests_text_buffer_trim_back(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_trim_chars(
+
+bool
+d_tests_text_buffer_trim_chars(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_to_upper(
+
+bool
+d_tests_text_buffer_to_upper(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_to_lower(
+
+bool
+d_tests_text_buffer_to_lower(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_reverse(
+
+bool
+d_tests_text_buffer_reverse(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_pad_left(
+
+bool
+d_tests_text_buffer_pad_left(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_pad_right(
+
+bool
+d_tests_text_buffer_pad_right(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_text_processing_all(
+
+bool
+d_tests_text_buffer_text_processing_all(
     struct dj_test_suite* _suite
 );
 
 // filter operations function tests
-bool d_tests_text_buffer_filter(
+bool
+d_tests_text_buffer_filter(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_filter_in_place(
+
+bool
+d_tests_text_buffer_filter_in_place(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_filter_indices(
+
+bool
+d_tests_text_buffer_filter_indices(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_count_matching(
+
+bool
+d_tests_text_buffer_count_matching(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_filter_chunked(
+
+bool
+d_tests_text_buffer_filter_chunked(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_filter_all(
+
+bool
+d_tests_text_buffer_filter_all(
     struct dj_test_suite* _suite
 );
 
 // utility function tests
-bool d_tests_text_buffer_clear(
+bool
+d_tests_text_buffer_clear(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_is_empty(
+
+bool
+d_tests_text_buffer_is_empty(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_length(
+
+bool
+d_tests_text_buffer_length(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_capacity(
+
+bool
+d_tests_text_buffer_capacity(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_utilization(
+
+bool
+d_tests_text_buffer_utilization(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_hash(
+
+bool
+d_tests_text_buffer_hash(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_utility_all(
+
+bool
+d_tests_text_buffer_utility_all(
     struct dj_test_suite* _suite
 );
 
 // conversion function tests
-bool d_tests_text_buffer_to_cstring(
+bool
+d_tests_text_buffer_to_cstring(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_copy_to_buffer(
+
+bool
+d_tests_text_buffer_copy_to_buffer(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_copy_to_buffer_n(
+
+bool
+d_tests_text_buffer_copy_to_buffer_n(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_to_d_string(
+
+bool
+d_tests_text_buffer_to_d_string(
     struct dj_test_suite* _suite
 );
-bool d_tests_text_buffer_conversion_all(
+
+bool
+d_tests_text_buffer_conversion_all(
     struct dj_test_suite* _suite
 );
 
 // destruction tests
-bool d_tests_text_buffer_free(
-    struct dj_test_suite* _suite
-);
-bool d_tests_text_buffer_memory_all(
-    struct dj_test_suite* _suite
-);
-bool d_tests_text_buffer_storage_all(
+bool
+d_tests_text_buffer_free(
     struct dj_test_suite* _suite
 );
 
+bool
+d_tests_text_buffer_memory_all(
+    struct dj_test_suite* _suite
+);
+
+bool
+d_tests_text_buffer_storage_all(
+    struct dj_test_suite* _suite
+);
 
 // module-level aggregation
-bool d_tests_text_buffer_run_all(
+bool
+d_tests_text_buffer_run_all(
     struct dj_test_suite* _suite
 );
-
 
 #endif  // DJINTERP_TESTS_TEXT_BUFFER_

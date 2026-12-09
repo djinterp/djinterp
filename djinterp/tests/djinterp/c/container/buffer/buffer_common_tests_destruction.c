@@ -5,17 +5,23 @@
 * path:      /tests/djinterp/c/container/buffer/buffer_common_tests_destruction.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // djinterp
-#include "./buffer_common_tests.h"
+#include "./buffer_common_tests.h"  // d_tests_buffer_common_free_data
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
 
 // test_free_fn
 //   internal: custom free function for deep free tests.
+/**
+ * @brief Frees a block, as an element's free function.
+ *
+ * @param[in,out] _ptr  the block.
+ */
 static
-void test_free_fn(
+void
+test_free_fn(
     void* _ptr
 )
 {
@@ -24,7 +30,6 @@ void test_free_fn(
     return;
 }
 
-
 /*
 d_tests_buffer_common_free_data
   Tests the d_buffer_common_free_data function.
@@ -32,39 +37,41 @@ d_tests_buffer_common_free_data
   - NULL elements does not crash
   - valid allocation is freed without error
 */
-bool d_tests_buffer_common_free_data(
+bool
+d_tests_buffer_common_free_data(
     struct dj_test_suite* _suite
 )
 {
-    bool  result;
-    void* elements;
+    d_test_suite_test(_suite,
+                      "buffer_common_free_data");
 
-    d_test_suite_test(_suite, "buffer_common_free_data");
-
-    result = true;
+    bool result = true;
 
     // test 1: NULL should not crash
     d_buffer_common_free_data(NULL);
-    result = D_TEST_CHECK_MSG(_suite,
-                              "free_data_null",
-                              true,
-                              "NULL free should not crash") && result;
+    result &= D_TEST_CHECK_MSG(_suite,
+                               "free_data_null",
+                               true,
+                               "NULL free should not crash");
+
+    void* elements = NULL;
 
     // test 2: valid allocation freed
-    (void)d_buffer_common_alloc(sizeof(int), 16, &elements);
+    (void)d_buffer_common_alloc(sizeof(int),
+                                16,
+                                &elements);
 
     if (elements)
     {
         d_buffer_common_free_data(elements);
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "free_data_valid",
-                                  true,
-                                  "Valid allocation should be freed") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "free_data_valid",
+                                   true,
+                                   "Valid allocation should be freed");
     }
 
     return result;
 }
-
 
 /*
 d_tests_buffer_common_free_data_deep
@@ -75,33 +82,37 @@ d_tests_buffer_common_free_data_deep
   - valid pointer array with elements is freed
   - NULL elements within array are skipped
 */
-bool d_tests_buffer_common_free_data_deep(
+bool
+d_tests_buffer_common_free_data_deep(
     struct dj_test_suite* _suite
 )
 {
-    bool   result;
-    void** ptrs;
 
-    d_test_suite_test(_suite, "buffer_common_free_data_deep");
+    d_test_suite_test(_suite,
+                      "buffer_common_free_data_deep");
 
-    result = true;
+    bool result = true;
 
     // test 1: NULL elements should not crash
-    d_buffer_common_free_data_deep(3, NULL, test_free_fn);
-    result = D_TEST_CHECK_MSG(_suite,
-                              "free_data_deep_null_elements",
-                              true,
-                              "NULL elements should not crash") && result;
+    d_buffer_common_free_data_deep(3,
+                                   NULL,
+                                   test_free_fn);
+    result &= D_TEST_CHECK_MSG(_suite,
+                               "free_data_deep_null_elements",
+                               true,
+                               "NULL elements should not crash");
 
     // test 2: NULL free function should not crash
-    ptrs = malloc(2 * sizeof(void*));
+    void** ptrs = malloc(2 * sizeof(void*));
 
     if (ptrs)
     {
         ptrs[0] = malloc(32);
         ptrs[1] = malloc(32);
 
-        d_buffer_common_free_data_deep(2, ptrs, NULL);
+        d_buffer_common_free_data_deep(2,
+                                       ptrs,
+                                       NULL);
 
         // with no free function nothing was freed: clean up here
         free(ptrs[0]);
@@ -109,10 +120,10 @@ bool d_tests_buffer_common_free_data_deep(
         free(ptrs);
     }
 
-    result = D_TEST_CHECK_MSG(_suite,
-                              "free_data_deep_null_fn",
-                              true,
-                              "NULL free function should not crash") && result;
+    result &= D_TEST_CHECK_MSG(_suite,
+                               "free_data_deep_null_fn",
+                               true,
+                               "NULL free function should not crash");
 
     // test 3: valid deep free with some NULL elements
     ptrs = malloc(3 * sizeof(void*));
@@ -123,33 +134,36 @@ bool d_tests_buffer_common_free_data_deep(
         ptrs[1] = NULL;
         ptrs[2] = malloc(64);
 
-        d_buffer_common_free_data_deep(3, ptrs, test_free_fn);
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "free_data_deep_with_nulls",
-                                  true,
-                                  "Deep free with NULL entries should succeed") && result;
+        d_buffer_common_free_data_deep(3,
+                                       ptrs,
+                                       test_free_fn);
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "free_data_deep_with_nulls",
+                      true,
+                      "Deep free with NULL entries should succeed");
     }
 
     return result;
 }
 
-
 /*
 d_tests_buffer_common_destruction_all
   Aggregation function that runs all destruction tests.
 */
-bool d_tests_buffer_common_destruction_all(
+bool
+d_tests_buffer_common_destruction_all(
     struct dj_test_suite* _suite
 )
 {
-    bool result;
 
-    d_test_suite_block(_suite, "buffer_common_destruction_all");
+    d_test_suite_block(_suite,
+                       "buffer_common_destruction_all");
 
-    result = true;
+    bool result = true;
 
-    result = d_tests_buffer_common_free_data(_suite) && result;
-    result = d_tests_buffer_common_free_data_deep(_suite) && result;
+    result &= d_tests_buffer_common_free_data(_suite);
+    result &= d_tests_buffer_common_free_data_deep(_suite);
 
     return result;
 }

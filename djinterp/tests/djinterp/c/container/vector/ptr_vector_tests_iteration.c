@@ -8,10 +8,10 @@
 * link(s):   TBA
 *                djinterp-c-container-ptr-vector-tests-sa/main.c
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.01.29
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // djinterp
-#include "./ptr_vector_tests.h"
+#include "./ptr_vector_tests.h"  // d_tests_ptr_vector_foreach
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
 
@@ -19,8 +19,15 @@ static int g_iter_test_values[] = {1, 2, 3, 4, 5};
 static int g_apply_sum = 0;
 static int g_apply_count = 0;
 
+/**
+ * @brief Adds an int element to g_apply_sum, and counts the call in
+ *        g_apply_count.
+ *
+ * @param[in,out] _element  the element, an int; NULL adds nothing.
+ */
 static
-void apply_sum_fn(
+void
+apply_sum_fn(
     void* _element
 )
 {
@@ -28,86 +35,121 @@ void apply_sum_fn(
     {
         g_apply_sum += *(int*)_element;
     }
+
     g_apply_count++;
+
+    return;
 }
 
+/**
+ * @brief Adds an int element to the sum _context points to.
+ *
+ * @param[in,out] _element  the element, an int.
+ * @param[in]     _context  points to the int sum.
+ */
 static
-void apply_ctx_fn(
+void
+apply_ctx_fn(
     void* _element,
     void* _context
 )
 {
-    if (_element && _context)
+    if ( (_element) &&
+         (_context) )
     {
         *(int*)_context += *(int*)_element;
     }
+
+    return;
 }
 
-
-bool d_tests_ptr_vector_foreach(
+/*
+d_tests_ptr_vector_foreach
+  Tests d_ptr_vector_foreach.
+  Tests the following:
+  - NULL checks - foreach returns void
+  - foreach with NULL function
+  - foreach applies to all elements
+  - empty vector
+*/
+bool
+d_tests_ptr_vector_foreach(
     struct dj_test_suite* _suite
 )
 {
-    bool                 result;
-    struct dj_ptr_vector* vec;
+    d_test_suite_test(_suite,
+                      "ptr_vector_foreach");
 
-    d_test_suite_test(_suite, "ptr_vector_foreach");
+    bool result = true;
 
-    result = true;
-
-    /* Reset globals */
+    // reset globals
     g_apply_sum = 0;
     g_apply_count = 0;
 
-    /* test 1: NULL checks - foreach returns void */
-    d_ptr_vector_foreach(NULL, apply_sum_fn);
-    result = D_TEST_CHECK_MSG(_suite,
-                              "foreach_null_vector",
-                              g_apply_count == 0,
-                              "Foreach NULL vector should not call function") && result;
+    // test 1: NULL checks - foreach returns void
+    d_ptr_vector_foreach(NULL,
+                         apply_sum_fn);
+    result &= D_TEST_CHECK_MSG(_suite,
+                               "foreach_null_vector",
+                               g_apply_count == 0,
+                               "Foreach NULL vector should not call function");
 
-    /* test 2: foreach with NULL function */
+    struct dj_ptr_vector* vec = NULL;
+
+    // test 2: foreach with NULL function
     (void)d_ptr_vector_new_from_args(3,
-        &vec,
-        &g_iter_test_values[0], &g_iter_test_values[1], &g_iter_test_values[2]);
+                                     &vec,
+                                     &g_iter_test_values[0],
+                                     &g_iter_test_values[1],
+                                     &g_iter_test_values[2]);
     if (vec)
     {
-        d_ptr_vector_foreach(vec, NULL);
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "foreach_null_fn",
-                                  true,
-                                  "Foreach with NULL function should not crash") && result;
+        d_ptr_vector_foreach(vec,
+                             NULL);
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "foreach_null_fn",
+                      true,
+                      "Foreach with NULL function should not crash");
 
         d_ptr_vector_free(vec);
     }
 
-    /* test 3: foreach applies to all elements */
+    // test 3: foreach applies to all elements
     (void)d_ptr_vector_new_from_args(3,
-        &vec,
-        &g_iter_test_values[0], &g_iter_test_values[1], &g_iter_test_values[2]);
+                                     &vec,
+                                     &g_iter_test_values[0],
+                                     &g_iter_test_values[1],
+                                     &g_iter_test_values[2]);
     if (vec)
     {
         g_apply_sum = 0;
         g_apply_count = 0;
-        d_ptr_vector_foreach(vec, apply_sum_fn);
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "foreach_success",
-                                  g_apply_count == 3 && g_apply_sum == 6,
-                                  "Foreach should apply function to all elements (sum=6)") && result;
+        d_ptr_vector_foreach(vec,
+                             apply_sum_fn);
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "foreach_success",
+                      ( (g_apply_count == 3) &&
+                        (g_apply_sum == 6) ),
+                      "Foreach should apply function to all elements (sum=6)");
 
         d_ptr_vector_free(vec);
     }
 
-    /* test 4: empty vector */
-    (void)d_ptr_vector_new(10, &vec);
+    // test 4: empty vector
+    (void)d_ptr_vector_new(10,
+                           &vec);
     if (vec)
     {
         g_apply_count = 0;
-        d_ptr_vector_foreach(vec, apply_sum_fn);
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "foreach_empty",
-                                  g_apply_count == 0,
-                                  "Foreach on empty vector should not call function") && result;
+        d_ptr_vector_foreach(vec,
+                             apply_sum_fn);
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "foreach_empty",
+                      g_apply_count == 0,
+                      "Foreach on empty vector should not call function");
 
         d_ptr_vector_free(vec);
     }
@@ -115,11 +157,17 @@ bool d_tests_ptr_vector_foreach(
     return result;
 }
 
-bool d_tests_ptr_vector_iteration_all(
+/*
+d_tests_ptr_vector_iteration_all
+  Aggregation function that runs all pointer vector iteration tests.
+*/
+bool
+d_tests_ptr_vector_iteration_all(
     struct dj_test_suite* _suite
 )
 {
-    d_test_suite_block(_suite, "ptr_vector_iteration_all");
+    d_test_suite_block(_suite,
+                       "ptr_vector_iteration_all");
 
     return d_tests_ptr_vector_foreach(_suite);
 }

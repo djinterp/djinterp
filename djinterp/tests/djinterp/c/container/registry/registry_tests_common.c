@@ -5,14 +5,15 @@
 * path:      /tests/djinterp/c/container/registry/registry_tests_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
-/******************************************************************************
- * SECTION XI: REGISTRY_COMMON FUNCTION TESTS
- *****************************************************************************/
+
+//==============================================================================
+// 1.  SECTION XI: REGISTRY_COMMON FUNCTION TESTS
+//==============================================================================
 
 // djinterp
-#include "./registry_tests.h"
+#include "./registry_tests.h"  // d_tests_registry_strcmp
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
 
@@ -38,92 +39,110 @@
  *   - test 9: case-insensitive greater
  *   - test 10: same pointer
  */
-static bool
+static
+bool
 d_internal_tests_registry_strcmp_part1(
     struct dj_test_suite* _suite
 )
 {
-    bool result;
-    int  cmp;
 
-    result = true;
+    bool result = true;
 
     // test 1: both NULL
-    cmp = d_registry_strcmp(NULL, NULL, true);
-    result = D_TEST_CHECK_MSG(_suite,
-                              "strcmp_both_null",
-                              cmp == 0,
-                              "Both NULL should return 0") && result;
+    int cmp = d_registry_strcmp(NULL,
+                                NULL,
+                                true);
+    result &= D_TEST_CHECK_MSG(_suite,
+                               "strcmp_both_null",
+                               cmp == 0,
+                               "Both NULL should return 0");
 
     // test 2: NULL < non-NULL
-    cmp = d_registry_strcmp(NULL, "hello", true);
-    result = D_TEST_CHECK_MSG(_suite,
-                              "strcmp_null_lt",
-                              cmp < 0,
-                              "NULL < non-NULL should return negative") && result;
+    cmp = d_registry_strcmp(NULL,
+                            "hello",
+                            true);
+    result &= D_TEST_CHECK_MSG(_suite,
+                               "strcmp_null_lt",
+                               cmp < 0,
+                               "NULL < non-NULL should return negative");
 
     // test 3: non-NULL > NULL
-    cmp = d_registry_strcmp("hello", NULL, true);
-    result = D_TEST_CHECK_MSG(_suite,
-                              "strcmp_null_gt",
-                              cmp > 0,
-                              "non-NULL > NULL should return positive") && result;
+    cmp = d_registry_strcmp("hello",
+                            NULL,
+                            true);
+    result &= D_TEST_CHECK_MSG(_suite,
+                               "strcmp_null_gt",
+                               cmp > 0,
+                               "non-NULL > NULL should return positive");
 
     // test 4: equal strings case-sensitive
-    cmp = d_registry_strcmp("hello", "hello", true);
-    result = D_TEST_CHECK_MSG(_suite,
-                              "strcmp_equal_cs",
-                              cmp == 0,
-                              "Equal strings case-sensitive should return 0") && result;
+    cmp = d_registry_strcmp("hello",
+                            "hello",
+                            true);
+    result &= D_TEST_CHECK_MSG(_suite,
+                               "strcmp_equal_cs",
+                               cmp == 0,
+                               "Equal strings case-sensitive should return 0");
 
     // test 5: less than case-sensitive
-    cmp = d_registry_strcmp("apple", "banana", true);
-    result = D_TEST_CHECK_MSG(_suite,
-                              "strcmp_less_cs",
-                              cmp < 0,
-                              "'apple' < 'banana' case-sensitive") && result;
+    cmp = d_registry_strcmp("apple",
+                            "banana",
+                            true);
+    result &= D_TEST_CHECK_MSG(_suite,
+                               "strcmp_less_cs",
+                               cmp < 0,
+                               "'apple' < 'banana' case-sensitive");
 
     // test 6: greater than case-sensitive
-    cmp = d_registry_strcmp("banana", "apple", true);
-    result = D_TEST_CHECK_MSG(_suite,
-                              "strcmp_greater_cs",
-                              cmp > 0,
-                              "'banana' > 'apple' case-sensitive") && result;
+    cmp = d_registry_strcmp("banana",
+                            "apple",
+                            true);
+    result &= D_TEST_CHECK_MSG(_suite,
+                               "strcmp_greater_cs",
+                               cmp > 0,
+                               "'banana' > 'apple' case-sensitive");
 
     // test 7: case-insensitive equal
-    cmp = d_registry_strcmp("Hello", "hELLO", false);
-    result = D_TEST_CHECK_MSG(_suite,
-                              "strcmp_equal_ci",
-                              cmp == 0,
-                              "'Hello' == 'hELLO' case-insensitive") && result;
+    cmp = d_registry_strcmp("Hello",
+                            "hELLO",
+                            false);
+    result &= D_TEST_CHECK_MSG(_suite,
+                               "strcmp_equal_ci",
+                               cmp == 0,
+                               "'Hello' == 'hELLO' case-insensitive");
 
     // test 8: case-insensitive less
-    cmp = d_registry_strcmp("ALPHA", "beta", false);
-    result = D_TEST_CHECK_MSG(_suite,
-                              "strcmp_less_ci",
-                              cmp < 0,
-                              "'ALPHA' < 'beta' case-insensitive") && result;
+    cmp = d_registry_strcmp("ALPHA",
+                            "beta",
+                            false);
+    result &= D_TEST_CHECK_MSG(_suite,
+                               "strcmp_less_ci",
+                               cmp < 0,
+                               "'ALPHA' < 'beta' case-insensitive");
 
     // test 9: case-insensitive greater
-    cmp = d_registry_strcmp("Zebra", "apple", false);
-    result = D_TEST_CHECK_MSG(_suite,
-                              "strcmp_greater_ci",
-                              cmp > 0,
-                              "'Zebra' > 'apple' case-insensitive") && result;
+    cmp = d_registry_strcmp("Zebra",
+                            "apple",
+                            false);
+    result &= D_TEST_CHECK_MSG(_suite,
+                               "strcmp_greater_ci",
+                               cmp > 0,
+                               "'Zebra' > 'apple' case-insensitive");
 
     // test 10: same pointer
     {
         const char* s = "test";
-        cmp = d_registry_strcmp(s, s, true);
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "strcmp_same_ptr",
-                                  cmp == 0,
-                                  "Same pointer should return 0") && result;
+        cmp = d_registry_strcmp(s,
+                                s,
+                                true);
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "strcmp_same_ptr",
+                                   cmp == 0,
+                                   "Same pointer should return 0");
     }
 
     return result;
 }
-
 
 /**
  * @brief Part 2 of d_tests_registry_strcmp.
@@ -141,53 +160,61 @@ d_internal_tests_registry_strcmp_part1(
  *   - test 13: empty vs non-empty
  *   - test 14: case-sensitive distinguishes case
  */
-static bool
+static
+bool
 d_internal_tests_registry_strcmp_part2(
     struct dj_test_suite* _suite
 )
 {
-    bool result;
-    int  cmp;
 
-    result = true;
+    bool result = true;
 
     // test 11: prefix comparison
-    cmp = d_registry_strcmp("abc", "abcd", true);
-    result = D_TEST_CHECK_MSG(_suite,
-                              "strcmp_prefix",
-                              cmp < 0,
-                              "'abc' < 'abcd' (prefix is shorter)") && result;
+    int cmp = d_registry_strcmp("abc",
+                                "abcd",
+                                true);
+    result &= D_TEST_CHECK_MSG(_suite,
+                               "strcmp_prefix",
+                               cmp < 0,
+                               "'abc' < 'abcd' (prefix is shorter)");
 
-    cmp = d_registry_strcmp("abcd", "abc", false);
-    result = D_TEST_CHECK_MSG(_suite,
-                              "strcmp_prefix_ci",
-                              cmp > 0,
-                              "'abcd' > 'abc' case-insensitive") && result;
+    cmp = d_registry_strcmp("abcd",
+                            "abc",
+                            false);
+    result &= D_TEST_CHECK_MSG(_suite,
+                               "strcmp_prefix_ci",
+                               cmp > 0,
+                               "'abcd' > 'abc' case-insensitive");
 
     // test 12: empty strings
-    cmp = d_registry_strcmp("", "", true);
-    result = D_TEST_CHECK_MSG(_suite,
-                              "strcmp_empty",
-                              cmp == 0,
-                              "Empty strings should return 0") && result;
+    cmp = d_registry_strcmp("",
+                            "",
+                            true);
+    result &= D_TEST_CHECK_MSG(_suite,
+                               "strcmp_empty",
+                               cmp == 0,
+                               "Empty strings should return 0");
 
     // test 13: empty vs non-empty
-    cmp = d_registry_strcmp("", "a", true);
-    result = D_TEST_CHECK_MSG(_suite,
-                              "strcmp_empty_vs_nonempty",
-                              cmp < 0,
-                              "'' < 'a'") && result;
+    cmp = d_registry_strcmp("",
+                            "a",
+                            true);
+    result &= D_TEST_CHECK_MSG(_suite,
+                               "strcmp_empty_vs_nonempty",
+                               cmp < 0,
+                               "'' < 'a'");
 
     // test 14: case-sensitive distinguishes case
-    cmp = d_registry_strcmp("Hello", "hELLO", true);
-    result = D_TEST_CHECK_MSG(_suite,
-                              "strcmp_case_matters",
-                              cmp != 0,
-                              "'Hello' != 'hELLO' when case-sensitive") && result;
+    cmp = d_registry_strcmp("Hello",
+                            "hELLO",
+                            true);
+    result &= D_TEST_CHECK_MSG(_suite,
+                               "strcmp_case_matters",
+                               cmp != 0,
+                               "'Hello' != 'hELLO' when case-sensitive");
 
     return result;
 }
-
 
 /*
 d_tests_registry_strcmp
@@ -205,15 +232,16 @@ d_tests_registry_strcmp
   - prefix comparison: "abc" < "abcd"
   - empty strings: "" == ""
 */
-bool d_tests_registry_strcmp(
+bool
+d_tests_registry_strcmp(
     struct dj_test_suite* _suite
 )
 {
-    bool result;
 
-    d_test_suite_test(_suite, "registry_strcmp");
+    d_test_suite_test(_suite,
+                      "registry_strcmp");
 
-    result = true;
+    bool result = true;
     result &= d_internal_tests_registry_strcmp_part1(_suite);
     result &= d_internal_tests_registry_strcmp_part2(_suite);
 
@@ -230,33 +258,35 @@ d_tests_registry_schema_max_enum_key
   - multiple entries returns the maximum
   - maximum is not necessarily the last element
 */
-bool d_tests_registry_schema_max_enum_key(
+bool
+d_tests_registry_schema_max_enum_key(
     struct dj_test_suite* _suite
 )
 {
-    bool                            result;
-    uint16_t                        max_key;
-    struct dj_registry_schema_row    schema[4];
+    struct dj_registry_schema_row schema[4] = {0};
 
-    d_test_suite_test(_suite, "registry_schema_max_enum_key");
+    d_test_suite_test(_suite,
+                      "registry_schema_max_enum_key");
 
-    result = true;
+    bool result = true;
 
     // test 1: NULL schema
-    max_key = d_registry_schema_max_enum_key(NULL, 5);
-    result = D_TEST_CHECK_MSG(_suite,
-                              "schema_max_null",
-                              max_key == 0,
-                              "NULL schema should return 0") && result;
+    uint16_t max_key = d_registry_schema_max_enum_key(NULL,
+                                                      5);
+    result &= D_TEST_CHECK_MSG(_suite,
+                               "schema_max_null",
+                               max_key == 0,
+                               "NULL schema should return 0");
 
     // test 2: zero count
     schema[0].key       = "a";
     schema[0].enum_key  = 10;
-    max_key = d_registry_schema_max_enum_key(schema, 0);
-    result = D_TEST_CHECK_MSG(_suite,
-                              "schema_max_zero",
-                              max_key == 0,
-                              "Zero count should return 0") && result;
+    max_key = d_registry_schema_max_enum_key(schema,
+                                             0);
+    result &= D_TEST_CHECK_MSG(_suite,
+                               "schema_max_zero",
+                               max_key == 0,
+                               "Zero count should return 0");
 
     // test 3: single entry
     schema[0].key           = "first";
@@ -266,11 +296,12 @@ bool d_tests_registry_schema_max_enum_key(
     schema[0].default_value = NULL;
     schema[0].description   = NULL;
 
-    max_key = d_registry_schema_max_enum_key(schema, 1);
-    result = D_TEST_CHECK_MSG(_suite,
-                              "schema_max_single",
-                              max_key == 7,
-                              "Single entry should return its enum_key (7)") && result;
+    max_key = d_registry_schema_max_enum_key(schema,
+                                             1);
+    result &= D_TEST_CHECK_MSG(_suite,
+                               "schema_max_single",
+                               max_key == 7,
+                               "Single entry should return its enum_key (7)");
 
     // test 4: multiple entries, max in the middle
     schema[0].enum_key = 3;
@@ -289,11 +320,12 @@ bool d_tests_registry_schema_max_enum_key(
     schema[3].type = 0;   schema[3].default_value = NULL;
     schema[3].description = NULL;
 
-    max_key = d_registry_schema_max_enum_key(schema, 4);
-    result = D_TEST_CHECK_MSG(_suite,
-                              "schema_max_multi",
-                              max_key == 99,
-                              "Maximum enum_key should be 99") && result;
+    max_key = d_registry_schema_max_enum_key(schema,
+                                             4);
+    result &= D_TEST_CHECK_MSG(_suite,
+                               "schema_max_multi",
+                               max_key == 99,
+                               "Maximum enum_key should be 99");
 
     // test 5: all same
     schema[0].enum_key = 42;
@@ -301,11 +333,12 @@ bool d_tests_registry_schema_max_enum_key(
     schema[2].enum_key = 42;
     schema[3].enum_key = 42;
 
-    max_key = d_registry_schema_max_enum_key(schema, 4);
-    result = D_TEST_CHECK_MSG(_suite,
-                              "schema_max_all_same",
-                              max_key == 42,
-                              "All same enum_key should return 42") && result;
+    max_key = d_registry_schema_max_enum_key(schema,
+                                             4);
+    result &= D_TEST_CHECK_MSG(_suite,
+                               "schema_max_all_same",
+                               max_key == 42,
+                               "All same enum_key should return 42");
 
     // test 6: max at first element
     schema[0].enum_key = 200;
@@ -313,11 +346,12 @@ bool d_tests_registry_schema_max_enum_key(
     schema[2].enum_key = 2;
     schema[3].enum_key = 3;
 
-    max_key = d_registry_schema_max_enum_key(schema, 4);
-    result = D_TEST_CHECK_MSG(_suite,
-                              "schema_max_first",
-                              max_key == 200,
-                              "Max at first element should return 200") && result;
+    max_key = d_registry_schema_max_enum_key(schema,
+                                             4);
+    result &= D_TEST_CHECK_MSG(_suite,
+                               "schema_max_first",
+                               max_key == 200,
+                               "Max at first element should return 200");
 
     // test 7: max at last element
     schema[0].enum_key = 1;
@@ -325,11 +359,12 @@ bool d_tests_registry_schema_max_enum_key(
     schema[2].enum_key = 3;
     schema[3].enum_key = 500;
 
-    max_key = d_registry_schema_max_enum_key(schema, 4);
-    result = D_TEST_CHECK_MSG(_suite,
-                              "schema_max_last",
-                              max_key == 500,
-                              "Max at last element should return 500") && result;
+    max_key = d_registry_schema_max_enum_key(schema,
+                                             4);
+    result &= D_TEST_CHECK_MSG(_suite,
+                               "schema_max_last",
+                               max_key == 500,
+                               "Max at last element should return 500");
 
     return result;
 }
@@ -338,18 +373,19 @@ bool d_tests_registry_schema_max_enum_key(
 d_tests_registry_common_all
   Aggregation function that runs all registry_common tests.
 */
-bool d_tests_registry_common_all(
+bool
+d_tests_registry_common_all(
     struct dj_test_suite* _suite
 )
 {
-    bool result;
 
-    d_test_suite_block(_suite, "registry_common_all");
+    d_test_suite_block(_suite,
+                       "registry_common_all");
 
-    result = true;
+    bool result = true;
 
-    result = d_tests_registry_strcmp(_suite) && result;
-    result = d_tests_registry_schema_max_enum_key(_suite) && result;
+    result &= d_tests_registry_strcmp(_suite);
+    result &= d_tests_registry_schema_max_enum_key(_suite);
 
     return result;
 }
