@@ -165,15 +165,15 @@
   </style>
 </head>
 <body>
-<h1 id="djinterp-math-the-lanes-decisions-s1-to-s571">djinterp math: the
-lane's decisions, S1 to S571</h1>
+<h1 id="djinterp-math-the-lanes-decisions-s1-to-s580">djinterp math: the
+lane's decisions, S1 to S580</h1>
 <p>Every decision the math lane has taken, in the words of the record
 that took it, with the alternative it set aside. The numbers run across
 the lane's records from S1 (slice 3, 2026.10.08); each record's section
 of decisions is here as its README has it, its own first lines among it.
 A decision was the lane's to take within the owner's rulings, and stands
 once his next word on its delivery, his "continue", has accepted it: S1
-to S557 stand, his own rulings of 2026.10.27 on complex numbers and
+to S571 stand, his own rulings of 2026.10.27 on complex numbers and
 quaternions, S265 to S278, the design of steps 22 to 24, and his choice
 of 2026.11.07, S383, among them. His rulings of 2026.11.03 and
 2026.11.04 on the flagged decisions are in the reviews they rule, each
@@ -254,12 +254,16 @@ bodies, cut on main after the module move of 2026.12.03, which stand by
 his rulings of 2026.12.04 at 08:59, each as recommended. S558 to S562
 are chunk 75's, the wraps' hardest angles found by a search that leaves
 out no double, as he ruled S513, and the sine's and cosine's distances
-from the published searches, open; and S563 to S571 are chunk 76's, the
+from the published searches; and S563 to S571 are chunk 76's, the
 reduction's options as S531 and S532 proposed, each path public by name,
 the build's knobs choosing the path, and a path and a precision the
 caller's at run time, the reduction's bits the same in a build that
 fuses a multiply and an add, and <code>t_complex.c</code>'s overload
-test mended, open too. His word of 2026.11.14 on the language's names,
+test mended; both chunks' stand by his "continue" of 2026.12.04 at
+22:09, each as recommended, S568 as A, the fixed point twice as fast in
+a chunk of its own after the interfaces' freeze. S572 to S580 are chunk
+77's, the Stumpff functions, step 55's last, in a big float of 256 bits
+rounded once, open. His word of 2026.11.14 on the language's names,
 which kept them flat in <code>djinterp::math</code>, is S397's. Where a
 later decision changes an earlier one, the later one says so; the
 earlier one stays here as it was taken.</p>
@@ -301,8 +305,8 @@ review recommends, judged on accuracy and functionality, the best
 solution rather than the cheapest. A review ends "Taken" where the path
 taken is the one it recommends, or "Ruled" where the owner ruled it; it
 ends in a flag where the path taken is not the one it recommends, or has
-a significant drawback. The 25 flagged decisions, the outstanding ones,
-come first, in seven groups by what they concern, the most urgent first
+a significant drawback. The 27 flagged decisions, the outstanding ones,
+come first, in eight groups by what they concern, the most urgent first
 in each (section 1); then every decision, by record (section 2).</p>
 <p>The questions put to the owner before the S numbers began, M0 to M3,
 C1 to C6 and N1 to N6, are in the consolidation's record
@@ -311,14 +315,14 @@ the notes that followed it; his rulings on them are the roadmap's
 principles and items (<code>roadmap.html</code>). From chunk 34 on, each
 chunk's delivery brings this file, its own decisions added at the end.
 This file is made by
-<code>_handoffs/math98_chunk76_2026.12.04/tools/decisions_c76.py</code>.</p>
+<code>_handoffs/math98_chunk77_2026.12.05/tools/decisions_c77.py</code>.</p>
 <h2 id="1-outstanding-decisions">1. Outstanding decisions</h2>
-<p>The 25 flagged decisions: those whose review recommends what is not
+<p>The 27 flagged decisions: those whose review recommends what is not
 yet done, or names a significant drawback of what was. Each gives when
 it is due, by the roadmap's steps, its flag and its review's
 recommendation; the decision itself and its whole review are in its
 record's part of section 2. The groups and the steps are
-<code>decisions_outstanding_c76.md</code>'s, in chunk 76's record.</p>
+<code>decisions_outstanding_c77.md</code>'s, in chunk 77's record.</p>
 <h3 id="11-the-expression-language">1.1 The expression language</h3>
 <ul>
 <li>S190. When: before step 25 (4a): decided on 2026.11.06 with lane F,
@@ -491,15 +495,22 @@ it: the double sine and cosine and the far reduction done in chunk 71
 (S525 to S527), the tangent next. A plan, begun in chunk 71, the double
 sine and cosine and the far reduction (S525 to S527); each group done
 with its step. Recommended: the plan, in its order.</li>
-<li>S529. When: the double tangent after the Stumpff functions, step
-55's last, with S523's first group. A plan; the tangent after the
+<li>S529. When: the double tangent next, after the Stumpff functions
+(chunk 77), with S523's first group. A plan; the tangent after the
 Stumpff functions, with S523's first group. Recommended: as proposed.
 Accepted 2026.11.29 (07:46, his "continue"): as proposed.</li>
-<li>S568. When: a proposal: the fixed point's product carried once and
-2/pi read from a table, after the interfaces' freeze of 2026.12.11 and
-before the features' of 2026.12.18, with S523's fifth group. A proposal,
-for the owner; with S523's fifth group. Recommended: as proposed, after
-the interfaces' freeze and before the features' of 2026.12.18.</li>
+<li>S568. When: accepted 2026.12.04 (22:09), A: the fixed point's
+product carried once and 2/pi read from a table, after the interfaces'
+freeze of 2026.12.11 and before the features' of 2026.12.18, with S523's
+fifth group. A proposal, for the owner; with S523's fifth group.
+Recommended: as proposed, after the interfaces' freeze and before the
+features' of 2026.12.18. Accepted 2026.12.04 (22:09, his "continue"): A,
+as proposed.</li>
+<li>S579. When: a proposal: the Stumpff functions' first phase in pairs
+of doubles, the same bits, after the interfaces' freeze of 2026.12.11
+and before the features' of 2026.12.18, with S568. A proposal, for the
+owner. Recommended: as proposed, after the interfaces' freeze and before
+the features' of 2026.12.18, with S568.</li>
 </ul>
 <h3 id="17-the-reduction-and-the-wraps">1.7 The reduction and the
 wraps</h3>
@@ -509,6 +520,14 @@ the cosine on [1.57, 2^11) are to hand; minor. Minor: the runs of the
 sine on [2.57, 2^11) and the cosine on [1.57, 2^11) to be read from
 Lefèvre's lists. Recommended: as taken; the middle range's longest runs
 read when its lists are to hand.</li>
+</ul>
+<h3 id="18-the-stumpff-functions">1.8 The Stumpff functions</h3>
+<ul>
+<li>S573. When: when the doubles whose square root lies nearest a
+multiple of pi/2 are searched for, if the claim is to be proven; minor.
+Minor: the arguments nearest a midpoint not searched; none known.
+Recommended: as taken; a search for the doubles whose s lies nearest a
+multiple of pi/2, if the claim is to be proven.</li>
 </ul>
 <h2 id="2-every-decision-by-record">2. Every decision, by record</h2>
 <h3 id="s1-to-s3-slice-3-20261008">S1 to S3: slice 3, 2026.10.08</h3>
@@ -16457,8 +16476,9 @@ each change provable from the integers' sizes. Against:
 <code>exponential_d.h</code> changed, every unit that includes it
 rebuilt and its tests run. The alternatives: in this chunk; left.
 Recommended: as proposed, after the interfaces' freeze and before the
-features' of 2026.12.18. <strong>Flag:</strong> a proposal, for the
-owner; with S523's fifth group.</p>
+features' of 2026.12.18. Accepted 2026.12.04 (22:09, his "continue"): A,
+as proposed. <strong>Flag:</strong> a proposal, for the owner; with
+S523's fifth group.</p>
 </blockquote>
 <p><strong>S569. The zip cut on chunk 75's tip, <code>c75_tip</code>,
 for the window of 2026.12.09 with chunks 74 and 75, each over the one
@@ -16562,6 +16582,321 @@ main meanwhile, for a mistake of the lane's.</li>
 the harness compiling in every build the tiers make, by thirteen names
 in a test. Against: a file outside the reduction in this chunk's zip.
 The alternative: a later chunk. Recommended: as taken. Taken.</p>
+</blockquote>
+<h3 id="s572-to-s580-chunk-77-20261205">S572 to S580: chunk 77,
+2026.12.05</h3>
+<p>The record:
+<code>_handoffs/math98_chunk77_2026.12.05/README.md</code>.</p>
+<p>Chunk 77's decisions, S572 to S580: the Stumpff functions, step 55's
+last (T4), as S515 placed them with the sine and cosine and S522 and
+S533 put them after the reduction's options. The owner's "continue" of
+2026.12.04 at 22:09, after chunk 76's delivery, accepted chunks 75's and
+76's decisions, 130 to 143 (S558 to S571), each as recommended, 140
+(S568) as A, the fixed point twice as fast in a chunk of its own after
+the interfaces' freeze; it was the go for this chunk. His "continue" of
+22:53, the chunk under way and no decision open, ruled nothing. The
+chunk is cut on chunk 76's tip, for the window of 2026.12.09, so that
+its interface lands before the freeze of 2026.12.11. Step 55 is done
+with it, and the roadmap 37 of 62.</p>
+<p><strong>S572. A new header, <code>modules/math/c/stumpff.h</code>,
+generated by <code>scripts/gen_c_math/stumpff.py</code>, the double
+family alone: <code>d_math_stumpff_dbl(k, z)</code>, the Stumpff
+function c_k(z) = the sum over j of (-z)^j / (k + 2 j)! for 0 &lt;= k
+&lt;= 7, and <code>d_math_stumpff_each_dbl(z, n, c)</code>, c0 to c(n-1)
+at once into c[], from one square root and one reduction, returning n,
+or 0 where n is outside [1, 8]. c0(z) is cos sqrt z and c1(z) sin sqrt z
+/ sqrt z for z &gt; 0, cosh and sinh of sqrt(-z) for z &lt; 0, and
+c_k(z) = 1/k! - z c_(k+2)(z): the functions of Kepler's problem in
+universal variables, which the terps' orbits need (ruling 15,
+T4).</strong> The universal-variable solution of Kepler's problem takes
+c0 to c3, and its expansions to higher order c4 and c5; eight is the
+batch's room with two to spare, and every k up to 7 keeps its bound
+(S573). The batch writes only the n asked for, so that a caller who
+needs c0 to c3 pays for the square root and reduction once and for four
+values. The double family alone, as <code>circular.h</code> is: the
+float and long double families come with S523's groups, when their own
+correctly rounded kernels do.</p>
+<ul>
+<li>Alternative: c0 to c3 alone, Kepler's own: four functions, and the
+higher-order propagators without theirs.</li>
+<li>Alternative: any k, by the recurrence c_k = (1/(k-2)! - c_(k-2)) / z
+upward without end: past 7 the closed forms lose about log2 of the
+cancellation per step at |z| near 4, and no caller asks for them.</li>
+<li>Alternative: a name for each k, <code>d_math_stumpff0_dbl</code> to
+<code>d_math_stumpff7_dbl</code>: eight names where one takes k, and no
+batch.</li>
+<li>Alternative: every family now: the float and long double forms on
+the double's kernel, which neither rounds correctly.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the functions Kepler's problem
+takes in universal variables, and its higher-order expansions', each by
+one name that takes k, and a batch that pays for the square root and
+reduction once. Against: the double family alone until S523's groups
+bring the others; a bound on k a caller may meet. The alternatives: c0
+to c3 alone; any k; a name for each k; every family now. Recommended: as
+taken. Taken.</p>
+</blockquote>
+<p><strong>S573. Each value is computed one way and rounded once: in a
+big float of 256 bits on integers alone - 16-bit limbs in unsigned
+longs, each operation truncating - from the series where |z| &lt; 4, its
+positive and negative terms summed apart, and where |z| &gt;= 4 from c0
+and c1 by closed forms: s = sqrt|z| as a sum of doubles within 2^-231
+(S574); for z &gt; 0, s's angle in quarter turns the sum of its parts',
+each from <code>circular.h</code>'s fixed path (S511), the half angle's
+sine and cosine by the sine's last phase's series, so that c0 - 1 is -2
+sin^2(s/2), sin s 2 sin(s/2) cos(s/2), and c1 sin s / s; for z &lt; 0,
+e^s and e^-s as exp's last phase forms e^x, in fixed point; and every
+other c_k from c0 - 1 or c1 less its series' first terms, over (-z)^m, k
+= b + 2 m. Before its one rounding the value lies within 2^-210 of
+itself, or, for c0, c1 and c2 where z &gt;= 4, within 2^-216 of itself
+over |cos s|, |sin s| or 1 - cos s; at c0's one zero below 4, (pi/2)^2,
+within 2^-192 (<code>proofs/stumpff_bounds.py</code>). So each value is
+correctly rounded wherever that bound decides, which is every argument
+but one lying within the bound of a rounding midpoint: none is known,
+and the expected count of such arguments among all 2^64 is
+2^-40.9.</strong> The series' bound is proven for every double below 4:
+the largest ratio of its terms' magnitudes to its sum is c0's at the two
+doubles about its zero, found by the script, 2^56.07. The closed forms'
+bound for k</p>
+<blockquote>
+<p>= 3 and the constants of c0, c1 and c2 are the counted errors at
+arguments 2^(7/400) apart from 4 to 2^40 (2^(1/10) for c0 to c2), either
+sign, the worst near |z| = 4 where the series' first terms cancel most,
+and smaller at every argument sampled past 2^40, to 2^1021; the circle's
+c0, c1 and c2 are relatively as good as cos s, sin s and 1 - cos s are
+near 0, which no search over every double bounds. The angle is held to
+26.25 units of 2^-224, the hyperbola's exponentials to 91.7. Every
+function is double arithmetic and integers alone, no long double and no
+C library, and a constant expression from C++14.</p>
+</blockquote>
+<ul>
+<li>Alternative: the downward recurrence c_k = 1/k! - z c_(k+2) from c6
+and c7: two series for eight values below 4, but c0 = 1 - z c2 cancels
+without the terms' signs apart, and the error of each step multiplies by
+|z|.</li>
+<li>Alternative: the closed forms at every z: no series, but as z falls
+towards 0 c_k = (c_b - its first terms) / (-z)^m loses about 2 m
+log2(1/|z|) bits, without bound.</li>
+<li>Alternative: a first phase in pairs of doubles with a rounding test,
+the big float only where it declines: the time of the C library's kind,
+and the same bits; proposed for a chunk of its own after the freeze
+(S579).</li>
+<li>Alternative: MPFR: not header-only, a dependency the C core does not
+take.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, every value from one computation
+rounded once, on integers and double arithmetic alone, the same bits in
+every build and at compile time; each bound counted from the code, the
+series' proven for every double below 4, and the expected count of
+failures among all 2^64 arguments far below one. Against: the closed
+forms' bound sampled over z rather than proven over every double, and
+the circle's c0, c1 and c2 only as good as cos s, sin s and 1 - cos s
+are near 0, which no search bounds; the time of a big float (S579). The
+alternatives: the downward recurrence; the closed forms everywhere; a
+first phase now; MPFR. Recommended: as taken; a search for the doubles
+whose s lies nearest a multiple of pi/2, if the claim is to be proven.
+<strong>Flag:</strong> minor: the arguments nearest a midpoint not
+searched; none known.</p>
+</blockquote>
+<p><strong>S574. The square root as parts, each a double reduced exactly
+by the fixed path: z' = |z| 2^-2p in [1, 4), s0 its root by Newton's
+step, then, while the rest r = z' - (s0 + ... + sn)^2 exceeds 2^-(231 +
+p) of 2 s0, the next part r / (2 s0), r less each exact product it
+makes; r held in fixed point, 52 limbs of 16 bits to 2^-816 in two's
+complement, each double added exactly but for its bits under 2^-816, a
+size fixed beforehand whatever the bits; at most 16 parts of the 24
+kept, at the largest exponent (S573's script).</strong> The first form
+held r as Shewchuk's expansions, exact sums of doubles, 48 terms: at the
+largest exponents the rest overflowed them until each product's sum was
+compressed, after which at most 10 terms were measured over 400,000
+arguments; but Shewchuk's Compress bounds no count of terms, and only a
+fixed size makes the header's memory safe for every argument. The fixed
+point costs 8% more instructions a call at small |z| and 28% at 10^300;
+the bits are the same. At 807 arguments the parts lie within 2^-231.07
+of sqrt|z|.</p>
+<ul>
+<li>Alternative: Shewchuk's expansions, compressed after each product:
+no rest of more than 10 terms seen, but no bound that 48 holds.</li>
+<li>Alternative: the root to 2^-231 relatively, not absolutely: an angle
+past 2^256 lost, where s modulo 2 pi needs s to 2^-231 however
+large.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the root to 2^-231 however large
+s is, its rest of a size no argument can pass, so that the header's
+memory is safe for every double, the bits unchanged. Against: 8% to 28%
+more instructions a call than the expansions, which were measured within
+their room. The alternatives: Shewchuk's expansions compressed; the root
+relatively. Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S575. The special values: NaN, and a k outside [0, 7], give
+NaN; c_k(+-0) is 1/k!, correctly rounded; -inf, and every z below
+-1210000 = -1100^2, give +inf, past which every c_k overflows (c0 from
+-504,776, c7, the last, from -572,868); +inf gives NaN for c0, cos sqrt
+z having no limit, and +0 for every other c_k, each of which tends to 0.
+The batch gives each its single's value, and returns 0, writing nothing,
+for a count outside [1, 8].</strong> Every finite z from -1210000 to the
+largest double is computed; the overflow of each c_k and the start of
+its subnormal values at the top are in the references (S578).</p>
+<ul>
+<li>Alternative: NaN for every c_k at +inf: c1 to c7 have the limit 0,
+which a caller integrating far along the circle may meet.</li>
+<li>Alternative: computing below -1210000 too: the same +inf for some 30
+microseconds.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, every finite z computed from
+-1100^2 to the largest double, each limit the true one, NaN only where
+no value exists. Against: the batch's count refused as 0 rather than
+clamped. The alternatives: NaN at +inf for every k; computing below
+-1210000. Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S576. The big float's operations and the larger steps - the
+square root, the circle, the hyperbola, the series and the closed forms
+- are kernels a translation unit compiles once
+(<code>math_common.h</code>'s <code>D_MATH_FN_KERNEL</code>), not forced
+inline as every <code>D_MATH_FN</code> is: a call's translation unit
+compiles in 0.95 s and holds 53 KB of code, where forced inline it took
+3.2 s and 76 KB, and the harness builds in 1.4 s by gcc and 3.3 s by
+clang++, where it took 67 s and 157 s.</strong> The bits are the same in
+every build (S578), and the constant evaluations with them: a kernel is
+constexpr from C++14 as <code>D_MATH_FN</code> is. The small helpers
+stay <code>D_MATH_FN</code>.</p>
+<ul>
+<li>Alternative: every function <code>D_MATH_FN</code>, the module's
+default: some 70 KB inlined at each call, the time to build growing with
+the calls.</li>
+<li>Alternative: <code>D_MATH_FN_COLD</code>, never inlined: a call for
+every limb helper, where the compiler would inline the small ones.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, a caller's build some three
+times faster and its code a third smaller, the harness built in seconds,
+the same bits and the constant evaluations kept. Against: a call into
+each kernel where forced inlining would have let the compiler fold
+across it. The alternatives: forced inline; never inline. Recommended:
+as taken. Taken.</p>
+</blockquote>
+<p><strong>S577. Where double is evaluated wider than double, a 32-bit
+x87, both functions refuse to compile, as
+<code>d_math_reduce_half_pi_dbl</code> does
+(<code>math_common.h</code>'s <code>D_MATH_DBL_REFUSE</code>): the
+square root's exact sums and products need each operation rounded to
+double. Where the refusal cannot be made, a value from 4 on is
+NaN.</strong> A translation unit that includes <code>stumpff.h</code>
+and calls neither still builds on the x87. The series below 4 is
+integers alone and would run there, but one contract for every z is
+clearer than a function that serves half its range.</p>
+<ul>
+<li>Alternative: the series on the x87 below 4, NaN past it: a function
+that answers for some arguments and not others, on one target.</li>
+<li>Alternative: a long double form for the x87: the long double
+family's own kernels, which S523 places later.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, one contract for every argument,
+the build stopped with its fix where it cannot be kept, as the double
+family's other correctly rounded functions are. Against: on the x87
+without SSE2 no Stumpff function at all. The alternatives: the series
+alone there; a long double form. Recommended: as taken. Taken.</p>
+</blockquote>
+<p>**S578. The tests: <code>t_stumpff.c</code>, new, checks c0 to c7 by
+both functions at every argument of
+<code>math_tests_stumpff_refs.h</code>, new, generated by
+<code>tools/refs_stumpff_c77.py</code>: 457 arguments - 310 random over
+each path's range, 50 nearest the zeros of c0, c1 and c2, 48 nearest a
+rounding midpoint among 2,400,000 random ones by stumpff.h's own big
+float (<code>tools/scan_stumpff_c77.c</code>, two seeds), and 49 edges,
+4 and -4 and their neighbours, the tiny, each c_k's overflow and the
+start of its subnormal values, the largest - each value from z at 1,200
+bits (1,600 past 2^300) and again at 300 more, both rounding alike; and
+the batch writing its count of values and none past it; at 4,000 random
+arguments, the batch the singles bit for bit and the inequalities the
+true values keep (c_k(z) at most 1/k! for z &gt; 0 and at least it for z
+&lt; 0, |c0| and |c1| at most 1 for z</p>
+<blockquote>
+<p>0, c_k not below 0 for k &gt;= 2); the specials; and, from C++14,
+eight constant evaluations, one on each path, with their run time's
+bits: 17,070 checks, and one more from C++14.** The longest run after a
+round bit among the references is 56 bits, c0(2^-53)'s, 2^-110.6 from a
+midpoint. Built eight ways - gcc and g++ fusing, clang with
+<code>-ffp-contract=fast</code>, C99 at -O0, ISO strict C++98 on 32-bit
+SSE among them - the functions give the same bits at 800 arguments, and
+g++ fusing and gcc not at 120,000 random arguments, 960,000 values;
+2,000 of those, 16,000 values, agree with mpmath at 1,200 bits
+(<code>raw/</code>).</p>
+</blockquote>
+<ul>
+<li>Alternative: random arguments against mpmath alone: no edges, no
+overflow, nothing near a midpoint.</li>
+<li>Alternative: the references in
+<code>math_tests_circular_refs.h</code>, beside the wraps': a header of
+5,800 lines, past the module's 4,000.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, every path, each edge and the
+values nearest a midpoint checked against references at two precisions,
+the batch against the singles, and the same bits in eight builds, fused
+among them; 16,000 random values against mpmath besides. Against: the
+hard group is the nearest among random arguments, not the hardest of
+all; 2,360 lines of references. The alternatives: random arguments
+alone; the references in the circle's header. Recommended: as taken.
+Taken.</p>
+</blockquote>
+<p><strong>S579. A proposal, for a chunk of its own after the
+interfaces' freeze of 2026.12.11 and before the features' of 2026.12.18:
+a first phase in pairs of doubles before the big float, the same bits.
+Below 4 the series in pairs, its error bounded as it is summed; from 4,
+s a pair, <code>circular.h</code>'s reduction of it and its first
+phase's sine and cosine, or exp's first phase, and the closed forms in
+pairs; a rounding test on each value's bound, the big float where it
+declines, as <code>exp</code> and <code>sin</code> do. Now a value takes
+4 to 16 microseconds below 4 and 32 to 70 from 4
+(<code>raw/timing_c77.txt</code>, gcc at -O2), against some 5 to 40 ns
+for the C library's cos(sqrt z), which is not correctly rounded; the
+first phase would take a few hundred nanoseconds, the big float left for
+about one value in 10^4 and those near the zeros of c0, c1 and
+c2.</strong> The interface does not change, and every value keeps its
+bits, the big float deciding wherever the first phase declines. S568's
+fixed point, twice as fast, would halve the big float's path from 4 with
+it.</p>
+<ul>
+<li>Alternative: in this chunk: the window's ladder over a larger header
+before the freeze, and the first phase's bounds proven in a hurry.</li>
+<li>Alternative: left: a correctly rounded function some 3,000 times the
+C library's time.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Proposed: for, the C library's kind of time
+for nearly every argument, the bits unchanged, the big float kept for
+the rare and the hard, as exp and sin have it. Against: a first phase
+and its bounds to prove, and its tests, in a window of their own. The
+alternatives: in this chunk; left. Recommended: as proposed, after the
+interfaces' freeze and before the features' of 2026.12.18, with S568.
+<strong>Flag:</strong> a proposal, for the owner.</p>
+</blockquote>
+<p><strong>S580. The delivery: chunk 77's zip, cut on chunk 76's tip,
+over the owner's main <code>a3be66d2</code> with chunks 74's, 75's and
+76's zips laid over it, for the window of 2026.12.09, after chunk 76's,
+its base named
+(<code>--base-of math98_chunk77_2026.12.05.zip=a3be66d2+&lt;74&gt;+&lt;75&gt;+&lt;76&gt;</code>),
+so that its interface lands before the freeze of 2026.12.11. Every file
+it adds or changes is revised 2026.12.05; it deletes nothing. The
+roadmap marks step 55 (T4) done, 37 of 62; the tangent follows
+(S529).</strong> The zip holds the new header and its generator,
+<code>driver.py</code>'s and <code>banner_sections.py</code>'s lines for
+it, the harness and its references, and the module's pages.</p>
+<ul>
+<li>Alternative: waiting for chunks 74 to 76 in main: one zip at a time,
+the interface past its freeze.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the interface in the window of
+2026.12.09, before its freeze, the window checking the four zips in
+order; step 55 done. Against: a zip that needs three before it. The
+alternative: waiting for them in main. Recommended: as taken. Taken.</p>
 </blockquote>
 </body>
 </html>

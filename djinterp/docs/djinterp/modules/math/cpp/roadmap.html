@@ -295,19 +295,20 @@ angle wrapped into one turn, correctly rounded, in radians and degrees,
 which a search that leaves out no double proves (chunk 75); each of its
 paths is public by name, the build's knobs choose the one the reduction,
 the wraps and the sine take, and a caller may ask at run time for a path
-and a precision, a pair, three doubles or the fixed form (chunk 76). The
-double family's names carried no <code>_d_</code> (chunk 70); every
-family's names end in their family's tag, <code>_f</code>,
-<code>_dbl</code> or <code>_ldbl</code>, the module's words whole (chunk
-72); each function has one name, its body ours or the C library's by the
-knob <code>D_CFG_MATH_LIBRARY</code> where it has two (chunk 73). The
-double sine and cosine are correctly rounded at every finite x, in two
-phases with proven bounds, and the plain sin and cos are they; the
-reduction's far path is six times faster (chunk 71). <code>reify</code>
-(chunk 59) makes a compile-time expression a term of the run-time
-language, which prints, simplifies and evaluates it by name. Linear
-algebra has an opt-in lazy type from C++11 (chunk 60), each element the
-eager bits.</p>
+and a precision, a pair, three doubles or the fixed form (chunk 76); and
+the Stumpff functions c0 to c7, correctly rounded where the bound
+decides, close it (chunk 77, step 55 of 62). The double family's names
+carried no <code>_d_</code> (chunk 70); every family's names end in
+their family's tag, <code>_f</code>, <code>_dbl</code> or
+<code>_ldbl</code>, the module's words whole (chunk 72); each function
+has one name, its body ours or the C library's by the knob
+<code>D_CFG_MATH_LIBRARY</code> where it has two (chunk 73). The double
+sine and cosine are correctly rounded at every finite x, in two phases
+with proven bounds, and the plain sin and cos are they; the reduction's
+far path is six times faster (chunk 71). <code>reify</code> (chunk 59)
+makes a compile-time expression a term of the run-time language, which
+prints, simplifies and evaluates it by name. Linear algebra has an
+opt-in lazy type from C++11 (chunk 60), each element the eager bits.</p>
 <p>The framework's shared expression core,
 <code>parse/expression/</code>, has a term type, folds, a parser, a
 renderer and a compile-time term. P0 (chunk 27) fixed what stopped each
@@ -453,12 +454,12 @@ steps 52 to 62, after the rest, no earlier step moving (S488).</p>
 <tr class="odd">
 <td>9: The terps' needs (T1 to T11)</td>
 <td>52 to 62</td>
-<td>3 of 11</td>
+<td>4 of 11</td>
 </tr>
 <tr class="even">
 <td><strong>All</strong></td>
 <td><strong>1 to 62</strong></td>
-<td><strong>36 of 62</strong></td>
+<td><strong>37 of 62</strong></td>
 </tr>
 </tbody>
 </table>
@@ -1865,17 +1866,16 @@ operations and its slow phases out of line, the same bits, 1.6 to 2.6
 times glibc's time where it took 2.4 to 3.6 (S495); within about twice,
 so the plain double log is <code>log_c</code>, the C library's only on
 the x87 (S496, S497).</label></li>
-</ul>
-<ul>
-<li>[~] <strong>T4</strong> (step 55) Stumpff functions and exact angle
-wrapping, with sin and cos in 6a (ruling 15). In three chunks (S515).
-The first, chunk 69: <code>circular.h</code>, the double reduction by
-pi/2 - Cody and Waite's below 2^31, Payne and Hanek's in fixed point
-past it, r a pair within 2^-102 at every finite x (S511, S512) - and the
-wraps, x's angle in [-pi, pi] and [0, 2 pi), correctly rounded at every
-finite x, and in degrees (S513, S514). The second, chunk 71, after chunk
-70 dropped <code>_d_</code> from the double family's names (S518): the
-double sine and cosine correctly rounded on that reduction, with
+<li><label><input type="checkbox" checked="" /><strong>T4</strong> (step
+55) Stumpff functions and exact angle wrapping, with sin and cos in 6a
+(ruling 15). In three chunks (S515). The first, chunk 69:
+<code>circular.h</code>, the double reduction by pi/2 - Cody and Waite's
+below 2^31, Payne and Hanek's in fixed point past it, r a pair within
+2^-102 at every finite x (S511, S512) - and the wraps, x's angle in
+[-pi, pi] and [0, 2 pi), correctly rounded at every finite x, and in
+degrees (S513, S514). The second, chunk 71, after chunk 70 dropped
+<code>_d_</code> from the double family's names (S518): the double sine
+and cosine correctly rounded on that reduction, with
 <code>sincos_c</code>, in <code>circular.h</code> (S524): a first phase
 in doubles from a table at i/256, within 2^-67.28, and a last in fixed
 point, within 2^-158.14 (S525); the plain sin and cos those, 1.9 times
@@ -1895,15 +1895,19 @@ the reduction, the wraps and the sine, every setting keeping each bound
 (S563), and <code>d_math_reduce_half_pi_with_dbl</code> taking a path
 and a precision at run time, the pair, three doubles within 2^-158 or
 the fixed form within 3.08 units of 2^-224 (S564), the reduction's bits
-the same in a build that fuses (S570); next the Stumpff functions in 77
-(S522), the tangent after them (S529). The plan for the slow functions
-(S523) goes with step 55 and after it: the float and double
-<code>_c</code> forms in double arithmetic as exp and log are, the exact
-helpers without their bit loops, the compensated kernels and the
-quaternions in pairs of doubles, the reduction's far path faster, which
-chunk 71 did, with the double sine and cosine of its first group.</li>
-</ul>
-<ul class="task-list">
+the same in a build that fuses (S570); then the Stumpff functions in
+chunk 77 (S522): <code>stumpff.h</code>, c0 to c7 one or a batch, each
+computed in a big float of 256 bits and rounded once - the series below
+4, the closed forms from s = sqrt|z| beyond, its parts reduced by the
+fixed path - within 2^-210, or 2^-216 over |cos s|, |sin s| or 1 - cos s
+for c0, c1 and c2 where z &gt;= 4 (S572 to S578); a first phase in pairs
+of doubles proposed after the freeze (S579). The tangent follows (S529).
+The plan for the slow functions (S523) goes with step 55 and after it:
+the float and double <code>_c</code> forms in double arithmetic as exp
+and log are, the exact helpers without their bit loops, the compensated
+kernels and the quaternions in pairs of doubles, the reduction's far
+path faster, which chunk 71 did, with the double sine and cosine of its
+first group.</label></li>
 <li><label><input type="checkbox" /><strong>T5</strong> (step 56) erf,
 erfc and the inverse normal, with gamma, at the elementary block's end
 (S203, ruling 15).</label></li>
@@ -2106,10 +2110,13 @@ wraps' hardest angles by a search that leaves out no double, and the
 sine's and cosine's margin in the published searches (S558 to S562); and
 chunk 76, as S531 and S532 proposed, made each path of the reduction
 public, its path the build's knobs' and its precision the caller's at
-run time, its bits the same in every build (S563 to S571). The work
-rulings 12 to 15 make is Phase 9, below, in ruling 15's order. The
-outstanding decisions of <code>decisions.html</code>, its section 1, by
-group and urgency, and the suggestions of <code>comparison.html</code>'s
-section 9 are the owner's to take or leave before then.</p>
+run time, its bits the same in every build (S563 to S571), which stand
+by his "continue" of 22:09 the same day, each as recommended, S568 as A;
+and chunk 77, step 55's last, gave the Stumpff functions c0 to c7 in a
+big float of 256 bits rounded once (S572 to S580). The work rulings 12
+to 15 make is Phase 9, below, in ruling 15's order. The outstanding
+decisions of <code>decisions.html</code>, its section 1, by group and
+urgency, and the suggestions of <code>comparison.html</code>'s section 9
+are the owner's to take or leave before then.</p>
 </body>
 </html>

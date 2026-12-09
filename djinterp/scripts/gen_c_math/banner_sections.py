@@ -183,6 +183,21 @@ SECTIONS = {
         "-mfpmath=sse, d_math_reduce_half_pi_fixed_dbl, the wraps and sin_c "
         "and cos_c take their fixed path, which gives the same bits, and sin "
         "and cos call the C library's (math_common.h's D_MATH_DBL_EVAL_WIDE)."),
+    "stumpff.h": (
+        "Include it from C or C++. d_math_stumpff_dbl(k, z) gives the "
+        "Stumpff function c_k(z) for 0 <= k <= 7, correctly rounded where its "
+        "computation's bound decides; d_math_stumpff_each_dbl(z, n, c) gives "
+        "c0 to c(n-1) at once, from one square root and one reduction, and "
+        "returns n, or 0 where n is outside [1, 8]. Double alone: the double "
+        "family's work in 6a, on circular.h's reduction (chunk 77).",
+        "None: nothing in this header is chosen at run time; every value is "
+        "computed one way, in a big float of 256 bits, and rounded once.",
+        "None of its own. It compiles as C, and as C++ from ISO strict C++98; "
+        "its functions are constant expressions from C++14 (math_common.h's "
+        "D_MATH_FN). Where double is evaluated wider than double, a 32-bit "
+        "x87, its functions need -msse2 -mfpmath=sse, as "
+        "d_math_reduce_half_pi_dbl does (math_common.h's "
+        "D_MATH_DBL_EVAL_WIDE)."),
     "scalar.h": (
         "Include it from C or C++. d_math_abs_dbl, _copysign and _is_finite, "
         "d_math_min_dbl and _max, IEEE 754-2019's minimum and maximum, "

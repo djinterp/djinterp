@@ -9,6 +9,7 @@ from .float_order import (float_order, interval_float)
 from .elementary import (elementary)
 from .exponential import (exponential)
 from .circular import (circular)
+from .stumpff import (stumpff)
 from .tangent import (tangent)
 from .hyperbolic import (hyperbolic)
 from .power import (power)
@@ -37,6 +38,7 @@ OUTPUTS = {
     "elementary.h": elementary,
     "exponential.h": exponential,
     "circular.h": circular,
+    "stumpff.h": stumpff,
     "tangent.h": tangent,
     "hyperbolic.h": hyperbolic,
     "power.h": power,
