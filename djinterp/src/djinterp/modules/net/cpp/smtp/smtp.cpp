@@ -21,7 +21,6 @@
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/cpp/smtp/smtp.hpp"  // corresponding header
 
-
 // the header's 64-bit floor
 #if (D_INTERNAL_NET_HAS_INT64 == 1)
 
@@ -1019,7 +1018,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 const char*
 to_string(
     error::value _error
@@ -1495,8 +1493,8 @@ reply_result client::starttls(
     }
 
     const ::dj_tls_context* const tls = internal::client_context(_options,
-                                                                &made,
-                                                                &code);
+                                                                 &made,
+                                                                 &code);
 
     // a lent context is held for as long as the kernel may use it
     if ( (!_options.context) &&
@@ -1599,10 +1597,10 @@ report_result client::send(
         0u
     };
     const ::dj_smtp_error    code    = ::d_smtp_client_send(&m_state->kernel,
-                                                           &lowered,
-                                                           _message.data(),
-                                                           _message.size(),
-                                                           &report);
+                                                            &lowered,
+                                                            _message.data(),
+                                                            _message.size(),
+                                                            &report);
     send_report              lifted;
 
     lifted.accepted  = report.accepted;
@@ -1813,8 +1811,8 @@ port_result server::listen(
     options.io_timeout_ms = m_state->options.io_timeout_ms;
 
     const ::dj_net_error opened = ::d_tcp_listen(&m_state->listener,
-                                                &endpoint,
-                                                &options);
+                                                 &endpoint,
+                                                 &options);
 
     // a listener that will not open, or that cannot say where it is
     if ( (opened != D_NET_OK) ||
@@ -1883,8 +1881,8 @@ void_result server::listen_local(
     options.io_timeout_ms = m_state->options.io_timeout_ms;
 
     const ::dj_net_error opened = ::d_tcp_listen(&m_state->listener,
-                                                &endpoint,
-                                                &options);
+                                                 &endpoint,
+                                                 &options);
 
     // a path too long for the platform is the caller's; the rest, the
     // socket's
@@ -1941,8 +1939,8 @@ void_result server::run()
         ::d_tcp_connection_init(&accepted);
 
         const ::dj_net_error code = ::d_tcp_accept_wait(&state->listener,
-                                                       &accepted,
-                                                       100L);
+                                                        &accepted,
+                                                        100L);
 
         // a connection gets a session; a quiet slice, a look at the flag;
         // a broken listener, the end

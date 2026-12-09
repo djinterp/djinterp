@@ -252,9 +252,20 @@ processing_state_from_string(
     const std::string& _token
 )
 {
-    if (_token == "in_progress") { return processing_state::in_progress; }
-    if (_token == "canceling")   { return processing_state::canceling;   }
-    if (_token == "ended")       { return processing_state::ended;       }
+    if (_token == "in_progress")
+    {
+        return processing_state::in_progress;
+    }
+
+    if (_token == "canceling")
+    {
+        return processing_state::canceling;
+    }
+
+    if (_token == "ended")
+    {
+        return processing_state::ended;
+    }
 
     return processing_state::unknown;
 }
@@ -275,8 +286,7 @@ struct request_counts
           errored(0),
           canceled(0),
           expired(0)
-    {
-    }
+    {}
 
     // total
     //   function: the sum of all counted requests.
@@ -332,10 +342,25 @@ result_type_from_string(
     const std::string& _token
 )
 {
-    if (_token == "succeeded") { return result_type::succeeded; }
-    if (_token == "errored")   { return result_type::errored;   }
-    if (_token == "canceled")  { return result_type::canceled;  }
-    if (_token == "expired")   { return result_type::expired;   }
+    if (_token == "succeeded")
+    {
+        return result_type::succeeded;
+    }
+
+    if (_token == "errored")
+    {
+        return result_type::errored;
+    }
+
+    if (_token == "canceled")
+    {
+        return result_type::canceled;
+    }
+
+    if (_token == "expired")
+    {
+        return result_type::expired;
+    }
 
     return result_type::unknown;
 }
@@ -528,8 +553,7 @@ struct result
         : custom_id(),
           type(result_type::unknown),
           line()
-    {
-    }
+    {}
 
     // ok
     //   function: whether this request succeeded and produced a message.
@@ -691,8 +715,7 @@ struct item
     item()
         : custom_id(),
           params()
-    {
-    }
+    {}
 
     item(
         const std::string&     _custom_id,
@@ -700,8 +723,7 @@ struct item
     )
         : custom_id(_custom_id),
           params(_params)
-    {
-    }
+    {}
 };
 
 // is_valid_custom_id
@@ -820,8 +842,7 @@ struct poll_config
     poll_config()
         : interval_ms(60000),
           max_wait_ms(0)
-    {
-    }
+    {}
 
     poll_config(
         long _interval_ms,
@@ -829,8 +850,7 @@ struct poll_config
     )
         : interval_ms(_interval_ms),
           max_wait_ms(_max_wait_ms)
-    {
-    }
+    {}
 };
 
 // outcome
@@ -867,8 +887,7 @@ public:
           m_beta(),
           m_options(),
           m_extra_headers()
-    {
-    }
+    {}
 
     // set_beta
     //   function: sets the anthropic-beta header value (empty to clear).

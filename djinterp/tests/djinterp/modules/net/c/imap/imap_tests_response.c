@@ -447,9 +447,9 @@ d_tests_imap_response_refusals(
         result = D_TESTS_NET_ASSERT( (error == REFUSED[i].error) &&
                                      (response.kind == 7)        &&
                                      (response.number == 7u),
-                                    "d_imap_response_parse",
-                                    REFUSED[i].what,
-                                    _suite) && result;
+                                     "d_imap_response_parse",
+                                     REFUSED[i].what,
+                                     _suite) && result;
     }
 
     const bool nulls =
@@ -646,8 +646,8 @@ d_tests_imap_render(
     {
         struct dj_imap_token     token = { .kind = 0 };
         const enum dj_imap_error error = d_imap_lexer_next(&lexer,
-                                                          _flags,
-                                                          &token);
+                                                           _flags,
+                                                           &token);
         char                    fault[32] = { 0 };
 
         // an error ends the stream where the lexer stopped
@@ -761,8 +761,8 @@ d_tests_imap_partial_row(
                       d_pack_text_from_cstr(_row->input));
 
     const enum dj_imap_error error = d_imap_lexer_next(&lexer,
-                                                      0u,
-                                                      &token);
+                                                       0u,
+                                                       &token);
 
     return ( (error == D_IMAP_ERROR_INCOMPLETE) &&
              (lexer.position == 0u)             &&

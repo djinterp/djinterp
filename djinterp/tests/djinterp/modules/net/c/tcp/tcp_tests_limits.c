@@ -44,8 +44,8 @@ d_tests_tcp_read_expires(
     char                         byte    = 0;
     const long                   started = d_tests_tcp_now_ms();
     const struct dj_net_io_result result  = d_tcp_connection_read(_connection,
-                                                                 &byte,
-                                                                 1u);
+                                                                  &byte,
+                                                                  1u);
     const long                   took    = d_tests_tcp_now_ms() - started;
 
     return ( (result.count == 0u)                    &&

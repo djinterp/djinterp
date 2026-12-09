@@ -39,7 +39,8 @@ d_tests_pop(
     };
     bool all = true;
 
-    (void)d_test_suite_module(_suite, "pop");
+    (void)d_test_suite_module(_suite,
+                              "pop");
     (void)d_test_suite_describe(_suite,
                                 "POP3's client: reading, sending and sessions");
 

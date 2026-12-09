@@ -93,10 +93,12 @@ d_tests_imap_capture_init(
     struct dj_tests_imap_capture* _capture,
     size_t                        _limit
 );
+
 struct dj_pack_sink
 d_tests_imap_capture_sink(
     struct dj_tests_imap_capture* _capture
 );
+
 bool
 d_tests_imap_capture_is(
     const struct dj_tests_imap_capture* _capture,
@@ -123,10 +125,12 @@ bool
 d_tests_imap_errors(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_imap_names(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_imap_command_states(
     struct dj_test_suite* _suite
@@ -138,10 +142,12 @@ bool
 d_tests_imap_tags(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_imap_options(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_imap_auth_select(
     struct dj_test_suite* _suite
@@ -153,22 +159,27 @@ bool
 d_tests_imap_astring(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_imap_quoted(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_imap_literal(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_imap_mutf7(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_imap_mailbox(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_imap_sink_refusals(
     struct dj_test_suite* _suite
@@ -180,22 +191,27 @@ bool
 d_tests_imap_capabilities(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_imap_flags(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_imap_mailbox_attributes(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_imap_status(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_imap_search(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_imap_list(
     struct dj_test_suite* _suite
@@ -207,10 +223,12 @@ bool
 d_tests_imap_seqset(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_imap_dates(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_imap_date_parsing(
     struct dj_test_suite* _suite
@@ -222,18 +240,22 @@ bool
 d_tests_imap_responses(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_imap_response_refusals(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_imap_lexer(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_imap_lexer_incomplete(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_imap_decode(
     struct dj_test_suite* _suite
@@ -245,6 +267,7 @@ bool
 d_tests_imap_session_client(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_imap_session_stream(
     struct dj_test_suite* _suite

@@ -150,6 +150,7 @@ d_tests_starttls_options(
     enum dj_starttls_policy      _policy,
     const struct dj_tls_context* _tls
 );
+
 bool
 d_tests_starttls_plain(
     struct dj_starttls_session* _session,
@@ -157,6 +158,7 @@ d_tests_starttls_plain(
     size_t                      _buffer_bytes,
     bool                        _strict_crlf
 );
+
 bool
 d_tests_starttls_line_is(
     struct dj_starttls_session* _session,
@@ -170,6 +172,7 @@ d_tests_starttls_fixture_open(
     enum dj_starttls_role             _role,
     enum dj_starttls_policy           _policy
 );
+
 void
 d_tests_starttls_fixture_close(
     struct dj_tests_starttls_fixture* _fixture
@@ -182,10 +185,12 @@ bool
 d_tests_starttls_socket_pair(
     int _sockets[2]
 );
+
 bool
 d_tests_starttls_is_closed(
     int _socket
 );
+
 bool
 d_tests_starttls_adopt(
     struct dj_tcp_connection* _connection,
@@ -204,42 +209,52 @@ bool
 d_tests_starttls_defaults(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_starttls_init_arguments(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_starttls_init_values(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_starttls_init_contexts(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_starttls_new_session(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_starttls_close(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_starttls_ownership(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_starttls_null_queries(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_starttls_names(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_starttls_errors_to_net(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_starttls_errors_from_net(
     struct dj_test_suite* _suite
@@ -251,50 +266,62 @@ bool
 d_tests_starttls_lines(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_starttls_lines_trickled(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_starttls_line_endings(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_starttls_failed_session(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_starttls_line_limit(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_starttls_literal(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_starttls_byte_refusals(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_starttls_stream_ends(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_starttls_send_line(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_starttls_send_limit(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_starttls_send_long(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_starttls_broken_writes(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_starttls_broken_reads(
     struct dj_test_suite* _suite
@@ -306,58 +333,72 @@ bool
 d_tests_starttls_policy_offer(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_starttls_policy_reply(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_starttls_policy_callbacks(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_starttls_negotiate_refusals(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_starttls_upgrade_client(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_starttls_secure_traffic(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_starttls_upgrade_server(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_starttls_upgrade_implicit(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_starttls_injection_client(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_starttls_injection_server(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_starttls_leftover_dropped(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_starttls_engine_failures(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_starttls_failure_details(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_starttls_upgrade_disabled(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_starttls_secure_end(
     struct dj_test_suite* _suite
@@ -369,6 +410,7 @@ bool
 d_tests_starttls_secure_failures(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_starttls_optional_client(
     struct dj_test_suite* _suite
@@ -380,14 +422,17 @@ bool
 d_tests_starttls_tcp_exchange(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_starttls_tcp_ownership(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_starttls_tcp_deadline(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_starttls_tcp_vanished(
     struct dj_test_suite* _suite
@@ -399,36 +444,45 @@ d_tests_starttls_tcp_vanished(
 // they are there to test with; teardown removes them
 bool
 d_tests_starttls_openssl_setup(void);
+
 void
 d_tests_starttls_openssl_teardown(void);
+
 bool
 d_tests_starttls_openssl_starttls(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_starttls_openssl_implicit(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_starttls_openssl_verify(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_starttls_openssl_unverified(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_starttls_openssl_truncation(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_starttls_openssl_injection(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_starttls_openssl_pipelined(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_starttls_openssl_client_cert(
     struct dj_test_suite* _suite

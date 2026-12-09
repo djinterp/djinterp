@@ -58,6 +58,7 @@ d_ftp_pathname_quote(
     const char*           _path,
     struct dj_ftp_buffer* _out
 );
+
 /**
  * @brief Appends the pathname from the text of a 257 reply, undoubling
  *        embedded quotes.

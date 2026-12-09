@@ -45,7 +45,6 @@
                          __FILE__,                                             \
                          __LINE__)
 
-
 NS_DJINTERP
 NS_TESTING
 
@@ -381,7 +380,6 @@ NS_INTERNAL
 #endif  // D_INTERNAL_NET_HAS_INT64
 
 NS_END  // internal
-
 
 /*
 tests_server_requests
@@ -780,11 +778,15 @@ tests_server_spec()
 {
     static const struct dj_test_case_spec ROWS[] =
     {
-        D_TEST_CASE(tests_server_requests, "requests"),
-        D_TEST_CASE(tests_server_refusals, "refusals"),
-        D_TEST_CASE(tests_server_concurrency, "concurrency"),
+        D_TEST_CASE(tests_server_requests,
+                    "requests"),
+        D_TEST_CASE(tests_server_refusals,
+                    "refusals"),
+        D_TEST_CASE(tests_server_concurrency,
+                    "concurrency"),
 #if (D_INTERNAL_NET_HAS_INT64 == 1)
-        D_TEST_CASE(tests_server_https, "https"),
+        D_TEST_CASE(tests_server_https,
+                    "https"),
 #endif  // D_INTERNAL_NET_HAS_INT64
     };
     static const struct dj_test_block_spec BLOCKS[] =

@@ -658,21 +658,33 @@ tests_net_spec()
 {
     static const struct dj_test_case_spec ROWS_NET[] =
     {
-        D_TEST_CASE(tests_net_vocabulary, "vocabulary"),
-        D_TEST_CASE(tests_net_endpoints, "endpoints"),
-        D_TEST_CASE(tests_net_bridge_from_c, "bridge from C"),
-        D_TEST_CASE(tests_net_bridge_to_c, "bridge to C"),
-        D_TEST_CASE(tests_net_wire, "wire compatibility"),
-        D_TEST_CASE(tests_net_streams, "streams")
+        D_TEST_CASE(tests_net_vocabulary,
+                    "vocabulary"),
+        D_TEST_CASE(tests_net_endpoints,
+                    "endpoints"),
+        D_TEST_CASE(tests_net_bridge_from_c,
+                    "bridge from C"),
+        D_TEST_CASE(tests_net_bridge_to_c,
+                    "bridge to C"),
+        D_TEST_CASE(tests_net_wire,
+                    "wire compatibility"),
+        D_TEST_CASE(tests_net_streams,
+                    "streams")
     };
     static const struct dj_test_case_spec ROWS_URL[] =
     {
-        D_TEST_CASE(tests_net_url_vocabulary, "url vocabulary"),
-        D_TEST_CASE(tests_net_url_parse, "url parsing"),
-        D_TEST_CASE(tests_net_url_ownership, "url ownership"),
-        D_TEST_CASE(tests_net_url_resolution, "url resolution"),
-        D_TEST_CASE(tests_net_url_encoding, "url encoding"),
-        D_TEST_CASE(tests_net_url_endpoints, "url endpoints")
+        D_TEST_CASE(tests_net_url_vocabulary,
+                    "url vocabulary"),
+        D_TEST_CASE(tests_net_url_parse,
+                    "url parsing"),
+        D_TEST_CASE(tests_net_url_ownership,
+                    "url ownership"),
+        D_TEST_CASE(tests_net_url_resolution,
+                    "url resolution"),
+        D_TEST_CASE(tests_net_url_encoding,
+                    "url encoding"),
+        D_TEST_CASE(tests_net_url_endpoints,
+                    "url endpoints")
     };
     static const struct dj_test_block_spec BLOCKS[] =
     {

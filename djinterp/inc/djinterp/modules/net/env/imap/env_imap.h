@@ -35,7 +35,7 @@
 * path:      /inc/djinterp/modules/net/env/imap/env_imap.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.16
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -327,7 +327,8 @@ TABLE OF CONTENTS
 #if ( (D_CFG_ENV_IMAP_PROBE_VERSION) &&                                        \
       (D_ENV_IMAP_HAS_LIBETPAN_VERSION_HEADER) )
     #ifdef __cplusplus
-        extern "C" {
+        extern "C"
+        {
     #endif  // __cplusplus
     // libetpan
     #include <libetpan/libetpan_version.h>  // LIBETPAN_VERSION_MAJOR / _MINOR

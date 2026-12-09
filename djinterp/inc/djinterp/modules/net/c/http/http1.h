@@ -159,6 +159,7 @@ void
 d_http1_parser_init(
     struct dj_http1_parser* _parser
 );
+
 void
 d_http1_parser_reset(
     struct dj_http1_parser* _parser

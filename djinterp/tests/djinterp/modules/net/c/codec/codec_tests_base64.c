@@ -78,10 +78,10 @@ d_tests_codec_decodes(
            sizeof(out));
 
     const enum dj_net_codec_error status = d_net_base64_decode(text,
-                                                              _flags,
-                                                              out,
-                                                              sizeof(out),
-                                                              &size);
+                                                               _flags,
+                                                               out,
+                                                               sizeof(out),
+                                                               &size);
 
     // a success gives the octets, a refusal nothing at all
     if (status != _expected)

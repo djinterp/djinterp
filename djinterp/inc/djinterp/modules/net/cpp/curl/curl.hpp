@@ -1004,9 +1004,9 @@ perform(
     std::string     body;
     const body_sink sink = internal::body_collector(&body);
     const transport_error::value error = perform_stream(_request,
-                                                 sink,
-                                                 result,
-                                                 _options);
+                                                        sink,
+                                                        result,
+                                                        _options);
 
     // the body belongs to a completed transfer only
     if (error == transport_error::none)

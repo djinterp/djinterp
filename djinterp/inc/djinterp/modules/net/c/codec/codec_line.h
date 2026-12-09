@@ -97,6 +97,7 @@ d_net_line_find(
     size_t              _from,
     struct dj_net_line* _out
 );
+
 /**
  * @brief Takes the next line of a whole text, and moves past it.
  *
@@ -115,6 +116,7 @@ d_net_line_next(
     struct dj_pack_text* _cursor,
     struct dj_pack_text* _out_line
 );
+
 /**
  * @brief The text without the CR and LF bytes that end it, however many.
  *
@@ -148,6 +150,7 @@ bool
 d_net_line_has_break(
     struct dj_pack_text _text
 );
+
 bool
 d_net_line_is_clean(
     struct dj_pack_text _text
@@ -207,6 +210,7 @@ d_net_line_buffer_init(
     struct dj_net_line_buffer* _buffer,
     size_t                     _capacity
 );
+
 /**
  * @brief Finds the first line among the bytes held.
  *
@@ -224,6 +228,7 @@ d_net_line_buffer_find(
     const char*                _storage,
     struct dj_net_line*        _out
 );
+
 /**
  * @brief Takes what is held of a line not yet whole, all but a CR that ends
  *        it, which may be the first half of the line's CR LF.
@@ -259,6 +264,7 @@ d_net_line_buffer_room(
     char*                      _storage,
     size_t*                    _room
 );
+
 // the bytes held - O(1), never fail. `commit` adds the `_count` bytes a read
 // put in the room, no more than it gave; `held` is the bytes not consumed,
 // borrowing the storage, and `pending` their count; `consume` drops the
@@ -268,20 +274,24 @@ d_net_line_buffer_commit(
     struct dj_net_line_buffer* _buffer,
     size_t                     _count
 );
+
 struct dj_pack_text
 d_net_line_buffer_held(
     const struct dj_net_line_buffer* _buffer,
     const char*                      _storage
 );
+
 size_t
 d_net_line_buffer_pending(
     const struct dj_net_line_buffer* _buffer
 );
+
 void
 d_net_line_buffer_consume(
     struct dj_net_line_buffer* _buffer,
     size_t                     _count
 );
+
 void
 d_net_line_buffer_clear(
     struct dj_net_line_buffer* _buffer

@@ -311,8 +311,8 @@ NS_INTERNAL
         char local[256];
 
         dj_net_url_error found = _produce(local,
-                                         sizeof(local),
-                                         &length);
+                                          sizeof(local),
+                                          &length);
 
         // it fit
         if (found == D_NET_URL_OK)
@@ -1373,8 +1373,7 @@ struct url_parts
           path(),
           query(),
           fragment()
-    {
-    }
+    {}
 };
 
 NS_INTERNAL

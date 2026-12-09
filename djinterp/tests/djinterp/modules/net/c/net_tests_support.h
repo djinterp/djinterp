@@ -77,22 +77,26 @@ d_tests_net_mock_init(
     struct dj_tests_net_mock* _mock,
     bool                      _full
 );
+
 void
 d_tests_net_mock_input(
     struct dj_tests_net_mock* _mock,
     const void*               _data,
     size_t                    _size
 );
+
 void
 d_tests_net_mock_output(
     struct dj_tests_net_mock* _mock,
     void*                     _buffer,
     size_t                    _capacity
 );
+
 struct dj_pack_sink
 d_tests_net_sink(
     struct dj_tests_net_sink_buffer* _buffer
 );
+
 void
 d_tests_net_pattern(
     unsigned char* _buffer,

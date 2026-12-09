@@ -343,7 +343,7 @@ struct dj_tests_net_peer*
 d_tests_net_peer_new(void)
 {
     struct dj_tests_net_peer* peer = calloc(1,
-                                           sizeof(*peer));
+                                            sizeof(*peer));
 
     if (peer)
     {
@@ -1131,8 +1131,8 @@ d_tests_net_toy_context(
     d_tests_net_toy_making = _toy;
 
     const enum dj_tls_error made = d_tls_context_init(_out,
-                                                     &TOY_ENGINE,
-                                                     &config);
+                                                      &TOY_ENGINE,
+                                                      &config);
 
     d_tests_net_toy_making = NULL;
 

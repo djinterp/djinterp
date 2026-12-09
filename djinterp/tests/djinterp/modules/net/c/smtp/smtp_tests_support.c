@@ -144,8 +144,8 @@ d_tests_smtp_open(
     d_smtp_client_init(_client);
 
     enum dj_smtp_error result = d_smtp_client_attach(_client,
-                                                    _connection,
-                                                    _secure);
+                                                     _connection,
+                                                     _secure);
 
     if (result == D_SMTP_OK)
     {

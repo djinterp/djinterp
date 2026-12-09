@@ -130,8 +130,8 @@ d_net_url_remove_dots(
     while (in < _length)
     {
         const struct dj_net_url_dot_rule* rule = d_net_url_dot_rule_at(_path,
-                                                                      in,
-                                                                      _length);
+                                                                       in,
+                                                                       _length);
 
         // steps A to D: consume the pattern, perhaps leaving a '/'
         if (rule)

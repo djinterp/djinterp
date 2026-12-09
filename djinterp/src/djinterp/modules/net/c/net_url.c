@@ -522,8 +522,8 @@ d_net_url_take_literal(
     }
 
     const struct dj_pack_text  inner = d_net_url_view(_text,
-                                                     _start + 1u,
-                                                     close);
+                                                      _start + 1u,
+                                                      close);
     const enum dj_net_url_host kind  = d_net_url_literal_kind(inner);
 
     // not an address, or something other than a port after the bracket
@@ -578,13 +578,13 @@ d_net_url_take_host(
                                                            _end,
                                                            ':');
     const struct dj_pack_text   name  = d_net_url_view(_text,
-                                                      _start,
-                                                      colon);
+                                                       _start,
+                                                       colon);
     const enum dj_net_url_error found = d_net_url_scan(name,
-                                                      _start,
-                                                      d_net_url_allows_name,
-                                                      D_NET_URL_ERROR_HOST,
-                                                      _error_at);
+                                                       _start,
+                                                       d_net_url_allows_name,
+                                                       D_NET_URL_ERROR_HOST,
+                                                       _error_at);
 
     // a character no name may hold
     if (found != D_NET_URL_OK)
@@ -801,9 +801,9 @@ d_net_url_parse(
     *at        = 0u;
 
     enum dj_net_url_error result = d_net_url_take_scheme(text,
-                                                        _out,
-                                                        &pos,
-                                                        at);
+                                                         _out,
+                                                         &pos,
+                                                         at);
 
     // the authority, then everything after it
     if (result == D_NET_URL_OK)

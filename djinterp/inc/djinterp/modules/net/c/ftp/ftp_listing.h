@@ -166,6 +166,7 @@ d_ftp_listing_detect(
     const char* _line,
     size_t      _length
 );
+
 /**
  * @brief Parses one line of a directory listing.
  *

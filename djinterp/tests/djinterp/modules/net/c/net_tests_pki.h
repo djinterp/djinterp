@@ -52,6 +52,7 @@ bool
 d_tests_net_pki_make(
     struct dj_tests_net_pki* _pki
 );
+
 void
 d_tests_net_pki_remove(
     const struct dj_tests_net_pki* _pki

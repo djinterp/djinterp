@@ -257,10 +257,12 @@ const char*
 d_imap_backend_name(
     enum dj_imap_backend _backend
 );
+
 bool
 d_imap_backend_is_available(
     enum dj_imap_backend _backend
 );
+
 enum dj_imap_backend
 d_imap_backend_default(void);
 
@@ -330,18 +332,22 @@ const char*
 d_imap_error_name(
     enum dj_imap_error _error
 );
+
 const char*
 d_imap_error_message(
     enum dj_imap_error _error
 );
+
 bool
 d_imap_error_is_server(
     enum dj_imap_error _error
 );
+
 bool
 d_imap_error_is_transport(
     enum dj_imap_error _error
 );
+
 enum dj_net_error
 d_imap_error_to_net(
     enum dj_imap_error _error
@@ -505,14 +511,17 @@ const char*
 d_imap_state_name(
     enum dj_imap_state _state
 );
+
 const char*
 d_imap_command_name(
     enum dj_imap_command _command
 );
+
 enum dj_imap_command
 d_imap_command_from_name(
     struct dj_pack_text _name
 );
+
 bool
 d_imap_command_is_valid_in(
     enum dj_imap_command _command,
@@ -570,6 +579,7 @@ d_imap_tagger_init(
     struct dj_imap_tagger* _tagger,
     struct dj_pack_text    _prefix
 );
+
 /**
  * @brief Issues the next tag and advances the counter.
  *
@@ -586,12 +596,14 @@ d_imap_tagger_next(
     struct dj_imap_tagger* _tagger,
     struct dj_imap_tag*    _tag
 );
+
 // tag views - none allocate or fail. A tag compares case-sensitively, since
 // the server echoes it octet for octet; a NULL tag matches nothing.
 struct dj_pack_text
 d_imap_tag_text(
     const struct dj_imap_tag* _tag
 );
+
 bool
 d_imap_tag_matches(
     const struct dj_imap_tag* _tag,
@@ -694,14 +706,17 @@ const char*
 d_imap_security_name(
     enum dj_imap_security _security
 );
+
 uint16_t
 d_imap_security_default_port(
     enum dj_imap_security _security
 );
+
 const char*
 d_imap_auth_name(
     enum dj_imap_auth_mechanism _mechanism
 );
+
 /**
  * @brief Looks up a SASL mechanism by name, case-insensitively.
  *
@@ -814,16 +829,19 @@ const char*
 d_imap_capability_name(
     enum dj_imap_capability _capability
 );
+
 bool
 d_imap_capabilities_has(
     struct dj_imap_capabilities _caps,
     enum dj_imap_capability     _cap
 );
+
 bool
 d_imap_capabilities_has_auth(
     struct dj_imap_capabilities _caps,
     enum dj_imap_auth_mechanism _mechanism
 );
+
 /**
  * @brief Looks up a capability by its wire name, case-insensitively.
  *
@@ -839,6 +857,7 @@ d_imap_capability_from_name(
     struct dj_pack_text      _name,
     enum dj_imap_capability* _capability
 );
+
 /**
  * @brief Parses a space-separated capability list into a set.
  *
@@ -926,6 +945,7 @@ void
 d_imap_options_init(
     struct dj_imap_options* _options
 );
+
 /**
  * @brief Checks an option block for values no backend could honor.
  *
@@ -945,6 +965,7 @@ enum dj_imap_error
 d_imap_options_validate(
     const struct dj_imap_options* _options
 );
+
 /**
  * @brief Resolves the port to connect to.
  *
@@ -957,6 +978,7 @@ uint16_t
 d_imap_options_port(
     const struct dj_imap_options* _options
 );
+
 /**
  * @brief Chooses how to authenticate, identically for every backend.
  *
@@ -1140,14 +1162,17 @@ const char*
 d_imap_flag_name(
     enum dj_imap_flag _flag
 );
+
 const char*
 d_imap_mailbox_attribute_name(
     enum dj_imap_mailbox_attribute _attribute
 );
+
 const char*
 d_imap_status_item_name(
     enum dj_imap_status_item _item
 );
+
 // attribute lookups - case-insensitive, and none allocate. Each returns
 // `false` for a name outside its vocabulary or a NULL out-pointer.
 bool
@@ -1155,16 +1180,19 @@ d_imap_flag_from_name(
     struct dj_pack_text _name,
     enum dj_imap_flag*  _flag
 );
+
 bool
 d_imap_mailbox_attribute_from_name(
     struct dj_pack_text             _name,
     enum dj_imap_mailbox_attribute* _attribute
 );
+
 bool
 d_imap_status_item_from_name(
     struct dj_pack_text       _name,
     enum dj_imap_status_item* _item
 );
+
 /**
  * @brief Parses a parenthesized flag list, as in FLAGS, PERMANENTFLAGS, or a
  *        FETCH response's FLAGS item.
@@ -1183,6 +1211,7 @@ d_imap_flags_parse(
     uint32_t*           _set,
     uint32_t*           _unknown
 );
+
 /**
  * @brief Writes a flag set as a parenthesized list, in enumeration order.
  *
@@ -1200,6 +1229,7 @@ d_imap_flags_write(
     struct dj_pack_sink _sink,
     uint32_t            _set
 );
+
 /**
  * @brief Parses the parenthesized attribute list of a LIST or LSUB response.
  *
@@ -1218,6 +1248,7 @@ d_imap_mailbox_attributes_parse(
     uint32_t*           _set,
     uint32_t*           _unknown
 );
+
 /**
  * @brief Writes the parenthesized item list of a STATUS command.
  *
@@ -1233,6 +1264,7 @@ d_imap_status_items_write(
     struct dj_pack_sink _sink,
     uint32_t            _items
 );
+
 /**
  * @brief Parses the parenthesized item list of a STATUS response.
  *
@@ -1337,6 +1369,7 @@ d_imap_astring_form(
     uint32_t                  _flags,
     enum dj_imap_string_form* _form
 );
+
 /**
  * @brief Writes a string in its most compact valid form: an atom, a quoted
  *        string, or a literal's prefix.
@@ -1360,6 +1393,7 @@ d_imap_astring_write(
     uint32_t                  _flags,
     enum dj_imap_string_form* _form
 );
+
 /**
  * @brief Writes a string as a quoted string, escaping '"' and '\'.
  *
@@ -1376,6 +1410,7 @@ d_imap_quoted_write(
     struct dj_pack_text _value,
     uint32_t            _flags
 );
+
 /**
  * @brief Writes a literal's prefix: "{n}" or "{n+}", then CRLF.
  *
@@ -1396,6 +1431,7 @@ d_imap_literal_prefix_write(
     uint32_t                  _flags,
     enum dj_imap_string_form* _form
 );
+
 /**
  * @brief Writes the value of a quoted string's content, removing escapes.
  *
@@ -1428,6 +1464,7 @@ d_imap_mutf7_encode(
     struct dj_pack_sink _sink,
     struct dj_pack_text _utf8
 );
+
 /**
  * @brief Decodes modified UTF-7 to UTF-8, strictly.
  *
@@ -1447,6 +1484,7 @@ d_imap_mutf7_decode(
     struct dj_pack_sink _sink,
     struct dj_pack_text _mutf7
 );
+
 /**
  * @brief Writes a UTF-8 mailbox name as a command argument.
  *
@@ -1471,6 +1509,7 @@ d_imap_mailbox_write(
     uint32_t                  _flags,
     enum dj_imap_string_form* _form
 );
+
 // INBOX is the one mailbox name that compares case-insensitively; none
 // allocate or fail
 bool
@@ -1522,6 +1561,7 @@ d_imap_seqset_write(
     const struct dj_imap_seq_range* _ranges,
     size_t                          _count
 );
+
 /**
  * @brief Parses a sequence set into ranges.
  *
@@ -1547,6 +1587,7 @@ d_imap_seqset_parse(
     size_t                    _capacity,
     size_t*                   _count
 );
+
 // membership - none allocate or fail. "*" resolves to `_largest`, the
 // highest number in use; 0 and a NULL `_ranges` are in no set.
 bool
@@ -1601,6 +1642,7 @@ d_imap_datetime_from_unix(
     int32_t                  _zone,
     struct dj_imap_datetime* _datetime
 );
+
 /**
  * @brief Converts a local time to Unix time.
  *
@@ -1616,6 +1658,7 @@ d_imap_datetime_to_unix(
     struct dj_imap_datetime _datetime,
     int64_t*                _seconds
 );
+
 /**
  * @brief Writes the date part as a SEARCH date, "1-Feb-2026", unquoted.
  *
@@ -1630,6 +1673,7 @@ d_imap_date_write(
     struct dj_pack_sink     _sink,
     struct dj_imap_datetime _datetime
 );
+
 /**
  * @brief Writes a quoted date-time, "\" 1-Feb-2026 09:05:07 -0500\"".
  *
@@ -1644,6 +1688,7 @@ d_imap_datetime_write(
     struct dj_pack_sink     _sink,
     struct dj_imap_datetime _datetime
 );
+
 /**
  * @brief Parses a date, quoted or not; the day may have one or two digits.
  *
@@ -1659,6 +1704,7 @@ d_imap_date_parse(
     struct dj_pack_text      _text,
     struct dj_imap_datetime* _datetime
 );
+
 /**
  * @brief Parses a date-time, quoted or not; the day may be space-padded.
  *
@@ -1779,18 +1825,22 @@ const char*
 d_imap_condition_name(
     enum dj_imap_condition _condition
 );
+
 enum dj_imap_condition
 d_imap_condition_from_name(
     struct dj_pack_text _name
 );
+
 const char*
 d_imap_code_name(
     enum dj_imap_code _code
 );
+
 enum dj_imap_code
 d_imap_code_from_name(
     struct dj_pack_text _name
 );
+
 enum dj_imap_error
 d_imap_error_from_condition(
     enum dj_imap_condition _condition
@@ -1946,6 +1996,7 @@ d_imap_lexer_init(
     struct dj_imap_lexer* _lexer,
     struct dj_pack_text   _input
 );
+
 /**
  * @brief Reads the next token.
  *
@@ -1971,6 +2022,7 @@ d_imap_lexer_next(
     uint32_t              _flags,
     struct dj_imap_token* _token
 );
+
 // the unread input - none allocate or fail; empty for a NULL lexer
 struct dj_pack_text
 d_imap_lexer_rest(
@@ -2007,6 +2059,7 @@ d_imap_string_decode(
     struct dj_pack_sink         _sink,
     const struct dj_imap_token* _token
 );
+
 /**
  * @brief Writes a mailbox-name token as UTF-8.
  *

@@ -206,10 +206,10 @@ d_http1_scan(
         }
 
         const enum dj_http_error verdict = d_http1_scan_line(_parser,
-                                                            _data,
-                                                            lf,
-                                                            _skip,
-                                                            _end);
+                                                             _data,
+                                                             lf,
+                                                             _skip,
+                                                             _end);
 
         // the head ended, or a line was refused
         if (verdict != D_HTTP_ERROR_INCOMPLETE)
@@ -244,8 +244,8 @@ d_http1_next_line(
                                                  *_pos,
                                                  '\n');
     const struct dj_pack_text line = d_http1_view(_data,
-                                                 *_pos,
-                                                 lf - 1u);
+                                                  *_pos,
+                                                  lf - 1u);
 
     *_pos = lf + 1u;
 
@@ -319,7 +319,7 @@ d_http1_parse_fields(
 {
     size_t             pos  = _pos;
     struct dj_pack_text line = d_http1_next_line(_data,
-                                                &pos);
+                                                 &pos);
 
     _fields->count = 0u;
 
@@ -328,7 +328,7 @@ d_http1_parse_fields(
     {
         struct dj_http1_field    field  = { .name = { NULL, 0u } };
         const enum dj_http_error parsed = d_http1_parse_field(line,
-                                                             &field);
+                                                              &field);
 
         // a refused line, or no room for a good one
         if ( (parsed != D_HTTP_OK) ||
@@ -654,9 +654,9 @@ d_http1_parse_request(
 
     size_t            end    = 0u;
     enum dj_http_error result = d_http1_scan(_parser,
-                                            _data,
-                                            true,
-                                            &end);
+                                             _data,
+                                             true,
+                                             &end);
     size_t            pos    = _parser->start;
 
     // not ended yet: the scan keeps its place
@@ -725,9 +725,9 @@ d_http1_parse_response(
 
     size_t            end    = 0u;
     enum dj_http_error result = d_http1_scan(_parser,
-                                            _data,
-                                            false,
-                                            &end);
+                                             _data,
+                                             false,
+                                             &end);
     size_t            pos    = _parser->start;
 
     // not ended yet: the scan keeps its place

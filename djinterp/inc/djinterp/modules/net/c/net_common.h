@@ -643,6 +643,7 @@ d_net_port_parse(
     struct dj_pack_text _text,
     dj_net_port*        _out_port
 );
+
 /**
  * @brief Writes a port in decimal.
  *
@@ -673,19 +674,23 @@ void
 d_net_endpoint_init(
     struct dj_net_endpoint* _endpoint
 );
+
 struct dj_pack_text
 d_net_endpoint_host(
     const struct dj_net_endpoint* _endpoint
 );
+
 bool
 d_net_endpoint_is_unix(
     const struct dj_net_endpoint* _endpoint
 );
+
 bool
 d_net_endpoint_equal(
     const struct dj_net_endpoint* _a,
     const struct dj_net_endpoint* _b
 );
+
 /**
  * @brief Stores a host, a port, and a protocol in an endpoint.
  *
@@ -708,6 +713,7 @@ d_net_endpoint_set(
     dj_net_port             _port,
     enum dj_net_protocol    _protocol
 );
+
 /**
  * @brief Stores a unix-domain socket path in an endpoint.
  *
@@ -750,6 +756,7 @@ d_net_endpoint_parse_parts(
     struct dj_pack_text* _out_host,
     dj_net_port*         _out_port
 );
+
 /**
  * @brief Parses "host:port" or "[host]:port" into an endpoint.
  *
@@ -766,6 +773,7 @@ d_net_endpoint_parse(
     enum dj_net_protocol    _protocol,
     struct dj_net_endpoint* _out
 );
+
 /**
  * @brief Writes an endpoint's parts as text.
  *
@@ -790,6 +798,7 @@ d_net_endpoint_format_parts(
     char*                _buffer,
     size_t               _capacity
 );
+
 /**
  * @brief Writes an endpoint as text, as d_net_endpoint_format_parts does.
  *
@@ -865,6 +874,7 @@ d_net_connection_read(
     void*                     _buffer,
     size_t                    _size
 );
+
 /**
  * @brief Writes up to `_size` bytes to a connection.
  *
@@ -893,10 +903,12 @@ bool
 d_net_connection_is_open(
     const struct dj_net_connection* _connection
 );
+
 void
 d_net_connection_close(
     struct dj_net_connection* _connection
 );
+
 /**
  * @brief Closes one or both directions of a connection.
  *
@@ -911,6 +923,7 @@ d_net_connection_shutdown(
     struct dj_net_connection* _connection,
     enum dj_net_shutdown      _mode
 );
+
 /**
  * @brief Reports the address of a connection's peer.
  *
@@ -925,6 +938,7 @@ d_net_connection_remote_endpoint(
     const struct dj_net_connection* _connection,
     struct dj_net_endpoint*         _out
 );
+
 /**
  * @brief Reports the local address of a connection.
  *
@@ -937,6 +951,7 @@ d_net_connection_local_endpoint(
     const struct dj_net_connection* _connection,
     struct dj_net_endpoint*         _out
 );
+
 /**
  * @brief Reports how many bytes a read would return at once, without
  *        waiting.
@@ -951,6 +966,7 @@ d_net_connection_available(
     const struct dj_net_connection* _connection,
     size_t*                         _out_count
 );
+
 /**
  * @brief Closes a connection, then releases its storage.
  *
@@ -998,6 +1014,7 @@ d_net_read_exactly(
     size_t                    _size,
     size_t*                   _out_read
 );
+
 /**
  * @brief Writes all of `_data`, looping over short writes.
  *
@@ -1038,6 +1055,7 @@ d_net_read_all(
     struct dj_pack_sink       _sink,
     size_t*                   _out_total
 );
+
 /**
  * @brief Copies one connection's stream into another until it ends.
  *
@@ -1176,6 +1194,7 @@ d_net_write_frame(
     size_t                    _size,
     size_t                    _max
 );
+
 /**
  * @brief Reads one frame's payload into a buffer.
  *
@@ -1198,6 +1217,7 @@ d_net_read_frame(
     size_t                    _capacity,
     size_t*                   _out_length
 );
+
 /**
  * @brief Reads one frame's payload into a sink, a chunk at a time.
  *
@@ -1414,12 +1434,14 @@ d_net_ascii_ieq(
     struct dj_pack_text _a,
     struct dj_pack_text _b
 );
+
 D_NODISCARD
 bool
 d_net_ascii_ieq_cstr(
     struct dj_pack_text _text,
     const char*         _cstr
 );
+
 D_NODISCARD
 bool
 d_net_ascii_istarts(
@@ -1441,6 +1463,7 @@ struct dj_pack_text
 d_net_ascii_trim(
     struct dj_pack_text _text
 );
+
 D_NODISCARD
 struct dj_pack_text
 d_net_ascii_trim_space(

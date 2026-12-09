@@ -78,7 +78,8 @@ d_tests_codec(
 {
     bool all = true;
 
-    (void)d_test_suite_module(_suite, "codec");
+    (void)d_test_suite_module(_suite,
+                              "codec");
     (void)d_test_suite_describe(_suite,
                                 "net's codecs: ASCII, base64, hex, digests "
                                 "and lines");

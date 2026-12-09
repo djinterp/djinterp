@@ -92,13 +92,14 @@ d_tests_net_log_templates(
     const struct dj_log_code*       bad = NULL;
     struct dj_ostream_template_error error;
 
-    D_TESTS_NET_LOG_CHECK(d_log_module_check(_module, &bad, &error) ==
+    D_TESTS_NET_LOG_CHECK(d_log_module_check(_module,
+                                             &bad,
+                                             &error) ==
                           D_OSTREAM_TEMPLATE_OK);
     D_TESTS_NET_LOG_CHECK(bad == NULL);
 
     return;
 }
-
 
 //==============================================================================
 // TESTS
@@ -163,10 +164,13 @@ d_tests_net_log_table(void)
           D_LOG_CLASS_LOOKUP_NOT_FOUND, D_LOG_GRADE_FAILED }
     };
 
-    (void)d_test_suite_block(g_suite, "net_log");
-    (void)d_test_suite_test(g_suite, "the table");
+    (void)d_test_suite_block(g_suite,
+                             "net_log");
+    (void)d_test_suite_test(g_suite,
+                            "the table");
 
-    D_TESTS_NET_LOG_CHECK(strcmp(d_log_module_net.name, "net") == 0);
+    D_TESTS_NET_LOG_CHECK(strcmp(d_log_module_net.name,
+                                 "net") == 0);
     d_tests_net_log_rows(&d_log_module_net,
                          rows,
                          sizeof(rows) / sizeof(rows[0]));
@@ -186,22 +190,28 @@ static
 void
 d_tests_net_log_add(void)
 {
-    (void)d_test_suite_test(g_suite, "registering");
+    (void)d_test_suite_test(g_suite,
+                            "registering");
 
     D_TESTS_NET_LOG_CHECK(d_net_log_add() == 0);
     D_TESTS_NET_LOG_CHECK(d_net_log_add() == 0);
     D_TESTS_NET_LOG_CHECK(
-        d_log_code_find("net", 3u, (int32_t)D_NET_ERROR_HOST_NOT_FOUND) ==
+        d_log_code_find("net",
+                        3u,
+                        (int32_t)D_NET_ERROR_HOST_NOT_FOUND) ==
         &d_log_code_net_host_not_found);
     D_TESTS_NET_LOG_CHECK(
-        d_log_code_find("net", 3u, (int32_t)D_NET_ERROR_CLOSED) ==
+        d_log_code_find("net",
+                        3u,
+                        (int32_t)D_NET_ERROR_CLOSED) ==
         &d_log_code_net_closed);
     D_TESTS_NET_LOG_CHECK(
-        d_log_code_find("net", 3u, (int32_t)D_NET_OK) == NULL);
+        d_log_code_find("net",
+                        3u,
+                        (int32_t)D_NET_OK) == NULL);
 
     return;
 }
-
 
 //==============================================================================
 // RUN
@@ -218,8 +228,10 @@ d_tests_net_log(
 {
     g_suite = _suite;
 
-    (void)d_test_suite_module(_suite, "net_log");
-    (void)d_test_suite_describe(_suite, "net's codes for the log");
+    (void)d_test_suite_module(_suite,
+                              "net_log");
+    (void)d_test_suite_describe(_suite,
+                                "net's codes for the log");
 
     d_tests_net_log_table();
     d_tests_net_log_add();

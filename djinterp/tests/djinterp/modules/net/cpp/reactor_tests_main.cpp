@@ -39,7 +39,8 @@ tests_reactor_without_epoll_spec()
 {
     static const struct dj_test_case_spec   ROWS[]   =
     {
-        D_TEST_CASE(tests_reactor_without_epoll, "epoll")
+        D_TEST_CASE(tests_reactor_without_epoll,
+                    "epoll")
     };
     static const struct dj_test_block_spec  BLOCKS[] =
     {
@@ -54,7 +55,6 @@ tests_reactor_without_epoll_spec()
 }
 
 #endif  // D_ENV_NET_HAS_EPOLL
-
 
 /*
 main

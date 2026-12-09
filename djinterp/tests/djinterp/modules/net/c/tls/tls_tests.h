@@ -107,23 +107,28 @@ struct dj_tests_tls_pair
 // may be remade from a configuration the test adjusts
 bool
 d_tests_tls_world_open(void);
+
 void
 d_tests_tls_world_close(void);
+
 bool
 d_tests_tls_context(
     struct dj_tls_context*      _out,
     const struct dj_tls_config* _config
 );
+
 void
 d_tests_tls_client_config(
     struct dj_tls_config* _config
 );
+
 void
 d_tests_tls_server_config(
     struct dj_tls_config* _config,
     const char*           _certificate,
     const char*           _key
 );
+
 struct dj_tests_tls_world*
 d_tests_tls_world(void);
 
@@ -138,16 +143,19 @@ d_tests_tls_pair_open(
     const struct dj_tls_context* _server,
     const char*                  _host
 );
+
 void
 d_tests_tls_pair_close(
     struct dj_tests_tls_pair* _pair
 );
+
 bool
 d_tests_tls_pair_handshake(
     struct dj_tests_tls_pair* _pair,
     enum dj_tls_error*        _client_status,
     enum dj_tls_error*        _server_status
 );
+
 bool
 d_tests_tls_pair_move(
     struct dj_tls_session* _from,
@@ -174,50 +182,62 @@ bool
 d_tests_tls_init(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_tls_handshake(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_tls_exchange(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_tls_wants(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_tls_resume(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_tls_close_notify(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_tls_truncation(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_tls_transport_failure(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_tls_names(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_tls_trust(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_tls_alpn(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_tls_plaintext_first(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_tls_not_tls(
     struct dj_test_suite* _suite
@@ -229,30 +249,37 @@ bool
 d_tests_tls_view_transfers(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_tls_view_ends(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_tls_view_failures(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_tls_view_ownership(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_tls_view_shutdown(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_tls_view_destroyed(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_tls_view_endpoints(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_tls_nested(
     struct dj_test_suite* _suite
@@ -264,10 +291,12 @@ bool
 d_tests_tls_engine_names(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_tls_engine_creates(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_tls_engine_steps(
     struct dj_test_suite* _suite

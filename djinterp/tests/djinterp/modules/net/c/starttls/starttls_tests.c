@@ -137,7 +137,8 @@ d_tests_starttls(
 
     // a run that hangs ends instead of waiting forever
     (void)alarm(120u);
-    (void)d_test_suite_module(_suite, "starttls");
+    (void)d_test_suite_module(_suite,
+                              "starttls");
     (void)d_test_suite_describe(_suite,
                                 "STARTTLS: the upgrade of a plain session, "
                                 "over the scripted peer's toy engine, over "
@@ -150,7 +151,8 @@ d_tests_starttls(
     // no engine, or no certificates: the engine's tests cannot run
     if (!d_tests_starttls_openssl_setup())
     {
-        (void)d_test_suite_test(_suite, "OpenSSL tests");
+        (void)d_test_suite_test(_suite,
+                                "OpenSSL tests");
         (void)d_test_suite_skip(_suite,
                                 "no OpenSSL-family engine, or no "
                                 "certificates");
@@ -166,5 +168,3 @@ d_tests_starttls(
 
     return all;
 }
-
-

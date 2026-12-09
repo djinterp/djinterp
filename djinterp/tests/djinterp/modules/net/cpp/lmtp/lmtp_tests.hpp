@@ -31,12 +31,16 @@ NS_TESTING
 // net/lmtp/lmtp.hpp tests - each returns true when every check held
 bool
 tests_lmtp_vocabulary();
+
 bool
 tests_lmtp_loopback();
+
 bool
 tests_lmtp_local();
+
 bool
 tests_lmtp_held();
+
 bool
 tests_lmtp_hang_up();
 #if (D_MOVE_ENABLED == 1)

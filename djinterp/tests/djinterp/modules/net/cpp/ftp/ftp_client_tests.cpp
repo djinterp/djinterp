@@ -83,8 +83,7 @@ struct tally
     unsigned long sum;
 
     tally() : size(0u), sum(0u)
-    {
-    }
+    {}
 
     ftp::error::value operator()(
         const char* _data,
@@ -399,7 +398,6 @@ tests_ftp_client_errors(void)
     ftp::error::value defaulted = ftp::error::value();
     D_TESTS_FTP_CLIENT_CHECK(defaulted == ftp::error::none);
 
-
     ftp::options o;
     o.ascii().use_utf8(false).verify_peer(false);
     D_TESTS_FTP_CLIENT_CHECK(o.c_options().type.data_type == D_FTP_TYPE_ASCII);
@@ -484,12 +482,17 @@ main(
 {
     static const struct dj_test_case_spec   ROWS[]     =
     {
-        D_TEST_CASE(tests_ftp_client_plain, "plain FTP"),
-        D_TEST_CASE(tests_ftp_client_secure, "explicit FTPS, PROT P"),
-        D_TEST_CASE(tests_ftp_client_active, "active mode"),
-        D_TEST_CASE(tests_ftp_client_errors, "errors as values"),
+        D_TEST_CASE(tests_ftp_client_plain,
+                    "plain FTP"),
+        D_TEST_CASE(tests_ftp_client_secure,
+                    "explicit FTPS, PROT P"),
+        D_TEST_CASE(tests_ftp_client_active,
+                    "active mode"),
+        D_TEST_CASE(tests_ftp_client_errors,
+                    "errors as values"),
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
-        D_TEST_CASE(tests_ftp_client_lambdas, "C++11 lambdas and guarantees"),
+        D_TEST_CASE(tests_ftp_client_lambdas,
+                    "C++11 lambdas and guarantees"),
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
     };
     static const struct dj_test_block_spec  BLOCKS[]   =
@@ -548,7 +551,8 @@ main(
 {
     static const struct dj_test_case_spec   ROWS[]     =
     {
-        D_TEST_CASE(tests_ftp_client_without_int64, "int64")
+        D_TEST_CASE(tests_ftp_client_without_int64,
+                    "int64")
     };
     static const struct dj_test_block_spec  BLOCKS[]   =
     {

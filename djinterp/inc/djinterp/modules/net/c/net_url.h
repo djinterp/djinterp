@@ -353,14 +353,17 @@ dj_net_port
 d_net_url_default_port(
     struct dj_pack_text _scheme
 );
+
 bool
 d_net_url_scheme_is_tls(
     struct dj_pack_text _scheme
 );
+
 const char*
 d_net_url_error_name(
     enum dj_net_url_error _error
 );
+
 enum dj_net_error
 d_net_url_error_to_net(
     enum dj_net_url_error _error

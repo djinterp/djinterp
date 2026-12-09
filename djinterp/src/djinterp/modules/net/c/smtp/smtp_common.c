@@ -2142,7 +2142,7 @@ d_smtp_data_finish(
     // an unterminated last line gets its CRLF before the lone dot
     const char* marker = (_encoder->line_start) ? ".\r\n" : "\r\n.\r\n";
     const enum dj_smtp_error result = d_smtp_buffer_append_text(_buffer,
-                                                               marker);
+                                                                marker);
 
     if (result == D_SMTP_OK)
     {

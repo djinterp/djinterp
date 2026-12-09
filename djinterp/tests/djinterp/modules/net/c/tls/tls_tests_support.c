@@ -303,9 +303,9 @@ d_tests_tls_pair_send(
     }
 
     const enum dj_tls_error status = d_tls_session_write(_from,
-                                                        chunk,
-                                                        count,
-                                                        &taken);
+                                                         chunk,
+                                                         count,
+                                                         &taken);
 
     *_sent += taken;
 
@@ -328,9 +328,9 @@ d_tests_tls_pair_receive(
     unsigned char          chunk[1500] = { 0 };
     size_t                 count       = 0u;
     const enum dj_tls_error status      = d_tls_session_read(_to,
-                                                            chunk,
-                                                            sizeof(chunk),
-                                                            &count);
+                                                             chunk,
+                                                             sizeof(chunk),
+                                                             &count);
 
     // nothing yet is no failure
     if (status == D_TLS_ERROR_WOULD_BLOCK)

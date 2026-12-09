@@ -34,20 +34,28 @@ NS_TESTING
 // net/smtp/smtp.hpp tests - each returns true when every check held
 bool
 tests_smtp_vocabulary();
+
 bool
 tests_smtp_lifting();
+
 bool
 tests_smtp_delivery();
+
 bool
 tests_smtp_attach();
+
 bool
 tests_smtp_script();
+
 bool
 tests_smtp_send_once();
+
 bool
 tests_smtp_listen();
+
 bool
 tests_smtp_starttls();
+
 bool
 tests_smtp_tls_paths();
 #if (D_MOVE_ENABLED == 1)
@@ -56,6 +64,7 @@ tests_smtp_moves();
 #endif  // D_MOVE_ENABLED
 const struct dj_test_module_spec*
 tests_smtp_spec();
+
 // the run's certificates removed, once DTest has run every test
 void
 tests_smtp_finish();

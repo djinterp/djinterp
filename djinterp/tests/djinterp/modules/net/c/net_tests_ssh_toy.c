@@ -836,7 +836,8 @@ d_tests_ssh_toy_socket_open(void)
     // Winsock 2.2, before the first socket
     if (!d_tests_ssh_toy_winsock_started)
     {
-        d_tests_ssh_toy_winsock_started = (WSAStartup(MAKEWORD(2, 2),
+        d_tests_ssh_toy_winsock_started = (WSAStartup(MAKEWORD(2,
+                                                               2),
                                                       &data) == 0);
     }
 

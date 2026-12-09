@@ -16,7 +16,6 @@
 *******************************************************************************/
 #include "./reactor_tests.hpp"  // corresponding header
 
-
 #if D_ENV_NET_HAS_EPOLL
 
 // std
@@ -37,7 +36,6 @@
                          (_message),                                           \
                          __FILE__,                                             \
                          __LINE__)
-
 
 NS_DJINTERP
 NS_TESTING
@@ -215,7 +213,6 @@ NS_INTERNAL
     }
 
 NS_END  // internal
-
 
 /*
 tests_reactor_mask
@@ -450,9 +447,12 @@ tests_reactor_spec()
 {
     static const struct dj_test_case_spec ROWS[] =
     {
-        D_TEST_CASE(tests_reactor_mask, "event masks"),
-        D_TEST_CASE(tests_reactor_dispatch, "dispatch"),
-        D_TEST_CASE(tests_reactor_echo, "echo server")
+        D_TEST_CASE(tests_reactor_mask,
+                    "event masks"),
+        D_TEST_CASE(tests_reactor_dispatch,
+                    "dispatch"),
+        D_TEST_CASE(tests_reactor_echo,
+                    "echo server")
     };
     static const struct dj_test_block_spec BLOCKS[] =
     {

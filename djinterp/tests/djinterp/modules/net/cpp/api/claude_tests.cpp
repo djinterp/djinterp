@@ -36,7 +36,6 @@
                          __FILE__,                                             \
                          __LINE__)
 
-
 NS_DJINTERP
 NS_TESTING
 
@@ -398,7 +397,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 /*
 tests_claude_request
   Tests the following:
@@ -431,7 +429,7 @@ tests_claude_request()
                                  claude::default_version)                 &&
                                 (built.header("content-type") ==
                                  "application/json"),
-                               "a POST to /v1/messages with its headers") &&
+                                "a POST to /v1/messages with its headers") &&
              result;
     result = D_TESTS_NET_CHECK( (built.body.find("\"model\":\"claude-test\"") !=
                                  std::string::npos) &&
@@ -447,7 +445,7 @@ tests_claude_request()
                                  std::string::npos) &&
                                 (built.body.find("top_p") ==
                                  std::string::npos),
-                               "the body carries what was set") && result;
+                                "the body carries what was set") && result;
 
     return result;
 }
@@ -488,11 +486,11 @@ tests_claude_send()
                                 (hello.id() == "msg_1")          &&
                                 (hello.model() == "claude-test") &&
                                 (hello.stop_reason() == "end_turn"),
-                               "a message comes back whole") && result;
+                                "a message comes back whole") && result;
     result = D_TESTS_NET_CHECK( (sent.find("x-api-key: test-key") !=
                                  std::string::npos) &&
                                 (sent.find("Say hello") != std::string::npos),
-                               "the stand-in got the key and the prompt") &&
+                                "the stand-in got the key and the prompt") &&
              result;
     result = D_TESTS_NET_CHECK( (!error.ok())             &&
                                 (error.is_error())        &&
@@ -500,7 +498,7 @@ tests_claude_send()
                                 (error.error_type() ==
                                  "invalid_request_error") &&
                                 (error.error_message() == "no such model"),
-                               "a refusal carries the API's error") && result;
+                                "a refusal carries the API's error") && result;
 
     return result;
 }
@@ -542,8 +540,8 @@ tests_claude_stream()
                                 (names[0] == "message_start")            &&
                                 (names[3] == "message_stop")             &&
                                 (text == "Hello"),
-                               "every event, in order, and the deltas' "
-                               "text") && result;
+                                "every event, in order, and the deltas' "
+                                "text") && result;
 
     return result;
 }
@@ -591,7 +589,7 @@ tests_claude_batches()
                                 (done.final_status.counts().succeeded == 1) &&
                                 (done.final_status.counts().errored == 1)   &&
                                 (api.retrieved == 2u),
-                               "the batch is polled until it ends") && result;
+                                "the batch is polled until it ends") && result;
     result = D_TESTS_NET_CHECK( (done.results.size() == 2u)               &&
                                 (done.results[0].custom_id == "first")    &&
                                 (done.results[0].ok())                    &&
@@ -599,7 +597,7 @@ tests_claude_batches()
                                 (done.results[0].message_id() == "msg_9") &&
                                 (done.results[1].custom_id == "second")   &&
                                 (!done.results[1].ok()),
-                               "its results come back, one each") && result;
+                                "its results come back, one each") && result;
 
     return result;
 }
@@ -614,10 +612,14 @@ tests_claude_spec()
 {
     static const struct dj_test_case_spec ROWS[] =
     {
-        D_TEST_CASE(tests_claude_request, "request"),
-        D_TEST_CASE(tests_claude_send, "send"),
-        D_TEST_CASE(tests_claude_stream, "stream"),
-        D_TEST_CASE(tests_claude_batches, "batches")
+        D_TEST_CASE(tests_claude_request,
+                    "request"),
+        D_TEST_CASE(tests_claude_send,
+                    "send"),
+        D_TEST_CASE(tests_claude_stream,
+                    "stream"),
+        D_TEST_CASE(tests_claude_batches,
+                    "batches")
     };
     static const struct dj_test_block_spec BLOCKS[] =
     {

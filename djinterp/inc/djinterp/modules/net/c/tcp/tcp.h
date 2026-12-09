@@ -202,6 +202,7 @@ void
 d_tcp_socket_cloexec(
     dj_tcp_socket _socket
 );
+
 void
 d_tcp_socket_no_sigpipe(
     dj_tcp_socket _socket
@@ -362,16 +363,19 @@ bool
 d_tcp_connection_is_open(
     const struct dj_tcp_connection* _connection
 );
+
 bool
 d_tcp_connection_remote_endpoint(
     const struct dj_tcp_connection* _connection,
     struct dj_net_endpoint*         _out
 );
+
 bool
 d_tcp_connection_local_endpoint(
     const struct dj_tcp_connection* _connection,
     struct dj_net_endpoint*         _out
 );
+
 dj_tcp_socket
 d_tcp_connection_native(
     const struct dj_tcp_connection* _connection
@@ -549,11 +553,13 @@ bool
 d_tcp_listener_is_open(
     const struct dj_tcp_listener* _listener
 );
+
 bool
 d_tcp_listener_local_endpoint(
     const struct dj_tcp_listener* _listener,
     struct dj_net_endpoint*       _out
 );
+
 dj_tcp_socket
 d_tcp_listener_native(
     const struct dj_tcp_listener* _listener

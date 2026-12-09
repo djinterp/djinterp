@@ -151,8 +151,8 @@ d_tests_smtp_serve_thread(
     d_tcp_connection_init(&connection);
 
     const enum dj_net_error accepted = d_tcp_accept_wait(&server->listener,
-                                                        &connection,
-                                                        10000L);
+                                                         &connection,
+                                                         10000L);
 
     // a connection that never came is the session's end
     if (accepted != D_NET_OK)
@@ -281,7 +281,7 @@ d_tests_smtp_deliver(
         .recipient_count = 2u
     };
     enum dj_smtp_error result = d_smtp_client_connect(_client,
-                                                     _options);
+                                                      _options);
 
     // a failed connect leaves the client closed, or nothing does
     if (result != D_SMTP_OK)
@@ -499,10 +499,10 @@ d_tests_smtp_tls_round(
     options.server_name = _name;
 
     const enum dj_smtp_error sent = d_tests_smtp_deliver(_client,
-                                                        &options,
-                                                        true,
-                                                        "Subject: tls\r\n"
-                                                        "\r\nsecret\r\n");
+                                                         &options,
+                                                         true,
+                                                         "Subject: tls\r\n"
+                                                         "\r\nsecret\r\n");
 
     d_tests_smtp_server_stop(_server,
                              thread);
@@ -1003,9 +1003,9 @@ d_tests_smtp_policy_round(
                          _tls);
 
     const enum dj_smtp_error sent = d_tests_smtp_deliver(&client,
-                                                        &options,
-                                                        false,
-                                                        "x\r\n");
+                                                         &options,
+                                                         false,
+                                                         "x\r\n");
 
     d_tests_smtp_server_stop(&server,
                              thread);
@@ -1052,9 +1052,9 @@ d_tests_smtp_refused_greeting(
                          _tls);
 
     const enum dj_smtp_error sent = d_tests_smtp_deliver(&client,
-                                                        &options,
-                                                        false,
-                                                        "x\r\n");
+                                                         &options,
+                                                         false,
+                                                         "x\r\n");
 
     d_tests_smtp_server_stop(&server,
                              thread);
@@ -1151,7 +1151,7 @@ d_tests_smtp_taken(
     d_smtp_client_init(&client);
 
     const enum dj_smtp_error result = d_smtp_client_connect(&client,
-                                                           _options);
+                                                            _options);
 
     d_smtp_client_close(&client);
 
@@ -1239,9 +1239,9 @@ d_tests_smtp_insecure_round(
     options.allow_insecure_auth = _allowed;
 
     const enum dj_smtp_error sent = d_tests_smtp_deliver(&client,
-                                                        &options,
-                                                        true,
-                                                        "x\r\n");
+                                                         &options,
+                                                         true,
+                                                         "x\r\n");
 
     d_tests_smtp_server_stop(&server,
                              thread);
@@ -1563,9 +1563,9 @@ d_tests_smtp_identity_said(void)
     options.helo_domain = NULL;
 
     const enum dj_smtp_error sent = d_tests_smtp_deliver(&client,
-                                                        &options,
-                                                        false,
-                                                        "x\r\n");
+                                                         &options,
+                                                         false,
+                                                         "x\r\n");
 
     d_tests_smtp_server_stop(&server,
                              thread);

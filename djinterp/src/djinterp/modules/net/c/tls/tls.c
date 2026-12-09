@@ -2336,7 +2336,7 @@ d_tls_fingerprint_parse(
         {
             text = d_net_ascii_trim_space(
                        d_internal_tls_text(text.data + i,
-                                              text.length - i));
+                                           text.length - i));
 
             break;
         }
@@ -4622,9 +4622,9 @@ d_internal_tls_view_read(
     }
 
     const enum dj_tls_error status = d_tls_session_read(session,
-                                                       _buffer,
-                                                       _size,
-                                                       &count);
+                                                        _buffer,
+                                                        _size,
+                                                        &count);
 
     // data, or the orderly end
     if ( (status == D_TLS_OK) ||
@@ -4664,9 +4664,9 @@ d_internal_tls_view_write(
     }
 
     const enum dj_tls_error status = d_tls_session_write(session,
-                                                        _data,
-                                                        _size,
-                                                        &count);
+                                                         _data,
+                                                         _size,
+                                                         &count);
 
     return (status == D_TLS_OK)
                ? d_net_io_result_make(count,

@@ -664,8 +664,8 @@ d_ssh_internal_view_write(
 {
     struct dj_ssh_channel* const channel = (struct dj_ssh_channel*)_connection;
     const enum dj_ssh_error      status  = d_ssh_channel_write(channel,
-                                                              _data,
-                                                              _size);
+                                                               _data,
+                                                               _size);
 
     return (status == D_SSH_OK)
                ? d_net_io_result_make(_size,

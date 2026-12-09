@@ -122,7 +122,7 @@ d_tests_lmtp_live_round(
     d_lmtp_client_init(&client);
 
     const enum dj_smtp_error opened = d_lmtp_client_connect(&client,
-                                                           _options);
+                                                            _options);
 
     if (opened == D_SMTP_OK)
     {
@@ -275,7 +275,8 @@ d_tests_lmtp_live_section(
     struct dj_test_suite* _suite
 )
 {
-    (void)d_test_suite_module(_suite, "lmtp");
+    (void)d_test_suite_module(_suite,
+                              "lmtp");
     (void)d_test_suite_describe(_suite,
                                 "LMTP's client against a real LMTP server: "
                                 "the one the environment names");

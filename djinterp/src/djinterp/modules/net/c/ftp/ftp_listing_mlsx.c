@@ -358,8 +358,8 @@ d_ftp_internal_mlsx_facts(
             (semicolon) ? (size_t)(semicolon - _facts.data)
                         : _facts.length;
         const struct dj_pack_text fact      = d_ftp_internal_span_at(_facts,
-                                                                    position,
-                                                                    end);
+                                                                     position,
+                                                                     end);
         const char* const        equals    = memchr(fact.data,
                                                     '=',
                                                     fact.length);

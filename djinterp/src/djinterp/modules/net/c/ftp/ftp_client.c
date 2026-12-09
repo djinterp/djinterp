@@ -353,9 +353,9 @@ d_ftp_internal_client_dial(
     options.no_delay           = true;
 
     enum dj_net_error error = d_net_endpoint_set(&where,
-                                                name,
-                                                _port,
-                                                D_NET_PROTOCOL_TCP);
+                                                 name,
+                                                 _port,
+                                                 D_NET_PROTOCOL_TCP);
 
     // a host the endpoint cannot hold makes no connection
     if (error == D_NET_OK)
@@ -606,8 +606,8 @@ d_ftp_internal_client_exchange(
 )
 {
     enum dj_ftp_error error = d_ftp_internal_client_send(_client,
-                                                        _command,
-                                                        _argument);
+                                                         _command,
+                                                         _argument);
 
     // read past preliminary replies to the final one
     while (error == D_FTP_OK)
@@ -938,10 +938,10 @@ d_ftp_client_connect(
            length + 1u);
 
     enum dj_ftp_error error = d_ftp_internal_client_dial(_client,
-                                                        &_client->control,
-                                                        _host,
-                                                        port,
-                                                        D_FTP_ERROR_CONNECT);
+                                                         &_client->control,
+                                                         _host,
+                                                         port,
+                                                         D_FTP_ERROR_CONNECT);
 
     // connected: the rest of the opening, which may fail in turn
     if (error == D_FTP_OK)
@@ -1040,8 +1040,8 @@ d_ftp_internal_client_protect(
     }
 
     enum dj_ftp_error error = d_ftp_internal_client_exchange(_client,
-                                                            D_FTP_COMMAND_PBSZ,
-                                                            "0");
+                                                             D_FTP_COMMAND_PBSZ,
+                                                             "0");
 
     // PBSZ 0 is RFC 4217's precondition for PROT
     if ( (error == D_FTP_OK) &&
@@ -1292,8 +1292,8 @@ d_ftp_client_quit(
     }
 
     enum dj_ftp_error error = d_ftp_internal_client_exchange(_client,
-                                                            D_FTP_COMMAND_QUIT,
-                                                            NULL);
+                                                             D_FTP_COMMAND_QUIT,
+                                                             NULL);
 
     // 221, or the refusal's error
     if (error == D_FTP_OK)

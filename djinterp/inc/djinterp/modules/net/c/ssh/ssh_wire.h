@@ -132,24 +132,28 @@ d_ssh_read_byte(
     struct dj_ssh_reader* _reader,
     uint8_t*              _value
 );
+
 D_NODISCARD
 bool
 d_ssh_read_boolean(
     struct dj_ssh_reader* _reader,
     bool*                 _value
 );
+
 D_NODISCARD
 bool
 d_ssh_read_uint32(
     struct dj_ssh_reader* _reader,
     uint32_t*             _value
 );
+
 D_NODISCARD
 bool
 d_ssh_read_uint64(
     struct dj_ssh_reader* _reader,
     uint64_t*             _value
 );
+
 D_NODISCARD
 bool
 d_ssh_read_string(
@@ -157,6 +161,7 @@ d_ssh_read_string(
     const unsigned char** _data,
     size_t*               _size
 );
+
 D_NODISCARD
 bool
 d_ssh_read_mpint(
@@ -165,6 +170,7 @@ d_ssh_read_mpint(
     size_t*               _size,
     bool*                 _negative
 );
+
 D_NODISCARD
 bool
 d_ssh_read_name_list(
@@ -181,6 +187,7 @@ size_t
 d_ssh_reader_remaining(
     const struct dj_ssh_reader* _reader
 );
+
 D_NODISCARD
 bool
 d_ssh_reader_done(
@@ -198,6 +205,7 @@ void
 d_ssh_writer_init(
     struct dj_ssh_writer* _writer
 );
+
 /**
  * @brief Frees a writer's buffer and leaves it empty and usable again.
  *
@@ -222,24 +230,28 @@ d_ssh_write_byte(
     struct dj_ssh_writer* _writer,
     uint8_t               _value
 );
+
 D_NODISCARD
 bool
 d_ssh_write_boolean(
     struct dj_ssh_writer* _writer,
     bool                  _value
 );
+
 D_NODISCARD
 bool
 d_ssh_write_uint32(
     struct dj_ssh_writer* _writer,
     uint32_t              _value
 );
+
 D_NODISCARD
 bool
 d_ssh_write_uint64(
     struct dj_ssh_writer* _writer,
     uint64_t              _value
 );
+
 D_NODISCARD
 bool
 d_ssh_write_string(
@@ -247,12 +259,14 @@ d_ssh_write_string(
     const void*           _data,
     size_t                _size
 );
+
 D_NODISCARD
 bool
 d_ssh_write_cstring(
     struct dj_ssh_writer* _writer,
     const char*           _text
 );
+
 D_NODISCARD
 bool
 d_ssh_write_mpint(
@@ -260,12 +274,14 @@ d_ssh_write_mpint(
     const unsigned char*  _magnitude,
     size_t                _size
 );
+
 D_NODISCARD
 bool
 d_ssh_write_name_list(
     struct dj_ssh_writer* _writer,
     const char*           _list
 );
+
 D_NODISCARD
 bool
 d_ssh_write_raw(
@@ -273,6 +289,7 @@ d_ssh_write_raw(
     const void*           _data,
     size_t                _size
 );
+
 /**
  * @brief Overwrites four already-written bytes with a uint32, such as a
  *        packet length reserved before its body was known.

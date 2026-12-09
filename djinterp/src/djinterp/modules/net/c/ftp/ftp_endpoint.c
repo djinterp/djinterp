@@ -498,7 +498,7 @@ d_ftp_parse_port(
     }
 
     const struct dj_pack_text text      = d_ftp_internal_trim(_text,
-                                                             _length);
+                                                              _length);
     uint8_t                  values[6] = { 0 };
     size_t                   end       = 0;
     const bool               parsed    = d_ftp_internal_parse_tuple(text.data,
@@ -624,7 +624,7 @@ d_ftp_parse_eprt(
     }
 
     const struct dj_pack_text text      = d_ftp_internal_trim(_text,
-                                                             _length);
+                                                              _length);
     struct dj_pack_text       fields[3] = { { NULL, 0u } };
     uint64_t                 protocol  = 0u;
 

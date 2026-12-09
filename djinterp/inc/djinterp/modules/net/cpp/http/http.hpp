@@ -1272,8 +1272,7 @@ struct request
           headers(),
           body(),
           preferred_version(net::http_version::unknown)
-    {
-    }
+    {}
 
     // set_header
     //   function: sets a header on this request (replace-or-append,
@@ -1325,8 +1324,7 @@ struct response
           headers(),
           body(),
           error(transport_error::none)
-    {
-    }
+    {}
 
     // ok
     //   function: whether the response carries a 2xx status.

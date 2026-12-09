@@ -133,4 +133,3 @@ d_tests_tcp_exchange(
                      _text,
                      length) == 0) );
 }
-

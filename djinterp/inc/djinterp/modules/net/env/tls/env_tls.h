@@ -929,7 +929,8 @@ TABLE OF CONTENTS
 //   C linkage for C++ callers. The env headers sit below djinterp.h, so the
 // D_EXTERN_C_BEGIN / D_EXTERN_C_END pair is not available here.
 #if D_ENV_LANG_USING_CPP
-    extern "C" {
+    extern "C"
+    {
 #endif
 
 /**

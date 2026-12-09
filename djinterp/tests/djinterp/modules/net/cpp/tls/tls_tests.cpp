@@ -23,7 +23,6 @@
 *******************************************************************************/
 #include "./tls_tests.hpp"  // corresponding header
 
-
 #if (D_INTERNAL_NET_HAS_INT64 == 1)
 
 // std
@@ -52,7 +51,6 @@
                          (_message),                                           \
                          __FILE__,                                             \
                          __LINE__)
-
 
 NS_DJINTERP
 NS_TESTING
@@ -762,7 +760,6 @@ NS_INTERNAL
     }
 
 NS_END  // internal
-
 
 /*
 tests_tls_engine
@@ -1838,26 +1835,45 @@ tests_tls_spec()
 {
     static const struct dj_test_case_spec ROWS[] =
     {
-        D_TEST_CASE(tests_tls_context, "contexts"),
-        D_TEST_CASE(tests_tls_prepare, "preparing"),
-        D_TEST_CASE(tests_tls_settings, "settings"),
-        D_TEST_CASE(tests_tls_naming, "naming"),
-        D_TEST_CASE(tests_tls_remaking, "remaking"),
-        D_TEST_CASE(tests_tls_identity, "identities"),
-        D_TEST_CASE(tests_tls_adopt, "adopting"),
-        D_TEST_CASE(tests_tls_loopback, "loopback"),
-        D_TEST_CASE(tests_tls_hostname, "server names"),
-        D_TEST_CASE(tests_tls_untrusted, "untrusted"),
-        D_TEST_CASE(tests_tls_verify_off, "verify off"),
-        D_TEST_CASE(tests_tls_versions, "versions"),
-        D_TEST_CASE(tests_tls_closing, "closing"),
-        D_TEST_CASE(tests_tls_truncation, "truncation"),
-        D_TEST_CASE(tests_tls_outlives, "outliving"),
-        D_TEST_CASE(tests_tls_alpn, "ALPN"),
-        D_TEST_CASE(tests_tls_upgrade, "upgrades"),
+        D_TEST_CASE(tests_tls_context,
+                    "contexts"),
+        D_TEST_CASE(tests_tls_prepare,
+                    "preparing"),
+        D_TEST_CASE(tests_tls_settings,
+                    "settings"),
+        D_TEST_CASE(tests_tls_naming,
+                    "naming"),
+        D_TEST_CASE(tests_tls_remaking,
+                    "remaking"),
+        D_TEST_CASE(tests_tls_identity,
+                    "identities"),
+        D_TEST_CASE(tests_tls_adopt,
+                    "adopting"),
+        D_TEST_CASE(tests_tls_loopback,
+                    "loopback"),
+        D_TEST_CASE(tests_tls_hostname,
+                    "server names"),
+        D_TEST_CASE(tests_tls_untrusted,
+                    "untrusted"),
+        D_TEST_CASE(tests_tls_verify_off,
+                    "verify off"),
+        D_TEST_CASE(tests_tls_versions,
+                    "versions"),
+        D_TEST_CASE(tests_tls_closing,
+                    "closing"),
+        D_TEST_CASE(tests_tls_truncation,
+                    "truncation"),
+        D_TEST_CASE(tests_tls_outlives,
+                    "outliving"),
+        D_TEST_CASE(tests_tls_alpn,
+                    "ALPN"),
+        D_TEST_CASE(tests_tls_upgrade,
+                    "upgrades"),
 #if (D_MOVE_ENABLED == 1)
-        D_TEST_CASE(tests_tls_moves, "moves"),
-        D_TEST_CASE(tests_tls_moving, "moving"),
+        D_TEST_CASE(tests_tls_moves,
+                    "moves"),
+        D_TEST_CASE(tests_tls_moving,
+                    "moving"),
 #endif  // D_MOVE_ENABLED
     };
     static const struct dj_test_block_spec BLOCKS[] =

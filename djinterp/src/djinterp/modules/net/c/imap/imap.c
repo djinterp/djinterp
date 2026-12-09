@@ -2718,8 +2718,8 @@ d_imap_internal_write_quoted(
 )
 {
     enum dj_imap_error error = d_imap_internal_emit(_sink,
-                                                   "\"",
-                                                   1);
+                                                    "\"",
+                                                    1);
     size_t            start = 0;
 
     for (size_t i = 0; i < _value.length; ++i)
@@ -3730,8 +3730,8 @@ d_imap_internal_seq_range(
 )
 {
     enum dj_imap_error error = d_imap_internal_seq_number(_text,
-                                                         _position,
-                                                         &_range->first);
+                                                          _position,
+                                                          &_range->first);
 
     if (error != D_IMAP_OK)
     {
@@ -3782,8 +3782,8 @@ d_imap_seqset_parse(
     {
         struct dj_imap_seq_range range = { 0 };
         enum dj_imap_error       error = d_imap_internal_seq_range(_text,
-                                                                  &position,
-                                                                  &range);
+                                                                   &position,
+                                                                   &range);
 
         if (error != D_IMAP_OK)
         {
@@ -5944,8 +5944,8 @@ d_imap_internal_list_name(
 )
 {
     enum dj_imap_error error = d_imap_lexer_next(_lexer,
-                                                D_IMAP_LEX_ASTRING,
-                                                _name);
+                                                 D_IMAP_LEX_ASTRING,
+                                                 _name);
 
     if (error == D_IMAP_ERROR_INCOMPLETE)
     {

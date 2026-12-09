@@ -309,8 +309,8 @@ d_ftp_internal_unix_calendar(
     const size_t             third_end = d_ftp_internal_token_end(_line,
                                                                   third);
     const struct dj_pack_text last      = d_ftp_internal_span_at(_line,
-                                                                third,
-                                                                third_end);
+                                                                 third,
+                                                                 third_end);
     uint64_t                 day       = 0u;
 
     // a month name, then a day of the month

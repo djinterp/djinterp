@@ -109,6 +109,7 @@ d_ssh_known_hosts_check(
     size_t                  _key_size,
     enum dj_ssh_host_match* _match
 );
+
 /**
  * @brief Appends a host's key to a known_hosts file, creating the file if it
  *        does not exist (but not its directory).

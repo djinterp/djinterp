@@ -21,7 +21,6 @@
 *******************************************************************************/
 #include "./lmtp_live_tests.hpp"  // corresponding header
 
-
 #if (D_INTERNAL_NET_HAS_INT64 == 1)
 
 // std
@@ -41,7 +40,6 @@
                          (_message),                                           \
                          __FILE__,                                             \
                          __LINE__)
-
 
 NS_DJINTERP
 NS_TESTING
@@ -75,7 +73,6 @@ NS_INTERNAL
     }
 
 NS_END  // internal
-
 
 /*
 tests_lmtp_live
@@ -213,7 +210,8 @@ tests_lmtp_live_spec()
 {
     static const struct dj_test_case_spec ROWS[] =
     {
-        D_TEST_CASE(tests_lmtp_live, "a real server")
+        D_TEST_CASE(tests_lmtp_live,
+                    "a real server")
     };
     static const struct dj_test_block_spec BLOCKS[] =
     {

@@ -133,6 +133,7 @@ d_tests_codec_hex(
     size_t         _size,
     char*          _out
 );
+
 size_t
 d_tests_codec_span_fill(
     const struct dj_tests_codec_span* _span,
@@ -151,26 +152,32 @@ bool
 d_tests_codec_digest_sizes(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_codec_md5_known(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_codec_sha1_known(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_codec_sha256_known(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_codec_digest_million(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_codec_digest_pieces(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_codec_digest_refusals(
     struct dj_test_suite* _suite
@@ -182,22 +189,27 @@ bool
 d_tests_codec_hmac_md5_known(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_codec_hmac_sha1_known(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_codec_hmac_sha256_known(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_codec_hmac_keys(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_codec_hmac_refusals(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_codec_digest_overlap(
     struct dj_test_suite* _suite
@@ -209,6 +221,7 @@ bool
 d_tests_codec_digest_equal(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_codec_wipe(
     struct dj_test_suite* _suite
@@ -220,30 +233,37 @@ bool
 d_tests_codec_base64_known(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_codec_base64_strict(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_codec_base64_canonical(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_codec_base64_blanks(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_codec_base64_modified(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_codec_base64_lengths(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_codec_base64_buffers(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_codec_base64_round_trip(
     struct dj_test_suite* _suite
@@ -255,14 +275,17 @@ bool
 d_tests_codec_hex_digits(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_codec_hex_strings(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_codec_hex_buffers(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_codec_hex_edges(
     struct dj_test_suite* _suite
@@ -274,14 +297,17 @@ bool
 d_tests_codec_ascii_classes(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_codec_ascii_compare(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_codec_ascii_trim(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_codec_ascii_edges(
     struct dj_test_suite* _suite
@@ -293,34 +319,42 @@ bool
 d_tests_codec_line_find(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_codec_line_next(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_codec_line_checks(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_codec_line_buffer(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_codec_line_room(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_codec_line_edges(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_codec_line_held(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_codec_line_spill(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_codec_line_stream(
     struct dj_test_suite* _suite

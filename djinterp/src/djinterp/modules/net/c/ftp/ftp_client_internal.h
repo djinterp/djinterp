@@ -75,6 +75,7 @@ d_ftp_internal_client_read(
     size_t                    _capacity,
     size_t*                   _out_read
 );
+
 enum dj_ftp_io
 d_ftp_internal_client_write(
     struct dj_ftp_client*     _client,
@@ -82,11 +83,13 @@ d_ftp_internal_client_write(
     const void*               _data,
     size_t                    _size
 );
+
 enum dj_ftp_io
 d_ftp_internal_client_shutdown(
     struct dj_ftp_client*     _client,
     struct dj_ftp_connection* _connection
 );
+
 enum dj_ftp_error
 d_ftp_internal_client_failure(
     struct dj_ftp_client*     _client,
@@ -94,7 +97,6 @@ d_ftp_internal_client_failure(
     enum dj_ftp_io            _io,
     enum dj_ftp_error         _lost
 );
-
 
 // 1.2    Lifetime
 //------------------------------------------------------------------------------
@@ -116,6 +118,7 @@ d_ftp_internal_client_bound(
     struct dj_ftp_client*     _client,
     struct dj_ftp_connection* _connection
 );
+
 enum dj_ftp_error
 d_ftp_internal_client_dial(
     struct dj_ftp_client*     _client,
@@ -124,11 +127,13 @@ d_ftp_internal_client_dial(
     uint16_t                  _port,
     enum dj_ftp_error         _lost
 );
+
 enum dj_ftp_error
 d_ftp_internal_client_secure(
     struct dj_ftp_client*     _client,
     struct dj_ftp_connection* _connection
 );
+
 void
 d_ftp_internal_client_drop(
     struct dj_ftp_client*     _client,
@@ -157,22 +162,26 @@ enum dj_ftp_error
 d_ftp_internal_client_reply(
     struct dj_ftp_client* _client
 );
+
 enum dj_ftp_error
 d_ftp_internal_client_send(
     struct dj_ftp_client* _client,
     enum dj_ftp_command   _command,
     const char*           _argument
 );
+
 enum dj_ftp_error
 d_ftp_internal_client_exchange(
     struct dj_ftp_client* _client,
     enum dj_ftp_command   _command,
     const char*           _argument
 );
+
 bool
 d_ftp_internal_client_positive(
     const struct dj_ftp_client* _client
 );
+
 enum dj_ftp_error
 d_ftp_internal_client_refusal(
     const struct dj_ftp_client* _client

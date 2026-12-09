@@ -89,6 +89,7 @@ d_ssh_key_type(
     char*                _type,
     size_t               _capacity
 );
+
 /**
  * @brief Formats a key blob's SHA-256 fingerprint as OpenSSH prints it:
  *        "SHA256:" and 43 unpadded Base64 characters.

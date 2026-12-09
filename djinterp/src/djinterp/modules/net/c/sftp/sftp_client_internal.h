@@ -64,12 +64,12 @@ d_sftp_internal_client_receive(
     struct dj_sftp_client* _client,
     struct dj_sftp_packet* _out
 );
+
 enum dj_sftp_error
 d_sftp_internal_client_status(
     struct dj_sftp_client* _client,
     struct dj_sftp_packet* _packet
 );
-
 
 // 1.2    Requests
 //------------------------------------------------------------------------------
@@ -85,6 +85,7 @@ d_sftp_internal_client_read_request(
     uint32_t                     _length,
     uint32_t*                    _out_id
 );
+
 enum dj_sftp_error
 d_sftp_internal_client_write_request(
     struct dj_sftp_client*       _client,

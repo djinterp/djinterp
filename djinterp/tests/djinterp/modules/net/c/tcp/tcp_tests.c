@@ -60,7 +60,8 @@ d_tests_tcp(
     // a run that hangs ends instead of waiting forever
     d_tests_tcp_watchdog(60u);
 
-    (void)d_test_suite_module(_suite, "tcp");
+    (void)d_test_suite_module(_suite,
+                              "tcp");
     (void)d_test_suite_describe(_suite,
                                 "TCP and unix-domain transports, listeners "
                                 "and their limits");

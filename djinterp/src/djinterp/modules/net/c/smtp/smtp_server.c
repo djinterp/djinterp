@@ -366,10 +366,11 @@ d_internal_smtp_ehlo(
                                     .capacity = sizeof(storage),
                                     .length   = 0 };
     const unsigned int   auth   = d_internal_smtp_auth_offer(_session);
-    enum dj_smtp_error    result = d_internal_smtp_join(&text,
-                                                       _session->config->domain,
-                                                       " Hello ",
-                                                       _session->client_domain);
+    enum dj_smtp_error    result = d_internal_smtp_join(
+        &text,
+        _session->config->domain,
+        " Hello ",
+        _session->client_domain);
 
     if (result == D_SMTP_OK)
     {
@@ -464,10 +465,11 @@ d_internal_smtp_on_hello(
     struct dj_smtp_buffer text   = { .data     = storage,
                                     .capacity = sizeof(storage),
                                     .length   = 0 };
-    enum dj_smtp_error    result = d_internal_smtp_join(&text,
-                                                       _session->config->domain,
-                                                       " Hello ",
-                                                       _session->client_domain);
+    enum dj_smtp_error    result = d_internal_smtp_join(
+        &text,
+        _session->config->domain,
+        " Hello ",
+        _session->client_domain);
 
     return (result == D_SMTP_OK) ? d_internal_smtp_respond(_session,
                                                            250u,
@@ -492,9 +494,9 @@ d_internal_smtp_secure(
     const struct dj_pack_text none   = { "",
                                         0u };
     enum dj_tls_error         status = d_tls_session_init(&_session->tls,
-                                                         _session->config->tls,
-                                                         _session->connection,
-                                                         none);
+                                                          _session->config->tls,
+                                                          _session->connection,
+                                                          none);
 
     if (status != D_TLS_OK)
     {
@@ -562,10 +564,10 @@ d_internal_smtp_on_starttls(
     }
 
     const enum dj_smtp_error ready = d_internal_smtp_respond(_session,
-                                                            220u,
-                                                            "2.0.0",
-                                                            "Ready to start "
-                                                            "TLS");
+                                                             220u,
+                                                             "2.0.0",
+                                                             "Ready to start "
+                                                             "TLS");
 
     if (ready != D_SMTP_OK)
     {
@@ -636,9 +638,9 @@ d_internal_smtp_sasl_read(
 {
     size_t                  length = 0;
     const enum dj_smtp_error asked  = d_internal_smtp_respond(_session,
-                                                             334u,
-                                                             NULL,
-                                                             _challenge);
+                                                              334u,
+                                                              NULL,
+                                                              _challenge);
 
     if (asked != D_SMTP_OK)
     {
@@ -646,9 +648,9 @@ d_internal_smtp_sasl_read(
     }
 
     const enum dj_smtp_error read = d_smtp_reader_line(&_session->reader,
-                                                      _session->line,
-                                                      sizeof(_session->line),
-                                                      &length);
+                                                       _session->line,
+                                                       sizeof(_session->line),
+                                                       &length);
 
     // an overlong response cannot be decoded, but the stream is still in step
     if (read != D_SMTP_OK)
@@ -1835,10 +1837,11 @@ d_internal_smtp_next(
 {
     size_t                  length  = 0;
     struct dj_smtp_command   command = { .verb = D_SMTP_VERB_UNKNOWN };
-    const enum dj_smtp_error read    = d_smtp_reader_line(&_session->reader,
-                                                         _session->line,
-                                                         sizeof(_session->line),
-                                                         &length);
+    const enum dj_smtp_error read    = d_smtp_reader_line(
+        &_session->reader,
+        _session->line,
+        sizeof(_session->line),
+        &length);
 
     if (read == D_SMTP_ERROR_LINE_TOO_LONG)
     {
@@ -1882,7 +1885,7 @@ d_internal_smtp_session_new(
 )
 {
     struct dj_internal_smtp_session* session = calloc(1,
-                                                     sizeof(*session));
+                                                      sizeof(*session));
     char*                           storage = (session)
                                               ? calloc(_config->max_recipients,
                                                        D_SMTP_PATH_MAX)
@@ -2080,9 +2083,9 @@ d_smtp_server_session(
     // a stream TLS carries is judged by the TLS session, when it failed
     result = d_smtp_error_from_tls_session((session->has_tls) ? &session->tls
                                                       : NULL,
-                                   result,
-                                   NULL,
-                                   NULL);
+                                           result,
+                                           NULL,
+                                           NULL);
 
     // TLS ends in an orderly way where it still can, so a client sees no
     // truncation: a failed session cannot, and one the client closed owes

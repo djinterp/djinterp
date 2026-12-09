@@ -24,7 +24,6 @@
 
 #if (D_INTERNAL_NET_HAS_INT64 == 1)
 
-
 //==============================================================================
 // 1.  SETUP
 //==============================================================================
@@ -76,7 +75,6 @@ d_lmtp_client_init(
     return;
 }
 
-
 //==============================================================================
 // 2.  SESSIONS
 //==============================================================================
@@ -104,7 +102,7 @@ d_lmtp_client_connect(
     options.dialect = D_SMTP_DIALECT_LMTP;
 
     const enum dj_smtp_error result = d_smtp_client_connect(&_client->smtp,
-                                                           &options);
+                                                            &options);
 
     // a closed client is still an LMTP one
     _client->smtp.dialect = D_SMTP_DIALECT_LMTP;
@@ -156,7 +154,6 @@ d_lmtp_client_attach(
 
     return result;
 }
-
 
 //==============================================================================
 // 3.  TRANSACTIONS
@@ -235,6 +232,5 @@ d_lmtp_client_data(
                                       _capacity,
                                       _count);
 }
-
 
 #endif  // D_INTERNAL_NET_HAS_INT64

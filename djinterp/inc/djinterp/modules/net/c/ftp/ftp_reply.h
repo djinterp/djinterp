@@ -213,14 +213,17 @@ bool
 d_ftp_reply_is_valid(
     unsigned _code
 );
+
 enum dj_ftp_reply_class
 d_ftp_reply_class_of(
     unsigned _code
 );
+
 enum dj_ftp_reply_category
 d_ftp_reply_category_of(
     unsigned _code
 );
+
 /**
  * @brief Returns RFC 959's standard text for a reply code.
  *
@@ -251,6 +254,7 @@ d_ftp_reply_parser_init(
     char*                       _storage,
     size_t                      _capacity
 );
+
 /**
  * @brief Discards any partial reply and clears a failure.
  *
@@ -260,6 +264,7 @@ void
 d_ftp_reply_parser_reset(
     struct dj_ftp_reply_parser* _parser
 );
+
 /**
  * @brief Consumes control-connection bytes until a reply completes.
  *

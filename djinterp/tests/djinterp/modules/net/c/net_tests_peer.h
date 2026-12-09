@@ -140,21 +140,25 @@ struct dj_tests_net_peer
 // everything the session has sent with `_expected`
 struct dj_tests_net_peer*
 d_tests_net_peer_new(void);
+
 void
 d_tests_net_peer_free(
     struct dj_tests_net_peer* _peer
 );
+
 struct dj_net_connection*
 d_tests_net_peer_connection(
     struct dj_tests_net_peer* _peer,
     bool                      _counts
 );
+
 bool
 d_tests_net_peer_say(
     struct dj_tests_net_peer* _peer,
     const char*               _after,
     const char*               _text
 );
+
 bool
 d_tests_net_peer_say_bytes(
     struct dj_tests_net_peer* _peer,
@@ -162,12 +166,14 @@ d_tests_net_peer_say_bytes(
     const void*               _bytes,
     size_t                    _length
 );
+
 bool
 d_tests_net_peer_say_sealed(
     struct dj_tests_net_peer* _peer,
     const char*               _after,
     const char*               _text
 );
+
 bool
 d_tests_net_peer_sent(
     const struct dj_tests_net_peer* _peer,
@@ -247,6 +253,7 @@ d_tests_net_toy_context(
     enum dj_tls_role         _role,
     bool                     _verify
 );
+
 void
 d_tests_net_toy_seal(
     char*       _out,

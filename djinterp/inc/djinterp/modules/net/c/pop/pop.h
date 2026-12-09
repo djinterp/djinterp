@@ -309,18 +309,22 @@ const char*
 d_pop_error_string(
     enum dj_pop_error _error
 );
+
 bool
 d_pop_error_is_formal(
     enum dj_pop_error _error
 );
+
 bool
 d_pop_error_is_mechanical(
     enum dj_pop_error _error
 );
+
 enum dj_net_error
 d_pop_error_to_net(
     enum dj_pop_error _error
 );
+
 enum dj_pop_error
 d_pop_error_from_net(
     enum dj_net_error _error
@@ -448,24 +452,29 @@ const struct dj_pop_command_info*
 d_pop_command_info_of(
     enum dj_pop_command _command
 );
+
 const char*
 d_pop_command_keyword(
     enum dj_pop_command _command
 );
+
 enum dj_pop_command
 d_pop_command_from_keyword(
     struct dj_pack_text _keyword
 );
+
 bool
 d_pop_command_is_allowed(
     enum dj_pop_command _command,
     enum dj_pop_state   _state
 );
+
 bool
 d_pop_command_expects_body(
     enum dj_pop_command _command,
     size_t              _arg_count
 );
+
 const char*
 d_pop_state_name(
     enum dj_pop_state _state
@@ -576,11 +585,13 @@ void
 d_pop_capabilities_init(
     struct dj_pop_capabilities* _caps
 );
+
 bool
 d_pop_capabilities_has(
     const struct dj_pop_capabilities* _caps,
     enum dj_pop_capability            _cap
 );
+
 const char*
 d_pop_capability_keyword(
     enum dj_pop_capability _cap
@@ -785,6 +796,7 @@ const char*
 d_pop_resp_code_name(
     enum dj_pop_resp_code _code
 );
+
 enum dj_pop_resp_code
 d_pop_resp_code_from_text(
     struct dj_pack_text _text
@@ -819,11 +831,13 @@ d_pop_maildrop_parse(
     struct dj_pack_text     _text,
     struct dj_pop_maildrop* _out
 );
+
 enum dj_pop_error
 d_pop_scan_listing_parse(
     struct dj_pack_text         _text,
     struct dj_pop_scan_listing* _out
 );
+
 enum dj_pop_error
 d_pop_uid_listing_parse(
     struct dj_pack_text        _text,
@@ -841,6 +855,7 @@ d_pop_maildrop_format(
     size_t                        _capacity,
     size_t*                       _out_size
 );
+
 enum dj_pop_error
 d_pop_scan_listing_format(
     const struct dj_pop_scan_listing* _listing,
@@ -848,6 +863,7 @@ d_pop_scan_listing_format(
     size_t                            _capacity,
     size_t*                           _out_size
 );
+
 enum dj_pop_error
 d_pop_uid_listing_format(
     const struct dj_pop_uid_listing* _listing,
@@ -889,6 +905,7 @@ d_pop_send_command(
     struct dj_net_connection*         _connection,
     const struct dj_pop_command_line* _command
 );
+
 enum dj_pop_error
 d_pop_send_response(
     struct dj_net_connection*     _connection,
@@ -945,10 +962,12 @@ void
 d_pop_body_decoder_init(
     struct dj_pop_body_decoder* _decoder
 );
+
 bool
 d_pop_body_decoder_is_done(
     const struct dj_pop_body_decoder* _decoder
 );
+
 void
 d_pop_body_encoder_init(
     struct dj_pop_body_encoder* _encoder
@@ -1051,6 +1070,7 @@ void
 d_pop_reader_init(
     struct dj_pop_reader* _reader
 );
+
 size_t
 d_pop_reader_buffered(
     const struct dj_pop_reader* _reader

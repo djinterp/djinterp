@@ -19,7 +19,6 @@
 // the header's 64-bit floor
 #if (D_INTERNAL_NET_HAS_INT64 == 1)
 
-
 NS_DJINTERP
 NS_NET
 D_NAMESPACE(lmtp)
@@ -139,7 +138,6 @@ server::server(
     : smtp::server(internal::held<smtp::server_options>(_options),
                    _handler)
 {}
-
 
 NS_END  // lmtp
 NS_END  // net

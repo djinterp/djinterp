@@ -214,6 +214,7 @@ d_ssh_init(
     dj_ssh_socket                _socket,
     bool                         _owns
 );
+
 /**
  * @brief Runs the handshake and verifies the host key under the session's
  *        policy.
@@ -239,6 +240,7 @@ enum dj_ssh_error
 d_ssh_connect(
     struct dj_ssh_session* _session
 );
+
 /**
  * @brief Ends the session: sends SSH_MSG_DISCONNECT if the session is
  *        healthy, releases the engine's session, and closes an owned socket.
@@ -258,6 +260,7 @@ d_ssh_disconnect(
     struct dj_ssh_session* _session,
     const char*            _reason
 );
+
 /**
  * @brief Releases everything the session holds without sending anything,
  *        closing an owned socket; the storage can be reused.
@@ -291,26 +294,31 @@ enum dj_ssh_state
 d_ssh_get_state(
     const struct dj_ssh_session* _session
 );
+
 D_NODISCARD
 bool
 d_ssh_is_authenticated(
     const struct dj_ssh_session* _session
 );
+
 D_NODISCARD
 const char*
 d_ssh_host_key_type(
     const struct dj_ssh_session* _session
 );
+
 D_NODISCARD
 const char*
 d_ssh_host_key_fingerprint(
     const struct dj_ssh_session* _session
 );
+
 D_NODISCARD
 enum dj_ssh_host_match
 d_ssh_host_key_match(
     const struct dj_ssh_session* _session
 );
+
 D_NODISCARD
 const char*
 d_ssh_detail(
@@ -327,6 +335,7 @@ const char*
 d_ssh_state_string(
     enum dj_ssh_state _state
 );
+
 D_NODISCARD
 const char*
 d_ssh_host_key_policy_string(

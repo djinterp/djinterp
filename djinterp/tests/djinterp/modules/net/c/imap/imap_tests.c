@@ -57,7 +57,8 @@ d_tests_imap(
     };
     bool all = true;
 
-    (void)d_test_suite_module(_suite, "imap");
+    (void)d_test_suite_module(_suite,
+                              "imap");
     (void)d_test_suite_describe(_suite,
                                 "IMAP4rev1's client: strings, values, "
                                 "responses, options and sessions");

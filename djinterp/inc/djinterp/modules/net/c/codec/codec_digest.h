@@ -189,6 +189,7 @@ d_net_digest_init(
     struct dj_net_digest*   _digest,
     enum dj_net_digest_kind _kind
 );
+
 /**
  * @brief Adds data to a digest.
  *
@@ -205,6 +206,7 @@ d_net_digest_update(
     const void*           _data,
     size_t                _size
 );
+
 /**
  * @brief Finishes a digest and writes its value.
  *

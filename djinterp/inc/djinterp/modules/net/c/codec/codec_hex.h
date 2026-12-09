@@ -71,6 +71,7 @@ d_net_hex_encode(
     size_t               _capacity,
     size_t*              _length
 );
+
 /**
  * @brief Decodes hex of either case into octets, two digits each.
  *

@@ -202,6 +202,7 @@ const char*
 d_smtp_error_string(
     enum dj_smtp_error _error
 );
+
 enum dj_net_error
 d_smtp_error_to_net(
     enum dj_smtp_error _error
@@ -429,14 +430,17 @@ bool
 d_smtp_code_is_positive(
     unsigned int _code
 );
+
 bool
 d_smtp_code_is_intermediate(
     unsigned int _code
 );
+
 bool
 d_smtp_code_is_transient(
     unsigned int _code
 );
+
 bool
 d_smtp_code_is_permanent(
     unsigned int _code
@@ -542,6 +546,7 @@ const char*
 d_smtp_auth_name(
     enum dj_smtp_auth _mechanism
 );
+
 enum dj_smtp_auth
 d_smtp_auth_from_name(
     const char* _name,
@@ -572,6 +577,7 @@ d_smtp_address_is_valid(
     size_t      _length,
     bool        _allow_utf8
 );
+
 bool
 d_smtp_domain_is_valid(
     const char* _domain,

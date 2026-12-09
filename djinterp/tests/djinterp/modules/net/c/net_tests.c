@@ -23,7 +23,6 @@ struct dj_tests_net_case
     bool        (*run)(struct dj_test_suite* _suite);
 };
 
-
 /*
 d_tests_net
   The suite's section: opens its module, then a test per case, which the
@@ -67,7 +66,8 @@ d_tests_net(
     };
     bool all = true;
 
-    (void)d_test_suite_module(_suite, "net");
+    (void)d_test_suite_module(_suite,
+                              "net");
     (void)d_test_suite_describe(_suite,
                                 "net's foundation: errors, results, "
                                 "endpoints, connections, the algorithms over "

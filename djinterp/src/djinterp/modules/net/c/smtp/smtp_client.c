@@ -99,9 +99,9 @@ d_internal_smtp_judge(
 {
     return d_smtp_error_from_tls_session((_client->has_tls) ? &_client->tls
                                                     : NULL,
-                                 _result,
-                                 &_client->tls_status,
-                                 &_client->reader.net_error);
+                                         _result,
+                                         &_client->tls_status,
+                                         &_client->reader.net_error);
 }
 
 /*
@@ -151,9 +151,10 @@ d_internal_smtp_compose(
 
     for (size_t i = 0; i < _count; ++i)
     {
-        const enum dj_smtp_error result = d_smtp_buffer_append(_buffer,
-                                                              _parts[i].data,
-                                                              _parts[i].length);
+        const enum dj_smtp_error result = d_smtp_buffer_append(
+            _buffer,
+            _parts[i].data,
+            _parts[i].length);
 
         if (result != D_SMTP_OK)
         {
@@ -188,9 +189,9 @@ d_internal_smtp_read_reply(
     {
         size_t                  length  = 0;
         const enum dj_smtp_error outcome = d_smtp_reader_line(&_client->reader,
-                                                             line,
-                                                             sizeof(line),
-                                                             &length);
+                                                              line,
+                                                              sizeof(line),
+                                                              &length);
 
         if ( (outcome != D_SMTP_OK) &&
              (outcome != D_SMTP_ERROR_LINE_TOO_LONG) )
@@ -200,8 +201,8 @@ d_internal_smtp_read_reply(
         }
 
         const enum dj_smtp_error parsed = d_smtp_reply_feed(&_client->reply,
-                                                           line,
-                                                           length);
+                                                            line,
+                                                            length);
 
         if (parsed != D_SMTP_OK)
         {
@@ -233,8 +234,8 @@ d_internal_smtp_exchange(
 )
 {
     const enum dj_smtp_error sent = d_internal_smtp_send(_client,
-                                                        _line,
-                                                        _length);
+                                                         _line,
+                                                         _length);
 
     if (sent != D_SMTP_OK)
     {
@@ -531,8 +532,8 @@ d_internal_smtp_greet(
         { "\r\n",                          2 }
     };
     enum dj_smtp_error result = d_internal_smtp_compose(&line,
-                                                       parts,
-                                                       3);
+                                                        parts,
+                                                        3);
 
     if (result == D_SMTP_OK)
     {
@@ -590,7 +591,7 @@ d_smtp_client_hello(
     }
 
     const enum dj_smtp_error named = d_internal_smtp_set_helo(_client,
-                                                             _domain);
+                                                              _domain);
 
     if (named != D_SMTP_OK)
     {
@@ -598,7 +599,7 @@ d_smtp_client_hello(
     }
 
     const enum dj_smtp_error result = d_internal_smtp_greet(_client,
-                                                           true);
+                                                            true);
 
     // a server that does not know EHLO answers 500 or 502 (RFC 5321 3.2)
     if ( (result == D_SMTP_ERROR_REJECTED)               &&
@@ -706,9 +707,9 @@ d_internal_smtp_secure(
     const struct dj_pack_text host   = { name,
                                         strlen(name) };
     enum dj_tls_error         status = d_tls_session_init(&_client->tls,
-                                                         _tls,
-                                                         _client->connection,
-                                                         host);
+                                                          _tls,
+                                                          _client->connection,
+                                                          host);
 
     // a session not made holds nothing to release
     if (status != D_TLS_OK)
@@ -778,8 +779,8 @@ d_smtp_client_starttls(
     }
 
     enum dj_smtp_error result = d_internal_smtp_command(_client,
-                                                       "STARTTLS\r\n",
-                                                       2u);
+                                                        "STARTTLS\r\n",
+                                                        2u);
 
     if (result != D_SMTP_OK)
     {
@@ -842,7 +843,7 @@ d_internal_smtp_auth_respond(
                                   .capacity = sizeof(storage),
                                   .length   = 0 };
     enum dj_smtp_error    result = d_smtp_buffer_append_text(&line,
-                                                            _prefix);
+                                                             _prefix);
 
     if (result == D_SMTP_OK)
     {
@@ -895,8 +896,8 @@ d_internal_smtp_auth_plain(
         { _credentials->secret, strlen(_credentials->secret) }
     };
     enum dj_smtp_error result = d_internal_smtp_compose(&message,
-                                                       parts,
-                                                       4);
+                                                        parts,
+                                                        4);
 
     if (result == D_SMTP_OK)
     {
@@ -925,8 +926,8 @@ d_internal_smtp_auth_login(
 )
 {
     enum dj_smtp_error result = d_internal_smtp_command(_client,
-                                                       "AUTH LOGIN\r\n",
-                                                       3u);
+                                                        "AUTH LOGIN\r\n",
+                                                        3u);
 
     if (result == D_SMTP_OK)
     {
@@ -1064,8 +1065,8 @@ d_internal_smtp_auth_cram(
                                     .capacity = sizeof(storage),
                                     .length   = 0 };
     enum dj_smtp_error    result = d_internal_smtp_command(_client,
-                                                          "AUTH CRAM-MD5\r\n",
-                                                          3u);
+                                                           "AUTH CRAM-MD5\r\n",
+                                                           3u);
 
     if (result != D_SMTP_OK)
     {
@@ -1136,8 +1137,8 @@ d_internal_smtp_auth_xoauth2(
         { "\x01\x01",             2 }
     };
     enum dj_smtp_error result = d_internal_smtp_compose(&message,
-                                                       parts,
-                                                       5);
+                                                        parts,
+                                                        5);
 
     if (result == D_SMTP_OK)
     {
@@ -1377,8 +1378,8 @@ d_internal_smtp_build_mail(
         { ">",           1 }
     };
     const enum dj_smtp_error result = d_internal_smtp_compose(_line,
-                                                             parts,
-                                                             3);
+                                                              parts,
+                                                              3);
 
     return (result == D_SMTP_OK) ? d_internal_smtp_mail_parameters(_envelope,
                                                                    sized,
@@ -1450,9 +1451,9 @@ d_smtp_client_mail(
                                       .capacity = sizeof(storage),
                                       .length   = 0 };
     const enum dj_smtp_error built = d_internal_smtp_build_mail(_client,
-                                                               _envelope,
-                                                               _size,
-                                                               &line);
+                                                                _envelope,
+                                                                _size,
+                                                                &line);
 
     if (built != D_SMTP_OK)
     {
@@ -1460,9 +1461,9 @@ d_smtp_client_mail(
     }
 
     const enum dj_smtp_error result = d_internal_smtp_exchange(_client,
-                                                              line.data,
-                                                              line.length,
-                                                              2u);
+                                                               line.data,
+                                                               line.length,
+                                                               2u);
 
     if (result == D_SMTP_OK)
     {
@@ -1503,8 +1504,8 @@ d_smtp_client_rcpt(
                                       .capacity = sizeof(storage),
                                       .length   = 0 };
     const enum dj_smtp_error built = d_internal_smtp_build_rcpt(_recipient,
-                                                               _client->utf8,
-                                                               &line);
+                                                                _client->utf8,
+                                                                &line);
 
     if (built != D_SMTP_OK)
     {
@@ -1512,9 +1513,9 @@ d_smtp_client_rcpt(
     }
 
     const enum dj_smtp_error result = d_internal_smtp_exchange(_client,
-                                                              line.data,
-                                                              line.length,
-                                                              2u);
+                                                               line.data,
+                                                               line.length,
+                                                               2u);
 
     _client->accepted += (result == D_SMTP_OK) ? 1u : 0u;
 
@@ -1831,7 +1832,7 @@ d_smtp_client_data_replies(
     }
 
     const enum dj_smtp_error checked = d_internal_smtp_check_lines(_message,
-                                                                  _length);
+                                                                   _length);
 
     if (checked != D_SMTP_OK)
     {
@@ -1839,8 +1840,8 @@ d_smtp_client_data_replies(
     }
 
     const enum dj_smtp_error opened = d_internal_smtp_command(_client,
-                                                             "DATA\r\n",
-                                                             3u);
+                                                              "DATA\r\n",
+                                                              3u);
 
     if (opened != D_SMTP_OK)
     {
@@ -1943,8 +1944,8 @@ d_internal_smtp_open_serial(
     struct dj_smtp_reply failure  = { .code = 0 };
     size_t              accepted = 0;
     enum dj_smtp_error   result   = d_smtp_client_mail(_client,
-                                                      _envelope,
-                                                      _size);
+                                                       _envelope,
+                                                       _size);
 
     if (result != D_SMTP_OK)
     {
@@ -2044,9 +2045,9 @@ d_internal_smtp_send_batch(
                                     .capacity = sizeof(line_storage),
                                     .length   = 0 };
     enum dj_smtp_error    result = d_internal_smtp_build_mail(_client,
-                                                             _envelope,
-                                                             _size,
-                                                             &line);
+                                                              _envelope,
+                                                              _size,
+                                                              &line);
 
     for (size_t i = 0; i <= _envelope->recipient_count; ++i)
     {
@@ -2227,9 +2228,9 @@ d_internal_smtp_check_envelope(
                                     .capacity = sizeof(storage),
                                     .length   = 0 };
     enum dj_smtp_error    result = d_internal_smtp_build_mail(_client,
-                                                             _envelope,
-                                                             _size,
-                                                             &line);
+                                                              _envelope,
+                                                              _size,
+                                                              &line);
 
     for (size_t i = 0;
          ( (result == D_SMTP_OK) &&
@@ -2298,8 +2299,8 @@ d_smtp_client_send(
     }
 
     enum dj_smtp_error result = d_internal_smtp_check_envelope(_client,
-                                                              _envelope,
-                                                              _length);
+                                                               _envelope,
+                                                               _length);
 
     if (result == D_SMTP_OK)
     {
@@ -2380,8 +2381,8 @@ d_smtp_client_reset(
     }
 
     const enum dj_smtp_error result = d_internal_smtp_command(_client,
-                                                             "RSET\r\n",
-                                                             2u);
+                                                              "RSET\r\n",
+                                                              2u);
 
     if (result == D_SMTP_OK)
     {
@@ -2444,8 +2445,8 @@ d_smtp_client_quit(
     }
 
     const enum dj_smtp_error result = d_internal_smtp_command(_client,
-                                                             "QUIT\r\n",
-                                                             2u);
+                                                              "QUIT\r\n",
+                                                              2u);
 
     _client->state = D_SMTP_CLIENT_QUIT;
 
@@ -2779,8 +2780,8 @@ d_internal_smtp_open(
     tcp.io_timeout_ms      = _options->io_timeout_ms;
 
     const enum dj_net_error opened = d_tcp_connect(&_client->tcp,
-                                                  &endpoint,
-                                                  &tcp);
+                                                   &endpoint,
+                                                   &tcp);
 
     if (opened != D_NET_OK)
     {
@@ -2931,7 +2932,7 @@ d_smtp_client_connect(
     _client->tls_status       = D_TLS_OK;
 
     enum dj_smtp_error result = d_internal_smtp_open(_client,
-                                                    _options);
+                                                     _options);
 
     // the session speaks the options' dialect from its greeting on
     _client->dialect = _options->dialect;

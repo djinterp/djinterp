@@ -215,6 +215,7 @@ void
 d_smtp_server_config_init(
     struct dj_smtp_server_config* _config
 );
+
 void
 d_smtp_server_handler_init(
     struct dj_smtp_server_handler* _handler

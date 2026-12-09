@@ -30,7 +30,6 @@
                          __FILE__,                                             \
                          __LINE__)
 
-
 NS_DJINTERP
 NS_TESTING
 
@@ -88,7 +87,6 @@ NS_INTERNAL
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
 
 NS_END  // internal
-
 
 /*
 tests_client_retryable
@@ -268,9 +266,12 @@ tests_client_spec()
 {
     static const struct dj_test_case_spec ROWS[] =
     {
-        D_TEST_CASE(tests_client_retryable, "retryable"),
-        D_TEST_CASE(tests_client_retry, "retry"),
-        D_TEST_CASE(tests_client_facade, "facade")
+        D_TEST_CASE(tests_client_retryable,
+                    "retryable"),
+        D_TEST_CASE(tests_client_retry,
+                    "retry"),
+        D_TEST_CASE(tests_client_facade,
+                    "facade")
     };
     static const struct dj_test_block_spec BLOCKS[] =
     {

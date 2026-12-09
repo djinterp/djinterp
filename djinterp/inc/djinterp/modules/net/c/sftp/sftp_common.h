@@ -401,14 +401,17 @@ const char*
 d_sftp_error_string(
     enum dj_sftp_error _error
 );
+
 enum dj_sftp_error
 d_sftp_error_from_status(
     uint32_t _code
 );
+
 enum dj_net_error
 d_sftp_error_to_net(
     enum dj_sftp_error _error
 );
+
 enum dj_sftp_error
 d_sftp_error_from_net(
     enum dj_net_error _error
@@ -427,6 +430,7 @@ void
 d_sftp_attributes_init(
     struct dj_sftp_attributes* _attributes
 );
+
 /**
  * @brief Reads an attribute record, skipping any extended pairs.
  *
@@ -441,6 +445,7 @@ d_sftp_read_attributes(
     struct dj_ssh_reader*      _reader,
     struct dj_sftp_attributes* _attributes
 );
+
 /**
  * @brief Appends an attribute record: the flagged fields only, never
  *        extended pairs.
@@ -456,7 +461,6 @@ d_sftp_write_attributes(
     const struct dj_sftp_attributes* _attributes
 );
 
-
 // 4.2    File types
 //------------------------------------------------------------------------------
 // Each reports whether a record's permissions name that file type; a record
@@ -465,10 +469,12 @@ bool
 d_sftp_attributes_is_directory(
     const struct dj_sftp_attributes* _record
 );
+
 bool
 d_sftp_attributes_is_regular(
     const struct dj_sftp_attributes* _record
 );
+
 bool
 d_sftp_attributes_is_symlink(
     const struct dj_sftp_attributes* _record
@@ -499,6 +505,7 @@ d_sftp_packet_begin(
     uint32_t              _id,
     size_t*               _out_mark
 );
+
 /**
  * @brief Finishes a packet by filling in its length.
  *
@@ -513,7 +520,6 @@ d_sftp_packet_end(
     struct dj_ssh_writer* _writer,
     size_t                _mark
 );
-
 
 // 5.2    Framing and parsing
 //------------------------------------------------------------------------------
@@ -534,6 +540,7 @@ d_sftp_packet_frame(
     size_t      _size,
     size_t*     _out_size
 );
+
 /**
  * @brief Parses a packet's type and id, leaving a reader at its body.
  *
@@ -573,22 +580,24 @@ d_sftp_read_status(
     uint32_t*             _out_code,
     struct dj_pack_text*  _out_message
 );
+
 enum dj_sftp_error
 d_sftp_read_handle(
     struct dj_ssh_reader*  _reader,
     struct dj_sftp_handle* _out
 );
+
 enum dj_sftp_error
 d_sftp_read_data(
     struct dj_ssh_reader* _reader,
     struct dj_pack_bytes* _out
 );
+
 enum dj_sftp_error
 d_sftp_read_name(
     struct dj_ssh_reader* _reader,
     struct dj_sftp_name*  _out
 );
-
 
 // 6.2    Version and extensions
 //------------------------------------------------------------------------------
@@ -608,6 +617,7 @@ d_sftp_read_extensions(
     struct dj_ssh_reader* _reader,
     uint32_t*             _out_extensions
 );
+
 /**
  * @brief Reads a limits@openssh.com reply's body.
  *

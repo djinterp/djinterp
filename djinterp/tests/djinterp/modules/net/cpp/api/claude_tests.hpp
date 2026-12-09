@@ -27,12 +27,16 @@ NS_TESTING
 // check held
 bool
 tests_claude_request();
+
 bool
 tests_claude_send();
+
 bool
 tests_claude_stream();
+
 bool
 tests_claude_batches();
+
 const struct dj_test_module_spec*
 tests_claude_spec();
 

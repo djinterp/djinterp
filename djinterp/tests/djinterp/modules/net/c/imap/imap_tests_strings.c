@@ -333,7 +333,7 @@ d_tests_imap_astring_refusals(
     enum dj_imap_string_form     form     = D_IMAP_STRING_ATOM;
     enum dj_imap_string_form     longer   = D_IMAP_STRING_ATOM;
     const struct dj_pack_text    nul      = d_pack_text_from_span("a\0b",
-                                                                 3u);
+                                                                  3u);
     const struct dj_pack_text    dataless = { NULL, 3u };
     const struct dj_pack_sink    deaf     = { NULL, NULL };
     bool                        result   = true;
@@ -681,9 +681,9 @@ d_tests_imap_mutf7(
                                      (d_tests_imap_mutf7_way(MUTF7[i].mutf7,
                                                              MUTF7[i].utf8,
                                                              true)),
-                                    "d_imap_mutf7_encode",
-                                    MUTF7[i].what,
-                                    _suite) && result;
+                                     "d_imap_mutf7_encode",
+                                     MUTF7[i].what,
+                                     _suite) && result;
     }
 
     d_tests_imap_capture_init(&capture,

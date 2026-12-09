@@ -264,7 +264,7 @@ d_ftp_features_parse(
                            &line))
     {
         const struct dj_pack_text entry = d_ftp_internal_trim(line.data,
-                                                             line.length);
+                                                              line.length);
         size_t                   name_length = 0;
 
         // the name runs to the first blank

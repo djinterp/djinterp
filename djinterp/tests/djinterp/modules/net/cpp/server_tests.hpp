@@ -26,8 +26,10 @@ NS_TESTING
 // net/server.hpp tests - each returns true when every check held
 bool
 tests_server_requests();
+
 bool
 tests_server_refusals();
+
 bool
 tests_server_concurrency();
 #if (D_INTERNAL_NET_HAS_INT64 == 1)

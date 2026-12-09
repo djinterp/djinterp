@@ -80,7 +80,8 @@ d_tests_tls(
     struct dj_test_suite* _suite
 )
 {
-    (void)d_test_suite_module(_suite, "tls");
+    (void)d_test_suite_module(_suite,
+                              "tls");
     (void)d_test_suite_describe(_suite,
                                 "TLS contexts, sessions and the engine's "
                                 "view, over an OpenSSL-family engine and "
@@ -89,7 +90,8 @@ d_tests_tls(
     // no engine, or no certificates: nothing to test with
     if (!d_tests_tls_world_open())
     {
-        (void)d_test_suite_test(_suite, "the run's world");
+        (void)d_test_suite_test(_suite,
+                                "the run's world");
         (void)d_test_suite_skip(_suite,
                                 "no OpenSSL-family engine, or no "
                                 "certificates");

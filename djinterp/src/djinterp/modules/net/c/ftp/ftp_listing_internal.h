@@ -63,18 +63,19 @@ d_ftp_internal_skip_blanks(
     struct dj_pack_text _line,
     size_t              _position
 );
+
 size_t
 d_ftp_internal_token_end(
     struct dj_pack_text _line,
     size_t              _position
 );
+
 struct dj_pack_text
 d_ftp_internal_span_at(
     struct dj_pack_text _line,
     size_t              _start,
     size_t              _end
 );
-
 
 // 1.2    Clocks
 //------------------------------------------------------------------------------
@@ -105,13 +106,13 @@ d_ftp_internal_unix_mode(
     enum dj_ftp_entry_type* _out_type,
     uint32_t*               _out_mode
 );
+
 enum dj_ftp_line_result
 d_ftp_internal_parse_unix(
     struct dj_pack_text       _line,
     const struct dj_ftp_time* _now,
     struct dj_ftp_entry*      _out
 );
-
 
 // 2.2    DOS
 //------------------------------------------------------------------------------
@@ -120,12 +121,12 @@ bool
 d_ftp_internal_is_dos_date(
     struct dj_pack_text _token
 );
+
 enum dj_ftp_line_result
 d_ftp_internal_parse_dos(
     struct dj_pack_text  _line,
     struct dj_ftp_entry* _out
 );
-
 
 // 2.3    MLSx
 //------------------------------------------------------------------------------
@@ -137,6 +138,7 @@ d_ftp_internal_mlsx_split(
     struct dj_pack_text* _out_facts,
     struct dj_pack_text* _out_name
 );
+
 enum dj_ftp_line_result
 d_ftp_internal_parse_mlsx(
     struct dj_pack_text  _line,

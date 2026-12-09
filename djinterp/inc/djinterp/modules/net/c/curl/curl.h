@@ -159,10 +159,12 @@ const char*
 d_curl_error_string(
     enum dj_curl_error _error
 );
+
 const char*
 d_curl_code_message(
     int _code
 );
+
 enum dj_net_error
 d_curl_error_to_net(
     enum dj_curl_error _error
@@ -213,8 +215,10 @@ enum dj_curl_feature
 // feature, false for one the build's headers predate and without libcurl.
 const char*
 d_curl_version(void);
+
 uint32_t
 d_curl_version_number(void);
+
 bool
 d_curl_supports(
     enum dj_curl_feature _feature
@@ -239,6 +243,7 @@ d_curl_supports(
  */
 enum dj_curl_error
 d_curl_global_init(void);
+
 void
 d_curl_global_cleanup(void);
 

@@ -148,30 +148,37 @@ bool
 d_tests_lmtp_client_pipelined(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_lmtp_client_refused(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_lmtp_client_hang_up(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_lmtp_client_no_helo(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_lmtp_client_serial(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_lmtp_client_data(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_lmtp_client_guards(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_lmtp_smtp_deliveries(
     struct dj_test_suite* _suite
@@ -184,22 +191,27 @@ bool
 d_tests_lmtp_server_each(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_lmtp_server_hellos(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_lmtp_server_no_recipient(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_lmtp_server_one_verdict(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_lmtp_server_oversize(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_lmtp_server_smtp(
     struct dj_test_suite* _suite
@@ -212,10 +224,12 @@ bool
 d_tests_lmtp_loopback_tcp(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_lmtp_loopback_unix(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_lmtp_loopback_smtp_server(
     struct dj_test_suite* _suite
@@ -229,6 +243,7 @@ bool
 d_tests_lmtp_live(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_lmtp_live_section(
     struct dj_test_suite* _suite

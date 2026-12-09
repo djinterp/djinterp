@@ -129,8 +129,8 @@ d_tests_starttls_accepted(
     struct dj_starttls_session session = { .state = D_STARTTLS_STATE_CLOSED };
 
     const enum dj_starttls_error status = d_starttls_init(&session,
-                                                         _options,
-                                                         _connection);
+                                                          _options,
+                                                          _connection);
 
     if (status == D_STARTTLS_OK)
     {

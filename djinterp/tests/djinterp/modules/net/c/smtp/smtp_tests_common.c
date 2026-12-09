@@ -264,9 +264,9 @@ d_tests_smtp_reply(
     bool                       result = true;
 
     const enum dj_smtp_error fed    = d_tests_smtp_feed(&reply,
-                                                       "250-first\r\n"
-                                                       "250-second\r\n"
-                                                       "250 third");
+                                                        "250-first\r\n"
+                                                        "250-second\r\n"
+                                                        "250 third");
     const char*             second = d_smtp_reply_line(&reply,
                                                        1,
                                                        &length);
@@ -463,9 +463,10 @@ d_tests_smtp_validation(
     for (size_t i = 0; i < count; ++i)
     {
         const struct dj_tests_smtp_address_case* test  = &ADDRESS_CASES[i];
-        const bool                              valid = d_smtp_address_is_valid(test->address,
-                                                   strlen(test->address),
-                                                   test->utf8);
+        const bool                              valid = d_smtp_address_is_valid(
+            test->address,
+            strlen(test->address),
+            test->utf8);
 
         result = D_TESTS_NET_ASSERT( (valid == test->valid),
                                      TEST,
@@ -563,10 +564,11 @@ d_tests_smtp_commands(
     {
         const struct dj_tests_smtp_path_case* test   = &PATH_CASES[i];
         struct dj_smtp_path                   path   = { .address = NULL };
-        const bool                           parsed = (d_smtp_path_parse(test->argument,
-                                                       strlen(test->argument),
-                                                       test->keyword,
-                                                       &path) == D_SMTP_OK);
+        const bool                           parsed = (d_smtp_path_parse(
+            test->argument,
+            strlen(test->argument),
+            test->keyword,
+            &path) == D_SMTP_OK);
         const bool         agrees = ( (parsed == test->parses) &&
                                       ( (!parsed) ||
                                         ( (d_tests_smtp_span_is(

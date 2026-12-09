@@ -103,8 +103,8 @@ d_sftp_internal_client_receive(
                                              _client->buffer_start;
         size_t                     total   = 0u;
         const enum dj_sftp_frame    frame   = d_sftp_packet_frame(pending,
-                                                                 size,
-                                                                 &total);
+                                                                  size,
+                                                                  &total);
 
         // a length no packet may have
         if (frame == D_SFTP_FRAME_MALFORMED)
@@ -203,9 +203,9 @@ d_sftp_internal_client_send(
     }
 
     const enum dj_net_error written = d_net_write_all(_client->connection,
-                                                     _client->writer.data,
-                                                     _client->writer.size,
-                                                     NULL);
+                                                      _client->writer.data,
+                                                      _client->writer.size,
+                                                      NULL);
 
     return (written == D_NET_OK) ? D_SFTP_OK
                                  : d_sftp_internal_client_failed(_client,
@@ -226,7 +226,7 @@ d_sftp_internal_client_reply(
 )
 {
     const enum dj_sftp_error error = d_sftp_internal_client_receive(_client,
-                                                                   _out);
+                                                                    _out);
 
     // a failure, or the reply awaited
     if ( (error != D_SFTP_OK) ||
@@ -294,8 +294,8 @@ d_sftp_internal_client_done(
 {
     struct dj_sftp_packet    packet = { 0u, 0u, { NULL, 0u, 0u, false } };
     const enum dj_sftp_error error  = d_sftp_internal_client_reply(_client,
-                                                                  _id,
-                                                                  &packet);
+                                                                   _id,
+                                                                   &packet);
 
     return (error != D_SFTP_OK) ? error
                                 : d_sftp_internal_client_status(_client,
@@ -318,8 +318,8 @@ d_sftp_internal_client_answer(
 )
 {
     enum dj_sftp_error error = d_sftp_internal_client_reply(_client,
-                                                           _id,
-                                                           _out);
+                                                            _id,
+                                                            _out);
 
     // a failure, or the reply asked for
     if ( (error != D_SFTP_OK) ||
@@ -716,8 +716,8 @@ d_sftp_internal_client_limits(
           (d_ssh_write_cstring(&_client->writer,
                                "limits@openssh.com")) );
     enum dj_sftp_error    error  = d_sftp_internal_client_send(_client,
-                                                              built,
-                                                              mark);
+                                                               built,
+                                                               mark);
 
     // the reply, and the limits in it
     if (error == D_SFTP_OK)
@@ -783,8 +783,8 @@ d_sftp_internal_client_handshake(
                                                   D_SFTP_VERSION,
                                                   &mark);
     enum dj_sftp_error error = d_sftp_internal_client_send(_client,
-                                                          built,
-                                                          mark);
+                                                           built,
+                                                           mark);
 
     // the server's VERSION
     if (error == D_SFTP_OK)
@@ -990,7 +990,7 @@ d_sftp_client_open(
     _client->ssh_status = D_SSH_OK;
 
     enum dj_ssh_error status = d_ssh_channel_open(_session,
-                                                 &_client->channel);
+                                                  &_client->channel);
 
     // the channel, then the subsystem on it
     if (status == D_SSH_OK)
@@ -1037,8 +1037,8 @@ d_sftp_client_realpath(
 {
     uint32_t          id    = 0u;
     enum dj_sftp_error error = d_sftp_internal_client_ready(_client,
-                                                           _path,
-                                                           _out);
+                                                            _path,
+                                                            _out);
 
     // room for at least the terminator
     if ( (error == D_SFTP_OK) &&
@@ -1076,8 +1076,8 @@ d_sftp_client_stat(
 {
     uint32_t          id    = 0u;
     enum dj_sftp_error error = d_sftp_internal_client_ready(_client,
-                                                           _path,
-                                                           _out);
+                                                            _path,
+                                                            _out);
 
     if (error == D_SFTP_OK)
     {
@@ -1106,8 +1106,8 @@ d_sftp_client_lstat(
 {
     uint32_t          id    = 0u;
     enum dj_sftp_error error = d_sftp_internal_client_ready(_client,
-                                                           _path,
-                                                           _out);
+                                                            _path,
+                                                            _out);
 
     if (error == D_SFTP_OK)
     {
@@ -1137,8 +1137,8 @@ d_sftp_client_setstat(
 {
     uint32_t          id    = 0u;
     enum dj_sftp_error error = d_sftp_internal_client_ready(_client,
-                                                           _path,
-                                                           _attributes);
+                                                            _path,
+                                                            _attributes);
 
     // a record this version can send
     if ( (error == D_SFTP_OK) &&
@@ -1173,8 +1173,8 @@ d_sftp_client_remove(
 {
     uint32_t          id    = 0u;
     enum dj_sftp_error error = d_sftp_internal_client_ready(_client,
-                                                           _path,
-                                                           _path);
+                                                            _path,
+                                                            _path);
 
     if (error == D_SFTP_OK)
     {
@@ -1205,8 +1205,8 @@ d_sftp_client_rename(
     uint32_t          id    = 0u;
     size_t            mark  = 0u;
     enum dj_sftp_error error = d_sftp_internal_client_ready(_client,
-                                                           _from,
-                                                           _to);
+                                                            _from,
+                                                            _to);
 
     // replacing needs the extension; version 3's RENAME refuses to
     if ( (error == D_SFTP_OK) &&
@@ -1257,8 +1257,8 @@ d_sftp_client_readlink(
 {
     uint32_t          id    = 0u;
     enum dj_sftp_error error = d_sftp_internal_client_ready(_client,
-                                                           _path,
-                                                           _out);
+                                                            _path,
+                                                            _out);
 
     // room for at least the terminator
     if ( (error == D_SFTP_OK) &&
@@ -1298,8 +1298,8 @@ d_sftp_client_symlink(
     uint32_t          id    = 0u;
     size_t            mark  = 0u;
     enum dj_sftp_error error = d_sftp_internal_client_ready(_client,
-                                                           _target,
-                                                           _link);
+                                                            _target,
+                                                            _link);
 
     if (error == D_SFTP_OK)
     {
@@ -1335,8 +1335,8 @@ d_sftp_client_mkdir(
 {
     uint32_t          id    = 0u;
     enum dj_sftp_error error = d_sftp_internal_client_ready(_client,
-                                                           _path,
-                                                           _path);
+                                                            _path,
+                                                            _path);
 
     // a record this version can send
     if ( (error == D_SFTP_OK) &&
@@ -1371,8 +1371,8 @@ d_sftp_client_rmdir(
 {
     uint32_t          id    = 0u;
     enum dj_sftp_error error = d_sftp_internal_client_ready(_client,
-                                                           _path,
-                                                           _path);
+                                                            _path,
+                                                            _path);
 
     if (error == D_SFTP_OK)
     {
@@ -1472,8 +1472,8 @@ d_sftp_client_list(
     struct dj_sftp_handle handle = { 0 };
     uint32_t             id    = 0u;
     enum dj_sftp_error    error = d_sftp_internal_client_ready(_client,
-                                                              _path,
-                                                              _path);
+                                                               _path,
+                                                               _path);
 
     // the callback is checked apart, since ISO C forbids viewing it as
     // data; a missing argument outranks a closed client, as everywhere
@@ -1517,7 +1517,7 @@ d_sftp_client_list(
     } while (error == D_SFTP_OK);
 
     const enum dj_sftp_error closing = d_sftp_client_close_file(_client,
-                                                               &handle);
+                                                                &handle);
 
     // the directory's end is the listing's success
     error = (error == D_SFTP_ERROR_EOF) ? D_SFTP_OK : error;
@@ -1548,8 +1548,8 @@ d_sftp_client_open_file(
     uint32_t          id    = 0u;
     size_t            mark  = 0u;
     enum dj_sftp_error error = d_sftp_internal_client_ready(_client,
-                                                           _path,
-                                                           _out);
+                                                            _path,
+                                                            _out);
 
     // flags and attributes this version can send
     if ( (error == D_SFTP_OK)                              &&
@@ -1595,8 +1595,8 @@ d_sftp_client_close_file(
 {
     uint32_t          id    = 0u;
     enum dj_sftp_error error = d_sftp_internal_client_ready(_client,
-                                                           _handle,
-                                                           _handle);
+                                                            _handle,
+                                                            _handle);
 
     if (error == D_SFTP_OK)
     {
@@ -1631,8 +1631,8 @@ d_sftp_client_read(
     struct dj_pack_bytes  data   = { NULL, 0u };
     uint32_t             id     = 0u;
     enum dj_sftp_error    error  = d_sftp_internal_client_ready(_client,
-                                                               _handle,
-                                                               _buffer);
+                                                                _handle,
+                                                                _buffer);
 
     // somewhere to put the count, and room for a byte
     if ( (error == D_SFTP_OK) &&
@@ -1702,8 +1702,8 @@ d_sftp_client_fstat(
 {
     uint32_t          id    = 0u;
     enum dj_sftp_error error = d_sftp_internal_client_ready(_client,
-                                                           _handle,
-                                                           _out);
+                                                            _handle,
+                                                            _out);
 
     if (error == D_SFTP_OK)
     {
@@ -1732,8 +1732,8 @@ d_sftp_client_fsync(
 {
     uint32_t          id    = 0u;
     enum dj_sftp_error error = d_sftp_internal_client_ready(_client,
-                                                           _handle,
-                                                           _handle);
+                                                            _handle,
+                                                            _handle);
 
     // the server must offer it
     if ( (error == D_SFTP_OK) &&

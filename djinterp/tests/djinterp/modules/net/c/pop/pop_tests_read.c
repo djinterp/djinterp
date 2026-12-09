@@ -46,8 +46,8 @@ d_tests_pop_line_is(
 {
     struct dj_pack_text     line   = { NULL, 0u };
     const enum dj_pop_error status = d_pop_reader_read_line(_reader,
-                                                           _connection,
-                                                           &line);
+                                                            _connection,
+                                                            &line);
 
     return ( (status == _status) &&
              ( (_text == NULL) ||

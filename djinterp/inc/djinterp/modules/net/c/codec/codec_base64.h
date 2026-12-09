@@ -124,6 +124,7 @@ d_net_base64_encode(
     size_t               _capacity,
     size_t*              _length
 );
+
 /**
  * @brief Decodes base64 into octets.
  *
@@ -169,6 +170,7 @@ d_net_base64_digit(
     unsigned int _sextet,
     unsigned int _flags
 );
+
 D_NODISCARD
 int
 d_net_base64_value(

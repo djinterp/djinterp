@@ -423,7 +423,8 @@ run_plain(
 {
     struct dj_ftp_options o = { 0 };
 
-    (void)d_test_suite_test(g_suite, "plain FTP");
+    (void)d_test_suite_test(g_suite,
+                            "plain FTP");
     options(&o,
             D_FTP_SECURITY_NONE,
             D_FTP_DATA_PASSIVE_AUTO);
@@ -461,7 +462,8 @@ run_ftps(
     struct dj_ftp_options o   = { 0 };
     struct dj_tls_context ctx = { 0 };
 
-    (void)d_test_suite_test(g_suite, "explicit FTPS");
+    (void)d_test_suite_test(g_suite,
+                            "explicit FTPS");
     (void)d_test_suite_describe(g_suite,
                                 "AUTH TLS and PROT P, over the OpenSSL "
                                 "engine");
@@ -484,7 +486,8 @@ run_ftps(
             _port);
     d_tls_context_destroy(&ctx);
 
-    (void)d_test_suite_test(g_suite, "implicit FTPS");
+    (void)d_test_suite_test(g_suite,
+                            "implicit FTPS");
 
     // no port for it: nothing to run against
     if (!_implicit)
@@ -525,7 +528,8 @@ run_untrusted(
     struct dj_ftp_options o   = { 0 };
     struct dj_tls_context ctx = { 0 };
     static struct dj_ftps_client c = { 0 };
-    (void)d_test_suite_test(g_suite, "untrusted certificate");
+    (void)d_test_suite_test(g_suite,
+                            "untrusted certificate");
     options(&o,
             D_FTP_SECURITY_EXPLICIT,
             D_FTP_DATA_PASSIVE_AUTO);
@@ -536,8 +540,8 @@ run_untrusted(
                        &o,
                        &ctx);
     const enum dj_ftp_error e = d_ftp_client_connect(&c.ftp,
-                                                    _tls_host,
-                                                    _port);
+                                                     _tls_host,
+                                                     _port);
     D_TESTS_FTP_INTEROP_CHECK( (e == D_FTP_ERROR_TLS) &&
                                (!c.ftp.connected) );
     report("refused",
@@ -568,7 +572,8 @@ run_reuse(
     struct dj_tls_context ctx = { 0 };
     static struct dj_ftps_client c = { 0 };
     struct dj_tests_ftp_interop_buffer back = { g_back, 0, sizeof g_back };
-    (void)d_test_suite_test(g_suite, "session reuse");
+    (void)d_test_suite_test(g_suite,
+                            "session reuse");
     (void)d_test_suite_describe(g_suite,
                                 "a server requiring TLS session reuse on "
                                 "data connections");
@@ -644,7 +649,8 @@ d_tests_ftps_interop(
     const size_t before    = g_failed;
 
     g_suite = _suite;
-    (void)d_test_suite_block(_suite, "interop");
+    (void)d_test_suite_block(_suite,
+                             "interop");
     (void)d_test_suite_describe(_suite,
                                 "the client against a real server, plain and "
                                 "over TLS, where FTP_TEST_PORT names one");
@@ -652,7 +658,8 @@ d_tests_ftps_interop(
     // no server named: nothing to run against
     if (!port_text)
     {
-        (void)d_test_suite_test(_suite, "a real server");
+        (void)d_test_suite_test(_suite,
+                                "a real server");
         (void)d_test_suite_skip(_suite,
                                 "FTP_TEST_PORT not set");
 
@@ -697,13 +704,15 @@ d_tests_ftps_interop(
 
     if (!ca)
     {
-        (void)d_test_suite_test(_suite, "FTPS");
+        (void)d_test_suite_test(_suite,
+                                "FTPS");
         (void)d_test_suite_skip(_suite,
                                 "FTP_TEST_CA not set");
     }
     else if (!d_tls_engine_openssl())
     {
-        (void)d_test_suite_test(_suite, "FTPS");
+        (void)d_test_suite_test(_suite,
+                                "FTPS");
         (void)d_test_suite_skip(_suite,
                                 "the OpenSSL engine is not built");
     }
@@ -725,7 +734,8 @@ d_tests_ftps_interop(
         }
         else
         {
-            (void)d_test_suite_test(_suite, "session reuse");
+            (void)d_test_suite_test(_suite,
+                                    "session reuse");
             (void)d_test_suite_skip(_suite,
                                     "FTP_TEST_REUSE_PORT not set");
         }

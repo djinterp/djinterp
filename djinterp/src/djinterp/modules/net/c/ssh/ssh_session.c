@@ -1007,7 +1007,7 @@ d_ssh_init(
     _session->host_match = D_SSH_HOST_UNKNOWN;
 
     enum dj_ssh_error status = d_ssh_internal_options_check(_options,
-                                                           _socket);
+                                                            _socket);
 
     if (status != D_SSH_OK)
     {

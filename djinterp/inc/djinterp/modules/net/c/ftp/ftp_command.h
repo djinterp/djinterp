@@ -203,15 +203,18 @@ const char*
 d_ftp_command_name(
     enum dj_ftp_command _command
 );
+
 enum dj_ftp_command
 d_ftp_command_lookup(
     const char* _verb,
     size_t      _length
 );
+
 enum dj_ftp_argument_policy
 d_ftp_command_policy(
     enum dj_ftp_command _command
 );
+
 bool
 d_ftp_command_uses_data(
     enum dj_ftp_command _command
@@ -238,6 +241,7 @@ d_ftp_command_format(
     const char*           _argument,
     struct dj_ftp_buffer* _out
 );
+
 /**
  * @brief Appends a command given by its verb, for extensions and SITE-style
  *        commands this module does not name.

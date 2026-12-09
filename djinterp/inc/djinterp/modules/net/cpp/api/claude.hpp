@@ -173,6 +173,7 @@ NS_INTERNAL
                     {
                         _out.push_back(static_cast<char>(c));
                     }
+
                     break;
             }
         }
@@ -190,8 +191,7 @@ NS_INTERNAL
         json_writer()
             : m_out(),
               m_need_comma(false)
-        {
-        }
+        {}
 
         // begin_object / end_object
         void begin_object()
@@ -748,8 +748,7 @@ struct message
     message()
         : role(role_type::user),
           content()
-    {
-    }
+    {}
 
     message(
         role_type::value   _role,
@@ -757,8 +756,7 @@ struct message
     )
         : role(_role),
           content(_content)
-    {
-    }
+    {}
 };
 
 // user_message
@@ -814,8 +812,7 @@ struct message_request
           top_k(-1),
           stop_sequences(),
           stream(false)
-    {
-    }
+    {}
 
     // add_message
     //   function: appends a message; returns *this for chaining.
@@ -1093,8 +1090,7 @@ public:
           m_event(),
           m_data(),
           m_stopped(false)
-    {
-    }
+    {}
 
     // feed
     //   function: consumes a chunk of stream bytes, dispatching any events it
@@ -1290,8 +1286,7 @@ public:
           m_beta(),
           m_options(),
           m_extra_headers()
-    {
-    }
+    {}
 
     // set_beta
     //   function: sets the anthropic-beta header value (empty to clear).

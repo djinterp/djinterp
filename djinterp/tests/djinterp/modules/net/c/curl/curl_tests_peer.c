@@ -87,7 +87,6 @@ struct dj_tests_curl_conn
     size_t                   end;
 };
 
-
 /*
 d_tests_curl_fill
   Makes at least _count bytes available, reading as needed; the bytes kept

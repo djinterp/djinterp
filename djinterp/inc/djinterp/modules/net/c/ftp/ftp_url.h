@@ -99,6 +99,7 @@ uint16_t
 d_ftp_scheme_default_port(
     enum dj_ftp_scheme _scheme
 );
+
 enum dj_ftp_security
 d_ftp_scheme_security(
     enum dj_ftp_scheme _scheme
@@ -128,6 +129,7 @@ d_ftp_url_parse(
     size_t             _length,
     struct dj_ftp_url* _out
 );
+
 /**
  * @brief Returns a URL's explicit port, or its scheme's default.
  *
@@ -163,6 +165,7 @@ d_ftp_percent_decode(
     size_t                _length,
     struct dj_ftp_buffer* _out
 );
+
 /**
  * @brief Appends the percent-encoded form of a URL part, escaping all but
  *        RFC 3986's unreserved characters, as net_url.h's d_net_url_encode()

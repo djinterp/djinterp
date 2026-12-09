@@ -64,8 +64,8 @@ d_tests_lmtp_open(
     d_lmtp_client_init(_client);
 
     enum dj_smtp_error result = d_lmtp_client_attach(_client,
-                                                    _connection,
-                                                    NULL);
+                                                     _connection,
+                                                     NULL);
 
     if (result == D_SMTP_OK)
     {

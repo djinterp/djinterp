@@ -91,9 +91,12 @@ TABLE OF CONTENTS
 #if (D_INTERNAL_NET_HAS_INT64 == 1)
 
 
-namespace djinterp {
-namespace net {
-namespace ftp {
+namespace djinterp
+{
+namespace net
+{
+namespace ftp
+{
 
 
 //==============================================================================
@@ -525,7 +528,8 @@ private:
 // trampolines below adapt either to the C client's callbacks. Each member
 // taking one has a `const` overload too, so a callback written in place -
 // a temporary functor, or an unnamed lambda - binds as well as a named one.
-namespace internal {
+namespace internal
+{
 
     // 3.1.1
     // internal::string_sink
@@ -654,7 +658,8 @@ namespace internal {
 
 // 3.2    Sessions
 //------------------------------------------------------------------------------
-namespace internal {
+namespace internal
+{
 
 // 3.2.1
 // internal::client_base
@@ -907,12 +912,10 @@ public:
 
 protected:
     client_base() D_NOEXCEPT
-    {
-    }
+    {}
 
     ~client_base()
-    {
-    }
+    {}
 
     // c - the C client beneath, the derived class's
     ::dj_ftp_client& c() D_NOEXCEPT

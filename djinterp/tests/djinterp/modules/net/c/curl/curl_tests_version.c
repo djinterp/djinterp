@@ -41,7 +41,6 @@ struct dj_tests_curl_take
     char   peer[8];
 };
 
-
 /*
 d_tests_curl_setting
   An environment variable's value in _out, or false when it is unset, empty
@@ -231,7 +230,6 @@ d_tests_curl_exchange(
     return true;
 }
 
-
 /*
 d_tests_curl_options_default
   Tests the following:
@@ -379,9 +377,13 @@ d_tests_curl_prior_knowledge(
         return true;
     }
 
-    if (!d_tests_curl_exchange(_suite, TEST, true,
+    if (!d_tests_curl_exchange(_suite,
+                               TEST,
+                               true,
                                D_CURL_HTTP_2_PRIOR_KNOWLEDGE,
-                               &peer, &result, &take))
+                               &peer,
+                               &result,
+                               &take))
     {
         return false;
     }
@@ -437,8 +439,13 @@ d_tests_curl_upgrade(
         return true;
     }
 
-    if (!d_tests_curl_exchange(_suite, TEST, true, D_CURL_HTTP_2,
-                               &peer, &result, &take))
+    if (!d_tests_curl_exchange(_suite,
+                               TEST,
+                               true,
+                               D_CURL_HTTP_2,
+                               &peer,
+                               &result,
+                               &take))
     {
         return false;
     }
@@ -489,8 +496,13 @@ d_tests_curl_upgrade_declined(
         return true;
     }
 
-    if (!d_tests_curl_exchange(_suite, TEST, false, D_CURL_HTTP_2,
-                               &peer, &result, &take))
+    if (!d_tests_curl_exchange(_suite,
+                               TEST,
+                               false,
+                               D_CURL_HTTP_2,
+                               &peer,
+                               &result,
+                               &take))
     {
         return false;
     }
@@ -537,8 +549,13 @@ d_tests_curl_http1_only(
                                  "the build has no libcurl");
     }
 
-    if (!d_tests_curl_exchange(_suite, TEST, true, D_CURL_HTTP_1_1,
-                               &peer, &result, &take))
+    if (!d_tests_curl_exchange(_suite,
+                               TEST,
+                               true,
+                               D_CURL_HTTP_1_1,
+                               &peer,
+                               &result,
+                               &take))
     {
         return false;
     }
@@ -587,8 +604,13 @@ d_tests_curl_http1_0(
                                  "the build has no libcurl");
     }
 
-    if (!d_tests_curl_exchange(_suite, TEST, true, D_CURL_HTTP_1_0,
-                               &peer, &result, &take))
+    if (!d_tests_curl_exchange(_suite,
+                               TEST,
+                               true,
+                               D_CURL_HTTP_1_0,
+                               &peer,
+                               &result,
+                               &take))
     {
         return false;
     }
@@ -633,8 +655,13 @@ d_tests_curl_tls_only_in_clear(
         return true;
     }
 
-    if (!d_tests_curl_exchange(_suite, TEST, true, D_CURL_HTTP_2_TLS,
-                               &peer, &result, &take))
+    if (!d_tests_curl_exchange(_suite,
+                               TEST,
+                               true,
+                               D_CURL_HTTP_2_TLS,
+                               &peer,
+                               &result,
+                               &take))
     {
         return false;
     }
@@ -678,8 +705,13 @@ d_tests_curl_default_in_clear(
                                  "the build has no libcurl");
     }
 
-    if (!d_tests_curl_exchange(_suite, TEST, true, D_CURL_HTTP_DEFAULT,
-                               &peer, &result, &take))
+    if (!d_tests_curl_exchange(_suite,
+                               TEST,
+                               true,
+                               D_CURL_HTTP_DEFAULT,
+                               &peer,
+                               &result,
+                               &take))
     {
         return false;
     }
@@ -724,9 +756,13 @@ d_tests_curl_prior_knowledge_refused(
         return true;
     }
 
-    if (!d_tests_curl_exchange(_suite, TEST, false,
+    if (!d_tests_curl_exchange(_suite,
+                               TEST,
+                               false,
                                D_CURL_HTTP_2_PRIOR_KNOWLEDGE,
-                               &peer, &result, &take))
+                               &peer,
+                               &result,
+                               &take))
     {
         return false;
     }
@@ -915,8 +951,13 @@ d_tests_curl_http3_in_clear(
                                      : "this libcurl has no HTTP/3");
     }
 
-    if (!d_tests_curl_exchange(_suite, TEST, true, D_CURL_HTTP_3,
-                               &peer, &result, &take))
+    if (!d_tests_curl_exchange(_suite,
+                               TEST,
+                               true,
+                               D_CURL_HTTP_3,
+                               &peer,
+                               &result,
+                               &take))
     {
         return false;
     }

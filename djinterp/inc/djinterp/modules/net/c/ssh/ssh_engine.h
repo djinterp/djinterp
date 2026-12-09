@@ -271,6 +271,7 @@ struct dj_ssh_engine_vtable
 D_NODISCARD
 enum dj_ssh_error
 d_ssh_library_init(void);
+
 /**
  * @brief Releases what d_ssh_library_init acquired.
  *

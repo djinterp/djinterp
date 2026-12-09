@@ -105,11 +105,13 @@ bool
 d_ftp_internal_is_number(
     struct dj_pack_text _span
 );
+
 unsigned
 d_ftp_internal_digits_value(
     const char* _text,
     size_t      _count
 );
+
 /**
  * @brief Parses a run of decimal digits into a bounded value.
  *
@@ -139,15 +141,18 @@ bool
 d_ftp_internal_buffer_ok(
     const struct dj_ftp_buffer* _buffer
 );
+
 size_t
 d_ftp_internal_room(
     const struct dj_ftp_buffer* _buffer
 );
+
 void
 d_ftp_internal_rollback(
     struct dj_ftp_buffer* _out,
     size_t                _mark
 );
+
 /**
  * @brief Appends bytes and re-terminates the buffer, all or nothing.
  *
@@ -163,6 +168,7 @@ d_ftp_internal_append(
     const char*           _data,
     size_t                _length
 );
+
 /**
  * @brief Appends one byte, all or nothing.
  *
@@ -175,6 +181,7 @@ d_ftp_internal_append_char(
     struct dj_ftp_buffer* _out,
     char                  _c
 );
+
 /**
  * @brief Appends a NUL-terminated string, all or nothing.
  *
@@ -187,6 +194,7 @@ d_ftp_internal_append_text(
     struct dj_ftp_buffer* _out,
     const char*           _text
 );
+
 /**
  * @brief Appends a value in decimal, zero-padded to a minimum width.
  *
@@ -202,6 +210,7 @@ d_ftp_internal_append_uint(
     uint64_t              _value,
     size_t                _width
 );
+
 /**
  * @brief Appends text composed in a scratch buffer, all or nothing.
  *
@@ -244,6 +253,7 @@ d_ftp_internal_days_from_civil(
     unsigned _month,
     unsigned _day
 );
+
 void
 d_ftp_internal_civil_from_days(
     int64_t   _days,

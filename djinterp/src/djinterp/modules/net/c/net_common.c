@@ -713,8 +713,8 @@ d_net_endpoint_parse(
     struct dj_pack_text     host   = { NULL, 0u };
     dj_net_port             port   = 0u;
     const enum dj_net_error parsed = d_net_endpoint_parse_parts(_text,
-                                                               &host,
-                                                               &port);
+                                                                &host,
+                                                                &port);
 
     // a malformed text stops here
     if (parsed != D_NET_OK)
@@ -1383,9 +1383,9 @@ d_net_pump(
         // pass on whatever arrived, even alongside an error
         size_t                 written = 0u;
         const enum dj_net_error sent    = d_net_write_all(_sink,
-                                                         chunk,
-                                                         result.count,
-                                                         &written);
+                                                          chunk,
+                                                          result.count,
+                                                          &written);
 
         total += written;
         d_net_set_count(_out_total,
@@ -1429,7 +1429,7 @@ d_net_write_frame(
     }
 
     const enum dj_net_error checked = d_net_frame_check(_size,
-                                                       _max);
+                                                        _max);
 
     // an oversized frame writes nothing
     if (checked != D_NET_OK)
@@ -1460,9 +1460,9 @@ d_net_write_frame(
     }
 
     const enum dj_net_error header = d_net_write_all(_connection,
-                                                    frame,
-                                                    D_NET_FRAME_HEADER_SIZE,
-                                                    NULL);
+                                                     frame,
+                                                     D_NET_FRAME_HEADER_SIZE,
+                                                     NULL);
 
     // the payload follows only a header that went out whole
     if (header != D_NET_OK)
@@ -1504,9 +1504,9 @@ d_net_read_frame(
 
     // the header comes first, and whole
     const enum dj_net_error head = d_net_read_exactly(_connection,
-                                                     header,
-                                                     sizeof(header),
-                                                     NULL);
+                                                      header,
+                                                      sizeof(header),
+                                                      NULL);
 
     // without a whole header there is no frame
     if (head != D_NET_OK)
@@ -1554,9 +1554,9 @@ d_net_read_to_sink(
                                           ? remaining
                                           : sizeof(chunk);
         const enum dj_net_error part = d_net_read_exactly(_connection,
-                                                         chunk,
-                                                         want,
-                                                         NULL);
+                                                          chunk,
+                                                          want,
+                                                          NULL);
 
         // a short or failed read ends the frame
         if (part != D_NET_OK)
@@ -1605,9 +1605,9 @@ d_net_read_frame_sink(
 
     // the header comes first, and whole
     const enum dj_net_error head = d_net_read_exactly(_connection,
-                                                     header,
-                                                     sizeof(header),
-                                                     NULL);
+                                                      header,
+                                                      sizeof(header),
+                                                      NULL);
 
     // without a whole header there is no frame
     if (head != D_NET_OK)

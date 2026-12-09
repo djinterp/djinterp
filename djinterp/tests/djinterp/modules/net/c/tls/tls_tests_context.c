@@ -79,8 +79,8 @@ d_tests_tls_refused_as(
     d_tests_tls_creates = 0;
 
     const enum dj_tls_error status = d_tls_context_init(&context,
-                                                       _engine,
-                                                       _config);
+                                                        _engine,
+                                                        _config);
     const bool             empty  = ( (context.engine == NULL) &&
                                       (context.handle == NULL) );
 

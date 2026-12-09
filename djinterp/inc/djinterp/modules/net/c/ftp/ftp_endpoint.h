@@ -152,6 +152,7 @@ d_ftp_parse_pasv(
     size_t                  _length,
     struct dj_ftp_endpoint* _out
 );
+
 /**
  * @brief Extracts the port from the text of a 229 reply, "(|||port|)".
  *
@@ -167,6 +168,7 @@ d_ftp_parse_epsv(
     size_t                  _length,
     struct dj_ftp_endpoint* _out
 );
+
 /**
  * @brief Parses a PORT argument, "h1,h2,h3,h4,p1,p2", for a server.
  *
@@ -181,6 +183,7 @@ d_ftp_parse_port(
     size_t                  _length,
     struct dj_ftp_endpoint* _out
 );
+
 /**
  * @brief Parses an EPRT argument, "|proto|address|port|", for a server.
  *
@@ -211,16 +214,19 @@ d_ftp_format_port(
     const struct dj_ftp_endpoint* _endpoint,
     struct dj_ftp_buffer*         _out
 );
+
 enum dj_ftp_error
 d_ftp_format_eprt(
     const struct dj_ftp_endpoint* _endpoint,
     struct dj_ftp_buffer*         _out
 );
+
 enum dj_ftp_error
 d_ftp_format_pasv(
     const struct dj_ftp_endpoint* _endpoint,
     struct dj_ftp_buffer*         _out
 );
+
 enum dj_ftp_error
 d_ftp_format_epsv(
     const struct dj_ftp_endpoint* _endpoint,

@@ -147,7 +147,7 @@ d_internal_pop_next_token(
     }
 
     const struct dj_pack_text token = d_internal_pop_text(_rest->data + begin,
-                                                         end - begin);
+                                                          end - begin);
 
     *_rest = d_internal_pop_text_after(*_rest,
                                        end);
@@ -334,9 +334,9 @@ d_internal_pop_emit_scratch(
 
     const size_t     size   = (size_t)_written;
     enum dj_pop_error status = d_internal_pop_out_check(_out,
-                                                       _capacity,
-                                                       size,
-                                                       _out_size);
+                                                        _capacity,
+                                                        size,
+                                                        _out_size);
 
     // nothing to write on a measure pass or a failure
     if ( (status != D_POP_OK) ||
@@ -1359,8 +1359,8 @@ d_pop_command_format(
     struct dj_pack_text keyword = { NULL, 0 };
     size_t             size    = 0;
     enum dj_pop_error   status  = d_internal_pop_command_measure(_command,
-                                                                &keyword,
-                                                                &size);
+                                                                 &keyword,
+                                                                 &size);
 
     // an invalid command reports nothing further
     if (status != D_POP_OK)
@@ -1656,8 +1656,8 @@ d_pop_response_format(
     const char*        token  = NULL;
     struct dj_pack_text code   = { NULL, 0 };
     enum dj_pop_error   status = d_internal_pop_response_parts(_response,
-                                                              &token,
-                                                              &code);
+                                                               &token,
+                                                               &code);
 
     // an invalid response reports nothing further
     if (status != D_POP_OK)
@@ -2250,8 +2250,8 @@ d_internal_pop_decode_flush(
 )
 {
     const enum dj_pop_error status = d_internal_pop_emit(_sink,
-                                                        _run,
-                                                        _length);
+                                                         _run,
+                                                         _length);
 
     // only accepted bytes count
     if (status == D_POP_OK)
@@ -2373,8 +2373,8 @@ d_internal_pop_encode_emit(
 )
 {
     const enum dj_pop_error status = d_internal_pop_emit(_sink,
-                                                        _data,
-                                                        _length);
+                                                         _data,
+                                                         _length);
 
     // only accepted bytes count
     if (status == D_POP_OK)
@@ -2667,8 +2667,9 @@ d_pop_reader_read_line(
             return D_POP_ERROR_LINE_TOO_LONG;
         }
 
-        const enum dj_pop_error status = d_internal_pop_reader_fill(_reader,
-                                                                   _connection);
+        const enum dj_pop_error status = d_internal_pop_reader_fill(
+            _reader,
+            _connection);
 
         if (status != D_POP_OK)
         {
@@ -2727,8 +2728,9 @@ d_pop_reader_read_body(
             continue;
         }
 
-        const enum dj_pop_error status = d_internal_pop_reader_fill(_reader,
-                                                                   _connection);
+        const enum dj_pop_error status = d_internal_pop_reader_fill(
+            _reader,
+            _connection);
 
         if (status != D_POP_OK)
         {

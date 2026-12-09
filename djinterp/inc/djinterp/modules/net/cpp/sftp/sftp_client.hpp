@@ -90,9 +90,12 @@ TABLE OF CONTENTS
 #if (D_INTERNAL_NET_HAS_INT64 == 1)
 
 
-namespace djinterp {
-namespace net {
-namespace sftp {
+namespace djinterp
+{
+namespace net
+{
+namespace sftp
+{
 
 
 //==============================================================================
@@ -227,7 +230,8 @@ const uint32_t ATTR_ACMODTIME   = D_SFTP_ATTR_ACMODTIME;
 // sftp::name& entry)`. Each returns error::none to go on. Every member
 // taking one has a `const` overload too, so a callback written in place
 // binds as well as a named one.
-namespace internal {
+namespace internal
+{
 
     // 2.1.1
     // internal::string_sink
@@ -889,9 +893,9 @@ private:
         std::string    room(4096u,
                             '\0');
         ::dj_sftp_error result = _call(&m_client,
-                                      _path,
-                                      &room[0],
-                                      room.size());
+                                       _path,
+                                       &room[0],
+                                       room.size());
 
         // a longer answer gets a larger room
         while ( (result == D_SFTP_ERROR_MESSAGE_TOO_LARGE) &&

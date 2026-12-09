@@ -129,13 +129,12 @@ reap(
 // and whose writes all succeed; it counts its closes
 class failing : public net::connection
 {
-  public:
+public:
     explicit
     failing(
         net::io_error::value _error
     ) : m_error(_error), m_closes(0)
-    {
-    }
+    {}
 
     net::io_result read(
         void*,
@@ -170,7 +169,7 @@ class failing : public net::connection
         return m_closes;
     }
 
-  private:
+private:
     net::io_error::value m_error;
     int                  m_closes;
 };
@@ -224,8 +223,7 @@ struct compare
         const std::string& _expected
     )
         : expected(&_expected), at(0u), same(true)
-    {
-    }
+    {}
 
     sftp::error::value operator()(
         const char* _data,
@@ -254,8 +252,7 @@ struct finder
         const char* _wanted
     )
         : wanted(_wanted), found(false), entries(0)
-    {
-    }
+    {}
 
     sftp::error::value operator()(
         const sftp::name& _entry
@@ -557,8 +554,10 @@ main(
 {
     static const struct dj_test_case_spec   ROWS[]     =
     {
-        D_TEST_CASE(tests_sftp_client_failing, "a failing stream"),
-        D_TEST_CASE(tests_sftp_client_server, "OpenSSH's sftp-server")
+        D_TEST_CASE(tests_sftp_client_failing,
+                    "a failing stream"),
+        D_TEST_CASE(tests_sftp_client_server,
+                    "OpenSSH's sftp-server")
     };
     static const struct dj_test_block_spec  BLOCKS[]   =
     {
@@ -613,7 +612,8 @@ main(
 {
     static const struct dj_test_case_spec   ROWS[]     =
     {
-        D_TEST_CASE(tests_sftp_client_without_int64, "int64")
+        D_TEST_CASE(tests_sftp_client_without_int64,
+                    "int64")
     };
     static const struct dj_test_block_spec  BLOCKS[]   =
     {

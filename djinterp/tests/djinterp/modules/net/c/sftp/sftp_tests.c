@@ -785,11 +785,11 @@ fs_main(
                                         &s2,
                                         &l2);
                 struct dj_tests_sftp_file* from = fs_find(f,
-                                                         s1,
-                                                         l1);
+                                                          s1,
+                                                          l1);
                 struct dj_tests_sftp_file* to   = fs_find(f,
-                                                         s2,
-                                                         l2);
+                                                          s2,
+                                                          l2);
                 if (!from)
                 {
                     fs_status(f,
@@ -2696,11 +2696,21 @@ t_real(void)
     char key[512];  // filled before it is read
     char dir[200];  // filled before it is read
     char kh[512];  // filled before it is read
-    if ( (!t_setting("SFTP_TEST_PORT", port, sizeof port))         ||
-         (!t_setting("SFTP_TEST_USER", user, sizeof user))         ||
-         (!t_setting("SFTP_TEST_KEY", key, sizeof key))            ||
-         (!t_setting("SFTP_TEST_DIR", dir, sizeof dir))            ||
-         (!t_setting("SFTP_TEST_KNOWN_HOSTS", kh, sizeof kh)) )
+    if ( (!t_setting("SFTP_TEST_PORT",
+                     port,
+                     sizeof port))         ||
+         (!t_setting("SFTP_TEST_USER",
+                     user,
+                     sizeof user))         ||
+         (!t_setting("SFTP_TEST_KEY",
+                     key,
+                     sizeof key))            ||
+         (!t_setting("SFTP_TEST_DIR",
+                     dir,
+                     sizeof dir))            ||
+         (!t_setting("SFTP_TEST_KNOWN_HOSTS",
+                     kh,
+                     sizeof kh)) )
     {
         (void)d_test_suite_skip(g_suite,
                                 "SFTP_TEST_PORT, _USER, _KEY, _DIR and "
@@ -3155,7 +3165,8 @@ d_tests_sftp(
     g_suite = _suite;
     signal(SIGPIPE,
            SIG_IGN);
-    (void)d_test_suite_module(_suite, "sftp");
+    (void)d_test_suite_module(_suite,
+                              "sftp");
     (void)d_test_suite_describe(_suite,
                                 "SFTP: the codec, the client against an "
                                 "in-process server, over the toy SSH engine "

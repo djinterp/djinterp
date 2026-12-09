@@ -209,6 +209,7 @@ const char*
 d_ftp_error_string(
     enum dj_ftp_error _error
 );
+
 /**
  * @brief Maps an error onto dj_net_error, by the rules net.h gives with it.
  *
@@ -220,6 +221,7 @@ enum dj_net_error
 d_ftp_error_to_net(
     enum dj_ftp_error _error
 );
+
 /**
  * @brief Gives the error a connection's dj_net_error is here, by net.h's
  *        rules the other way.

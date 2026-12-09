@@ -836,9 +836,9 @@ d_starttls_internal_tls_start(
     }
 
     const enum dj_tls_error made = d_tls_session_init(ssl,
-                                                     _session->tls,
-                                                     _session->connection,
-                                                     host);
+                                                      _session->tls,
+                                                      _session->connection,
+                                                      host);
 
     // a session that was not made holds nothing
     if (made != D_TLS_OK)
@@ -1400,7 +1400,7 @@ d_starttls_negotiate(
     }
 
     enum dj_starttls_error status = _negotiator->request(_session,
-                                                        _context);
+                                                         _context);
     enum dj_starttls_reply reply  = D_STARTTLS_REPLY_MALFORMED;
 
     // the answer is read only if the whole request went out

@@ -287,8 +287,8 @@ d_tcp_os_open(
 )
 {
     const dj_tcp_native handle = socket(_family,
-                                       SOCK_STREAM,
-                                       0);
+                                        SOCK_STREAM,
+                                        0);
 
     // a failure leaves errno for the caller
     if (handle < 0)
@@ -313,8 +313,8 @@ d_tcp_os_accept(
 )
 {
     const dj_tcp_native accepted = accept(d_tcp_os_handle(_listening),
-                                         NULL,
-                                         NULL);
+                                          NULL,
+                                          NULL);
 
     // a failure leaves errno for the caller
     if (accepted < 0)
@@ -1135,8 +1135,8 @@ d_tcp_os_open(
 )
 {
     const dj_tcp_native handle = socket(_family,
-                                       SOCK_STREAM,
-                                       0);
+                                        SOCK_STREAM,
+                                        0);
 
     // a failure leaves its code for WSAGetLastError
     if (handle == INVALID_SOCKET)
@@ -1161,8 +1161,8 @@ d_tcp_os_accept(
 )
 {
     const dj_tcp_native accepted = accept(d_tcp_os_handle(_listening),
-                                         NULL,
-                                         NULL);
+                                          NULL,
+                                          NULL);
 
     // a failure leaves its code for WSAGetLastError
     if (accepted == INVALID_SOCKET)
@@ -1633,6 +1633,7 @@ d_tcp_resolver_error(
 #if defined(EAI_NODATA) && (EAI_NODATA != EAI_NONAME)
         case EAI_NODATA:
 #endif
+
             return D_NET_ERROR_HOST_NOT_FOUND;
         case EAI_FAIL:
             return D_NET_ERROR_HOST_UNREACHABLE;
@@ -1920,7 +1921,7 @@ d_tcp_connect_once(
          (d_tcp_os_interrupted()) )
     {
         const enum dj_net_error ready = d_tcp_os_await_connect(_socket,
-                                                              _wait_ms);
+                                                               _wait_ms);
 
         return (ready == D_NET_OK) ? d_tcp_pending_error(_socket)
                                            : ready;
@@ -1958,9 +1959,9 @@ d_tcp_connect_socket(
     }
 
     const enum dj_net_error result = d_tcp_connect_once(_socket,
-                                                       _address,
-                                                       _length,
-                                                       wait);
+                                                        _address,
+                                                        _length,
+                                                        wait);
 
     // the socket blocks again
     if (timed)
@@ -2068,8 +2069,8 @@ d_tcp_connect_tcp(
 {
     struct addrinfo*       results = NULL;
     const enum dj_net_error found   = d_tcp_resolve(_endpoint,
-                                                   false,
-                                                   &results);
+                                                    false,
+                                                    &results);
 
     // an unresolved host has no address to try
     if (found != D_NET_OK)
@@ -2115,8 +2116,8 @@ d_tcp_connect_unix(
     struct sockaddr_storage address = { 0 };
     socklen_t               length  = 0;
     const enum dj_net_error  built   = d_tcp_os_unix_address(_endpoint,
-                                                            &address,
-                                                            &length);
+                                                             &address,
+                                                             &length);
 
     // a path the platform cannot address fails before a socket exists
     if (built != D_NET_OK)
@@ -2392,8 +2393,8 @@ d_tcp_connection_read(
     }
 
     struct dj_net_io_result result = d_tcp_os_receive(_connection->socket,
-                                                     _buffer,
-                                                     _size);
+                                                      _buffer,
+                                                      _size);
 
     // under a limit, the system's "nothing yet" is the limit expiring
     if (_connection->timeout_ms > 0)
@@ -2440,8 +2441,8 @@ d_tcp_connection_write(
     }
 
     struct dj_net_io_result result = d_tcp_os_send(_connection->socket,
-                                                  _data,
-                                                  _size);
+                                                   _data,
+                                                   _size);
 
     // under a limit, the system's "nothing yet" is the limit expiring
     if (_connection->timeout_ms > 0)
@@ -2686,8 +2687,8 @@ d_tcp_listen_tcp(
 {
     struct addrinfo*       results = NULL;
     const enum dj_net_error found   = d_tcp_resolve(_endpoint,
-                                                   true,
-                                                   &results);
+                                                    true,
+                                                    &results);
 
     // an unresolved host has no address to bind
     if (found != D_NET_OK)
@@ -2734,8 +2735,8 @@ d_tcp_listen_unix(
     struct sockaddr_storage address = { 0 };
     socklen_t               length  = 0;
     const enum dj_net_error  built   = d_tcp_os_unix_address(_endpoint,
-                                                            &address,
-                                                            &length);
+                                                             &address,
+                                                             &length);
 
     // a path the platform cannot address fails before a socket exists
     if (built != D_NET_OK)
@@ -2988,7 +2989,7 @@ d_tcp_accept_wait(
         }
 
         const enum dj_net_error ready = d_tcp_os_await_accept(_listener,
-                                                             wait);
+                                                              wait);
 
         // a woken, expired, or failed wait ends here
         if (ready != D_NET_OK)
@@ -3013,7 +3014,7 @@ d_tcp_accept_wait(
         if (!d_tcp_os_interrupted())
         {
             const enum dj_net_error refused = d_tcp_refused(_listener,
-                                                           wait);
+                                                            wait);
 
             // the answer, unless the wait goes on
             if (refused != D_NET_OK)

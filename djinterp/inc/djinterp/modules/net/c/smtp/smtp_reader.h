@@ -124,6 +124,7 @@ size_t
 d_smtp_reader_pending(
     const struct dj_smtp_reader* _reader
 );
+
 void
 d_smtp_reader_discard(
     struct dj_smtp_reader* _reader

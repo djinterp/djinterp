@@ -476,6 +476,7 @@ bool
 d_http_method_is_safe(
     enum dj_http_method _method
 );
+
 bool
 d_http_method_is_idempotent(
     enum dj_http_method _method
@@ -550,6 +551,7 @@ enum dj_http_status_class
 d_http_status_class_of(
     unsigned int _status
 );
+
 const char*
 d_http_status_reason(
     unsigned int _status
@@ -565,6 +567,7 @@ bool
 d_http_status_allows_content(
     unsigned int _status
 );
+
 bool
 d_http_status_is_redirect(
     unsigned int _status
@@ -587,10 +590,12 @@ bool
 d_http_is_token(
     struct dj_pack_text _text
 );
+
 bool
 d_http_is_field_value(
     struct dj_pack_text _text
 );
+
 struct dj_pack_text
 d_http_trim_whitespace(
     struct dj_pack_text _text

@@ -27,7 +27,6 @@
 *******************************************************************************/
 #include "./smtp_tests.hpp"  // corresponding header
 
-
 #if (D_INTERNAL_NET_HAS_INT64 == 1)
 
 // std
@@ -56,7 +55,6 @@
                          (_message),                                           \
                          __FILE__,                                             \
                          __LINE__)
-
 
 NS_DJINTERP
 NS_TESTING
@@ -523,7 +521,6 @@ NS_INTERNAL
     };
 
 NS_END  // internal
-
 
 /*
 tests_smtp_vocabulary
@@ -1377,17 +1374,27 @@ tests_smtp_spec()
 {
     static const struct dj_test_case_spec ROWS[] =
     {
-        D_TEST_CASE(tests_smtp_vocabulary, "vocabulary"),
-        D_TEST_CASE(tests_smtp_lifting, "lifting"),
-        D_TEST_CASE(tests_smtp_delivery, "delivery"),
-        D_TEST_CASE(tests_smtp_attach, "attach"),
-        D_TEST_CASE(tests_smtp_script, "attach, scripted"),
-        D_TEST_CASE(tests_smtp_send_once, "send once"),
-        D_TEST_CASE(tests_smtp_listen, "listen"),
-        D_TEST_CASE(tests_smtp_starttls, "STARTTLS"),
-        D_TEST_CASE(tests_smtp_tls_paths, "TLS paths"),
+        D_TEST_CASE(tests_smtp_vocabulary,
+                    "vocabulary"),
+        D_TEST_CASE(tests_smtp_lifting,
+                    "lifting"),
+        D_TEST_CASE(tests_smtp_delivery,
+                    "delivery"),
+        D_TEST_CASE(tests_smtp_attach,
+                    "attach"),
+        D_TEST_CASE(tests_smtp_script,
+                    "attach, scripted"),
+        D_TEST_CASE(tests_smtp_send_once,
+                    "send once"),
+        D_TEST_CASE(tests_smtp_listen,
+                    "listen"),
+        D_TEST_CASE(tests_smtp_starttls,
+                    "STARTTLS"),
+        D_TEST_CASE(tests_smtp_tls_paths,
+                    "TLS paths"),
 #if (D_MOVE_ENABLED == 1)
-        D_TEST_CASE(tests_smtp_moves, "moves"),
+        D_TEST_CASE(tests_smtp_moves,
+                    "moves"),
 #endif  // D_MOVE_ENABLED
     };
     static const struct dj_test_block_spec BLOCKS[] =

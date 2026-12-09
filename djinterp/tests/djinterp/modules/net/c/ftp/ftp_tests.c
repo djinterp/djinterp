@@ -2122,7 +2122,8 @@ d_tests_ftp(
     const size_t before = g_failed;
 
     g_suite = _suite;
-    (void)d_test_suite_module(_suite, "ftp");
+    (void)d_test_suite_module(_suite,
+                              "ftp");
     (void)d_test_suite_describe(_suite,
                                 "FTP: ftp.h's own functions, and the plain "
                                 "client and its helpers over a scripted "

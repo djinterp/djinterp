@@ -84,7 +84,8 @@ d_tests_smtp(
 {
     bool all = true;
 
-    (void)d_test_suite_module(_suite, "smtp");
+    (void)d_test_suite_module(_suite,
+                              "smtp");
     (void)d_test_suite_describe(_suite,
                                 "SMTP's client, server and reader, over a "
                                 "scripted peer and a TLS loopback");

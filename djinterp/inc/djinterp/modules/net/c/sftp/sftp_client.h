@@ -189,10 +189,12 @@ void
 d_sftp_client_init(
     struct dj_sftp_client* _client
 );
+
 void
 d_sftp_client_close(
     struct dj_sftp_client* _client
 );
+
 /**
  * @brief Opens a channel on a session, starts the "sftp" subsystem, and
  *        agrees on the protocol version.
@@ -215,6 +217,7 @@ d_sftp_client_open(
     struct dj_sftp_client* _client,
     struct dj_ssh_session* _session
 );
+
 /**
  * @brief Agrees on the protocol version over a connection the caller
  *        provides.
@@ -239,7 +242,6 @@ d_sftp_client_open_connection(
     struct dj_sftp_client*    _client,
     struct dj_net_connection* _connection
 );
-
 
 // 3.2    Paths and attributes
 //------------------------------------------------------------------------------
@@ -266,29 +268,34 @@ d_sftp_client_realpath(
     char*                  _out,
     size_t                 _capacity
 );
+
 enum dj_sftp_error
 d_sftp_client_stat(
     struct dj_sftp_client*     _client,
     const char*                _path,
     struct dj_sftp_attributes* _out
 );
+
 enum dj_sftp_error
 d_sftp_client_lstat(
     struct dj_sftp_client*     _client,
     const char*                _path,
     struct dj_sftp_attributes* _out
 );
+
 enum dj_sftp_error
 d_sftp_client_setstat(
     struct dj_sftp_client*           _client,
     const char*                      _path,
     const struct dj_sftp_attributes* _attributes
 );
+
 enum dj_sftp_error
 d_sftp_client_remove(
     struct dj_sftp_client* _client,
     const char*            _path
 );
+
 enum dj_sftp_error
 d_sftp_client_rename(
     struct dj_sftp_client* _client,
@@ -296,6 +303,7 @@ d_sftp_client_rename(
     const char*            _to,
     bool                   _replace
 );
+
 enum dj_sftp_error
 d_sftp_client_readlink(
     struct dj_sftp_client* _client,
@@ -303,13 +311,13 @@ d_sftp_client_readlink(
     char*                  _out,
     size_t                 _capacity
 );
+
 enum dj_sftp_error
 d_sftp_client_symlink(
     struct dj_sftp_client* _client,
     const char*            _target,
     const char*            _link
 );
-
 
 // 3.3    Directories
 //------------------------------------------------------------------------------
@@ -325,11 +333,13 @@ d_sftp_client_mkdir(
     const char*                      _path,
     const struct dj_sftp_attributes* _attributes
 );
+
 enum dj_sftp_error
 d_sftp_client_rmdir(
     struct dj_sftp_client* _client,
     const char*            _path
 );
+
 enum dj_sftp_error
 d_sftp_client_list(
     struct dj_sftp_client* _client,
@@ -337,7 +347,6 @@ d_sftp_client_list(
     dj_sftp_entry_fn       _callback,
     void*                  _context
 );
-
 
 // 3.4    Open files
 //------------------------------------------------------------------------------
@@ -358,11 +367,13 @@ d_sftp_client_open_file(
     const struct dj_sftp_attributes* _attributes,
     struct dj_sftp_handle*           _out
 );
+
 enum dj_sftp_error
 d_sftp_client_close_file(
     struct dj_sftp_client*       _client,
     const struct dj_sftp_handle* _handle
 );
+
 enum dj_sftp_error
 d_sftp_client_read(
     struct dj_sftp_client*       _client,
@@ -372,6 +383,7 @@ d_sftp_client_read(
     size_t                       _capacity,
     size_t*                      _out_read
 );
+
 enum dj_sftp_error
 d_sftp_client_write(
     struct dj_sftp_client*       _client,
@@ -380,18 +392,19 @@ d_sftp_client_write(
     const void*                  _data,
     size_t                       _size
 );
+
 enum dj_sftp_error
 d_sftp_client_fstat(
     struct dj_sftp_client*       _client,
     const struct dj_sftp_handle* _handle,
     struct dj_sftp_attributes*   _out
 );
+
 enum dj_sftp_error
 d_sftp_client_fsync(
     struct dj_sftp_client*       _client,
     const struct dj_sftp_handle* _handle
 );
-
 
 // 3.5    Whole files
 //------------------------------------------------------------------------------
@@ -419,6 +432,7 @@ d_sftp_client_get(
     dj_sftp_sink_fn        _sink,
     void*                  _context
 );
+
 /**
  * @brief Uploads a file from a source, creating or truncating it,
  *        D_SFTP_CLIENT_PIPELINE writes at a time.

@@ -819,7 +819,7 @@ d_ssh_internal_hosts_field(
     uint8_t          salt[D_NET_DIGEST_SHA1_SIZE] = { 0 };
     uint8_t          mac[D_NET_DIGEST_SHA1_SIZE]  = { 0 };
     enum dj_ssh_error status                       = d_ssh_random(salt,
-                                                                 sizeof(salt));
+                                                                  sizeof(salt));
 
     if (status != D_SSH_OK)
     {
@@ -1005,10 +1005,10 @@ d_ssh_internal_write_entry(
            strlen(_type) + 1);
 
     enum dj_ssh_error status = d_ssh_internal_compose_line(_prefix,
-                                                          _key,
-                                                          _key_size,
-                                                          &line,
-                                                          &length);
+                                                           _key,
+                                                           _key_size,
+                                                           &line,
+                                                           &length);
 
     if (status == D_SSH_OK)
     {

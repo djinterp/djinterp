@@ -150,7 +150,6 @@ d_ftps_client_init(
     const struct dj_tls_context* _tls
 );
 
-
 // 2.2    Diagnostics
 //------------------------------------------------------------------------------
 // d_ftps_client_tls_status() gives the kernel's status for the last call on

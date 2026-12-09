@@ -39,7 +39,8 @@ d_tests_ssh(
     };
     bool all = true;
 
-    (void)d_test_suite_module(_suite, "ssh");
+    (void)d_test_suite_module(_suite,
+                              "ssh");
     (void)d_test_suite_describe(_suite,
                                 "SSH's sessions and channels, over the toy "
                                 "server's scripted peer");
@@ -56,5 +57,3 @@ d_tests_ssh(
 
     return all;
 }
-
-

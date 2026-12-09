@@ -134,13 +134,16 @@ void
 d_tests_ssh_toy_init(
     struct dj_tests_ssh_toy* _toy
 );
+
 const struct dj_ssh_engine_vtable*
 d_tests_ssh_toy_engine(void);
+
 bool
 d_tests_ssh_toy_connect(
     struct dj_tests_ssh_toy* _toy,
     struct dj_ssh_session*   _session
 );
+
 bool
 d_tests_ssh_toy_say(
     struct dj_tests_ssh_toy_channel* _channel,

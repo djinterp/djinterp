@@ -200,7 +200,7 @@ d_ftp_time_parse(
     }
 
     const struct dj_pack_text text  = d_ftp_internal_trim(_text,
-                                                         _length);
+                                                          _length);
     const struct dj_pack_text stamp = { text.data, 14u };
     struct dj_ftp_time        time  = { 0u, 0u, 0u, 0u, 0u, 0u, 0u };
 
@@ -384,7 +384,7 @@ d_ftp_parse_size(
     }
 
     const struct dj_pack_text text   = d_ftp_internal_trim(_text,
-                                                          _length);
+                                                           _length);
     uint64_t                 value  = 0;
     const bool               parsed = d_ftp_internal_parse_uint(text.data,
                                                                 text.length,

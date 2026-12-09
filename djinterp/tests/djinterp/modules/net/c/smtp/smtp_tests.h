@@ -94,6 +94,7 @@ struct dj_tests_net_peer*
 d_tests_smtp_peer(
     const char* _script
 );
+
 bool
 d_tests_smtp_sent(
     const struct dj_tests_net_peer* _peer,
@@ -137,6 +138,7 @@ d_tests_smtp_handler(
     struct dj_tests_smtp_inbox*    _inbox,
     bool                           _with_auth
 );
+
 enum dj_smtp_error
 d_tests_smtp_serve(
     struct dj_net_connection*           _connection,
@@ -158,38 +160,47 @@ bool
 d_tests_smtp_buffer(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_smtp_reply(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_smtp_capabilities(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_smtp_validation(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_smtp_commands(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_smtp_base64(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_smtp_data(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_smtp_errors_to_net(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_smtp_errors_from_net(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_smtp_errors_from_tls(
     struct dj_test_suite* _suite
@@ -202,10 +213,12 @@ bool
 d_tests_smtp_reader_lines(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_smtp_reader_limits(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_smtp_reader_failures(
     struct dj_test_suite* _suite
@@ -218,38 +231,47 @@ bool
 d_tests_smtp_client_script(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_smtp_client_cram(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_smtp_client_serial(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_smtp_client_guards(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_smtp_client_attach(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_smtp_client_attach_with(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_smtp_client_failures(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_smtp_client_replies(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_smtp_client_messages(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_smtp_client_batches(
     struct dj_test_suite* _suite
@@ -262,22 +284,27 @@ bool
 d_tests_smtp_server_script(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_smtp_server_auth(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_smtp_server_sasl_ends(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_smtp_server_arguments(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_smtp_server_contexts(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_smtp_server_failures(
     struct dj_test_suite* _suite
@@ -290,38 +317,47 @@ bool
 d_tests_smtp_starttls_client(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_smtp_starttls_unnamed(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_smtp_starttls_refusals(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_smtp_starttls_injection(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_smtp_starttls_failures(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_smtp_starttls_after(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_smtp_errors_from_tls_session(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_smtp_starttls_server(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_smtp_starttls_server_refusals(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_smtp_starttls_server_failures(
     struct dj_test_suite* _suite
@@ -333,36 +369,45 @@ d_tests_smtp_starttls_server_failures(
 // and reports whether they and the engine are there; teardown removes them
 bool
 d_tests_smtp_loopback_setup(void);
+
 void
 d_tests_smtp_loopback_teardown(void);
+
 bool
 d_tests_smtp_loopback(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_smtp_loopback_tls(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_smtp_loopback_mismatch(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_smtp_loopback_policy(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_smtp_connect_arguments(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_smtp_connect_failures(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_smtp_connect_options(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_smtp_identity(
     struct dj_test_suite* _suite

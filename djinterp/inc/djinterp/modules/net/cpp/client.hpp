@@ -193,8 +193,7 @@ struct retry_policy
           initial_delay_ms(100),
           backoff_multiplier(2.0),
           max_delay_ms(5000)
-    {
-    }
+    {}
 
     retry_policy(
         unsigned _max_attempts,
@@ -206,8 +205,7 @@ struct retry_policy
           initial_delay_ms(_initial_delay_ms),
           backoff_multiplier(_backoff_multiplier),
           max_delay_ms(_max_delay_ms)
-    {
-    }
+    {}
 };
 
 NS_INTERNAL
@@ -353,8 +351,7 @@ public:
     client()
         : m_connector(),
           m_retry()
-    {
-    }
+    {}
 
     explicit
     client(
@@ -362,8 +359,7 @@ public:
     )
         : m_connector(_connector),
           m_retry()
-    {
-    }
+    {}
 
 #if (D_MOVE_ENABLED == 1)
     explicit
@@ -372,8 +368,7 @@ public:
     )
         : m_connector(static_cast<Connector&&>(_connector)),
           m_retry()
-    {
-    }
+    {}
 #endif  // D_MOVE_ENABLED
 
     // set_retry

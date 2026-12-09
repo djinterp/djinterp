@@ -42,7 +42,7 @@
 * path:      /inc/djinterp/modules/net/cpp/ftps/ftps.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.20
-*                                                            revised: 2026.11.20
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -70,9 +70,12 @@ TABLE OF CONTENTS
 #if (D_INTERNAL_NET_HAS_INT64 == 1)
 
 
-namespace djinterp {
-namespace net {
-namespace ftps {
+namespace djinterp
+{
+namespace net
+{
+namespace ftps
+{
 
 
 //==============================================================================

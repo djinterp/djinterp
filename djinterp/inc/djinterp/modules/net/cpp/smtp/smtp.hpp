@@ -244,6 +244,7 @@ const char*
 to_string(
     error::value _error
 ) D_NOEXCEPT;
+
 D_NODISCARD
 io_error::value
 to_net(
@@ -258,6 +259,7 @@ to_net(
 struct status : public ::dj_smtp_status
 {
     status() D_NOEXCEPT;
+
     explicit
     status(
         const ::dj_smtp_status& _status
@@ -267,6 +269,7 @@ struct status : public ::dj_smtp_status
     // or "" when absent
     D_NODISCARD
     bool present() const D_NOEXCEPT;
+
     D_NODISCARD
     std::string to_string() const;
 };
@@ -278,6 +281,7 @@ struct status : public ::dj_smtp_status
 struct capabilities : public ::dj_smtp_capabilities
 {
     capabilities() D_NOEXCEPT;
+
     explicit
     capabilities(
         const ::dj_smtp_capabilities& _capabilities
@@ -288,6 +292,7 @@ struct capabilities : public ::dj_smtp_capabilities
     bool supports(
         extension::value _extension
     ) const D_NOEXCEPT;
+
     D_NODISCARD
     bool offers(
         mechanism::value _mechanism
@@ -302,6 +307,7 @@ struct capabilities : public ::dj_smtp_capabilities
 struct reply
 {
     reply();
+
     explicit
     reply(
         const ::dj_smtp_reply& _reply
@@ -310,10 +316,13 @@ struct reply
     // text - the lines joined by '\n'; classification by first digit
     D_NODISCARD
     std::string text() const;
+
     D_NODISCARD
     bool positive() const D_NOEXCEPT;
+
     D_NODISCARD
     bool transient() const D_NOEXCEPT;
+
     D_NODISCARD
     bool permanent() const D_NOEXCEPT;
 
@@ -545,6 +554,7 @@ public:
     client(
         client&& _other
     ) D_NOEXCEPT;
+
     client& operator=(
         client&& _other
     ) D_NOEXCEPT;
@@ -652,14 +662,19 @@ public:
     // outlives close(), until the next open()
     D_NODISCARD
     bool is_open() const D_NOEXCEPT;
+
     D_NODISCARD
     bool is_secure() const D_NOEXCEPT;
+
     D_NODISCARD
     bool is_authenticated() const D_NOEXCEPT;
+
     D_NODISCARD
     smtp::capabilities features() const D_NOEXCEPT;
+
     D_NODISCARD
     smtp::reply last_reply() const;
+
     D_NODISCARD
     send_report last_report() const;
 
@@ -673,19 +688,24 @@ public:
     reply_result starttls(
         const tls_options& _options
     );
+
     D_NODISCARD
     reply_result authenticate(
         const credentials& _credentials
     );
+
     D_NODISCARD
     report_result send(
         const envelope&     _envelope,
         re_std::string_view _message
     );
+
     D_NODISCARD
     reply_result reset();
+
     D_NODISCARD
     reply_result noop();
+
     D_NODISCARD
     reply_result quit();
 
@@ -826,6 +846,7 @@ public:
         const server_options& _options,
         const server_handler& _handler
     );
+
     ~server();
 
     /**
@@ -880,8 +901,10 @@ public:
     // control and state - stop() is safe from any thread, including a
     // handler; the queries are O(1)
     void stop() D_NOEXCEPT;
+
     D_NODISCARD
     unsigned int port() const D_NOEXCEPT;
+
     D_NODISCARD
     std::size_t active_sessions() const D_NOEXCEPT;
 

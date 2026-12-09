@@ -28,7 +28,6 @@
                          __FILE__,                                             \
                          __LINE__)
 
-
 NS_DJINTERP
 NS_TESTING
 
@@ -51,7 +50,6 @@ NS_INTERNAL
     }
 
 NS_END  // internal
-
 
 /*
 tests_http_vocabulary
@@ -124,7 +122,7 @@ tests_http_methods()
     result = D_TESTS_NET_CHECK(
                  ( (internal::same(net::http_method_name(
                                          net::http_method::delete_),
-                                     "DELETE")) &&
+                                   "DELETE")) &&
                    (net::http_method_name(net::http_method::other) ==
                     D_NULLPTR) ),
                  "method names, and none for an extension") && result;
@@ -168,7 +166,7 @@ tests_http_versions()
     result = D_TESTS_NET_CHECK(
                  ( (internal::same(net::http_version_name(
                                          net::http_version::http_1_0),
-                                     "HTTP/1.0")) &&
+                                   "HTTP/1.0")) &&
                    (net::http_version_name(net::http_version::unknown) ==
                     D_NULLPTR) ),
                  "version names, and none for unknown") && result;
@@ -209,10 +207,10 @@ tests_http_status()
                  "parsing; a refusal leaves the output alone") && result;
     result = D_TESTS_NET_CHECK(
                  ( (internal::same(net::http_status_reason(413),
-                                     "Content Too Large")) &&
+                                   "Content Too Large")) &&
                    (internal::same(net::http_status_reason(
                                          net::http_status::ok),
-                                     "OK"))                &&
+                                   "OK"))                &&
                    (net::http_status_class_of(net::http_status::found) ==
                     net::http_status_class::redirection) &&
                    (!net::http_status_allows_content(
@@ -225,7 +223,7 @@ tests_http_status()
                    (net::http_status_class_of(-404) ==
                     net::http_status_class::none)     &&
                    (internal::same(net::http_status_reason(-1),
-                                     "")) ),
+                                   "")) ),
                  "a negative int is no status code") && result;
 
     return result;
@@ -255,13 +253,13 @@ tests_http_syntax()
                  ( (net::http_trim_whitespace(" \tx y\t ") == "x y") &&
                    (net::http_trim_whitespace(" \t").empty())        &&
                    (net::http_field_name_equal("ETag",
-                                                 "etag"))              &&
+                                               "etag"))              &&
                    (!net::http_field_name_equal("ETag",
-                                                  "Tag")) ),
+                                                "Tag")) ),
                  "trimming, and names without case") && result;
     result = D_TESTS_NET_CHECK(
                  internal::same(net::http_error_name(net::http_error::status),
-                                  ::d_http_error_name(D_HTTP_ERROR_STATUS)),
+                                ::d_http_error_name(D_HTTP_ERROR_STATUS)),
                  "error names are the C foundation's") && result;
 
     return result;
@@ -277,13 +275,13 @@ tests_http_names()
 {
     return D_TESTS_NET_CHECK(
                ( (internal::same(net::http_field::content_length,
-                                   D_HTTP_FIELD_CONTENT_LENGTH)) &&
+                                 D_HTTP_FIELD_CONTENT_LENGTH)) &&
                  (internal::same(net::http_field::www_authenticate,
-                                   "WWW-Authenticate"))          &&
+                                 "WWW-Authenticate"))          &&
                  (internal::same(net::http_field::te,
-                                   "TE"))                        &&
+                                 "TE"))                        &&
                  (internal::same(net::http_media::event_stream,
-                                   D_HTTP_MEDIA_EVENT_STREAM)) ),
+                                 D_HTTP_MEDIA_EVENT_STREAM)) ),
                "the constants are http.h's literals");
 }
 
@@ -297,12 +295,18 @@ tests_http_spec()
 {
     static const struct dj_test_case_spec ROWS[] =
     {
-        D_TEST_CASE(tests_http_vocabulary, "vocabulary"),
-        D_TEST_CASE(tests_http_methods, "methods"),
-        D_TEST_CASE(tests_http_versions, "versions"),
-        D_TEST_CASE(tests_http_status, "status"),
-        D_TEST_CASE(tests_http_syntax, "syntax"),
-        D_TEST_CASE(tests_http_names, "names")
+        D_TEST_CASE(tests_http_vocabulary,
+                    "vocabulary"),
+        D_TEST_CASE(tests_http_methods,
+                    "methods"),
+        D_TEST_CASE(tests_http_versions,
+                    "versions"),
+        D_TEST_CASE(tests_http_status,
+                    "status"),
+        D_TEST_CASE(tests_http_syntax,
+                    "syntax"),
+        D_TEST_CASE(tests_http_names,
+                    "names")
     };
     static const struct dj_test_block_spec BLOCKS[] =
     {

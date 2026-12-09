@@ -54,7 +54,8 @@ d_tests_lmtp(
 {
     bool all = true;
 
-    (void)d_test_suite_module(_suite, "lmtp");
+    (void)d_test_suite_module(_suite,
+                              "lmtp");
     (void)d_test_suite_describe(_suite,
                                 "LMTP's client and server, over a scripted "
                                 "peer and loopback");

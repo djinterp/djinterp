@@ -99,22 +99,24 @@ d_tests_tcp_endpoint(
     const char*             _host,
     dj_net_port             _port
 );
+
 bool
 d_tests_tcp_pair_open(
     struct dj_tests_tcp_pair*    _pair,
     const struct dj_tcp_options* _options
 );
+
 void
 d_tests_tcp_pair_close(
     struct dj_tests_tcp_pair* _pair
 );
+
 bool
 d_tests_tcp_exchange(
     struct dj_tcp_connection* _from,
     struct dj_tcp_connection* _to,
     const char*               _text
 );
-
 
 // 1.3    The platform
 //------------------------------------------------------------------------------
@@ -126,8 +128,10 @@ void
 d_tests_tcp_pause_ms(
     long _milliseconds
 );
+
 long
 d_tests_tcp_now_ms(void);
+
 void
 d_tests_tcp_watchdog(
     unsigned _seconds
@@ -142,27 +146,33 @@ bool
 d_tests_tcp_descriptor_closed(
     dj_tcp_socket _socket
 );
+
 dj_tcp_socket
 d_tests_tcp_inheritable(
     dj_tcp_socket _socket
 );
+
 bool
 d_tests_tcp_inherited(
     dj_tcp_socket _socket
 );
+
 void
 d_tests_tcp_drop(
     dj_tcp_socket _copy
 );
+
 bool
 d_tests_tcp_no_delay(
     dj_tcp_socket _socket,
     bool*         _on
 );
+
 bool
 d_tests_tcp_nonblocking(
     dj_tcp_socket _socket
 );
+
 long
 d_tests_tcp_timeout_ms(
     dj_tcp_socket _socket,
@@ -173,17 +183,20 @@ d_tests_tcp_timeout_ms(
 // unix-domain path for this process and tag, and whether a path exists
 struct dj_tests_tcp_codes
 d_tests_tcp_native_codes(void);
+
 bool
 d_tests_tcp_system_name(
     char*  _buffer,
     size_t _capacity
 );
+
 bool
 d_tests_tcp_unix_path(
     char*       _buffer,
     size_t      _capacity,
     const char* _tag
 );
+
 bool
 d_tests_tcp_path_exists(
     const char* _path
@@ -201,50 +214,62 @@ bool
 d_tests_tcp_options(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_tcp_closed(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_tcp_refusals(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_tcp_loopback(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_tcp_half_close(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_tcp_net_view(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_tcp_refused(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_tcp_names(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_tcp_adopt(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_tcp_adopt_udp(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_tcp_would_block(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_tcp_nagle(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_tcp_native(
     struct dj_test_suite* _suite
@@ -256,10 +281,12 @@ bool
 d_tests_tcp_listener_errors(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_tcp_unix(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_tcp_unix_paths(
     struct dj_test_suite* _suite
@@ -271,14 +298,17 @@ bool
 d_tests_tcp_accept_wake(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_tcp_bulk(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_tcp_frames(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_tcp_pump(
     struct dj_test_suite* _suite
@@ -290,22 +320,27 @@ bool
 d_tests_tcp_read_timeout(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_tcp_limit_values(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_tcp_write_timeout(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_tcp_accept_wait(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_tcp_available(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_tcp_host_name(
     struct dj_test_suite* _suite

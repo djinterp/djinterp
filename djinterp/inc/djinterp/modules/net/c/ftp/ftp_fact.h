@@ -116,6 +116,7 @@ bool
 d_ftp_time_is_valid(
     const struct dj_ftp_time* _time
 );
+
 /**
  * @brief Parses an RFC 3659 time-val, "YYYYMMDDHHMMSS[.sss]", as MDTM and
  *        MLSx write it; surrounding blanks are ignored and fractions past
@@ -132,6 +133,7 @@ d_ftp_time_parse(
     size_t              _length,
     struct dj_ftp_time* _out
 );
+
 /**
  * @brief Appends a time-val, with or without milliseconds.
  *
@@ -147,6 +149,7 @@ d_ftp_time_format(
     bool                      _with_millisecond,
     struct dj_ftp_buffer*     _out
 );
+
 /**
  * @brief Converts a UTC time to seconds since 1970-01-01T00:00:00Z,
  *        milliseconds dropped.
@@ -160,6 +163,7 @@ d_ftp_time_to_unix(
     const struct dj_ftp_time* _time,
     int64_t*                  _out_seconds
 );
+
 /**
  * @brief Converts seconds since 1970-01-01T00:00:00Z to a UTC time.
  *

@@ -64,8 +64,8 @@ d_tests_lmtp_serve_thread(
     d_tcp_connection_init(&connection);
 
     const enum dj_net_error accepted = d_tcp_accept_wait(&server->listener,
-                                                        &connection,
-                                                        10000L);
+                                                         &connection,
+                                                         10000L);
 
     // a connection that never came is the session's end
     if (accepted != D_NET_OK)
@@ -184,7 +184,7 @@ d_tests_lmtp_round(
         .recipient_count = 4u
     };
     enum dj_smtp_error result = d_lmtp_client_connect(_client,
-                                                     _options);
+                                                      _options);
 
     if (result == D_SMTP_OK)
     {
@@ -309,8 +309,8 @@ d_tests_lmtp_loopback_tcp(
     options.port = server.port;
 
     const enum dj_smtp_error sent = d_tests_lmtp_round(&client,
-                                                      &options,
-                                                      &report);
+                                                       &options,
+                                                       &report);
 
     d_tests_lmtp_server_stop(&server,
                              thread);
@@ -414,8 +414,8 @@ d_tests_lmtp_loopback_unix(
     options.local = true;
 
     const enum dj_smtp_error sent = d_tests_lmtp_round(&client,
-                                                      &options,
-                                                      &report);
+                                                       &options,
+                                                       &report);
 
     // the identity this end chose, and the round's
     options.helo_domain = NULL;
@@ -438,8 +438,8 @@ d_tests_lmtp_loopback_unix(
                                   &thread))
     {
         const enum dj_smtp_error again = d_tests_lmtp_round(&client,
-                                                           &options,
-                                                           &report);
+                                                            &options,
+                                                            &report);
 
         d_tests_lmtp_server_stop(&server,
                                  thread);
@@ -509,7 +509,7 @@ d_tests_lmtp_loopback_smtp_server(
     options.port = server.port;
 
     const enum dj_smtp_error opened = d_lmtp_client_connect(&client,
-                                                           &options);
+                                                            &options);
 
     d_smtp_client_close(&client.smtp);
     d_tests_lmtp_server_stop(&server,

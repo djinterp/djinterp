@@ -485,7 +485,7 @@ d_tests_imap_options_credentials(
 {
     struct dj_imap_options    options = { .literal_limit = 0u };
     const struct dj_pack_text nul     = d_pack_text_from_span("a\0b",
-                                                             3u);
+                                                              3u);
     bool                     refused = true;
 
     // each credential in turn holds the NUL

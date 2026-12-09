@@ -406,9 +406,9 @@ d_tests_imap_session_client(
     return D_TESTS_NET_ASSERT( (written) &&
                                (d_tests_imap_capture_is(&capture,
                                                         COMMANDS)),
-                              "d_imap_astring_write",
-                              "a session's commands, octet for octet",
-                              _suite);
+                               "d_imap_astring_write",
+                               "a session's commands, octet for octet",
+                               _suite);
 }
 
 /*

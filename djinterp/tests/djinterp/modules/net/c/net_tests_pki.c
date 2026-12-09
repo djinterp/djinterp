@@ -31,7 +31,6 @@
 #include "../../../../../inc/djinterp/c/filesys/file_ops.h"   // d_file_remove
 #include "../../../../../inc/djinterp/c/filesys/file_temp.h"  // d_dir_temp, d_file_temp_create
 
-
 #if (D_ENV_TLS_HAS_OPENSSL == 1)
 
 // openssl

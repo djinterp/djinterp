@@ -335,7 +335,6 @@ d_ftp_client_set_security(
     void*                             _layer
 );
 
-
 // 3.2    Session
 //------------------------------------------------------------------------------
 /**
@@ -371,6 +370,7 @@ d_ftp_client_connect(
     const char*           _host,
     uint16_t              _port
 );
+
 /**
  * @brief Logs in, then sets up data protection and session options.
  *
@@ -394,7 +394,6 @@ enum dj_ftp_error
 d_ftp_client_login(
     struct dj_ftp_client* _client
 );
-
 
 // 3.3    Commands
 //------------------------------------------------------------------------------
@@ -424,7 +423,6 @@ d_ftp_client_command(
     enum dj_ftp_command   _command,
     const char*           _argument
 );
-
 
 // 3.4    Transfers
 //------------------------------------------------------------------------------
@@ -458,6 +456,7 @@ d_ftp_client_retrieve(
     dj_ftp_sink_fn        _sink,
     void*                 _context
 );
+
 /**
  * @brief Uploads a file (STOR) from a source.
  *
@@ -478,6 +477,7 @@ d_ftp_client_store(
     dj_ftp_source_fn      _source,
     void*                 _context
 );
+
 /**
  * @brief Lists a directory into a sink: MLSD where the server offers it,
  *        LIST otherwise.
@@ -503,7 +503,6 @@ d_ftp_client_list(
     enum dj_ftp_listing_format* _out_format
 );
 
-
 // 3.5    Teardown
 //------------------------------------------------------------------------------
 /**
@@ -519,6 +518,7 @@ enum dj_ftp_error
 d_ftp_client_quit(
     struct dj_ftp_client* _client
 );
+
 // d_ftp_client_close() closes every connection at once, sending nothing, to
 // abandon a session; the client may connect again. NULL is ignored, and
 // closing twice is harmless.

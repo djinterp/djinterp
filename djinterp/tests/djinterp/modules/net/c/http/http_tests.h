@@ -66,30 +66,37 @@ bool
 d_tests_http_methods(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_http_versions(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_http_status(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_http_reasons(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_http_syntax(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_http_names(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_http_errors(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_http_errors_to_net(
     struct dj_test_suite* _suite
@@ -101,18 +108,22 @@ bool
 d_tests_http1_heads(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_http1_parts(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_http1_incremental(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_http1_limits(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_http1_lookup(
     struct dj_test_suite* _suite

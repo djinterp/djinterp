@@ -90,14 +90,17 @@ bool
 d_tests_ssh_fixture_open(
     struct dj_tests_ssh_fixture* _fixture
 );
+
 void
 d_tests_ssh_fixture_close(
     struct dj_tests_ssh_fixture* _fixture
 );
+
 struct dj_tests_ssh_toy_channel*
 d_tests_ssh_fixture_toy(
     struct dj_tests_ssh_fixture* _fixture
 );
+
 bool
 d_tests_ssh_is(
     struct dj_net_io_result _result,
@@ -117,14 +120,17 @@ bool
 d_tests_ssh_read_promise(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_ssh_failure_kept(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_ssh_failure_mild(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_ssh_read_arguments(
     struct dj_test_suite* _suite
@@ -136,22 +142,27 @@ bool
 d_tests_ssh_view_transfers(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_ssh_view_ends(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_ssh_view_closing(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_ssh_view_failures(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_ssh_view_elsewhere(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_ssh_view_unopened(
     struct dj_test_suite* _suite

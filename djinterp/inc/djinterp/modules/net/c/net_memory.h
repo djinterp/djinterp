@@ -176,6 +176,7 @@ d_net_pipe_connection(
     struct dj_net_pipe*   _pipe,
     enum dj_net_pipe_side _side
 );
+
 void
 d_net_pipe_set_chunk(
     struct dj_net_pipe*   _pipe,

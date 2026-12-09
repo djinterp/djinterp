@@ -46,7 +46,8 @@ d_tests_curl(
     bool all = true;
 
     (void)d_curl_global_init();
-    (void)d_test_suite_module(_suite, "curl");
+    (void)d_test_suite_module(_suite,
+                              "curl");
     (void)d_test_suite_describe(_suite,
                                 "the libcurl binding: the HTTP version asked "
                                 "for, and the one a response came in");

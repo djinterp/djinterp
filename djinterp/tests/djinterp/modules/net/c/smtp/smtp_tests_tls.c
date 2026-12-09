@@ -994,19 +994,19 @@ d_tests_smtp_judged(
                                     _by_engine))
     {
         judged = ( (d_smtp_error_from_tls_session(&session,
-                                          _result,
-                                          &status,
-                                          &cause) == _status) &&
+                                                  _result,
+                                                  &status,
+                                                  &cause) == _status) &&
                    (status == _tls_status)                    &&
                    (cause == _cause)                          &&
                    (d_smtp_error_from_tls_session(&session,
-                                          _result,
-                                          NULL,
-                                          NULL) == _status)   &&
+                                                  _result,
+                                                  NULL,
+                                                  NULL) == _status)   &&
                    (d_smtp_error_from_tls_session(&session,
-                                          D_SMTP_OK,
-                                          &status,
-                                          &cause) == D_SMTP_OK) );
+                                                  D_SMTP_OK,
+                                                  &status,
+                                                  &cause) == D_SMTP_OK) );
         d_tls_session_destroy(&session);
     }
 
@@ -1041,14 +1041,16 @@ d_tests_smtp_unjudged(void)
                                                          true),
                              host) == D_TLS_OK) )
     {
-        left = ( (d_smtp_error_from_tls_session(NULL,
-                                        D_SMTP_ERROR_CLOSED,
-                                        &status,
-                                        &cause) == D_SMTP_ERROR_CLOSED)   &&
-                 (d_smtp_error_from_tls_session(&session,
-                                        D_SMTP_ERROR_PROTOCOL,
-                                        &status,
-                                        &cause) == D_SMTP_ERROR_PROTOCOL) &&
+        left = ( (d_smtp_error_from_tls_session(
+            NULL,
+            D_SMTP_ERROR_CLOSED,
+            &status,
+            &cause) == D_SMTP_ERROR_CLOSED)   &&
+                 (d_smtp_error_from_tls_session(
+                     &session,
+                     D_SMTP_ERROR_PROTOCOL,
+                     &status,
+                     &cause) == D_SMTP_ERROR_PROTOCOL) &&
                  (status == D_TLS_ERROR_STATE)                            &&
                  (cause == D_NET_ERROR_ADDRESS_IN_USE) );
         d_tls_session_destroy(&session);

@@ -65,7 +65,6 @@ d_tests_ftps_held(
                                          __FILE__,                             \
                                          __LINE__))
 
-
 static struct dj_ftps_client g_fc;
 
 /*
@@ -171,7 +170,7 @@ t_adapter_tls(void)
                         0,
                         D_NET_OK);
     D_TESTS_FTPS_CHECK( (d_ftp_internal_client_secure(&g_fc.ftp,
-                                                       &g_fc.ftp.control) ==
+                                                      &g_fc.ftp.control) ==
                          D_FTP_ERROR_TIMED_OUT)     &&
                         (!g_fc.ftp.control.secured) &&
                         (g_ftp_fake.out_len > 0) );
@@ -184,7 +183,7 @@ t_adapter_tls(void)
                         0,
                         D_NET_OK);
     D_TESTS_FTPS_CHECK( (d_ftp_internal_client_secure(&g_fc.ftp,
-                                                       &g_fc.ftp.control) ==
+                                                      &g_fc.ftp.control) ==
                          D_FTP_ERROR_TLS)                   &&
                         (!g_fc.ftp.control.secured)         &&
                         (fc_tls() == D_TLS_ERROR_TRUNCATED) &&
@@ -250,14 +249,17 @@ d_tests_ftps(
     bool         interop  = true;
 
     g_suite = _suite;
-    (void)d_test_suite_module(_suite, "ftps");
+    (void)d_test_suite_module(_suite,
+                              "ftps");
     (void)d_test_suite_describe(_suite,
                                 "FTPS: the TLS layer over the FTP client, "
                                 "over a scripted transport, over loopback "
                                 "against a threaded server, and against a "
                                 "real server where one is named");
-    (void)d_test_suite_block(_suite, "adapter");
-    (void)d_test_suite_test(_suite, "TLS adapter");
+    (void)d_test_suite_block(_suite,
+                             "adapter");
+    (void)d_test_suite_test(_suite,
+                            "TLS adapter");
     t_adapter_tls();
 
     loopback = d_tests_ftps_loopback(_suite);

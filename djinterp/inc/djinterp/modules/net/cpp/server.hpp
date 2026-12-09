@@ -73,7 +73,7 @@ D_NAMESPACE(http)
 
 
 ///////////////////////////////////////////////////////////////////////////////
-///                          SERVER OPTIONS                                ///
+//                          SERVER OPTIONS                                ///
 ///////////////////////////////////////////////////////////////////////////////
 
 // server_options
@@ -107,7 +107,7 @@ typedef re_std::function<response(const request&)> request_handler;
 
 
 ///////////////////////////////////////////////////////////////////////////////
-///                        INTERNAL HELPERS                                ///
+//                        INTERNAL HELPERS                                ///
 ///////////////////////////////////////////////////////////////////////////////
 
 NS_INTERNAL
@@ -249,8 +249,7 @@ NS_INTERNAL
               m_buffer(),
               m_pos(0u),
               m_eof(false)
-        {
-        }
+        {}
 
         // read_line
         //   function: reads one CRLF- (or LF-) terminated line into `_out`,
@@ -705,7 +704,7 @@ NS_INTERNAL
 
         // HTTP/1.1 keeps alive unless told to close; 1.0 only when asked
         _keep_alive = (http_1_1) ? !icontains(connection,
-                                             "close")
+                                              "close")
                                  : icontains(connection,
                                              "keep-alive");
 
@@ -950,7 +949,7 @@ NS_END  // internal
 
 
 ///////////////////////////////////////////////////////////////////////////////
-///                        SERVE CONNECTION                                ///
+//                        SERVE CONNECTION                                ///
 ///////////////////////////////////////////////////////////////////////////////
 
 NS_INTERNAL
@@ -1068,7 +1067,7 @@ internal::serve_requests(
 
 
 ///////////////////////////////////////////////////////////////////////////////
-///                             SERVER                                     ///
+//                             SERVER                                     ///
 ///////////////////////////////////////////////////////////////////////////////
 
 // server

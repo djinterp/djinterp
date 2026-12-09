@@ -34,7 +34,6 @@
                          __FILE__,                                             \
                          __LINE__)
 
-
 namespace net = ::djinterp::net;
 
 /*
@@ -388,13 +387,20 @@ main(
 {
     static const struct dj_test_case_spec   ROWS[]     =
     {
-        D_TEST_CASE(tests_http_helpers_names, "names"),
-        D_TEST_CASE(tests_http_helpers_lenient, "lenient method names"),
-        D_TEST_CASE(tests_http_helpers_tokens, "every method and scheme token"),
-        D_TEST_CASE(tests_http_helpers_statuses, "classes and phrases"),
-        D_TEST_CASE(tests_http_helpers_tables, "constant tables"),
-        D_TEST_CASE(tests_http_helpers_headers, "header lookup"),
-        D_TEST_CASE(tests_http_helpers_urls, "URL splitting")
+        D_TEST_CASE(tests_http_helpers_names,
+                    "names"),
+        D_TEST_CASE(tests_http_helpers_lenient,
+                    "lenient method names"),
+        D_TEST_CASE(tests_http_helpers_tokens,
+                    "every method and scheme token"),
+        D_TEST_CASE(tests_http_helpers_statuses,
+                    "classes and phrases"),
+        D_TEST_CASE(tests_http_helpers_tables,
+                    "constant tables"),
+        D_TEST_CASE(tests_http_helpers_headers,
+                    "header lookup"),
+        D_TEST_CASE(tests_http_helpers_urls,
+                    "URL splitting")
     };
     static const struct dj_test_block_spec  BLOCKS[]   =
     {

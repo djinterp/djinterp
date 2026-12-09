@@ -40,28 +40,38 @@ NS_TESTING
 // net/net.hpp tests - each returns true when every check held
 bool
 tests_net_vocabulary();
+
 bool
 tests_net_endpoints();
+
 bool
 tests_net_bridge_from_c();
+
 bool
 tests_net_bridge_to_c();
+
 bool
 tests_net_wire();
+
 bool
 tests_net_streams();
 
 // net/net_url.hpp tests
 bool
 tests_net_url_vocabulary();
+
 bool
 tests_net_url_parse();
+
 bool
 tests_net_url_ownership();
+
 bool
 tests_net_url_resolution();
+
 bool
 tests_net_url_encoding();
+
 bool
 tests_net_url_endpoints();
 

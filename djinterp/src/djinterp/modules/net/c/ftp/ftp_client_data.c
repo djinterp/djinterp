@@ -85,7 +85,7 @@ d_ftp_internal_client_type(
                       sizeof(text));
 
     enum dj_ftp_error error = d_ftp_type_format(&_client->options.type,
-                                               &argument);
+                                                &argument);
 
     // the argument, then the command, then its verdict
     if (error == D_FTP_OK)
@@ -345,9 +345,9 @@ d_ftp_internal_client_listen(
 
     const struct dj_pack_text host  = { local.host, strlen(local.host) };
     enum dj_net_error         error = d_net_endpoint_set(&where,
-                                                        host,
-                                                        0u,
-                                                        D_NET_PROTOCOL_TCP);
+                                                         host,
+                                                         0u,
+                                                         D_NET_PROTOCOL_TCP);
 
     // a listener on it, at a port the system picks
     if (error == D_NET_OK)
@@ -426,8 +426,8 @@ d_ftp_internal_client_active(
     const enum dj_ftp_data_mode mode  = _client->options.data_mode;
     struct dj_ftp_endpoint      local = { .family = D_FTP_FAMILY_NONE };
     enum dj_ftp_error           error = d_ftp_internal_client_listen(_client,
-                                                                    _listener,
-                                                                    &local);
+                                                                     _listener,
+                                                                     &local);
 
     // EPRT where wanted, where not yet refused, or where PORT cannot serve
     if ( (error == D_FTP_OK)                           &&
@@ -489,7 +489,7 @@ d_ftp_internal_client_accept(
     struct dj_net_endpoint expected = { 0 };
     struct dj_net_endpoint actual = { 0 };
     enum dj_net_error      error = d_tcp_accept(_listener,
-                                               &_client->data.tcp);
+                                                &_client->data.tcp);
 
     d_net_endpoint_init(&expected);
     d_net_endpoint_init(&actual);
@@ -540,8 +540,8 @@ d_ftp_internal_client_request(
 )
 {
     enum dj_ftp_error error = d_ftp_internal_client_send(_client,
-                                                        _transfer->command,
-                                                        _transfer->argument);
+                                                         _transfer->command,
+                                                         _transfer->argument);
 
     // the first reply
     if (error == D_FTP_OK)
@@ -696,10 +696,10 @@ d_ftp_internal_client_deliver(
                           sizeof(text));
 
         enum dj_ftp_error error = d_ftp_ascii_from_network(_ascii,
-                                                          _data + offset,
-                                                          _size - offset,
-                                                          &used,
-                                                          &out);
+                                                           _data + offset,
+                                                           _size - offset,
+                                                           &used,
+                                                           &out);
 
         offset += used;
 
@@ -740,7 +740,7 @@ d_ftp_internal_client_flush(
                       sizeof(text));
 
     enum dj_ftp_error error = d_ftp_ascii_finish(_ascii,
-                                                &out);
+                                                 &out);
 
     // a final CR is data too
     if ( (error == D_FTP_OK) &&
@@ -886,10 +886,10 @@ d_ftp_internal_client_transmit(
                           sizeof(text));
 
         enum dj_ftp_error error = d_ftp_ascii_to_network(_ascii,
-                                                        _data + offset,
-                                                        _size - offset,
-                                                        &used,
-                                                        &out);
+                                                         _data + offset,
+                                                         _size - offset,
+                                                         &used,
+                                                         &out);
 
         offset += used;
 
@@ -932,9 +932,9 @@ d_ftp_internal_client_pump(
     {
         size_t           size  = 0u;
         enum dj_ftp_error error = _transfer->source(_transfer->context,
-                                                   chunk,
-                                                   sizeof(chunk),
-                                                   &size);
+                                                    chunk,
+                                                    sizeof(chunk),
+                                                    &size);
 
         // the source failed, or the file is done
         if ( (error != D_FTP_OK) ||
@@ -977,8 +977,8 @@ d_ftp_internal_client_download(
 {
     bool             started = false;
     enum dj_ftp_error error   = d_ftp_internal_client_begin(_client,
-                                                           _transfer,
-                                                           &started);
+                                                            _transfer,
+                                                            &started);
 
     // the data, to its end
     if (error == D_FTP_OK)
@@ -1066,8 +1066,8 @@ d_ftp_internal_client_upload(
 {
     bool             started = false;
     enum dj_ftp_error error   = d_ftp_internal_client_begin(_client,
-                                                           _transfer,
-                                                           &started);
+                                                            _transfer,
+                                                            &started);
 
     // the data, to the source's end
     if (error == D_FTP_OK)

@@ -138,6 +138,7 @@ void
 d_lmtp_client_options_init(
     struct dj_smtp_client_options* _options
 );
+
 void
 d_lmtp_client_init(
     struct dj_lmtp_client* _client

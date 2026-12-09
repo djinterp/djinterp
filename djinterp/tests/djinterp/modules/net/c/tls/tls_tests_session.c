@@ -187,7 +187,7 @@ d_tests_tls_init_hosts(
                           sizeof(b));
 
     struct dj_net_connection* const end = d_net_pipe_connection(&pipe,
-                                                               D_NET_PIPE_A);
+                                                                D_NET_PIPE_A);
 
     const bool refused =
         ( (d_tls_session_init(&session,
@@ -526,9 +526,9 @@ d_tests_tls_collect(
         size_t                 count = 0u;
         enum dj_tls_error       flush = D_TLS_OK;
         const enum dj_tls_error read  = d_tls_session_read(&_pair->server,
-                                                          _out + received,
-                                                          _size - received,
-                                                          &count);
+                                                           _out + received,
+                                                           _size - received,
+                                                           &count);
 
         received += count;
 
@@ -1051,9 +1051,9 @@ d_tests_tls_plaintext_first(
                                                  "localhost")) );
 
     struct dj_net_connection* const a = d_net_pipe_connection(&pair.pipe,
-                                                             D_NET_PIPE_A);
+                                                              D_NET_PIPE_A);
     struct dj_net_connection* const b = d_net_pipe_connection(&pair.pipe,
-                                                             D_NET_PIPE_B);
+                                                              D_NET_PIPE_B);
 
     const bool upgraded =
         ( (opened)                               &&

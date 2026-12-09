@@ -159,9 +159,9 @@ d_tests_smtp_client_script(
                                 strlen(MESSAGE));
 
     const enum dj_smtp_error step = d_tests_smtp_pipelined_run(&client,
-                                                              peer,
-                                                              MESSAGE,
-                                                              &report);
+                                                               peer,
+                                                               MESSAGE,
+                                                               &report);
 
     result = D_TESTS_NET_ASSERT( ( (step == D_SMTP_OK) &&
                                    (d_tests_smtp_sent(peer,

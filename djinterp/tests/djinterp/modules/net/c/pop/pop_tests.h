@@ -121,6 +121,7 @@ d_tests_pop_command(
     enum dj_pop_command _command,
     const char*         _argument
 );
+
 struct dj_pop_response
 d_tests_pop_response(
     enum dj_pop_indicator _indicator,
@@ -135,15 +136,18 @@ struct dj_pack_sink
 d_tests_pop_capture_sink(
     struct dj_tests_pop_capture* _capture
 );
+
 bool
 d_tests_pop_capture_is(
     const struct dj_tests_pop_capture* _capture,
     const char*                        _text
 );
+
 struct dj_pack_sink
 d_tests_pop_connection_sink(
     struct dj_net_connection* _connection
 );
+
 bool
 d_tests_pop_text_is(
     struct dj_pack_text _text,
@@ -162,10 +166,12 @@ bool
 d_tests_pop_from_net(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_pop_send(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_pop_send_failures(
     struct dj_test_suite* _suite
@@ -177,26 +183,32 @@ bool
 d_tests_pop_read_pieces(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_pop_read_body(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_pop_read_strict(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_pop_read_stalls(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_pop_read_failures(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_pop_read_refusals(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_pop_session(
     struct dj_test_suite* _suite

@@ -425,7 +425,7 @@ d_ssh_internal_libssh2_create(
     *_handle = NULL;
 
     struct dj_ssh_internal_libssh2* const engine = calloc(1,
-                                                         sizeof(*engine));
+                                                          sizeof(*engine));
 
     if (!engine)
     {

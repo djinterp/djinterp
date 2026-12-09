@@ -114,7 +114,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 /*
 tests_net_url_vocabulary
   Tests the following:
@@ -182,13 +181,13 @@ tests_net_url_parse()
     result = D_TESTS_NET_CHECK(
                  ( (full.ok())                     &&
                    (internal::same(parsed.scheme(),
-                                     "https"))       &&
+                                   "https"))       &&
                    (internal::same(parsed.userinfo(),
-                                     "user"))        &&
+                                   "user"))        &&
                    (internal::same(parsed.host(),
-                                     "Example.COM")) &&
+                                   "Example.COM")) &&
                    (internal::same(parsed.path(),
-                                     "/a/b"))        &&
+                                   "/a/b"))        &&
                    (internal::owns(parsed)) ),
                  "a url's components are views into its own text") &&
              result;
@@ -261,11 +260,11 @@ tests_net_url_ownership()
 
         result = D_TESTS_NET_CHECK(
                      ( (internal::intact(copied,
-                                           text)) &&
+                                         text)) &&
                        (internal::intact(taken,
-                                           text)) &&
+                                         text)) &&
                        (internal::intact(duplicate,
-                                           text)) ),
+                                         text)) ),
                      "copies and swaps own their views") && result;
 
 #if (D_MOVE_ENABLED == 1)
@@ -291,7 +290,7 @@ tests_net_url_ownership()
 
         result = D_TESTS_NET_CHECK(
                      ( (internal::intact(constructed,
-                                           text)) &&
+                                         text)) &&
                        (moved.str().empty()) ),
                      "moves own their views") && result;
 #endif  // D_MOVE_ENABLED
@@ -366,10 +365,10 @@ tests_net_url_encoding()
 
     result = D_TESTS_NET_CHECK(
                  ( (net::url_encode(raw,
-                                      net::url_part::component) ==
+                                    net::url_part::component) ==
                     "a%20b%2Fc%3Fd%23e%25f") &&
                    (net::url_encode(raw,
-                                      net::url_part::path) ==
+                                    net::url_part::path) ==
                     "a%20b/c%3Fd%23e%25f")   &&
                    (encoded.size() == 900u) ),
                  "each part encodes what it must") && result;
@@ -377,7 +376,7 @@ tests_net_url_encoding()
                  ( (net::url_decode(encoded).text == spaces) &&
                    (nul.ok())                                &&
                    (nul.text == std::string("x\0y",
-                                              3u))             &&
+                                            3u))             &&
                    (!bad.ok())                               &&
                    (bad.error == net::url_error::percent)    &&
                    (bad.text.empty()) ),

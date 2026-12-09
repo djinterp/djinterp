@@ -131,7 +131,7 @@ d_sftp_internal_client_acknowledge(
 {
     struct dj_sftp_packet packet = { 0u, 0u, { NULL, 0u, 0u, false } };
     enum dj_sftp_error    error  = d_sftp_internal_client_receive(_client,
-                                                                 &packet);
+                                                                  &packet);
     size_t               index  = 0u;
 
     // the stream failed
@@ -514,8 +514,8 @@ d_sftp_internal_download_deliver(
 )
 {
     const enum dj_sftp_error error = _download->sink(_download->context,
-                                                    _data.data,
-                                                    _data.size);
+                                                     _data.data,
+                                                     _data.size);
 
     // the sink abandons the transfer
     if (error != D_SFTP_OK)
@@ -870,8 +870,8 @@ d_sftp_client_get(
 {
     struct dj_sftp_handle handle = { 0 };
     enum dj_sftp_error    error = d_sftp_internal_client_ready(_client,
-                                                              _path,
-                                                              _path);
+                                                               _path,
+                                                               _path);
 
     // the callback is checked apart, since ISO C forbids viewing it as
     // data; a missing argument outranks a closed client, as everywhere
@@ -904,7 +904,7 @@ d_sftp_client_get(
                                             _context);
 
     const enum dj_sftp_error closing = d_sftp_client_close_file(_client,
-                                                               &handle);
+                                                                &handle);
 
     return (error != D_SFTP_OK) ? error : closing;
 }
@@ -925,8 +925,8 @@ d_sftp_client_put(
 {
     struct dj_sftp_handle handle = { 0 };
     enum dj_sftp_error    error = d_sftp_internal_client_ready(_client,
-                                                              _path,
-                                                              _path);
+                                                               _path,
+                                                               _path);
 
     // the callback is checked apart, since ISO C forbids viewing it as
     // data; a missing argument outranks a closed client, as everywhere
@@ -962,7 +962,7 @@ d_sftp_client_put(
                                           _context);
 
     const enum dj_sftp_error closing = d_sftp_client_close_file(_client,
-                                                               &handle);
+                                                                &handle);
 
     return (error != D_SFTP_OK) ? error : closing;
 }

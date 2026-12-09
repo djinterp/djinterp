@@ -38,9 +38,9 @@ d_tests_smtp_line_is(
     char                    line[16] = { 0 };
     size_t                  length   = 99u;
     const enum dj_smtp_error read     = d_smtp_reader_line(_reader,
-                                                          line,
-                                                          sizeof(line),
-                                                          &length);
+                                                           line,
+                                                           sizeof(line),
+                                                           &length);
 
     return ( (read == _status)             &&
              (length == strlen(_expected)) &&

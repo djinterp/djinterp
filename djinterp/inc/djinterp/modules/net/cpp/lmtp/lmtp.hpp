@@ -188,6 +188,7 @@ public:
     client(
         client&& _other
     ) D_NOEXCEPT;
+
     client& operator=(
         client&& _other
     ) D_NOEXCEPT;

@@ -217,10 +217,10 @@ d_fuzz_http1_check(
                         &parser);
 
     const enum dj_http_error verdict = d_fuzz_http1_parse(&parser,
-                                                         _setup->message,
-                                                         _request,
-                                                         &out,
-                                                         &whole);
+                                                          _setup->message,
+                                                          _request,
+                                                          &out,
+                                                          &whole);
 
     // a length or a view out of place
     if ( (verdict == D_HTTP_OK) &&
@@ -234,9 +234,9 @@ d_fuzz_http1_check(
     out.fields.count = 0u;
 
     const enum dj_http_error pieces = d_fuzz_http1_pieces(_setup,
-                                                         _request,
-                                                         &out,
-                                                         &fed);
+                                                          _request,
+                                                          &out,
+                                                          &fed);
 
     // the two feeds disagree
     if ( (pieces != verdict) ||

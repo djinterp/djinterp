@@ -350,14 +350,17 @@ const char*
 d_tls_error_name(
     enum dj_tls_error _error
 );
+
 bool
 d_tls_error_is_formal(
     enum dj_tls_error _error
 );
+
 bool
 d_tls_error_is_mechanical(
     enum dj_tls_error _error
 );
+
 enum dj_net_error
 d_tls_error_to_net(
     enum dj_tls_error _error
@@ -512,30 +515,37 @@ const char*
 d_tls_version_name(
     enum dj_tls_version _version
 );
+
 bool
 d_tls_version_is_known(
     enum dj_tls_version _version
 );
+
 bool
 d_tls_version_is_deprecated(
     enum dj_tls_version _version
 );
+
 enum dj_tls_version
 d_tls_version_from_name(
     struct dj_pack_text _name
 );
+
 const char*
 d_tls_role_name(
     enum dj_tls_role _role
 );
+
 const char*
 d_tls_backend_name(
     enum dj_tls_backend _backend
 );
+
 const char*
 d_tls_alert_name(
     int32_t _alert
 );
+
 enum dj_tls_error
 d_tls_alert_error(
     int32_t _alert
@@ -605,6 +615,7 @@ const char*
 d_tls_verify_mode_name(
     enum dj_tls_verify_mode _mode
 );
+
 const char*
 d_tls_verify_flag_name(
     uint32_t _flag
@@ -691,6 +702,7 @@ bool
 d_tls_hostname_is_valid(
     struct dj_pack_text _host
 );
+
 bool
 d_tls_host_is_ip(
     struct dj_pack_text _host
@@ -754,11 +766,13 @@ d_tls_hostname_match(
     struct dj_pack_text _pattern,
     struct dj_pack_text _host
 );
+
 bool
 d_tls_ip_match(
     struct dj_pack_bytes _presented,
     struct dj_pack_text  _host
 );
+
 bool
 d_tls_identity_match(
     const struct dj_tls_peer_name* _names,
@@ -792,6 +806,7 @@ bool
 d_tls_alpn_is_valid(
     struct dj_pack_bytes _list
 );
+
 bool
 d_tls_alpn_contains(
     struct dj_pack_bytes _list,
@@ -1058,6 +1073,7 @@ const char* const*
 d_tls_ca_file_candidates(
     size_t* _out_count
 );
+
 const char* const*
 d_tls_ca_dir_candidates(
     size_t* _out_count
@@ -1929,18 +1945,22 @@ enum dj_tls_state
 d_tls_session_state(
     const struct dj_tls_session* _session
 );
+
 enum dj_tls_want
 d_tls_session_wants(
     const struct dj_tls_session* _session
 );
+
 enum dj_tls_error
 d_tls_session_failure(
     const struct dj_tls_session* _session
 );
+
 enum dj_net_error
 d_tls_session_transport_error(
     const struct dj_tls_session* _session
 );
+
 bool
 d_tls_session_info(
     const struct dj_tls_session* _session,

@@ -42,7 +42,8 @@ d_tests_http(
     };
     bool all = true;
 
-    (void)d_test_suite_module(_suite, "http");
+    (void)d_test_suite_module(_suite,
+                              "http");
     (void)d_test_suite_describe(_suite,
                                 "HTTP's vocabulary and HTTP/1.1's parser and "
                                 "writer");

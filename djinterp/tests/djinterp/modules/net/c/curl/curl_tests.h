@@ -111,6 +111,7 @@ d_tests_curl_peer_start(
     struct dj_tests_curl_peer* _peer,
     bool                       _speaks_h2
 );
+
 void
 d_tests_curl_peer_finish(
     struct dj_tests_curl_peer* _peer
@@ -128,10 +129,12 @@ bool
 d_tests_curl_options_default(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_curl_version_refused(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_curl_without_http2(
     struct dj_test_suite* _suite
@@ -143,42 +146,52 @@ bool
 d_tests_curl_prior_knowledge(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_curl_upgrade(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_curl_upgrade_declined(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_curl_http1_only(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_curl_http1_0(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_curl_tls_only_in_clear(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_curl_default_in_clear(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_curl_prior_knowledge_refused(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_curl_without_http3(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_curl_http3_server(
     struct dj_test_suite* _suite
 );
+
 bool
 d_tests_curl_http3_in_clear(
     struct dj_test_suite* _suite

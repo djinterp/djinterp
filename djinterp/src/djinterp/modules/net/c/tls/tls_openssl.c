@@ -530,7 +530,8 @@ d_internal_tls_openssl_set_verification(
                            (_plan->require_certificate) );
     const int  mode    = ( ((asks) ? SSL_VERIFY_PEER : SSL_VERIFY_NONE) |
                            ((insists) ? SSL_VERIFY_FAIL_IF_NO_PEER_CERT : 0) );
-    int (* const check)(int, X509_STORE_CTX*) =
+    int (* const check)(int,
+                        X509_STORE_CTX*) =
         (_plan->verify_chain) ? NULL
                               : d_internal_tls_openssl_on_verify_any;
 
@@ -723,7 +724,10 @@ d_internal_tls_openssl_named(
 {
     size_t length = 0u;
 
-    return ( (d_getenv_copy(_name, NULL, 0u, &length) == ERANGE) &&
+    return ( (d_getenv_copy(_name,
+                            NULL,
+                            0u,
+                            &length) == ERANGE) &&
              (length != 0u) );
 }
 

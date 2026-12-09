@@ -35,7 +35,6 @@
                          __FILE__,                                             \
                          __LINE__)
 
-
 NS_DJINTERP
 NS_TESTING
 
@@ -306,7 +305,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 /*
 tests_curl_library
   Tests the following:
@@ -322,11 +320,11 @@ tests_curl_library()
     result = D_TESTS_NET_CHECK( (curl::available())            &&
                                 (curl::version_number() != 0u) &&
                                 (curl::version_string()[0] != '\0'),
-                               "libcurl is there, with a version") && result;
+                                "libcurl is there, with a version") && result;
     result = D_TESTS_NET_CHECK( (curl::ensure_global()) &&
                                 (global.ok())           &&
                                 (global.error() == net::transport_error::none),
-                               "the global state initializes") && result;
+                                "the global state initializes") && result;
 
     return result;
 }
@@ -364,10 +362,10 @@ tests_curl_perform()
                                 (got.status == 200)                       &&
                                 (got.body == "hello world")               &&
                                 (got.header("x-test") == "yes"),
-                               "a 200 with its field and body") && result;
+                                "a 200 with its field and body") && result;
     result = D_TESTS_NET_CHECK( (lost.error == net::transport_error::none) &&
                                 (lost.status == 404),
-                               "a 404 is not a transport error") && result;
+                                "a 404 is not a transport error") && result;
 
     return result;
 }
@@ -412,7 +410,7 @@ tests_curl_stream()
                                 (whole == net::transport_error::none) &&
                                 (meta.status == 200)                  &&
                                 (total == internal::BIG),
-                               "every byte reaches the sink") && result;
+                                "every byte reaches the sink") && result;
     result = D_TESTS_NET_CHECK(ended == net::transport_error::write_error,
                                "a refusing sink is a write error") && result;
 
@@ -480,8 +478,8 @@ tests_curl_throwing_sink()
     internal::finish(server);
     result = D_TESTS_NET_CHECK( (started) &&
                                 (what == "boom"),
-                               "a sink's exception arrives with its "
-                               "message") && result;
+                                "a sink's exception arrives with its "
+                                "message") && result;
     result = D_TESTS_NET_CHECK(odd,
                                "an exception of no standard kind arrives as "
                                "the level allows") && result;
@@ -520,7 +518,7 @@ tests_curl_errors()
                                 (refused.error ==
                                  net::transport_error::could_not_connect) &&
                                 (refused.status == 0),
-                               "nothing listening is could_not_connect") &&
+                                "nothing listening is could_not_connect") &&
              result;
 
     // two URLs wrong in two ways: a scheme no one speaks, an unclosed [
@@ -538,12 +536,12 @@ tests_curl_errors()
     result = D_TESTS_NET_CHECK( (unspoken.error ==
                                  net::transport_error::unsupported_protocol) &&
                                 (unspoken.status == 0),
-                               "an unknown scheme is unsupported_protocol") &&
+                                "an unknown scheme is unsupported_protocol") &&
              result;
     result = D_TESTS_NET_CHECK( (malformed.error ==
                                  net::transport_error::malformed_url) &&
                                 (malformed.status == 0),
-                               "a URL that doesn't parse is malformed_url") &&
+                                "a URL that doesn't parse is malformed_url") &&
              result;
     result = D_TESTS_NET_CHECK( (net::to_string(
                                      net::transport_error::could_not_connect)
@@ -551,7 +549,7 @@ tests_curl_errors()
                                 (net::to_string(
                                      net::transport_error::malformed_url)
                                      [0] != '\0'),
-                               "transport errors have names") && result;
+                                "transport errors have names") && result;
 
     return result;
 }
@@ -675,18 +673,18 @@ tests_curl_versions()
                                 (old_one.status == 200)                      &&
                                 (old_one.version ==
                                  net::http_version::http_1_1),
-                               "HTTP/1.1 asked for, and said") && result;
+                                "HTTP/1.1 asked for, and said") && result;
     result = D_TESTS_NET_CHECK( (chosen.error == net::transport_error::none) &&
                                 (chosen.version ==
                                  net::http_version::http_1_1),
-                               "libcurl's choice in the clear is HTTP/1.1") &&
+                                "libcurl's choice in the clear is HTTP/1.1") &&
              result;
     result = D_TESTS_NET_CHECK( (!has_h2) ||
                                 ( (framed.error !=
                                    net::transport_error::none) &&
                                   (framed.version ==
                                    net::http_version::unknown) ),
-                               "HTTP/2's preface to HTTP/1.1 fails") &&
+                                "HTTP/2's preface to HTTP/1.1 fails") &&
              result;
     result = D_TESTS_NET_CHECK( (has_h3)
                                     ? ( (quick.error ==
@@ -696,9 +694,9 @@ tests_curl_versions()
                                     : (quick.error ==
                                        net::transport_error::
                                            unsupported_protocol),
-                               (has_h3)
-                                   ? "http_3 in the clear is HTTP/1.1"
-                                   : "http_3_only needs a libcurl with it") &&
+                                (has_h3)
+                                    ? "http_3 in the clear is HTTP/1.1"
+                                    : "http_3_only needs a libcurl with it") &&
              result;
 
     return result;
@@ -714,13 +712,20 @@ tests_curl_spec()
 {
     static const struct dj_test_case_spec ROWS[] =
     {
-        D_TEST_CASE(tests_curl_library, "library"),
-        D_TEST_CASE(tests_curl_perform, "perform"),
-        D_TEST_CASE(tests_curl_stream, "stream"),
-        D_TEST_CASE(tests_curl_throwing_sink, "throwing sinks"),
-        D_TEST_CASE(tests_curl_errors, "errors"),
-        D_TEST_CASE(tests_curl_errors_to_net, "errors to net"),
-        D_TEST_CASE(tests_curl_versions, "versions")
+        D_TEST_CASE(tests_curl_library,
+                    "library"),
+        D_TEST_CASE(tests_curl_perform,
+                    "perform"),
+        D_TEST_CASE(tests_curl_stream,
+                    "stream"),
+        D_TEST_CASE(tests_curl_throwing_sink,
+                    "throwing sinks"),
+        D_TEST_CASE(tests_curl_errors,
+                    "errors"),
+        D_TEST_CASE(tests_curl_errors_to_net,
+                    "errors to net"),
+        D_TEST_CASE(tests_curl_versions,
+                    "versions")
     };
     static const struct dj_test_block_spec BLOCKS[] =
     {

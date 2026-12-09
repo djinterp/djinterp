@@ -110,7 +110,7 @@ d_tests_net_pipe_chunked(
 )
 {
     struct dj_net_connection* const b = d_net_pipe_connection(_pipe,
-                                                             D_NET_PIPE_B);
+                                                              D_NET_PIPE_B);
 
     d_net_pipe_set_chunk(_pipe,
                          D_NET_PIPE_B,
@@ -359,9 +359,9 @@ d_tests_net_pipes(
                          sizeof(to_a)) == D_NET_OK);
 
     struct dj_net_connection* const a = d_net_pipe_connection(&pipe,
-                                                             D_NET_PIPE_A);
+                                                              D_NET_PIPE_A);
     struct dj_net_connection* const b = d_net_pipe_connection(&pipe,
-                                                             D_NET_PIPE_B);
+                                                              D_NET_PIPE_B);
 
     const bool exchanged =
         ( (made)                                           &&

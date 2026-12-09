@@ -219,7 +219,7 @@ d_ftp_type_parse(
     }
 
     const struct dj_pack_text text = d_ftp_internal_trim(_text,
-                                                        _length);
+                                                         _length);
 
     // an argument is at least its type code
     if (text.length == 0u)

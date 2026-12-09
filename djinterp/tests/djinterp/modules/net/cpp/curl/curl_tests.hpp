@@ -26,18 +26,25 @@ NS_TESTING
 // net/curl/curl.hpp tests - each returns true when every check held
 bool
 tests_curl_library();
+
 bool
 tests_curl_perform();
+
 bool
 tests_curl_stream();
+
 bool
 tests_curl_throwing_sink();
+
 bool
 tests_curl_errors();
+
 bool
 tests_curl_errors_to_net();
+
 bool
 tests_curl_versions();
+
 const struct dj_test_module_spec*
 tests_curl_spec();
 

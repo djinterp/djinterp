@@ -421,6 +421,7 @@ d_starttls_init(
     const struct dj_starttls_options* _options,
     struct dj_net_connection*         _connection
 );
+
 /**
  * @brief Ends a session: sends close_notify if it is secure, then closes the
  *        connection if the session owns it.
@@ -437,6 +438,7 @@ enum dj_starttls_error
 d_starttls_close(
     struct dj_starttls_session* _session
 );
+
 /**
  * @brief Releases a session and its TLS session, and destroys its
  *        connection if it owns it.
@@ -479,6 +481,7 @@ d_starttls_send(
     const void*                 _data,
     size_t                      _size
 );
+
 /**
  * @brief Receives at least one byte, taking bytes already buffered first.
  *
@@ -498,6 +501,7 @@ d_starttls_recv(
     size_t                      _capacity,
     size_t*                     _received
 );
+
 /**
  * @brief Receives exactly `_size` bytes, such as the payload of an IMAP
  *        literal whose length the protocol announced.
@@ -517,6 +521,7 @@ d_starttls_recv_exact(
     void*                       _buffer,
     size_t                      _size
 );
+
 /**
  * @brief Returns the number of received bytes not yet consumed.
  *
@@ -552,6 +557,7 @@ d_starttls_send_line(
     struct dj_starttls_session* _session,
     const char*                 _line
 );
+
 /**
  * @brief Formats one command line printf-style and sends it with CRLF.
  *
@@ -571,6 +577,7 @@ d_starttls_send_linef(
     const char*                 _format,
     ...
 ) D_FORMAT_PRINTF(2, 3);
+
 /**
  * @brief Receives one line and returns it without its terminator.
  *
@@ -677,6 +684,7 @@ enum dj_starttls_state
 d_starttls_get_state(
     const struct dj_starttls_session* _session
 );
+
 /**
  * @brief Returns whether the session has been upgraded and is still open.
  *
@@ -687,6 +695,7 @@ bool
 d_starttls_is_secure(
     const struct dj_starttls_session* _session
 );
+
 /**
  * @brief Returns whether the session may carry data under its policy: it is
  *        secure, or it is plaintext and its policy does not require TLS.
@@ -698,6 +707,7 @@ bool
 d_starttls_is_satisfied(
     const struct dj_starttls_session* _session
 );
+
 /**
  * @brief Returns the number of upgrades the session has completed.
  *
@@ -708,6 +718,7 @@ unsigned int
 d_starttls_epoch(
     const struct dj_starttls_session* _session
 );
+
 /**
  * @brief Returns a description of the TLS failure that ended the session.
  *
@@ -718,6 +729,7 @@ const char*
 d_starttls_detail(
     const struct dj_starttls_session* _session
 );
+
 /**
  * @brief Returns what the connection reported with the last failure it
  *        caused: the cause behind `D_STARTTLS_ERROR_TRANSPORT`, and behind
@@ -732,6 +744,7 @@ enum dj_net_error
 d_starttls_net_error(
     const struct dj_starttls_session* _session
 );
+
 /**
  * @brief Returns the session's TLS session, which tells what the upgrade
  *        negotiated and why TLS failed: d_tls_session_info,
@@ -758,6 +771,7 @@ const char*
 d_starttls_error_string(
     enum dj_starttls_error _error
 );
+
 /**
  * @brief Returns the name of a state.
  *
@@ -768,6 +782,7 @@ const char*
 d_starttls_state_string(
     enum dj_starttls_state _state
 );
+
 /**
  * @brief Returns the name of a policy.
  *
@@ -792,6 +807,7 @@ enum dj_net_error
 d_starttls_error_to_net(
     enum dj_starttls_error _error
 );
+
 /**
  * @brief Gives the error a connection's dj_net_error is here, by the rules
  *        net.h gives the other way.

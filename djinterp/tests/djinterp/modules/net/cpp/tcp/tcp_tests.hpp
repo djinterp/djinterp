@@ -29,8 +29,10 @@ NS_TESTING
 // net/tcp/tcp.hpp tests - each returns true when every check held
 bool
 tests_tcp_options();
+
 bool
 tests_tcp_loopback();
+
 bool
 tests_tcp_streams();
 #if (D_MOVE_ENABLED == 1)
@@ -39,16 +41,22 @@ tests_tcp_moves();
 #endif  // D_MOVE_ENABLED
 bool
 tests_tcp_results();
+
 bool
 tests_tcp_adopt();
+
 bool
 tests_tcp_accept_wake();
+
 bool
 tests_tcp_unix();
+
 bool
 tests_tcp_errors();
+
 bool
 tests_tcp_timeouts();
+
 const struct dj_test_module_spec*
 tests_tcp_spec();
 

@@ -154,11 +154,11 @@ d_tests_tcp_closed(
     d_tcp_listener_init(&listener);
 
     const struct dj_net_io_result got = d_tcp_connection_read(&connection,
-                                                             &byte,
-                                                             1u);
-    const struct dj_net_io_result put = d_tcp_connection_write(&connection,
                                                               &byte,
                                                               1u);
+    const struct dj_net_io_result put = d_tcp_connection_write(&connection,
+                                                               &byte,
+                                                               1u);
     const bool closed = ( (!d_tcp_connection_is_open(&connection))       &&
                           (d_tcp_connection_native(&connection) ==
                            D_TCP_SOCKET_INVALID)                         &&
@@ -381,11 +381,11 @@ d_tests_tcp_half_close(
                            D_NET_OK) );
 
     const struct dj_net_io_result end = d_tcp_connection_read(&pair.server,
-                                                             &byte,
-                                                             1u);
-    const struct dj_net_io_result put = d_tcp_connection_write(&pair.client,
                                                               &byte,
                                                               1u);
+    const struct dj_net_io_result put = d_tcp_connection_write(&pair.client,
+                                                               &byte,
+                                                               1u);
 
     result = D_TESTS_NET_ASSERT( (opened)          &&
                                  (end.count == 0u) &&
@@ -752,24 +752,24 @@ d_tests_tcp_would_block(
                             d_tcp_connection_native(&pair.server))) );
 
     const struct dj_net_io_result empty = d_tcp_connection_read(&pair.server,
-                                                               &byte,
-                                                               1u);
+                                                                &byte,
+                                                                1u);
     const bool                   limit = ( (set) &&
                                            (d_tcp_connection_set_timeout(
                                                 &pair.server,
                                                 100) == D_NET_OK) );
     const struct dj_net_io_result still = d_tcp_connection_read(&pair.server,
-                                                               &byte,
-                                                               1u);
-    const struct dj_net_io_result sent  = d_tcp_connection_write(&pair.client,
-                                                                "y",
+                                                                &byte,
                                                                 1u);
+    const struct dj_net_io_result sent  = d_tcp_connection_write(&pair.client,
+                                                                 "y",
+                                                                 1u);
 
     d_tests_tcp_pause_ms(50L);
 
     const struct dj_net_io_result full = d_tcp_connection_read(&pair.server,
-                                                              &byte,
-                                                              1u);
+                                                               &byte,
+                                                               1u);
 
     result = D_TESTS_NET_ASSERT( (set)               &&
                                  (empty.count == 0u) &&

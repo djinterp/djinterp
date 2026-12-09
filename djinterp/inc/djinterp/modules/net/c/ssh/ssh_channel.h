@@ -120,6 +120,7 @@ d_ssh_channel_open(
     struct dj_ssh_session* _session,
     struct dj_ssh_channel* _channel
 );
+
 /**
  * @brief Opens a direct-tcpip channel: a TCP connection the server makes to
  *        `_host` and `_port` on the caller's behalf.
@@ -162,6 +163,7 @@ d_ssh_channel_request_pty(
     unsigned int           _columns,
     unsigned int           _rows
 );
+
 /**
  * @brief Runs a command on a session channel.
  *
@@ -178,6 +180,7 @@ d_ssh_channel_exec(
     struct dj_ssh_channel* _channel,
     const char*            _command
 );
+
 /**
  * @brief Starts a subsystem, such as "sftp", on a session channel.
  *
@@ -191,6 +194,7 @@ d_ssh_channel_subsystem(
     struct dj_ssh_channel* _channel,
     const char*            _name
 );
+
 /**
  * @brief Starts the user's login shell on a session channel.
  *
@@ -226,6 +230,7 @@ d_ssh_channel_read(
     size_t                 _capacity,
     size_t*                _received
 );
+
 /**
  * @brief Writes all of `_data` to the channel, waiting as the server's
  *        window allows.
@@ -244,6 +249,7 @@ d_ssh_channel_write(
     const void*            _data,
     size_t                 _size
 );
+
 /**
  * @brief Tells the server nothing more will be written, as closing a pipe
  *        would; the channel stays readable. Sending it twice is harmless.
@@ -273,6 +279,7 @@ enum dj_ssh_error
 d_ssh_channel_close(
     struct dj_ssh_channel* _channel
 );
+
 /**
  * @brief Returns the exit status the server reported for the command.
  *
@@ -284,6 +291,7 @@ int
 d_ssh_channel_exit_status(
     const struct dj_ssh_channel* _channel
 );
+
 /**
  * @brief Releases the channel, closed or not, leaving it closed and empty,
  *        with an exit status of -1.

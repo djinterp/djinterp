@@ -32,6 +32,7 @@ NS_TESTING
 // check held
 bool
 tests_lmtp_live();
+
 const struct dj_test_module_spec*
 tests_lmtp_live_spec();
 

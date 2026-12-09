@@ -45,7 +45,6 @@
                          __FILE__,                                             \
                          __LINE__)
 
-
 NS_DJINTERP
 NS_TESTING
 
@@ -333,7 +332,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 /*
 tests_tcp_options
   Tests the following:
@@ -471,10 +469,11 @@ tests_tcp_streams()
         (void)::d_thread_join(thread,
                               D_NULLPTR);
     }
+
     result = D_TESTS_NET_CHECK(bulk,
-                                "1 MiB arrives intact") && result;
+                               "1 MiB arrives intact") && result;
     result = D_TESTS_NET_CHECK(framed,
-                                "frames arrive whole; then the stream ends") &&
+                               "frames arrive whole; then the stream ends") &&
              result;
 
     return result;
@@ -637,7 +636,8 @@ tests_tcp_adopt()
                                                     "adopted")),
                                 "an adopted descriptor works") && result;
     result = D_TESTS_NET_CHECK( (!none.is_open())       &&
-                                (none.read(&byte, 1u).error ==
+                                (none.read(&byte,
+                                           1u).error ==
                                  net::io_error::closed) &&
                                 (tagged.remote_endpoint().proto ==
                                  net::protocol::udp),
@@ -685,7 +685,7 @@ tests_tcp_accept_wake()
                                 (work.outcome == net::io_error::closed),
                                 "close wakes the blocked accept") && result;
     result = D_TESTS_NET_CHECK(acceptor.accept(late) == net::io_error::closed,
-                                "a closed acceptor refuses at once") && result;
+                               "a closed acceptor refuses at once") && result;
 
     return result;
 }
@@ -740,7 +740,7 @@ tests_tcp_unix()
     acceptor.close();
     result = D_TESTS_NET_CHECK(::stat(path.c_str(),
                                       &status) != 0,
-                                "closing the acceptor removes the path") &&
+                               "closing the acceptor removes the path") &&
              result;
 
     return result;
@@ -850,7 +850,7 @@ tests_tcp_timeouts()
                               (server.get()->read(&byte,
                                                   1u).error ==
                                net::io_error::timed_out),
-                             "reads under io_timeout_ms expire");
+                              "reads under io_timeout_ms expire");
 }
 
 /*
@@ -863,18 +863,28 @@ tests_tcp_spec()
 {
     static const struct dj_test_case_spec ROWS[] =
     {
-        D_TEST_CASE(tests_tcp_options, "options"),
-        D_TEST_CASE(tests_tcp_loopback, "loopback"),
-        D_TEST_CASE(tests_tcp_streams, "streams"),
+        D_TEST_CASE(tests_tcp_options,
+                    "options"),
+        D_TEST_CASE(tests_tcp_loopback,
+                    "loopback"),
+        D_TEST_CASE(tests_tcp_streams,
+                    "streams"),
 #if (D_MOVE_ENABLED == 1)
-        D_TEST_CASE(tests_tcp_moves, "moves"),
+        D_TEST_CASE(tests_tcp_moves,
+                    "moves"),
 #endif  // D_MOVE_ENABLED
-        D_TEST_CASE(tests_tcp_results, "results"),
-        D_TEST_CASE(tests_tcp_adopt, "adoption"),
-        D_TEST_CASE(tests_tcp_accept_wake, "accept wake"),
-        D_TEST_CASE(tests_tcp_unix, "unix-domain"),
-        D_TEST_CASE(tests_tcp_errors, "errors"),
-        D_TEST_CASE(tests_tcp_timeouts, "timeouts")
+        D_TEST_CASE(tests_tcp_results,
+                    "results"),
+        D_TEST_CASE(tests_tcp_adopt,
+                    "adoption"),
+        D_TEST_CASE(tests_tcp_accept_wake,
+                    "accept wake"),
+        D_TEST_CASE(tests_tcp_unix,
+                    "unix-domain"),
+        D_TEST_CASE(tests_tcp_errors,
+                    "errors"),
+        D_TEST_CASE(tests_tcp_timeouts,
+                    "timeouts")
     };
     static const struct dj_test_block_spec BLOCKS[] =
     {

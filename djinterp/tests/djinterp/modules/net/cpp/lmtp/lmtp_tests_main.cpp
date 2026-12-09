@@ -40,7 +40,8 @@ tests_lmtp_without_int64_spec()
 {
     static const struct dj_test_case_spec   ROWS[]   =
     {
-        D_TEST_CASE(tests_lmtp_without_int64, "int64")
+        D_TEST_CASE(tests_lmtp_without_int64,
+                    "int64")
     };
     static const struct dj_test_block_spec  BLOCKS[] =
     {
@@ -58,7 +59,6 @@ tests_lmtp_without_int64_spec()
 }
 
 #endif  // D_INTERNAL_NET_HAS_INT64
-
 
 /*
 main

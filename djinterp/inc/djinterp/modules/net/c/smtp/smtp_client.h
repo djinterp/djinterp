@@ -302,6 +302,7 @@ void
 d_smtp_client_options_init(
     struct dj_smtp_client_options* _options
 );
+
 void
 d_smtp_client_init(
     struct dj_smtp_client* _client
@@ -605,10 +606,12 @@ enum dj_smtp_error
 d_smtp_client_reset(
     struct dj_smtp_client* _client
 );
+
 enum dj_smtp_error
 d_smtp_client_noop(
     struct dj_smtp_client* _client
 );
+
 enum dj_smtp_error
 d_smtp_client_quit(
     struct dj_smtp_client* _client

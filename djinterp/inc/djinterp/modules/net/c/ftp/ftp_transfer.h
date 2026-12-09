@@ -161,6 +161,7 @@ d_ftp_type_format(
     const struct dj_ftp_type* _type,
     struct dj_ftp_buffer*     _out
 );
+
 /**
  * @brief Parses a TYPE argument, case-insensitively.
  *
@@ -189,6 +190,7 @@ d_ftp_structure_from_code(
     char                   _code,
     enum dj_ftp_structure* _out
 );
+
 bool
 d_ftp_mode_from_code(
     char                       _code,
@@ -216,6 +218,7 @@ void
 d_ftp_ascii_init(
     struct dj_ftp_ascii_state* _state
 );
+
 /**
  * @brief Converts local text for sending: each LF not already preceded by
  *        CR becomes CR LF.
@@ -236,6 +239,7 @@ d_ftp_ascii_to_network(
     size_t*                    _out_used,
     struct dj_ftp_buffer*      _out
 );
+
 /**
  * @brief Converts received text to local form: CR LF becomes LF, and the
  *        Telnet CR NUL becomes a bare CR.
@@ -257,6 +261,7 @@ d_ftp_ascii_from_network(
     size_t*                    _out_used,
     struct dj_ftp_buffer*      _out
 );
+
 /**
  * @brief Ends a received transfer, emitting the CR that a final chunk may
  *        have left pending.

@@ -391,7 +391,7 @@ d_ftp_url_parse(
     }
 
     const enum dj_ftp_scheme scheme = d_ftp_internal_scheme(_text,
-                                                           scheme_end);
+                                                            scheme_end);
 
     // only the FTP family is understood here
     if (scheme == D_FTP_SCHEME_NONE)
@@ -400,9 +400,9 @@ d_ftp_url_parse(
     }
 
     const enum dj_ftp_error error = d_ftp_internal_url_rest(_text,
-                                                           _length,
-                                                           scheme_end + 3u,
-                                                           _out);
+                                                            _length,
+                                                            scheme_end + 3u,
+                                                            _out);
 
     // the scheme, once the rest has parsed
     if (error == D_FTP_OK)
@@ -457,10 +457,10 @@ d_ftp_percent_decode(
     const size_t               mark    = _out->length;
     size_t                     decoded = 0u;
     const enum dj_net_url_error error   = d_net_url_decode(text,
-                                                          _out->data + mark,
-                                                          _out->capacity -
-                                                              mark,
-                                                          &decoded);
+                                                           _out->data + mark,
+                                                           _out->capacity -
+                                                               mark,
+                                                           &decoded);
     const struct dj_pack_text   result  = { _out->data + mark,
                                            decoded };
 

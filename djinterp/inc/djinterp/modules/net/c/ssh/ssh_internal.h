@@ -101,16 +101,19 @@ uint32_t
 d_ssh_internal_load32(
     const unsigned char* _bytes
 );
+
 void
 d_ssh_internal_store32(
     unsigned char* _bytes,
     uint32_t       _value
 );
+
 void
 d_ssh_internal_store64(
     unsigned char* _bytes,
     uint64_t       _value
 );
+
 D_NODISCARD
 bool
 d_ssh_internal_name_list_valid(
@@ -142,6 +145,7 @@ bool
 d_ssh_internal_host_valid(
     const char* _host
 );
+
 D_NODISCARD
 enum dj_ssh_error
 d_ssh_internal_host_string(
@@ -150,6 +154,7 @@ d_ssh_internal_host_string(
     char*        _name,
     size_t       _capacity
 );
+
 D_NODISCARD
 enum dj_ssh_error
 d_ssh_internal_scan_init(
@@ -158,17 +163,20 @@ d_ssh_internal_scan_init(
     const unsigned char*         _key,
     size_t                       _key_size
 );
+
 D_NODISCARD
 enum dj_ssh_error
 d_ssh_internal_scan_file(
     struct dj_ssh_internal_scan* _scan,
     const char*                  _path
 );
+
 D_NODISCARD
 enum dj_ssh_host_match
 d_ssh_internal_scan_verdict(
     const struct dj_ssh_internal_scan* _scan
 );
+
 void
 d_ssh_internal_scan_free(
     struct dj_ssh_internal_scan* _scan
@@ -186,12 +194,14 @@ d_ssh_internal_note(
     struct dj_ssh_session* _session,
     const char*            _detail
 );
+
 enum dj_ssh_error
 d_ssh_internal_fail(
     struct dj_ssh_session* _session,
     enum dj_ssh_error      _status,
     const char*            _detail
 );
+
 enum dj_ssh_error
 d_ssh_internal_settle(
     struct dj_ssh_session* _session,
@@ -206,6 +216,7 @@ d_ssh_internal_settle(
 D_NODISCARD
 enum dj_ssh_error
 d_ssh_internal_libssh2_startup(void);
+
 void
 d_ssh_internal_libssh2_shutdown(void);
 

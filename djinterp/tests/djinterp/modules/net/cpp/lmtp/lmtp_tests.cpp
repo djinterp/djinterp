@@ -23,7 +23,6 @@
 *******************************************************************************/
 #include "./lmtp_tests.hpp"  // corresponding header
 
-
 #if (D_INTERNAL_NET_HAS_INT64 == 1)
 
 // std
@@ -53,7 +52,6 @@
                          (_message),                                           \
                          __FILE__,                                             \
                          __LINE__)
-
 
 NS_DJINTERP
 NS_TESTING
@@ -104,7 +102,9 @@ NS_INTERNAL
         {
             (void)_session;
 
-            return (_recipient.compare(0u, 7u, "reject@") == 0) ? 550u : 0u;
+            return (_recipient.compare(0u,
+                                       7u,
+                                       "reject@") == 0) ? 550u : 0u;
         }
     };
 
@@ -125,7 +125,9 @@ NS_INTERNAL
         ) const
         {
             // a full mailbox takes nothing
-            if (_recipient.compare(0u, 5u, "full@") == 0)
+            if (_recipient.compare(0u,
+                                   5u,
+                                   "full@") == 0)
             {
                 return 452u;
             }
@@ -489,7 +491,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 /*
 tests_lmtp_vocabulary
   Tests the following:
@@ -645,7 +646,7 @@ tests_lmtp_local()
                                 "refused") && result;
     internal::finish(server);
     result = D_TESTS_NET_CHECK(!internal::exists(path),
-                                "the socket's path goes with the server") &&
+                               "the socket's path goes with the server") &&
              result;
 
     return D_TESTS_NET_CHECK(server.outcome,
@@ -803,7 +804,8 @@ tests_lmtp_hang_up()
     const lmtp::send_report   report = session.last_report();
     bool                      result = true;
 
-    result = D_TESTS_NET_CHECK( (written.compare(0u, 16u,
+    result = D_TESTS_NET_CHECK( (written.compare(0u,
+                                                 16u,
                                                  "LHLO c.example\r\n") == 0) &&
                                 (written.find(
                                      "MAIL FROM:<alice@example.org>\r\n"
@@ -898,13 +900,19 @@ tests_lmtp_spec()
 {
     static const struct dj_test_case_spec ROWS[] =
     {
-        D_TEST_CASE(tests_lmtp_vocabulary, "vocabulary"),
-        D_TEST_CASE(tests_lmtp_loopback, "loopback"),
-        D_TEST_CASE(tests_lmtp_local, "unix-domain"),
-        D_TEST_CASE(tests_lmtp_held, "held to LMTP"),
-        D_TEST_CASE(tests_lmtp_hang_up, "hung up on"),
+        D_TEST_CASE(tests_lmtp_vocabulary,
+                    "vocabulary"),
+        D_TEST_CASE(tests_lmtp_loopback,
+                    "loopback"),
+        D_TEST_CASE(tests_lmtp_local,
+                    "unix-domain"),
+        D_TEST_CASE(tests_lmtp_held,
+                    "held to LMTP"),
+        D_TEST_CASE(tests_lmtp_hang_up,
+                    "hung up on"),
 #if (D_MOVE_ENABLED == 1)
-        D_TEST_CASE(tests_lmtp_moves, "moves"),
+        D_TEST_CASE(tests_lmtp_moves,
+                    "moves"),
 #endif  // D_MOVE_ENABLED
     };
     static const struct dj_test_block_spec BLOCKS[] =

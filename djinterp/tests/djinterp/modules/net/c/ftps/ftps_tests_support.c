@@ -183,7 +183,7 @@ toy_context_create(
 )
 {
     struct dj_tests_ftps_toy_context* x = calloc(1,
-                                                sizeof *x);
+                                                 sizeof *x);
     (void)_c;
     if (!x)
     {
@@ -227,7 +227,7 @@ toy_session_create(
 )
 {
     struct dj_tests_ftps_toy_session* s = calloc(1,
-                                                sizeof *s);
+                                                 sizeof *s);
     (void)_sni;
     if (!s)
     {
@@ -704,8 +704,8 @@ sc_tread(
 )
 {
     struct dj_net_io_result r = d_net_connection_read(&_c->tcp.base,
-                                                     _b,
-                                                     _cap);
+                                                      _b,
+                                                      _cap);
     *_n                       = r.count;
     if (r.error != D_NET_OK)
     {
@@ -1433,8 +1433,8 @@ d_tests_ftps_server_start(
     c.private_key_pem.data   = KEY_PEM;
     c.private_key_pem.length = strlen(KEY_PEM);
     enum dj_tls_error st      = d_tls_context_init(&_s->tls,
-                                                  &TOY,
-                                                  &c);
+                                                   &TOY,
+                                                   &c);
     if (st != D_TLS_OK)
     {
         printf("server context: %s\n",

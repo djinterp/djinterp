@@ -37,7 +37,8 @@ tests_curl_without_libcurl_spec()
 {
     static const struct dj_test_case_spec   ROWS[]   =
     {
-        D_TEST_CASE(tests_curl_without_libcurl, "libcurl")
+        D_TEST_CASE(tests_curl_without_libcurl,
+                    "libcurl")
     };
     static const struct dj_test_block_spec  BLOCKS[] =
     {
@@ -50,7 +51,6 @@ tests_curl_without_libcurl_spec()
 
     return &MODULE;
 }
-
 
 /*
 main

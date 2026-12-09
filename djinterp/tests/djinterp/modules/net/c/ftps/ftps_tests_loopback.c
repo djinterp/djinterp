@@ -166,8 +166,8 @@ setup(
     d_ftps_client_tls_config(_o,
                              &c);
     enum dj_tls_error st = d_tls_context_init(&g_ctx,
-                                             &TOY,
-                                             &c);
+                                              &TOY,
+                                              &c);
     if (st != D_TLS_OK)
     {
         (void)d_test_suite_note(g_suite,
@@ -894,7 +894,8 @@ d_tests_ftps_loopback(
     const size_t before = g_failed;
 
     g_suite = _suite;
-    (void)d_test_suite_block(_suite, "loopback");
+    (void)d_test_suite_block(_suite,
+                             "loopback");
     (void)d_test_suite_describe(_suite,
                                 "the client over loopback, secured by the "
                                 "toy engine, against a threaded server");
