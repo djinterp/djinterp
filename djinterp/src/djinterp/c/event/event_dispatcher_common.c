@@ -18,7 +18,7 @@
 * path:      /src/djinterp/c/event/event_dispatcher_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/event/event_dispatcher_common.h"  // corresponding header
 // std
@@ -50,7 +50,8 @@
  * @return the bytes; 0 for a size so large that rounding would overflow, which
  *         the caller refuses.
  */
-static size_t
+static
+size_t
 d_internal_event_queue_padded(
     size_t _size
 )
@@ -79,7 +80,8 @@ d_internal_event_queue_padded(
  * start charges the skipped gap at the end too, so that releasing in order
  * always returns exactly what was charged.
  */
-static bool
+static
+bool
 d_internal_event_queue_place(
     const struct dj_event_queue* _queue,
     size_t                       _padded,
@@ -141,7 +143,8 @@ d_internal_event_queue_place(
  * includes any gap charged to it. An empty payload holds no bytes and returns
  * none.
  */
-static void
+static
+void
 d_internal_event_queue_release_head(
     struct dj_event_queue* _queue
 )

@@ -12,7 +12,7 @@
 * path:      /src/djinterp/c/event/event_registry_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/event/event_registry_common.h"  // corresponding header
 // std
@@ -322,7 +322,8 @@ d_event_registry_dispatch_occurrence(
  * @param[in] _i       the element's place.
  * @return the block; null throughout for a trace of empty payloads (arity 0).
  */
-static void*
+static
+void*
 d_internal_event_block(
     void*  _first,
     size_t _stride,

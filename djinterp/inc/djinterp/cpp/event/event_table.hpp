@@ -1,57 +1,49 @@
 /*******************************************************************************
 * djinterp [cpp][event]                                          event_table.hpp
 *
-* The erased store:
-*   Type-erased handler storage for the event system - the realization of
+*   The erased store: type-erased handler storage, the realization of
 * erasure. An injection kappa : T_e -> K presents each event type as a
-* std::size_t key; the table maps keys to insertion-ordered words of
-* type-erased handler entries. It provides insert, remove, enable/disable
-* (the mask), lookup, iteration, statistics, pointwise merge, and clearing.
-*
-*   This is the C++ successor to the C event_table.h / event_table_common.h
-* hash table, replacing the hand-rolled chaining hash table with a
-* std::unordered_map backed by std::vector entry lists. The insertion-order
-* guarantee within each event bucket is preserved (priority is word order).
-*
-*   This header absorbs the former event_table_traits.hpp and
+* std::size_t key; the table maps each key to an insertion-ordered word of
+* type-erased handler entries. It gives insertion, removal, the mask
+* (enable and disable), lookup, iteration, statistics, pointwise merge and
+* clearing. It succeeds the C event table's hand-rolled chaining hash table
+* with a std::unordered_map of std::vector entry lists, keeping the
+* insertion order within each event's bucket, which is priority as word
+* order. It absorbs the former event_table_traits.hpp and
 * event_table_concepts.hpp.
 *
-* FORMAL CORRESPONDENCE ("Definition of an Event"):
-*   erasure   kappa : T_e -> K        - internal::type_key<Event>()
-*   key set   K                       - std::size_t
-*   word per type, rho_e              - a bucket (vector of DHandlerEntry)
-*   mask      m : L -> {on,off}       - DHandlerEntry::enabled
-*   bind / unbind                     - insert / remove
-*   enable / disable                  - enable / disable (flip the mask)
-*   merge     rho (+) rho'            - merge (pointwise concatenation;
-*                                        identity: the empty table)
-*   fibre condition                   - each erased entry touches the payload
-*                                        only as its own type, because bind
-*                                        and dispatch key by the same kappa.
+*   In the companion note's terms: the erasure kappa is
+* internal::type_key<Event>(), the key set K std::size_t, an event type's
+* word rho_e a bucket of DHandlerEntry, and the mask m : L -> {on, off} an
+* entry's `enabled`; bind and unbind are insert and remove, enable and
+* disable flip the mask, and the merge rho (+) rho' is merge, pointwise
+* concatenation with the empty table its identity. The fibre condition holds
+* because bind and dispatch key by the same kappa: an erased entry touches
+* the payload only as its own type.
 *
-* COMPONENTS:
-*   djinterp::DEventTableStats  - table statistics snapshot
-*   djinterp::DEventTable        - type-erased handler storage
-*   djinterp::event_table_traits<Table>   - structural detection
-*   djinterp::is_event_table_type          (C++20 concept)
+*   It needs rvalue references and alias templates, and C++20 concepts for
+* its last section.
 *
-* INTERNAL COMPONENTS:
-*   djinterp::internal::type_key<Event>  - per-type unique key (kappa)
-*   djinterp::internal::DHandlerEntry     - type-erased handler slot
+* HOW TO USE
+* ----------
+*   The registry (event_registry.hpp) owns a DEventTable and is the typed
+* way in; a caller reaches the table through registry.table() for its
+* counts, its statistics or its iteration. event_table_traits<T> and the
+* concepts tell whether another type can stand in for it.
 *
-* FEATURE DEPENDENCIES:
-*   D_ENV_CPP_FEATURE_LANG_RVALUE_REFERENCES  - move semantics
-*   D_ENV_CPP_FEATURE_LANG_ALIAS_TEMPLATES    - using aliases
-*   D_ENV_CPP_FEATURE_LANG_CONCEPTS           - concept constraints (C++20)
+* OPTIONS
+* -------
+*   None: nothing here is chosen at run time.
 *
-* PORTABLE ACROSS:
-*   C++11, C++14, C++17, C++20, C++23, C++26
+* CONFIGURATION
+* -------------
+*   None of its own. From C++11; below it, the header is empty.
 *
 *
 * path:      /inc/djinterp/cpp/event/event_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.11
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -59,16 +51,72 @@ TABLE OF CONTENTS
 =================
 1.  INTERNAL STORAGE TYPES
     ----------------------
+    1.  The key
+         1.  type_key
+    2.  The entry
+         1.  DHandlerEntry
 2.  TABLE STATISTICS
     ----------------
+    1.  The snapshot
+         1.  DEventTableStats
 3.  EVENT TABLE
     -----------
+    1.  The table
+         1.  DEventTable
 4.  STRUCTURAL DETECTION HELPERS
     ----------------------------
+    1.  Mutation
+         1.  has_table_insert
+         2.  has_table_insert<...>
+         3.  has_table_remove
+         4.  has_table_remove<...>
+         5.  has_table_enable
+         6.  has_table_enable<...>
+         7.  has_table_disable
+         8.  has_table_disable<...>
+    2.  Queries
+         1.  has_table_is_enabled
+         2.  has_table_is_enabled<...>
+         3.  has_table_contains
+         4.  has_table_contains<...>
+         5.  has_table_count_for
+         6.  has_table_count_for<...>
+         7.  has_table_has_entries_for
+         8.  has_table_has_entries_for<...>
+         9.  has_table_total_count
+         10. has_table_total_count<...>
+         11. has_table_enabled_count
+         12. has_table_enabled_count<...>
+         13. has_table_clear
+         14. has_table_clear<...>
+    3.  Optional operations
+         1.  has_table_type_key_count
+         2.  has_table_type_key_count<...>
+         3.  has_table_get_stats
+         4.  has_table_get_stats<...>
+         5.  has_table_clear_for
+         6.  has_table_clear_for<...>
+         7.  has_table_merge
+         8.  has_table_merge<...>
 5.  EVENT TABLE TRAITS
     ------------------
-6.  CONCEPT CONSTRAINTS (C++20+)
-    ----------------------------
+    1.  Detection
+         1.  event_table_traits
+6.  CONCEPT CONSTRAINTS
+    -------------------
+    1.  The table
+         1.  is_event_table_type
+         2.  event_table_type
+         3.  non_event_table_type
+         4.  clearable_event_table_type
+    2.  Counts and queries
+         1.  counting_event_table_type
+         2.  type_key_counting_event_table_type
+    3.  Extended operations
+         1.  stats_event_table_type
+         2.  selectively_clearable_event_table_type
+         3.  mergeable_event_table_type
+         4.  extended_event_table_type
 */
 
 #ifndef DJINTERP_EVENT_TABLE_HPP
@@ -81,13 +129,13 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <functional>
-#include <type_traits>
-#include <unordered_map>
-#include <vector>
+#include <cstddef>        // std::size_t
+#include <functional>     // std::function
+#include <type_traits>    // std::enable_if, std::is_same
+#include <unordered_map>  // std::unordered_map
+#include <vector>         // std::vector
 // djinterp
-#include "./event_handler.hpp"
+#include "./event_handler.hpp"       // DHandlerId, verdict
 #include "../meta/type_utility.hpp"  // clean_t
 // re_std
 #include "../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint64_t
@@ -100,24 +148,35 @@ NS_DJINTERP
 // 1.  INTERNAL STORAGE TYPES
 //==============================================================================
 
+
 NS_INTERNAL
 
-    // type_key
-    //   function: the erasure injection kappa : T_e -> K. Returns a unique
-    // identifier for each event type, usable as a key for the type-erased
-    // handler map. Each instantiation of this function template has its own
-    // static variable whose address serves as a globally unique per-type
-    // token. The injection's only obligation (soundness of erasure) is that
-    // an erased payload is touched only by code selected by its own key -
-    // which holds because bind and dispatch both key by this same kappa.
+// 1.1    The key
+//------------------------------------------------------------------------------
+    // 1.1.1
+    /**
+     * @brief The erasure injection kappa : T_e -> K: a unique identifier for
+     *        each event type, usable as a key for the type-erased handler map.
+     *        Each instantiation has its own static variable, whose address is a
+     *        globally unique per-type token. The injection's one obligation,
+     *        the soundness of erasure, is that an erased payload is touched
+     *        only by code selected by its own key, which holds because bind and
+     *        dispatch both key by this same kappa.
+     *
+     * @return the event type's key, the address of its own static anchor.
+     */
     template<typename Event>
-    std::size_t type_key()
+    std::size_t
+    type_key()
     {
         static const char anchor = '\0';
 
         return reinterpret_cast<std::size_t>(&anchor);
-    };
+    }
 
+// 1.2    The entry
+//------------------------------------------------------------------------------
+    // 1.2.1
     // DHandlerEntry
     //   struct: type-erased handler slot with mask support. The `invoke`
     // callable expects a void* pointing to the event's payload tuple
@@ -137,6 +196,10 @@ NS_END  // internal
 // 2.  TABLE STATISTICS
 //==============================================================================
 
+
+// 2.1    The snapshot
+//------------------------------------------------------------------------------
+// 2.1.1
 // DEventTableStats
 //   struct: snapshot of table metrics. Mirrors the C dj_event_hash_stats
 // interface adapted for the std::unordered_map backing store.
@@ -157,6 +220,10 @@ struct DEventTableStats
 // 3.  EVENT TABLE
 //==============================================================================
 
+
+// 3.1    The table
+//------------------------------------------------------------------------------
+// 3.1.1
 // DEventTable
 //   class: type-erased handler storage. Maps event type keys (std::size_t)
 // to insertion-ordered vectors of handler entries. Provides the raw storage
@@ -169,29 +236,33 @@ private:
     using table_type = std::unordered_map<std::size_t, entry_list>;
 
 public:
+    // an empty table; ids count from 1, 0 being the null id
     DEventTable()
-        : m_next_id(1)
-        , m_total_count(0)
-        , m_enabled_count(0)
-    {
-    };
+        : m_next_id(1),
+          m_total_count(0),
+          m_enabled_count(0)
+    {}
 
-    // ---- insertion ----
+    // insertion
 
-    // insert
-    //   inserts a handler entry into the bucket identified by _type_key.
-    // The entry is appended to the end of the bucket, preserving insertion
-    // order (bind appends a named letter to the word).
-    // returns: the DHandlerId assigned to the new entry.
+    /**
+     * @brief Inserts a handler entry into the bucket identified by _type_key.
+     *        The entry is appended to the end of the bucket, preserving
+     *        insertion order (bind appends a named letter to the word).
+     *
+     * @param[in] _type_key  the event type's key, kappa.
+     * @param[in] _invoke    the type-erased handler, moved into the entry.
+     * @return the DHandlerId assigned to the new entry.
+     */
     DHandlerId insert(
-        std::size_t _type_key,
+        std::size_t                   _type_key,
         std::function<verdict(void*)> _invoke
     )
     {
-        DHandlerId hid;
-        hid.value = m_next_id++;
+        DHandlerId hid = {};
+        entry_type entry = {};
 
-        entry_type entry;
+        hid.value     = m_next_id++;
         entry.id      = hid;
         entry.invoke  = std::move(_invoke);
         entry.enabled = true;
@@ -201,14 +272,17 @@ public:
         ++m_enabled_count;
 
         return hid;
-    };
+    }
 
-    // ---- removal ----
+    // removal
 
-    // remove
-    //   removes the handler identified by _id from any bucket (unbind
-    // deletes the named letter).
-    // returns: true if the handler was found and removed.
+    /**
+     * @brief Removes the handler identified by _id from any bucket (unbind
+     *        deletes the named letter).
+     *
+     * @param[in] _id  the handler's id.
+     * @return true if the handler was found and removed.
+     */
     bool remove(
         DHandlerId _id
     )
@@ -237,14 +311,17 @@ public:
         }
 
         return false;
-    };
+    }
 
-    // ---- enable / disable (the mask) ----
+    // enable / disable (the mask)
 
-    // enable
-    //   enables the handler identified by _id (flips its mask to on).
-    // returns: true if the handler was found and enabled (was previously
-    // disabled).
+    /**
+     * @brief Enables the handler identified by _id (flips its mask to on).
+     *
+     * @param[in] _id  the handler's id.
+     * @return true if the handler was found and enabled (was previously
+     *         disabled).
+     */
     bool enable(
         DHandlerId _id
     )
@@ -261,13 +338,16 @@ public:
         ++m_enabled_count;
 
         return true;
-    };
+    }
 
-    // disable
-    //   disables the handler identified by _id (flips its mask to off).
-    // Disabled handlers remain stored but act as skip during dispatch.
-    // returns: true if the handler was found and disabled (was previously
-    // enabled).
+    /**
+     * @brief Disables the handler identified by _id (flips its mask to off).
+     *        Disabled handlers remain stored but act as skip during dispatch.
+     *
+     * @param[in] _id  the handler's id.
+     * @return true if the handler was found and disabled (was previously
+     *         enabled).
+     */
     bool disable(
         DHandlerId _id
     )
@@ -284,13 +364,17 @@ public:
         --m_enabled_count;
 
         return true;
-    };
+    }
 
-    // ---- lookup ----
+    // lookup
 
-    // is_enabled
-    //   queries whether the handler identified by _id is currently enabled.
-    // returns: true if found and enabled, false otherwise.
+    /**
+     * @brief Queries whether the handler identified by _id is currently
+     *        enabled.
+     *
+     * @param[in] _id  the handler's id.
+     * @return true if found and enabled, false otherwise.
+     */
     bool is_enabled(
         DHandlerId _id
     ) const
@@ -303,22 +387,30 @@ public:
         }
 
         return entry->enabled;
-    };
+    }
 
-    // contains
-    //   queries whether a handler with the given _id exists in any bucket.
+    /**
+     * @brief Queries whether a handler with the given _id exists in any bucket.
+     *
+     * @param[in] _id  the handler's id.
+     * @return true if a handler with that id exists.
+     */
     bool contains(
         DHandlerId _id
     ) const
     {
         return (find_entry_const(_id) != nullptr);
-    };
+    }
 
-    // ---- bucket access ----
+    // bucket access
 
-    // entries_for
-    //   returns a pointer to the entry list for the given type key, or
-    // nullptr if no entries exist for that key.
+    /**
+     * @brief Returns a pointer to the entry list for the given type key, or
+     *        nullptr if no entries exist for that key.
+     *
+     * @param[in] _type_key  the event type's key, kappa.
+     * @return the key's entry list, or nullptr where the key has none.
+     */
     const entry_list* entries_for(
         std::size_t _type_key
     ) const
@@ -331,11 +423,15 @@ public:
         }
 
         return &(it->second);
-    };
+    }
 
-    // entries_for (mutable)
-    //   returns a pointer to the mutable entry list for the given type key,
-    // or nullptr if no entries exist for that key.
+    /**
+     * @brief Returns a pointer to the mutable entry list for the given type
+     *        key, or nullptr if no entries exist for that key.
+     *
+     * @param[in] _type_key  the event type's key, kappa.
+     * @return the key's entry list, or nullptr where the key has none.
+     */
     entry_list* entries_for(
         std::size_t _type_key
     )
@@ -348,10 +444,14 @@ public:
         }
 
         return &(it->second);
-    };
+    }
 
-    // has_entries_for
-    //   returns true if at least one entry exists for the given type key.
+    /**
+     * @brief Returns true if at least one entry exists for the given type key.
+     *
+     * @param[in] _type_key  the event type's key, kappa.
+     * @return true if the key has an entry.
+     */
     bool has_entries_for(
         std::size_t _type_key
     ) const
@@ -360,10 +460,14 @@ public:
 
         return ( (it != m_table.end()) &&
                  (!it->second.empty()) );
-    };
+    }
 
-    // count_for
-    //   returns the number of entries for the given type key.
+    /**
+     * @brief Returns the number of entries for the given type key.
+     *
+     * @param[in] _type_key  the event type's key, kappa.
+     * @return the count.
+     */
     std::size_t count_for(
         std::size_t _type_key
     ) const
@@ -376,13 +480,16 @@ public:
         }
 
         return it->second.size();
-    };
+    }
 
-    // ---- iteration ----
+    // iteration
 
-    // for_each_entry
-    //   invokes _fn for every entry in every bucket. The callable receives
-    // (std::size_t type_key, const DHandlerEntry& entry).
+    /**
+     * @brief Invokes _fn for every entry in every bucket. The callable receives
+     *        (std::size_t type_key, const DHandlerEntry& entry).
+     *
+     * @param[in] _fn  the callable, given each entry's type key and the entry.
+     */
     template<typename Callable>
     void for_each_entry(
         Callable&& _fn
@@ -392,14 +499,21 @@ public:
         {
             for (const auto& entry : kv.second)
             {
-                _fn(kv.first, entry);
+                _fn(kv.first,
+                    entry);
             }
         }
+
+        return;
     }
 
-    // for_each_entry_for
-    //   invokes _fn for every entry in the bucket identified by _type_key.
-    // The callable receives (const DHandlerEntry& entry).
+    /**
+     * @brief Invokes _fn for every entry in the bucket identified by _type_key.
+     *        The callable receives (const DHandlerEntry& entry).
+     *
+     * @param[in] _type_key  the event type's key, kappa.
+     * @param[in] _fn        the callable, given each entry.
+     */
     template<typename Callable>
     void for_each_entry_for(
         std::size_t _type_key,
@@ -415,40 +529,55 @@ public:
                 _fn(entry);
             }
         }
+
+        return;
     }
 
-    // type_key_count
-    //   returns the number of distinct event type keys in the table.
+    /**
+     * @brief Returns the number of distinct event type keys in the table.
+     *
+     * @return the count.
+     */
     std::size_t type_key_count() const
     {
         return m_table.size();
-    };
+    }
 
-    // ---- aggregate counts ----
+    // aggregate counts
 
-    // total_count
-    //   returns the total number of entries across all buckets.
+    /**
+     * @brief Returns the total number of entries across all buckets.
+     *
+     * @return the count.
+     */
     std::size_t total_count() const
     {
         return m_total_count;
-    };
+    }
 
-    // enabled_count
-    //   returns the number of enabled entries across all buckets.
+    /**
+     * @brief Returns the number of enabled entries across all buckets.
+     *
+     * @return the count.
+     */
     std::size_t enabled_count() const
     {
         return m_enabled_count;
-    };
+    }
 
-    // ---- merge (pointwise concatenation) ----
+    // merge (pointwise concatenation)
 
-    // merge
-    //   appends every entry of _other into this table, key by key,
-    // assigning fresh handler ids from this table's id space. Per-key order
-    // is preserved with this table's existing entries first, realizing the
-    // pointwise concatenation rho (+) rho' of the registry monoid (identity:
-    // the empty table). Handler ids from _other are NOT preserved.
-    // returns: the number of entries merged in.
+    /**
+     * @brief Appends every entry of _other into this table, key by key,
+     *        assigning fresh handler ids from this table's id space. Per-key
+     *        order is preserved with this table's existing entries first,
+     *        realizing the pointwise concatenation rho (+) rho' of the registry
+     *        monoid (identity: the empty table). Handler ids from _other are
+     *        NOT preserved.
+     *
+     * @param[in] _other  the other table, registry or dispatcher, unchanged.
+     * @return the number of entries merged in.
+     */
     std::size_t merge(
         const DEventTable& _other
     )
@@ -461,9 +590,9 @@ public:
 
             for (const auto& src : kv.second)
             {
-                bool was_enabled = src.enabled;
+                bool       was_enabled = src.enabled;
+                entry_type entry = {};
 
-                entry_type entry;
                 entry.id.value = m_next_id++;
                 entry.invoke   = src.invoke;   // std::function is copyable
                 entry.enabled  = was_enabled;
@@ -482,15 +611,19 @@ public:
         }
 
         return merged;
-    };
+    }
 
-    // ---- statistics ----
+    // statistics
 
-    // get_stats
-    //   computes and returns a snapshot of table metrics.
+    /**
+     * @brief Computes and returns a snapshot of table metrics.
+     *
+     * @return the snapshot.
+     */
     DEventTableStats get_stats() const
     {
-        DEventTableStats stats;
+        DEventTableStats stats = {};
+
         stats.total_buckets        = m_table.bucket_count();
         stats.used_buckets         = 0;
         stats.total_entries        = m_total_count;
@@ -534,21 +667,27 @@ public:
         stats.load_factor = m_table.load_factor();
 
         return stats;
-    };
-
-    // ---- clear ----
+    }
 
     // clear
-    //   removes all entries from all buckets.
+
+    /**
+     * @brief Removes all entries from all buckets.
+     */
     void clear()
     {
         m_table.clear();
         m_total_count   = 0;
         m_enabled_count = 0;
-    };
 
-    // clear_for
-    //   removes all entries for the given type key.
+        return;
+    }
+
+    /**
+     * @brief Removes all entries for the given type key.
+     *
+     * @param[in] _type_key  the event type's key, kappa.
+     */
     void clear_for(
         std::size_t _type_key
     )
@@ -570,11 +709,17 @@ public:
 
             m_table.erase(it);
         }
-    };
+
+        return;
+    }
 
 private:
-    // find_entry
-    //   locates a handler by id across all buckets.
+    /**
+     * @brief Locates a handler by id across all buckets.
+     *
+     * @param[in] _id  the handler's id.
+     * @return the entry, or nullptr where no handler has that id.
+     */
     entry_type* find_entry(
         DHandlerId _id
     )
@@ -591,10 +736,14 @@ private:
         }
 
         return nullptr;
-    };
+    }
 
-    // find_entry_const
-    //   const overload; locates a handler by id across all buckets.
+    /**
+     * @brief Const overload; locates a handler by id across all buckets.
+     *
+     * @param[in] _id  the handler's id.
+     * @return the entry, or nullptr where no handler has that id.
+     */
     const entry_type* find_entry_const(
         DHandlerId _id
     ) const
@@ -611,12 +760,12 @@ private:
         }
 
         return nullptr;
-    };
+    }
 
-    table_type    m_table;
+    table_type       m_table;
     re_std::uint64_t m_next_id;
-    std::size_t   m_total_count;
-    std::size_t   m_enabled_count;
+    std::size_t      m_total_count;
+    std::size_t      m_enabled_count;
 };
 
 
@@ -624,10 +773,13 @@ private:
 // 4.  STRUCTURAL DETECTION HELPERS
 //==============================================================================
 
+
 NS_INTERNAL
 
-    // ---- core mutation ops ----
 
+// 4.1    Mutation
+//------------------------------------------------------------------------------
+    // 4.1.1
     // has_table_insert
     //   trait: detects insert(size_t, std::function<verdict(void*)>)
     // returning DHandlerId.
@@ -638,6 +790,9 @@ NS_INTERNAL
         static constexpr bool value = false;
     };
 
+    // 4.1.2
+    // has_table_insert<...>
+    //   trait: the case where Table has the operation.
     template<typename Table>
     struct has_table_insert<Table,
         typename std::enable_if<
@@ -652,6 +807,7 @@ NS_INTERNAL
         static constexpr bool value = true;
     };
 
+    // 4.1.3
     // has_table_remove
     //   trait: detects remove(DHandlerId) returning bool.
     template<typename Table,
@@ -661,6 +817,9 @@ NS_INTERNAL
         static constexpr bool value = false;
     };
 
+    // 4.1.4
+    // has_table_remove<...>
+    //   trait: the case where Table has the operation.
     template<typename Table>
     struct has_table_remove<Table,
         typename std::enable_if<
@@ -674,6 +833,7 @@ NS_INTERNAL
         static constexpr bool value = true;
     };
 
+    // 4.1.5
     // has_table_enable
     //   trait: detects enable(DHandlerId) returning bool.
     template<typename Table,
@@ -683,6 +843,9 @@ NS_INTERNAL
         static constexpr bool value = false;
     };
 
+    // 4.1.6
+    // has_table_enable<...>
+    //   trait: the case where Table has the operation.
     template<typename Table>
     struct has_table_enable<Table,
         typename std::enable_if<
@@ -696,6 +859,7 @@ NS_INTERNAL
         static constexpr bool value = true;
     };
 
+    // 4.1.7
     // has_table_disable
     //   trait: detects disable(DHandlerId) returning bool.
     template<typename Table,
@@ -705,6 +869,9 @@ NS_INTERNAL
         static constexpr bool value = false;
     };
 
+    // 4.1.8
+    // has_table_disable<...>
+    //   trait: the case where Table has the operation.
     template<typename Table>
     struct has_table_disable<Table,
         typename std::enable_if<
@@ -718,8 +885,10 @@ NS_INTERNAL
         static constexpr bool value = true;
     };
 
-    // ---- const query ops ----
 
+// 4.2    Queries
+//------------------------------------------------------------------------------
+    // 4.2.1
     // has_table_is_enabled
     //   trait: detects is_enabled(DHandlerId) const returning bool.
     template<typename Table,
@@ -729,6 +898,9 @@ NS_INTERNAL
         static constexpr bool value = false;
     };
 
+    // 4.2.2
+    // has_table_is_enabled<...>
+    //   trait: the case where Table has the operation.
     template<typename Table>
     struct has_table_is_enabled<Table,
         typename std::enable_if<
@@ -742,6 +914,7 @@ NS_INTERNAL
         static constexpr bool value = true;
     };
 
+    // 4.2.3
     // has_table_contains
     //   trait: detects contains(DHandlerId) const returning bool.
     template<typename Table,
@@ -751,6 +924,9 @@ NS_INTERNAL
         static constexpr bool value = false;
     };
 
+    // 4.2.4
+    // has_table_contains<...>
+    //   trait: the case where Table has the operation.
     template<typename Table>
     struct has_table_contains<Table,
         typename std::enable_if<
@@ -764,6 +940,7 @@ NS_INTERNAL
         static constexpr bool value = true;
     };
 
+    // 4.2.5
     // has_table_count_for
     //   trait: detects count_for(size_t) const returning size_t.
     template<typename Table,
@@ -773,6 +950,9 @@ NS_INTERNAL
         static constexpr bool value = false;
     };
 
+    // 4.2.6
+    // has_table_count_for<...>
+    //   trait: the case where Table has the operation.
     template<typename Table>
     struct has_table_count_for<Table,
         typename std::enable_if<
@@ -786,6 +966,7 @@ NS_INTERNAL
         static constexpr bool value = true;
     };
 
+    // 4.2.7
     // has_table_has_entries_for
     //   trait: detects has_entries_for(size_t) const returning bool.
     template<typename Table,
@@ -795,6 +976,9 @@ NS_INTERNAL
         static constexpr bool value = false;
     };
 
+    // 4.2.8
+    // has_table_has_entries_for<...>
+    //   trait: the case where Table has the operation.
     template<typename Table>
     struct has_table_has_entries_for<Table,
         typename std::enable_if<
@@ -808,6 +992,7 @@ NS_INTERNAL
         static constexpr bool value = true;
     };
 
+    // 4.2.9
     // has_table_total_count
     //   trait: detects total_count() const returning size_t.
     template<typename Table,
@@ -817,6 +1002,9 @@ NS_INTERNAL
         static constexpr bool value = false;
     };
 
+    // 4.2.10
+    // has_table_total_count<...>
+    //   trait: the case where Table has the operation.
     template<typename Table>
     struct has_table_total_count<Table,
         typename std::enable_if<
@@ -829,6 +1017,7 @@ NS_INTERNAL
         static constexpr bool value = true;
     };
 
+    // 4.2.11
     // has_table_enabled_count
     //   trait: detects enabled_count() const returning size_t.
     template<typename Table,
@@ -838,6 +1027,9 @@ NS_INTERNAL
         static constexpr bool value = false;
     };
 
+    // 4.2.12
+    // has_table_enabled_count<...>
+    //   trait: the case where Table has the operation.
     template<typename Table>
     struct has_table_enabled_count<Table,
         typename std::enable_if<
@@ -850,6 +1042,7 @@ NS_INTERNAL
         static constexpr bool value = true;
     };
 
+    // 4.2.13
     // has_table_clear
     //   trait: detects clear() as a well-formed expression.
     template<typename Table,
@@ -859,6 +1052,9 @@ NS_INTERNAL
         static constexpr bool value = false;
     };
 
+    // 4.2.14
+    // has_table_clear<...>
+    //   trait: the case where Table has the operation.
     template<typename Table>
     struct has_table_clear<Table,
         decltype(static_cast<void>(
@@ -868,8 +1064,10 @@ NS_INTERNAL
         static constexpr bool value = true;
     };
 
-    // ---- optional / extended ops ----
 
+// 4.3    Optional operations
+//------------------------------------------------------------------------------
+    // 4.3.1
     // has_table_type_key_count
     //   trait: detects type_key_count() const returning size_t.
     template<typename Table,
@@ -879,6 +1077,9 @@ NS_INTERNAL
         static constexpr bool value = false;
     };
 
+    // 4.3.2
+    // has_table_type_key_count<...>
+    //   trait: the case where Table has the operation.
     template<typename Table>
     struct has_table_type_key_count<Table,
         typename std::enable_if<
@@ -891,6 +1092,7 @@ NS_INTERNAL
         static constexpr bool value = true;
     };
 
+    // 4.3.3
     // has_table_get_stats
     //   trait: detects get_stats() const as a well-formed expression.
     template<typename Table,
@@ -900,6 +1102,9 @@ NS_INTERNAL
         static constexpr bool value = false;
     };
 
+    // 4.3.4
+    // has_table_get_stats<...>
+    //   trait: the case where Table has the operation.
     template<typename Table>
     struct has_table_get_stats<Table,
         decltype(static_cast<void>(
@@ -909,6 +1114,7 @@ NS_INTERNAL
         static constexpr bool value = true;
     };
 
+    // 4.3.5
     // has_table_clear_for
     //   trait: detects clear_for(size_t) as a well-formed expression.
     template<typename Table,
@@ -918,16 +1124,20 @@ NS_INTERNAL
         static constexpr bool value = false;
     };
 
+    // 4.3.6
+    // has_table_clear_for<...>
+    //   trait: the case where Table has the operation.
     template<typename Table>
     struct has_table_clear_for<Table,
         decltype(static_cast<void>(
             std::declval<Table&>().clear_for(
-                std::declval<std::size_t>())
+                                       std::declval<std::size_t>())
         ))>
     {
         static constexpr bool value = true;
     };
 
+    // 4.3.7
     // has_table_merge
     //   trait: detects merge(const Table&) returning size_t.
     template<typename Table,
@@ -937,6 +1147,9 @@ NS_INTERNAL
         static constexpr bool value = false;
     };
 
+    // 4.3.8
+    // has_table_merge<...>
+    //   trait: the case where Table has the operation.
     template<typename Table>
     struct has_table_merge<Table,
         typename std::enable_if<
@@ -957,6 +1170,10 @@ NS_END  // internal
 // 5.  EVENT TABLE TRAITS
 //==============================================================================
 
+
+// 5.1    Detection
+//------------------------------------------------------------------------------
+// 5.1.1
 // event_table_traits
 //   trait: compile-time structural detection for types that satisfy the
 // event table interface required by the registry. Validates that Table
@@ -969,57 +1186,57 @@ NS_END  // internal
 template<typename Table>
 struct event_table_traits
 {
-    // ---- core mutation detection ----
+    // core mutation detection
 
     // has_insert
-    //   constant: true if insert(size_t, function) --> DHandlerId.
+    //   constant: true if insert(size_t, function) -> DHandlerId.
     static constexpr bool has_insert =
         internal::has_table_insert<clean_t<Table>>::value;
 
     // has_remove
-    //   constant: true if remove(DHandlerId) --> bool.
+    //   constant: true if remove(DHandlerId) -> bool.
     static constexpr bool has_remove =
         internal::has_table_remove<clean_t<Table>>::value;
 
     // has_enable
-    //   constant: true if enable(DHandlerId) --> bool.
+    //   constant: true if enable(DHandlerId) -> bool.
     static constexpr bool has_enable =
         internal::has_table_enable<clean_t<Table>>::value;
 
     // has_disable
-    //   constant: true if disable(DHandlerId) --> bool.
+    //   constant: true if disable(DHandlerId) -> bool.
     static constexpr bool has_disable =
         internal::has_table_disable<clean_t<Table>>::value;
 
-    // ---- const query detection ----
+    // const query detection
 
     // has_is_enabled
-    //   constant: true if is_enabled(DHandlerId) const --> bool.
+    //   constant: true if is_enabled(DHandlerId) const -> bool.
     static constexpr bool has_is_enabled =
         internal::has_table_is_enabled<clean_t<Table>>::value;
 
     // has_contains
-    //   constant: true if contains(DHandlerId) const --> bool.
+    //   constant: true if contains(DHandlerId) const -> bool.
     static constexpr bool has_contains =
         internal::has_table_contains<clean_t<Table>>::value;
 
     // has_count_for
-    //   constant: true if count_for(size_t) const --> size_t.
+    //   constant: true if count_for(size_t) const -> size_t.
     static constexpr bool has_count_for =
         internal::has_table_count_for<clean_t<Table>>::value;
 
     // has_has_entries_for
-    //   constant: true if has_entries_for(size_t) const --> bool.
+    //   constant: true if has_entries_for(size_t) const -> bool.
     static constexpr bool has_has_entries_for =
         internal::has_table_has_entries_for<clean_t<Table>>::value;
 
     // has_total_count
-    //   constant: true if total_count() const --> size_t.
+    //   constant: true if total_count() const -> size_t.
     static constexpr bool has_total_count =
         internal::has_table_total_count<clean_t<Table>>::value;
 
     // has_enabled_count
-    //   constant: true if enabled_count() const --> size_t.
+    //   constant: true if enabled_count() const -> size_t.
     static constexpr bool has_enabled_count =
         internal::has_table_enabled_count<clean_t<Table>>::value;
 
@@ -1028,28 +1245,28 @@ struct event_table_traits
     static constexpr bool has_clear =
         internal::has_table_clear<clean_t<Table>>::value;
 
-    // ---- composite detection ----
+    // composite detection
 
     // is_event_table
     //   constant: true if Table provides all required operations for use
     // as a handler storage backend.
     static constexpr bool is_event_table =
-        ( has_insert          &&
-          has_remove          &&
-          has_enable          &&
-          has_disable         &&
-          has_is_enabled      &&
-          has_contains        &&
-          has_count_for       &&
-          has_has_entries_for &&
-          has_total_count     &&
-          has_enabled_count   &&
-          has_clear );
+        ( (has_insert) &&
+          (has_remove) &&
+          (has_enable) &&
+          (has_disable) &&
+          (has_is_enabled) &&
+          (has_contains) &&
+          (has_count_for) &&
+          (has_has_entries_for) &&
+          (has_total_count) &&
+          (has_enabled_count) &&
+          (has_clear) );
 
-    // ---- optional feature detection ----
+    // optional feature detection
 
     // has_type_key_count
-    //   constant: true if type_key_count() const --> size_t.
+    //   constant: true if type_key_count() const -> size_t.
     static constexpr bool has_type_key_count =
         internal::has_table_type_key_count<clean_t<Table>>::value;
 
@@ -1064,20 +1281,24 @@ struct event_table_traits
         internal::has_table_clear_for<clean_t<Table>>::value;
 
     // has_merge
-    //   constant: true if merge(const Table&) --> size_t.
+    //   constant: true if merge(const Table&) -> size_t.
     static constexpr bool has_merge =
         internal::has_table_merge<clean_t<Table>>::value;
 };
 
 
 //==============================================================================
-// 6.  CONCEPT CONSTRAINTS (C++20+)
+// 6.  CONCEPT CONSTRAINTS
 //==============================================================================
+// From C++20, where concepts compile.
+
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-// ---- core table concepts ----
 
+// 6.1    The table
+//------------------------------------------------------------------------------
+// 6.1.1
 // is_event_table_type
 //   concept: constrains types that satisfy the event table structural
 // requirements for use as a handler storage backend.
@@ -1085,12 +1306,14 @@ template<typename Table>
 concept is_event_table_type =
     event_table_traits<clean_t<Table>>::is_event_table;
 
+// 6.1.2
 // event_table_type
 //   concept: readable spelling of is_event_table_type.
 template<typename Type>
 concept event_table_type =
     is_event_table_type<clean_t<Type>>;
 
+// 6.1.3
 // non_event_table_type
 //   concept: constrains types that do not satisfy the structural event
 // table protocol.
@@ -1098,75 +1321,82 @@ template<typename Type>
 concept non_event_table_type =
     !event_table_type<Type>;
 
+// 6.1.4
 // clearable_event_table_type
 //   concept: constrains event tables supporting clear().
 template<typename Type>
 concept clearable_event_table_type =
-    event_table_type<Type> &&
-    event_table_traits<clean_t<Type>>::has_clear;
+    ( (event_table_type<Type>) &&
+      (event_table_traits<clean_t<Type>>::has_clear) );
 
 
-// ---- count and query concepts ----
-
+// 6.2    Counts and queries
+//------------------------------------------------------------------------------
+// 6.2.1
 // counting_event_table_type
 //   concept: constrains event tables supporting the full required count
 // and query interface.
 template<typename Type>
 concept counting_event_table_type =
-    event_table_type<Type> &&
-    event_table_traits<clean_t<Type>>::has_count_for &&
-    event_table_traits<clean_t<Type>>::has_has_entries_for &&
-    event_table_traits<clean_t<Type>>::has_total_count &&
-    event_table_traits<clean_t<Type>>::has_enabled_count;
+    ( (event_table_type<Type>) &&
+      (event_table_traits<clean_t<Type>>::has_count_for) &&
+      (event_table_traits<clean_t<Type>>::has_has_entries_for) &&
+      (event_table_traits<clean_t<Type>>::has_total_count) &&
+      (event_table_traits<clean_t<Type>>::has_enabled_count) );
 
+// 6.2.2
 // type_key_counting_event_table_type
 //   concept: constrains event tables exposing type_key_count().
 template<typename Type>
 concept type_key_counting_event_table_type =
-    event_table_type<Type> &&
-    event_table_traits<clean_t<Type>>::has_type_key_count;
+    ( (event_table_type<Type>) &&
+      (event_table_traits<clean_t<Type>>::has_type_key_count) );
 
 
-// ---- extended feature concepts ----
-
+// 6.3    Extended operations
+//------------------------------------------------------------------------------
+// 6.3.1
 // stats_event_table_type
 //   concept: constrains event tables exposing get_stats().
 template<typename Type>
 concept stats_event_table_type =
-    event_table_type<Type> &&
-    event_table_traits<clean_t<Type>>::has_stats;
+    ( (event_table_type<Type>) &&
+      (event_table_traits<clean_t<Type>>::has_stats) );
 
+// 6.3.2
 // selectively_clearable_event_table_type
 //   concept: constrains event tables supporting clear_for(type-key).
 template<typename Type>
 concept selectively_clearable_event_table_type =
-    event_table_type<Type> &&
-    event_table_traits<clean_t<Type>>::has_clear_for;
+    ( (event_table_type<Type>) &&
+      (event_table_traits<clean_t<Type>>::has_clear_for) );
 
+// 6.3.3
 // mergeable_event_table_type
 //   concept: constrains event tables supporting pointwise merge.
 template<typename Type>
 concept mergeable_event_table_type =
-    event_table_type<Type> &&
-    event_table_traits<clean_t<Type>>::has_merge;
+    ( (event_table_type<Type>) &&
+      (event_table_traits<clean_t<Type>>::has_merge) );
 
+// 6.3.4
 // extended_event_table_type
 //   concept: constrains event tables exposing all optional extension points
 // currently tracked by event_table_traits.
 template<typename Type>
 concept extended_event_table_type =
-    event_table_type<Type> &&
-    event_table_traits<clean_t<Type>>::has_type_key_count &&
-    event_table_traits<clean_t<Type>>::has_stats &&
-    event_table_traits<clean_t<Type>>::has_clear_for &&
-    event_table_traits<clean_t<Type>>::has_merge;
+    ( (event_table_type<Type>) &&
+      (event_table_traits<clean_t<Type>>::has_type_key_count) &&
+      (event_table_traits<clean_t<Type>>::has_stats) &&
+      (event_table_traits<clean_t<Type>>::has_clear_for) &&
+      (event_table_traits<clean_t<Type>>::has_merge) );
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
 
 NS_END  // djinterp
 
-#endif  // floor, for now
+#endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 
 #endif  // DJINTERP_EVENT_TABLE_HPP

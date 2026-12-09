@@ -1,47 +1,47 @@
 /*******************************************************************************
 * djinterp [cpp][event]                                       event_registry.hpp
 *
-* The registry:
-*   The typed subscription layer of the event system - the realization of
-* the registry rho and the dispatch/run folds. It wraps DEventTable with
-* compile-time type safety: bind() verifies handler compatibility via
-* static_assert and type-erases the callback; dispatch() evaluates the
-* effective word for one occurrence (the fold of the handler monoid, the
-* inner fold); run() folds dispatch over a homogeneous trace (the outer
-* fold). It also exposes the registry merge (+) and the staging operation
-* compile(), which evaluates a static word once into a single closed step.
+*   The registry: the event system's typed subscription layer, the
+* realization of the registry rho and of the dispatch and run folds. It
+* wraps DEventTable with compile-time type safety: bind() checks a
+* handler's compatibility with a static assertion and type-erases it into a
+* verdict(void*) closure, its state S ambient, captured, and its verdict
+* returned; dispatch() folds seq over one occurrence's effective word - the
+* bucket's enabled entries, a disabled one acting as skip - and stops at a
+* consume, the left zero, folding the word in force when the occurrence
+* starts; run() folds dispatch over a homogeneous trace, the outer fold.
+* It also gives the registry merge (+) and the staging operation compile(),
+* which evaluates a static word once into one closed step. Every storage,
+* mask and lookup operation is DEventTable's. It succeeds the former
+* event_listener.hpp, whose listener_registry is DEventRegistry here.
 *
-*   This header is the C++ successor to event_listener.hpp; listener_registry
-* is renamed DEventRegistry to match the formal vocabulary.
+*   In the companion note's terms: the registry rho in prod_e H_e* is
+* DEventRegistry, keyed by kappa; dispatch delta_rho is dispatch<Event>, the
+* inner fold of seq over mask_m(rho_e); run_rho is run<Event>(first, last),
+* the outer fold over a trace; dispatch enriched with its count is
+* DDispatchResult; the merge rho (+) rho' is merge(other); and staging, the
+* step hat-h computed once, is compile<Event>(), a DFusedStep.
 *
-* FORMAL CORRESPONDENCE ("Definition of an Event"):
-*   registry  rho in prod_e H_e*      - DEventRegistry (table keyed by kappa)
-*   dispatch  delta_rho               - dispatch<Event>(...) : the inner fold
-*                                        of seq over mask_m(rho_e)
-*   run       run_rho                 - run<Event>(first, last) : the outer
-*                                        fold over a trace
-*   enriched dispatch (count,verdict) - DDispatchResult
-*   merge     rho (+) rho'            - merge(other)
-*   staging   hat-h, computed once    - compile<Event>() -> DFusedStep
+* HOW TO USE
+* ----------
+*   registry.bind<DOnResize>(handler) returns a DHandlerId;
+* registry.dispatch<DOnResize>(640, 480) delivers one occurrence and
+* reports how many handlers ran and the final verdict. Most callers use the
+* facade, DEventDispatcher (event_dispatcher.hpp), instead.
 *
-* DESIGN:
-*   - Typed bind: bind<Event>() static_asserts handler_traits compatibility,
-*     wraps the callable into a verdict(void*) closure, and delegates storage
-*     to DEventTable. State S is ambient (captured); the verdict is returned.
-*   - Typed dispatch: builds the payload tuple, folds seq over the bucket's
-*     enabled entries (disabled entries are masked out, i.e. act as skip),
-*     and stops early on a consume (the left zero). Snapshot semantics: the
-*     word in force at the start of the occurrence is the one folded.
-*   - All storage, mask, and lookup operations delegate to DEventTable.
+* OPTIONS
+* -------
+*   None: nothing here is chosen at run time.
 *
-* PORTABLE ACROSS:
-*   C++11, C++14, C++17, C++20, C++23, C++26
+* CONFIGURATION
+* -------------
+*   None of its own. From C++11; below it, the header is empty.
 *
 *
 * path:      /inc/djinterp/cpp/event/event_registry.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.11
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -49,10 +49,17 @@ TABLE OF CONTENTS
 =================
 1.  DISPATCH AND RUN RESULTS
     ------------------------
-2.  FUSED STEP (the staging proposition)
-    ------------------------------------
+    1.  Results
+         1.  DDispatchResult
+         2.  run_result
+2.  FUSED STEP
+    ----------
+    1.  The step
+         1.  DFusedStep
 3.  EVENT REGISTRY
     --------------
+    1.  The registry
+         1.  DEventRegistry
 */
 
 #ifndef DJINTERP_EVENT_REGISTRY_HPP
@@ -65,15 +72,15 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <functional>
-#include <memory>
-#include <tuple>
-#include <type_traits>
-#include <utility>
-#include <vector>
+#include <cstddef>      // std::size_t
+#include <functional>   // std::function
+#include <memory>       // std::make_shared
+#include <tuple>        // std::tuple_size
+#include <type_traits>  // std::enable_if
+#include <utility>      // std::forward, std::move
+#include <vector>       // std::vector
 // djinterp
-#include "./event_table.hpp"
+#include "./event_table.hpp"         // DEventTable
 #include "../meta/type_utility.hpp"  // clean_t
 
 
@@ -84,6 +91,10 @@ NS_DJINTERP
 // 1.  DISPATCH AND RUN RESULTS
 //==============================================================================
 
+
+// 1.1    Results
+//------------------------------------------------------------------------------
+// 1.1.1
 // DDispatchResult
 //   struct: enriched result of dispatching one occurrence - the pair
 // (count, final verdict) of the instrumentation remark. Evaluating dispatch
@@ -94,14 +105,18 @@ struct DDispatchResult
     std::size_t invoked;
     verdict     outcome;
 
-    // consumed
-    //   true if the occurrence was consumed by one of its handlers.
+    /**
+     * @brief True if the occurrence was consumed by one of its handlers.
+     *
+     * @return true if a handler consumed the occurrence.
+     */
     bool consumed() const
     {
         return (outcome == verdict::consume);
-    };
+    }
 };
 
+// 1.1.2
 // run_result
 //   struct: aggregate result of running a trace - the number of occurrences
 // processed, the total handler invocations across them, and how many
@@ -115,9 +130,14 @@ struct run_result
 
 
 //==============================================================================
-// 2.  FUSED STEP (the staging proposition)
+// 2.  FUSED STEP
 //==============================================================================
+// The staging proposition: a static word evaluated once.
 
+
+// 2.1    The step
+//------------------------------------------------------------------------------
+// 2.1.1
 // DFusedStep
 //   class: a static registry word for one event type, evaluated once into a
 // single closed step (hat-h). Holds a snapshot of the effective word (the
@@ -135,18 +155,23 @@ public:
     using payload_type =
         typename event_traits<clean_t<Event>>::payload_type;
 
-    explicit DFusedStep(
+    explicit
+    DFusedStep(
         std::vector<std::function<verdict(void*)>> _word
     )
         : m_word(std::move(_word))
-    {
-    };
+    {}
 
-    // operator()
-    //   folds the snapshotted word over one occurrence built from the given
-    // arguments, stopping early on a consume. A DFusedStep is itself a
-    // handler (verdict(payload...)) and so may be invoked directly, fed to
-    // functional::transduce, or driven over a trace.
+    /**
+     * @brief Folds the snapshotted word over one occurrence built from the
+     *        given arguments, stopping early on a consume. A DFusedStep is
+     *        itself a handler (verdict(payload...)) and so may be invoked
+     *        directly, fed to functional::transduce, or driven over a trace.
+     *
+     * @param[in] _args  the payload's values, forwarded.
+     * @return the verdict of the folded word: pass, or consume where a handler
+     *         consumed it.
+     */
     template<typename... Args>
     verdict operator()(
         Args&&... _args
@@ -157,28 +182,39 @@ public:
         return fold(payload);
     }
 
-    // run_one
-    //   folds the snapshotted word over an already-built payload tuple,
-    // stopping early on a consume. Lets a driver reuse a payload it already
-    // holds without rebuilding it.
+    /**
+     * @brief Folds the snapshotted word over an already-built payload tuple,
+     *        stopping early on a consume. Lets a driver reuse a payload it
+     *        already holds without rebuilding it.
+     *
+     * @param[in,out] _payload  the occurrence's payload tuple.
+     * @return the verdict of the folded word.
+     */
     verdict run_one(
         payload_type& _payload
     ) const
     {
         return fold(_payload);
-    };
+    }
 
-    // size
-    //   returns the number of handlers fused into this step.
+    /**
+     * @brief Returns the number of handlers fused into this step.
+     *
+     * @return the count.
+     */
     std::size_t size() const
     {
         return m_word.size();
-    };
+    }
 
 private:
-    // fold
-    //   the shared fold: invoke each snapshotted letter in order over the
-    // payload, stopping on a consume (the left zero).
+    /**
+     * @brief The shared fold: invoke each snapshotted letter in order over the
+     *        payload, stopping on a consume (the left zero).
+     *
+     * @param[in,out] _payload  the occurrence's payload tuple.
+     * @return the verdict of the folded word.
+     */
     verdict fold(
         payload_type& _payload
     ) const
@@ -197,7 +233,7 @@ private:
         }
 
         return outcome;
-    };
+    }
 
     std::vector<std::function<verdict(void*)>> m_word;
 };
@@ -207,6 +243,10 @@ private:
 // 3.  EVENT REGISTRY
 //==============================================================================
 
+
+// 3.1    The registry
+//------------------------------------------------------------------------------
+// 3.1.1
 // DEventRegistry
 //   class: typed handler subscription manager built on top of DEventTable.
 // Provides compile-time verified bind(), typed dispatch() and run(), the
@@ -216,17 +256,19 @@ class DEventRegistry
 {
 public:
     DEventRegistry()
-    {
-    };
+    {}
 
-    // ---- typed registration ----
+    // typed registration
 
-    // bind
-    //   registers a callable as a handler for Event. The callable must be
-    // invocable with the event's payload value domains and return void
-    // (always-pass) or a verdict. Compatibility is verified at compile time
-    // via static_assert.
-    // returns: a DHandlerId handle for later management.
+    /**
+     * @brief Registers a callable as a handler for Event. The callable must be
+     *        invocable with the event's payload value domains and return void
+     *        (always-pass) or a verdict. Compatibility is verified at compile
+     *        time via static_assert.
+     *
+     * @param[in] _fn  the callable, forwarded.
+     * @return a DHandlerId handle for later management.
+     */
     template<typename Event,
              typename Callable>
     DHandlerId bind(
@@ -237,10 +279,9 @@ public:
         using fn_t      = clean_t<Callable>;
 
         // static verification that the callable is a compatible handler
-        static_assert(
-            handler_traits<fn_t, clean_t<Event>>::is_compatible,
-            "Handler must be invocable with the event's payload value "
-            "domains and return void or verdict.");
+        D_STATIC_ASSERT((handler_traits<fn_t, clean_t<Event>>::is_compatible),
+                        "Handler must be invocable with the event's payload "
+                        "value domains and return void or verdict.");
 
         // type-erase the callback: wrap the callable in a shared_ptr for
         // C++11-compatible capture, then cast the void* payload back to the
@@ -254,22 +295,27 @@ public:
                 auto& payload = *static_cast<payload_t*>(_raw);
 
                 return internal::apply_handler(
-                    *fn_ptr, payload,
-                    internal::make_index_sequence<
-                        std::tuple_size<payload_t>::value>{});
+                                     *fn_ptr,
+                                     payload,
+                                     internal::make_index_sequence<
+                                         std::tuple_size<payload_t>::value>{});
             };
 
-        return m_table.insert(key<Event>(), std::move(callback));
+        return m_table.insert(key<Event>(),
+                              std::move(callback));
     }
 
-    // ---- typed dispatch (the inner fold) ----
+    // typed dispatch (the inner fold)
 
-    // dispatch
-    //   evaluates the effective word for Event over one occurrence built
-    // from the given arguments: folds seq over the bucket's enabled entries,
-    // stopping early on a consume.
-    // returns: the enriched (count, verdict) DDispatchResult.
-    template<typename Event,
+    /**
+     * @brief Evaluates the effective word for Event over one occurrence built
+     *        from the given arguments: folds seq over the bucket's enabled
+     *        entries, stopping early on a consume.
+     *
+     * @param[in] _args  the payload's values, forwarded.
+     * @return the enriched (count, verdict) DDispatchResult.
+     */
+    template<typename    Event,
              typename... Args>
     DDispatchResult dispatch(
         Args&&... _args
@@ -282,15 +328,18 @@ public:
         return dispatch_payload<Event>(payload);
     }
 
-    // ---- typed run (the outer fold) ----
+    // typed run (the outer fold)
 
-    // run
-    //   folds dispatch over a homogeneous trace of Event occurrences. Each
-    // element of [_first, _last) must be (convertible to) the event's
-    // payload tuple; it is copied per occurrence so that handlers taking
-    // payload references mutate a per-occurrence copy rather than the source
-    // range. The general heterogeneous trace is the DEventQueue.
-    // returns: the aggregate run_result.
+    /**
+     * @brief Folds dispatch over a homogeneous trace of Event occurrences. Each
+     *        element of [_first, _last) must be (convertible to) the event's
+     *        payload tuple; it is copied per occurrence so that handlers taking
+     *        payload references mutate a per-occurrence copy rather than the
+     *        source range. The general heterogeneous trace is the DEventQueue.
+     *
+     * @param[in] _first  the trace's first occurrence.
+     * @param[in] _last   the trace's end.
+     */
     template<typename Event,
              typename InputIt>
     run_result run(
@@ -323,13 +372,17 @@ public:
         return agg;
     }
 
-    // ---- staging (the fused path) ----
+    // staging (the fused path)
 
-    // compile
-    //   evaluates the static effective word for Event once into a single
-    // closed step (hat-h). Captures a snapshot of the enabled entries (the
-    // mask applied at compile time) so that the returned DFusedStep can drive
-    // a trace as one loop, independently of later registry edits.
+    /**
+     * @brief Evaluates the static effective word for Event once into a single
+     *        closed step (hat-h). Captures a snapshot of the enabled entries
+     *        (the mask applied at compile time) so that the returned DFusedStep
+     *        can drive a trace as one loop, independently of later registry
+     *        edits.
+     *
+     * @return the fused step, independent of later edits to the registry.
+     */
     template<typename Event>
     DFusedStep<Event> compile() const
     {
@@ -352,145 +405,192 @@ public:
         return DFusedStep<Event>(std::move(word));
     }
 
-    // ---- delegated management ----
+    // delegated management
 
-    // unbind
-    //   removes the handler identified by _id.
-    // returns: true if the handler was found and removed.
+    /**
+     * @brief Removes the handler identified by _id.
+     *
+     * @param[in] _id  the handler's id.
+     * @return true if the handler was found and removed.
+     */
     bool unbind(
         DHandlerId _id
     )
     {
         return m_table.remove(_id);
-    };
+    }
 
-    // enable
-    //   enables the handler identified by _id.
-    // returns: true if the handler was found and enabled.
+    /**
+     * @brief Enables the handler identified by _id.
+     *
+     * @param[in] _id  the handler's id.
+     * @return true if the handler was found and enabled.
+     */
     bool enable(
         DHandlerId _id
     )
     {
         return m_table.enable(_id);
-    };
+    }
 
-    // disable
-    //   disables the handler identified by _id.
-    // returns: true if the handler was found and disabled.
+    /**
+     * @brief Disables the handler identified by _id.
+     *
+     * @param[in] _id  the handler's id.
+     * @return true if the handler was found and disabled.
+     */
     bool disable(
         DHandlerId _id
     )
     {
         return m_table.disable(_id);
-    };
+    }
 
-    // is_enabled
-    //   queries whether the handler identified by _id is enabled.
+    /**
+     * @brief Queries whether the handler identified by _id is enabled.
+     *
+     * @param[in] _id  the handler's id.
+     * @return true if the handler exists and is enabled.
+     */
     bool is_enabled(
         DHandlerId _id
     ) const
     {
         return m_table.is_enabled(_id);
-    };
+    }
 
-    // contains
-    //   queries whether the handler identified by _id exists.
+    /**
+     * @brief Queries whether the handler identified by _id exists.
+     *
+     * @param[in] _id  the handler's id.
+     * @return true if a handler with that id exists.
+     */
     bool contains(
         DHandlerId _id
     ) const
     {
         return m_table.contains(_id);
-    };
+    }
 
-    // ---- registry merge ----
+    // registry merge
 
-    // merge
-    //   merges _other into this registry by pointwise concatenation,
-    // re-keying the merged handlers. Realizes rho (+) rho' (identity: the
-    // empty registry).
-    // returns: the number of handlers merged in.
+    /**
+     * @brief Merges _other into this registry by pointwise concatenation,
+     *        re-keying the merged handlers. Realizes rho (+) rho' (identity:
+     *        the empty registry).
+     *
+     * @param[in] _other  the other table, registry or dispatcher, unchanged.
+     * @return the number of handlers merged in.
+     */
     std::size_t merge(
         const DEventRegistry& _other
     )
     {
         return m_table.merge(_other.m_table);
-    };
+    }
 
-    // ---- typed queries ----
+    // typed queries
 
-    // handler_count_for
-    //   returns the number of handlers for a specific event type.
+    /**
+     * @brief Returns the number of handlers for a specific event type.
+     *
+     * @return the count.
+     */
     template<typename Event>
     std::size_t handler_count_for() const
     {
         return m_table.count_for(key<Event>());
     }
 
-    // has_handlers_for
-    //   returns true if at least one handler is registered for the given
-    // event type.
+    /**
+     * @brief Returns true if at least one handler is registered for the given
+     *        event type.
+     *
+     * @return true if a handler is registered for Event.
+     */
     template<typename Event>
     bool has_handlers_for() const
     {
         return m_table.has_entries_for(key<Event>());
     }
 
-    // clear_for
-    //   removes all handlers for a specific event type.
+    /**
+     * @brief Removes all handlers for a specific event type.
+     */
     template<typename Event>
     void clear_for()
     {
         m_table.clear_for(key<Event>());
+
+        return;
     }
 
-    // ---- delegated aggregate queries ----
+    // delegated aggregate queries
 
-    // handler_count
-    //   returns the total number of registered handlers.
+    /**
+     * @brief Returns the total number of registered handlers.
+     *
+     * @return the count.
+     */
     std::size_t handler_count() const
     {
         return m_table.total_count();
-    };
+    }
 
-    // enabled_count
-    //   returns the number of enabled handlers.
+    /**
+     * @brief Returns the number of enabled handlers.
+     *
+     * @return the count.
+     */
     std::size_t enabled_count() const
     {
         return m_table.enabled_count();
-    };
+    }
 
-    // type_count
-    //   returns the number of distinct event types with handlers.
+    /**
+     * @brief Returns the number of distinct event types with handlers.
+     *
+     * @return the count.
+     */
     std::size_t type_count() const
     {
         return m_table.type_key_count();
-    };
+    }
 
-    // clear
-    //   removes all handlers from all events.
+    /**
+     * @brief Removes all handlers from all events.
+     */
     void clear()
     {
         m_table.clear();
-    };
 
-    // ---- table access ----
+        return;
+    }
 
-    // table
-    //   returns a reference to the underlying DEventTable.
+    // table access
+
+    /**
+     * @brief Returns a reference to the underlying DEventTable.
+     *
+     * @return the table.
+     */
     DEventTable& table()
     {
         return m_table;
-    };
+    }
 
     const DEventTable& table() const
     {
         return m_table;
-    };
+    }
 
 private:
-    // key
-    //   returns the canonical erasure key (kappa) for Event, normalized
-    // through clean_t so bind, dispatch, and queries always agree.
+    /**
+     * @brief Returns the canonical erasure key (kappa) for Event, normalized
+     *        through clean_t so bind, dispatch, and queries always agree.
+     *
+     * @return the key.
+     */
     template<typename Event>
     static
     std::size_t key()
@@ -498,10 +598,14 @@ private:
         return internal::type_key<clean_t<Event>>();
     }
 
-    // dispatch_payload
-    //   folds the effective word for Event over an already-built payload
-    // tuple: enabled entries are invoked in order; disabled entries are
-    // masked out (act as skip); a consume cuts off the remainder.
+    /**
+     * @brief Folds the effective word for Event over an already-built payload
+     *        tuple: enabled entries are invoked in order; disabled entries are
+     *        masked out (act as skip); a consume cuts off the remainder.
+     *
+     * @param[in,out] _payload  the occurrence's payload tuple.
+     * @return the count of handlers invoked and the final verdict.
+     */
     template<typename Event>
     DDispatchResult dispatch_payload(
         typename event_traits<clean_t<Event>>::payload_type& _payload
@@ -544,7 +648,7 @@ private:
 
 NS_END  // djinterp
 
-#endif  // floor, for now
+#endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 
 #endif  // DJINTERP_EVENT_REGISTRY_HPP
