@@ -327,7 +327,7 @@ struct is_scoped_enumeration
 // type, not the set of its enumerators.
 D_INLINE
 const char* progress_name(
-    DConcurrencyProgress _p
+    DConcurrencyProgress::value _p
 ) D_NOEXCEPT
 {
     switch (_p)
@@ -344,7 +344,7 @@ const char* progress_name(
 //   function: as progress_name, for the arity coordinate.
 D_INLINE
 const char* arity_name(
-    DConcurrencyArity _a
+    DConcurrencyArity::value _a
 ) D_NOEXCEPT
 {
     switch (_a)
@@ -359,7 +359,7 @@ const char* arity_name(
 //   function: as progress_name, for the iteration coordinate.
 D_INLINE
 const char* iteration_name(
-    DIterationConsistency _i
+    DIterationConsistency::value _i
 ) D_NOEXCEPT
 {
     switch (_i)
@@ -387,7 +387,7 @@ const char* iteration_name(
 //   function: as progress_name, for the reclamation coordinate.
 D_INLINE
 const char* reclamation_name(
-    DReclamationObligation _r
+    DReclamationObligation::value _r
 ) D_NOEXCEPT
 {
     switch (_r)
@@ -411,10 +411,10 @@ const char* reclamation_name(
 // observes it.
 struct mock_signature
 {
-    DConcurrencyProgress   progress;
-    DConcurrencyArity      arity;
-    DIterationConsistency  iteration;
-    DReclamationObligation reclamation;
+    DConcurrencyProgress::value   progress;
+    DConcurrencyArity::value      arity;
+    DIterationConsistency::value  iteration;
+    DReclamationObligation::value reclamation;
 };
 
 // mock_signature_of
@@ -644,7 +644,7 @@ bool tests_progress_switch_covers_every_grade();
 
 bool tests_progress_has_exactly_four_grades();
 
-bool tests_progress_out_of_range_value_falls_through();
+bool tests_progress_every_value_in_range_is_named();
 
 // f.   DConcurrencyArity
 //////////////////////////////////////////
@@ -668,7 +668,7 @@ bool tests_arity_switch_covers_both_arities();
 
 bool tests_arity_has_exactly_two_arities();
 
-bool tests_arity_out_of_range_value_falls_through();
+bool tests_arity_every_value_in_range_is_named();
 
 // g.   DIterationConsistency
 //////////////////////////////////////////
@@ -690,7 +690,7 @@ bool tests_iteration_switch_covers_every_semantics();
 
 bool tests_iteration_has_exactly_three_semantics();
 
-bool tests_iteration_out_of_range_value_falls_through();
+bool tests_iteration_unnamed_value_falls_through();
 
 // h.   DReclamationObligation
 //////////////////////////////////////////
@@ -712,7 +712,7 @@ bool tests_reclamation_switch_covers_every_obligation();
 
 bool tests_reclamation_has_exactly_six_obligations();
 
-bool tests_reclamation_out_of_range_value_falls_through();
+bool tests_reclamation_unnamed_value_falls_through();
 
 bool tests_reclamation_enumerators_do_not_collide_with_the_tags();
 

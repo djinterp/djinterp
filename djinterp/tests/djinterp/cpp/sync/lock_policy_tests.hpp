@@ -149,7 +149,7 @@ bool tests_level_has_the_six_named_values();
 
 bool tests_level_ordering_is_a_strict_hierarchy();
 
-bool tests_level_is_a_scoped_enum_over_int();
+bool tests_level_is_scoped_by_a_struct();
 
 bool tests_the_correctly_spelled_alias_names_the_same_enum();
 

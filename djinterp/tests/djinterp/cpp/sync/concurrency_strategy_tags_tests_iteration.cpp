@@ -35,7 +35,7 @@ namespace
     // the type still name it in full (DIterationConsistency); the shorthand
     // is for the ENUMERATORS, whose comparisons would otherwise carry more
     // qualification than content.
-    using consistency = DIterationConsistency;
+    using consistency = DIterationConsistency::value;
 
     // survives_overlap
     //   trait: a policy keyed on the ITERATION semantics as a non-type
@@ -70,47 +70,54 @@ bool tests_iteration_enumerator_values()
 
 /*
 tests_iteration_is_scoped
-  it is an `enum class`.
+  the semantics is scoped by a struct (decision 3.4): an unscoped enum,
+  `value`, inside DIterationConsistency, so it is usable in C++98.
   Tests the following:
-  - no implicit conversion to int, to its underlying type, or to bool
-  - no implicit conversion from int
+  - DIterationConsistency is a class, the scope, and DIterationConsistency::value an enumeration
+  - no implicit conversion FROM int, so an int cannot pass for one
+  - DIterationConsistency::value converts to int, its underlying type and bool, as an unscoped
+    enum does: the price of C++98 use, which an enum class would not pay
+  - its enumerators are reached only as DIterationConsistency::x, so they collide with no
+    other name in namespace djinterp
 */
 bool tests_iteration_is_scoped()
 {
     using underlying_type =
-        typename std::underlying_type<DIterationConsistency>::type;
+        typename std::underlying_type<DIterationConsistency::value>::type;
 
     D_CONSTEXPR bool scoped =
-        ( is_scoped_enumeration<DIterationConsistency>::value                &&
-          std::is_enum<DIterationConsistency>::value                         &&
-          !std::is_convertible<DIterationConsistency, int>::value            &&
-          !std::is_convertible<DIterationConsistency, underlying_type>::value &&
-          !std::is_convertible<DIterationConsistency, bool>::value           &&
-          !std::is_convertible<int, DIterationConsistency>::value );
+        ( std::is_class<DIterationConsistency>::value                &&
+          std::is_enum<DIterationConsistency::value>::value                         &&
+          std::is_convertible<DIterationConsistency::value, int>::value            &&
+          std::is_convertible<DIterationConsistency::value, underlying_type>::value &&
+          std::is_convertible<DIterationConsistency::value, bool>::value           &&
+          !std::is_convertible<int, DIterationConsistency::value>::value );
 
-    static_assert(scoped, "DIterationConsistency must be a scoped enum");
+    static_assert(scoped, "DIterationConsistency must scope an enum named value");
 
     return scoped;
 }
 
 /*
 tests_iteration_underlying_type
-  the coordinate's representation.
+  the semantics's representation.
   Tests the following:
-  - the underlying type is int, as for the rest of the vocabulary
+  - the underlying type is an integer type. With no fixed base, an unscoped
+    enum's is the implementation's pick (GCC picks unsigned int when every
+    enumerator is non-negative), so the test asks no more than that
 */
 bool tests_iteration_underlying_type()
 {
     using underlying_type =
-        typename std::underlying_type<DIterationConsistency>::type;
+        typename std::underlying_type<DIterationConsistency::value>::type;
 
-    D_CONSTEXPR bool is_int = std::is_same<underlying_type, int>::value;
+    D_CONSTEXPR bool is_int = std::is_integral<underlying_type>::value;
 
     D_CONSTEXPR bool same_as_int =
-        ( (sizeof(DIterationConsistency)  == sizeof(int)) &&
-          (alignof(DIterationConsistency) == alignof(int)) );
+        ( (sizeof(DIterationConsistency::value)  == sizeof(int)) &&
+          (alignof(DIterationConsistency::value) == alignof(int)) );
 
-    static_assert(is_int, "DIterationConsistency must be backed by int");
+    static_assert(is_int, "DIterationConsistency::value must be backed by an integer");
 
     return (is_int && same_as_int);
 }
@@ -291,18 +298,22 @@ bool tests_iteration_has_exactly_three_semantics()
 }
 
 /*
-tests_iteration_out_of_range_value_falls_through
-  a value outside the three names is still a value of the type.
+tests_iteration_unnamed_value_falls_through
+  a value of the type that no enumerator names.
   Tests the following:
-  - casting 5 to the coordinate is well-defined and round-trips unchanged
-  - it falls through the switch to the default arm
+  - an unscoped enum with no fixed base holds the values of the smallest
+    bit-field that fits its enumerators, so 3 is a value of the type here,
+    though no enumerator names it (a cast beyond that range would be
+    undefined behaviour, and is not tested)
+  - such a value round-trips through the cast unchanged
+  - it falls through the switch to the default arm, which is why the default
+    arm exists at all, and it still orders after snapshot
 */
-bool tests_iteration_out_of_range_value_falls_through()
+bool tests_iteration_unnamed_value_falls_through()
 {
-    const consistency unnamed =
-        static_cast<consistency>(5);
+    const consistency unnamed = static_cast<consistency>(3);
 
-    const bool value_survives = (underlying(unnamed) == 5);
+    const bool value_survives = (underlying(unnamed) == 3);
     const bool falls_through  = (iteration_name(unnamed) == nullptr);
     const bool still_ordered  = (unnamed > consistency::snapshot);
 

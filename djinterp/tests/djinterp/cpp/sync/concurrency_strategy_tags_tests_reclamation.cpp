@@ -39,7 +39,7 @@ namespace
     // ABOUT the type still name it in full (DReclamationObligation); the
     // shorthand is for the ENUMERATORS, whose comparisons would otherwise
     // carry more qualification than content.
-    using obligation = DReclamationObligation;
+    using obligation = DReclamationObligation::value;
 
     // sound_for_lock_free_freeing
     //   trait: a policy keyed on the OBLIGATION as a non-type template
@@ -90,26 +90,31 @@ bool tests_reclamation_enumerator_values()
 
 /*
 tests_reclamation_is_scoped
-  it is an `enum class`.
+  the obligation is scoped by a struct (decision 3.4): an unscoped enum,
+  `value`, inside DReclamationObligation, so it is usable in C++98.
   Tests the following:
-  - no implicit conversion to int, to its underlying type, or to bool
-  - no implicit conversion from int
+  - DReclamationObligation is a class, the scope, and DReclamationObligation::value an enumeration
+  - no implicit conversion FROM int, so an int cannot pass for one
+  - DReclamationObligation::value converts to int, its underlying type and bool, as an unscoped
+    enum does: the price of C++98 use, which an enum class would not pay
+  - its enumerators are reached only as DReclamationObligation::x, so they collide with no
+    other name in namespace djinterp
 */
 bool tests_reclamation_is_scoped()
 {
     using underlying_type =
-        typename std::underlying_type<DReclamationObligation>::type;
+        typename std::underlying_type<DReclamationObligation::value>::type;
 
     D_CONSTEXPR bool scoped =
-        ( is_scoped_enumeration<DReclamationObligation>::value                &&
-          std::is_enum<DReclamationObligation>::value                         &&
-          !std::is_convertible<DReclamationObligation, int>::value            &&
-          !std::is_convertible<DReclamationObligation,
-                               underlying_type>::value                        &&
-          !std::is_convertible<DReclamationObligation, bool>::value           &&
-          !std::is_convertible<int, DReclamationObligation>::value );
+        ( std::is_class<DReclamationObligation>::value                &&
+          std::is_enum<DReclamationObligation::value>::value                         &&
+          std::is_convertible<DReclamationObligation::value, int>::value            &&
+          std::is_convertible<DReclamationObligation::value,
+                                underlying_type>::value                        &&
+          std::is_convertible<DReclamationObligation::value, bool>::value           &&
+          !std::is_convertible<int, DReclamationObligation::value>::value );
 
-    static_assert(scoped, "DReclamationObligation must be a scoped enum");
+    static_assert(scoped, "DReclamationObligation must scope an enum named value");
 
     return scoped;
 }
@@ -118,21 +123,22 @@ bool tests_reclamation_is_scoped()
 tests_reclamation_underlying_type
   the obligation's representation.
   Tests the following:
-  - the underlying type is int, as for the rest of the vocabulary
-  - sizeof and alignof match int's - six values do not shrink the type
+  - the underlying type is an integer type. With no fixed base, an unscoped
+    enum's is the implementation's pick (GCC picks unsigned int when every
+    enumerator is non-negative), so the test asks no more than that
 */
 bool tests_reclamation_underlying_type()
 {
     using underlying_type =
-        typename std::underlying_type<DReclamationObligation>::type;
+        typename std::underlying_type<DReclamationObligation::value>::type;
 
-    D_CONSTEXPR bool is_int = std::is_same<underlying_type, int>::value;
+    D_CONSTEXPR bool is_int = std::is_integral<underlying_type>::value;
 
     D_CONSTEXPR bool same_as_int =
-        ( (sizeof(DReclamationObligation)  == sizeof(int)) &&
-          (alignof(DReclamationObligation) == alignof(int)) );
+        ( (sizeof(DReclamationObligation::value)  == sizeof(int)) &&
+          (alignof(DReclamationObligation::value) == alignof(int)) );
 
-    static_assert(is_int, "DReclamationObligation must be backed by int");
+    static_assert(is_int, "DReclamationObligation::value must be backed by an integer");
 
     return (is_int && same_as_int);
 }
@@ -344,18 +350,22 @@ bool tests_reclamation_has_exactly_six_obligations()
 }
 
 /*
-tests_reclamation_out_of_range_value_falls_through
-  a value outside the six names is still a value of the type.
+tests_reclamation_unnamed_value_falls_through
+  a value of the type that no enumerator names.
   Tests the following:
-  - casting 11 to the obligation is well-defined and round-trips unchanged
-  - it falls through the switch to the default arm
+  - an unscoped enum with no fixed base holds the values of the smallest
+    bit-field that fits its enumerators, so 7 is a value of the type here,
+    though no enumerator names it (a cast beyond that range would be
+    undefined behaviour, and is not tested)
+  - such a value round-trips through the cast unchanged
+  - it falls through the switch to the default arm, which is why the default
+    arm exists at all, and it still orders after collector
 */
-bool tests_reclamation_out_of_range_value_falls_through()
+bool tests_reclamation_unnamed_value_falls_through()
 {
-    const obligation unnamed =
-        static_cast<obligation>(11);
+    const obligation unnamed = static_cast<obligation>(7);
 
-    const bool value_survives = (underlying(unnamed) == 11);
+    const bool value_survives = (underlying(unnamed) == 7);
     const bool falls_through  = (reclamation_name(unnamed) == nullptr);
     const bool still_ordered  = (unnamed > obligation::collector);
 
@@ -388,7 +398,7 @@ bool tests_reclamation_enumerators_do_not_collide_with_the_tags()
         ( std::is_enum<
               decltype(obligation::hazard)>::value &&
           std::is_same<decltype(obligation::hazard),
-                       DReclamationObligation>::value );
+                       DReclamationObligation::value>::value );
 
     D_CONSTEXPR bool the_tags_are_untouched =
         ( (sizeof(DHazardStrategyTag) == 1) &&

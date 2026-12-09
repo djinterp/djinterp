@@ -243,8 +243,8 @@ bool tests_detection_is_sfinae_safe()
           !has_strategy_tag<double>::value );
 
     D_CONSTEXPR bool enums_safe =
-        ( !has_strategy_tag<DConcurrencyProgress>::value &&
-          !has_strategy_tag<DReclamationObligation>::value );
+        ( !has_strategy_tag<DConcurrencyProgress::value>::value &&
+          !has_strategy_tag<DReclamationObligation::value>::value );
 
     static_assert(safe, "the probe must be SFINAE-safe for any type");
 

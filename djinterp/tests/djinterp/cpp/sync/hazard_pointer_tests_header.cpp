@@ -118,7 +118,7 @@ tests_header_pulls_its_dependency
 */
 bool tests_header_pulls_its_dependency()
 {
-#if defined(DJINTERP_SYNC_CONCURRENCY_STRATEGY_TAGS_)
+#if defined(DJINTERP_SYNC_CONCURRENCY_STRATEGY_TAGS_HPP)
     const bool has_tags = true;
 #else
     const bool has_tags = false;

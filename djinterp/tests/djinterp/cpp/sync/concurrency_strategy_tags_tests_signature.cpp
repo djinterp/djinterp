@@ -59,18 +59,18 @@ tests_the_four_enums_are_distinct_types
 bool tests_the_four_enums_are_distinct_types()
 {
     D_CONSTEXPR bool distinct =
-        ( !std::is_same<DConcurrencyProgress,
-                        DConcurrencyArity>::value              &&
-          !std::is_same<DConcurrencyProgress,
-                        DIterationConsistency>::value          &&
-          !std::is_same<DConcurrencyProgress,
-                        DReclamationObligation>::value         &&
-          !std::is_same<DConcurrencyArity,
-                        DIterationConsistency>::value          &&
-          !std::is_same<DConcurrencyArity,
-                        DReclamationObligation>::value         &&
-          !std::is_same<DIterationConsistency,
-                        DReclamationObligation>::value );
+        ( !std::is_same<DConcurrencyProgress::value,
+                        DConcurrencyArity::value>::value              &&
+          !std::is_same<DConcurrencyProgress::value,
+                        DIterationConsistency::value>::value          &&
+          !std::is_same<DConcurrencyProgress::value,
+                        DReclamationObligation::value>::value         &&
+          !std::is_same<DConcurrencyArity::value,
+                        DIterationConsistency::value>::value          &&
+          !std::is_same<DConcurrencyArity::value,
+                        DReclamationObligation::value>::value         &&
+          !std::is_same<DIterationConsistency::value,
+                        DReclamationObligation::value>::value );
 
     static_assert(distinct, "the four coordinates must be four types");
 
@@ -89,36 +89,36 @@ tests_the_enums_do_not_interconvert
 bool tests_the_enums_do_not_interconvert()
 {
     D_CONSTEXPR bool progress_holds =
-        ( !std::is_convertible<DConcurrencyProgress,
-                               DConcurrencyArity>::value      &&
-          !std::is_convertible<DConcurrencyProgress,
-                               DIterationConsistency>::value  &&
-          !std::is_convertible<DConcurrencyProgress,
-                               DReclamationObligation>::value );
+        ( !std::is_convertible<DConcurrencyProgress::value,
+                               DConcurrencyArity::value>::value      &&
+          !std::is_convertible<DConcurrencyProgress::value,
+                               DIterationConsistency::value>::value  &&
+          !std::is_convertible<DConcurrencyProgress::value,
+                               DReclamationObligation::value>::value );
 
     D_CONSTEXPR bool arity_holds =
-        ( !std::is_convertible<DConcurrencyArity,
-                               DConcurrencyProgress>::value   &&
-          !std::is_convertible<DConcurrencyArity,
-                               DIterationConsistency>::value  &&
-          !std::is_convertible<DConcurrencyArity,
-                               DReclamationObligation>::value );
+        ( !std::is_convertible<DConcurrencyArity::value,
+                               DConcurrencyProgress::value>::value   &&
+          !std::is_convertible<DConcurrencyArity::value,
+                               DIterationConsistency::value>::value  &&
+          !std::is_convertible<DConcurrencyArity::value,
+                               DReclamationObligation::value>::value );
 
     D_CONSTEXPR bool iteration_holds =
-        ( !std::is_convertible<DIterationConsistency,
-                               DConcurrencyProgress>::value   &&
-          !std::is_convertible<DIterationConsistency,
-                               DConcurrencyArity>::value      &&
-          !std::is_convertible<DIterationConsistency,
-                               DReclamationObligation>::value );
+        ( !std::is_convertible<DIterationConsistency::value,
+                               DConcurrencyProgress::value>::value   &&
+          !std::is_convertible<DIterationConsistency::value,
+                               DConcurrencyArity::value>::value      &&
+          !std::is_convertible<DIterationConsistency::value,
+                               DReclamationObligation::value>::value );
 
     D_CONSTEXPR bool reclamation_holds =
-        ( !std::is_convertible<DReclamationObligation,
-                               DConcurrencyProgress>::value   &&
-          !std::is_convertible<DReclamationObligation,
-                               DConcurrencyArity>::value      &&
-          !std::is_convertible<DReclamationObligation,
-                               DIterationConsistency>::value );
+        ( !std::is_convertible<DReclamationObligation::value,
+                               DConcurrencyProgress::value>::value   &&
+          !std::is_convertible<DReclamationObligation::value,
+                               DConcurrencyArity::value>::value      &&
+          !std::is_convertible<DReclamationObligation::value,
+                               DIterationConsistency::value>::value );
 
     static_assert(progress_holds && arity_holds,
                   "the coordinates must not interconvert");
@@ -183,26 +183,26 @@ tests_the_enums_are_not_arithmetic
 bool tests_the_enums_are_not_arithmetic()
 {
     D_CONSTEXPR bool are_enums =
-        ( std::is_enum<DConcurrencyProgress>::value      &&
-          std::is_enum<DConcurrencyArity>::value         &&
-          std::is_enum<DIterationConsistency>::value     &&
-          std::is_enum<DReclamationObligation>::value );
+        ( std::is_enum<DConcurrencyProgress::value>::value      &&
+          std::is_enum<DConcurrencyArity::value>::value         &&
+          std::is_enum<DIterationConsistency::value>::value     &&
+          std::is_enum<DReclamationObligation::value>::value );
 
     D_CONSTEXPR bool not_arithmetic =
-        ( !std::is_arithmetic<DConcurrencyProgress>::value      &&
-          !std::is_arithmetic<DConcurrencyArity>::value         &&
-          !std::is_arithmetic<DIterationConsistency>::value     &&
-          !std::is_arithmetic<DReclamationObligation>::value    &&
-          !std::is_integral<DConcurrencyProgress>::value        &&
-          !std::is_integral<DConcurrencyArity>::value           &&
-          !std::is_integral<DIterationConsistency>::value       &&
-          !std::is_integral<DReclamationObligation>::value );
+        ( !std::is_arithmetic<DConcurrencyProgress::value>::value      &&
+          !std::is_arithmetic<DConcurrencyArity::value>::value         &&
+          !std::is_arithmetic<DIterationConsistency::value>::value     &&
+          !std::is_arithmetic<DReclamationObligation::value>::value    &&
+          !std::is_integral<DConcurrencyProgress::value>::value        &&
+          !std::is_integral<DConcurrencyArity::value>::value           &&
+          !std::is_integral<DIterationConsistency::value>::value       &&
+          !std::is_integral<DReclamationObligation::value>::value );
 
     D_CONSTEXPR bool no_truth_value =
-        ( !std::is_convertible<DConcurrencyProgress, bool>::value   &&
-          !std::is_convertible<DConcurrencyArity, bool>::value      &&
-          !std::is_convertible<DIterationConsistency, bool>::value  &&
-          !std::is_convertible<DReclamationObligation, bool>::value );
+        ( std::is_convertible<DConcurrencyProgress::value, bool>::value   &&
+          std::is_convertible<DConcurrencyArity::value, bool>::value      &&
+          std::is_convertible<DIterationConsistency::value, bool>::value  &&
+          std::is_convertible<DReclamationObligation::value, bool>::value );
 
     static_assert(are_enums && not_arithmetic && no_truth_value,
                   "a coordinate must be a name, not a number");

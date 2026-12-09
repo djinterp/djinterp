@@ -77,7 +77,7 @@ int main()
               "six ordered levels; a misspelled name with a corrected alias");
     rb.run("it has the six named values (0..5)",           &tests_level_has_the_six_named_values);
     rb.run("the ordering is a strict hierarchy",           &tests_level_ordering_is_a_strict_hierarchy);
-    rb.run("it is a scoped enum over int",                 &tests_level_is_a_scoped_enum_over_int);
+    rb.run("it is an enum scoped by a struct",              &tests_level_is_scoped_by_a_struct);
     rb.run("the corrected alias names the same enum",      &tests_the_correctly_spelled_alias_names_the_same_enum);
     rb.run("a level is usable in a constant expression",   &tests_level_is_usable_in_a_constant_expression);
 

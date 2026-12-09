@@ -443,7 +443,7 @@ bool tests_header_cannot_be_included_first();
 
 bool tests_header_pulls_its_dependencies();
 
-bool tests_header_takes_lock_guard_but_never_uses_it();
+bool tests_header_leaves_lock_guard_out();
 
 bool tests_header_gates_are_commented_out();
 

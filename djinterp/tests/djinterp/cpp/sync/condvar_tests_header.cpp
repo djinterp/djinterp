@@ -124,7 +124,7 @@ bool tests_header_pulls_its_dependencies()
     const bool has_cpp_core = false;
 #endif
 
-#if defined(DJINTERP_)
+#if defined(DJINTERP)
     const bool has_c_core = true;
 #else
     const bool has_c_core = false;

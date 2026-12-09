@@ -104,8 +104,9 @@ bool tests_header_is_self_sufficient()
 tests_header_pulls_in_the_base_lock_policy
   the C policies are layered on the base header's vocabulary.
   Tests the following:
-  - DThreadSafetyLevel (the base enum's alias) is nameable, and the C policies'
-    `level` members are of that type
+  - DThreadSafetyLevel (the base header's correctly spelled name) is
+    nameable, and the C policies' `level` members are of its enum,
+    DThreadSafetyLevel::value
   - so lock_policy_c.hpp genuinely depends on and includes lock_policy.hpp,
     reusing its level enum rather than defining a parallel one
   The C policies deliberately use DThreadSafetyLevel (the CORRECTLY spelled
@@ -116,7 +117,7 @@ bool tests_header_pulls_in_the_base_lock_policy()
 {
     D_CONSTEXPR bool level_is_base_enum =
         std::is_same<
-            decltype(DCExclusive::level), const DThreadSafetyLevel>::value;
+            decltype(DCExclusive::level), const DThreadSafetyLevel::value>::value;
 
     return level_is_base_enum;
 }

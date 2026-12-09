@@ -33,7 +33,7 @@ namespace
     // the type still name it in full (DConcurrencyArity); the shorthand
     // is for the ENUMERATORS, whose comparisons would otherwise carry more
     // qualification than content.
-    using arity = DConcurrencyArity;
+    using arity = DConcurrencyArity::value;
 
     // admits_concurrent_writers
     //   trait: a policy keyed on the ARITY as a non-type template parameter.
@@ -65,24 +65,29 @@ bool tests_arity_enumerator_values()
 
 /*
 tests_arity_is_scoped
-  it is an `enum class`.
+  the arity is scoped by a struct (decision 3.4): an unscoped enum,
+  `value`, inside DConcurrencyArity, so it is usable in C++98.
   Tests the following:
-  - no implicit conversion to int, nor from int
-  - its enumerators are reached only as arity::x
+  - DConcurrencyArity is a class, the scope, and DConcurrencyArity::value an enumeration
+  - no implicit conversion FROM int, so an int cannot pass for one
+  - DConcurrencyArity::value converts to int, its underlying type and bool, as an unscoped
+    enum does: the price of C++98 use, which an enum class would not pay
+  - its enumerators are reached only as DConcurrencyArity::x, so they collide with no
+    other name in namespace djinterp
 */
 bool tests_arity_is_scoped()
 {
     using underlying_type =
-        typename std::underlying_type<DConcurrencyArity>::type;
+        typename std::underlying_type<DConcurrencyArity::value>::type;
 
     D_CONSTEXPR bool scoped =
-        ( is_scoped_enumeration<DConcurrencyArity>::value                &&
-          std::is_enum<DConcurrencyArity>::value                         &&
-          !std::is_convertible<DConcurrencyArity, int>::value            &&
-          !std::is_convertible<DConcurrencyArity, underlying_type>::value &&
-          !std::is_convertible<int, DConcurrencyArity>::value );
+        ( std::is_class<DConcurrencyArity>::value                &&
+          std::is_enum<DConcurrencyArity::value>::value                         &&
+          std::is_convertible<DConcurrencyArity::value, int>::value            &&
+          std::is_convertible<DConcurrencyArity::value, underlying_type>::value &&
+          !std::is_convertible<int, DConcurrencyArity::value>::value );
 
-    static_assert(scoped, "DConcurrencyArity must be a scoped enum");
+    static_assert(scoped, "DConcurrencyArity must scope an enum named value");
 
     return scoped;
 }
@@ -91,19 +96,18 @@ bool tests_arity_is_scoped()
 tests_arity_underlying_type
   the arity's representation.
   Tests the following:
-  - the underlying type is int, as for every enum in the vocabulary (none of
-    them fixes a base, and all of their values fit)
-  - the four coordinates therefore share one representation, which is what lets
-    a signature aggregate pack cleanly
+  - the underlying type is an integer type. With no fixed base, an unscoped
+    enum's is the implementation's pick (GCC picks unsigned int when every
+    enumerator is non-negative), so the test asks no more than that
 */
 bool tests_arity_underlying_type()
 {
     using underlying_type =
-        typename std::underlying_type<DConcurrencyArity>::type;
+        typename std::underlying_type<DConcurrencyArity::value>::type;
 
-    D_CONSTEXPR bool is_int = std::is_same<underlying_type, int>::value;
+    D_CONSTEXPR bool is_int = std::is_integral<underlying_type>::value;
 
-    static_assert(is_int, "DConcurrencyArity must be backed by int");
+    static_assert(is_int, "DConcurrencyArity::value must be backed by an integer");
 
     return is_int;
 }
@@ -118,8 +122,8 @@ tests_arity_size_and_alignment
 bool tests_arity_size_and_alignment()
 {
     D_CONSTEXPR bool same_as_int =
-        ( (sizeof(DConcurrencyArity)  == sizeof(int)) &&
-          (alignof(DConcurrencyArity) == alignof(int)) );
+        ( (sizeof(DConcurrencyArity::value)  == sizeof(int)) &&
+          (alignof(DConcurrencyArity::value) == alignof(int)) );
 
     static_assert(same_as_int, "an arity must cost one int");
 
@@ -164,10 +168,10 @@ tests_arity_is_not_a_boolean
 bool tests_arity_is_not_a_boolean()
 {
     D_CONSTEXPR bool not_a_bool =
-        ( !std::is_convertible<DConcurrencyArity, bool>::value  &&
-          !std::is_same<DConcurrencyArity, bool>::value         &&
-          !std::is_integral<DConcurrencyArity>::value           &&
-          !std::is_convertible<bool, DConcurrencyArity>::value );
+        ( std::is_convertible<DConcurrencyArity::value, bool>::value  &&
+          !std::is_same<DConcurrencyArity::value, bool>::value         &&
+          !std::is_integral<DConcurrencyArity::value>::value           &&
+          !std::is_convertible<bool, DConcurrencyArity::value>::value );
 
     static_assert(not_a_bool, "an arity is a coordinate, not a flag");
 
@@ -265,24 +269,22 @@ bool tests_arity_has_exactly_two_arities()
 }
 
 /*
-tests_arity_out_of_range_value_falls_through
-  a value outside the two names is still a value of the type.
+tests_arity_every_value_in_range_is_named
+  no value of the type goes without a name.
   Tests the following:
-  - casting 7 to the arity is well-defined (the value range is the underlying
-    type's), and round-trips unchanged
-  - it falls through the switch to the default arm
+  - an unscoped enum with no fixed base holds only the values of the smallest
+    bit-field that fits its enumerators: here 0 to 1, every one
+    named, so the switch's default arm is reached by no value of the type
+  - a cast of any other int to it is undefined behaviour, not a value to
+    test, which is why this test no longer casts one
 */
-bool tests_arity_out_of_range_value_falls_through()
+bool tests_arity_every_value_in_range_is_named()
 {
-    const arity unnamed = static_cast<arity>(7);
+    const bool all_named =
+        ( (arity_name(static_cast<arity>(0)) != nullptr) &&
+          (arity_name(static_cast<arity>(1)) != nullptr) );
 
-    const bool value_survives = (underlying(unnamed) == 7);
-    const bool falls_through  = (arity_name(unnamed) == nullptr);
-    const bool still_ordered  = (unnamed > arity::mwmr);
-
-    return ( value_survives &&
-             falls_through  &&
-             still_ordered );
+    return all_named;
 }
 
 

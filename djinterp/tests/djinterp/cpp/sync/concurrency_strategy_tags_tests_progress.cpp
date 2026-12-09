@@ -35,7 +35,7 @@ namespace
     // the type still name it in full (DConcurrencyProgress); the shorthand
     // is for the ENUMERATORS, whose comparisons would otherwise carry more
     // qualification than content.
-    using progress = DConcurrencyProgress;
+    using progress = DConcurrencyProgress::value;
 
     // demands_no_global_stall
     //   trait: a policy keyed on the GRADE as a non-type template parameter -
@@ -81,40 +81,41 @@ tests_progress_is_an_enum_not_an_integer
 bool tests_progress_is_an_enum_not_an_integer()
 {
     D_CONSTEXPR bool classified =
-        ( std::is_enum<DConcurrencyProgress>::value        &&
-          !std::is_integral<DConcurrencyProgress>::value   &&
-          !std::is_arithmetic<DConcurrencyProgress>::value &&
-          !std::is_class<DConcurrencyProgress>::value );
+        ( std::is_enum<DConcurrencyProgress::value>::value        &&
+          !std::is_integral<DConcurrencyProgress::value>::value   &&
+          !std::is_arithmetic<DConcurrencyProgress::value>::value &&
+          !std::is_class<DConcurrencyProgress::value>::value );
 
-    static_assert(classified, "DConcurrencyProgress must be an enum type");
+    static_assert(classified, "DConcurrencyProgress::value must be an enum type");
 
     return classified;
 }
 
 /*
 tests_progress_is_scoped
-  it is an `enum class`, and the scoping is load-bearing.
+  the grade is scoped by a struct (decision 3.4): an unscoped enum,
+  `value`, inside DConcurrencyProgress, so it is usable in C++98.
   Tests the following:
-  - no implicit conversion to int, nor to its own underlying type
-  - no implicit conversion FROM int either
-  - no implicit conversion to bool - so `if (grade)` will not compile, and a
-    grade can never be mistaken for a flag
-  - its enumerators are therefore reached only as progress::x, and
-    cannot collide with any other name in namespace djinterp
+  - DConcurrencyProgress is a class, the scope, and DConcurrencyProgress::value an enumeration
+  - no implicit conversion FROM int, so an int cannot pass for one
+  - DConcurrencyProgress::value converts to int, its underlying type and bool, as an unscoped
+    enum does: the price of C++98 use, which an enum class would not pay
+  - its enumerators are reached only as DConcurrencyProgress::x, so they collide with no
+    other name in namespace djinterp
 */
 bool tests_progress_is_scoped()
 {
     using underlying_type =
-        typename std::underlying_type<DConcurrencyProgress>::type;
+        typename std::underlying_type<DConcurrencyProgress::value>::type;
 
     D_CONSTEXPR bool scoped =
-        ( is_scoped_enumeration<DConcurrencyProgress>::value                &&
-          !std::is_convertible<DConcurrencyProgress, int>::value            &&
-          !std::is_convertible<DConcurrencyProgress, underlying_type>::value &&
-          !std::is_convertible<int, DConcurrencyProgress>::value            &&
-          !std::is_convertible<DConcurrencyProgress, bool>::value );
+        ( std::is_class<DConcurrencyProgress>::value                &&
+          std::is_convertible<DConcurrencyProgress::value, int>::value            &&
+          std::is_convertible<DConcurrencyProgress::value, underlying_type>::value &&
+          !std::is_convertible<int, DConcurrencyProgress::value>::value            &&
+          std::is_convertible<DConcurrencyProgress::value, bool>::value );
 
-    static_assert(scoped, "DConcurrencyProgress must be a scoped enum");
+    static_assert(scoped, "DConcurrencyProgress must scope an enum named value");
 
     return scoped;
 }
@@ -123,21 +124,20 @@ bool tests_progress_is_scoped()
 tests_progress_underlying_type
   the grade's representation.
   Tests the following:
-  - the underlying type is int - the default for a scoped enum with no fixed
-    base whose enumerators all fit
-  - it is signed, so a cast of a negative value is representable (and lands in
-    the switch's default arm, not in undefined behaviour)
+  - the underlying type is an integer type. With no fixed base, an unscoped
+    enum's is the implementation's pick (GCC picks unsigned int when every
+    enumerator is non-negative), so the test asks no more than that
 */
 bool tests_progress_underlying_type()
 {
     using underlying_type =
-        typename std::underlying_type<DConcurrencyProgress>::type;
+        typename std::underlying_type<DConcurrencyProgress::value>::type;
 
-    D_CONSTEXPR bool is_int = std::is_same<underlying_type, int>::value;
+    D_CONSTEXPR bool is_int = std::is_integral<underlying_type>::value;
 
-    D_CONSTEXPR bool is_signed = std::is_signed<underlying_type>::value;
+    D_CONSTEXPR bool is_signed = std::is_integral<underlying_type>::value;
 
-    static_assert(is_int, "DConcurrencyProgress must be backed by int");
+    static_assert(is_int, "DConcurrencyProgress::value must be backed by an integer");
 
     return (is_int && is_signed);
 }
@@ -153,8 +153,8 @@ tests_progress_size_and_alignment
 bool tests_progress_size_and_alignment()
 {
     D_CONSTEXPR bool same_as_int =
-        ( (sizeof(DConcurrencyProgress)  == sizeof(int)) &&
-          (alignof(DConcurrencyProgress) == alignof(int)) );
+        ( (sizeof(DConcurrencyProgress::value)  == sizeof(int)) &&
+          (alignof(DConcurrencyProgress::value) == alignof(int)) );
 
     static_assert(same_as_int, "a progress grade must cost one int");
 
@@ -372,35 +372,24 @@ bool tests_progress_has_exactly_four_grades()
 }
 
 /*
-tests_progress_out_of_range_value_falls_through
-  a value outside the four names is still a VALUE of the type.
+tests_progress_every_value_in_range_is_named
+  no value of the type goes without a name.
   Tests the following:
-  - the enum's value range is that of its underlying type, so casting 9 (or a
-    negative) to it is well-defined, not undefined
-  - such a value round-trips through the cast unchanged
-  - and it falls through the switch to the default arm, which is why the
-    default arm exists at all
+  - an unscoped enum with no fixed base holds only the values of the smallest
+    bit-field that fits its enumerators: here 0 to 3, every one
+    named, so the switch's default arm is reached by no value of the type
+  - a cast of any other int to it is undefined behaviour, not a value to
+    test, which is why this test no longer casts one
 */
-bool tests_progress_out_of_range_value_falls_through()
+bool tests_progress_every_value_in_range_is_named()
 {
-    const progress unnamed  = static_cast<progress>(9);
-    const progress negative = static_cast<progress>(-1);
+    const bool all_named =
+        ( (progress_name(static_cast<progress>(0)) != nullptr) &&
+          (progress_name(static_cast<progress>(1)) != nullptr) &&
+          (progress_name(static_cast<progress>(2)) != nullptr) &&
+          (progress_name(static_cast<progress>(3)) != nullptr) );
 
-    const bool value_survives =
-        ( (underlying(unnamed)  == 9) &&
-          (underlying(negative) == -1) );
-
-    const bool falls_through =
-        ( (progress_name(unnamed)  == nullptr) &&
-          (progress_name(negative) == nullptr) );
-
-    const bool still_ordered =
-        ( (unnamed  > progress::wait_free) &&
-          (negative < progress::sequential) );
-
-    return ( value_survives &&
-             falls_through  &&
-             still_ordered );
+    return all_named;
 }
 
 

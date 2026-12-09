@@ -37,14 +37,14 @@ tests_header_include_guard
   the header's include guard is present, and carries the value the file gives
   it.
   Tests the following:
-  - DJINTERP_SYNC_CONCURRENCY_STRATEGY_TAGS_ is defined after inclusion
+  - DJINTERP_SYNC_CONCURRENCY_STRATEGY_TAGS_HPP is defined after inclusion
   - it is defined to 1 (the codebase's convention), not merely to nothing
 */
 bool tests_header_include_guard()
 {
-#if defined(DJINTERP_SYNC_CONCURRENCY_STRATEGY_TAGS_)
+#if defined(DJINTERP_SYNC_CONCURRENCY_STRATEGY_TAGS_HPP)
     const bool is_defined = true;
-    const bool is_one     = (DJINTERP_SYNC_CONCURRENCY_STRATEGY_TAGS_ == 1);
+    const bool is_one     = (DJINTERP_SYNC_CONCURRENCY_STRATEGY_TAGS_HPP == 1);
 #else
     const bool is_defined = false;
     const bool is_one     = false;
@@ -68,8 +68,8 @@ bool tests_header_is_idempotent()
           (sizeof(DHybridStrategyTag) > 0) );
 
     const bool enums_intact =
-        ( (sizeof(DConcurrencyProgress)   > 0) &&
-          (sizeof(DReclamationObligation) > 0) );
+        ( (sizeof(DConcurrencyProgress::value)   > 0) &&
+          (sizeof(DReclamationObligation::value) > 0) );
 
     return (tags_intact && enums_intact);
 }
@@ -101,7 +101,7 @@ tests_header_pulls_only_the_core
   - including the header alone defines the C++ core's guard
       (DJINTERP_CPP),
     so the header self-supplies the floor its NS_ / D_ macros come from
-  - the C core reached through it (DJINTERP_) is present too
+  - the C core reached through it (DJINTERP) is present too
   - the suite therefore never had to name djinterp.hpp itself
 */
 bool tests_header_pulls_only_the_core()
@@ -112,7 +112,7 @@ bool tests_header_pulls_only_the_core()
     const bool has_cpp_core = false;
 #endif
 
-#if defined(DJINTERP_)
+#if defined(DJINTERP)
     const bool has_c_core = true;
 #else
     const bool has_c_core = false;
@@ -218,14 +218,14 @@ bool tests_entities_live_in_the_djinterp_namespace()
                   "the strategy tags must live directly in namespace djinterp");
 
     D_CONSTEXPR bool enums_are_flat =
-        ( std::is_same<DConcurrencyProgress,
-                       ::djinterp::DConcurrencyProgress>::value   &&
-          std::is_same<DConcurrencyArity,
-                       ::djinterp::DConcurrencyArity>::value      &&
-          std::is_same<DIterationConsistency,
-                       ::djinterp::DIterationConsistency>::value  &&
-          std::is_same<DReclamationObligation,
-                       ::djinterp::DReclamationObligation>::value );
+        ( std::is_same<DConcurrencyProgress::value,
+                       ::djinterp::DConcurrencyProgress::value>::value   &&
+          std::is_same<DConcurrencyArity::value,
+                       ::djinterp::DConcurrencyArity::value>::value      &&
+          std::is_same<DIterationConsistency::value,
+                       ::djinterp::DIterationConsistency::value>::value  &&
+          std::is_same<DReclamationObligation::value,
+                       ::djinterp::DReclamationObligation::value>::value );
 
     static_assert(enums_are_flat,
                   "the signature enums must live directly in namespace "
@@ -253,10 +253,10 @@ bool tests_vocabulary_is_gated_to_cpp11()
     // beneath C++11 at all (see the test header's floor); what section I still
     // owes below the gate is checked by tests_tag_types_are_cpp98_pods.
     const bool vocabulary_present =
-        ( (sizeof(DConcurrencyProgress)   > 0) &&
-          (sizeof(DConcurrencyArity)      > 0) &&
-          (sizeof(DIterationConsistency)  > 0) &&
-          (sizeof(DReclamationObligation) > 0) );
+        ( (sizeof(DConcurrencyProgress::value)   > 0) &&
+          (sizeof(DConcurrencyArity::value)      > 0) &&
+          (sizeof(DIterationConsistency::value)  > 0) &&
+          (sizeof(DReclamationObligation::value) > 0) );
 
     return (gate_is_on && vocabulary_present);
 }

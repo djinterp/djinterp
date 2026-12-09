@@ -30,14 +30,14 @@ tests_header_include_guard
   the header's include guard is present, and carries the value the file gives
   it.
   Tests the following:
-  - DJINTERP_CORE_SYNC_COMMON_ is defined after inclusion
+  - DJINTERP_SYNC_COMMON_HPP is defined after inclusion
   - it is defined to 1
 */
 bool tests_header_include_guard()
 {
-#if defined(DJINTERP_CORE_SYNC_COMMON_)
+#if defined(DJINTERP_SYNC_COMMON_HPP)
     const bool is_defined = true;
-    const bool is_one     = (DJINTERP_CORE_SYNC_COMMON_ == 1);
+    const bool is_one     = (DJINTERP_SYNC_COMMON_HPP == 1);
 #else
     const bool is_defined = false;
     const bool is_one     = false;

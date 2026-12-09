@@ -115,9 +115,8 @@ bool tests_header_cannot_be_included_first()
 tests_header_pulls_its_dependencies
   the four djinterp headers cow.hpp names.
   Tests the following:
-  - lock_policy.hpp, lock_guard.hpp, atomic.hpp and
-    concurrency_strategy_tags.hpp
-    are all present, by their guards
+  - lock_policy.hpp, atomic.hpp and concurrency_strategy_tags.hpp are all
+    present, by their guards
   - and the types they carry are nameable from here: a policy, an
     DAtomicVersion, a strategy tag
   - so a consumer of cow.hpp needs no further djinterp include to name a policy
@@ -131,7 +130,7 @@ bool tests_header_pulls_its_dependencies()
     const bool has_lock_policy = false;
 #endif
 
-#if defined(DJINTERP_SYNC_CONCURRENCY_STRATEGY_TAGS_)
+#if defined(DJINTERP_SYNC_CONCURRENCY_STRATEGY_TAGS_HPP)
     const bool has_tags = true;
 #else
     const bool has_tags = false;
@@ -150,19 +149,17 @@ bool tests_header_pulls_its_dependencies()
 }
 
 /*
-tests_header_takes_lock_guard_but_never_uses_it
-  cow.hpp includes lock_guard.hpp, and then names nothing from it.
+tests_header_leaves_lock_guard_out
+  cow.hpp does not include lock_guard.hpp: it names nothing from it.
   Tests the following:
-  - lock_guard.hpp's types (DScopedReadLock, DScopedWriteLock) arrive through
-    cow.hpp, so the include really did happen
-  - but cow.hpp locks with `typename _Policy::read_lock_type guard(m_mutex);` -
-    the policy's OWN lock type, straight from lock_policy.hpp - and never
-    mentions a scoped_*_lock anywhere
-  An unused include, pinned.  It costs a consumer of cow.hpp a header it did not
-  ask for, and it is the kind of thing that quietly becomes load-bearing when
-  somebody removes it.
+  - lock_guard.hpp's guard is not defined here, so it did not arrive through
+    cow.hpp (nor through this suite's own header)
+  - cow.hpp locks with `typename _Policy::read_lock_type guard(m_mutex);` -
+    the policy's OWN lock type, straight from lock_policy.hpp - so a consumer
+    that wants DScopedReadLock or DScopedWriteLock includes lock_guard.hpp
+    itself
 */
-bool tests_header_takes_lock_guard_but_never_uses_it()
+bool tests_header_leaves_lock_guard_out()
 {
 #if defined(DJINTERP_SYNC_LOCK_GUARD_HPP)
     const bool lock_guard_is_in = true;
@@ -170,12 +167,7 @@ bool tests_header_takes_lock_guard_but_never_uses_it()
     const bool lock_guard_is_in = false;
 #endif
 
-    // the guards it carries are nameable here - the include is real
-    const bool guards_are_nameable =
-        ( (sizeof(DScopedReadLock<DExclusiveLockPolicy>) > 0)  &&
-          (sizeof(DScopedWriteLock<DExclusiveLockPolicy>) > 0) );
-
-    return (lock_guard_is_in && guards_are_nameable);
+    return !lock_guard_is_in;
 }
 
 /*

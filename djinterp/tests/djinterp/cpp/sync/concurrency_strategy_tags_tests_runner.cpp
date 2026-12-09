@@ -116,7 +116,7 @@ int main()
     rb.run("decay first: a reference is not a class", &tests_detection_after_decay);
 
     // - II. DConcurrencyProgress ------------------------------------------
-    rb.module("II. DConcurrencyProgress",
+    rb.module("II. DConcurrencyProgress::value",
               "the progress grade: sequential < blocking < lock_free < wait_free");
     rb.run("the four grades are 0, 1, 2, 3",          &tests_progress_enumerator_values);
     rb.run("an enum -- not an integer",               &tests_progress_is_an_enum_not_an_integer);
@@ -129,10 +129,10 @@ int main()
     rb.run("a compile-time value (and an NTTP)",      &tests_progress_in_constant_expressions);
     rb.run("a switch reaches every grade",            &tests_progress_switch_covers_every_grade);
     rb.run("exactly four grades",                     &tests_progress_has_exactly_four_grades);
-    rb.run("an out-of-range cast falls through",      &tests_progress_out_of_range_value_falls_through);
+    rb.run("every value in range is named",           &tests_progress_every_value_in_range_is_named);
 
     // - II. DConcurrencyArity ---------------------------------------------
-    rb.module("II. DConcurrencyArity",
+    rb.module("II. DConcurrencyArity::value",
               "how many agents may act at once: swmr < mwmr");
     rb.run("swmr is 0, mwmr is 1",                    &tests_arity_enumerator_values);
     rb.run("SCOPED: no conversion in or out",         &tests_arity_is_scoped);
@@ -144,10 +144,10 @@ int main()
     rb.run("a compile-time value (and an NTTP)",      &tests_arity_in_constant_expressions);
     rb.run("a switch reaches both arities",           &tests_arity_switch_covers_both_arities);
     rb.run("exactly two arities",                     &tests_arity_has_exactly_two_arities);
-    rb.run("an out-of-range cast falls through",      &tests_arity_out_of_range_value_falls_through);
+    rb.run("every value in range is named",           &tests_arity_every_value_in_range_is_named);
 
     // - II. DIterationConsistency -----------------------------------------
-    rb.module("II. DIterationConsistency",
+    rb.module("II. DIterationConsistency::value",
               "overlap-semantics: inconsistent < weakly_consistent < snapshot");
     rb.run("the three semantics are 0, 1, 2",         &tests_iteration_enumerator_values);
     rb.run("SCOPED: no conversion in or out",         &tests_iteration_is_scoped);
@@ -158,10 +158,10 @@ int main()
     rb.run("a compile-time value (and an NTTP)",      &tests_iteration_in_constant_expressions);
     rb.run("a switch reaches every semantics",        &tests_iteration_switch_covers_every_semantics);
     rb.run("exactly three semantics",                 &tests_iteration_has_exactly_three_semantics);
-    rb.run("an out-of-range cast falls through",      &tests_iteration_out_of_range_value_falls_through);
+    rb.run("an unnamed value falls through",           &tests_iteration_unnamed_value_falls_through);
 
     // - II. DReclamationObligation ----------------------------------------
-    rb.module("II. DReclamationObligation",
+    rb.module("II. DReclamationObligation::value",
               "what a container owes when a cell is freed while agents run");
     rb.run("the six obligations are 0 through 5",     &tests_reclamation_enumerator_values);
     rb.run("SCOPED: no conversion in or out",         &tests_reclamation_is_scoped);
@@ -172,7 +172,7 @@ int main()
     rb.run("a compile-time value (and an NTTP)",      &tests_reclamation_in_constant_expressions);
     rb.run("a switch reaches every obligation",       &tests_reclamation_switch_covers_every_obligation);
     rb.run("exactly six obligations",                 &tests_reclamation_has_exactly_six_obligations);
-    rb.run("an out-of-range cast falls through",      &tests_reclamation_out_of_range_value_falls_through);
+    rb.run("an unnamed value falls through",           &tests_reclamation_unnamed_value_falls_through);
     rb.run("scoping keeps `hazard` out of djinterp",  &tests_reclamation_enumerators_do_not_collide_with_the_tags);
 
     // - II. the signature vocabulary --------------------------------------
