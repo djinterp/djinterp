@@ -44,7 +44,7 @@
 * path:      /tests/djinterp/modules/math/c/t_tangent.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.09
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 // std
 #include <float.h>   // FLT_MAX, DBL_MAX, LDBL_MAX, LDBL_MANT_DIG
@@ -852,33 +852,33 @@ d_tests_atan2_specials(void)
 static void
 d_tests_overloads(void)
 {
-    D_TESTS_EXPECT( (d_tests_same_f(d_internal_math_tan_pure_dbl(0.25f),
+    D_TESTS_EXPECT( (d_tests_same_f(d_internal_math_tan_pure(0.25f),
                                     d_internal_math_tan_pure_f(0.25f))) &&
-                    (d_tests_same_dbl(d_internal_math_tan_pure_dbl(0.25),
+                    (d_tests_same_dbl(d_internal_math_tan_pure(0.25),
                                       d_internal_math_tan_pure_dbl(0.25))) &&
-                    (d_tests_same_ldbl(d_internal_math_tan_pure_dbl(0.25L),
+                    (d_tests_same_ldbl(d_internal_math_tan_pure(0.25L),
                                        d_internal_math_tan_pure_ldbl(0.25L))) &&
-                    (d_tests_same_f(d_internal_math_atan_pure_dbl(3.0f),
+                    (d_tests_same_f(d_internal_math_atan_pure(3.0f),
                                     d_internal_math_atan_pure_f(3.0f))) &&
-                    (d_tests_same_dbl(d_internal_math_atan_pure_dbl(3.0),
+                    (d_tests_same_dbl(d_internal_math_atan_pure(3.0),
                                       d_internal_math_atan_pure_dbl(3.0))) &&
-                    (d_tests_same_ldbl(d_internal_math_atan_pure_dbl(3.0L),
+                    (d_tests_same_ldbl(d_internal_math_atan_pure(3.0L),
                                        d_internal_math_atan_pure_ldbl(3.0L))) &&
-                    (d_tests_same_dbl(d_math_tan_dbl(0.25), g_tan(0.25))) &&
-                    (d_tests_same_dbl(d_math_atan_dbl(3.0), g_atan(3.0))),
+                    (d_tests_same_dbl(d_math_tan(0.25), g_tan(0.25))) &&
+                    (d_tests_same_dbl(d_math_atan(3.0), g_atan(3.0))),
                     "the C++ overloads are the families' functions", 0);
-    D_TESTS_EXPECT( (d_tests_same_f(d_internal_math_atan2_pure_dbl(1.0f, -3.0f),
+    D_TESTS_EXPECT( (d_tests_same_f(d_internal_math_atan2_pure(1.0f, -3.0f),
                                     d_internal_math_atan2_pure_f(1.0f,
                                                                  -3.0f))) &&
                     (d_tests_same_dbl(
-                         d_internal_math_atan2_pure_dbl(1.0, -3.0),
+                         d_internal_math_atan2_pure(1.0, -3.0),
                          d_internal_math_atan2_pure_dbl(1.0, -3.0))) &&
                     (d_tests_same_ldbl(
-                         d_internal_math_atan2_pure_dbl(1.0L, -3.0L),
+                         d_internal_math_atan2_pure(1.0L, -3.0L),
                          d_internal_math_atan2_pure_ldbl(1.0L, -3.0L))) &&
-                    (d_tests_same_f(d_math_atan2_dbl(1.0f, -3.0f),
+                    (d_tests_same_f(d_math_atan2(1.0f, -3.0f),
                                     g_atan2f(1.0f, -3.0f))) &&
-                    (d_tests_same_dbl(d_math_atan2_dbl(1.0, -3.0),
+                    (d_tests_same_dbl(d_math_atan2(1.0, -3.0),
                                       g_atan2(1.0, -3.0))),
                     "the C++ overloads of atan2", 0);
 

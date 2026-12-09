@@ -30,7 +30,7 @@
 * path:      /tests/djinterp/modules/math/c/t_nearest_integer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.11
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 // std
 #include <float.h>   // FLT_MANT_DIG ... LDBL_MAX
@@ -549,21 +549,21 @@ d_tests_specials(void)
 static void
 d_tests_overloads(void)
 {
-    D_TESTS_EXPECT( (d_tests_same_f(d_internal_math_floor_pure_dbl(-7.5f),
+    D_TESTS_EXPECT( (d_tests_same_f(d_internal_math_floor_pure(-7.5f),
                                     d_internal_math_floor_pure_f(-7.5f))) &&
-                    (d_tests_same_dbl(d_internal_math_ceil_pure_dbl(-7.5),
+                    (d_tests_same_dbl(d_internal_math_ceil_pure(-7.5),
                                       d_internal_math_ceil_pure_dbl(-7.5))) &&
-                    (d_tests_same_ldbl(d_internal_math_trunc_pure_dbl(-7.5L),
+                    (d_tests_same_ldbl(d_internal_math_trunc_pure(-7.5L),
                                      d_internal_math_trunc_pure_ldbl(-7.5L))) &&
-                    (d_tests_same_dbl(d_internal_math_round_pure_dbl(-7.5),
+                    (d_tests_same_dbl(d_internal_math_round_pure(-7.5),
                                       d_internal_math_round_pure_dbl(-7.5))) &&
-                    (d_tests_same_dbl(d_math_floor_dbl(7.5),
+                    (d_tests_same_dbl(d_math_floor(7.5),
                                       d_math_floor_dbl(7.5))) &&
-                    (d_tests_same_f(d_math_ceil_dbl(7.5f),
+                    (d_tests_same_f(d_math_ceil(7.5f),
                                     d_math_ceil_f(7.5f))) &&
-                    (d_tests_same_ldbl(d_math_trunc_dbl(7.5L),
+                    (d_tests_same_ldbl(d_math_trunc(7.5L),
                                        d_math_trunc_ldbl(7.5L))) &&
-                    (d_tests_same_dbl(d_math_round_dbl(7.5),
+                    (d_tests_same_dbl(d_math_round(7.5),
                                       d_math_round_dbl(7.5))),
                     "the C++ overloads are the families' functions", 0);
 

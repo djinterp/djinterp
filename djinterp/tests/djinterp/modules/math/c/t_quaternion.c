@@ -32,7 +32,7 @@
 * path:      /tests/djinterp/modules/math/c/t_quaternion.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.05
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 // std
 #include <float.h>   // LDBL_MANT_DIG, FLT_MAX_EXP
@@ -1624,120 +1624,120 @@ d_tests_overloads_##S(void)                                                    \
     d_internal_quaternion_normalize_pure_##S(ub, b);                           \
     d_quaternion_to_matrix3_##S(m3, a);                                        \
     d_quaternion_to_matrix4_##S(m4, b);                                        \
-    o[0] = d_internal_quaternion_norm_pure_dbl(a);                             \
+    o[0] = d_internal_quaternion_norm_pure(a);                                 \
     w[0] = d_internal_quaternion_norm_pure_##S(a);                             \
-    o[1] = d_quaternion_norm_dbl(b);                                           \
+    o[1] = d_quaternion_norm(b);                                               \
     w[1] = d_quaternion_norm_##S(b);                                           \
     same = same && d_tests_same_##S(o, w, 2u);                                 \
-    d_quaternion_multiply_fast_dbl(o, a, b);                                   \
+    d_quaternion_multiply_fast(o, a, b);                                       \
     d_quaternion_multiply_fast_##S(w, a, b);                                   \
     same = same && d_tests_same_##S(o, w, 4u);                                 \
-    d_quaternion_multiply_dbl(o, a, b);                                        \
+    d_quaternion_multiply(o, a, b);                                            \
     d_quaternion_multiply_##S(w, a, b);                                        \
     same = same && d_tests_same_##S(o, w, 4u);                                 \
-    d_quaternion_conjugate_dbl(o, a);                                          \
+    d_quaternion_conjugate(o, a);                                              \
     d_quaternion_conjugate_##S(w, a);                                          \
     same = same && d_tests_same_##S(o, w, 4u);                                 \
-    d_quaternion_inverse_dbl(o, a);                                            \
+    d_quaternion_inverse(o, a);                                                \
     d_quaternion_inverse_##S(w, a);                                            \
     same = same && d_tests_same_##S(o, w, 4u);                                 \
-    d_quaternion_divide_dbl(o, a, b);                                          \
+    d_quaternion_divide(o, a, b);                                              \
     d_quaternion_divide_##S(w, a, b);                                          \
     same = same && d_tests_same_##S(o, w, 4u);                                 \
-    d_quaternion_left_divide_dbl(o, a, b);                                     \
+    d_quaternion_left_divide(o, a, b);                                         \
     d_quaternion_left_divide_##S(w, a, b);                                     \
     same = same && d_tests_same_##S(o, w, 4u);                                 \
-    d_internal_quaternion_normalize_pure_dbl(o, n);                            \
+    d_internal_quaternion_normalize_pure(o, n);                                \
     d_internal_quaternion_normalize_pure_##S(w, n);                            \
     same = same && d_tests_same_##S(o, w, 4u);                                 \
-    d_quaternion_normalize_dbl(o, n);                                          \
+    d_quaternion_normalize(o, n);                                              \
     d_quaternion_normalize_##S(w, n);                                          \
     same = same && d_tests_same_##S(o, w, 4u);                                 \
-    d_quaternion_normalize_fast_dbl(o, n);                                     \
+    d_quaternion_normalize_fast(o, n);                                         \
     d_quaternion_normalize_fast_##S(w, n);                                     \
     same = same && d_tests_same_##S(o, w, 4u);                                 \
-    d_quaternion_rotate_fast_dbl(o, a, v);                                     \
+    d_quaternion_rotate_fast(o, a, v);                                         \
     d_quaternion_rotate_fast_##S(w, a, v);                                     \
     same = same && d_tests_same_##S(o, w, 3u);                                 \
-    d_quaternion_rotate_dbl(o, a, v);                                          \
+    d_quaternion_rotate(o, a, v);                                              \
     d_quaternion_rotate_##S(w, a, v);                                          \
     same = same && d_tests_same_##S(o, w, 3u);                                 \
-    d_quaternion_to_matrix3_fast_dbl(o, a);                                    \
+    d_quaternion_to_matrix3_fast(o, a);                                        \
     d_quaternion_to_matrix3_fast_##S(w, a);                                    \
     same = same && d_tests_same_##S(o, w, 9u);                                 \
-    d_quaternion_to_matrix3_dbl(o, b);                                         \
+    d_quaternion_to_matrix3(o, b);                                             \
     d_quaternion_to_matrix3_##S(w, b);                                         \
     same = same && d_tests_same_##S(o, w, 9u);                                 \
-    d_quaternion_to_matrix4_fast_dbl(o, a);                                    \
+    d_quaternion_to_matrix4_fast(o, a);                                        \
     d_quaternion_to_matrix4_fast_##S(w, a);                                    \
     same = same && d_tests_same_##S(o, w, 16u);                                \
-    d_quaternion_to_matrix4_dbl(o, b);                                         \
+    d_quaternion_to_matrix4(o, b);                                             \
     d_quaternion_to_matrix4_##S(w, b);                                         \
     same = same && d_tests_same_##S(o, w, 16u);                                \
-    d_internal_quaternion_from_matrix3_pure_dbl(o, m3);                        \
+    d_internal_quaternion_from_matrix3_pure(o, m3);                            \
     d_internal_quaternion_from_matrix3_pure_##S(w, m3);                        \
     same = same && d_tests_same_##S(o, w, 4u);                                 \
-    d_quaternion_from_matrix3_dbl(o, m3);                                      \
+    d_quaternion_from_matrix3(o, m3);                                          \
     d_quaternion_from_matrix3_##S(w, m3);                                      \
     same = same && d_tests_same_##S(o, w, 4u);                                 \
-    d_internal_quaternion_from_matrix4_pure_dbl(o, m4);                        \
+    d_internal_quaternion_from_matrix4_pure(o, m4);                            \
     d_internal_quaternion_from_matrix4_pure_##S(w, m4);                        \
     same = same && d_tests_same_##S(o, w, 4u);                                 \
-    d_quaternion_from_matrix4_dbl(o, m4);                                      \
+    d_quaternion_from_matrix4(o, m4);                                          \
     d_quaternion_from_matrix4_##S(w, m4);                                      \
     same = same && d_tests_same_##S(o, w, 4u);                                 \
-    d_internal_quaternion_from_two_vectors_pure_dbl(o, v, a);                  \
+    d_internal_quaternion_from_two_vectors_pure(o, v, a);                      \
     d_internal_quaternion_from_two_vectors_pure_##S(w, v, a);                  \
     same = same && d_tests_same_##S(o, w, 4u);                                 \
-    d_quaternion_from_two_vectors_dbl(o, a, v);                                \
+    d_quaternion_from_two_vectors(o, a, v);                                    \
     d_quaternion_from_two_vectors_##S(w, a, v);                                \
     same = same && d_tests_same_##S(o, w, 4u);                                 \
-    d_internal_quaternion_from_axis_angle_pure_dbl(o, v, (T)0.75);             \
+    d_internal_quaternion_from_axis_angle_pure(o, v, (T)0.75);                 \
     d_internal_quaternion_from_axis_angle_pure_##S(w, v, (T)0.75);             \
     same = same && d_tests_same_##S(o, w, 4u);                                 \
-    d_quaternion_from_axis_angle_dbl(o, v, (T)-1.5);                           \
+    d_quaternion_from_axis_angle(o, v, (T)-1.5);                               \
     d_quaternion_from_axis_angle_##S(w, v, (T)-1.5);                           \
     same = same && d_tests_same_##S(o, w, 4u);                                 \
-    d_internal_quaternion_from_unit_axis_angle_pure_dbl(o, v, (T)0.75);        \
+    d_internal_quaternion_from_unit_axis_angle_pure(o, v, (T)0.75);            \
     d_internal_quaternion_from_unit_axis_angle_pure_##S(w, v, (T)0.75);        \
     same = same && d_tests_same_##S(o, w, 4u);                                 \
-    d_quaternion_from_unit_axis_angle_dbl(o, v, (T)-1.5);                      \
+    d_quaternion_from_unit_axis_angle(o, v, (T)-1.5);                          \
     d_quaternion_from_unit_axis_angle_##S(w, v, (T)-1.5);                      \
     same = same && d_tests_same_##S(o, w, 4u);                                 \
-    d_internal_quaternion_nlerp_pure_dbl(o, ua, ub, (T)0.375);                 \
+    d_internal_quaternion_nlerp_pure(o, ua, ub, (T)0.375);                     \
     d_internal_quaternion_nlerp_pure_##S(w, ua, ub, (T)0.375);                 \
     same = same && d_tests_same_##S(o, w, 4u);                                 \
-    d_quaternion_nlerp_dbl(o, ub, ua, (T)0.625);                               \
+    d_quaternion_nlerp(o, ub, ua, (T)0.625);                                   \
     d_quaternion_nlerp_##S(w, ub, ua, (T)0.625);                               \
     same = same && d_tests_same_##S(o, w, 4u);                                 \
-    d_internal_quaternion_slerp_pure_dbl(o, ua, ub, (T)0.375);                 \
+    d_internal_quaternion_slerp_pure(o, ua, ub, (T)0.375);                     \
     d_internal_quaternion_slerp_pure_##S(w, ua, ub, (T)0.375);                 \
     same = same && d_tests_same_##S(o, w, 4u);                                 \
-    d_quaternion_slerp_dbl(o, ub, ua, (T)0.625);                               \
+    d_quaternion_slerp(o, ub, ua, (T)0.625);                                   \
     d_quaternion_slerp_##S(w, ub, ua, (T)0.625);                               \
     same = same && d_tests_same_##S(o, w, 4u);                                 \
-    d_internal_quaternion_exp_pure_dbl(o, a);                                  \
+    d_internal_quaternion_exp_pure(o, a);                                      \
     d_internal_quaternion_exp_pure_##S(w, a);                                  \
     same = same && d_tests_same_##S(o, w, 4u);                                 \
-    d_quaternion_exp_dbl(o, b);                                                \
+    d_quaternion_exp(o, b);                                                    \
     d_quaternion_exp_##S(w, b);                                                \
     same = same && d_tests_same_##S(o, w, 4u);                                 \
-    d_internal_quaternion_log_pure_dbl(o, a);                                  \
+    d_internal_quaternion_log_pure(o, a);                                      \
     d_internal_quaternion_log_pure_##S(w, a);                                  \
     same = same && d_tests_same_##S(o, w, 4u);                                 \
-    d_quaternion_log_dbl(o, b);                                                \
+    d_quaternion_log(o, b);                                                    \
     d_quaternion_log_##S(w, b);                                                \
     same = same && d_tests_same_##S(o, w, 4u);                                 \
-    d_internal_quaternion_sqrt_pure_dbl(o, a);                                 \
+    d_internal_quaternion_sqrt_pure(o, a);                                     \
     d_internal_quaternion_sqrt_pure_##S(w, a);                                 \
     same = same && d_tests_same_##S(o, w, 4u);                                 \
-    d_quaternion_sqrt_dbl(o, b);                                               \
+    d_quaternion_sqrt(o, b);                                                   \
     d_quaternion_sqrt_##S(w, b);                                               \
     same = same && d_tests_same_##S(o, w, 4u);                                 \
-    d_internal_quaternion_pow_pure_dbl(o, a, (T)2.5);                          \
+    d_internal_quaternion_pow_pure(o, a, (T)2.5);                              \
     d_internal_quaternion_pow_pure_##S(w, a, (T)2.5);                          \
     same = same && d_tests_same_##S(o, w, 4u);                                 \
-    d_quaternion_pow_dbl(o, b, (T)-1.5);                                       \
+    d_quaternion_pow(o, b, (T)-1.5);                                           \
     d_quaternion_pow_##S(w, b, (T)-1.5);                                       \
     same = same && d_tests_same_##S(o, w, 4u);                                 \
     D_TESTS_EXPECT(same, #S " the C++ overloads are the family's functions");  \

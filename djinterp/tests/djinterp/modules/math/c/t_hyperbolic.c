@@ -49,7 +49,7 @@
 * path:      /tests/djinterp/modules/math/c/t_hyperbolic.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.09
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 // std
 #include <float.h>   // FLT_MAX, DBL_MAX, LDBL_MAX, LDBL_MANT_DIG
@@ -1098,40 +1098,40 @@ d_tests_inverse_specials(void)
 static void
 d_tests_overloads(void)
 {
-    D_TESTS_EXPECT( (d_tests_same_f(d_internal_math_sinh_pure_dbl(0.75f),
+    D_TESTS_EXPECT( (d_tests_same_f(d_internal_math_sinh_pure(0.75f),
                                     d_internal_math_sinh_pure_f(0.75f))) &&
-                    (d_tests_same_dbl(d_internal_math_sinh_pure_dbl(0.75),
+                    (d_tests_same_dbl(d_internal_math_sinh_pure(0.75),
                                       d_internal_math_sinh_pure_dbl(0.75))) &&
-                    (d_tests_same_ldbl(d_internal_math_sinh_pure_dbl(0.75L),
+                    (d_tests_same_ldbl(d_internal_math_sinh_pure(0.75L),
                                      d_internal_math_sinh_pure_ldbl(0.75L))) &&
-                    (d_tests_same_f(d_internal_math_cosh_pure_dbl(3.0f),
+                    (d_tests_same_f(d_internal_math_cosh_pure(3.0f),
                                     d_internal_math_cosh_pure_f(3.0f))) &&
-                    (d_tests_same_dbl(d_internal_math_cosh_pure_dbl(3.0),
+                    (d_tests_same_dbl(d_internal_math_cosh_pure(3.0),
                                       d_internal_math_cosh_pure_dbl(3.0))) &&
-                    (d_tests_same_ldbl(d_internal_math_cosh_pure_dbl(3.0L),
+                    (d_tests_same_ldbl(d_internal_math_cosh_pure(3.0L),
                                        d_internal_math_cosh_pure_ldbl(3.0L))) &&
-                    (d_tests_same_f(d_internal_math_tanh_pure_dbl(-0.25f),
+                    (d_tests_same_f(d_internal_math_tanh_pure(-0.25f),
                                     d_internal_math_tanh_pure_f(-0.25f))) &&
-                    (d_tests_same_dbl(d_internal_math_tanh_pure_dbl(-0.25),
+                    (d_tests_same_dbl(d_internal_math_tanh_pure(-0.25),
                                       d_internal_math_tanh_pure_dbl(-0.25))) &&
-                    (d_tests_same_ldbl(d_internal_math_tanh_pure_dbl(-0.25L),
+                    (d_tests_same_ldbl(d_internal_math_tanh_pure(-0.25L),
                                      d_internal_math_tanh_pure_ldbl(-0.25L))) &&
-                    (d_tests_same_dbl(d_math_sinh_dbl(0.75), g_sinh(0.75))) &&
-                    (d_tests_same_dbl(d_math_cosh_dbl(3.0), g_cosh(3.0))) &&
-                    (d_tests_same_f(d_math_tanh_dbl(-0.25f), g_tanhf(-0.25f))),
+                    (d_tests_same_dbl(d_math_sinh(0.75), g_sinh(0.75))) &&
+                    (d_tests_same_dbl(d_math_cosh(3.0), g_cosh(3.0))) &&
+                    (d_tests_same_f(d_math_tanh(-0.25f), g_tanhf(-0.25f))),
                     "the C++ overloads are the families' functions", 0);
-    D_TESTS_EXPECT( (d_tests_same_f(d_internal_math_asinh_pure_dbl(0.75f),
+    D_TESTS_EXPECT( (d_tests_same_f(d_internal_math_asinh_pure(0.75f),
                                     d_internal_math_asinh_pure_f(0.75f))) &&
-                    (d_tests_same_dbl(d_internal_math_acosh_pure_dbl(3.0),
+                    (d_tests_same_dbl(d_internal_math_acosh_pure(3.0),
                                       d_internal_math_acosh_pure_dbl(3.0))) &&
                     (d_tests_same_ldbl(
-                         d_internal_math_atanh_pure_dbl(-0.25L),
+                         d_internal_math_atanh_pure(-0.25L),
                          d_internal_math_atanh_pure_ldbl(-0.25L))) &&
-                    (d_tests_same_dbl(d_math_asinh_dbl(0.75),
+                    (d_tests_same_dbl(d_math_asinh(0.75),
                                       d_math_asinh_dbl(0.75))) &&
-                    (d_tests_same_f(d_math_acosh_dbl(3.0f),
+                    (d_tests_same_f(d_math_acosh(3.0f),
                                     d_math_acosh_f(3.0f))) &&
-                    (d_tests_same_ldbl(d_math_atanh_dbl(-0.25L),
+                    (d_tests_same_ldbl(d_math_atanh(-0.25L),
                                        d_math_atanh_ldbl(-0.25L))),
                     "the C++ overloads of asinh, acosh and atanh", 0);
 

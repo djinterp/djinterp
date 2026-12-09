@@ -150,6 +150,11 @@ SECTIONS = {
     "circular.h": (
         "Include it from C or C++. d_math_reduce_half_pi_dbl gives x's "
         "quadrant and its remainder by pi/2 as a dj_math_dd pair (dd.h); "
+        "d_math_reduce_half_pi_cody_waite_dbl and "
+        "d_math_reduce_half_pi_payne_hanek_dbl the same by one path alone, "
+        "d_math_reduce_half_pi_fixed_dbl r in fixed point and as three "
+        "doubles, a dj_math_reduction_dbl, and d_math_reduce_half_pi_with_dbl "
+        "r by the path and precision a dj_math_reduction_options_dbl names; "
         "d_math_wrap_pi_dbl and d_math_wrap_two_pi_dbl give x's angle in "
         "[-pi, pi] and [0, 2 pi), d_math_wrap_180_dbl and d_math_wrap_360_dbl "
         "in (-180, 180] and [0, 360); d_math_sin_c_dbl and d_math_cos_c_dbl give "
@@ -157,15 +162,27 @@ SECTIONS = {
         "reduction, and d_math_sin_dbl and d_math_cos_dbl are they. Double alone: "
         "the double family's work in 6a (S511, chunk 71); the float and "
         "long double sine and cosine stay in elementary.h.",
-        "None: each function has one body, and its path is the argument's, "
-        "not the caller's; the bits are the same either way. sin and cos "
-        "call sin_c and cos_c (ruling 12) but where math_common.h's "
-        "D_CFG_MATH_LIBRARY is 1, where they call the C library's.",
-        PURE + " Where double is evaluated wider than double, a 32-bit "
-        "x87, d_math_reduce_half_pi_dbl needs -msse2 -mfpmath=sse, the wraps "
-        "and sin_c and cos_c take their fixed path, which gives the same "
-        "bits, and sin and cos call the C library's "
-        "(math_common.h's D_MATH_DBL_EVAL_WIDE)."),
+        "d_math_reduce_half_pi_with_dbl takes its path and precision at run "
+        "time, by values of cfg_circular.h, whatever the knobs say (S564). "
+        "Elsewhere each function has one body, and its path is the build's "
+        "(CONFIGURATION); the wraps', the sine's and the cosine's bits are "
+        "the same at every setting. sin and cos call sin_c and cos_c (ruling "
+        "12) but where math_common.h's D_CFG_MATH_LIBRARY is 1, where they "
+        "call the C library's.",
+        "Four knobs of cfg_circular.h (S563): D_CFG_MATH_REDUCE_PATH, the "
+        "automatic path by default, Cody and Waite's way below "
+        "D_CFG_MATH_REDUCE_PAIR_LIMIT, 2^31, and Payne and Hanek's in doubles "
+        "past it, the sine reducing in three parts below "
+        "D_CFG_MATH_REDUCE_NEAR_LIMIT, 2^20, first; or Payne and Hanek's, or "
+        "the fixed path, at every x; and D_CFG_MATH_SINCOS_FIRST_PHASE, 1, or "
+        "0 for the sine's and cosine's last phase alone. It compiles as C, "
+        "and as C++ from ISO strict C++98; its functions are constant "
+        "expressions from C++14 (math_common.h's D_MATH_FN). Where "
+        "double is evaluated wider than double, a 32-bit x87, "
+        "d_math_reduce_half_pi_dbl and its forms in doubles need -msse2 "
+        "-mfpmath=sse, d_math_reduce_half_pi_fixed_dbl, the wraps and sin_c "
+        "and cos_c take their fixed path, which gives the same bits, and sin "
+        "and cos call the C library's (math_common.h's D_MATH_DBL_EVAL_WIDE)."),
     "scalar.h": (
         "Include it from C or C++. d_math_abs_dbl, _copysign and _is_finite, "
         "d_math_min_dbl and _max, IEEE 754-2019's minimum and maximum, "

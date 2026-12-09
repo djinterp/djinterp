@@ -292,18 +292,22 @@ C library's, by a knob of the build or an argument at run time (chunk
 (<code>37afdd7f</code>). Step 55 is begun (chunk 69): the double
 reduction by pi/2, its r a pair within 2^-102 at every finite x, and an
 angle wrapped into one turn, correctly rounded, in radians and degrees,
-which a search that leaves out no double proves (chunk 75). The double
-family's names carried no <code>_d_</code> (chunk 70); every family's
-names end in their family's tag, <code>_f</code>, <code>_dbl</code> or
-<code>_ldbl</code>, the module's words whole (chunk 72); each function
-has one name, its body ours or the C library's by the knob
-<code>D_CFG_MATH_LIBRARY</code> where it has two (chunk 73). The double
-sine and cosine are correctly rounded at every finite x, in two phases
-with proven bounds, and the plain sin and cos are they; the reduction's
-far path is six times faster (chunk 71). <code>reify</code> (chunk 59)
-makes a compile-time expression a term of the run-time language, which
-prints, simplifies and evaluates it by name. Linear algebra has an
-opt-in lazy type from C++11 (chunk 60), each element the eager bits.</p>
+which a search that leaves out no double proves (chunk 75); each of its
+paths is public by name, the build's knobs choose the one the reduction,
+the wraps and the sine take, and a caller may ask at run time for a path
+and a precision, a pair, three doubles or the fixed form (chunk 76). The
+double family's names carried no <code>_d_</code> (chunk 70); every
+family's names end in their family's tag, <code>_f</code>,
+<code>_dbl</code> or <code>_ldbl</code>, the module's words whole (chunk
+72); each function has one name, its body ours or the C library's by the
+knob <code>D_CFG_MATH_LIBRARY</code> where it has two (chunk 73). The
+double sine and cosine are correctly rounded at every finite x, in two
+phases with proven bounds, and the plain sin and cos are they; the
+reduction's far path is six times faster (chunk 71). <code>reify</code>
+(chunk 59) makes a compile-time expression a term of the run-time
+language, which prints, simplifies and evaluates it by name. Linear
+algebra has an opt-in lazy type from C++11 (chunk 60), each element the
+eager bits.</p>
 <p>The framework's shared expression core,
 <code>parse/expression/</code>, has a term type, folds, a parser, a
 renderer and a compile-time term. P0 (chunk 27) fixed what stopped each
@@ -1884,8 +1888,14 @@ of one name with two bodies, in chunk 74 (S554, S555); then the wraps'
 hardest angles found by a search that leaves out no double in chunk 75,
 as the owner ruled (S513, S533): the nearest 2^-116.99 from a midpoint,
 the fixed path's error 104 bits below it, and the sine's and cosine's
-margin, from the published searches, 15 bits (S558 to S561); next the
-reduction's options in 76 (S531, S532), and the Stumpff functions in 77
+margin, from the published searches, 15 bits (S558 to S561); then the
+reduction's options in chunk 76, as S531 and S532 proposed: each path
+public by name, <code>cfg_circular.h</code>'s knobs choosing the path of
+the reduction, the wraps and the sine, every setting keeping each bound
+(S563), and <code>d_math_reduce_half_pi_with_dbl</code> taking a path
+and a precision at run time, the pair, three doubles within 2^-158 or
+the fixed form within 3.08 units of 2^-224 (S564), the reduction's bits
+the same in a build that fuses (S570); next the Stumpff functions in 77
 (S522), the tangent after them (S529). The plan for the slow functions
 (S523) goes with step 55 and after it: the float and double
 <code>_c</code> forms in double arithmetic as exp and log are, the exact
@@ -2093,8 +2103,11 @@ words of one name with two bodies, cut on main after the module move of
 2026.12.03 (S554 to S557), which stand by his rulings of 2026.12.04 at
 08:59, each as recommended; and chunk 75, as he ruled S513, found the
 wraps' hardest angles by a search that leaves out no double, and the
-sine's and cosine's margin in the published searches (S558 to S562). The
-work rulings 12 to 15 make is Phase 9, below, in ruling 15's order. The
+sine's and cosine's margin in the published searches (S558 to S562); and
+chunk 76, as S531 and S532 proposed, made each path of the reduction
+public, its path the build's knobs' and its precision the caller's at
+run time, its bits the same in every build (S563 to S571). The work
+rulings 12 to 15 make is Phase 9, below, in ruling 15's order. The
 outstanding decisions of <code>decisions.html</code>, its section 1, by
 group and urgency, and the suggestions of <code>comparison.html</code>'s
 section 9 are the owner's to take or leave before then.</p>

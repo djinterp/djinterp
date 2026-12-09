@@ -22,6 +22,18 @@
 *   - at a million random arguments below 2^40 and two hundred thousand over
 *     the whole range, each wrap the fixed path's value, bit for bit; below
 *     2^31, the reduction's two paths within 2^-101 of each other;
+*   - each path by name and each precision at every argument of
+*     math_tests_reduce_refs.h, r to 232 bits (S563 to S566): Cody and
+*     Waite's pair within 2^-103 below 2^31 and NaN from it, Payne and
+*     Hanek's within 2^-102, the fixed path's word[] within 3.08 units of
+*     2^-224 and its three parts within 2^-158, its pair within 2^-105, the
+*     quadrant and sign the reference's; reduce_half_pi_with's options each
+*     the paths' bits, word[] 0 but for the fixed precision; and, at two
+*     hundred thousand random arguments, reduce_half_pi and the sine's
+*     first phase reducing by the path cfg_circular.h's knobs name, which
+*     tools/knobs_c76.sh sets in turn; and the same bits in every build,
+*     one that fuses a multiply and an add among them (S570), at a half,
+*     where Cody and Waite's k is the integer nearest x inv, and past 2^31;
 *   - wrap_180 and wrap_360 against the C library's remainder and fmod,
 *     which are exact, at a million random arguments and the edges (S514);
 *   - the specials: NaN and the infinities give NaN, a zero's sign is kept,
@@ -44,9 +56,10 @@
 *     cos x is 1.
 *   Where double is evaluated wider than double, a 32-bit x87, the wraps
 * and the sine take their fixed path alone, which must give the same bits,
-* and reduce_half_pi refuses to compile: its checks, the pair path's and the
-* first phase's are skipped, and the harness says so; there the plain sin
-* and cos remain the C library's.
+* and reduce_half_pi and its forms in doubles refuse to compile: their
+* checks, the pair path's and the first phase's are skipped, and the
+* harness says so, reduce_half_pi_fixed's kept; there the plain sin and cos
+* remain the C library's.
 *
 *   Compiled as C++ from C++14, it checks that every function is a constant
 * expression with the bits it has at run time, through each path. It needs
@@ -77,6 +90,7 @@
 // tests
 #include "./math_tests_circular_refs.h"  // g_ref_circular_random ... _edges
 #include "./math_tests_random.h"         // d_tests_seed, d_tests_top ...
+#include "./math_tests_reduce_refs.h"    // g_ref_reduce
 #include "./math_tests_sincos_refs.h"    // g_ref_sincos_random ... _edges
 #include "./math_tests_wrap_refs.h"      // g_ref_wrap_hardest
 
@@ -457,6 +471,764 @@ d_tests_reduce_paths(
     return;
 }
 #endif  // !D_MATH_DBL_EVAL_WIDE
+
+// dj_tests_units
+//   struct: a value in units of 2^-224, below 2^224 units in magnitude: the
+// magnitude in seven words of 32 bits, the lowest first, each held exactly
+// in a double, and the sign.
+struct dj_tests_units
+{
+    double w[7];
+    bool   negative;
+};
+
+// d_tests_units_of_words
+//   seven words of 32 bits, the lowest first, of sign _negative.
+static struct dj_tests_units
+d_tests_units_of_words(
+    const unsigned long* _words,
+    bool                 _negative
+)
+{
+    struct dj_tests_units u;
+    int i = 0;
+
+    for (i = 0; i < 7; ++i)
+    {
+        u.w[i] = (double)_words[i];
+    }
+
+    u.negative = _negative;
+
+    return u;
+}
+
+// d_tests_units_of
+//   _x 2^224, rounded toward 0, |_x| < 1: each word peeled from the top,
+// each step exact.
+static struct dj_tests_units
+d_tests_units_of(
+    double _x
+)
+{
+    struct dj_tests_units u;
+    double y = (_x < 0.0) ? -_x : _x;
+    int    i = 0;
+
+    for (i = 6; i >= 0; --i)
+    {
+        y      *= 4294967296.0;
+        u.w[i]  = floor(y);
+        y      -= u.w[i];
+    }
+
+    u.negative = (_x < 0.0);
+
+    return u;
+}
+
+// d_tests_units_less
+//   whether |_a| < |_b|.
+static bool
+d_tests_units_less(
+    struct dj_tests_units _a,
+    struct dj_tests_units _b
+)
+{
+    int i = 0;
+
+    for (i = 6; i >= 0; --i)
+    {
+        if (_a.w[i] != _b.w[i])
+        {
+            return _a.w[i] < _b.w[i];
+        }
+    }
+
+    return false;
+}
+
+// d_tests_units_add
+//   _a + _b, exactly, the sum below 2^224 units in magnitude.
+static struct dj_tests_units
+d_tests_units_add(
+    struct dj_tests_units _a,
+    struct dj_tests_units _b
+)
+{
+    struct dj_tests_units s;
+    double carry = 0.0;
+    int    i     = 0;
+
+    if (_a.negative == _b.negative)
+    {
+        for (i = 0; i < 7; ++i)
+        {
+            const double t = (_a.w[i] + _b.w[i]) + carry;
+
+            carry  = (t >= 4294967296.0) ? 1.0 : 0.0;
+            s.w[i] = t - (carry * 4294967296.0);
+        }
+
+        s.negative = _a.negative;
+
+        return s;
+    }
+
+    {
+        // the larger magnitude less the smaller, of the larger's sign
+        const bool                  swap = d_tests_units_less(_a, _b);
+        const struct dj_tests_units hi   = swap ? _b : _a;
+        const struct dj_tests_units lo   = swap ? _a : _b;
+
+        for (i = 0; i < 7; ++i)
+        {
+            const double t = (hi.w[i] - lo.w[i]) - carry;
+
+            carry  = (t < 0.0) ? 1.0 : 0.0;
+            s.w[i] = t + (carry * 4294967296.0);
+        }
+
+        s.negative = hi.negative;
+    }
+
+    return s;
+}
+
+// d_tests_units_value
+//   _a as a double, in units: near enough for a bound.
+static double
+d_tests_units_value(
+    struct dj_tests_units _a
+)
+{
+    double v = 0.0;
+    int    i = 0;
+
+    for (i = 6; i >= 0; --i)
+    {
+        v = (v * 4294967296.0) + _a.w[i];
+    }
+
+    return _a.negative ? -v : v;
+}
+
+// d_tests_units_off
+//   in units of 2^-224, how far the sum of _parts lies from a reference's
+// r, |r| 2^224 = word + frac / 256, of the reference's sign: each part
+// rounded toward 0 to a unit where it has bits below one, so a part that is
+// not a multiple of 2^-224 adds less than a unit.
+static double
+d_tests_units_off(
+    const double*                      _parts,
+    int                                _count,
+    const struct dj_tests_reduce_ref*  _ref
+)
+{
+    struct dj_tests_units s = d_tests_units_of(_parts[0]);
+    struct dj_tests_units r =
+        d_tests_units_of_words(_ref->word, _ref->negative == 0);
+    int i = 0;
+
+    // r here is -(the reference's word), so that s + r is s less the word
+    for (i = 1; i < _count; ++i)
+    {
+        s = d_tests_units_add(s, d_tests_units_of(_parts[i]));
+    }
+
+    s = d_tests_units_add(s, r);
+
+    return d_tests_units_value(s) -
+           ( ((_ref->negative != 0) ? -1.0 : 1.0) *
+             ((double)_ref->frac / 256.0) );
+}
+
+// d_tests_units_r
+//   |r| 2^224 of a reference, near enough for a bound.
+static double
+d_tests_units_r(
+    const struct dj_tests_reduce_ref* _ref
+)
+{
+    return d_tests_units_value(d_tests_units_of_words(_ref->word, false)) +
+           ((double)_ref->frac / 256.0);
+}
+
+// d_tests_reduction_is_nan
+//   whether a reduction's result is NaN with quadrant 0 and word[] 0.
+static bool
+d_tests_reduction_is_nan(
+    struct dj_math_reduction_dbl _r
+)
+{
+    int i = 0;
+
+    for (i = 0; i < 7; ++i)
+    {
+        if (_r.word[i] != 0ul)
+        {
+            return false;
+        }
+    }
+
+    return isnan(_r.part[0]) && (_r.quadrant == 0);
+}
+
+// d_tests_reduce_fixed
+//   reduce_half_pi_fixed at every reference of math_tests_reduce_refs.h
+// (S566): its quadrant and sign the reference's, word[] within 3.08 units of
+// 2^-224 of |r| 2^224, x's own fixed form, rounded down, up to pi/4's double;
+// its three parts each at most half an ulp of the one before and within
+// 2^-158 of r, relatively, and x itself up to pi/4's double. It compiles,
+// and gives these, where double is evaluated wider than double too.
+static void
+d_tests_reduce_fixed(void)
+{
+    const size_t count = D_TESTS_COUNT(g_ref_reduce);
+    double       worst = 0.0;
+    double       rel   = 0.0;
+    size_t       i     = 0;
+
+    for (i = 0; i < count; ++i)
+    {
+        const struct dj_tests_reduce_ref* ref = &g_ref_reduce[i];
+        // stored, so that no compiler sees x and folds the work
+        volatile double x_v = d_tests_value(&ref->x);
+        const double    x   = x_v;
+        const double    ax  = (x < 0.0) ? -x : x;
+        const struct dj_math_reduction_dbl f =
+            d_math_reduce_half_pi_fixed_dbl(x);
+        const struct dj_tests_units fw =
+            d_tests_units_of_words(f.word, f.negative);
+        const double* p  = f.part;
+        const double  ur = d_tests_units_r(ref);
+        const double  dw = d_tests_units_value(
+                               d_tests_units_add(
+                                   fw, d_tests_units_of_words(
+                                           ref->word, ref->negative == 0))) -
+                           ( ((ref->negative != 0) ? -1.0 : 1.0) *
+                             ((double)ref->frac / 256.0) );
+        const double  dt = d_tests_units_off(p, 3, ref);
+        const double  adw = (dw < 0.0) ? -dw : dw;
+        const double  adt = (dt < 0.0) ? -dt : dt;
+
+        D_TESTS_EXPECT( (f.quadrant == ref->q) &&
+                        (f.negative == (ref->negative != 0)),
+                        "reduce_half_pi_fixed's quadrant and sign the "
+                        "reference's", x);
+
+        if (ax <= 0.7853981633974483)
+        {
+            bool same = true;
+            int  k    = 0;
+
+            for (k = 0; k < 7; ++k)
+            {
+                same = same && (f.word[k] == ref->word[k]);
+            }
+
+            D_TESTS_EXPECT( (d_tests_same_dbl(p[0], x)) &&
+                            (d_tests_same_dbl(p[1], 0.0)) &&
+                            (d_tests_same_dbl(p[2], 0.0)) && same,
+                            "reduce_half_pi_fixed within pi/4: x itself, "
+                            "its fixed form rounded down", x);
+            continue;
+        }
+
+        D_TESTS_EXPECT(adw < 3.08,
+                       "reduce_half_pi_fixed's word[] within 3.08 units "
+                       "of 2^-224", x);
+        D_TESTS_EXPECT( (adt <= (ldexp(ur, -158) + 1.0)) &&
+                        ( (p[1] == 0.0) ||
+                          ((p[1] < 0.0 ? -p[1] : p[1]) <=
+                           ((p[0] < 0.0 ? -p[0] : p[0]) * DBL_EPSILON /
+                            2.0)) ) &&
+                        ( (p[2] == 0.0) ||
+                          ((p[2] < 0.0 ? -p[2] : p[2]) <=
+                           ((p[1] < 0.0 ? -p[1] : p[1]) * DBL_EPSILON /
+                            2.0)) ),
+                        "reduce_half_pi_fixed's three parts within 2^-158 "
+                        "of r, each at most half an ulp of the one before",
+                        x);
+
+        if (adw > worst)
+        {
+            worst = adw;
+        }
+
+        if ((adt / ur) > rel)
+        {
+            rel = adt / ur;
+        }
+    }
+
+    printf("double: reduce_half_pi_fixed at %lu references: word[] within "
+           "%.3f units of 2^-224 at worst, the three parts within 2^%.2f of "
+           "r\n", (unsigned long)count, worst,
+           (rel > 0.0) ? (log(rel) / log(2.0)) : -1.0e3);
+
+    return;
+}
+
+#if !D_MATH_DBL_EVAL_WIDE
+// d_tests_same_pair
+//   whether two pairs are the same, bit for bit.
+static bool
+d_tests_same_pair(
+    struct dj_math_dd _a,
+    struct dj_math_dd _b
+)
+{
+    return d_tests_same_dbl(_a.high, _b.high) &&
+           d_tests_same_dbl(_a.low, _b.low);
+}
+
+// d_tests_reduction_same
+//   whether two reductions are the same, bit for bit.
+static bool
+d_tests_reduction_same(
+    struct dj_math_reduction_dbl _a,
+    struct dj_math_reduction_dbl _b
+)
+{
+    int i = 0;
+
+    for (i = 0; i < 7; ++i)
+    {
+        if (_a.word[i] != _b.word[i])
+        {
+            return false;
+        }
+    }
+
+    return d_tests_same_dbl(_a.part[0], _b.part[0]) &&
+           d_tests_same_dbl(_a.part[1], _b.part[1]) &&
+           d_tests_same_dbl(_a.part[2], _b.part[2]) &&
+           (_a.negative == _b.negative) && (_a.quadrant == _b.quadrant);
+}
+
+// d_tests_reduce_with
+//   the options' path and precision, against the paths by name, at _x
+// (S564): the pair by the automatic path is Cody and Waite's way below the
+// pair limit and Payne and Hanek's past it; by Payne and Hanek's, theirs;
+// by the fixed path, the first two of reduce_half_pi_fixed's parts; the
+// triple, its three parts; the fixed precision, all of it; any other value,
+// the automatic path's pair. Each bit for bit; word[] 0 but for the fixed
+// precision, and part[2] 0 for the pair.
+static void
+d_tests_reduce_with(
+    double _x
+)
+{
+    const double ax = (_x < 0.0) ? -_x : _x;
+    const struct dj_math_reduction_dbl f = d_math_reduce_half_pi_fixed_dbl(_x);
+    struct dj_math_reduction_options_dbl o = { 0, 0 };
+    struct dj_math_reduction_dbl a, b, c, t, w, z;
+    struct dj_math_dd want;
+    int qa = 0;
+    int i  = 0;
+    bool zero = true;
+
+    if (ax < (double)D_CFG_MATH_REDUCE_PAIR_LIMIT)
+    {
+        want = d_math_reduce_half_pi_cody_waite_dbl(_x, &qa);
+    }
+    else
+    {
+        want = d_math_reduce_half_pi_payne_hanek_dbl(_x, &qa);
+    }
+
+    o.path      = D_CFG_MATH_REDUCE_PATH_AUTOMATIC;
+    o.precision = D_CFG_MATH_REDUCE_PRECISION_PAIR;
+    a = d_math_reduce_half_pi_with_dbl(_x, o);
+    o.path = D_CFG_MATH_REDUCE_PATH_PAYNE_HANEK;
+    b = d_math_reduce_half_pi_with_dbl(_x, o);
+    o.path = D_CFG_MATH_REDUCE_PATH_FIXED;
+    c = d_math_reduce_half_pi_with_dbl(_x, o);
+    o.path      = D_CFG_MATH_REDUCE_PATH_PAYNE_HANEK;
+    o.precision = D_CFG_MATH_REDUCE_PRECISION_TRIPLE;
+    t = d_math_reduce_half_pi_with_dbl(_x, o);
+    o.path      = D_CFG_MATH_REDUCE_PATH_AUTOMATIC;
+    o.precision = D_CFG_MATH_REDUCE_PRECISION_FIXED;
+    w = d_math_reduce_half_pi_with_dbl(_x, o);
+    o.path      = 7;
+    o.precision = 9;
+    z = d_math_reduce_half_pi_with_dbl(_x, o);
+
+    for (i = 0; i < 7; ++i)
+    {
+        zero = zero && (a.word[i] == 0ul) && (b.word[i] == 0ul) &&
+               (c.word[i] == 0ul) && (t.word[i] == 0ul);
+    }
+
+    {
+        int qb = 0;
+        const struct dj_math_dd ph =
+            d_math_reduce_half_pi_payne_hanek_dbl(_x, &qb);
+
+        D_TESTS_EXPECT( (d_tests_same_dbl(a.part[0], want.high)) &&
+                        (d_tests_same_dbl(a.part[1], want.low)) &&
+                        (a.quadrant == qa) &&
+                        (d_tests_same_dbl(b.part[0], ph.high)) &&
+                        (d_tests_same_dbl(b.part[1], ph.low)) &&
+                        (b.quadrant == qb),
+                        "reduce_half_pi_with's pair by the automatic path "
+                        "and by Payne and Hanek's, those paths' bits", _x);
+    }
+
+    D_TESTS_EXPECT( (d_tests_same_dbl(c.part[0], f.part[0])) &&
+                    (d_tests_same_dbl(c.part[1], f.part[1])) &&
+                    (c.quadrant == f.quadrant) &&
+                    (d_tests_same_dbl(a.part[2], 0.0)) &&
+                    (d_tests_same_dbl(b.part[2], 0.0)) &&
+                    (d_tests_same_dbl(c.part[2], 0.0)) && zero,
+                    "reduce_half_pi_with's pair by the fixed path, the "
+                    "fixed path's first two parts; part[2] and word[] 0",
+                    _x);
+    D_TESTS_EXPECT( (d_tests_same_dbl(t.part[0], f.part[0])) &&
+                    (d_tests_same_dbl(t.part[1], f.part[1])) &&
+                    (d_tests_same_dbl(t.part[2], f.part[2])) &&
+                    (t.quadrant == f.quadrant) &&
+                    (t.negative == f.negative) &&
+                    (d_tests_reduction_same(w, f)) &&
+                    (d_tests_reduction_same(z, a)),
+                    "reduce_half_pi_with's triple and fixed precisions, "
+                    "the fixed path's; any other value, the automatic "
+                    "pair", _x);
+
+    {
+        int qk = 0;
+        const struct dj_math_dd k = d_math_reduce_half_pi_dbl(_x, &qk);
+        struct dj_math_reduction_options_dbl ko =
+            { D_CFG_MATH_REDUCE_PATH, D_CFG_MATH_REDUCE_PRECISION_PAIR };
+        const struct dj_math_reduction_dbl kw =
+            d_math_reduce_half_pi_with_dbl(_x, ko);
+
+        D_TESTS_EXPECT( (d_tests_same_dbl(k.high, kw.part[0])) &&
+                        (d_tests_same_dbl(k.low, kw.part[1])) &&
+                        (qk == kw.quadrant),
+                        "reduce_half_pi takes the path its knobs name: "
+                        "reduce_half_pi_with's by D_CFG_MATH_REDUCE_PATH",
+                        _x);
+    }
+
+    return;
+}
+
+// d_tests_reduce_paths_refs
+//   each path by name at every reference of math_tests_reduce_refs.h
+// (S563): reduce_half_pi_cody_waite's pair within 2^-103 of r below 2^31,
+// and NaN past it; reduce_half_pi_payne_hanek's within 2^-102 at any x;
+// the fixed path's pair within 2^-105; reduce_half_pi's within 2^-102, each
+// with the reference's quadrant; and reduce_half_pi_with's options against
+// them (d_tests_reduce_with). Prints the worst of each, relatively.
+static void
+d_tests_reduce_paths_refs(void)
+{
+    const size_t count = D_TESTS_COUNT(g_ref_reduce);
+    double       worst[4] = { 0.0, 0.0, 0.0, 0.0 };
+    long         cw    = 0;
+    size_t       i     = 0;
+    int          k     = 0;
+
+    for (i = 0; i < count; ++i)
+    {
+        const struct dj_tests_reduce_ref* ref = &g_ref_reduce[i];
+        volatile double x_v = d_tests_value(&ref->x);
+        const double    x   = x_v;
+        const double    ax  = (x < 0.0) ? -x : x;
+        const double    ur  = d_tests_units_r(ref);
+        int             q[4] = { 0, 0, 0, 0 };
+        struct dj_math_dd pr[4];
+        // the bound of each, relatively: 2^-103, 2^-102, 2^-105, 2^-102
+        const int bound[4] = { -103, -102, -105, -102 };
+        static const char* const name[4] =
+        {
+            "reduce_half_pi_cody_waite within 2^-103 of r",
+            "reduce_half_pi_payne_hanek within 2^-102 of r",
+            "the fixed path's pair within 2^-105 of r",
+            "reduce_half_pi within 2^-102 of r"
+        };
+
+        {
+            struct dj_math_reduction_options_dbl o =
+                { D_CFG_MATH_REDUCE_PATH_FIXED,
+                  D_CFG_MATH_REDUCE_PRECISION_PAIR };
+            const struct dj_math_reduction_dbl fp =
+                d_math_reduce_half_pi_with_dbl(x, o);
+
+            pr[0] = d_math_reduce_half_pi_cody_waite_dbl(x, &q[0]);
+            pr[1] = d_math_reduce_half_pi_payne_hanek_dbl(x, &q[1]);
+            pr[2].high = fp.part[0];
+            pr[2].low  = fp.part[1];
+            q[2]       = fp.quadrant;
+            pr[3] = d_math_reduce_half_pi_dbl(x, &q[3]);
+        }
+
+        d_tests_reduce_with(x);
+
+        if (!(ax < 2147483648.0))
+        {
+            D_TESTS_EXPECT( (isnan(pr[0].high)) && (q[0] == 0),
+                            "reduce_half_pi_cody_waite past 2^31: NaN, "
+                            "quadrant 0", x);
+        }
+
+        for (k = 0; k < 4; ++k)
+        {
+            double parts[2];
+            double off = 0.0;
+
+            if ( (k == 0) && !(ax < 2147483648.0) )
+            {
+                continue;
+            }
+
+            parts[0] = pr[k].high;
+            parts[1] = pr[k].low;
+            off      = d_tests_units_off(parts, 2, ref);
+            off      = (off < 0.0) ? -off : off;
+
+            if (ax <= 0.7853981633974483)
+            {
+                D_TESTS_EXPECT( (d_tests_same_dbl(pr[k].high, x)) &&
+                                (d_tests_same_dbl(pr[k].low, 0.0)) &&
+                                (q[k] == 0),
+                                "each path within pi/4: x itself, "
+                                "quadrant 0", x);
+                continue;
+            }
+
+            cw += (k == 0) ? 1 : 0;
+            D_TESTS_EXPECT( (q[k] == ref->q) &&
+                            (off <= (ldexp(ur, bound[k]) + 2.0)),
+                            name[k], x);
+
+            if ((off / ur) > worst[k])
+            {
+                worst[k] = off / ur;
+            }
+        }
+    }
+
+    printf("double: the reduction's paths at %lu references (Cody and "
+           "Waite's at %ld below 2^31): within 2^%.2f, 2^%.2f, 2^%.2f and, "
+           "by the knobs, 2^%.2f of r\n", (unsigned long)count, cw,
+           log(worst[0]) / log(2.0), log(worst[1]) / log(2.0),
+           log(worst[2]) / log(2.0), log(worst[3]) / log(2.0));
+
+    return;
+}
+
+// d_tests_reduce_knobs
+//   at _count random arguments, the path each user of the reduction takes
+// is the one the knobs name (cfg_circular.h, S563): reduce_half_pi's pair
+// and the sine's first phase's reduction, bit for bit; reduce_half_pi_with
+// at each option, against the paths by name. Prints the knobs.
+static void
+d_tests_reduce_knobs(
+    long _count
+)
+{
+    long near = 0;
+    long i    = 0;
+
+    for (i = 0; i < _count; ++i)
+    {
+        volatile double x_v = d_tests_log_uniform(-0.5,
+                                                  ((i % 2) == 0) ? 32.0
+                                                                 : 1023.99);
+        const double    x   = x_v;
+        const double    ax  = (x < 0.0) ? -x : x;
+        int             q   = 0;
+        int             qp  = 0;
+        const struct dj_math_dd r = d_math_reduce_half_pi_dbl(x, &q);
+        struct dj_math_dd       p = { 0.0, 0.0 };
+        const struct dj_internal_math_angle_dbl s =
+            d_internal_math_sincos_angle_dbl(x);
+        struct dj_internal_math_angle_dbl e = { { 0.0, 0.0 }, 0 };
+
+        if (ax <= 0.7853981633974483)
+        {
+            continue;
+        }
+
+#if (D_CFG_MATH_REDUCE_PATH == D_CFG_MATH_REDUCE_PATH_FIXED)
+        {
+            struct dj_math_reduction_options_dbl o =
+                { D_CFG_MATH_REDUCE_PATH_FIXED,
+                  D_CFG_MATH_REDUCE_PRECISION_PAIR };
+            const struct dj_math_reduction_dbl f =
+                d_math_reduce_half_pi_with_dbl(x, o);
+
+            p.high = f.part[0];
+            p.low  = f.part[1];
+            qp     = f.quadrant;
+        }
+#elif (D_CFG_MATH_REDUCE_PATH == D_CFG_MATH_REDUCE_PATH_PAYNE_HANEK)
+        p = d_math_reduce_half_pi_payne_hanek_dbl(x, &qp);
+#else
+        p = (ax < (double)D_CFG_MATH_REDUCE_PAIR_LIMIT)
+            ? d_math_reduce_half_pi_cody_waite_dbl(x, &qp)
+            : d_math_reduce_half_pi_payne_hanek_dbl(x, &qp);
+#endif  // D_CFG_MATH_REDUCE_PATH
+
+        D_TESTS_EXPECT( (d_tests_same_pair(r, p)) && (q == qp),
+                        "reduce_half_pi takes the path its knobs name", x);
+
+        e.r        = p;
+        e.quadrant = qp;
+#if (D_CFG_MATH_REDUCE_PATH == D_CFG_MATH_REDUCE_PATH_AUTOMATIC)
+        if (ax < (double)D_CFG_MATH_REDUCE_NEAR_LIMIT)
+        {
+            const struct dj_internal_math_angle_dbl n =
+                d_internal_math_reduce_near_dbl(x);
+
+            if (n.quadrant >= 0)
+            {
+                e = n;
+                ++near;
+            }
+        }
+#endif  // D_CFG_MATH_REDUCE_PATH is the automatic path
+
+        D_TESTS_EXPECT( (d_tests_same_pair(s.r, e.r)) &&
+                        (s.quadrant == e.quadrant),
+                        "the sine's first phase reduces by the path its "
+                        "knobs name", x);
+
+        if ((i % 16) == 0)
+        {
+            d_tests_reduce_with(x);
+        }
+    }
+
+    printf("double: the knobs (path %d, pair limit %.0f, near limit %.0f, "
+           "first phase %d) at %ld random arguments: each user's path the "
+           "one they name, the sine's near path at %ld\n",
+           (int)D_CFG_MATH_REDUCE_PATH,
+           (double)D_CFG_MATH_REDUCE_PAIR_LIMIT,
+           (double)D_CFG_MATH_REDUCE_NEAR_LIMIT,
+           (int)D_CFG_MATH_SINCOS_FIRST_PHASE, _count, near);
+
+    return;
+}
+#endif  // !D_MATH_DBL_EVAL_WIDE
+
+#if !D_MATH_DBL_EVAL_WIDE
+// d_tests_reduce_every_build
+//   the pair paths' bits in every build, one that fuses a multiply and an
+// add among them (S570), at two arguments where chunk 75's differed there:
+// x 2/pi just below a half and x inv just above it, where Cody and Waite's
+// k is the integer nearest x inv, quadrant 3 and r a hair past -pi/4; and
+// Payne and Hanek's at -10^22, its pair within 2^-110 of r.
+static void
+d_tests_reduce_every_build(void)
+{
+    volatile double         half = 1087134412.9418426;
+    volatile double         far  = -1.0e22;
+    int                     q1   = 0;
+    int                     q2   = 0;
+    const struct dj_math_dd r1   =
+        d_math_reduce_half_pi_cody_waite_dbl(half, &q1);
+    const struct dj_math_dd r2   =
+        d_math_reduce_half_pi_payne_hanek_dbl(far, &q2);
+
+    D_TESTS_EXPECT( (q1 == 3) &&
+                    (d_tests_same_dbl(r1.high, -0.7853981871584796)) &&
+                    (d_tests_same_dbl(r1.low, -1.565211386590048e-17)) &&
+                    (q2 == 1) &&
+                    (d_tests_same_dbl(r2.high, -0.5506189342358097)) &&
+                    (d_tests_same_dbl(r2.low, 7.985621383147488e-18)),
+                    "reduce_half_pi's pair paths: the same bits in every "
+                    "build, at a half and past 2^31", 0);
+
+    return;
+}
+#endif  // !D_MATH_DBL_EVAL_WIDE
+
+// d_tests_reduce_specials
+//   NaN and the infinities give NaN, quadrant 0, from every form and
+// precision; a zero keeps its sign; Cody and Waite's way gives NaN from
+// 2^31 and r below it.
+static void
+d_tests_reduce_specials(void)
+{
+    volatile double inf_v = DBL_MAX;
+    const double    inf   = inf_v * 2.0;
+    const double    nan_  = inf - inf;
+    const double    bad[3] = { nan_, inf, -inf };
+    int             i     = 0;
+
+    for (i = 0; i < 3; ++i)
+    {
+        D_TESTS_EXPECT(d_tests_reduction_is_nan(
+                           d_math_reduce_half_pi_fixed_dbl(bad[i])),
+                       "reduce_half_pi_fixed of NaN or an infinity: NaN, "
+                       "quadrant 0", bad[i]);
+#if !D_MATH_DBL_EVAL_WIDE
+        {
+            int q1 = -1;
+            int q2 = -1;
+            int p  = 0;
+            const struct dj_math_dd a =
+                d_math_reduce_half_pi_cody_waite_dbl(bad[i], &q1);
+            const struct dj_math_dd b =
+                d_math_reduce_half_pi_payne_hanek_dbl(bad[i], &q2);
+            bool all = (isnan(a.high)) && (q1 == 0) &&
+                       (isnan(b.high)) && (q2 == 0);
+
+            for (p = 1; p <= 3; ++p)
+            {
+                struct dj_math_reduction_options_dbl o =
+                    { D_CFG_MATH_REDUCE_PATH_AUTOMATIC, 0 };
+
+                o.precision = p;
+                all = all && d_tests_reduction_is_nan(
+                                 d_math_reduce_half_pi_with_dbl(bad[i], o));
+            }
+
+            D_TESTS_EXPECT(all, "each path and precision of NaN or an "
+                                "infinity: NaN, quadrant 0", bad[i]);
+        }
+#endif  // !D_MATH_DBL_EVAL_WIDE
+    }
+
+    {
+        const struct dj_math_reduction_dbl z =
+            d_math_reduce_half_pi_fixed_dbl(-0.0);
+
+        D_TESTS_EXPECT( (d_tests_same_dbl(z.part[0], -0.0)) &&
+                        (!z.negative) && (z.quadrant == 0) &&
+                        (z.word[0] == 0ul) && (z.word[6] == 0ul),
+                        "reduce_half_pi_fixed of -0: -0, not negative", 0);
+    }
+
+#if !D_MATH_DBL_EVAL_WIDE
+    {
+        int qa = -1;
+        int qb = -1;
+        const struct dj_math_dd a =
+            d_math_reduce_half_pi_cody_waite_dbl(2147483648.0, &qa);
+        const struct dj_math_dd b =
+            d_math_reduce_half_pi_cody_waite_dbl(2147483647.9999998, &qb);
+        int qc = -1;
+        const struct dj_math_dd c =
+            d_math_reduce_half_pi_payne_hanek_dbl(2147483647.9999998, &qc);
+
+        const double d = (b.high - c.high) + (b.low - c.low);
+
+        D_TESTS_EXPECT( (isnan(a.high)) && (qa == 0) && (!isnan(b.high)) &&
+                        (qb == qc) &&
+                        ( ((d < 0.0) ? -d : d) <=
+                          ldexp((c.high < 0.0) ? -c.high : c.high, -100) ),
+                        "reduce_half_pi_cody_waite: NaN at 2^31, r just "
+                        "below it", 0);
+    }
+#endif  // !D_MATH_DBL_EVAL_WIDE
+
+    return;
+}
 
 // d_tests_degrees_one
 //   wrap_180 and wrap_360 at _x against remainder and fmod, which are exact.
@@ -857,7 +1629,45 @@ d_tests_reduce_c(
 
 static constexpr dj_tests_reduced g_creduce_pair = d_tests_reduce_c(-7.5);
 static constexpr dj_tests_reduced g_creduce_far  = d_tests_reduce_c(1.0e300);
+
+// d_tests_reduce_path_c
+//   a path by name's results: Cody and Waite's way (_path 0) or Payne and
+// Hanek's (1).
+static constexpr dj_tests_reduced
+d_tests_reduce_path_c(
+    double _x,
+    int    _path
+)
+{
+    int               q = 0;
+    const dj_math_dd  r = (_path == 0)
+        ? d_math_reduce_half_pi_cody_waite_dbl(_x, &q)
+        : d_math_reduce_half_pi_payne_hanek_dbl(_x, &q);
+    dj_tests_reduced  result = { 0.0, 0.0, 0 };
+
+    result.high     = r.high;
+    result.low      = r.low;
+    result.quadrant = q;
+
+    return result;
+}
+
+static constexpr dj_tests_reduced g_creduce_cw = d_tests_reduce_path_c(
+                                                     1.0e9, 0);
+static constexpr dj_tests_reduced g_creduce_ph = d_tests_reduce_path_c(
+                                                     -1.0e22, 1);
+// x inv just above a half, where a build that fused chose the other k
+static constexpr dj_tests_reduced g_creduce_tie = d_tests_reduce_path_c(
+                                                      1087134412.9418426, 0);
+static constexpr dj_math_reduction_options_dbl g_ctriple =
+    { D_CFG_MATH_REDUCE_PATH_AUTOMATIC, D_CFG_MATH_REDUCE_PRECISION_TRIPLE };
+static constexpr dj_math_reduction_dbl g_creduce_triple =
+    d_math_reduce_half_pi_with_dbl(-1.0e22, g_ctriple);
 #endif  // !D_MATH_DBL_EVAL_WIDE
+
+// the fixed path's reduction, which compiles wherever the wraps do
+static constexpr dj_math_reduction_dbl g_creduce_fixed =
+    d_math_reduce_half_pi_fixed_dbl(1.0e300);
 
 // d_tests_constant_evaluation
 //   the constants are the run time's results, bit for bit: the arguments
@@ -915,7 +1725,48 @@ d_tests_constant_evaluation(void)
                         "constant evaluation agrees with the run time: "
                         "reduce_half_pi, by each path", 0);
     }
+    {
+        volatile double a = 1.0e9;
+        volatile double b = -1.0e22;
+        volatile double c = 1087134412.9418426;
+        const dj_tests_reduced ra = d_tests_reduce_path_c(a, 0);
+        const dj_tests_reduced rb = d_tests_reduce_path_c(b, 1);
+        const dj_tests_reduced rc = d_tests_reduce_path_c(c, 0);
+
+        D_TESTS_EXPECT( (d_tests_same_dbl(g_creduce_cw.high, ra.high)) &&
+                        (d_tests_same_dbl(g_creduce_cw.low, ra.low)) &&
+                        (g_creduce_cw.quadrant == ra.quadrant) &&
+                        (d_tests_same_dbl(g_creduce_ph.high, rb.high)) &&
+                        (d_tests_same_dbl(g_creduce_ph.low, rb.low)) &&
+                        (g_creduce_ph.quadrant == rb.quadrant) &&
+                        (d_tests_same_dbl(g_creduce_tie.high, rc.high)) &&
+                        (d_tests_same_dbl(g_creduce_tie.low, rc.low)) &&
+                        (g_creduce_tie.quadrant == rc.quadrant) &&
+                        (d_tests_reduction_same(
+                             g_creduce_triple,
+                             d_math_reduce_half_pi_with_dbl(b, g_ctriple))),
+                        "constant evaluation agrees with the run time: "
+                        "the paths by name, at a half, and the triple", 0);
+    }
 #endif  // !D_MATH_DBL_EVAL_WIDE
+    {
+        volatile double a = 1.0e300;
+        const dj_math_reduction_dbl f = d_math_reduce_half_pi_fixed_dbl(a);
+        bool same = (d_tests_same_dbl(g_creduce_fixed.part[0], f.part[0])) &&
+                    (d_tests_same_dbl(g_creduce_fixed.part[1], f.part[1])) &&
+                    (d_tests_same_dbl(g_creduce_fixed.part[2], f.part[2])) &&
+                    (g_creduce_fixed.negative == f.negative) &&
+                    (g_creduce_fixed.quadrant == f.quadrant);
+        int  i    = 0;
+
+        for (i = 0; i < 7; ++i)
+        {
+            same = same && (g_creduce_fixed.word[i] == f.word[i]);
+        }
+
+        D_TESTS_EXPECT(same, "constant evaluation agrees with the run time: "
+                             "reduce_half_pi_fixed", 0);
+    }
 
     return;
 }
@@ -938,6 +1789,13 @@ main(void)
 #if !D_MATH_DBL_EVAL_WIDE
     d_tests_reduce_paths(1000000L);
 #endif  // !D_MATH_DBL_EVAL_WIDE
+    d_tests_reduce_fixed();
+#if !D_MATH_DBL_EVAL_WIDE
+    d_tests_reduce_paths_refs();
+    d_tests_reduce_knobs(200000L);
+    d_tests_reduce_every_build();
+#endif  // !D_MATH_DBL_EVAL_WIDE
+    d_tests_reduce_specials();
     d_tests_degrees();
     d_tests_specials();
     d_tests_sincos_refs();

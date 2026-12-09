@@ -56,7 +56,7 @@
 * path:      /tests/djinterp/modules/math/c/t_complex.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.27
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 // std
 #include <float.h>   // the families' digits and least exponents
@@ -2970,32 +2970,32 @@ d_tests_overloads(void)
     const struct dj_complex_dbl  d = d_complex_make_dbl(0.75, -1.25);
     const struct dj_complex_ldbl l = d_complex_make_ldbl(0.75L, -1.25L);
 
-    D_TESTS_EXPECT( (d_complex_equal_f(d_complex_exp_dbl(f),
+    D_TESTS_EXPECT( (d_complex_equal_f(d_complex_exp(f),
                                        d_complex_exp_f(f))) &&
-                    (d_complex_equal_dbl(d_internal_complex_exp_pure_dbl(d),
+                    (d_complex_equal_dbl(d_internal_complex_exp_pure(d),
                                          d_internal_complex_exp_pure_dbl(d))) &&
-                    (d_complex_equal_ldbl(d_complex_log_dbl(l),
+                    (d_complex_equal_ldbl(d_complex_log(l),
                                           d_complex_log_ldbl(l))) &&
-                    (d_complex_equal_f(d_internal_complex_atanh_pure_dbl(f),
+                    (d_complex_equal_f(d_internal_complex_atanh_pure(f),
                                        d_internal_complex_atanh_pure_f(f))) &&
-                    (d_complex_equal_dbl(d_complex_mul_dbl(d, d),
+                    (d_complex_equal_dbl(d_complex_mul(d, d),
                                          d_complex_mul_dbl(d, d))) &&
                     (d_complex_equal_ldbl(
-                         d_internal_complex_pow_pure_dbl(l, l),
+                         d_internal_complex_pow_pure(l, l),
                          d_internal_complex_pow_pure_ldbl(l, l))) &&
-                    (d_complex_abs_dbl(f) == d_complex_abs_f(f)) &&
-                    (d_internal_complex_arg_pure_dbl(l) ==
+                    (d_complex_abs(f) == d_complex_abs_f(f)) &&
+                    (d_internal_complex_arg_pure(l) ==
                      d_internal_complex_arg_pure_ldbl(l)) &&
-                    (d_complex_equal_f(d_complex_exp2_dbl(f),
+                    (d_complex_equal_f(d_complex_exp2(f),
                                        d_complex_exp2_f(f))) &&
                     (d_complex_equal_dbl(
-                         d_internal_complex_log2_pure_dbl(d),
+                         d_internal_complex_log2_pure(d),
                          d_internal_complex_log2_pure_dbl(d))) &&
-                    (d_complex_equal_ldbl(d_complex_log10_dbl(l),
+                    (d_complex_equal_ldbl(d_complex_log10(l),
                                           d_complex_log10_ldbl(l))) &&
-                    (d_complex_equal_f(d_internal_complex_log1p_pure_dbl(f),
+                    (d_complex_equal_f(d_internal_complex_log1p_pure(f),
                                        d_internal_complex_log1p_pure_f(f))) &&
-                    (d_complex_equal_dbl(d_complex_expm1_dbl(d),
+                    (d_complex_equal_dbl(d_complex_expm1(d),
                                          d_complex_expm1_dbl(d))),
                     "the C++ overloads are the families' functions" );
 

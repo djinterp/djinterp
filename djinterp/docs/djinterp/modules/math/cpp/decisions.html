@@ -165,8 +165,8 @@
   </style>
 </head>
 <body>
-<h1 id="djinterp-math-the-lanes-decisions-s1-to-s562">djinterp math: the
-lane's decisions, S1 to S562</h1>
+<h1 id="djinterp-math-the-lanes-decisions-s1-to-s571">djinterp math: the
+lane's decisions, S1 to S571</h1>
 <p>Every decision the math lane has taken, in the words of the record
 that took it, with the alternative it set aside. The numbers run across
 the lane's records from S1 (slice 3, 2026.10.08); each record's section
@@ -254,10 +254,15 @@ bodies, cut on main after the module move of 2026.12.03, which stand by
 his rulings of 2026.12.04 at 08:59, each as recommended. S558 to S562
 are chunk 75's, the wraps' hardest angles found by a search that leaves
 out no double, as he ruled S513, and the sine's and cosine's distances
-from the published searches. His word of 2026.11.14 on the language's
-names, which kept them flat in <code>djinterp::math</code>, is S397's.
-Where a later decision changes an earlier one, the later one says so;
-the earlier one stays here as it was taken.</p>
+from the published searches, open; and S563 to S571 are chunk 76's, the
+reduction's options as S531 and S532 proposed, each path public by name,
+the build's knobs choosing the path, and a path and a precision the
+caller's at run time, the reduction's bits the same in a build that
+fuses a multiply and an add, and <code>t_complex.c</code>'s overload
+test mended, open too. His word of 2026.11.14 on the language's names,
+which kept them flat in <code>djinterp::math</code>, is S397's. Where a
+later decision changes an earlier one, the later one says so; the
+earlier one stays here as it was taken.</p>
 <p>A decision names files and functions as they were when it was taken.
 Chunk 73 dropped <code>_c</code> (S547): an earlier decision's
 <code>d_math_exp_c_dbl</code> is ours,
@@ -296,7 +301,7 @@ review recommends, judged on accuracy and functionality, the best
 solution rather than the cheapest. A review ends "Taken" where the path
 taken is the one it recommends, or "Ruled" where the owner ruled it; it
 ends in a flag where the path taken is not the one it recommends, or has
-a significant drawback. The 27 flagged decisions, the outstanding ones,
+a significant drawback. The 25 flagged decisions, the outstanding ones,
 come first, in seven groups by what they concern, the most urgent first
 in each (section 1); then every decision, by record (section 2).</p>
 <p>The questions put to the owner before the S numbers began, M0 to M3,
@@ -306,14 +311,14 @@ the notes that followed it; his rulings on them are the roadmap's
 principles and items (<code>roadmap.html</code>). From chunk 34 on, each
 chunk's delivery brings this file, its own decisions added at the end.
 This file is made by
-<code>_handoffs/math98_chunk75_2026.12.04/tools/decisions_c75.py</code>.</p>
+<code>_handoffs/math98_chunk76_2026.12.04/tools/decisions_c76.py</code>.</p>
 <h2 id="1-outstanding-decisions">1. Outstanding decisions</h2>
-<p>The 27 flagged decisions: those whose review recommends what is not
+<p>The 25 flagged decisions: those whose review recommends what is not
 yet done, or names a significant drawback of what was. Each gives when
 it is due, by the roadmap's steps, its flag and its review's
 recommendation; the decision itself and its whole review are in its
 record's part of section 2. The groups and the steps are
-<code>decisions_outstanding_c75.md</code>'s, in chunk 75's record.</p>
+<code>decisions_outstanding_c76.md</code>'s, in chunk 76's record.</p>
 <h3 id="11-the-expression-language">1.1 The expression language</h3>
 <ul>
 <li>S190. When: before step 25 (4a): decided on 2026.11.06 with lane F,
@@ -490,25 +495,15 @@ with its step. Recommended: the plan, in its order.</li>
 55's last, with S523's first group. A plan; the tangent after the
 Stumpff functions, with S523's first group. Recommended: as proposed.
 Accepted 2026.11.29 (07:46, his "continue"): as proposed.</li>
+<li>S568. When: a proposal: the fixed point's product carried once and
+2/pi read from a table, after the interfaces' freeze of 2026.12.11 and
+before the features' of 2026.12.18, with S523's fifth group. A proposal,
+for the owner; with S523's fifth group. Recommended: as proposed, after
+the interfaces' freeze and before the features' of 2026.12.18.</li>
 </ul>
 <h3 id="17-the-reduction-and-the-wraps">1.7 The reduction and the
 wraps</h3>
 <ul>
-<li>S512. When: accepted 2026.11.29: the reduction public, with S532's
-options, in chunk 76 (S553). The reduction public with S532's options,
-due with them (S533, S553). Recommended: as taken. Taken. Not ruled
-2026.11.27 (20:05); his note asks whether to fix it for accuracy and
-what other libraries do: answered, and a fix proposed, in S532. Accepted
-2026.11.29 (07:46, his "continue"): as recommended, with S532.</li>
-<li>S531. When: accepted 2026.11.29: the paths and the precision the
-caller's to choose, by knobs and at run time, next, in chunk 76 (S553).
-Due with the reduction's options, after the search (S533, S553).
-Recommended: as proposed, after the searches. Accepted 2026.11.29
-(07:46, his "continue"): as proposed.</li>
-<li>S532. When: accepted 2026.11.29: the reduction's precision the
-caller's, pair, triple or fixed point, with S531. Due with S531, after
-the search (S533, S553). Recommended: as proposed. Accepted 2026.11.29
-(07:46, his "continue"): as proposed.</li>
 <li>S561. When: when Lefèvre's lists for the sine on [2.57, 2^11) and
 the cosine on [1.57, 2^11) are to hand; minor. Minor: the runs of the
 sine on [2.57, 2^11) and the cosine on [1.57, 2^11) to be read from
@@ -14506,8 +14501,8 @@ alternatives: internal until the sine; r as one double; the fixed path
 on the x87. Recommended: as taken. Taken. Not ruled 2026.11.27 (20:05);
 his note asks whether to fix it for accuracy and what other libraries
 do: answered, and a fix proposed, in S532. Accepted 2026.11.29 (07:46,
-his "continue"): as recommended, with S532. <strong>Flag:</strong> the
-reduction public with S532's options, due with them (S533, S553).</p>
+his "continue"): as recommended, with S532. Done in chunk 76 (S563,
+S564).</p>
 </blockquote>
 <p><strong>S513. <code>d_math_d_wrap_pi(x)</code>, x's angle in [-pi,
 pi], x - 2 pi n for n the integer nearest x / (2 pi), and
@@ -15229,8 +15224,7 @@ found, never the value. Against: three more public functions and an
 options struct to keep; more configurations to test. The alternatives:
 knobs alone; a run-time global; as built. Recommended: as proposed,
 after the searches. Accepted 2026.11.29 (07:46, his "continue"): as
-proposed. <strong>Flag:</strong> due with the reduction's options, after
-the search (S533, S553).</p>
+proposed. Done in chunk 76 (S563, S564), the names spelled whole.</p>
 </blockquote>
 <p><strong>S532. The reduction's accuracy, against other libraries', as
 the owner's note on decision 84 (S512) asks; S512 stays open. What
@@ -15266,8 +15260,9 @@ other libraries do stated: none promises more publicly. Against: one
 more option to test; the half- turn functions a step of their own. The
 alternatives: the pair faithful, alone; as built; the half-turn
 functions alone. Recommended: as proposed. Accepted 2026.11.29 (07:46,
-his "continue"): as proposed. <strong>Flag:</strong> due with S531,
-after the search (S533, S553).</p>
+his "continue"): as proposed. Done in chunk 76 (S564). Corrected in
+chunk 76 (S564): the fixed path's r within 3.08 units of 2^-224, 6.6
+being the wraps' bound, and its three doubles within 2^-158.</p>
 </blockquote>
 <p><strong>S533. The wraps' hardest angles found by search, as the owner
 ruled decision 85 (S513) B, and the sine's taken from the published
@@ -16226,6 +16221,347 @@ of 2026.12.09 two days sooner, and the proof's tools beside its record.
 Against: a zip over a main that Monday's window must first make. The
 alternatives: the cut on Monday's main; the search in
 <code>scripts/</code>. Recommended: as taken. Taken.</p>
+</blockquote>
+<h3 id="s563-to-s571-chunk-76-20261204">S563 to S571: chunk 76,
+2026.12.04</h3>
+<p>The record:
+<code>_handoffs/math98_chunk76_2026.12.04/README.md</code>.</p>
+<p>Chunk 76's decisions, S563 to S571: the reduction's options, as S531
+and S532 proposed and the owner's "continue" of 2026.11.29 at 07:46
+accepted, with the reduction public with them (S512), in the order S553
+gave, after the search of chunk 75: each path public by name, the
+build's knobs choosing the path the reduction, the wraps and the sine
+take, and a form that takes a path and a precision at run time. The
+owner's "Let's continue where this left off: chunk 76" of 2026.12.04 at
+16:51 began it; it is not a bare "continue", so chunk 75's decisions,
+130 to 134 (S558 to S562), stay open for his word, and nothing here
+rests on them. The chunk is cut on chunk 75's tip, for the window of
+2026.12.09. Its last tier run found the reduction's last bits changed by
+a build that fuses a multiply and an add; S570 makes them the same in
+every build. And <code>t_complex.c</code>, the lane's, did not compile
+as C++ on main; S571 mends its test.</p>
+<p><strong>S563. The reduction's paths public, each with its own
+contract, and the build's knobs choosing the path, as S531 proposed:
+<code>d_math_reduce_half_pi_cody_waite_dbl</code> (Cody and Waite's way,
+|x| below 2^31, r a pair within 2^-103, NaN from 2^31),
+<code>d_math_reduce_half_pi_payne_hanek_dbl</code> (Payne and Hanek's in
+doubles, any finite x, within 2^-102) and
+<code>d_math_reduce_half_pi_fixed_dbl</code> (the fixed path, S564),
+whatever the knobs say; and a new
+<code>modules/math/config/c/cfg_circular.h</code>, which
+<code>circular.h</code> alone includes, with four knobs whose defaults
+are chunk 75's paths: <code>D_CFG_MATH_REDUCE_PATH</code>
+(<code>_AUTOMATIC</code>, Cody and Waite's way below the pair limit and
+Payne and Hanek's past it; <code>_PAYNE_HANEK</code> or
+<code>_FIXED</code> at every x),
+<code>D_CFG_MATH_REDUCE_PAIR_LIMIT</code> (0 to 2^31, 2^31),
+<code>D_CFG_MATH_REDUCE_NEAR_LIMIT</code> (0 to 2^20, 2^20, the sine's
+three parts) and <code>D_CFG_MATH_SINCOS_FIRST_PHASE</code> (1, or 0 for
+the last phase alone). The reduction, the wraps' pair and the sine's
+first phase each reduce by the path the knobs name, the wraps by the
+fixed path alone where it is named; every setting keeps each bound, so
+that the wraps, sin and cos give the same bits at every setting, and
+<code>d_math_reduce_half_pi_dbl</code> the named path's pair.</strong>
+The names spell the algorithms out, as the owner's ruling of 2026.11.28
+has the module's words whole (S537), where S531 wrote <code>_cw</code>
+and <code>_ph</code>. Cody and Waite's way cannot reach past 2^31, so no
+path value forces it: the automatic path takes it below its limit, and
+the function gives it by name. A limit may only be lowered, each bound
+resting on its range (<code>proofs/reduce_options.py</code>, item 6),
+and each knob is refused outside its values, as
+<code>cfg_exponential.h</code>'s are. At the defaults <code>sin</code>,
+<code>cos</code>, the wraps and the reduction take chunk 75's time, 14
+ns a reduction below 2^31 and 46 to 48 past it
+(<code>raw/timing_c76.txt</code>): the path is a constant, folded.
+S570's exact products then add, by gcc at -O2, some 1 and 2 ns a
+reduction where the target fuses and 2 and 3.5 where it does not
+(<code>raw/timing_c76b.txt</code>). <code>dconfig.h</code>, the owner's,
+is not touched, as it does not hold <code>cfg_exponential.h</code>
+either.</p>
+<ul>
+<li>Alternative: S531's names, <code>_cw</code>, <code>_ph</code> and
+<code>_fixed</code>: shorter, and abbreviations of the kind the ruling
+of 2026.11.28 took out of the module's names.</li>
+<li>Alternative: a path value for Cody and Waite's way, taking Payne and
+Hanek's past 2^31: the automatic path at its default limit, spelled a
+second way.</li>
+<li>Alternative: the limits as exponents of 2, from 0 to 31: one more
+integer the preprocessor checks, and not the values S531 named.</li>
+<li>Alternative: <code>cfg_circular.h</code> in <code>dconfig.h</code>
+too: the owner's file changed, where <code>cfg_exponential.h</code>'s
+knobs are read by its header alone.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, every path the caller's to name
+and the build's to choose, as the owner asked on 2026.11.27, each
+keeping its bound, a knob that chooses how a wrap or a sine is found and
+never which, the defaults at chunk 75's time. Against: three public
+functions and four knobs to freeze with the interfaces; more settings to
+test, by hand (S566); the reduction's pair's last bits differ by path.
+The alternatives: S531's short names; a value for Cody and Waite's way;
+the limits as exponents; <code>dconfig.h</code>. Recommended: as taken.
+Taken.</p>
+</blockquote>
+<p><strong>S564. The precision the caller's, by
+<code>d_math_reduce_half_pi_with_dbl(x, options)</code>, as S532
+proposed: a <code>struct dj_math_reduction_options_dbl</code> of a path
+and a precision, each a value of <code>cfg_circular.h</code> (the
+path's, or <code>D_CFG_MATH_REDUCE_PRECISION_PAIR</code>,
+<code>_TRIPLE</code> or <code>_FIXED</code>), any other value the
+automatic path and the pair, so that options of 0 are the defaults; and
+one result, <code>struct dj_math_reduction_dbl</code>: r as
+<code>part[0] + part[1] + part[2]</code>, a pair or three doubles, each
+part at most half an ulp of the one before; <code>word[]</code>, |r|
+2^224 in seven words of 32 bits, where the fixed precision was asked,
+and 0 otherwise; r's sign and the quadrant. The pair comes by the path
+the options name, the other two by the fixed path, which alone reaches
+them, as S532 said; <code>d_math_reduce_half_pi_fixed_dbl(x)</code> is
+the fixed precision. The fixed path's r is within 3.08 units of 2^-224,
+where S532 named 6.6 units, the wraps' bound on (q + f) pi/2; its three
+doubles within 2^-158 of r, relatively, where S532 said 2^-150,
+2^-158.76 proven; its pair within 2^-105, 2^-105.99 proven
+(<code>proofs/reduce_options.py</code>).</strong> The three doubles are
+the fixed value's rounding, then the rounding of what remains, twice,
+each a multiple of 2^-224, so that each remainder is exact in fixed
+point. A path option means what the knob's value means, and the build's
+own path is asked for by passing the knob,
+<code>D_CFG_MATH_REDUCE_PATH</code>. The triple leaves
+<code>word[]</code> 0, so that a faster path that reaches 2^-158 may
+serve it later without the fixed form.</p>
+<ul>
+<li>Alternative: two precisions, the pair and the fixed path's value
+both ways: one value fewer, and no room for a faster triple.</li>
+<li>Alternative: the fixed form by <code>_fixed</code> alone, the
+run-time form giving a pair or three doubles: a smaller result, and
+S532's third precision missing from it.</li>
+<li>Alternative: the automatic option meaning the build's path, whatever
+it is: one word meaning two things.</li>
+<li>Alternative: S532's bounds as stated, 2^-150 and 6.6 units: true,
+and 8 bits and twice the error looser than the path keeps.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, every precision S532 offered
+from one function, the default a pair as before, bounds proven from the
+generator's constants and tighter than S532 stated, options of 0 the
+defaults. Against: one result whose fields only some precisions fill; a
+public fixed form of 32-bit words to keep. The alternatives: two
+precisions; the fixed form by name alone; the automatic option as the
+build's path; S532's bounds as stated. Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S565. The fixed path faster, its bits the same: pi/2 2^224's
+sixteen limbs written by the generator as a value, where each call
+decoded 57 hexadecimal digits, 67 ns; each of the three doubles peeled
+from the fixed value by its top 53 bits and a mask, where the first
+version converted each part back, by divisions, 144 ns, and subtracted;
+and the conversion out of line, as the other paths are.
+<code>d_math_reduce_half_pi_fixed_dbl</code> takes 640 to 700 ns with
+gcc and 560 to 600 with clang, where the first version took 870 to 910
+with gcc; the wraps' fixed path and the sine's last phase take 67 ns
+less.</strong> The limbs are the decoder's, as chunk 75's header gives
+them, and the peel the first version's, bit for bit, at 3,000,000 random
+values, ties among them (<code>tools/peel_check_c76.sh</code>,
+<code>raw/peel_check.txt</code>). The rest of the fixed path's time is
+the fixed point's product, 335 ns, and the window's digits read one by
+one, 220 (S568).</p>
+<ul>
+<li>Alternative: the first version, each part converted back: the same
+bits, a quarter slower.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the fixed path a quarter faster
+with its bits unchanged, checked, and the wraps' and the sine's rare
+paths faster with it. Against: none of substance; pi/2's digits no
+longer in the header. The alternative: the first version. Recommended:
+as taken. Taken.</p>
+</blockquote>
+<p><strong>S566. The tests: <code>math_tests_reduce_refs.h</code>, new,
+made by <code>tools/refs_reduce_c76.py</code> at 1,400 bits: for each
+binade from 2^-1 to 2^1023 the double nearest a multiple of pi/2 its
+continued fraction finds, 200 random arguments and 60 edges, 1,285 in
+all, each with k mod 4, r's sign and |r| 2^224 to a 256th of a unit.
+<code>t_circular.c</code> checks at each the fixed path's words within
+3.08 units (2.56 at worst) and its three doubles within 2^-158
+(2^-161.07), Cody and Waite's pair within 2^-103 (2^-107.18), Payne and
+Hanek's within 2^-102 (2^-105.42) and the fixed path's within 2^-105
+(2^-107.06), each with the reference's quadrant and sign; every option
+of <code>_with</code> against the paths by name, bit for bit; at 200,000
+random arguments, the reduction and the sine's first phase reducing by
+the path the knobs name; the specials; and, from C++14, each form a
+constant expression with the run time's bits.
+<code>tools/knobs_c76.sh</code> builds and runs it at ten settings of
+the knobs, four ways each, and on the x87 at two, each passing, and
+refuses each knob's bad values.</strong> On the x87 the fixed path's
+checks run, and pass; the paths in doubles are skipped there, as the
+reduction's are.</p>
+<ul>
+<li>Alternative: the references of chunk 69, r as a pair: 106 bits, too
+few for the three doubles and the fixed form.</li>
+<li>Alternative: the knobs tested at their defaults alone: settings no
+test runs.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, each path and precision measured
+against r to 232 bits where each bound is tightest, every option bit for
+bit against the paths by name, every setting of the knobs built and run.
+Against: a header of 3,906 lines, near the module's 4,000; the settings
+run by hand, not by the tiers. The alternatives: chunk 69's references;
+the defaults alone. Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S567. Where double is evaluated wider than double, a 32-bit
+x87, <code>d_math_reduce_half_pi_fixed_dbl</code> compiles and gives the
+same bits, being integer arithmetic and exact conversions, as the wraps'
+fixed path is; <code>_cody_waite</code>, <code>_payne_hanek</code> and
+<code>_with</code> refuse to compile, as
+<code>d_math_reduce_half_pi_dbl</code> does (S512, ruling 4). Where a
+compiler cannot be made to refuse, having no error attribute, each gives
+NaN there, <code>d_math_reduce_half_pi_dbl</code> among them, which gave
+0.</strong></p>
+<ul>
+<li>Alternative: <code>_with</code> there for the triple and the fixed
+precision, NaN for the pair at run time: a form that compiles and fails
+by its argument.</li>
+<li>Alternative: 0, as before: an r that is wrong without a word.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the fixed path where it keeps
+its bits, the forms in doubles refused as the family is, and a value
+that cannot be had a NaN. Against: on the x87 the run-time options are
+not to be had, though the fixed form is. The alternatives:
+<code>_with</code> by precision there; 0. Recommended: as taken.
+Taken.</p>
+</blockquote>
+<p><strong>S568. A proposal, for a chunk of its own: the fixed point
+faster, its bits the same. Its product, <code>exponential_d.h</code>'s,
+carries its 33 columns after each of its 16 rows; one carry at the end
+suffices, each column taking 32 halves below 2^16, so below 2^21 in a
+32-bit integer, and 495 carry steps go: some 335 ns to some 130. And
+2/pi's 1,280 bits as 80 limbs of 16 bits in a table, as section 1.3's
+pieces are, each window read from two limbs by a shift, where five
+hexadecimal digits are decoded: some 220 ns to some 110. Together the
+fixed path from some 670 ns to some 350, and with it the sine's and
+cosine's last phase, exp's and log's last phases and the wraps' rare
+rounding.</strong> Not in this chunk: the product is
+<code>exponential_d.h</code>'s, and changing it takes the window over
+every unit that includes that header, two days before the interfaces'
+freeze, for a change of speed alone.</p>
+<ul>
+<li>Alternative: in this chunk: the fixed path faster sooner, and the
+window's ladder over many more units before the freeze.</li>
+<li>Alternative: left as they are: correct, and slower than they need
+be.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Proposed: for, the fixed point twice as fast
+with its bits unchanged, every rare path and the fixed form with it,
+each change provable from the integers' sizes. Against:
+<code>exponential_d.h</code> changed, every unit that includes it
+rebuilt and its tests run. The alternatives: in this chunk; left.
+Recommended: as proposed, after the interfaces' freeze and before the
+features' of 2026.12.18. <strong>Flag:</strong> a proposal, for the
+owner; with S523's fifth group.</p>
+</blockquote>
+<p><strong>S569. The zip cut on chunk 75's tip, <code>c75_tip</code>,
+for the window of 2026.12.09 with chunks 74 and 75, each over the one
+before, so that chunk 76's interfaces land before their freeze of
+2026.12.11; the window is told its base, <code>a3be66d2</code> with
+chunks 74's and 75's zips laid over it (<code>--base-of</code>). Its
+changed files are revised 2026.12.04; the proof, the references' tool,
+the knobs' script and the timing in the record.</strong></p>
+<ul>
+<li>Alternative: waiting for chunks 74 and 75 in main: the interfaces
+after the window of 2026.12.09, past their freeze.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the interfaces in the window of
+2026.12.09, before their freeze, the window checking the three zips in
+order. Against: a zip that needs two before it. The alternative: waiting
+for them in main. Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S570. The reduction's bits the same in a build that fuses a
+multiply and an add, as <code>circular.h</code>'s banner says of every
+function and S563 of every setting: each product in Cody and Waite's way
+and in Payne and Hanek's last step is exact, or the high part of an
+exact one whose rest is used, which no compiler fuses with an add. Cody
+and Waite's k is the integer nearest x inv, the exact product of x and
+2/pi's double, its ties to even: the product's high part rounded by the
+shift, then one more or less where that lands on a half and the
+product's rest lies past it; and k C3 is kept whole. Payne and Hanek's f
+times pi/2 takes dd.h's product with its two cross products exact, a new
+<code>d_internal_math_circ_product_dbl</code>, within 8u^2 where dd.h's
+is within 7u^2, or 5u^2 fused. The bounds hold, Cody and Waite's within
+2^-104.4 and Payne and Hanek's within 2^-102.82, stated as before,
+2^-103 and 2^-102 (<code>proofs/reduce_fused.py</code>).</strong> The
+fused tier found it: built by g++ in its GNU modes with
+<code>-march=x86-64-v3</code>, which fuse <code>a * b + c</code> written
+apart, <code>_payne_hanek</code>'s constant evaluation at -10^22
+differed from its run time in the last bit. Chunk 71 had left the far
+path's last bit under <code>-ffp-contract=fast</code> as a finding,
+which chunks 72 to 75 carried: "a product that no fusing reaches would
+settle it". It reached further: gcc fuses so by default in its GNU modes
+wherever the target has the instruction, and below 2^31 Cody and Waite's
+k changed at a half, and the quadrant with it. Chunk 69 took k and k C3
+from exact products' high parts alone, whose rests, unused, the compiler
+drops, and then fuses the high part's product with the next add; dd.h's
+product follows the build by design (S415). By
+<code>tools/fused_c76.sh</code>, chunk 75's tree, built by gcc or g++
+where they fuse or by clang with <code>-ffp-contract=fast</code>, which
+ignores the headers' pragma, gave another quadrant at 172,500 of 400,000
+arguments where x 2/pi lies within an ulp or so of a half, and another
+low part at 83,204 of 400,000 past 2^31, against the same tree built
+without fusing; chunk 76's gives the same bits in all seven builds
+(<code>raw/fused_compare.txt</code>). The wraps, <code>sin</code> and
+<code>cos</code>, correctly rounded, were the same bits in every build
+and are; the fixed path and the triple are integer arithmetic. The bits
+change from chunk 75's where its k lay on the other side of a half, and
+in the far path's last bits at 71,430 of 400,000 arguments, each within
+the bound. <code>t_circular.c</code> checks two such arguments' bits in
+every build, and the constant evaluation at the half. The cost, by gcc
+at -O2: below 2^31 and past it, 10.5 and 41 ns a reduction to 11.2 and
+43 where the target fuses (<code>-march=x86-64-v3</code>), and 14 and
+46.5 to 16 and 50 where it does not, the exact products then Dekker's;
+<code>sin</code>, <code>cos</code> and the wraps a nanosecond or two
+(<code>raw/timing_c76b.txt</code>).</p>
+<ul>
+<li>Alternative: the reduction's last bits said to follow a build that
+fuses, as dd.h's product's do (S415), its tests comparing within the
+bound there: a public reduction whose quadrant depends on the build's
+flags.</li>
+<li>Alternative: the change in a later chunk: S563's "the same bits at
+every setting" untrue meanwhile wherever gcc fuses by default, every
+ARM64 and POWER build in its GNU modes among them.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the reduction's quadrant and
+pair the same bits in every build, as the banner and S563 say, at the
+cost of two fused multiply-adds a reduction, with a comparison or two
+adds, each bound proven again from the generator's constants. Against:
+the reduction's bits change from chunk 75's at a half and in the far
+path's last bits, within the bound; the far product within 8u^2 where
+dd.h's is within 7u^2. The alternatives: the bits said to follow the
+build; a later chunk. Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S571. <code>t_complex.c</code>'s overload test calls the
+one-name forms again, <code>d_complex_exp(f)</code>,
+<code>d_internal_complex_pow_pure(l, l)</code> and the like, each
+against its family's function, as <code>complex_cpp.h</code> gives them
+(S436, S519): its thirteen calls carried the double family's
+<code>_dbl</code>, as every double name took it (S534, S539), so that a
+float or a long double argument found no function, and the harness did
+not compile as C++, on main <code>a3be66d2</code> as on chunk 75's tip.
+The test's calls alone; <code>t_complex</code> compiles and passes at
+ISO strict C++98 on 32-bit SSE, C++14 and C++20, by g++ and clang++,
+fused among them, and at C99.</strong> The fused tier found it, building
+<code>t_complex</code> by g++ and clang++ at C++14 and C++20; the smoke
+tier builds it as C alone, which is how it passed.</p>
+<ul>
+<li>Alternative: a finding for a later chunk: the fused tier failing on
+main meanwhile, for a mistake of the lane's.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the C++ overloads tested again,
+the harness compiling in every build the tiers make, by thirteen names
+in a test. Against: a file outside the reduction in this chunk's zip.
+The alternative: a later chunk. Recommended: as taken. Taken.</p>
 </blockquote>
 </body>
 </html>

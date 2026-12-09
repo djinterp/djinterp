@@ -11,19 +11,27 @@
 * pair of doubles within 2^-102 of itself, relatively, at every finite x,
 * however near a multiple of pi/2: Cody and Waite's way below 2^31, Payne
 * and Hanek's past it, in columns of doubles (S511, S512, chunk 71), and in
-* fixed point for a value the pair cannot round. wrap_pi and wrap_two_pi
+* fixed point for a value the pair cannot round. Each path is public too:
+* reduce_half_pi_cody_waite, _payne_hanek and _fixed, the last giving r
+* in fixed point and as three doubles within 2^-158; reduce_half_pi_with
+* takes a path and a precision at run time; and the build's knobs choose
+* the path that the reduction, the wraps and the sine take, each keeping
+* its bound (cfg_circular.h, S563, S564). wrap_pi and wrap_two_pi
 * give x's angle in [-pi, pi] and in [0, 2 pi), correctly rounded at every
 * finite x, which a search that leaves out no double proves (S513, S558);
 * wrap_180 and wrap_360 the same in degrees, the first exact (S514). Every
 * function is double arithmetic and integers alone - no long double and no C
 * library - and a constant expression from C++14, and its results are the
-* same bits wherever it compiles; where double is evaluated wider than
-* double, a 32-bit x87, the wraps take the fixed path, which needs no exact
-* double sum, and reduce_half_pi refuses to compile, as exp_pure does.
+* same bits wherever it compiles, in a build that fuses a multiply and an
+* add among them (S570); where double is evaluated wider than double, a
+* 32-bit x87, the wraps take the fixed path, which needs no exact double
+* sum, and so does reduce_half_pi_fixed, while reduce_half_pi and its other
+* forms refuse to compile, as exp_pure does.
 *   sin_pure and cos_pure are the double nearest sin x and cos x at every finite
 * x, on that reduction: a first phase in pairs of doubles from a table,
 * within 2^-67.28, and a last in fixed point where it cannot round (chunk
-* 71); sincos gives both from one reduction. sin and cos call them, as
+* 71), the last alone where the knob D_CFG_MATH_SINCOS_FIRST_PHASE is 0;
+* sincos gives both from one reduction. sin and cos call them, as
 * ruling 12 has it, but where D_CFG_MATH_LIBRARY is 1, and on the x87,
 * where they call the C library's and sin_pure and cos_pure take the last phase
 * alone. The double sine and cosine are this header's, not elementary.h's:
@@ -32,7 +40,12 @@
 * HOW TO USE
 * ----------
 *   Include it from C or C++. d_math_reduce_half_pi_dbl gives x's quadrant and
-* its remainder by pi/2 as a dj_math_dd pair (dd.h); d_math_wrap_pi_dbl and
+* its remainder by pi/2 as a dj_math_dd pair (dd.h);
+* d_math_reduce_half_pi_cody_waite_dbl and
+* d_math_reduce_half_pi_payne_hanek_dbl the same by one path alone,
+* d_math_reduce_half_pi_fixed_dbl r in fixed point and as three doubles, a
+* dj_math_reduction_dbl, and d_math_reduce_half_pi_with_dbl r by the path and
+* precision a dj_math_reduction_options_dbl names; d_math_wrap_pi_dbl and
 * d_math_wrap_two_pi_dbl give x's angle in [-pi, pi] and [0, 2 pi),
 * d_math_wrap_180_dbl and d_math_wrap_360_dbl in (-180, 180] and [0, 360);
 * d_internal_math_sin_pure_dbl and d_internal_math_cos_pure_dbl give sin x and
@@ -43,18 +56,26 @@
 *
 * OPTIONS
 * -------
-*   None: each function has one body, and its path is the argument's, not the
-* caller's; the bits are the same either way. sin and cos call sin_pure and
-* cos_pure (ruling 12) but where math_common.h's D_CFG_MATH_LIBRARY is 1, where
-* they call the C library's.
+*   d_math_reduce_half_pi_with_dbl takes its path and precision at run time, by
+* values of cfg_circular.h, whatever the knobs say (S564). Elsewhere each
+* function has one body, and its path is the build's (CONFIGURATION); the
+* wraps', the sine's and the cosine's bits are the same at every setting. sin
+* and cos call sin_pure and cos_pure (ruling 12) but where math_common.h's
+* D_CFG_MATH_LIBRARY is 1, where they call the C library's.
 *
 * CONFIGURATION
 * -------------
-*   None of its own: it compiles as C, and as C++ from ISO strict C++98; its
-* functions are constant expressions from C++14 (math_common.h's D_MATH_FN).
-* Where double is evaluated wider than double, a 32-bit x87,
-* d_math_reduce_half_pi_dbl needs -msse2 -mfpmath=sse, the wraps and sin_pure
-* and cos_pure take their fixed path, which gives the same bits, and sin and cos
+*   Four knobs of cfg_circular.h (S563): D_CFG_MATH_REDUCE_PATH, the automatic
+* path by default, Cody and Waite's way below D_CFG_MATH_REDUCE_PAIR_LIMIT,
+* 2^31, and Payne and Hanek's in doubles past it, the sine reducing in three
+* parts below D_CFG_MATH_REDUCE_NEAR_LIMIT, 2^20, first; or Payne and Hanek's,
+* or the fixed path, at every x; and D_CFG_MATH_SINCOS_FIRST_PHASE, 1, or 0 for
+* the sine's and cosine's last phase alone. It compiles as C, and as C++ from
+* ISO strict C++98; its functions are constant expressions from C++14
+* (math_common.h's D_MATH_FN). Where double is evaluated wider than double, a
+* 32-bit x87, d_math_reduce_half_pi_dbl and its forms in doubles need -msse2
+* -mfpmath=sse, d_math_reduce_half_pi_fixed_dbl, the wraps and sin_pure and
+* cos_pure take their fixed path, which gives the same bits, and sin and cos
 * call the C library's (math_common.h's D_MATH_DBL_EVAL_WIDE).
 *
 *
@@ -73,7 +94,9 @@ TABLE OF CONTENTS
     2.  Payne and Hanek's, in fixed point
     3.  Payne and Hanek's, in doubles
     4.  Cody and Waite's, in pairs of doubles
-    5.  The reduction
+    5.  The fixed path's value as doubles
+    6.  The reduction
+    7.  Each path alone, and the caller's choice
 2.  THE WRAPPING
     ------------
     1.  Into a turn, in radians
@@ -95,6 +118,8 @@ TABLE OF CONTENTS
 #include <float.h>             // DBL_MAX
 #include <math.h>              // NAN
 // djinterp
+#include "../config/c/cfg_circular.h"  // D_CFG_MATH_REDUCE_*,
+                                       // D_CFG_MATH_SINCOS_FIRST_PHASE
 #include "./dd.h"              // dj_math_dd, d_math_dd_two_sum, ...
 #include "./exponential_d.h"   // d_internal_math_exp_fixed_*_dbl,
                                // d_internal_math_exp_pow2_dbl
@@ -118,7 +143,7 @@ TABLE OF CONTENTS
 // x = (4 j + q) pi/2 + r, q in [0, 4) and |r| at most pi/4 and a hair, j an
 // integer: q and r are what a sine, a cosine or a wrapping into one turn needs
 // of x, and r must be good to its own last bits however near x lies to a
-// multiple of pi/2. Two paths. Below 2^31, Cody and Waite's: k, the integer
+// multiple of pi/2. Three paths. Below 2^31, Cody and Waite's: k, the integer
 // nearest x 2/pi, and x - k pi/2 with pi/2 in four doubles, every product by k
 // exact as a pair and every sum that cancels exact, the result a pair within
 // 2^-103 of r, relatively (section 1.4). At any finite x, Payne and Hanek's:
@@ -126,10 +151,14 @@ TABLE OF CONTENTS
 // part kept mod 4, then r = f pi/2 for the fraction f, two ways: in columns
 // of doubles, 24 bits apart, f a pair and r a pair within 2^-102 of r
 // (section 1.3); and in integer columns of 16-bit limbs, f in units of
-// 2^-224 and r in fixed point, within 6.6 units of 2^-224 of the angle, for a
-// wrapping or a sine the pair cannot round (section 1.2). No double lies
-// nearer a multiple of pi/2 than 2^-60.89, 6381956970095103 2^797 the
-// nearest, so each path keeps r to better than 2^-102 of itself (S511).
+// 2^-224 and r in fixed point, within 3.08 units of 2^-224, for a wrapping or
+// a sine the pair cannot round and for a caller who asks for r to 158 bits
+// (sections 1.2 and 1.5). No double lies nearer a multiple of pi/2 than
+// 2^-60.89, 6381956970095103 2^797 the nearest, so each path keeps r to
+// better than 2^-102 of itself (S511). Each path is public with its own
+// contract, and the build's knobs choose which reduces x, by default Cody and
+// Waite's below 2^31 and Payne and Hanek's in doubles past it (cfg_circular.h,
+// sections 1.6 and 1.7, S563, S564).
 
 
 // 1.1    Constants
@@ -146,11 +175,6 @@ TABLE OF CONTENTS
     "e99c7026b45f7e413991d639835339f49c845f8bbdf9283b1ff897ffde05980f"         \
     "ef2f118b5a0a6d1f6d367ecf27cb09b74f463f669e5fea2d7527bac7ebe5f17b"         \
     "3d0739f78a5292ea6bfb5fb11f8d5d0856033046fc7b6babf0cfbc209af4361d"
-
-// D_INTERNAL_MATH_HALF_PI_DIGITS_DBL
-//   pi/2 times 2^224, rounded down, in 57 hexadecimal digits.
-#define D_INTERNAL_MATH_HALF_PI_DIGITS_DBL                                    \
-    "1921fb54442d18469898cc51701b839a252049c1114cf98e804177d4c"
 
 // d_internal_math_circ_digit_dbl
 //   the value of the hexadecimal digit _c.
@@ -221,23 +245,16 @@ d_internal_math_half_pi_multiple_dbl(
 }
 
 // d_internal_math_half_pi_fixed_dbl
-//   pi/2 2^224, rounded down, from its digits: the limbs from the last digit
-// up, four digits a limb.
+//   pi/2 2^224, rounded down, its sixteen limbs written by the generator
+// from pi's bits, the lowest first: a value, so that no call decodes digits
+// (S565).
 D_MATH_FN struct dj_internal_math_exp_fixed_dbl
 d_internal_math_half_pi_fixed_dbl(void)
 {
-    struct dj_internal_math_exp_fixed_dbl result = { { 0 } };
-    int i = 0;
-
-    for (i = 0; i < 57; ++i)
-    {
-        const int place = 56 - i;
-
-        result.limb[place / 4] |=
-            d_internal_math_circ_digit_dbl(
-                D_INTERNAL_MATH_HALF_PI_DIGITS_DBL[i])
-            << (4 * (place % 4));
-    }
+    const struct dj_internal_math_exp_fixed_dbl result =
+        { { 0x7d4cul, 0x0417ul, 0x98e8ul, 0x14cful, 0x9c11ul, 0x5204ul,
+          0x39a2ul, 0x01b8ul, 0xc517ul, 0x898cul, 0x8469ul, 0x42d1ul,
+          0xb544ul, 0x921ful, 0x0001ul, 0x0000ul } };
 
     return result;
 }
@@ -580,11 +597,33 @@ d_internal_math_two_over_pi_piece_dbl(
 #endif  // __cplusplus
 }
 
+// d_internal_math_circ_product_dbl
+//   the pair _x times the pair _c, |_x.low| and |_c.low| at most half an ulp
+// of their high parts: dd.h's product with its two cross products taken
+// exactly, so that every product is exact or the high part of an exact one
+// whose rest is used, which no compiler fuses with an add: the same bits in
+// every build, as in a constant evaluation, where dd.h's product follows a
+// build that fuses (S570). _x.low _c.low is left out; within 8u^2
+// (proofs/reduce_fused.py).
+D_MATH_FN struct dj_math_dd
+d_internal_math_circ_product_dbl(
+    struct dj_math_dd _x,
+    struct dj_math_dd _c
+)
+{
+    const struct dj_math_dd p = d_math_dd_two_product(_x.high, _c.high);
+    const struct dj_math_dd q = d_math_dd_two_product(_x.high, _c.low);
+    const struct dj_math_dd v = d_math_dd_two_product(_x.low, _c.high);
+
+    return d_math_dd_fast_two_sum(
+        p.high, p.low + ((q.high + v.high) + (q.low + v.low)));
+}
+
 // d_internal_math_reduce_far_dbl
 //   _x reduced by pi/2, _x finite and |_x| >= 1/2: f as a pair, within
 // 2^-105.99 of f, relatively, times pi/2 as the pair C0 + C1, within 2^-108.3
-// of it, by dd.h's product, within 7u^2: r within 2^-102 of itself,
-// relatively.
+// of it, by circ_product, within 8u^2: r within 2^-102 of itself, relatively,
+// the same bits in every build (S570).
 D_MATH_FN_COLD struct dj_internal_math_angle_dbl
 d_internal_math_reduce_far_dbl(
     double _x
@@ -701,7 +740,7 @@ d_internal_math_reduce_far_dbl(
             d_math_dd_fast_two_sum(s.high, s.low + c);
         const bool minus = ((flip != 0) != (_x < 0.0));
 
-        result.r = d_math_dd_mul(
+        result.r = d_internal_math_circ_product_dbl(
             minus ? d_math_dd_neg(f) : f,
             d_internal_math_circ_dd_dbl(
                 (884279719003555.0 / 562949953421312.0),
@@ -716,21 +755,26 @@ d_internal_math_reduce_far_dbl(
 
 // 1.4    Cody and Waite's, in pairs of doubles
 //------------------------------------------------------------------------------
-// For |x| < 2^31: k, the integer nearest x 2/pi, taken from the exact
-// product's high part by the shift 1.5 2^52, so that no compiler can fuse it
-// with the shift, |k| <= 1367130551; pi/2 = C0 + C1 + C2 + C3 + tau, each the
-// double nearest what remains, |tau| < 2^-217. Then, each product as an exact
-// pair (dd.h's two_product), k C0 = p1 + e1; s = x - p1, exact (x and p1 lie
-// within a binade of each other and |s| < 1, a multiple of the smaller one's
-// last place); s - e1 and that less p2's high part exactly, by TwoSum, to h2
-// plus the rests; the rests, e2, k C2 and the high part of k C3 summed as a
+// For |x| < 2^31: k, the integer nearest x inv, the exact product of x and
+// 2/pi's double, its ties to even: the product's high part rounded by the
+// shift 1.5 2^52, and one more or less where that lands on a half and the
+// product's rest lies past it, |k| <= 1367130551; pi/2 = C0 + C1 + C2 + C3 +
+// tau, each the double nearest what remains, |tau| < 2^-217. Then, each
+// product as an exact pair (dd.h's two_product), k C0 = p1 + e1; s = x - p1,
+// exact (x and p1 lie within a binade of each other and |s| < 1, a multiple of
+// the smaller one's last place); s - e1 and that less p2's high part exactly,
+// by TwoSum, to h2 plus the rests; the rests, e2, k C2 and k C3 summed as a
 // pair, the last step by TwoSum; and h2 plus that pair by AccurateDWPlusDW.
-// Every sum that cancels is exact, so the only roundings are the pair sum's,
-// within 3u^2 of the result, the small sum's four, and those of k C3 and tau,
-// together below 2^-115.8 of r: within 2^-104.3 of r, relatively, since |r| >=
-// 2^-60.49 below 2^31 (chunk 69's record, proofs/reduce_bounds.py), stated as
-// 2^-103. Where double is evaluated wider than double, a 32-bit x87, TwoSum is
-// not exact and this path is not taken.
+// Every product is exact, or the high part of an exact one whose rest is
+// used, which no compiler fuses with an add: the same bits in every build, as
+// in a constant evaluation (S570; chunk 69 took k and k C3 from high parts
+// alone, which gcc fuses with the next add in a build that fuses). Every sum
+// that cancels is exact, so the only roundings are the pair sum's, within
+// 3u^2 of the result, the small sum's five, and tau's, together below
+// 2^-116.1 of r: within 2^-104.4 of r, relatively, since |r| >= 2^-60.49
+// below 2^31 (chunk 69's record, proofs/reduce_bounds.py, and chunk 76's,
+// proofs/reduce_fused.py), stated as 2^-103. Where double is evaluated wider
+// than double, a 32-bit x87, TwoSum is not exact and this path is not taken.
 
 #if !D_MATH_DBL_EVAL_WIDE
 // d_internal_math_reduce_pair_dbl
@@ -752,7 +796,16 @@ d_internal_math_reduce_pair_dbl(
     const double c3 =
         (5857755168774013.0 /
          105312291668557186697918027683670432318895095400549111254310977536.0);
-    const double k  = (d_math_dd_two_product(_x, inv).high + shift) - shift;
+    // x inv exactly, its high part rounded to an integer, and where it lies
+    // from that integer: exact, a multiple of the high part's last place
+    const struct dj_math_dd xi   = d_math_dd_two_product(_x, inv);
+    const double            near = (xi.high + shift) - shift;
+    const double            off  = xi.high - near;
+    // on a half, the rest says which side the product lies
+    const double k = ((off == 0.5) && (xi.low > 0.0))
+                         ? (near + 1.0)
+                         : (((off == -0.5) && (xi.low < 0.0)) ? (near - 1.0)
+                                                              : near);
     struct dj_internal_math_angle_dbl result = { { 0.0, 0.0 }, 0 };
 
     if (k == 0.0)
@@ -766,7 +819,7 @@ d_internal_math_reduce_pair_dbl(
         const struct dj_math_dd p1 = d_math_dd_two_product(k, c0);
         const struct dj_math_dd p2 = d_math_dd_two_product(k, c1);
         const struct dj_math_dd p3 = d_math_dd_two_product(k, c2);
-        const double            p4 = d_math_dd_two_product(k, c3).high;
+        const struct dj_math_dd p4 = d_math_dd_two_product(k, c3);
         const double            s  = _x - p1.high;
         const struct dj_math_dd h1 = d_math_dd_two_sum(s, -p1.low);
         const struct dj_math_dd h2 = d_math_dd_two_sum(h1.high, -p2.high);
@@ -774,7 +827,7 @@ d_internal_math_reduce_pair_dbl(
         const struct dj_math_dd a2 = d_math_dd_two_sum(a1.high, -p2.low);
         const struct dj_math_dd a3 = d_math_dd_two_sum(a2.high, -p3.high);
         const double            b  = ((a1.low + a2.low) + a3.low) +
-                                     (-p3.low - p4);
+                                     ((-p3.low - p4.high) - p4.low);
         const long              n  = (long)k;
 
         result.r = d_math_dd_add(d_internal_math_circ_dd_dbl(h2.high, 0.0),
@@ -787,16 +840,228 @@ d_internal_math_reduce_pair_dbl(
 #endif  // !D_MATH_DBL_EVAL_WIDE
 
 
-// 1.5    The reduction
+// 1.5    The fixed path's value as doubles
+//------------------------------------------------------------------------------
+// r = f pi/2 from the fixed path is within 3.08 units of 2^-224 of r: f
+// within 1 + 2^-11 units, times pi/2 2^224 rounded down, half a unit at most
+// for |f| <= 1/2, and the product truncated, below by less than a unit
+// (proofs/reduce_options.py). As doubles, r is its rounding, then the
+// rounding of what remains, and the rounding of what remains of that: each
+// part at most half an ulp of the one before, and each a multiple of 2^-224
+// (r's rounding is at least 2^-61, so its last bit is at least 2^-113, and a
+// remainder that rounds to a part with bits below 2^-224 is below 2^-171,
+// where its 53 bits hold it whole), so that each remainder is exact in fixed
+// point. Two parts are within u^2 = 2^-106 of the fixed value and three
+// within u^3 = 2^-159, relatively; of r, since |r| >= 2^-60.89, within
+// 2^-105.99 and 2^-158.76 (S564). Integer arithmetic and exact conversions,
+// so where double is evaluated wider than double, a 32-bit x87, the same
+// bits.
+
+// dj_math_reduction_dbl
+//   struct: x reduced by pi/2 at the precision its caller asked for (S564):
+// x = (4 j + quadrant) pi/2 + r for an integer j, |r| at most pi/4 and a
+// hair. r = part[0] + part[1] + part[2], unevaluated, each part at most half
+// an ulp of the one before: a pair, part[2] 0, or three parts. word[] holds
+// |r| 2^224 in fixed point, 32 bits a word, the lowest first, within 3.08
+// units of it, where the fixed precision was asked, and 0 otherwise.
+struct dj_math_reduction_dbl
+{
+    double        part[3];   // r = part[0] + part[1] + part[2]
+    unsigned long word[7];   // |r| 2^224: word[i] of weight 2^(32 i)
+    bool          negative;  // whether r < 0
+    int           quadrant;  // in [0, 4)
+};
+
+// dj_internal_math_circ_part_dbl
+//   struct: one part taken from a value in fixed point, and what remains.
+struct dj_internal_math_circ_part_dbl
+{
+    struct dj_internal_math_exp_fixed_dbl rest;      // |what remains| 2^224
+    double                                value;     // the part
+    bool                                  negative;  // what remains < 0
+};
+
+// d_internal_math_circ_peel_dbl
+//   the double nearest _v 2^-224, of sign _negative, ties to even, and what
+// remains of the value when it is taken away, exactly, _v below 2^224: with
+// b its bits and s = b - 53, the part is m = floor(_v / 2^s), plus one where
+// the bits below 2^s pass half of it or meet it with m odd, times 2^s; what
+// remains is those bits, or, where m took the one, 2^s less them, of the
+// other sign. Gathered as circ_round gathers it, with no division and no
+// conversion back. A zero part is +0.
+D_MATH_FN struct dj_internal_math_circ_part_dbl
+d_internal_math_circ_peel_dbl(
+    struct dj_internal_math_exp_fixed_dbl _v,
+    bool                                  _negative
+)
+{
+    const int bits = d_internal_math_exp_fixed_bits_dbl(_v);
+    const int s    = (bits > 53) ? (bits - 53) : 0;
+    const int q    = s / 16;
+    const int o    = s % 16;
+    double    m    = 0.0;
+    double    w    = 0.0;
+    bool      up   = false;
+    int       i    = 0;
+    struct dj_internal_math_circ_part_dbl result = { { { 0 } }, 0.0, false };
+
+    // m = floor(v / 2^s), each partial sum an integer below 2^53
+    for (i = 15; i > q; --i)
+    {
+        m = (m * 65536.0) + (double)_v.limb[i];
+    }
+
+    m = (m * d_internal_math_exp_pow2_dbl(16 - o)) +
+        (double)(_v.limb[q] >> o);
+
+    // the bits below 2^s
+    for (i = 0; i < q; ++i)
+    {
+        result.rest.limb[i] = _v.limb[i];
+    }
+
+    result.rest.limb[q] = _v.limb[q] & ((1ul << o) - 1ul);
+
+    if (s > 0)
+    {
+        // the bit at 2^(s - 1), whether any lies below it, and m's parity
+        const unsigned long half = d_internal_math_exp_fixed_bit_dbl(_v, s - 1);
+        const unsigned long odd  = d_internal_math_exp_fixed_bit_dbl(_v, s);
+        struct dj_internal_math_exp_fixed_dbl below = result.rest;
+
+        below.limb[(s - 1) / 16] &= ~(1ul << ((s - 1) % 16));
+        up = (half != 0) &&
+             ( (odd != 0) ||
+               (d_internal_math_exp_fixed_bits_dbl(below) != 0) );
+    }
+
+    result.negative = _negative;
+
+    if (up)
+    {
+        struct dj_internal_math_exp_fixed_dbl unit = { { 0 } };
+
+        m += 1.0;
+        unit.limb[q]    = 1ul << o;
+        result.rest     = d_internal_math_exp_fixed_sub_dbl(unit, result.rest);
+        result.negative = !_negative;
+    }
+
+    w            = m * d_internal_math_exp_pow2_dbl(s - 224);
+    result.value = ( (w == 0.0) || !_negative ) ? w : -w;
+
+    return result;
+}
+
+// d_internal_math_reduction_of_fixed_dbl
+//   the reduction from the fixed path's _a: r = f pi/2 in fixed point,
+// within 3.08 units of 2^-224, and its three parts; word[] r's fixed value
+// where _words, and 0 otherwise. Out of line, as the other paths are, so
+// that a caller that chooses at run time stays small.
+D_MATH_FN_COLD struct dj_math_reduction_dbl
+d_internal_math_reduction_of_fixed_dbl(
+    struct dj_internal_math_fixed_angle_dbl _a,
+    bool                                    _words
+)
+{
+    const struct dj_internal_math_exp_fixed_dbl t =
+        d_internal_math_exp_fixed_mul_dbl(
+            _a.f, d_internal_math_half_pi_fixed_dbl());
+    const struct dj_internal_math_circ_part_dbl p0 =
+        d_internal_math_circ_peel_dbl(t, _a.negative);
+    const struct dj_internal_math_circ_part_dbl p1 =
+        d_internal_math_circ_peel_dbl(p0.rest, p0.negative);
+    const double l = d_internal_math_circ_round_dbl(p1.rest);
+    struct dj_math_reduction_dbl result =
+        { { 0.0, 0.0, 0.0 }, { 0 }, false, 0 };
+    int i = 0;
+
+    result.part[0]  = p0.value;
+    result.part[1]  = p1.value;
+    result.part[2]  = ( (l == 0.0) || !p1.negative ) ? l : -l;
+    result.negative = _a.negative;
+    result.quadrant = _a.quadrant;
+
+    if (_words)
+    {
+        // limbs 14 and 15, the integer part, are 0: |r| < 1
+        for (i = 0; i < 7; ++i)
+        {
+            result.word[i] = t.limb[2 * i] | (t.limb[(2 * i) + 1] << 16);
+        }
+    }
+
+    return result;
+}
+
+// d_internal_math_angle_of_fixed_dbl
+//   the fixed path's _a as a pair, the first two parts of its value: within
+// 2^-105.99 of r, relatively.
+D_MATH_FN struct dj_internal_math_angle_dbl
+d_internal_math_angle_of_fixed_dbl(
+    struct dj_internal_math_fixed_angle_dbl _a
+)
+{
+    const struct dj_math_reduction_dbl v =
+        d_internal_math_reduction_of_fixed_dbl(_a, false);
+    struct dj_internal_math_angle_dbl result = { { 0.0, 0.0 }, 0 };
+
+    result.r        = d_internal_math_circ_dd_dbl(v.part[0], v.part[1]);
+    result.quadrant = v.quadrant;
+
+    return result;
+}
+
+
+// 1.6    The reduction
 //------------------------------------------------------------------------------
 // reduce_half_pi gives r as a pair and the quadrant q in [0, 4), x = (4 j +
 // q) pi/2 + r for an integer j, |r| at most pi/4 and a hair: r within 2^-102
-// of itself, relatively, at every finite x, by Cody and Waite's way below
-// 2^31 and Payne and Hanek's past it (S512). |x| below pi/4 is r itself, q
-// 0; NaN and the infinities give NaN, q 0. A constant expression from
-// C++14. Where double is evaluated wider than double, a 32-bit x87, it
-// refuses to compile, as exp_pure and log_pure do: build with -msse2
-// -mfpmath=sse (math_common.h, D_MATH_DBL_REFUSE).
+// of itself, relatively, at every finite x (S512), by the path the build's
+// knobs name (cfg_circular.h, S563): by default Cody and Waite's way below
+// D_CFG_MATH_REDUCE_PAIR_LIMIT, 2^31, and Payne and Hanek's in doubles past
+// it; or Payne and Hanek's at every x; or the fixed path's value as a pair at
+// every x. Each keeps the bound, but each gives its own last bits: the same
+// knobs, the same bits, wherever they compile. |x| at most pi/4's double is r
+// itself, q 0; NaN and the infinities give NaN, q 0. A constant expression
+// from C++14. Where double is evaluated wider than double, a 32-bit x87, it
+// refuses to compile, as exp and log do: build with -msse2 -mfpmath=sse
+// (math_common.h, D_MATH_DBL_REFUSE); d_math_reduce_half_pi_fixed_dbl
+// compiles there (section 1.7). Where the refusal cannot be made, NaN.
+
+#if !D_MATH_DBL_EVAL_WIDE
+// d_internal_math_reduce_path_dbl
+//   _x reduced by pi/2 as a pair by the path _path names, one of
+// cfg_circular.h's D_CFG_MATH_REDUCE_PATH_ values, |_x| finite and past
+// pi/4's double: Payne and Hanek's in doubles, or the fixed path's value as a
+// pair, at every x; for any other value, the automatic path's, Cody and
+// Waite's way below D_CFG_MATH_REDUCE_PAIR_LIMIT and Payne and Hanek's past
+// it. Called with the knob D_CFG_MATH_REDUCE_PATH, a constant, it is that
+// path's alone once inlined.
+D_MATH_FN struct dj_internal_math_angle_dbl
+d_internal_math_reduce_path_dbl(
+    double _x,
+    int    _path
+)
+{
+    const double limit = (double)D_CFG_MATH_REDUCE_PAIR_LIMIT;
+
+    if (_path == D_CFG_MATH_REDUCE_PATH_FIXED)
+    {
+        return d_internal_math_angle_of_fixed_dbl(
+            d_internal_math_reduce_fixed_dbl(_x));
+    }
+
+    if (_path == D_CFG_MATH_REDUCE_PATH_PAYNE_HANEK)
+    {
+        return d_internal_math_reduce_far_dbl(_x);
+    }
+
+    return ( (_x < limit) && (_x > -limit) )
+        ? d_internal_math_reduce_pair_dbl(_x)
+        : d_internal_math_reduce_far_dbl(_x);
+}
+#endif  // !D_MATH_DBL_EVAL_WIDE
 
 D_MATH_FN struct dj_math_dd
 d_math_reduce_half_pi_dbl(
@@ -822,7 +1087,78 @@ d_math_reduce_half_pi_dbl(
     }
 
 #if !D_MATH_DBL_EVAL_WIDE
-    if (ax < 2147483648.0)
+    {
+        const struct dj_internal_math_angle_dbl a =
+            d_internal_math_reduce_path_dbl(_x, D_CFG_MATH_REDUCE_PATH);
+
+        *_quadrant = a.quadrant;
+
+        return a.r;
+    }
+#else
+    return d_internal_math_circ_dd_dbl(d_internal_math_nan_dbl(), 0.0);
+#endif  // !D_MATH_DBL_EVAL_WIDE
+}
+
+
+// 1.7    Each path alone, and the caller's choice
+//------------------------------------------------------------------------------
+// Each path is public, with its own contract, whatever the knobs say (S563):
+// reduce_half_pi_cody_waite, Cody and Waite's way, for |x| below 2^31, r a
+// pair within 2^-103, NaN past 2^31; reduce_half_pi_payne_hanek, Payne and
+// Hanek's in doubles, at any finite x, within 2^-102; reduce_half_pi_fixed,
+// the fixed path, at any finite x, r in fixed point within 3.08 units of
+// 2^-224 and as three doubles within 2^-158. reduce_half_pi_with takes a
+// path and a precision at run time (S564): the pair by the path the options
+// name, or, by the fixed path, which alone reaches them, r as three doubles,
+// or in fixed point and as three doubles. Each gives |x| at most pi/4's
+// double as r itself, q 0, and NaN and the infinities as NaN, q 0, word[]
+// then |x| 2^224 rounded down, x itself from 2^-171; each is a constant
+// expression from C++14. Where double is evaluated wider than double, a
+// 32-bit x87, the fixed path's alone compiles, with the same bits: the
+// others refuse, as reduce_half_pi does.
+
+// dj_math_reduction_options_dbl
+//   struct: how d_math_reduce_half_pi_with_dbl reduces (S564): the path, one
+// of cfg_circular.h's D_CFG_MATH_REDUCE_PATH_ values, and the precision, one
+// of its D_CFG_MATH_REDUCE_PRECISION_ values. Any other value is the first of
+// each, the automatic path and the pair, so options of 0 are the defaults; to
+// take the build's own path, pass the knob, D_CFG_MATH_REDUCE_PATH.
+struct dj_math_reduction_options_dbl
+{
+    int path;       // D_CFG_MATH_REDUCE_PATH_AUTOMATIC, ...
+    int precision;  // D_CFG_MATH_REDUCE_PRECISION_PAIR, ...
+};
+
+// d_math_reduce_half_pi_cody_waite_dbl
+//   _x reduced by pi/2 by Cody and Waite's way alone (section 1.4), |_x| below
+// 2^31: r as a pair within 2^-103 of x - k pi/2, relatively, and *_quadrant
+// k mod 4. Past 2^31, where its quotient and bound do not reach, NaN, q 0.
+D_MATH_FN struct dj_math_dd
+d_math_reduce_half_pi_cody_waite_dbl(
+    double _x,
+    int*   _quadrant
+)
+{
+    const double ax = (_x < 0.0) ? -_x : _x;
+
+    D_MATH_DBL_REFUSE(_x);
+
+    *_quadrant = 0;
+
+    // NaN, the infinities, and past 2^31
+    if (!(ax < 2147483648.0))
+    {
+        return d_internal_math_circ_dd_dbl(d_internal_math_nan_dbl(), 0.0);
+    }
+
+    // pi/4's double, which is below pi/4
+    if (ax <= (884279719003555.0 / 1125899906842624.0))
+    {
+        return d_internal_math_circ_dd_dbl(_x, 0.0);
+    }
+
+#if !D_MATH_DBL_EVAL_WIDE
     {
         const struct dj_internal_math_angle_dbl a =
             d_internal_math_reduce_pair_dbl(_x);
@@ -831,7 +1167,39 @@ d_math_reduce_half_pi_dbl(
 
         return a.r;
     }
+#else
+    return d_internal_math_circ_dd_dbl(d_internal_math_nan_dbl(), 0.0);
+#endif  // !D_MATH_DBL_EVAL_WIDE
+}
 
+// d_math_reduce_half_pi_payne_hanek_dbl
+//   _x reduced by pi/2 by Payne and Hanek's way in doubles alone (section
+// 1.3), at any finite x: r as a pair within 2^-102 of x - k pi/2,
+// relatively, and *_quadrant k mod 4.
+D_MATH_FN struct dj_math_dd
+d_math_reduce_half_pi_payne_hanek_dbl(
+    double _x,
+    int*   _quadrant
+)
+{
+    const double ax = (_x < 0.0) ? -_x : _x;
+
+    D_MATH_DBL_REFUSE(_x);
+
+    *_quadrant = 0;
+
+    if (!(ax <= DBL_MAX))
+    {
+        return d_internal_math_circ_dd_dbl(_x - _x, 0.0);
+    }
+
+    // pi/4's double, which is below pi/4
+    if (ax <= (884279719003555.0 / 1125899906842624.0))
+    {
+        return d_internal_math_circ_dd_dbl(_x, 0.0);
+    }
+
+#if !D_MATH_DBL_EVAL_WIDE
     {
         const struct dj_internal_math_angle_dbl a =
             d_internal_math_reduce_far_dbl(_x);
@@ -841,8 +1209,120 @@ d_math_reduce_half_pi_dbl(
         return a.r;
     }
 #else
-    return d_internal_math_circ_dd_dbl(_x - _x, 0.0);
+    return d_internal_math_circ_dd_dbl(d_internal_math_nan_dbl(), 0.0);
 #endif  // !D_MATH_DBL_EVAL_WIDE
+}
+
+// d_math_reduce_half_pi_fixed_dbl
+//   _x reduced by pi/2 by the fixed path alone (section 1.2), at any finite
+// x: r in fixed point, word[], within 3.08 units of 2^-224, and as three
+// doubles within 2^-158, relatively (section 1.5), its sign and quadrant.
+D_MATH_FN struct dj_math_reduction_dbl
+d_math_reduce_half_pi_fixed_dbl(
+    double _x
+)
+{
+    const double ax = (_x < 0.0) ? -_x : _x;
+    struct dj_math_reduction_dbl result =
+        { { 0.0, 0.0, 0.0 }, { 0 }, false, 0 };
+
+    if (!(ax <= DBL_MAX))
+    {
+        result.part[0] = _x - _x;
+
+        return result;
+    }
+
+    // pi/4's double, which is below pi/4: r is x, its fixed form exact from
+    // 2^-171 and rounded down below it
+    if (ax <= (884279719003555.0 / 1125899906842624.0))
+    {
+        const struct dj_internal_math_exp_fixed_dbl v =
+            d_internal_math_exp_fixed_of_dbl(_x);
+        int i = 0;
+
+        result.part[0]  = _x;
+        result.negative = (_x < 0.0);
+
+        for (i = 0; i < 7; ++i)
+        {
+            result.word[i] = v.limb[2 * i] | (v.limb[(2 * i) + 1] << 16);
+        }
+
+        return result;
+    }
+
+    return d_internal_math_reduction_of_fixed_dbl(
+        d_internal_math_reduce_fixed_dbl(_x), true);
+}
+
+// d_math_reduce_half_pi_with_dbl
+//   _x reduced by pi/2 as _options ask (S564): the pair precision by its
+// path, part[2] and word[] 0; the triple precision, the fixed path's three
+// parts, word[] 0; the fixed precision, the fixed path's value both ways,
+// reduce_half_pi_fixed's. The path matters for the pair alone: the fixed
+// path is the one that reaches the others.
+D_MATH_FN struct dj_math_reduction_dbl
+d_math_reduce_half_pi_with_dbl(
+    double                               _x,
+    struct dj_math_reduction_options_dbl _options
+)
+{
+    const double ax = (_x < 0.0) ? -_x : _x;
+    struct dj_math_reduction_dbl result =
+        { { 0.0, 0.0, 0.0 }, { 0 }, false, 0 };
+
+    D_MATH_DBL_REFUSE(_x);
+
+    if ( (_options.precision == D_CFG_MATH_REDUCE_PRECISION_TRIPLE) ||
+         (_options.precision == D_CFG_MATH_REDUCE_PRECISION_FIXED) )
+    {
+        int i = 0;
+
+        result = d_math_reduce_half_pi_fixed_dbl(_x);
+
+        if (_options.precision == D_CFG_MATH_REDUCE_PRECISION_TRIPLE)
+        {
+            for (i = 0; i < 7; ++i)
+            {
+                result.word[i] = 0ul;
+            }
+        }
+
+        return result;
+    }
+
+    if (!(ax <= DBL_MAX))
+    {
+        result.part[0] = _x - _x;
+
+        return result;
+    }
+
+    result.part[0]  = _x;
+    result.negative = (_x < 0.0);
+
+    // pi/4's double, which is below pi/4
+    if (ax <= (884279719003555.0 / 1125899906842624.0))
+    {
+        return result;
+    }
+
+#if !D_MATH_DBL_EVAL_WIDE
+    {
+        const struct dj_internal_math_angle_dbl a =
+            d_internal_math_reduce_path_dbl(_x, _options.path);
+
+        result.part[0]  = a.r.high;
+        result.part[1]  = a.r.low;
+        result.negative = (a.r.high < 0.0);
+        result.quadrant = a.quadrant;
+    }
+#else
+    result.part[0] = d_internal_math_nan_dbl();
+#endif  // !D_MATH_DBL_EVAL_WIDE
+
+    return result;
 }
 
 
@@ -860,19 +1340,21 @@ d_math_reduce_half_pi_dbl(
 // itself. wrap_two_pi is the double nearest x - 2 pi n, n the greatest integer
 // at most x / (2 pi): the angle in [0, 2 pi), which the double nearest 2 pi,
 // below it, bounds too; x in [0, 2 pi) is x itself, a zero's sign kept, and x
-// in (-2^-60, 0) that double. The angle is the reduction's r as a pair plus c
-// pi/2, c from -2 to 4 as the quadrant and r's sign give it: within 2^-100 of
-// the angle, relatively, and rounded where the interval that bound allows
-// rounds one way, as Ziv's method has it; where it does not, the fixed path:
-// (q + f) pi/2, its magnitude within 6.6 units of 2^-224 of the angle's,
-// 2^-221.28, rounded once. No double's angle comes so near a rounding
-// boundary: a search that leaves out no double, cell by cell over the binades
-// of x and of the angle, finds the nearest at 0x1.b16df69b18624p+437, its
-// angle 2^-116.99 from a midpoint, 104 bits farther than the fixed path's
-// error (S558). NaN and the infinities give NaN. A constant expression from
-// C++14. Where double is evaluated wider than double, a 32-bit x87, every x
-// takes the fixed path, which is integer arithmetic and exact conversions:
-// the same bits, slower.
+// in (-2^-60, 0) that double. The angle is the reduction's r as a pair, by
+// the path the knobs name, plus c pi/2, c from -2 to 4 as the quadrant and
+// r's sign give it: within 2^-100 of the angle, relatively, and rounded where
+// the interval that bound allows rounds one way, as Ziv's method has it;
+// where it does not, the fixed path: (q + f) pi/2, its magnitude within 6.6
+// units of 2^-224 of the angle's, 2^-221.28, rounded once. No double's angle
+// comes so near a rounding boundary: a search that leaves out no double, cell
+// by cell over the binades of x and of the angle, finds the nearest at
+// 0x1.b16df69b18624p+437, its angle 2^-116.99 from a midpoint, 104 bits
+// farther than the fixed path's error (S558). Where the knobs name the fixed
+// path, every x takes it (cfg_circular.h, S563): the same bits at every
+// setting. NaN and the infinities give NaN. A constant expression from C++14.
+// Where double is evaluated wider than double, a 32-bit x87, every x takes
+// the fixed path, which is integer arithmetic and exact conversions: the same
+// bits, slower.
 
 // d_internal_math_wrap_fixed_dbl
 //   _x's angle by the fixed path: in [-pi, pi] (_upper false) or [0, 2 pi)
@@ -946,8 +1428,9 @@ struct dj_internal_math_wrap_result_dbl
 };
 
 // d_internal_math_wrap_pair_dbl
-//   _x's angle from its reduction as a pair: c pi/2 + r within 2^-100 of
-// it, relatively, rounded where both ends of that interval round alike.
+//   _x's angle from its reduction as a pair, by the path the knobs name: c
+// pi/2 + r within 2^-100 of it, relatively, whichever path gave r, rounded
+// where both ends of that interval round alike.
 D_MATH_FN struct dj_internal_math_wrap_result_dbl
 d_internal_math_wrap_pair_dbl(
     double _x,
@@ -955,9 +1438,7 @@ d_internal_math_wrap_pair_dbl(
 )
 {
     const struct dj_internal_math_angle_dbl a =
-        ( (_x < 2147483648.0) && (_x > -2147483648.0) )
-        ? d_internal_math_reduce_pair_dbl(_x)
-        : d_internal_math_reduce_far_dbl(_x);
+        d_internal_math_reduce_path_dbl(_x, D_CFG_MATH_REDUCE_PATH);
     struct dj_internal_math_wrap_result_dbl result = { false, 0.0 };
     struct dj_math_dd w = a.r;
     int c = a.quadrant;
@@ -1003,14 +1484,17 @@ d_internal_math_wrap_pair_dbl(
 #endif  // !D_MATH_DBL_EVAL_WIDE
 
 // d_internal_math_wrap_dbl
-//   _x's angle, in [-pi, pi] or [0, 2 pi), _x finite and outside its turn.
+//   _x's angle, in [-pi, pi] or [0, 2 pi), _x finite and outside its turn:
+// by the pair first, but where the knobs name the fixed path, which then
+// gives every angle itself.
 D_MATH_FN double
 d_internal_math_wrap_dbl(
     double _x,
     bool   _upper
 )
 {
-#if !D_MATH_DBL_EVAL_WIDE
+#if ( (!D_MATH_DBL_EVAL_WIDE) &&                                              \
+      (D_CFG_MATH_REDUCE_PATH != D_CFG_MATH_REDUCE_PATH_FIXED) )
     const struct dj_internal_math_wrap_result_dbl one =
         d_internal_math_wrap_pair_dbl(_x, _upper);
 
@@ -1018,7 +1502,7 @@ d_internal_math_wrap_dbl(
     {
         return one.value;
     }
-#endif  // !D_MATH_DBL_EVAL_WIDE
+#endif  // !D_MATH_DBL_EVAL_WIDE && the path is not the fixed one
 
     return d_internal_math_wrap_fixed_dbl(_x, _upper);
 }
@@ -1118,14 +1602,16 @@ d_math_wrap_360_dbl(
 // x, pure arithmetic in doubles and integers and constant expressions from
 // C++14, as exp_pure and log_pure are (ruling 12, chunk 71). Below 2^-26 sin x
 // rounds to x, and below 2^-27 cos x to 1; up to pi/4's double r is x; past it,
-// x = (4 j + q) pi/2 + r, r a pair: by Cody and Waite's way in three parts
-// below 2^20 where |r| >= 2^-10, else by the reduction above. The first phase
-// evaluates sin r or cos r as a pair from a table of sin and cos at i/256,
-// within 2^-67.28 of it, relatively, and rounds where that interval rounds one
-// way; the last phase, where it does not, sums the series in fixed point from
-// the reduction's fixed fraction, within 2^-158 of the value, and rounds once.
-// Where double is evaluated wider than double, a 32-bit x87, the last phase
-// alone gives the same bits.
+// x = (4 j + q) pi/2 + r, r a pair, by the path the knobs name: by default Cody
+// and Waite's way in three parts below 2^20 where |r| >= 2^-10, else by the
+// reduction above. The first phase evaluates sin r or cos r as a pair from a
+// table of sin and cos at i/256, within 2^-67.28 of it, relatively, whichever
+// path gave r, and rounds where that interval rounds one way; the last phase,
+// where it does not, sums the series in fixed point from the reduction's fixed
+// fraction, within 2^-158 of the value, and rounds once. Where
+// D_CFG_MATH_SINCOS_FIRST_PHASE is 0 (cfg_circular.h, S563), and where double
+// is evaluated wider than double, a 32-bit x87, the last phase alone gives the
+// same bits.
 
 
 // 3.1    The table
@@ -2102,8 +2588,9 @@ d_internal_math_reduce_near_dbl(
 
 // d_internal_math_sincos_angle_dbl
 //   _x reduced by pi/2 as the first phase takes it: r = _x itself up to
-// pi/4, by the near path below 2^20 where |r| >= 2^-10, by the pairs' path
-// below 2^31 and the far path past it.
+// pi/4; by the path the knobs name past it, which by default is the near
+// path below 2^20 where |r| >= 2^-10, the pairs' path below 2^31 and the far
+// path past it (cfg_circular.h).
 D_MATH_FN struct dj_internal_math_angle_dbl
 d_internal_math_sincos_angle_dbl(
     double _x
@@ -2119,7 +2606,8 @@ d_internal_math_sincos_angle_dbl(
         return a;
     }
 
-    if (ax < 1048576.0)
+#if (D_CFG_MATH_REDUCE_PATH == D_CFG_MATH_REDUCE_PATH_AUTOMATIC)
+    if (ax < (double)D_CFG_MATH_REDUCE_NEAR_LIMIT)
     {
         a = d_internal_math_reduce_near_dbl(_x);
 
@@ -2128,9 +2616,9 @@ d_internal_math_sincos_angle_dbl(
             return a;
         }
     }
+#endif  // D_CFG_MATH_REDUCE_PATH is the automatic path
 
-    return (ax < 2147483648.0) ? d_internal_math_reduce_pair_dbl(_x)
-                               : d_internal_math_reduce_far_dbl(_x);
+    return d_internal_math_reduce_path_dbl(_x, D_CFG_MATH_REDUCE_PATH);
 }
 
 // d_internal_math_sincos_first_dbl
@@ -2300,7 +2788,7 @@ d_internal_math_sincos_dbl(
                     : _x;
     }
 
-#if !D_MATH_DBL_EVAL_WIDE
+#if ( (!D_MATH_DBL_EVAL_WIDE) && D_CFG_MATH_SINCOS_FIRST_PHASE )
     {
         const struct dj_internal_math_sincos_result one =
             d_internal_math_sincos_first_dbl(
@@ -2311,7 +2799,7 @@ d_internal_math_sincos_dbl(
             return one.value;
         }
     }
-#endif  // !D_MATH_DBL_EVAL_WIDE
+#endif  // !D_MATH_DBL_EVAL_WIDE && D_CFG_MATH_SINCOS_FIRST_PHASE
 
     return d_internal_math_sincos_last_dbl(_x, _cos);
 }
@@ -2367,7 +2855,7 @@ d_math_sincos_dbl(
         return;
     }
 
-#if !D_MATH_DBL_EVAL_WIDE
+#if ( (!D_MATH_DBL_EVAL_WIDE) && D_CFG_MATH_SINCOS_FIRST_PHASE )
     if (!(ax < (1.0 / 67108864.0)))
     {
         const struct dj_internal_math_angle_dbl a =
@@ -2384,7 +2872,7 @@ d_math_sincos_dbl(
 
         return;
     }
-#endif  // !D_MATH_DBL_EVAL_WIDE
+#endif  // !D_MATH_DBL_EVAL_WIDE && D_CFG_MATH_SINCOS_FIRST_PHASE
 
     *_sin = d_internal_math_sincos_dbl(_x, false);
     *_cos = d_internal_math_sincos_dbl(_x, true);

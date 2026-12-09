@@ -69,7 +69,7 @@
 * path:      /tests/djinterp/modules/math/c/t_power.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 // std
 #include <float.h>   // FLT_MAX, DBL_MAX, LDBL_MAX, LDBL_MANT_DIG
@@ -2367,41 +2367,41 @@ d_tests_hypot_specials(void)
 static void
 d_tests_overloads(void)
 {
-    D_TESTS_EXPECT( (d_tests_same_f(d_internal_math_cbrt_pure_dbl(3.0f),
+    D_TESTS_EXPECT( (d_tests_same_f(d_internal_math_cbrt_pure(3.0f),
                                     d_internal_math_cbrt_pure_f(3.0f))) &&
-                    (d_tests_same_dbl(d_internal_math_cbrt_pure_dbl(3.0),
+                    (d_tests_same_dbl(d_internal_math_cbrt_pure(3.0),
                                       d_internal_math_cbrt_pure_dbl(3.0))) &&
-                    (d_tests_same_ldbl(d_internal_math_cbrt_pure_dbl(3.0L),
+                    (d_tests_same_ldbl(d_internal_math_cbrt_pure(3.0L),
                                        d_internal_math_cbrt_pure_ldbl(3.0L))) &&
-                    (d_tests_same_dbl(d_math_cbrt_dbl(3.0),
+                    (d_tests_same_dbl(d_math_cbrt(3.0),
                                       d_math_cbrt_dbl(3.0))) &&
-                    (d_tests_same_ldbl(d_math_cbrt_dbl(3.0L),
+                    (d_tests_same_ldbl(d_math_cbrt(3.0L),
                                        d_math_cbrt_ldbl(3.0L))),
                     "the C++ overloads are the families' functions", 0);
-    D_TESTS_EXPECT( (d_tests_same_f(d_internal_math_pow_pure_dbl(3.0f, 2.5f),
+    D_TESTS_EXPECT( (d_tests_same_f(d_internal_math_pow_pure(3.0f, 2.5f),
                                     d_internal_math_pow_pure_f(3.0f, 2.5f))) &&
-                    (d_tests_same_dbl(d_internal_math_pow_pure_dbl(3.0, 2.5),
+                    (d_tests_same_dbl(d_internal_math_pow_pure(3.0, 2.5),
                                     d_internal_math_pow_pure_dbl(3.0, 2.5))) &&
                     (d_tests_same_ldbl(
-                         d_internal_math_pow_pure_dbl(3.0L, 2.5L),
+                         d_internal_math_pow_pure(3.0L, 2.5L),
                          d_internal_math_pow_pure_ldbl(3.0L, 2.5L))) &&
-                    (d_tests_same_dbl(d_math_pow_dbl(3.0, 2.5),
+                    (d_tests_same_dbl(d_math_pow(3.0, 2.5),
                                       d_math_pow_dbl(3.0, 2.5))) &&
-                    (d_tests_same_ldbl(d_math_pow_dbl(3.0L, 2.5L),
+                    (d_tests_same_ldbl(d_math_pow(3.0L, 2.5L),
                                        d_math_pow_ldbl(3.0L, 2.5L))),
                     "the C++ overloads of pow are the families' functions", 0);
-    D_TESTS_EXPECT( (d_tests_same_f(d_internal_math_hypot_pure_dbl(3.0f, 2.5f),
+    D_TESTS_EXPECT( (d_tests_same_f(d_internal_math_hypot_pure(3.0f, 2.5f),
                                     d_internal_math_hypot_pure_f(3.0f,
                                                                  2.5f))) &&
                     (d_tests_same_dbl(
-                         d_internal_math_hypot_pure_dbl(3.0, 2.5),
+                         d_internal_math_hypot_pure(3.0, 2.5),
                          d_internal_math_hypot_pure_dbl(3.0, 2.5))) &&
                     (d_tests_same_ldbl(
-                         d_internal_math_hypot_pure_dbl(3.0L, 2.5L),
+                         d_internal_math_hypot_pure(3.0L, 2.5L),
                          d_internal_math_hypot_pure_ldbl(3.0L, 2.5L))) &&
-                    (d_tests_same_dbl(d_math_hypot_dbl(3.0, 2.5),
+                    (d_tests_same_dbl(d_math_hypot(3.0, 2.5),
                                       d_math_hypot_dbl(3.0, 2.5))) &&
-                    (d_tests_same_ldbl(d_math_hypot_dbl(3.0L, 2.5L),
+                    (d_tests_same_ldbl(d_math_hypot(3.0L, 2.5L),
                                        d_math_hypot_ldbl(3.0L, 2.5L))),
                     "the C++ overloads of hypot are the families' functions",
                     0);

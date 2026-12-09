@@ -61,7 +61,7 @@
 * path:      /tests/djinterp/modules/math/c/t_elementary.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 // std
 #include <float.h>   // FLT_MAX, DBL_EPSILON, LDBL_MANT_DIG
@@ -1262,35 +1262,35 @@ d_tests_sqrt_reach(void)
 static void
 d_tests_overloads(void)
 {
-    D_TESTS_EXPECT( (d_tests_same_f(d_internal_math_sqrt_pure_dbl(2.0f),
+    D_TESTS_EXPECT( (d_tests_same_f(d_internal_math_sqrt_pure(2.0f),
                                     d_internal_math_sqrt_pure_f(2.0f))) &&
-                    (d_tests_same_dbl(d_internal_math_sqrt_pure_dbl(2.0),
+                    (d_tests_same_dbl(d_internal_math_sqrt_pure(2.0),
                                       d_internal_math_sqrt_pure_dbl(2.0))) &&
-                    (d_tests_same_ldbl(d_internal_math_sqrt_pure_dbl(2.0L),
+                    (d_tests_same_ldbl(d_internal_math_sqrt_pure(2.0L),
                                        d_internal_math_sqrt_pure_ldbl(2.0L))) &&
-                    (d_tests_same_f(d_internal_math_sin_pure_dbl(0.5f),
+                    (d_tests_same_f(d_internal_math_sin_pure(0.5f),
                                     d_internal_math_sin_pure_f(0.5f))) &&
-                    (d_tests_same_dbl(d_internal_math_cos_pure_dbl(0.5),
+                    (d_tests_same_dbl(d_internal_math_cos_pure(0.5),
                                       d_internal_math_cos_pure_dbl(0.5))) &&
-                    (d_tests_same_ldbl(d_internal_math_sin_pure_dbl(0.5L),
+                    (d_tests_same_ldbl(d_internal_math_sin_pure(0.5L),
                                        d_internal_math_sin_pure_ldbl(0.5L))) &&
-                    (d_tests_same_dbl(d_math_sqrt_dbl(2.0), g_sqrt(2.0))) &&
-                    (d_tests_same_dbl(d_math_cos_dbl(0.5), g_cos(0.5))),
+                    (d_tests_same_dbl(d_math_sqrt(2.0), g_sqrt(2.0))) &&
+                    (d_tests_same_dbl(d_math_cos(0.5), g_cos(0.5))),
                     "the C++ overloads are the families' functions", 0);
-    D_TESTS_EXPECT( (d_tests_same_f(d_internal_math_asin_pure_dbl(0.25f),
+    D_TESTS_EXPECT( (d_tests_same_f(d_internal_math_asin_pure(0.25f),
                                     d_internal_math_asin_pure_f(0.25f))) &&
-                    (d_tests_same_dbl(d_internal_math_asin_pure_dbl(0.25),
+                    (d_tests_same_dbl(d_internal_math_asin_pure(0.25),
                                       d_internal_math_asin_pure_dbl(0.25))) &&
-                    (d_tests_same_ldbl(d_internal_math_asin_pure_dbl(0.25L),
+                    (d_tests_same_ldbl(d_internal_math_asin_pure(0.25L),
                                      d_internal_math_asin_pure_ldbl(0.25L))) &&
-                    (d_tests_same_f(d_internal_math_acos_pure_dbl(-0.25f),
+                    (d_tests_same_f(d_internal_math_acos_pure(-0.25f),
                                     d_internal_math_acos_pure_f(-0.25f))) &&
-                    (d_tests_same_dbl(d_internal_math_acos_pure_dbl(-0.25),
+                    (d_tests_same_dbl(d_internal_math_acos_pure(-0.25),
                                       d_internal_math_acos_pure_dbl(-0.25))) &&
-                    (d_tests_same_ldbl(d_internal_math_acos_pure_dbl(-0.25L),
+                    (d_tests_same_ldbl(d_internal_math_acos_pure(-0.25L),
                                      d_internal_math_acos_pure_ldbl(-0.25L))) &&
-                    (d_tests_same_dbl(d_math_asin_dbl(0.25), g_asin(0.25))) &&
-                    (d_tests_same_f(d_math_acos_dbl(-0.25f), g_acosf(-0.25f))),
+                    (d_tests_same_dbl(d_math_asin(0.25), g_asin(0.25))) &&
+                    (d_tests_same_f(d_math_acos(-0.25f), g_acosf(-0.25f))),
                     "the C++ overloads of asin and acos", 0);
 
     return;

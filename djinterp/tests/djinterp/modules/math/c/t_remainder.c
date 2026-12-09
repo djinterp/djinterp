@@ -38,7 +38,7 @@
 * path:      /tests/djinterp/modules/math/c/t_remainder.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 // std
 #include <float.h>   // FLT_MAX, DBL_MAX, LDBL_MAX, LDBL_MANT_DIG
@@ -1006,41 +1006,41 @@ d_tests_overloads(void)
     int q7 = 99;
     int q8 = 99;
 
-    D_TESTS_EXPECT( (d_tests_same_f(d_internal_math_fmod_pure_dbl(7.5f, 2.0f),
+    D_TESTS_EXPECT( (d_tests_same_f(d_internal_math_fmod_pure(7.5f, 2.0f),
                                     d_internal_math_fmod_pure_f(7.5f, 2.0f))) &&
-                    (d_tests_same_dbl(d_internal_math_fmod_pure_dbl(7.5, 2.0),
+                    (d_tests_same_dbl(d_internal_math_fmod_pure(7.5, 2.0),
                                     d_internal_math_fmod_pure_dbl(7.5, 2.0))) &&
                     (d_tests_same_ldbl(
-                         d_internal_math_fmod_pure_dbl(7.5L, 2.0L),
+                         d_internal_math_fmod_pure(7.5L, 2.0L),
                          d_internal_math_fmod_pure_ldbl(7.5L, 2.0L))) &&
-                    (d_tests_same_dbl(d_math_fmod_dbl(7.5, 2.0),
+                    (d_tests_same_dbl(d_math_fmod(7.5, 2.0),
                                       d_math_fmod_dbl(7.5, 2.0))) &&
-                    (d_tests_same_ldbl(d_math_fmod_dbl(7.5L, 2.0L),
+                    (d_tests_same_ldbl(d_math_fmod(7.5L, 2.0L),
                                        d_math_fmod_ldbl(7.5L, 2.0L))) &&
                     (d_tests_same_f(
-                         d_internal_math_remainder_pure_dbl(7.5f, 2.0f),
+                         d_internal_math_remainder_pure(7.5f, 2.0f),
                          d_internal_math_remainder_pure_f(7.5f, 2.0f))) &&
                     (d_tests_same_dbl(
-                         d_internal_math_remainder_pure_dbl(7.5, 2.0),
+                         d_internal_math_remainder_pure(7.5, 2.0),
                          d_internal_math_remainder_pure_dbl(7.5, 2.0))) &&
                     (d_tests_same_ldbl(
-                         d_internal_math_remainder_pure_dbl(7.5L, 2.0L),
+                         d_internal_math_remainder_pure(7.5L, 2.0L),
                          d_internal_math_remainder_pure_ldbl(7.5L, 2.0L))) &&
-                    (d_tests_same_dbl(d_math_remainder_dbl(7.5, 2.0),
+                    (d_tests_same_dbl(d_math_remainder(7.5, 2.0),
                                       d_math_remainder_dbl(7.5, 2.0))),
                     "the C++ overloads are the families' functions", 0);
     D_TESTS_EXPECT(
-        (d_tests_same_f(d_internal_math_remquo_pure_dbl(7.5f, 2.0f, &q1),
+        (d_tests_same_f(d_internal_math_remquo_pure(7.5f, 2.0f, &q1),
                         d_internal_math_remquo_pure_f(7.5f, 2.0f, &q2))) &&
         (q1 == q2) &&
-        (d_tests_same_dbl(d_internal_math_remquo_pure_dbl(-7.5, 2.0, &q3),
+        (d_tests_same_dbl(d_internal_math_remquo_pure(-7.5, 2.0, &q3),
                           d_internal_math_remquo_pure_dbl(-7.5, 2.0, &q4))) &&
         (q3 == q4) &&
         (d_tests_same_ldbl(
-             d_internal_math_remquo_pure_dbl(7.5L, -2.0L, &q5),
+             d_internal_math_remquo_pure(7.5L, -2.0L, &q5),
              d_internal_math_remquo_pure_ldbl(7.5L, -2.0L, &q6))) &&
         (q5 == q6) &&
-        (d_tests_same_dbl(d_math_remquo_dbl(23.0, 2.0, &q7),
+        (d_tests_same_dbl(d_math_remquo(23.0, 2.0, &q7),
                           d_math_remquo_dbl(23.0, 2.0, &q8))) &&
         (q7 == q8),
         "the C++ overloads of remquo are the families'", 0);

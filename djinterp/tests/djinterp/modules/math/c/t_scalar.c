@@ -36,7 +36,7 @@
 * path:      /tests/djinterp/modules/math/c/t_scalar.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 // glibc declares C23's fminimum and its kin under its own extensions
 #if ( (defined(__linux__)) &&                                                 \
@@ -646,23 +646,23 @@ d_tests_overloads(void)
     int e1 = 0;
     int e2 = 0;
 
-    D_TESTS_EXPECT( (d_tests_same_f(d_math_min_dbl(1.0f, -2.0f),
+    D_TESTS_EXPECT( (d_tests_same_f(d_math_min(1.0f, -2.0f),
                                     d_math_min_f(1.0f, -2.0f))) &&
-                    (d_tests_same_dbl(d_math_max_num_dbl(1.0, 2.0),
+                    (d_tests_same_dbl(d_math_max_num(1.0, 2.0),
                                       d_math_max_num_dbl(1.0, 2.0))) &&
-                    (d_tests_same_ldbl(d_math_clamp_dbl(5.0L, 0.0L, 1.0L),
+                    (d_tests_same_ldbl(d_math_clamp(5.0L, 0.0L, 1.0L),
                                        d_math_clamp_ldbl(5.0L, 0.0L, 1.0L))) &&
-                    (d_tests_same_dbl(d_math_lerp_dbl(1.0, 2.0, 0.25),
+                    (d_tests_same_dbl(d_math_lerp(1.0, 2.0, 0.25),
                                       d_math_lerp_dbl(1.0, 2.0, 0.25))) &&
-                    (d_tests_same_dbl(d_math_abs_dbl(-3.0),
+                    (d_tests_same_dbl(d_math_abs(-3.0),
                                       d_math_abs_dbl(-3.0))) &&
                     (d_tests_same_f(
-                         d_internal_math_copysign_pure_dbl(2.0f, -1.0f),
+                         d_internal_math_copysign_pure(2.0f, -1.0f),
                          d_internal_math_copysign_pure_f(2.0f, -1.0f))) &&
-                    (d_math_is_finite_dbl(1.0L)) &&
-                    (d_tests_same_dbl(d_math_ldexp_dbl(3.0, 4),
+                    (d_math_is_finite(1.0L)) &&
+                    (d_tests_same_dbl(d_math_ldexp(3.0, 4),
                                       d_math_ldexp_dbl(3.0, 4))) &&
-                    (d_tests_same_dbl(d_internal_math_frexp_pure_dbl(12.0, &e1),
+                    (d_tests_same_dbl(d_internal_math_frexp_pure(12.0, &e1),
                                       d_math_frexp_dbl(12.0, &e2))) &&
                     (e1 == e2),
                     "the C++ overloads are the families' functions", 0);
