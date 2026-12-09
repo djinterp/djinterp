@@ -14,10 +14,15 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
 *                                                            revised: 2026.11.26
 *******************************************************************************/
-#include "archive_kernel_tests.h"  // the suite's helpers
+#include "./archive_kernel_tests.h"  // the suite's helpers
 // std
 #include <stdlib.h>  // free, malloc
 #include <string.h>  // memcmp, memset
+// djinterp
+#include "../../../../../inc/djinterp/c/util/archive/archive_common.h"  // dj_archive_entry
+#include "../../../../../inc/djinterp/c/util/compress/compress_common.h"  // dj_pack_status
+#include "../../../../../inc/djinterp/c/util/archive/archive.h"  // D_ARCHIVE_MEASURE_TAR_GZ
+#include "../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_sink
 
 
 // the members every test here archives: a file, a directory, a file in it
@@ -26,12 +31,16 @@ static const char d_tests_ak_body[] = "a payload long enough to compress, "
 
 static struct dj_archive_entry d_tests_ak_list[3];
 
-
-/*
-d_tests_ak_discard
-  A sink write that accepts and drops everything.
-*/
-static size_t
+/**
+ * @brief A sink write that accepts and drops everything.
+ *
+ * @param[in] _context  unused.
+ * @param[in] _data     the bytes.
+ * @param[in] _size     how many.
+ * @return _size.
+ */
+static
+size_t
 d_tests_ak_discard(
     void*       _context,
     const void* _data,
@@ -44,32 +53,38 @@ d_tests_ak_discard(
     return _size;
 }
 
-
-/*
-d_tests_ak_list_init
-  Fill the shared member list.
-*/
-static void
+/**
+ * @brief Fills the shared member list.
+ */
+static
+void
 d_tests_ak_list_init(void)
 {
-    d_tests_ak_list[0] = d_tests_ak_file("notes.txt", d_tests_ak_body,
+    d_tests_ak_list[0] = d_tests_ak_file("notes.txt",
+                                         d_tests_ak_body,
                                          sizeof(d_tests_ak_body) - 1u);
-    d_tests_ak_list[1] = d_tests_ak_file("dir/", NULL, 0u);
+    d_tests_ak_list[1] = d_tests_ak_file("dir/",
+                                         NULL,
+                                         0u);
     d_tests_ak_list[1].is_directory = 1;
-    d_tests_ak_list[2] = d_tests_ak_file("dir/inner", "xyz", 3u);
+    d_tests_ak_list[2] = d_tests_ak_file("dir/inner",
+                                         "xyz",
+                                         3u);
 
     return;
 }
 
 /*
 d_tests_ak_staged_macros
+  Tests D_ARCHIVE_MEASURE_TAR_GZ and D_ARCHIVE_CREATE_TAR_GZ.
   Tests the following:
   - D_ARCHIVE_MEASURE_TAR_GZ reports the tar's exact size, the size
     d_archive_create gives for the same members as a tar
   - D_ARCHIVE_CREATE_TAR_GZ writes a gzip stream from named arrays, and it
     reads back to the same members
 */
-static void
+static
+void
 d_tests_ak_staged_macros(void)
 {
     static unsigned char      stage[8192];
@@ -90,27 +105,43 @@ d_tests_ak_staged_macros(void)
         return;
     }
 
-    D_TESTS_AK_CHECK(D_ARCHIVE_MEASURE_TAR_GZ(d_tests_ak_list, &measured) ==
+    D_TESTS_AK_CHECK(D_ARCHIVE_MEASURE_TAR_GZ(d_tests_ak_list,
+                                              &measured) ==
                      D_PACK_STATUS_OK);
-    D_TESTS_AK_CHECK(D_ARCHIVE_MEASURE(D_FORMAT_ID_TAR, d_tests_ak_list, 3u,
+    D_TESTS_AK_CHECK(D_ARCHIVE_MEASURE(D_FORMAT_ID_TAR,
+                                       d_tests_ak_list,
+                                       3u,
                                        &tar_size) == D_PACK_STATUS_OK);
     D_TESTS_AK_CHECK( (measured == tar_size) &&
                       (measured <= sizeof(stage)) );
-    D_TESTS_AK_CHECK(D_ARCHIVE_CREATE_TAR_GZ(d_tests_ak_list, stage, out,
+    D_TESTS_AK_CHECK(D_ARCHIVE_CREATE_TAR_GZ(d_tests_ak_list,
+                                             stage,
+                                             out,
                                              &written) == D_PACK_STATUS_OK);
-    D_TESTS_AK_CHECK( (written > 10u) &&
+    D_TESTS_AK_CHECK( (written > 10u)   &&
                       (out[0] == 0x1Fu) &&
                       (out[1] == 0x8Bu) &&
                       (out[2] == 0x08u) );
-    D_TESTS_AK_CHECK(d_tests_ak_read(D_FORMAT_ID_TAR_GZ, out, written, &got,
-                                     &layout, &status));
+    D_TESTS_AK_CHECK(d_tests_ak_read(D_FORMAT_ID_TAR_GZ,
+                                     out,
+                                     written,
+                                     &got,
+                                     &layout,
+                                     &status));
     D_TESTS_AK_CHECK(layout.entry_count == 3u);
-    D_TESTS_AK_CHECK( (got != NULL) &&
-                      d_tests_ak_has(got, layout.entry_count, "notes.txt",
-                                     9u, d_tests_ak_body,
-                                     sizeof(d_tests_ak_body) - 1u) &&
-                      d_tests_ak_has(got, layout.entry_count, "dir/inner",
-                                     9u, "xyz", 3u) );
+    D_TESTS_AK_CHECK( (got != NULL)                                  &&
+                      (d_tests_ak_has(got,
+                                      layout.entry_count,
+                                      "notes.txt",
+                                      9u,
+                                      d_tests_ak_body,
+                                      sizeof(d_tests_ak_body) - 1u)) &&
+                      (d_tests_ak_has(got,
+                                      layout.entry_count,
+                                      "dir/inner",
+                                      9u,
+                                      "xyz",
+                                      3u)) );
 
     free(got);
 
@@ -119,6 +150,7 @@ d_tests_ak_staged_macros(void)
 
 /*
 d_tests_ak_staged_regions
+  Tests the staged calls' stage and output sizes.
   Tests the following:
   - a stage shorter than d_archive_stage_size reports, and a null one, are
     D_PACK_STATUS_INVALID_ARGUMENT
@@ -129,7 +161,8 @@ d_tests_ak_staged_regions
   - without gzip each malformed call above is malformed still, and the
     stage's size is reported, with D_PACK_STATUS_UNAVAILABLE
 */
-static void
+static
+void
 d_tests_ak_staged_regions(void)
 {
     static unsigned char stage[8192];
@@ -150,29 +183,55 @@ d_tests_ak_staged_regions(void)
     // the stage's size needs no codec, and the short stage and the null one
     // are malformed on every build; a build without gzip says so after
     D_TESTS_AK_CHECK( (d_archive_stage_size(D_FORMAT_ID_TAR_GZ,
-                                            d_tests_ak_list, 3u, NULL,
+                                            d_tests_ak_list,
+                                            3u,
+                                            NULL,
                                             &need) == built) &&
-                      (need > 0u) &&
+                      (need > 0u)                            &&
                       (need <= sizeof(stage)) );
-    D_TESTS_AK_CHECK(d_archive_create_staged(
-                         D_FORMAT_ID_TAR_GZ, d_tests_ak_list, 3u, NULL,
-                         stage, need - 1u, NULL, 0u, &size) ==
+    D_TESTS_AK_CHECK(d_archive_create_staged(D_FORMAT_ID_TAR_GZ,
+                                             d_tests_ak_list,
+                                             3u,
+                                             NULL,
+                                             stage,
+                                             need - 1u,
+                                             NULL,
+                                             0u,
+                                             &size) ==
                      D_PACK_STATUS_INVALID_ARGUMENT);
-    D_TESTS_AK_CHECK(d_archive_create_staged(
-                         D_FORMAT_ID_TAR_GZ, d_tests_ak_list, 3u, NULL,
-                         NULL, 0u, NULL, 0u, &size) ==
+    D_TESTS_AK_CHECK(d_archive_create_staged(D_FORMAT_ID_TAR_GZ,
+                                             d_tests_ak_list,
+                                             3u,
+                                             NULL,
+                                             NULL,
+                                             0u,
+                                             NULL,
+                                             0u,
+                                             &size) ==
                      D_PACK_STATUS_INVALID_ARGUMENT);
 
     if (d_tests_ak_need_gzip("a tar.gz through its stage, measured and "
                              "short"))
     {
-        D_TESTS_AK_CHECK(d_archive_create_staged(
-                             D_FORMAT_ID_TAR_GZ, d_tests_ak_list, 3u, NULL,
-                             stage, need, NULL, 0u, &full) ==
+        D_TESTS_AK_CHECK(d_archive_create_staged(D_FORMAT_ID_TAR_GZ,
+                                                 d_tests_ak_list,
+                                                 3u,
+                                                 NULL,
+                                                 stage,
+                                                 need,
+                                                 NULL,
+                                                 0u,
+                                                 &full) ==
                          D_PACK_STATUS_OK);
-        D_TESTS_AK_CHECK(d_archive_create_staged(
-                             D_FORMAT_ID_TAR_GZ, d_tests_ak_list, 3u, NULL,
-                             stage, need, small, sizeof(small), &size) ==
+        D_TESTS_AK_CHECK(d_archive_create_staged(D_FORMAT_ID_TAR_GZ,
+                                                 d_tests_ak_list,
+                                                 3u,
+                                                 NULL,
+                                                 stage,
+                                                 need,
+                                                 small,
+                                                 sizeof(small),
+                                                 &size) ==
                          D_PACK_STATUS_BUFFER_TOO_SMALL);
         D_TESTS_AK_CHECK( (size == full) &&
                           (full > sizeof(small)) );
@@ -181,26 +240,44 @@ d_tests_ak_staged_regions(void)
     // no stage: the unstaged calls
     none.write   = &d_tests_ak_discard;
     none.context = NULL;
-    D_TESTS_AK_CHECK(d_archive_create(D_FORMAT_ID_TAR_GZ, d_tests_ak_list,
-                                      3u, NULL, NULL, 0u, &size) ==
+    D_TESTS_AK_CHECK(d_archive_create(D_FORMAT_ID_TAR_GZ,
+                                      d_tests_ak_list,
+                                      3u,
+                                      NULL,
+                                      NULL,
+                                      0u,
+                                      &size) ==
                      D_PACK_STATUS_UNSUPPORTED);
     D_TESTS_AK_CHECK(d_archive_create_to_sink(D_FORMAT_ID_TAR_GZ,
-                                              d_tests_ak_list, 3u, NULL,
-                                              none, NULL) ==
+                                              d_tests_ak_list,
+                                              3u,
+                                              NULL,
+                                              none,
+                                              NULL) ==
                      D_PACK_STATUS_UNSUPPORTED);
 
     // formats with no stage
     D_TESTS_AK_CHECK( (d_archive_stage_size(D_FORMAT_ID_TAR,
-                                            d_tests_ak_list, 3u, NULL,
+                                            d_tests_ak_list,
+                                            3u,
+                                            NULL,
                                             &need) == D_PACK_STATUS_OK) &&
                       (need == 0u) );
     D_TESTS_AK_CHECK( (d_archive_stage_size(D_FORMAT_ID_GZ,
-                                            d_tests_ak_list, 1u, NULL,
+                                            d_tests_ak_list,
+                                            1u,
+                                            NULL,
                                             &need) == built) &&
                       (need == 0u) );
     D_TESTS_AK_CHECK(d_archive_create_staged(D_FORMAT_ID_TAR,
-                                             d_tests_ak_list, 3u, NULL,
-                                             NULL, 0u, NULL, 0u, &size) ==
+                                             d_tests_ak_list,
+                                             3u,
+                                             NULL,
+                                             NULL,
+                                             0u,
+                                             NULL,
+                                             0u,
+                                             &size) ==
                      D_PACK_STATUS_OK);
 
     return;
@@ -208,11 +285,13 @@ d_tests_ak_staged_regions(void)
 
 /*
 d_tests_ak_staged_zip
+  Tests a ZIP written through a stage.
   Tests the following:
   - a ZIP's stage is at least a kept plan per member
   - through a stage, the ZIP is byte for byte the ZIP written without one
 */
-static void
+static
+void
 d_tests_ak_staged_zip(void)
 {
     unsigned char*      staged;
@@ -226,25 +305,42 @@ d_tests_ak_staged_zip(void)
                     "a ZIP through a stage is the same ZIP");
 
     D_TESTS_AK_CHECK( (d_archive_stage_size(D_FORMAT_ID_ZIP,
-                                            d_tests_ak_list, 3u, NULL,
+                                            d_tests_ak_list,
+                                            3u,
+                                            NULL,
                                             &need) == D_PACK_STATUS_OK) &&
                       (need >= 3u * sizeof(size_t)) );
 
-    staged = d_tests_ak_create(D_FORMAT_ID_ZIP, d_tests_ak_list, 3u, NULL,
-                               &staged_size, &status);
+    staged = d_tests_ak_create(D_FORMAT_ID_ZIP,
+                               d_tests_ak_list,
+                               3u,
+                               NULL,
+                               &staged_size,
+                               &status);
 
-    D_TESTS_AK_CHECK(d_archive_create(D_FORMAT_ID_ZIP, d_tests_ak_list, 3u,
-                                      NULL, NULL, 0u, &plain_size) ==
+    D_TESTS_AK_CHECK(d_archive_create(D_FORMAT_ID_ZIP,
+                                      d_tests_ak_list,
+                                      3u,
+                                      NULL,
+                                      NULL,
+                                      0u,
+                                      &plain_size) ==
                      D_PACK_STATUS_OK);
 
     plain = (unsigned char*)malloc(plain_size);
 
-    D_TESTS_AK_CHECK(d_archive_create(D_FORMAT_ID_ZIP, d_tests_ak_list, 3u,
-                                      NULL, plain, plain_size,
+    D_TESTS_AK_CHECK(d_archive_create(D_FORMAT_ID_ZIP,
+                                      d_tests_ak_list,
+                                      3u,
+                                      NULL,
+                                      plain,
+                                      plain_size,
                                       &plain_size) == D_PACK_STATUS_OK);
-    D_TESTS_AK_CHECK( (staged != NULL) &&
+    D_TESTS_AK_CHECK( (staged != NULL)            &&
                       (staged_size == plain_size) &&
-                      (memcmp(staged, plain, plain_size) == 0) );
+                      (memcmp(staged,
+                              plain,
+                              plain_size) == 0) );
 
     free(staged);
     free(plain);
@@ -254,13 +350,15 @@ d_tests_ak_staged_zip(void)
 
 /*
 d_tests_ak_tar_gz_read
+  Tests reading a tar.gz, whole and damaged.
   Tests the following:
   - d_archive_extract_entry reads one member of a tar.gz, and measures it
   - a flipped byte in the stream is a formal failure, not a success
   - a tar.gz cut short is a formal failure
   - d_archive_bound bounds the tar.gz of an incompressible payload
 */
-static void
+static
+void
 d_tests_ak_tar_gz_read(void)
 {
     unsigned char           noise[3000];
@@ -282,8 +380,12 @@ d_tests_ak_tar_gz_read(void)
         return;
     }
 
-    gz = d_tests_ak_create(D_FORMAT_ID_TAR_GZ, d_tests_ak_list, 3u, NULL,
-                           &size, &status);
+    gz = d_tests_ak_create(D_FORMAT_ID_TAR_GZ,
+                           d_tests_ak_list,
+                           3u,
+                           NULL,
+                           &size,
+                           &status);
     D_TESTS_AK_CHECK(gz != NULL);
 
     if (gz == NULL)
@@ -291,23 +393,39 @@ d_tests_ak_tar_gz_read(void)
         return;
     }
 
-    D_TESTS_AK_CHECK( (d_archive_extract_entry(
-                           D_FORMAT_ID_TAR_GZ, gz, size,
-                           d_tests_ak_text("dir/inner"), NULL,
-                           NULL, 0u, &got) == D_PACK_STATUS_OK) &&
+    D_TESTS_AK_CHECK( (d_archive_extract_entry(D_FORMAT_ID_TAR_GZ,
+                                               gz,
+                                               size,
+                                               d_tests_ak_text("dir/inner"),
+                                               NULL,
+                                               NULL,
+                                               0u,
+                                               &got) == D_PACK_STATUS_OK) &&
                       (got == 3u) );
-    D_TESTS_AK_CHECK( (d_archive_extract_entry(
-                           D_FORMAT_ID_TAR_GZ, gz, size,
-                           d_tests_ak_text("dir/inner"), NULL,
-                           one, sizeof(one), &got) == D_PACK_STATUS_OK) &&
-                      (memcmp(one, "xyz", 3) == 0) );
+    D_TESTS_AK_CHECK( (d_archive_extract_entry(D_FORMAT_ID_TAR_GZ,
+                                               gz,
+                                               size,
+                                               d_tests_ak_text("dir/inner"),
+                                               NULL,
+                                               one,
+                                               sizeof(one),
+                                               &got) == D_PACK_STATUS_OK) &&
+                      (memcmp(one,
+                              "xyz",
+                              3) == 0) );
 
     gz[size / 2u] ^= 0x5Au;
-    D_TESTS_AK_CHECK(d_archive_measure(D_FORMAT_ID_TAR_GZ, gz, size, NULL,
+    D_TESTS_AK_CHECK(d_archive_measure(D_FORMAT_ID_TAR_GZ,
+                                       gz,
+                                       size,
+                                       NULL,
                                        &layout) != D_PACK_STATUS_OK);
     gz[size / 2u] ^= 0x5Au;
-    D_TESTS_AK_CHECK(d_archive_measure(D_FORMAT_ID_TAR_GZ, gz, size - 9u,
-                                       NULL, &layout) != D_PACK_STATUS_OK);
+    D_TESTS_AK_CHECK(d_archive_measure(D_FORMAT_ID_TAR_GZ,
+                                       gz,
+                                       size - 9u,
+                                       NULL,
+                                       &layout) != D_PACK_STATUS_OK);
     free(gz);
 
     // the bound covers the stream around an incompressible tar
@@ -316,17 +434,26 @@ d_tests_ak_tar_gz_read(void)
         noise[i] = (unsigned char)((i * 2654435761u) >> 13);
     }
 
-    e  = d_tests_ak_file("noise.bin", noise, sizeof(noise));
-    gz = d_tests_ak_create(D_FORMAT_ID_TAR_GZ, &e, 1u, NULL, &size, &status);
-    D_TESTS_AK_CHECK( (d_archive_bound(D_FORMAT_ID_TAR_GZ, &e, 1u, NULL,
+    e  = d_tests_ak_file("noise.bin",
+                         noise,
+                         sizeof(noise));
+    gz = d_tests_ak_create(D_FORMAT_ID_TAR_GZ,
+                           &e,
+                           1u,
+                           NULL,
+                           &size,
+                           &status);
+    D_TESTS_AK_CHECK( (d_archive_bound(D_FORMAT_ID_TAR_GZ,
+                                       &e,
+                                       1u,
+                                       NULL,
                                        &bound) == D_PACK_STATUS_OK) &&
-                      (gz != NULL) &&
+                      (gz != NULL)                                  &&
                       (size <= bound) );
     free(gz);
 
     return;
 }
-
 
 /*
 d_tests_ak_staged

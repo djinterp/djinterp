@@ -13,16 +13,20 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
 *                                                            revised: 2026.11.26
 *******************************************************************************/
-#include "archive_kernel_tests.h"  // the suite's entry point and helpers
+#include "./archive_kernel_tests.h"  // corresponding header
 // std
 #include <stdlib.h>  // malloc, free
 #include <string.h>  // memcmp, memcpy, memset, strlen
+// djinterp
+#include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // dj_test_suite
+#include "../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text
+#include "../../../../../inc/djinterp/c/util/archive/archive_common.h"  // dj_archive_entry
+#include "../../../../../inc/djinterp/c/util/compress/compress_common.h"  // dj_pack_status
 
 
 // d_tests_ak_suite
 //   the suite being built, for the checks; set by d_tests_archive_kernel_all.
 static struct dj_test_suite* d_tests_ak_suite;
-
 
 /*
 d_tests_ak_check
@@ -55,8 +59,10 @@ d_tests_ak_open(
     const char* _descriptor
 )
 {
-    (void)d_test_suite_test(d_tests_ak_suite, _name);
-    (void)d_test_suite_describe(d_tests_ak_suite, _descriptor);
+    (void)d_test_suite_test(d_tests_ak_suite,
+                            _name);
+    (void)d_test_suite_describe(d_tests_ak_suite,
+                                _descriptor);
 
     return;
 }
@@ -91,7 +97,9 @@ d_tests_ak_file(
 {
     struct dj_archive_entry e;
 
-    memset(&e, 0, sizeof(e));
+    memset(&e,
+           0,
+           sizeof(e));
     e.name      = d_tests_ak_text(_name);
     e.data.data = _data;
     e.data.size = _size;
@@ -117,11 +125,21 @@ d_tests_ak_tar_header(
     unsigned long sum = 0u;
     size_t        i;
 
-    memset(_block, 0, 512);
-    memcpy(_block, _name, strlen(_name));
-    memcpy(_block + 100, "0000644", 7);
-    memcpy(_block + 108, "0000000", 7);
-    memcpy(_block + 116, "0000000", 7);
+    memset(_block,
+           0,
+           512);
+    memcpy(_block,
+           _name,
+           strlen(_name));
+    memcpy(_block + 100,
+           "0000644",
+           7);
+    memcpy(_block + 108,
+           "0000000",
+           7);
+    memcpy(_block + 116,
+           "0000000",
+           7);
 
     for (i = 0; i < 11u; ++i)
     {
@@ -129,11 +147,19 @@ d_tests_ak_tar_header(
             (unsigned char)('0' + ((_size >> (3u * i)) & 7u));
     }
 
-    memcpy(_block + 136, "00000000000", 11);
+    memcpy(_block + 136,
+           "00000000000",
+           11);
     _block[156] = (unsigned char)_type;
-    memcpy(_block + 257, "ustar", 5);
-    memcpy(_block + 263, "00", 2);
-    memset(_block + 148, ' ', 8);
+    memcpy(_block + 257,
+           "ustar",
+           5);
+    memcpy(_block + 263,
+           "00",
+           2);
+    memset(_block + 148,
+           ' ',
+           8);
 
     for (i = 0; i < 512u; ++i)
     {
@@ -171,7 +197,10 @@ d_tests_ak_create(
     size_t         need  = 0u;
     size_t         size  = 0u;
 
-    *_out_status = d_archive_stage_size(_format, _entries, _count, _options,
+    *_out_status = d_archive_stage_size(_format,
+                                        _entries,
+                                        _count,
+                                        _options,
                                         &need);
 
     if ( (*_out_status == D_PACK_STATUS_OK) &&
@@ -179,18 +208,32 @@ d_tests_ak_create(
     {
         stage = (unsigned char*)malloc(need);
     }
+
     if (*_out_status == D_PACK_STATUS_OK)
     {
-        *_out_status = d_archive_create_staged(_format, _entries, _count,
-                                               _options, stage, need,
-                                               NULL, 0u, &size);
+        *_out_status = d_archive_create_staged(_format,
+                                               _entries,
+                                               _count,
+                                               _options,
+                                               stage,
+                                               need,
+                                               NULL,
+                                               0u,
+                                               &size);
     }
+
     if (*_out_status == D_PACK_STATUS_OK)
     {
         out          = (unsigned char*)malloc(size ? size : 1u);
-        *_out_status = d_archive_create_staged(_format, _entries, _count,
-                                               _options, stage, need,
-                                               out, size, &size);
+        *_out_status = d_archive_create_staged(_format,
+                                               _entries,
+                                               _count,
+                                               _options,
+                                               stage,
+                                               need,
+                                               out,
+                                               size,
+                                               &size);
     }
 
     free(stage);
@@ -227,7 +270,10 @@ d_tests_ak_read(
     size_t                   head;
 
     *_out_entries = NULL;
-    *_out_status  = d_archive_measure(_format, _in, _in_size, NULL,
+    *_out_status  = d_archive_measure(_format,
+                                      _in,
+                                      _in_size,
+                                      NULL,
                                       _out_layout);
 
     if (*_out_status != D_PACK_STATUS_OK)
@@ -238,10 +284,15 @@ d_tests_ak_read(
     head    = (_out_layout->entry_count + 1u) * sizeof(*entries);
     entries = (struct dj_archive_entry*)malloc(head +
                                                _out_layout->arena_size + 1u);
-    *_out_status = d_archive_extract(_format, _in, _in_size, NULL,
-                                     entries, _out_layout->entry_count,
+    *_out_status = d_archive_extract(_format,
+                                     _in,
+                                     _in_size,
+                                     NULL,
+                                     entries,
+                                     _out_layout->entry_count,
                                      (unsigned char*)entries + head,
-                                     _out_layout->arena_size, _out_layout);
+                                     _out_layout->arena_size,
+                                     _out_layout);
 
     if (*_out_status != D_PACK_STATUS_OK)
     {
@@ -274,11 +325,15 @@ d_tests_ak_has(
     for (i = 0; i < _count; ++i)
     {
         if ( (_entries[i].name.length == _name_len) &&
-             (memcmp(_entries[i].name.data, _name, _name_len) == 0) )
+             (memcmp(_entries[i].name.data,
+                     _name,
+                     _name_len) == 0) )
         {
-            return (_entries[i].data.size == _size) &&
-                   ( (_size == 0u) ||
-                     (memcmp(_entries[i].data.data, _data, _size) == 0) );
+            return ( (_entries[i].data.size == _size) &&
+                     ( (_size == 0u) ||
+                       (memcmp(_entries[i].data.data,
+                               _data,
+                               _size) == 0) ) );
         }
     }
 
@@ -320,14 +375,15 @@ d_tests_ak_need_gzip(
     }
     else
     {
-        (void)d_test_suite_note(d_tests_ak_suite,
-                                "not run, as this build was compiled without "
-                                "the gzip codec: %s", _part);
+        (void)d_test_suite_note(
+                  d_tests_ak_suite,
+                  "not run, as this build was compiled without "
+                  "the gzip codec: %s",
+                  _part);
     }
 
     return 0;
 }
-
 
 /*
 d_tests_archive_kernel_all
@@ -340,11 +396,13 @@ d_tests_archive_kernel_all(
 {
     d_tests_ak_suite = _suite;
 
-    (void)d_test_suite_module(_suite, "archive_kernel");
+    (void)d_test_suite_module(_suite,
+                              "archive_kernel");
     (void)d_test_suite_describe(_suite,
                                 "the archive kernel: staged create, tar.gz "
                                 "read, pax, the readers' checks");
-    (void)d_test_suite_block(_suite, "archive_common.h, archive.h");
+    (void)d_test_suite_block(_suite,
+                             "archive_common.h, archive.h");
 
     d_tests_ak_staged();
     d_tests_ak_pax();
