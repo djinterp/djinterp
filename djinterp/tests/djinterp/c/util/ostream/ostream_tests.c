@@ -26,7 +26,7 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
 *                                                            revised: 2026.12.01
 *******************************************************************************/
-#include "ostream_tests.h"  // the suite's entry point, DTest's C face
+#include "./ostream_tests.h"  // corresponding header
 // std
 #include <errno.h>    // errno, ENOENT, EIO
 #include <limits.h>   // INT_MIN, LONG_MIN, LONG_MAX, ULONG_MAX
@@ -38,21 +38,22 @@
 #include <string.h>   // memcmp, memset, strlen, strcmp
 // djinterp
 #include "../../../../../inc/djinterp/c/util/ostream/ostream.h"  // the kernel
-#include "../../../../../inc/djinterp/c/util/ostream/ostream_console.h"
-                                                                      // console
+#include "../../../../../inc/djinterp/c/util/ostream/ostream_console.h"  // dj_ostream
 #include "../../../../../inc/djinterp/c/util/ostream/ostream_file.h"  // FILE*
-#include "../../../../../inc/djinterp/c/text/ostream_format.h"        // doubles
+#include "../../../../../inc/djinterp/c/text/ostream_format.h"  // doubles
 #include "../../../../../inc/djinterp/c/util/sink_common.h"  // spans, sinks
 #include "../../../../../inc/djinterp/c/dstring.h"  // dj_string
+#include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // dj_test_suite
+#include "../../../../../inc/djinterp/config/c/util/ostream/cfg_ostream.h"  // D_CFG_OSTREAM_CONSOLE_POSIX
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"
-                                                // uint64_t, UINT64_MAX
+#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // INT64_MIN
 
 #if (D_INTERNAL_OSTREAM_CONSOLE == D_CFG_OSTREAM_CONSOLE_POSIX)
     #include <fcntl.h>     // open, O_WRONLY, O_CREAT, O_TRUNC
     #include <pthread.h>   // pthread_create, pthread_join
     #include <sys/wait.h>  // waitpid, WIFEXITED, WEXITSTATUS
     #include <unistd.h>    // dup, dup2, close, fork, _exit
+
 
     // D_TESTS_OSTREAM_THREADS
     //   constant: 1 where the locale race can be run (POSIX threads).
@@ -61,11 +62,12 @@
     #define D_TESTS_OSTREAM_THREADS  0
 #endif
 
-
 // D_TESTS_OSTREAM_CHECK
 //   macro: one check, recorded against the test open in the suite.
 #define D_TESTS_OSTREAM_CHECK(expr)                                            \
-    d_tests_ostream_check(((expr) ? 1 : 0), #expr, __LINE__)
+    d_tests_ostream_check(((expr) ? 1 : 0),                                    \
+                          #expr,                                               \
+                          __LINE__)
 
 // D_TESTS_OSTREAM_CAPACITY
 //   constant: the bytes a test sink holds.
@@ -80,11 +82,16 @@ static struct dj_test_suite* d_tests_ostream_suite;
 // failing run.
 static size_t d_tests_ostream_failures;
 
-/*
-d_tests_ostream_check
-  Records one check against the open test, and counts it when it failed.
-*/
-static bool
+/**
+ * @brief Records one check against the open test, and counts it when it failed.
+ *
+ * @param[in] _ok          the check's result; nonzero passes.
+ * @param[in] _expression  the check's text, as written.
+ * @param[in] _line        the line the check is on.
+ * @return true if the check passed.
+ */
+static
+bool
 d_tests_ostream_check(
     int         _ok,
     const char* _expression,
@@ -103,9 +110,8 @@ d_tests_ostream_check(
                               _line);
 }
 
-
 //==============================================================================
-// A TEST SINK
+// 1.  A TEST SINK
 //==============================================================================
 
 // dj_tests_ostream_sink
@@ -123,12 +129,19 @@ struct dj_tests_ostream_sink
     int            released;
 };
 
-/*
-d_tests_ostream_sink_write
-  Keeps the bytes, unless they would pass fail_after; then sets errno and
-takes none.
-*/
-static size_t
+/**
+ * @brief The test sink's write.
+ *
+ * @param[in,out] _context  the struct dj_tests_ostream_sink.
+ * @param[in]     _data     the bytes.
+ * @param[in]     _size     how many.
+ * @return _size; 0 when it fails.
+ *
+ * It keeps the bytes, unless they would pass fail_after; then it sets errno and
+ * takes none.
+ */
+static
+size_t
 d_tests_ostream_sink_write(
     void*       _context,
     const void* _data,
@@ -149,17 +162,22 @@ d_tests_ostream_sink_write(
         return 0u;
     }
 
-    memcpy(sink->data + sink->size, _data, _size);
+    memcpy(sink->data + sink->size,
+           _data,
+           _size);
     sink->size += _size;
 
     return _size;
 }
 
-/*
-d_tests_ostream_sink_flush
-  Counts a flush.
-*/
-static int32_t
+/**
+ * @brief The test sink's flush, which it counts.
+ *
+ * @param[in,out] _context  the struct dj_tests_ostream_sink.
+ * @return 1.
+ */
+static
+int32_t
 d_tests_ostream_sink_flush(
     void* _context
 )
@@ -169,11 +187,15 @@ d_tests_ostream_sink_flush(
     return 1;
 }
 
-/*
-d_tests_ostream_sink_close
-  Counts a close, and whether it released.
-*/
-static int32_t
+/**
+ * @brief The test sink's close, which it counts with whether it released.
+ *
+ * @param[in,out] _context  the struct dj_tests_ostream_sink.
+ * @param[in]     _release  nonzero to release.
+ * @return 1.
+ */
+static
+int32_t
 d_tests_ostream_sink_close(
     void*   _context,
     int32_t _release
@@ -199,27 +221,34 @@ static const struct dj_ostream_ops d_tests_ostream_sink_ops =
     NULL
 };
 
-/*
-d_tests_ostream_sink_new
-  A test sink with its storage.
-*/
-static struct dj_tests_ostream_sink
+/**
+ * @brief Makes a test sink with its storage.
+ *
+ * @return the sink, empty.
+ */
+static
+struct dj_tests_ostream_sink
 d_tests_ostream_sink_new(void)
 {
     struct dj_tests_ostream_sink sink;
 
-    memset(&sink, 0, sizeof(sink));
+    memset(&sink,
+           0,
+           sizeof(sink));
     sink.data       = (unsigned char*)malloc(D_TESTS_OSTREAM_CAPACITY);
     sink.fail_errno = EIO;
 
     return sink;
 }
 
-/*
-d_tests_ostream_as_pack
-  The test sink as a struct dj_pack_sink.
-*/
-static struct dj_pack_sink
+/**
+ * @brief The test sink as a struct dj_pack_sink.
+ *
+ * @param[in,out] _sink  the test sink.
+ * @return the struct dj_pack_sink writing to it.
+ */
+static
+struct dj_pack_sink
 d_tests_ostream_as_pack(
     struct dj_tests_ostream_sink* _sink
 )
@@ -232,11 +261,15 @@ d_tests_ostream_as_pack(
     return sink;
 }
 
-/*
-d_tests_ostream_sink_is
-  Whether a test sink holds exactly a C string's bytes.
-*/
-static bool
+/**
+ * @brief Whether a test sink holds exactly a C string's bytes.
+ *
+ * @param[in] _sink      the test sink.
+ * @param[in] _expected  the bytes expected, terminated.
+ * @return true when it does.
+ */
+static
+bool
 d_tests_ostream_sink_is(
     const struct dj_tests_ostream_sink* _sink,
     const char*                         _expected
@@ -245,12 +278,13 @@ d_tests_ostream_sink_is(
     const size_t length = strlen(_expected);
 
     return ( (_sink->size == length) &&
-             (memcmp(_sink->data, _expected, length) == 0) );
+             (memcmp(_sink->data,
+                     _expected,
+                     length) == 0) );
 }
 
-
 //==============================================================================
-// GROUPS
+// 2.  GROUPS
 //==============================================================================
 
 /*
@@ -264,7 +298,8 @@ d_tests_ostream_init
   - a refused stream's writes, flush and close are safe and fail
   - one UTF-8 choice is kept from the flags, and both are refused
 */
-static bool
+static
+bool
 d_tests_ostream_init(void)
 {
     struct dj_tests_ostream_sink sink = d_tests_ostream_sink_new();
@@ -281,10 +316,14 @@ d_tests_ostream_init(void)
                                          NULL,
                                          0) == 1);
     D_TESTS_OSTREAM_CHECK(d_ostream_is_ok(&os) == 1);
-    D_TESTS_OSTREAM_CHECK(d_ostream_init(&os, none, NULL, 0) == 0);
+    D_TESTS_OSTREAM_CHECK(d_ostream_init(&os,
+                                         none,
+                                         NULL,
+                                         0) == 0);
     D_TESTS_OSTREAM_CHECK(d_ostream_status(&os) == D_OSTREAM_INVALID);
     D_TESTS_OSTREAM_CHECK(d_ostream_last_errno(&os) == EINVAL);
-    D_TESTS_OSTREAM_CHECK(d_ostream_write_cstr(&os, "x") == 0);
+    D_TESTS_OSTREAM_CHECK(d_ostream_write_cstr(&os,
+                                               "x") == 0);
     D_TESTS_OSTREAM_CHECK(d_ostream_flush(&os) == 0);
     D_TESTS_OSTREAM_CHECK(d_ostream_close(&os) == 0);
     D_TESTS_OSTREAM_CHECK(d_ostream_init(&os,
@@ -303,11 +342,12 @@ d_tests_ostream_init(void)
                                            D_OSTREAM_UTF8_REFUSE) == 1) &&
                            (d_ostream_utf8(&os) == D_OSTREAM_UTF8_REFUSE) );
     D_TESTS_OSTREAM_CHECK(d_ostream_close(&os) == 1);
-    D_TESTS_OSTREAM_CHECK( (d_ostream_init(&os,
-                                           d_tests_ostream_as_pack(&sink),
-                                           NULL,
-                                           D_OSTREAM_UTF8_REPLACE |
-                                           D_OSTREAM_UTF8_REFUSE) == 0) &&
+    D_TESTS_OSTREAM_CHECK( (d_ostream_init(
+                                &os,
+                                d_tests_ostream_as_pack(&sink),
+                                NULL,
+                                D_OSTREAM_UTF8_REPLACE |
+                                D_OSTREAM_UTF8_REFUSE) == 0) &&
                            (d_ostream_status(&os) == D_OSTREAM_INVALID) &&
                            (d_ostream_utf8(&os) == 0) );
     D_TESTS_OSTREAM_CHECK(d_ostream_init(NULL,
@@ -334,7 +374,8 @@ d_tests_ostream_transport
     an owned context
   - a write after close is refused and recorded as CLOSED
 */
-static bool
+static
+bool
 d_tests_ostream_transport(void)
 {
     struct dj_tests_ostream_sink sink = d_tests_ostream_sink_new();
@@ -345,23 +386,38 @@ d_tests_ostream_transport(void)
                          d_tests_ostream_as_pack(&sink),
                          &d_tests_ostream_sink_ops,
                          D_OSTREAM_OWNS_CONTEXT);
-    D_TESTS_OSTREAM_CHECK(d_ostream_write_cstr(&os, "ab") == 1);
-    D_TESTS_OSTREAM_CHECK(d_ostream_write_char(&os, 'c') == 1);
+    D_TESTS_OSTREAM_CHECK(d_ostream_write_cstr(&os,
+                                               "ab") == 1);
+    D_TESTS_OSTREAM_CHECK(d_ostream_write_char(&os,
+                                               'c') == 1);
     D_TESTS_OSTREAM_CHECK(sink.calls == 2u);
-    D_TESTS_OSTREAM_CHECK(d_ostream_set_buffer(&os, buffer, sizeof(buffer)));
-    D_TESTS_OSTREAM_CHECK(d_ostream_write_cstr(&os, "defg") == 1);
+    D_TESTS_OSTREAM_CHECK(d_ostream_set_buffer(&os,
+                                               buffer,
+                                               sizeof(buffer)));
+    D_TESTS_OSTREAM_CHECK(d_ostream_write_cstr(&os,
+                                               "defg") == 1);
     D_TESTS_OSTREAM_CHECK(sink.calls == 2u);
     D_TESTS_OSTREAM_CHECK(d_ostream_written(&os) == 7u);
-    D_TESTS_OSTREAM_CHECK(d_ostream_write_cstr(&os, "hijklmnop") == 1);
-    D_TESTS_OSTREAM_CHECK(d_tests_ostream_sink_is(&sink, "abcdefghijklmnop"));
-    D_TESTS_OSTREAM_CHECK(d_ostream_write_cstr(&os, "q") == 1);
-    D_TESTS_OSTREAM_CHECK(d_ostream_set_buffer(&os, NULL, 0u) == 1);
-    D_TESTS_OSTREAM_CHECK(d_tests_ostream_sink_is(&sink, "abcdefghijklmnopq"));
-    D_TESTS_OSTREAM_CHECK(d_ostream_set_buffer(&os, buffer, sizeof(buffer)));
-    D_TESTS_OSTREAM_CHECK(d_ostream_write_cstr(&os, "rs") == 1);
+    D_TESTS_OSTREAM_CHECK(d_ostream_write_cstr(&os,
+                                               "hijklmnop") == 1);
+    D_TESTS_OSTREAM_CHECK(d_tests_ostream_sink_is(&sink,
+                                                  "abcdefghijklmnop"));
+    D_TESTS_OSTREAM_CHECK(d_ostream_write_cstr(&os,
+                                               "q") == 1);
+    D_TESTS_OSTREAM_CHECK(d_ostream_set_buffer(&os,
+                                               NULL,
+                                               0u) == 1);
+    D_TESTS_OSTREAM_CHECK(d_tests_ostream_sink_is(&sink,
+                                                  "abcdefghijklmnopq"));
+    D_TESTS_OSTREAM_CHECK(d_ostream_set_buffer(&os,
+                                               buffer,
+                                               sizeof(buffer)));
+    D_TESTS_OSTREAM_CHECK(d_ostream_write_cstr(&os,
+                                               "rs") == 1);
     D_TESTS_OSTREAM_CHECK(d_ostream_flush(&os) == 1);
     D_TESTS_OSTREAM_CHECK(sink.flushes == 1);
-    D_TESTS_OSTREAM_CHECK(d_ostream_write_cstr(&os, "t") == 1);
+    D_TESTS_OSTREAM_CHECK(d_ostream_write_cstr(&os,
+                                               "t") == 1);
     D_TESTS_OSTREAM_CHECK(d_ostream_close(&os) == 1);
     D_TESTS_OSTREAM_CHECK(d_ostream_close(&os) == 1);
     D_TESTS_OSTREAM_CHECK( (sink.closes == 1) &&
@@ -369,9 +425,12 @@ d_tests_ostream_transport(void)
     D_TESTS_OSTREAM_CHECK(d_tests_ostream_sink_is(&sink,
                                                   "abcdefghijklmnopqrst"));
     D_TESTS_OSTREAM_CHECK(d_ostream_written(&os) == 20u);
-    D_TESTS_OSTREAM_CHECK(d_ostream_write_cstr(&os, "u") == 0);
+    D_TESTS_OSTREAM_CHECK(d_ostream_write_cstr(&os,
+                                               "u") == 0);
     D_TESTS_OSTREAM_CHECK(d_ostream_status(&os) == D_OSTREAM_CLOSED);
-    D_TESTS_OSTREAM_CHECK(d_ostream_write(&os, "", 0u) == 0);
+    D_TESTS_OSTREAM_CHECK(d_ostream_write(&os,
+                                          "",
+                                          0u) == 0);
     free(sink.data);
 
     return true;
@@ -392,7 +451,8 @@ d_tests_ostream_failure
     buffered transport's bytes reach the sink, and a fixed array keeps its
     text, terminated
 */
-static bool
+static
+bool
 d_tests_ostream_failure(void)
 {
     struct dj_tests_ostream_sink sink = d_tests_ostream_sink_new();
@@ -405,34 +465,54 @@ d_tests_ostream_failure(void)
                          d_tests_ostream_as_pack(&sink),
                          &d_tests_ostream_sink_ops,
                          D_OSTREAM_OWNS_CONTEXT);
-    (void)d_ostream_set_buffer(&os, buffer, sizeof(buffer));
+    (void)d_ostream_set_buffer(&os,
+                               buffer,
+                               sizeof(buffer));
     errno = 1234;
-    D_TESTS_OSTREAM_CHECK(d_ostream_write_cstr(&os, "abcd") == 1);
-    D_TESTS_OSTREAM_CHECK(d_ostream_write_cstr(&os, "ef") == 1);
+    D_TESTS_OSTREAM_CHECK(d_ostream_write_cstr(&os,
+                                               "abcd") == 1);
+    D_TESTS_OSTREAM_CHECK(d_ostream_write_cstr(&os,
+                                               "ef") == 1);
     D_TESTS_OSTREAM_CHECK(errno == 1234);
     // "ghi" is buffered; the drain that refuses it comes with the next write
-    D_TESTS_OSTREAM_CHECK(d_ostream_write_cstr(&os, "ghi") == 1);
-    D_TESTS_OSTREAM_CHECK(d_ostream_write_cstr(&os, "jk") == 0);
+    D_TESTS_OSTREAM_CHECK(d_ostream_write_cstr(&os,
+                                               "ghi") == 1);
+    D_TESTS_OSTREAM_CHECK(d_ostream_write_cstr(&os,
+                                               "jk") == 0);
     D_TESTS_OSTREAM_CHECK(d_ostream_status(&os) == D_OSTREAM_FAILED);
     D_TESTS_OSTREAM_CHECK(d_ostream_last_errno(&os) == ENOSPC);
 
     const size_t calls = sink.calls;
 
-    D_TESTS_OSTREAM_CHECK(d_ostream_write_cstr(&os, "x") == 0);
-    D_TESTS_OSTREAM_CHECK(d_ostream_write_char(&os, 'x') == 0);
-    D_TESTS_OSTREAM_CHECK(d_ostream_reserve(&os, 1u) == NULL);
+    D_TESTS_OSTREAM_CHECK(d_ostream_write_cstr(&os,
+                                               "x") == 0);
+    D_TESTS_OSTREAM_CHECK(d_ostream_write_char(&os,
+                                               'x') == 0);
+    D_TESTS_OSTREAM_CHECK(d_ostream_reserve(&os,
+                                            1u) == NULL);
     D_TESTS_OSTREAM_CHECK(sink.calls == calls);
-    D_TESTS_OSTREAM_CHECK(d_ostream_fail(&os, D_OSTREAM_INVALID, 1) == 0);
+    D_TESTS_OSTREAM_CHECK(d_ostream_fail(&os,
+                                         D_OSTREAM_INVALID,
+                                         1) == 0);
     D_TESTS_OSTREAM_CHECK(d_ostream_status(&os) == D_OSTREAM_FAILED);
     D_TESTS_OSTREAM_CHECK(d_ostream_close(&os) == 0);
     D_TESTS_OSTREAM_CHECK(sink.released == 1);
 
     sink.fail_after = 0u;
-    (void)d_ostream_init(&os, d_tests_ostream_as_pack(&sink), NULL, 0);
-    D_TESTS_OSTREAM_CHECK(d_ostream_write(&os, NULL, 3u) == 0);
+    (void)d_ostream_init(&os,
+                         d_tests_ostream_as_pack(&sink),
+                         NULL,
+                         0);
+    D_TESTS_OSTREAM_CHECK(d_ostream_write(&os,
+                                          NULL,
+                                          3u) == 0);
     D_TESTS_OSTREAM_CHECK(d_ostream_status(&os) == D_OSTREAM_INVALID);
-    (void)d_ostream_init(&os, d_tests_ostream_as_pack(&sink), NULL, 0);
-    D_TESTS_OSTREAM_CHECK(d_ostream_write_cstr(&os, NULL) == 0);
+    (void)d_ostream_init(&os,
+                         d_tests_ostream_as_pack(&sink),
+                         NULL,
+                         0);
+    D_TESTS_OSTREAM_CHECK(d_ostream_write_cstr(&os,
+                                               NULL) == 0);
     D_TESTS_OSTREAM_CHECK(d_ostream_status(&os) == D_OSTREAM_INVALID);
     free(sink.data);
 
@@ -442,25 +522,42 @@ d_tests_ostream_failure(void)
         struct dj_ostream_fixed      fixed;
         char                         text[8];
 
-        (void)d_ostream_init(&os, d_tests_ostream_as_pack(&kept), NULL, 0);
-        (void)d_ostream_set_buffer(&os, buffer, sizeof(buffer));
-        D_TESTS_OSTREAM_CHECK( (d_ostream_write_cstr(&os, "abc") == 1) &&
+        (void)d_ostream_init(&os,
+                             d_tests_ostream_as_pack(&kept),
+                             NULL,
+                             0);
+        (void)d_ostream_set_buffer(&os,
+                                   buffer,
+                                   sizeof(buffer));
+        D_TESTS_OSTREAM_CHECK( (d_ostream_write_cstr(&os,
+                                                     "abc") == 1) &&
                                (kept.size == 0u) );
-        D_TESTS_OSTREAM_CHECK(d_ostream_fail(&os, D_OSTREAM_INVALID,
+        D_TESTS_OSTREAM_CHECK(d_ostream_fail(&os,
+                                             D_OSTREAM_INVALID,
                                              EINVAL) == 0);
         D_TESTS_OSTREAM_CHECK( (kept.size == 3u) &&
-                               (memcmp(kept.data, "abc", 3u) == 0) &&
-                               (d_ostream_status(&os) ==
-                                D_OSTREAM_INVALID) );
+                               (memcmp(kept.data,
+                                       "abc",
+                                       3u) == 0) &&
+                               (d_ostream_status(&os) == D_OSTREAM_INVALID) );
         (void)d_ostream_close(&os);
         free(kept.data);
 
-        memset(text, 'X', sizeof(text));
-        (void)d_ostream_init_fixed(&os, &fixed, text, sizeof(text), 1);
-        D_TESTS_OSTREAM_CHECK(d_ostream_write_cstr(&os, "ok") == 1);
-        D_TESTS_OSTREAM_CHECK(d_ostream_write_cstr(&os, NULL) == 0);
+        memset(text,
+               'X',
+               sizeof(text));
+        (void)d_ostream_init_fixed(&os,
+                                   &fixed,
+                                   text,
+                                   sizeof(text),
+                                   1);
+        D_TESTS_OSTREAM_CHECK(d_ostream_write_cstr(&os,
+                                                   "ok") == 1);
+        D_TESTS_OSTREAM_CHECK(d_ostream_write_cstr(&os,
+                                                   NULL) == 0);
         (void)d_ostream_close(&os);
-        D_TESTS_OSTREAM_CHECK( (strcmp(text, "ok") == 0) &&
+        D_TESTS_OSTREAM_CHECK( (strcmp(text,
+                                       "ok") == 0) &&
                                (d_ostream_fixed_length(&fixed) == 2u) );
     }
 
@@ -476,7 +573,8 @@ d_tests_ostream_line_buffering
   - reserve and commit drain on a committed newline
   - a cursor batch is checked once, at give
 */
-static bool
+static
+bool
 d_tests_ostream_line_buffering(void)
 {
     struct dj_tests_ostream_sink sink = d_tests_ostream_sink_new();
@@ -487,30 +585,47 @@ d_tests_ostream_line_buffering(void)
                          d_tests_ostream_as_pack(&sink),
                          NULL,
                          D_OSTREAM_LINE_BUFFERED);
-    (void)d_ostream_set_buffer(&os, buffer, sizeof(buffer));
-    D_TESTS_OSTREAM_CHECK(d_ostream_write_cstr(&os, "ab") == 1);
+    (void)d_ostream_set_buffer(&os,
+                               buffer,
+                               sizeof(buffer));
+    D_TESTS_OSTREAM_CHECK(d_ostream_write_cstr(&os,
+                                               "ab") == 1);
     D_TESTS_OSTREAM_CHECK(sink.size == 0u);
-    D_TESTS_OSTREAM_CHECK(d_ostream_write_cstr(&os, "c\nd") == 1);
-    D_TESTS_OSTREAM_CHECK(d_tests_ostream_sink_is(&sink, "abc\nd"));
+    D_TESTS_OSTREAM_CHECK(d_ostream_write_cstr(&os,
+                                               "c\nd") == 1);
+    D_TESTS_OSTREAM_CHECK(d_tests_ostream_sink_is(&sink,
+                                                  "abc\nd"));
 
-    char* room = d_ostream_reserve(&os, 3u);
+    char* room = d_ostream_reserve(&os,
+                                   3u);
 
     D_TESTS_OSTREAM_CHECK(room != NULL);
 
     if (room != NULL)
     {
-        memcpy(room, "e\nf", 3u);
-        D_TESTS_OSTREAM_CHECK(d_ostream_commit(&os, 3u) == 1);
-        D_TESTS_OSTREAM_CHECK(d_tests_ostream_sink_is(&sink, "abc\nde\nf"));
+        memcpy(room,
+               "e\nf",
+               3u);
+        D_TESTS_OSTREAM_CHECK(d_ostream_commit(&os,
+                                               3u) == 1);
+        D_TESTS_OSTREAM_CHECK(d_tests_ostream_sink_is(&sink,
+                                                      "abc\nde\nf"));
     }
 
     struct dj_ostream_cursor cursor = d_ostream_cursor_take(&os);
 
-    cursor = d_ostream_cursor_write(&os, cursor, "gh", 2u);
-    cursor = d_ostream_cursor_put(&os, cursor, '\n');
+    cursor = d_ostream_cursor_write(&os,
+                                    cursor,
+                                    "gh",
+                                    2u);
+    cursor = d_ostream_cursor_put(&os,
+                                  cursor,
+                                  '\n');
     D_TESTS_OSTREAM_CHECK(sink.size == 8u);
-    D_TESTS_OSTREAM_CHECK(d_ostream_cursor_give(&os, cursor) == 1);
-    D_TESTS_OSTREAM_CHECK(d_tests_ostream_sink_is(&sink, "abc\nde\nfgh\n"));
+    D_TESTS_OSTREAM_CHECK(d_ostream_cursor_give(&os,
+                                                cursor) == 1);
+    D_TESTS_OSTREAM_CHECK(d_tests_ostream_sink_is(&sink,
+                                                  "abc\nde\nfgh\n"));
     D_TESTS_OSTREAM_CHECK(d_ostream_close(&os) == 1);
     free(sink.data);
 
@@ -526,45 +641,71 @@ d_tests_ostream_fixed
   - reserve near the end gives no room rather than a short one
   - capacity 0 counts only, and set_buffer is refused for storage
 */
-static bool
+static
+bool
 d_tests_ostream_fixed(void)
 {
     struct dj_ostream       os;
     struct dj_ostream_fixed fixed;
     char                    array[8];
 
-    D_TESTS_OSTREAM_CHECK(d_ostream_init_fixed(&os, &fixed, array, 8u, 1));
+    D_TESTS_OSTREAM_CHECK(d_ostream_init_fixed(&os,
+                                               &fixed,
+                                               array,
+                                               8u,
+                                               1));
     D_TESTS_OSTREAM_CHECK(array[0] == '\0');
-    D_TESTS_OSTREAM_CHECK(d_ostream_write_cstr(&os, "abc") == 1);
+    D_TESTS_OSTREAM_CHECK(d_ostream_write_cstr(&os,
+                                               "abc") == 1);
     D_TESTS_OSTREAM_CHECK(d_ostream_flush(&os) == 1);
-    D_TESTS_OSTREAM_CHECK(strcmp(array, "abc") == 0);
-    D_TESTS_OSTREAM_CHECK(d_ostream_reserve(&os, 5u) == NULL);
-    D_TESTS_OSTREAM_CHECK(d_ostream_write_cstr(&os, "defg") == 1);
+    D_TESTS_OSTREAM_CHECK(strcmp(array,
+                                 "abc") == 0);
+    D_TESTS_OSTREAM_CHECK(d_ostream_reserve(&os,
+                                            5u) == NULL);
+    D_TESTS_OSTREAM_CHECK(d_ostream_write_cstr(&os,
+                                               "defg") == 1);
     D_TESTS_OSTREAM_CHECK(d_ostream_flush(&os) == 1);
-    D_TESTS_OSTREAM_CHECK( (strcmp(array, "abcdefg") == 0) &&
+    D_TESTS_OSTREAM_CHECK( (strcmp(array,
+                                   "abcdefg") == 0) &&
                            (d_ostream_fixed_truncated(&fixed) == 0) );
-    D_TESTS_OSTREAM_CHECK(d_ostream_write_cstr(&os, "hij") == 1);
+    D_TESTS_OSTREAM_CHECK(d_ostream_write_cstr(&os,
+                                               "hij") == 1);
     D_TESTS_OSTREAM_CHECK(d_ostream_close(&os) == 1);
-    D_TESTS_OSTREAM_CHECK(strcmp(array, "abcdefg") == 0);
+    D_TESTS_OSTREAM_CHECK(strcmp(array,
+                                 "abcdefg") == 0);
     D_TESTS_OSTREAM_CHECK(d_ostream_fixed_length(&fixed) == 7u);
     D_TESTS_OSTREAM_CHECK(d_ostream_fixed_truncated(&fixed) == 1);
     D_TESTS_OSTREAM_CHECK(d_ostream_written(&os) == 10u);
 
-    D_TESTS_OSTREAM_CHECK(d_ostream_init_fixed(&os, &fixed, NULL, 0u, 0));
-    D_TESTS_OSTREAM_CHECK(d_ostream_set_buffer(&os, array, 8u) == 0);
+    D_TESTS_OSTREAM_CHECK(d_ostream_init_fixed(&os,
+                                               &fixed,
+                                               NULL,
+                                               0u,
+                                               0));
+    D_TESTS_OSTREAM_CHECK(d_ostream_set_buffer(&os,
+                                               array,
+                                               8u) == 0);
 
     for (int i = 0; i < 1000; ++i)
     {
-        (void)d_ostream_write_cstr(&os, "0123456789");
+        (void)d_ostream_write_cstr(&os,
+                                   "0123456789");
     }
 
     D_TESTS_OSTREAM_CHECK(d_ostream_close(&os) == 1);
     D_TESTS_OSTREAM_CHECK(d_ostream_written(&os) == 10000u);
 
-    D_TESTS_OSTREAM_CHECK(d_ostream_init_fixed(&os, &fixed, array, 4u, 0));
-    D_TESTS_OSTREAM_CHECK(d_ostream_write_cstr(&os, "wxyz") == 1);
+    D_TESTS_OSTREAM_CHECK(d_ostream_init_fixed(&os,
+                                               &fixed,
+                                               array,
+                                               4u,
+                                               0));
+    D_TESTS_OSTREAM_CHECK(d_ostream_write_cstr(&os,
+                                               "wxyz") == 1);
     D_TESTS_OSTREAM_CHECK(d_ostream_close(&os) == 1);
-    D_TESTS_OSTREAM_CHECK( (memcmp(array, "wxyz", 4u) == 0) &&
+    D_TESTS_OSTREAM_CHECK( (memcmp(array,
+                                   "wxyz",
+                                   4u) == 0) &&
                            (d_ostream_fixed_truncated(&fixed) == 0) );
 
     return true;
@@ -579,45 +720,60 @@ d_tests_ostream_string
   - reserve and commit write into the string's own capacity
   - a cursor writes into the string
 */
-static bool
+static
+bool
 d_tests_ostream_string(void)
 {
     struct dj_string* const string = d_string_new_from_cstr("pre:");
     struct dj_ostream       os;
 
-    D_TESTS_OSTREAM_CHECK(d_ostream_init_string(&os, string) == 1);
-    D_TESTS_OSTREAM_CHECK(d_ostream_write_cstr(&os, "abc") == 1);
+    D_TESTS_OSTREAM_CHECK(d_ostream_init_string(&os,
+                                                string) == 1);
+    D_TESTS_OSTREAM_CHECK(d_ostream_write_cstr(&os,
+                                               "abc") == 1);
     D_TESTS_OSTREAM_CHECK(d_ostream_flush(&os) == 1);
-    D_TESTS_OSTREAM_CHECK(strcmp(d_string_cstr(string), "pre:abc") == 0);
+    D_TESTS_OSTREAM_CHECK(strcmp(d_string_cstr(string),
+                                 "pre:abc") == 0);
     D_TESTS_OSTREAM_CHECK(d_string_length(string) == 7u);
 
     for (int i = 0; i < 10000; ++i)
     {
-        (void)d_ostream_write_int(&os, i % 10);
+        (void)d_ostream_write_int(&os,
+                                  i % 10);
     }
 
-    char* const room = d_ostream_reserve(&os, 4u);
+    char* const room = d_ostream_reserve(&os,
+                                         4u);
 
     D_TESTS_OSTREAM_CHECK(room != NULL);
 
     if (room != NULL)
     {
-        memcpy(room, "WXYZ", 4u);
-        (void)d_ostream_commit(&os, 4u);
+        memcpy(room,
+               "WXYZ",
+               4u);
+        (void)d_ostream_commit(&os,
+                               4u);
     }
 
     struct dj_ostream_cursor cursor = d_ostream_cursor_take(&os);
 
-    cursor = d_ostream_cursor_put(&os, cursor, '!');
-    D_TESTS_OSTREAM_CHECK(d_ostream_cursor_give(&os, cursor) == 1);
+    cursor = d_ostream_cursor_put(&os,
+                                  cursor,
+                                  '!');
+    D_TESTS_OSTREAM_CHECK(d_ostream_cursor_give(&os,
+                                                cursor) == 1);
     D_TESTS_OSTREAM_CHECK(d_ostream_close(&os) == 1);
     D_TESTS_OSTREAM_CHECK(d_string_length(string) == 7u + 10000u + 5u);
     D_TESTS_OSTREAM_CHECK(strlen(d_string_cstr(string)) ==
                           d_string_length(string));
-    D_TESTS_OSTREAM_CHECK(memcmp(d_string_cstr(string) + 7u, "0123", 4u) == 0);
+    D_TESTS_OSTREAM_CHECK(memcmp(d_string_cstr(string) + 7u,
+                                 "0123",
+                                 4u) == 0);
     D_TESTS_OSTREAM_CHECK(strcmp(d_string_cstr(string) + 10007u,
                                  "WXYZ!") == 0);
-    D_TESTS_OSTREAM_CHECK(d_ostream_init_string(&os, NULL) == 0);
+    D_TESTS_OSTREAM_CHECK(d_ostream_init_string(&os,
+                                                NULL) == 0);
     d_string_free(string);
 
     return true;
@@ -632,7 +788,8 @@ d_tests_ostream_numbers
   - every digit count: each power of ten, one either side, and 2^32
   - hexadecimal, padded and not
 */
-static bool
+static
+bool
 d_tests_ostream_numbers(void)
 {
     struct dj_tests_ostream_sink sink = d_tests_ostream_sink_new();
@@ -648,30 +805,56 @@ d_tests_ostream_numbers(void)
 
         if (pass == 0)
         {
-            (void)d_ostream_init_fixed(&os, &fixed, array, sizeof(array), 1);
+            (void)d_ostream_init_fixed(&os,
+                                       &fixed,
+                                       array,
+                                       sizeof(array),
+                                       1);
         }
         else
         {
-            (void)d_ostream_init(&os, d_tests_ostream_as_pack(&sink), NULL, 0);
+            (void)d_ostream_init(&os,
+                                 d_tests_ostream_as_pack(&sink),
+                                 NULL,
+                                 0);
         }
 
-        (void)d_ostream_write_int(&os, INT_MIN);
-        (void)d_ostream_write_char(&os, ' ');
-        (void)d_ostream_write_long(&os, LONG_MIN);
-        (void)d_ostream_write_char(&os, ' ');
-        (void)d_ostream_write_ulong(&os, ULONG_MAX);
-        (void)d_ostream_write_char(&os, ' ');
-        (void)d_ostream_write_int64(&os, INT64_MIN);
-        (void)d_ostream_write_char(&os, ' ');
-        (void)d_ostream_write_uint64(&os, UINT64_MAX);
-        (void)d_ostream_write_char(&os, ' ');
-        (void)d_ostream_write_uint(&os, 0u);
-        (void)d_ostream_write_char(&os, ' ');
-        (void)d_ostream_write_size(&os, (size_t)4294967296ull);
-        (void)d_ostream_write_char(&os, ' ');
-        (void)d_ostream_write_hex(&os, 0xBEEFu, 8);
-        (void)d_ostream_write_char(&os, ' ');
-        (void)d_ostream_write_hex(&os, 0u, 0);
+        (void)d_ostream_write_int(&os,
+                                  INT_MIN);
+        (void)d_ostream_write_char(&os,
+                                   ' ');
+        (void)d_ostream_write_long(&os,
+                                   LONG_MIN);
+        (void)d_ostream_write_char(&os,
+                                   ' ');
+        (void)d_ostream_write_ulong(&os,
+                                    ULONG_MAX);
+        (void)d_ostream_write_char(&os,
+                                   ' ');
+        (void)d_ostream_write_int64(&os,
+                                    INT64_MIN);
+        (void)d_ostream_write_char(&os,
+                                   ' ');
+        (void)d_ostream_write_uint64(&os,
+                                     UINT64_MAX);
+        (void)d_ostream_write_char(&os,
+                                   ' ');
+        (void)d_ostream_write_uint(&os,
+                                   0u);
+        (void)d_ostream_write_char(&os,
+                                   ' ');
+        (void)d_ostream_write_size(&os,
+                                   (size_t)4294967296ull);
+        (void)d_ostream_write_char(&os,
+                                   ' ');
+        (void)d_ostream_write_hex(&os,
+                                  0xBEEFu,
+                                  8);
+        (void)d_ostream_write_char(&os,
+                                   ' ');
+        (void)d_ostream_write_hex(&os,
+                                  0u,
+                                  0);
         D_TESTS_OSTREAM_CHECK(d_ostream_close(&os) == 1);
 
         (void)snprintf(expected,
@@ -685,7 +868,8 @@ d_tests_ostream_numbers(void)
                        (unsigned long long)(size_t)4294967296ull);
 
         D_TESTS_OSTREAM_CHECK( (pass == 0)
-                                   ? (strcmp(array, expected) == 0)
+                                   ? (strcmp(array,
+                                             expected) == 0)
                                    : d_tests_ostream_sink_is(&sink,
                                                              expected) );
     }
@@ -703,14 +887,20 @@ d_tests_ostream_numbers(void)
         {
             struct dj_ostream os;
 
-            (void)d_ostream_init_fixed(&os, &fixed, array, sizeof(array), 1);
-            (void)d_ostream_write_uint64(&os, probes[i]);
+            (void)d_ostream_init_fixed(&os,
+                                       &fixed,
+                                       array,
+                                       sizeof(array),
+                                       1);
+            (void)d_ostream_write_uint64(&os,
+                                         probes[i]);
             (void)d_ostream_close(&os);
             (void)snprintf(expected,
                            sizeof(expected),
                            "%llu",
                            (unsigned long long)probes[i]);
-            D_TESTS_OSTREAM_CHECK(strcmp(array, expected) == 0);
+            D_TESTS_OSTREAM_CHECK(strcmp(array,
+                                         expected) == 0);
         }
 
         power = (k < 19) ? (power * 10u) : power;
@@ -730,7 +920,8 @@ d_tests_ostream_doubles
   - under de_DE and ps_AF, whose decimal points are ',' and a two-byte
     character, the point is still '.'
 */
-static bool
+static
+bool
 d_tests_ostream_doubles(void)
 {
     const char* const locales[] = { "C", "de_DE.UTF-8", "ps_AF.UTF-8" };
@@ -741,7 +932,8 @@ d_tests_ostream_doubles(void)
         struct dj_ostream_fixed fixed;
         char                    array[128];
 
-        if (setlocale(LC_NUMERIC, locales[i]) == NULL)
+        if (setlocale(LC_NUMERIC,
+                      locales[i]) == NULL)
         {
             (void)d_test_suite_note(d_tests_ostream_suite,
                                     "left out: locale %s not installed",
@@ -750,18 +942,45 @@ d_tests_ostream_doubles(void)
             continue;
         }
 
-        (void)d_ostream_init_fixed(&os, &fixed, array, sizeof(array), 1);
-        (void)d_ostream_write_double(&os, 1.5, 'g', -1);
-        (void)d_ostream_write_char(&os, ' ');
-        (void)d_ostream_write_double(&os, -0.125, 'f', 3);
-        (void)d_ostream_write_char(&os, ' ');
-        (void)d_ostream_write_double(&os, 12345.678, 'e', 2);
-        (void)d_ostream_write_char(&os, ' ');
-        (void)d_ostream_write_double(&os, (double)NAN, 'g', -1);
-        (void)d_ostream_write_char(&os, ' ');
-        (void)d_ostream_write_double(&os, -(double)INFINITY, 'g', -1);
-        (void)d_ostream_write_char(&os, ' ');
-        (void)d_ostream_write_double(&os, 0.1, 'f', 200);
+        (void)d_ostream_init_fixed(&os,
+                                   &fixed,
+                                   array,
+                                   sizeof(array),
+                                   1);
+        (void)d_ostream_write_double(&os,
+                                     1.5,
+                                     'g',
+                                     -1);
+        (void)d_ostream_write_char(&os,
+                                   ' ');
+        (void)d_ostream_write_double(&os,
+                                     -0.125,
+                                     'f',
+                                     3);
+        (void)d_ostream_write_char(&os,
+                                   ' ');
+        (void)d_ostream_write_double(&os,
+                                     12345.678,
+                                     'e',
+                                     2);
+        (void)d_ostream_write_char(&os,
+                                   ' ');
+        (void)d_ostream_write_double(&os,
+                                     (double)NAN,
+                                     'g',
+                                     -1);
+        (void)d_ostream_write_char(&os,
+                                   ' ');
+        (void)d_ostream_write_double(&os,
+                                     -(double)INFINITY,
+                                     'g',
+                                     -1);
+        (void)d_ostream_write_char(&os,
+                                   ' ');
+        (void)d_ostream_write_double(&os,
+                                     0.1,
+                                     'f',
+                                     200);
         D_TESTS_OSTREAM_CHECK(d_ostream_close(&os) == 1);
         D_TESTS_OSTREAM_CHECK(strncmp(array,
                                       "1.5 -0.125 1.23e+04 nan -inf 0.1000",
@@ -770,14 +989,22 @@ d_tests_ostream_doubles(void)
         D_TESTS_OSTREAM_CHECK(strlen(array) == (29u + 66u));
     }
 
-    (void)setlocale(LC_NUMERIC, "C");
+    (void)setlocale(LC_NUMERIC,
+                    "C");
 
     struct dj_ostream       os;
     struct dj_ostream_fixed fixed;
     char                    array[8];
 
-    (void)d_ostream_init_fixed(&os, &fixed, array, sizeof(array), 1);
-    D_TESTS_OSTREAM_CHECK(d_ostream_write_double(&os, 1.0, 'x', 2) == 0);
+    (void)d_ostream_init_fixed(&os,
+                               &fixed,
+                               array,
+                               sizeof(array),
+                               1);
+    D_TESTS_OSTREAM_CHECK(d_ostream_write_double(&os,
+                                                 1.0,
+                                                 'x',
+                                                 2) == 0);
     D_TESTS_OSTREAM_CHECK(d_ostream_status(&os) == D_OSTREAM_INVALID);
 
     return true;
@@ -793,7 +1020,8 @@ d_tests_ostream_printf
     where it cannot
   - truncated into a fixed array, the whole length still counted
 */
-static bool
+static
+bool
 d_tests_ostream_printf(void)
 {
     struct dj_tests_ostream_sink sink   = d_tests_ostream_sink_new();
@@ -801,33 +1029,59 @@ d_tests_ostream_printf(void)
     struct dj_ostream            os;
     char                         long_text[1001];
 
-    memset(long_text, 'z', 1000u);
+    memset(long_text,
+           'z',
+           1000u);
     long_text[1000] = '\0';
 
-    (void)d_ostream_init_string(&os, string);
-    (void)d_ostream_printf(&os, "%s=%d;", "x", 42);
-    (void)d_ostream_printf(&os, "%s", long_text);
+    (void)d_ostream_init_string(&os,
+                                string);
+    (void)d_ostream_printf(&os,
+                           "%s=%d;",
+                           "x",
+                           42);
+    (void)d_ostream_printf(&os,
+                           "%s",
+                           long_text);
     D_TESTS_OSTREAM_CHECK(d_ostream_close(&os) == 1);
     D_TESTS_OSTREAM_CHECK(d_string_length(string) == 5u + 1000u);
-    D_TESTS_OSTREAM_CHECK(strncmp(d_string_cstr(string), "x=42;zzz", 8u) == 0);
+    D_TESTS_OSTREAM_CHECK(strncmp(d_string_cstr(string),
+                                  "x=42;zzz",
+                                  8u) == 0);
 
-    (void)d_ostream_init(&os, d_tests_ostream_as_pack(&sink), NULL, 0);
-    (void)d_ostream_printf(&os, "[%5.2f]", 3.14159);
-    (void)d_ostream_printf(&os, "%s", long_text);
+    (void)d_ostream_init(&os,
+                         d_tests_ostream_as_pack(&sink),
+                         NULL,
+                         0);
+    (void)d_ostream_printf(&os,
+                           "[%5.2f]",
+                           3.14159);
+    (void)d_ostream_printf(&os,
+                           "%s",
+                           long_text);
     D_TESTS_OSTREAM_CHECK(d_ostream_close(&os) == 1);
     D_TESTS_OSTREAM_CHECK( (sink.size == 7u + 1000u) &&
-                           (memcmp(sink.data, "[ 3.14]zz", 9u) == 0) );
+                           (memcmp(sink.data,
+                                   "[ 3.14]zz",
+                                   9u) == 0) );
 
     char                    array[16];
     struct dj_ostream_fixed fixed;
 
-    (void)d_ostream_init_fixed(&os, &fixed, array, sizeof(array), 1);
-    (void)d_ostream_printf(&os, "%s", long_text);
+    (void)d_ostream_init_fixed(&os,
+                               &fixed,
+                               array,
+                               sizeof(array),
+                               1);
+    (void)d_ostream_printf(&os,
+                           "%s",
+                           long_text);
     D_TESTS_OSTREAM_CHECK(d_ostream_close(&os) == 1);
-    D_TESTS_OSTREAM_CHECK( (strlen(array) == 15u) &&
+    D_TESTS_OSTREAM_CHECK( (strlen(array) == 15u)            &&
                            (d_ostream_written(&os) == 1000u) &&
                            (d_ostream_fixed_truncated(&fixed) == 1) );
-    D_TESTS_OSTREAM_CHECK(d_ostream_printf(&os, "x") == 0);
+    D_TESTS_OSTREAM_CHECK(d_ostream_printf(&os,
+                                           "x") == 0);
     d_string_free(string);
     free(sink.data);
 
@@ -843,7 +1097,8 @@ d_tests_ostream_fanout
   - a dead target never starves the living
   - the stream itself as a target, and an empty fan-out, are refused
 */
-static bool
+static
+bool
 d_tests_ostream_fanout(void)
 {
     struct dj_tests_ostream_sink one = d_tests_ostream_sink_new();
@@ -857,31 +1112,55 @@ d_tests_ostream_fanout(void)
     unsigned char               buffer[16];
 
     two.fail_after = 3u;
-    (void)d_ostream_init(&first, d_tests_ostream_as_pack(&one), NULL, 0);
-    (void)d_ostream_init(&second, d_tests_ostream_as_pack(&two), NULL, 0);
-    D_TESTS_OSTREAM_CHECK(d_ostream_init_fanout(&fan, &fanout) == 1);
-    (void)d_ostream_set_buffer(&fan, buffer, sizeof(buffer));
-    D_TESTS_OSTREAM_CHECK(d_ostream_write_cstr(&fan, "ab") == 1);
+    (void)d_ostream_init(&first,
+                         d_tests_ostream_as_pack(&one),
+                         NULL,
+                         0);
+    (void)d_ostream_init(&second,
+                         d_tests_ostream_as_pack(&two),
+                         NULL,
+                         0);
+    D_TESTS_OSTREAM_CHECK(d_ostream_init_fanout(&fan,
+                                                &fanout) == 1);
+    (void)d_ostream_set_buffer(&fan,
+                               buffer,
+                               sizeof(buffer));
+    D_TESTS_OSTREAM_CHECK(d_ostream_write_cstr(&fan,
+                                               "ab") == 1);
     D_TESTS_OSTREAM_CHECK(d_ostream_flush(&fan) == 1);
-    D_TESTS_OSTREAM_CHECK(d_ostream_write_cstr(&fan, "cd") == 1);
+    D_TESTS_OSTREAM_CHECK(d_ostream_write_cstr(&fan,
+                                               "cd") == 1);
     D_TESTS_OSTREAM_CHECK(d_ostream_close(&fan) == 1);
-    D_TESTS_OSTREAM_CHECK(d_tests_ostream_sink_is(&one, "abcd"));
+    D_TESTS_OSTREAM_CHECK(d_tests_ostream_sink_is(&one,
+                                                  "abcd"));
     D_TESTS_OSTREAM_CHECK(d_ostream_status(&second) == D_OSTREAM_FAILED);
 
     one.size = 0u;
     two.size = 0u;
-    (void)d_ostream_init(&first, d_tests_ostream_as_pack(&one), NULL, 0);
-    (void)d_ostream_init(&second, d_tests_ostream_as_pack(&two), NULL, 0);
+    (void)d_ostream_init(&first,
+                         d_tests_ostream_as_pack(&one),
+                         NULL,
+                         0);
+    (void)d_ostream_init(&second,
+                         d_tests_ostream_as_pack(&two),
+                         NULL,
+                         0);
     fanout.policy = D_OSTREAM_FANOUT_ALL;
-    (void)d_ostream_init_fanout(&fan, &fanout);
-    D_TESTS_OSTREAM_CHECK(d_ostream_write_cstr(&fan, "ab") == 1);
-    D_TESTS_OSTREAM_CHECK(d_ostream_write_cstr(&fan, "cd") == 0);
-    D_TESTS_OSTREAM_CHECK(d_tests_ostream_sink_is(&one, "abcd"));
+    (void)d_ostream_init_fanout(&fan,
+                                &fanout);
+    D_TESTS_OSTREAM_CHECK(d_ostream_write_cstr(&fan,
+                                               "ab") == 1);
+    D_TESTS_OSTREAM_CHECK(d_ostream_write_cstr(&fan,
+                                               "cd") == 0);
+    D_TESTS_OSTREAM_CHECK(d_tests_ostream_sink_is(&one,
+                                                  "abcd"));
 
     targets[1] = &fan;
-    D_TESTS_OSTREAM_CHECK(d_ostream_init_fanout(&fan, &fanout) == 0);
+    D_TESTS_OSTREAM_CHECK(d_ostream_init_fanout(&fan,
+                                                &fanout) == 0);
     fanout.count = 0u;
-    D_TESTS_OSTREAM_CHECK(d_ostream_init_fanout(&fan, &fanout) == 0);
+    D_TESTS_OSTREAM_CHECK(d_ostream_init_fanout(&fan,
+                                                &fanout) == 0);
     free(one.data);
     free(two.data);
 
@@ -900,7 +1179,8 @@ d_tests_ostream_spans
     and two empty spans are equal whatever their pointers
   - is_empty holds for a null pointer or a zero length
 */
-static bool
+static
+bool
 d_tests_ostream_spans(void)
 {
     const struct dj_pack_text  none_text  = D_PACK_TEXT_NONE;
@@ -918,29 +1198,42 @@ d_tests_ostream_spans(void)
     text = d_pack_text_from_cstr("hello");
     D_TESTS_OSTREAM_CHECK(text.length == 5u);
     text = d_pack_text_from_cstr(NULL);
-    D_TESTS_OSTREAM_CHECK( (text.data == NULL) && (text.length == 0u) );
+    D_TESTS_OSTREAM_CHECK( (text.data == NULL) &&
+                           (text.length == 0u) );
 
-    text = d_pack_text_from_span(ab, 3u);
-    D_TESTS_OSTREAM_CHECK( (text.data == ab) && (text.length == 3u) );
-    text = d_pack_text_from_span(NULL, 7u);
+    text = d_pack_text_from_span(ab,
+                                 3u);
+    D_TESTS_OSTREAM_CHECK( (text.data == ab) &&
+                           (text.length == 3u) );
+    text = d_pack_text_from_span(NULL,
+                                 7u);
     D_TESTS_OSTREAM_CHECK(text.length == 0u);
-    bytes = d_pack_bytes_from_span(ab, 3u);
-    D_TESTS_OSTREAM_CHECK( (bytes.data == ab) && (bytes.size == 3u) );
-    bytes = d_pack_bytes_from_span(NULL, 7u);
+    bytes = d_pack_bytes_from_span(ab,
+                                   3u);
+    D_TESTS_OSTREAM_CHECK( (bytes.data == ab) &&
+                           (bytes.size == 3u) );
+    bytes = d_pack_bytes_from_span(NULL,
+                                   7u);
     D_TESTS_OSTREAM_CHECK(bytes.size == 0u);
 
-    D_TESTS_OSTREAM_CHECK(d_pack_text_equal(d_pack_text_from_span(ab, 3u),
-                                            d_pack_text_from_span(ab, 3u)));
-    D_TESTS_OSTREAM_CHECK(!d_pack_text_equal(d_pack_text_from_span(ab, 3u),
-                                             d_pack_text_from_span(ac, 3u)));
-    D_TESTS_OSTREAM_CHECK(!d_pack_text_equal(d_pack_text_from_span(ab, 3u),
+    D_TESTS_OSTREAM_CHECK(d_pack_text_equal(d_pack_text_from_span(ab,
+                                                                  3u),
+                                            d_pack_text_from_span(ab,
+                                                                  3u)));
+    D_TESTS_OSTREAM_CHECK(!d_pack_text_equal(d_pack_text_from_span(ab,
+                                                                   3u),
+                                             d_pack_text_from_span(ac,
+                                                                   3u)));
+    D_TESTS_OSTREAM_CHECK(!d_pack_text_equal(d_pack_text_from_span(ab,
+                                                                   3u),
                                              d_pack_text_from_cstr("a")));
     D_TESTS_OSTREAM_CHECK(d_pack_text_equal(none_text,
-                                            d_pack_text_from_span(ab, 0u)));
+                                            d_pack_text_from_span(ab,
+                                                                  0u)));
 
     D_TESTS_OSTREAM_CHECK(d_pack_text_is_empty(none_text));
     D_TESTS_OSTREAM_CHECK(d_pack_text_is_empty(d_pack_text_from_span(ab,
-                                                                      0u)));
+                                                                     0u)));
     D_TESTS_OSTREAM_CHECK(!d_pack_text_is_empty(d_pack_text_from_cstr("a")));
 
     return true;
@@ -950,12 +1243,18 @@ d_tests_ostream_spans(void)
 //   the number of times d_tests_ostream_half_write has been called.
 static size_t d_tests_ostream_sink_calls = 0u;
 
-/*
-d_tests_ostream_half_write
-  A sink's write that takes half of what it is offered, rounded down, and
-counts its calls.
-*/
-static size_t
+/**
+ * @brief A sink's write that takes half of what it is offered, rounded down.
+ *
+ * @param[in] _context  unused.
+ * @param[in] _data     unused.
+ * @param[in] _size     how many.
+ * @return _size / 2.
+ *
+ * It counts its calls in d_tests_ostream_sink_calls.
+ */
+static
+size_t
 d_tests_ostream_half_write(
     void*       _context,
     const void* _data,
@@ -984,7 +1283,8 @@ d_tests_ostream_sinks
     or a sink with no write function; a zero-size write succeeds without
     calling the sink
 */
-static bool
+static
+bool
 d_tests_ostream_sinks(void)
 {
     struct dj_pack_counting_sink counter;
@@ -994,43 +1294,75 @@ d_tests_ostream_sinks(void)
 
     d_pack_counting_sink_init(&counter);
     sink = d_pack_sink_from_counter(&counter);
-    D_TESTS_OSTREAM_CHECK(d_sink_emit(sink, "hello", 5u) == 1);
-    D_TESTS_OSTREAM_CHECK(d_sink_emit(sink, "!", 1u) == 1);
+    D_TESTS_OSTREAM_CHECK(d_sink_emit(sink,
+                                      "hello",
+                                      5u) == 1);
+    D_TESTS_OSTREAM_CHECK(d_sink_emit(sink,
+                                      "!",
+                                      1u) == 1);
     D_TESTS_OSTREAM_CHECK(counter.total == 6u);
 
-    memset(array, '.', sizeof(array));
-    d_pack_buffer_sink_init(&buffer, array, sizeof(array));
+    memset(array,
+           '.',
+           sizeof(array));
+    d_pack_buffer_sink_init(&buffer,
+                            array,
+                            sizeof(array));
     sink = d_pack_sink_from_buffer(&buffer);
-    D_TESTS_OSTREAM_CHECK(d_sink_emit(sink, "abcde", 5u) == 1);
-    D_TESTS_OSTREAM_CHECK( (buffer.written == 5u) && (!buffer.overflow) );
-    D_TESTS_OSTREAM_CHECK(memcmp(array, "abcde", 5u) == 0);
+    D_TESTS_OSTREAM_CHECK(d_sink_emit(sink,
+                                      "abcde",
+                                      5u) == 1);
+    D_TESTS_OSTREAM_CHECK( (buffer.written == 5u) &&
+                           (!buffer.overflow) );
+    D_TESTS_OSTREAM_CHECK(memcmp(array,
+                                 "abcde",
+                                 5u) == 0);
 
     // four more would pass the capacity of eight: nothing of them is copied
-    D_TESTS_OSTREAM_CHECK(d_sink_emit(sink, "fghi", 4u) == 1);
-    D_TESTS_OSTREAM_CHECK( (buffer.written == 5u) && (buffer.overflow) );
+    D_TESTS_OSTREAM_CHECK(d_sink_emit(sink,
+                                      "fghi",
+                                      4u) == 1);
+    D_TESTS_OSTREAM_CHECK( (buffer.written == 5u) &&
+                           (buffer.overflow) );
 
     // two would fit, but after an overflow nothing more is copied
-    D_TESTS_OSTREAM_CHECK(d_sink_emit(sink, "jk", 2u) == 1);
+    D_TESTS_OSTREAM_CHECK(d_sink_emit(sink,
+                                      "jk",
+                                      2u) == 1);
     D_TESTS_OSTREAM_CHECK(buffer.written == 5u);
-    D_TESTS_OSTREAM_CHECK(memcmp(array, "abcde...", 8u) == 0);
+    D_TESTS_OSTREAM_CHECK(memcmp(array,
+                                 "abcde...",
+                                 8u) == 0);
     D_TESTS_OSTREAM_CHECK(buffer.needed == 11u);
 
-    d_pack_buffer_sink_init(&buffer, NULL, 0u);
+    d_pack_buffer_sink_init(&buffer,
+                            NULL,
+                            0u);
     sink = d_pack_sink_from_buffer(&buffer);
-    D_TESTS_OSTREAM_CHECK(d_sink_emit(sink, "abc", 3u) == 1);
+    D_TESTS_OSTREAM_CHECK(d_sink_emit(sink,
+                                      "abc",
+                                      3u) == 1);
     D_TESTS_OSTREAM_CHECK( (buffer.needed == 3u) &&
                            (buffer.written == 0u) );
 
     sink.write                 = &d_tests_ostream_half_write;
     sink.context               = NULL;
     d_tests_ostream_sink_calls = 0u;
-    D_TESTS_OSTREAM_CHECK(d_sink_emit(sink, "abcd", 4u) == 0);
-    D_TESTS_OSTREAM_CHECK(d_sink_emit(sink, "abcd", 0u) == 1);
+    D_TESTS_OSTREAM_CHECK(d_sink_emit(sink,
+                                      "abcd",
+                                      4u) == 0);
+    D_TESTS_OSTREAM_CHECK(d_sink_emit(sink,
+                                      "abcd",
+                                      0u) == 1);
     D_TESTS_OSTREAM_CHECK(d_tests_ostream_sink_calls == 1u);
 
     sink.write = NULL;
-    D_TESTS_OSTREAM_CHECK(d_sink_emit(sink, "abcd", 4u) == 0);
-    D_TESTS_OSTREAM_CHECK(d_sink_emit(sink, "abcd", 0u) == 0);
+    D_TESTS_OSTREAM_CHECK(d_sink_emit(sink,
+                                      "abcd",
+                                      4u) == 0);
+    D_TESTS_OSTREAM_CHECK(d_sink_emit(sink,
+                                      "abcd",
+                                      0u) == 0);
 
     return true;
 }
@@ -1042,21 +1374,31 @@ d_tests_ostream_sink_bridge
   - d_sink_emit through d_ostream_as_sink reaches the stream's destination
   - a refused stream makes the sink's write short
 */
-static bool
+static
+bool
 d_tests_ostream_sink_bridge(void)
 {
     struct dj_ostream       os;
     struct dj_ostream_fixed fixed;
     char                    array[16];
 
-    (void)d_ostream_init_fixed(&os, &fixed, array, sizeof(array), 1);
+    (void)d_ostream_init_fixed(&os,
+                               &fixed,
+                               array,
+                               sizeof(array),
+                               1);
 
     const struct dj_pack_sink sink = d_ostream_as_sink(&os);
 
-    D_TESTS_OSTREAM_CHECK(d_sink_emit(sink, "hello", 5u) != 0);
+    D_TESTS_OSTREAM_CHECK(d_sink_emit(sink,
+                                      "hello",
+                                      5u) != 0);
     D_TESTS_OSTREAM_CHECK(d_ostream_close(&os) == 1);
-    D_TESTS_OSTREAM_CHECK(strcmp(array, "hello") == 0);
-    D_TESTS_OSTREAM_CHECK(sink.write(sink.context, "x", 1u) == 0u);
+    D_TESTS_OSTREAM_CHECK(strcmp(array,
+                                 "hello") == 0);
+    D_TESTS_OSTREAM_CHECK(sink.write(sink.context,
+                                     "x",
+                                     1u) == 0u);
 
     return true;
 }
@@ -1070,7 +1412,8 @@ d_tests_ostream_file
   - a borrowed FILE* is flushed, not closed
   - an open that fails keeps the open's errno
 */
-static bool
+static
+bool
 d_tests_ostream_file(void)
 {
     const char* const  path = "t_ostream_file.tmp";
@@ -1078,25 +1421,40 @@ d_tests_ostream_file(void)
     unsigned char      buffer[8];
     char               text[64];
 
-    D_TESTS_OSTREAM_CHECK(d_ostream_open_file(&os, path, 0) == 1);
-    (void)d_ostream_set_buffer(&os, buffer, sizeof(buffer));
-    (void)d_ostream_write_cstr(&os, "first line\n");
+    D_TESTS_OSTREAM_CHECK(d_ostream_open_file(&os,
+                                              path,
+                                              0) == 1);
+    (void)d_ostream_set_buffer(&os,
+                               buffer,
+                               sizeof(buffer));
+    (void)d_ostream_write_cstr(&os,
+                               "first line\n");
     D_TESTS_OSTREAM_CHECK(d_ostream_close(&os) == 1);
-    D_TESTS_OSTREAM_CHECK(d_ostream_open_file(&os, path, 1) == 1);
-    (void)d_ostream_write_cstr(&os, "second\n");
+    D_TESTS_OSTREAM_CHECK(d_ostream_open_file(&os,
+                                              path,
+                                              1) == 1);
+    (void)d_ostream_write_cstr(&os,
+                               "second\n");
     D_TESTS_OSTREAM_CHECK(d_ostream_close(&os) == 1);
 
-    FILE* const file = fopen(path, "rb");
+    FILE* const file = fopen(path,
+                             "rb");
 
     D_TESTS_OSTREAM_CHECK(file != NULL);
 
     if (file != NULL)
     {
-        const size_t got = fread(text, 1u, sizeof(text) - 1u, file);
+        const size_t got = fread(text,
+                                 1u,
+                                 sizeof(text) - 1u,
+                                 file);
 
         text[got] = '\0';
-        D_TESTS_OSTREAM_CHECK(strcmp(text, "first line\nsecond\n") == 0);
-        D_TESTS_OSTREAM_CHECK(d_ostream_init_file(&os, file, 0) == 1);
+        D_TESTS_OSTREAM_CHECK(strcmp(text,
+                                     "first line\nsecond\n") == 0);
+        D_TESTS_OSTREAM_CHECK(d_ostream_init_file(&os,
+                                                  file,
+                                                  0) == 1);
         D_TESTS_OSTREAM_CHECK(d_ostream_close(&os) == 1);
         D_TESTS_OSTREAM_CHECK(fclose(file) == 0);
     }
@@ -1107,7 +1465,9 @@ d_tests_ostream_file(void)
                                               0) == 0);
     D_TESTS_OSTREAM_CHECK( (d_ostream_status(&os) == D_OSTREAM_FAILED) &&
                            (d_ostream_last_errno(&os) == ENOENT) );
-    D_TESTS_OSTREAM_CHECK(d_ostream_open_file(&os, NULL, 0) == 0);
+    D_TESTS_OSTREAM_CHECK(d_ostream_open_file(&os,
+                                              NULL,
+                                              0) == 0);
     D_TESTS_OSTREAM_CHECK(d_ostream_status(&os) == D_OSTREAM_INVALID);
 
     return true;
@@ -1119,12 +1479,19 @@ d_tests_ostream_file(void)
 
 #if (D_TESTS_OSTREAM_THREADS == 1)
 
-/*
-d_tests_ostream_append_record
-  Fills _record with writer _tag's record number _seq: the tag, six digits,
-the tag repeated, and a newline, _size bytes in all.
-*/
-static void
+/**
+ * @brief Fills one record of a writer.
+ *
+ * @param[out] _record  receives the record.
+ * @param[in]  _size    its length.
+ * @param[in]  _tag     the writer's tag.
+ * @param[in]  _seq     the record's number.
+ *
+ * The record is the tag, six digits of its number, the tag repeated and a
+ * newline, _size bytes in all.
+ */
+static
+void
 d_tests_ostream_append_record(
     char*  _record,
     size_t _size,
@@ -1132,21 +1499,33 @@ d_tests_ostream_append_record(
     size_t _seq
 )
 {
-    memset(_record, _tag, _size);
-    (void)snprintf(_record + 1, 7u, "%06lu", (unsigned long)(_seq % 1000000u));
+    memset(_record,
+           _tag,
+           _size);
+    (void)snprintf(_record + 1,
+                   7u,
+                   "%06lu",
+                   (unsigned long)(_seq % 1000000u));
     _record[7]         = _tag;
     _record[_size - 1] = '\n';
 
     return;
 }
 
-/*
-d_tests_ostream_append_writer
-  One appending process: opens _path to append, and writes _count records of
-_size bytes, each written whole into the stream's buffer and then flushed.
-Never returns: _exit(0) when every record went, _exit(1) otherwise.
-*/
-static void
+/**
+ * @brief Runs one appending process.
+ *
+ * @param[in] _path   the file.
+ * @param[in] _tag    its records' tag.
+ * @param[in] _count  how many records.
+ * @param[in] _size   each one's length.
+ *
+ * It opens _path to append and writes _count records of _size bytes, each
+ * written whole into the stream's buffer and then flushed. It never returns:
+ * _exit(0) when every record went, _exit(1) otherwise.
+ */
+static
+void
 d_tests_ostream_append_writer(
     const char* _path,
     char        _tag,
@@ -1159,57 +1538,88 @@ d_tests_ostream_append_writer(
     void* const       buffer = malloc(D_TESTS_OSTREAM_APPEND_BUFFER);
     int               ok     = ( (record != NULL) &&
                                  (buffer != NULL) &&
-                                 (d_ostream_open_file(&os, _path, 1) == 1) );
+                                 (d_ostream_open_file(&os,
+                                                      _path,
+                                                      1) == 1) );
 
     if (ok)
     {
-        (void)d_ostream_set_buffer(&os, buffer, D_TESTS_OSTREAM_APPEND_BUFFER);
+        (void)d_ostream_set_buffer(&os,
+                                   buffer,
+                                   D_TESTS_OSTREAM_APPEND_BUFFER);
 
-        for (size_t i = 0u; ok && (i < _count); ++i)
+        for (size_t i = 0u;
+             ( (ok) &&
+               (i < _count) );
+             ++i)
         {
-            d_tests_ostream_append_record(record, _size, _tag, i);
-            ok = ( (d_ostream_write(&os, record, _size) == 1) &&
+            d_tests_ostream_append_record(record,
+                                          _size,
+                                          _tag,
+                                          i);
+            ok = ( (d_ostream_write(&os,
+                                    record,
+                                    _size) == 1) &&
                    (d_ostream_flush(&os) == 1) );
         }
 
-        ok = (d_ostream_close(&os) == 1) && ok;
+        ok = ( (d_ostream_close(&os) == 1) &&
+               (ok) );
     }
 
     _exit(ok ? 0 : 1);
+
+    return;
 }
 
-/*
-d_tests_ostream_append_torn
-  Reads _path, written by two appenders of _count records of _size bytes
-each, and counts the records that are not whole: a wrong length, a mixed
-tag, or a record out of its writer's order.
-*/
-static size_t
+/**
+ * @brief Counts the records two appenders wrote that are not whole.
+ *
+ * @param[in] _path   the file.
+ * @param[in] _count  how many records each wrote.
+ * @param[in] _size   each one's length.
+ * @return the count torn.
+ *
+ * It reads _path, written by two appenders of _count records of _size bytes
+ * each. A record is torn when its length is wrong, its tags are mixed, or it is
+ * out of its writer's order.
+ */
+static
+size_t
 d_tests_ostream_append_torn(
     const char* _path,
     size_t      _count,
     size_t      _size
 )
 {
-    FILE* const file   = fopen(_path, "rb");
+    FILE* const file   = fopen(_path,
+                               "rb");
     char* const record = (char*)malloc(_size);
     char* const want   = (char*)malloc(_size);
     size_t      next[2] = { 0u, 0u };
     size_t      whole   = 0u;
 
-    if ( (file != NULL) &&
+    if ( (file != NULL)   &&
          (record != NULL) &&
          (want != NULL) )
     {
-        while (fread(record, 1u, _size, file) == _size)
+        while (fread(record,
+                     1u,
+                     _size,
+                     file) == _size)
         {
             const int writer = (record[0] == 'b') ? 1 : 0;
 
-            d_tests_ostream_append_record(want, _size, record[0],
+            d_tests_ostream_append_record(want,
+                                          _size,
+                                          record[0],
                                           next[writer]);
 
-            if ( ( (record[0] == 'a') || (record[0] == 'b') ) &&
-                 (memcmp(record, want, _size) == 0) )
+            if ( ( (record[0] == 'a') ||
+                   (record[0] == 'b') ) &&
+                 (memcmp(record,
+                         want,
+                         _size) == 0) )
             {
                 ++next[writer];
                 ++whole;
@@ -1239,7 +1649,8 @@ d_tests_ostream_append
     own buffer split before, nor 60,000-byte ones
   - each writer's records arrive in its order, and every one arrives
 */
-static bool
+static
+bool
 d_tests_ostream_append(void)
 {
 #if (D_TESTS_OSTREAM_THREADS == 1)
@@ -1262,16 +1673,20 @@ d_tests_ostream_append(void)
 
             if (writer[w] == 0)
             {
-                d_tests_ostream_append_writer(path, (char)('a' + w),
-                                              counts[k], sizes[k]);
+                d_tests_ostream_append_writer(path,
+                                              (char)('a' + w),
+                                              counts[k],
+                                              sizes[k]);
             }
         }
 
         for (int w = 0; w < 2; ++w)
         {
-            if ( (writer[w] > 0) &&
-                 (waitpid(writer[w], &status, 0) == writer[w]) &&
-                 WIFEXITED(status) &&
+            if ( (writer[w] > 0)           &&
+                 (waitpid(writer[w],
+                          &status,
+                          0) == writer[w]) &&
+                 (WIFEXITED(status))       &&
                  (WEXITSTATUS(status) == 0) )
             {
                 ++exited;
@@ -1279,7 +1694,9 @@ d_tests_ostream_append(void)
         }
 
         D_TESTS_OSTREAM_CHECK(exited == 2);
-        torn = d_tests_ostream_append_torn(path, counts[k], sizes[k]);
+        torn = d_tests_ostream_append_torn(path,
+                                           counts[k],
+                                           sizes[k]);
         D_TESTS_OSTREAM_CHECK(torn == 0u);
 
         if (torn != 0u)
@@ -1310,7 +1727,8 @@ d_tests_ostream_console
   - a buffered one keeps order once flushed
   - the query of a redirected stdout: not a terminal, binary-safe
 */
-static bool
+static
+bool
 d_tests_ostream_console(void)
 {
 #if (D_INTERNAL_OSTREAM_CONSOLE ==  D_CFG_OSTREAM_CONSOLE_POSIX)
@@ -1325,40 +1743,55 @@ d_tests_ostream_console(void)
 
     // stdout's descriptor, pointed at a file; the FILE* stays the same
     const int saved = dup(1);
-    const int file  = open(path, O_WRONLY | O_CREAT | O_TRUNC, 0600);
+    const int file  = open(path,
+                           O_WRONLY | O_CREAT | O_TRUNC,
+                           0600);
 
     D_TESTS_OSTREAM_CHECK( (saved >= 0) &&
-                           (file >= 0) &&
-                           (dup2(file, 1) == 1) );
+                           (file >= 0)  &&
+                           (dup2(file,
+                                 1) == 1) );
     (void)close(file);
     D_TESTS_OSTREAM_CHECK(d_ostream_init_console(&os,
                                                  &console,
                                                  D_OSTREAM_CONSOLE_OUT,
                                                  0) == 1);
-    (void)d_ostream_write_cstr(&os, "a");
+    (void)d_ostream_write_cstr(&os,
+                               "a");
     printf("b");
-    (void)d_ostream_write_cstr(&os, "c");
-    (void)d_ostream_set_buffer(&os, buffer, sizeof(buffer));
-    (void)d_ostream_write_cstr(&os, "d");
+    (void)d_ostream_write_cstr(&os,
+                               "c");
+    (void)d_ostream_set_buffer(&os,
+                               buffer,
+                               sizeof(buffer));
+    (void)d_ostream_write_cstr(&os,
+                               "d");
     (void)d_ostream_flush(&os);
     printf("e");
-    (void)d_ostream_query(&os, &info);
+    (void)d_ostream_query(&os,
+                          &info);
     (void)d_ostream_close(&os);
     (void)fflush(stdout);
-    (void)dup2(saved, 1);
+    (void)dup2(saved,
+               1);
     (void)close(saved);
 
-    FILE* const in = fopen(path, "rb");
+    FILE* const in = fopen(path,
+                           "rb");
 
     if (in != NULL)
     {
-        const size_t got = fread(text, 1u, sizeof(text) - 1u, in);
+        const size_t got = fread(text,
+                                 1u,
+                                 sizeof(text) - 1u,
+                                 in);
 
         text[got] = '\0';
         (void)fclose(in);
     }
 
-    D_TESTS_OSTREAM_CHECK(strcmp(text, "abcde") == 0);
+    D_TESTS_OSTREAM_CHECK(strcmp(text,
+                                 "abcde") == 0);
     D_TESTS_OSTREAM_CHECK( (info.is_terminal == 0) &&
                            (info.is_binary_safe == 1) );
     (void)remove(path);
@@ -1377,20 +1810,29 @@ d_tests_ostream_written64
   - written64 equals written while nothing has wrapped
   - a wrap in delivered is counted once
 */
-static bool
+static
+bool
 d_tests_ostream_written64(void)
 {
     struct dj_ostream       os;
     struct dj_ostream_fixed fixed;
 
-    (void)d_ostream_init_fixed(&os, &fixed, NULL, 0u, 0);
-    (void)d_ostream_fill(&os, 'x', 1000u);
+    (void)d_ostream_init_fixed(&os,
+                               &fixed,
+                               NULL,
+                               0u,
+                               0);
+    (void)d_ostream_fill(&os,
+                         'x',
+                         1000u);
     D_TESTS_OSTREAM_CHECK(d_ostream_written64(&os) == 1000u);
     (void)d_ostream_flush(&os);
 
     // a stream that has delivered all but 10 of a size_t's range
     os.delivered = ((size_t)0 - 10u);
-    (void)d_ostream_fill(&os, 'x', 300u);
+    (void)d_ostream_fill(&os,
+                         'x',
+                         300u);
     (void)d_ostream_flush(&os);
     D_TESTS_OSTREAM_CHECK(os.wraps == 1u);
     D_TESTS_OSTREAM_CHECK(d_ostream_written(&os) == 290u);
@@ -1402,9 +1844,8 @@ d_tests_ostream_written64(void)
     return true;
 }
 
-
 //==============================================================================
-// THE DIFFERENTIAL TEST
+// 3.  THE DIFFERENTIAL TEST
 //==============================================================================
 
 // dj_tests_ostream_random_state
@@ -1423,11 +1864,15 @@ struct dj_tests_ostream_random_state
 
 static uint64_t d_tests_ostream_rng = 0x9E3779B97F4A7C15ull;
 
-/*
-d_tests_ostream_next
-  xorshift64*: deterministic, so a failure reproduces.
-*/
-static uint64_t
+/**
+ * @brief The next number of the tests' xorshift64* generator.
+ *
+ * @return the number.
+ *
+ * It is deterministic, so a failure reproduces.
+ */
+static
+uint64_t
 d_tests_ostream_next(void)
 {
     d_tests_ostream_rng ^= d_tests_ostream_rng >> 12;
@@ -1437,11 +1882,14 @@ d_tests_ostream_next(void)
     return d_tests_ostream_rng * 0x2545F4914F6CDD1Dull;
 }
 
-/*
-d_tests_ostream_below
-  A random number below _bound.
-*/
-static size_t
+/**
+ * @brief A random number below _bound.
+ *
+ * @param[in] _bound  the bound, more than 0.
+ * @return the number.
+ */
+static
+size_t
 d_tests_ostream_below(
     size_t _bound
 )
@@ -1449,13 +1897,18 @@ d_tests_ostream_below(
     return (size_t)(d_tests_ostream_next() % (uint64_t)_bound);
 }
 
-/*
-d_tests_ostream_random_open
-  Makes one destination of a kind: 0 unbuffered transport, 1 buffered
-transport of a random size, 2 the same line-buffered, 3 a dj_string, 4 a
-fixed array of a random size.
-*/
-static void
+/**
+ * @brief Makes one destination of a kind.
+ *
+ * @param[in,out] _state  the destination's state.
+ * @param[in]     _kind   the kind, 0 to 4.
+ *
+ * The kinds: 0 an unbuffered transport, 1 a buffered transport of a random
+ * size, 2 the same line-buffered, 3 a dj_string, 4 a fixed array of a random
+ * size.
+ */
+static
+void
 d_tests_ostream_random_open(
     struct dj_tests_ostream_random_state* _state,
     int                                   _kind
@@ -1485,7 +1938,8 @@ d_tests_ostream_random_open(
     else if (_kind == 3)
     {
         _state->string = d_string_new_with_capacity(d_tests_ostream_below(40u));
-        (void)d_ostream_init_string(&_state->os, _state->string);
+        (void)d_ostream_init_string(&_state->os,
+                                    _state->string);
     }
     else
     {
@@ -1500,11 +1954,21 @@ d_tests_ostream_random_open(
     return;
 }
 
-/*
-d_tests_ostream_random_step
-  One random operation on one stream, appended to the model as well.
-*/
-static void
+/**
+ * @brief Does one operation on one stream, and on the model as well.
+ *
+ * @param[in,out] _os         the stream.
+ * @param[in,out] _model      the bytes the stream should hold.
+ * @param[in,out] _length     the model's length.
+ * @param[in]     _operation  which operation.
+ * @param[in]     _bytes      the bytes to write.
+ * @param[in]     _size       how many.
+ *
+ * The operations: 0 a write, 1 a character, 2 a cursor's writes and puts, 3 a
+ * reservation and its commit, any other a flush.
+ */
+static
+void
 d_tests_ostream_random_step(
     struct dj_ostream* _os,
     unsigned char*     _model,
@@ -1518,13 +1982,16 @@ d_tests_ostream_random_step(
     {
         case 0:
         {
-            (void)d_ostream_write(_os, _bytes, _size);
+            (void)d_ostream_write(_os,
+                                  _bytes,
+                                  _size);
 
             break;
         }
         case 1:
         {
-            (void)d_ostream_write_char(_os, _bytes[0]);
+            (void)d_ostream_write_char(_os,
+                                       _bytes[0]);
             _size = 1u;
 
             break;
@@ -1540,25 +2007,34 @@ d_tests_ostream_random_step(
                                                       cursor,
                                                       _bytes + i,
                                                       1u)
-                             : d_ostream_cursor_put(_os, cursor, _bytes[i]);
+                             : d_ostream_cursor_put(_os,
+                                                    cursor,
+                                                    _bytes[i]);
             }
 
-            (void)d_ostream_cursor_give(_os, cursor);
+            (void)d_ostream_cursor_give(_os,
+                                        cursor);
 
             break;
         }
         case 3:
         {
-            char* const room = d_ostream_reserve(_os, _size + 1u);
+            char* const room = d_ostream_reserve(_os,
+                                                 _size + 1u);
 
             if (room != NULL)
             {
-                memcpy(room, _bytes, _size);
-                (void)d_ostream_commit(_os, _size);
+                memcpy(room,
+                       _bytes,
+                       _size);
+                (void)d_ostream_commit(_os,
+                                       _size);
             }
             else
             {
-                (void)d_ostream_write(_os, _bytes, _size);
+                (void)d_ostream_write(_os,
+                                      _bytes,
+                                      _size);
             }
 
             break;
@@ -1572,17 +2048,23 @@ d_tests_ostream_random_step(
         }
     }
 
-    memcpy(_model + *_length, _bytes, _size);
+    memcpy(_model + *_length,
+           _bytes,
+           _size);
     *_length += _size;
 
     return;
 }
 
-/*
-d_tests_ostream_random_verify
-  Closes one destination and holds what it received to the model.
-*/
-static void
+/**
+ * @brief Closes one destination and holds what it received to the model.
+ *
+ * @param[in,out] _state   the destination's state.
+ * @param[in]     _model   the bytes it should hold.
+ * @param[in]     _length  how many.
+ */
+static
+void
 d_tests_ostream_random_verify(
     struct dj_tests_ostream_random_state* _state,
     const unsigned char*                  _model,
@@ -1595,17 +2077,18 @@ d_tests_ostream_random_verify(
     if (_state->kind <= 2)
     {
         D_TESTS_OSTREAM_CHECK( (_state->sink.size == _length) &&
-                               (memcmp(_state->sink.data, _model, _length)
-                                  == 0) );
+                               (memcmp(_state->sink.data,
+                                       _model,
+                                       _length) == 0) );
     }
     else if (_state->kind == 3)
     {
         D_TESTS_OSTREAM_CHECK( (d_string_length(_state->string) == _length) &&
                                (memcmp(d_string_cstr(_state->string),
                                        _model,
-                                       _length) == 0) &&
-                               (d_string_cstr(_state->string)[_length]
-                                  == '\0') );
+                                       _length) == 0)                       &&
+                               (d_string_cstr(_state->string)[_length] ==
+                                '\0') );
         d_string_free(_state->string);
     }
     else
@@ -1613,11 +2096,14 @@ d_tests_ostream_random_verify(
         const size_t kept = (_length < _state->capacity) ? _length
                                                          : _state->capacity;
 
-        D_TESTS_OSTREAM_CHECK( (d_ostream_fixed_length(&_state->fixed)
-                                  == kept) &&
-                               (memcmp(_state->array, _model, kept) == 0) &&
-                               ( (d_ostream_fixed_truncated(&_state->fixed)
-                                    != 0) == (_length > _state->capacity) ) );
+        D_TESTS_OSTREAM_CHECK( (d_ostream_fixed_length(&_state->fixed) ==
+                                kept) &&
+                               (memcmp(_state->array,
+                                       _model,
+                                       kept) == 0) &&
+                               ( (d_ostream_fixed_truncated(
+                                      &_state->fixed) != 0) ==
+                                 (_length > _state->capacity) ) );
         free(_state->array);
     }
 
@@ -1635,7 +2121,8 @@ of destination at once, each held to a byte array that saw the same bytes.
     size, the growth or the spill
   - written agrees with the model; a fixed array keeps the longest prefix
 */
-static bool
+static
+bool
 d_tests_ostream_random(void)
 {
     const size_t   runs    = 400u;
@@ -1653,10 +2140,14 @@ d_tests_ostream_random(void)
 
         for (int kind = 0; kind < 5; ++kind)
         {
-            d_tests_ostream_random_open(&states[kind], kind);
+            d_tests_ostream_random_open(&states[kind],
+                                        kind);
         }
 
-        for (size_t step = 0u; (step < steps) && (length + 300u < most); ++step)
+        for (size_t step = 0u;
+             ( (step < steps) &&
+               (length + 300u < most) );
+             ++step)
         {
             const int    operation = (int)d_tests_ostream_below(5u);
             const size_t size      = (d_tests_ostream_below(4u) == 0u)
@@ -1693,7 +2184,9 @@ d_tests_ostream_random(void)
 
         for (int kind = 0; kind < 5; ++kind)
         {
-            d_tests_ostream_random_verify(&states[kind], model, length);
+            d_tests_ostream_random_verify(&states[kind],
+                                          model,
+                                          length);
         }
 
         // stop at the first failing run, so its output stays readable
@@ -1712,17 +2205,22 @@ d_tests_ostream_random(void)
     return true;
 }
 
-
 //==============================================================================
-// LOCALES PER CALL (stream 2)
+// 4.  LOCALES PER CALL (stream 2)
 //==============================================================================
 
-/*
-d_tests_ostream_locale_case
-  Writes 1.5, -0.125 and 12345.678 in a locale, through a fixed array, and
-whether the text is _expected; notes what came where it is not.
-*/
-static bool
+/**
+ * @brief Writes 1.5, -0.125 and 12345.678 in a locale and says whether the text
+ *        is as expected.
+ *
+ * @param[in] _locale    the locale.
+ * @param[in] _expected  the text expected.
+ * @return true when it is.
+ *
+ * It writes through a fixed array, and notes what came where it is not.
+ */
+static
+bool
 d_tests_ostream_locale_case(
     const struct dj_ostream_locale* _locale,
     const char*                     _expected
@@ -1732,15 +2230,34 @@ d_tests_ostream_locale_case(
     struct dj_ostream_fixed fixed;
     char                    array[128];
 
-    (void)d_ostream_init_fixed(&os, &fixed, array, sizeof(array), 1);
-    (void)d_ostream_write_double_l(&os, 1.5, 'g', -1, _locale);
-    (void)d_ostream_write_char(&os, ' ');
-    (void)d_ostream_write_double_l(&os, -0.125, 'f', 3, _locale);
-    (void)d_ostream_write_char(&os, ' ');
-    (void)d_ostream_write_double_l(&os, 12345.678, 'e', 2, _locale);
+    (void)d_ostream_init_fixed(&os,
+                               &fixed,
+                               array,
+                               sizeof(array),
+                               1);
+    (void)d_ostream_write_double_l(&os,
+                                   1.5,
+                                   'g',
+                                   -1,
+                                   _locale);
+    (void)d_ostream_write_char(&os,
+                               ' ');
+    (void)d_ostream_write_double_l(&os,
+                                   -0.125,
+                                   'f',
+                                   3,
+                                   _locale);
+    (void)d_ostream_write_char(&os,
+                               ' ');
+    (void)d_ostream_write_double_l(&os,
+                                   12345.678,
+                                   'e',
+                                   2,
+                                   _locale);
     (void)d_ostream_close(&os);
 
-    if (strcmp(array, _expected) != 0)
+    if (strcmp(array,
+               _expected) != 0)
     {
         (void)d_test_suite_note(d_tests_ostream_suite,
                                 "got [%s], expected [%s]",
@@ -1753,20 +2270,20 @@ d_tests_ostream_locale_case(
     return true;
 }
 
-/*
-d_tests_ostream_locale_point
-  The decimal point the C library gives a locale, as snprintf writes it there:
-the program's locale is set to _name for the one call, then put back. glibc
-gives ps_AF U+066B, two bytes; MSVC's runtime gives it a comma.
-
-Parameter(s):
-  _name:     the locale's name.
-  _point:    receives the point, NUL-terminated.
-  _capacity: how many bytes _point holds.
-Return:
-  Whether the locale could be set and its point fits _point.
-*/
-static bool
+/**
+ * @brief Gets the decimal point the C library gives a locale, as snprintf
+ *        writes it there.
+ *
+ * @param[in]  _name      the locale's name.
+ * @param[out] _point     receives the point, NUL-terminated.
+ * @param[in]  _capacity  how many bytes _point holds.
+ * @return true when the locale could be set and its point fits _point.
+ *
+ * The program's locale is set to _name for the one call, then put back. glibc
+ * gives ps_AF U+066B, two bytes; MSVC's runtime gives it a comma.
+ */
+static
+bool
 d_tests_ostream_locale_point(
     const char* _name,
     char*       _point,
@@ -1778,7 +2295,8 @@ d_tests_ostream_locale_point(
     const char* now;
     size_t      length;
 
-    now = setlocale(LC_NUMERIC, NULL);
+    now = setlocale(LC_NUMERIC,
+                    NULL);
 
     if ( (now == NULL) ||
          (strlen(now) >= sizeof(saved)) )
@@ -1786,41 +2304,54 @@ d_tests_ostream_locale_point(
         return false;
     }
 
-    memcpy(saved, now, strlen(now) + 1u);
+    memcpy(saved,
+           now,
+           strlen(now) + 1u);
 
-    if (setlocale(LC_NUMERIC, _name) == NULL)
+    if (setlocale(LC_NUMERIC,
+                  _name) == NULL)
     {
         return false;
     }
 
-    (void)snprintf(text, sizeof(text), "%.1f", 1.5);
-    (void)setlocale(LC_NUMERIC, saved);
+    (void)snprintf(text,
+                   sizeof(text),
+                   "%.1f",
+                   1.5);
+    (void)setlocale(LC_NUMERIC,
+                    saved);
 
     // "1", the point, "5"
     length = strlen(text);
 
-    if ( (length < 3u) ||
-         (text[0] != '1') ||
+    if ( (length < 3u)              ||
+         (text[0] != '1')           ||
          (text[length - 1u] != '5') ||
          ((length - 2u) >= _capacity) )
     {
         return false;
     }
 
-    memcpy(_point, text + 1, length - 2u);
+    memcpy(_point,
+           text + 1,
+           length - 2u);
     _point[length - 2u] = '\0';
 
     return true;
 }
 
-/*
-d_tests_ostream_locales_named
-  The named locales, where the build can make them: de_DE's ',' and ps_AF's
-point (U+066B, two bytes, in glibc; a comma in MSVC's runtime), each written
-while the program's locale stays C and held to the point the C library gives
-that locale; an unknown name; and the C form under a program locale of de_DE.
-*/
-static void
+/**
+ * @brief Checks the named locales, where the build can make them.
+ *
+ * @param[in] _c_form  the C locale's form.
+ *
+ * de_DE's ',' and ps_AF's point (U+066B, two bytes, in glibc; a comma in MSVC's
+ * runtime) are each written while the program's locale stays C, and held to the
+ * point the C library gives that locale; then an unknown name; then the C form
+ * under a program locale of de_DE.
+ */
+static
+void
 d_tests_ostream_locales_named(
     const struct dj_ostream_locale* _c_form
 )
@@ -1835,7 +2366,8 @@ d_tests_ostream_locales_named(
     {
         errno = 0;
 
-        if (d_ostream_locale_init(&locale, names[i]) == 0)
+        if (d_ostream_locale_init(&locale,
+                                  names[i]) == 0)
         {
             D_TESTS_OSTREAM_CHECK(errno == ENOENT);
             (void)d_test_suite_note(d_tests_ostream_suite,
@@ -1847,12 +2379,20 @@ d_tests_ostream_locales_named(
 
         D_TESTS_OSTREAM_CHECK( (locale.handle != NULL) &&
                                (locale.is_c == 0) );
-        D_TESTS_OSTREAM_CHECK(d_tests_ostream_locale_point(names[i], point,
+        D_TESTS_OSTREAM_CHECK(d_tests_ostream_locale_point(names[i],
+                                                           point,
                                                            sizeof(point)));
-        (void)snprintf(expected, sizeof(expected), "1%s5 -0%s125 1%s23e+04",
-                       point, point, point);
-        D_TESTS_OSTREAM_CHECK(d_tests_ostream_locale_case(&locale, expected));
-        D_TESTS_OSTREAM_CHECK(strcmp(setlocale(LC_NUMERIC, NULL), "C") == 0);
+        (void)snprintf(expected,
+                       sizeof(expected),
+                       "1%s5 -0%s125 1%s23e+04",
+                       point,
+                       point,
+                       point);
+        D_TESTS_OSTREAM_CHECK(d_tests_ostream_locale_case(&locale,
+                                                          expected));
+        D_TESTS_OSTREAM_CHECK(strcmp(setlocale(LC_NUMERIC,
+                                               NULL),
+                                     "C") == 0);
         d_ostream_locale_close(&locale);
         d_ostream_locale_close(&locale);
         D_TESTS_OSTREAM_CHECK( (locale.handle == NULL) &&
@@ -1860,15 +2400,19 @@ d_tests_ostream_locales_named(
     }
 
     errno = 0;
-    D_TESTS_OSTREAM_CHECK(d_ostream_locale_init(&locale, "xx_YY.nope") == 0);
+    D_TESTS_OSTREAM_CHECK(d_ostream_locale_init(&locale,
+                                                "xx_YY.nope") == 0);
     D_TESTS_OSTREAM_CHECK(errno == ENOENT);
 
     // the program in de_DE: the C form is still '.', and the call leaves the
     // program's locale, and this thread's, as they were
-    if ( (setlocale(LC_NUMERIC, "de_DE.UTF-8") == NULL) ||
-         (d_ostream_locale_init(&locale, "de_DE.UTF-8") == 0) )
+    if ( (setlocale(LC_NUMERIC,
+                    "de_DE.UTF-8") == NULL) ||
+         (d_ostream_locale_init(&locale,
+                                "de_DE.UTF-8") == 0) )
     {
-        (void)setlocale(LC_NUMERIC, "C");
+        (void)setlocale(LC_NUMERIC,
+                        "C");
 
         return;
     }
@@ -1879,13 +2423,19 @@ d_tests_ostream_locales_named(
                                                       "1.5 -0.125 1.23e+04"));
     D_TESTS_OSTREAM_CHECK(d_tests_ostream_locale_case(&locale,
                                                       "1,5 -0,125 1,23e+04"));
-    (void)snprintf(text, sizeof(text), "%g", 1.5);
-    D_TESTS_OSTREAM_CHECK(strcmp(text, "1,5") == 0);
-    D_TESTS_OSTREAM_CHECK(strcmp(setlocale(LC_NUMERIC, NULL),
+    (void)snprintf(text,
+                   sizeof(text),
+                   "%g",
+                   1.5);
+    D_TESTS_OSTREAM_CHECK(strcmp(text,
+                                 "1,5") == 0);
+    D_TESTS_OSTREAM_CHECK(strcmp(setlocale(LC_NUMERIC,
+                                           NULL),
                                  "de_DE.UTF-8") == 0);
 
     d_ostream_locale_close(&locale);
-    (void)setlocale(LC_NUMERIC, "C");
+    (void)setlocale(LC_NUMERIC,
+                    "C");
 
     return;
 }
@@ -1902,7 +2452,8 @@ d_tests_ostream_locales
     the C form is still '.' and both locales are left as they were
   - without them: a named locale is ENOTSUP
 */
-static bool
+static
+bool
 d_tests_ostream_locales(void)
 {
     struct dj_ostream        os;
@@ -1911,9 +2462,11 @@ d_tests_ostream_locales(void)
     struct dj_ostream_locale other;
     char                     array[32];
 
-    D_TESTS_OSTREAM_CHECK(d_ostream_locale_init(&c_form, "C") == 1);
+    D_TESTS_OSTREAM_CHECK(d_ostream_locale_init(&c_form,
+                                                "C") == 1);
     D_TESTS_OSTREAM_CHECK(c_form.is_c == 1);
-    D_TESTS_OSTREAM_CHECK(d_ostream_locale_init(&other, "POSIX") == 1);
+    D_TESTS_OSTREAM_CHECK(d_ostream_locale_init(&other,
+                                                "POSIX") == 1);
     D_TESTS_OSTREAM_CHECK(other.is_c == 1);
     D_TESTS_OSTREAM_CHECK(d_tests_ostream_locale_case(NULL,
                                                       "1.5 -0.125 1.23e+04"));
@@ -1922,17 +2475,26 @@ d_tests_ostream_locales(void)
     d_ostream_locale_close(&other);
 
     errno = 0;
-    D_TESTS_OSTREAM_CHECK( (d_ostream_locale_init(NULL, "C") == 0) &&
+    D_TESTS_OSTREAM_CHECK( (d_ostream_locale_init(NULL,
+                                                  "C") == 0) &&
                            (errno == EINVAL) );
     errno = 0;
-    D_TESTS_OSTREAM_CHECK( (d_ostream_locale_init(&other, NULL) == 0) &&
+    D_TESTS_OSTREAM_CHECK( (d_ostream_locale_init(&other,
+                                                  NULL) == 0) &&
                            (errno == EINVAL) );
     D_TESTS_OSTREAM_CHECK( (other.handle == NULL) &&
                            (other.is_c == 0) );
 
     // no locale is refused, and the stream records it
-    (void)d_ostream_init_fixed(&os, &fixed, array, sizeof(array), 1);
-    D_TESTS_OSTREAM_CHECK(d_ostream_write_double_l(&os, 1.5, 'g', -1,
+    (void)d_ostream_init_fixed(&os,
+                               &fixed,
+                               array,
+                               sizeof(array),
+                               1);
+    D_TESTS_OSTREAM_CHECK(d_ostream_write_double_l(&os,
+                                                   1.5,
+                                                   'g',
+                                                   -1,
                                                    &other) == 0);
     D_TESTS_OSTREAM_CHECK(d_ostream_status(&os) == D_OSTREAM_INVALID);
     (void)d_ostream_close(&os);
@@ -1964,12 +2526,15 @@ d_tests_ostream_locales(void)
 //   constant: the doubles written, and the locale switches made, at once.
 #define D_TESTS_OSTREAM_RACE  20000
 
-/*
-d_tests_ostream_race_switch
-  The other thread: switches LC_NUMERIC between C and de_DE.UTF-8 again and
-again.
-*/
-static void*
+/**
+ * @brief The other thread, which switches LC_NUMERIC between C and de_DE.UTF-8
+ *        again and again.
+ *
+ * @param[in] _unused  unused.
+ * @return NULL.
+ */
+static
+void*
 d_tests_ostream_race_switch(
     void* _unused
 )
@@ -1978,7 +2543,8 @@ d_tests_ostream_race_switch(
 
     for (int i = 0; i < D_TESTS_OSTREAM_RACE; ++i)
     {
-        (void)setlocale(LC_NUMERIC, ((i & 1) != 0) ? "de_DE.UTF-8" : "C");
+        (void)setlocale(LC_NUMERIC,
+                        ((i & 1) != 0) ? "de_DE.UTF-8" : "C");
     }
 
     return NULL;
@@ -1995,7 +2561,8 @@ d_tests_ostream_locale_race
     is checked until both threads are done, so the suite's own formatting
     never meets the switching
 */
-static bool
+static
+bool
 d_tests_ostream_locale_race(void)
 {
 #if (D_TESTS_OSTREAM_THREADS == 1)
@@ -2005,7 +2572,8 @@ d_tests_ostream_locale_race(void)
     int                      started;
 
     if ( (d_ostream_locale_named() == 0) ||
-         (d_ostream_locale_init(&probe, "de_DE.UTF-8") == 0) )
+         (d_ostream_locale_init(&probe,
+                                "de_DE.UTF-8") == 0) )
     {
         (void)d_test_suite_skip(d_tests_ostream_suite,
                                 "needs locale objects and de_DE.UTF-8");
@@ -2015,7 +2583,10 @@ d_tests_ostream_locale_race(void)
 
     d_ostream_locale_close(&probe);
 
-    started = pthread_create(&other, NULL, d_tests_ostream_race_switch, NULL);
+    started = pthread_create(&other,
+                             NULL,
+                             d_tests_ostream_race_switch,
+                             NULL);
     D_TESTS_OSTREAM_CHECK(started == 0);
 
     if (started != 0)
@@ -2029,18 +2600,29 @@ d_tests_ostream_locale_race(void)
         struct dj_ostream_fixed fixed;
         char                    array[16];
 
-        (void)d_ostream_init_fixed(&os, &fixed, array, sizeof(array), 1);
-        (void)d_ostream_write_double(&os, 1.5, 'g', -1);
+        (void)d_ostream_init_fixed(&os,
+                                   &fixed,
+                                   array,
+                                   sizeof(array),
+                                   1);
+        (void)d_ostream_write_double(&os,
+                                     1.5,
+                                     'g',
+                                     -1);
         (void)d_ostream_close(&os);
 
-        if (memcmp(array, "1.5", 4u) != 0)
+        if (memcmp(array,
+                   "1.5",
+                   4u) != 0)
         {
             ++wrong;
         }
     }
 
-    (void)pthread_join(other, NULL);
-    (void)setlocale(LC_NUMERIC, "C");
+    (void)pthread_join(other,
+                       NULL);
+    (void)setlocale(LC_NUMERIC,
+                    "C");
 
     D_TESTS_OSTREAM_CHECK(wrong == 0u);
 
@@ -2059,9 +2641,8 @@ d_tests_ostream_locale_race(void)
     return true;
 }
 
-
 //==============================================================================
-// THE SUITE
+// 5.  THE SUITE
 //==============================================================================
 
 // dj_tests_ostream_group
@@ -2154,7 +2735,8 @@ d_tests_ostream_all(
     d_tests_ostream_suite    = _suite;
     d_tests_ostream_failures = 0u;
 
-    (void)d_test_suite_module(_suite, "ostream");
+    (void)d_test_suite_module(_suite,
+                              "ostream");
     (void)d_test_suite_describe(_suite,
                                 "the output stream: its kernel, its "
                                 "destinations and its formatting");
@@ -2162,14 +2744,18 @@ d_tests_ostream_all(
     for (size_t i = 0u; i < (sizeof(groups) / sizeof(groups[0])); ++i)
     {
         if ( (block == NULL) ||
-             (strcmp(block, groups[i].block) != 0) )
+             (strcmp(block,
+                     groups[i].block) != 0) )
         {
             block = groups[i].block;
-            (void)d_test_suite_block(_suite, block);
+            (void)d_test_suite_block(_suite,
+                                     block);
         }
 
-        (void)d_test_suite_test(_suite, groups[i].name);
-        (void)d_test_suite_describe(_suite, groups[i].descriptor);
+        (void)d_test_suite_test(_suite,
+                                groups[i].name);
+        (void)d_test_suite_describe(_suite,
+                                    groups[i].descriptor);
         (void)groups[i].run();
     }
 

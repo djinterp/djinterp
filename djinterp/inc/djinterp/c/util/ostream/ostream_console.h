@@ -1,12 +1,10 @@
 /*******************************************************************************
 * djinterp [c][utility]                                        ostream_console.h
 *
-*   The console as a stream: stdout or stderr, written the way the platform
-* needs.
+* The console as a stream: stdout or stderr, written the way the platform needs.
 *
-*   THE BACKEND IS CHOSEN ONCE, in config/c/util/ostream/cfg_ostream.h, and
-* follows
-* c/filesys unless pinned:
+*   The backend is chosen once, in config/c/util/ostream/cfg_ostream.h, and
+* follows c/filesys unless pinned:
 *     POSIX   the bytes go through stdio, so they interleave with printf, and
 *             isatty answers whether the channel is a terminal.
 *     NATIVE  Windows. On a real console, text goes out as UTF-16 through
@@ -21,22 +19,43 @@
 *     NONE    no console (a freestanding build): the stream is refused with
 *             D_OSTREAM_UNSUPPORTED.
 *
-*   THE STATE IS THE CALLER'S. struct dj_ostream_console holds what a backend
-* needs between writes - the handle, whether it is a device, the carried
-* UTF-8 bytes - in storage the caller owns, one per stream. Nothing is
-* static, so two streams on one console share no hidden state; a stream
-* still belongs to one thread at a time.
+*   The state is the caller's. struct dj_ostream_console holds what a backend
+* needs between writes - the handle, whether it is a device, the carried UTF-8
+* bytes - in storage the caller owns, one per stream. Nothing is static, so two
+* streams on one console share no hidden state; a stream still belongs to one
+* thread at a time.
 *
-*   ESCAPE SEQUENCES ARE ASKED FOR, NOT ASSUMED. A stream's query says whether
+*   Escape sequences are asked for, not assumed. A stream's query says whether
 * they are interpreted now; d_ostream_console_enable_vt asks Windows to start
-* interpreting them, which changes the console's mode - the reason a query
-* never does it.
+* interpreting them, which changes the console's mode - the reason a query never
+* does it.
+*
+* HOW TO USE
+* ----------
+*   Keep a struct dj_ostream_console for as long as the stream, and make the
+* stream with d_ostream_init_console on D_OSTREAM_CONSOLE_OUT or
+* D_OSTREAM_CONSOLE_ERR; it takes a buffer as any stream does. Call
+* d_ostream_console_enable_vt before writing escape sequences, and
+* d_ostream_console_backend to learn which backend the build chose.
+*
+* OPTIONS
+* -------
+*   The channel, stdout or stderr; the flags D_OSTREAM_BINARY and
+* D_OSTREAM_LINE_BUFFERED; and whether escape sequences are asked for
+* (d_ostream_console_enable_vt).
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_OSTREAM_CONSOLE_BACKEND, the backend: D_CFG_OSTREAM_CONSOLE_AUTO, the
+* default, or one of D_CFG_OSTREAM_CONSOLE_NONE, D_CFG_OSTREAM_CONSOLE_STDC,
+* D_CFG_OSTREAM_CONSOLE_POSIX and D_CFG_OSTREAM_CONSOLE_NATIVE
+* (config/c/util/ostream/cfg_ostream.h).
 *
 *
 * path:      /inc/djinterp/c/util/ostream/ostream_console.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.11.05
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -52,14 +71,13 @@ TABLE OF CONTENTS
     1.  The console as a stream
 */
 
-#ifndef DJINTERP_C_UTIL_OSTREAM_OSTREAM_CONSOLE_H
-#define DJINTERP_C_UTIL_OSTREAM_OSTREAM_CONSOLE_H 1
+#ifndef DJINTERP_C_UTIL_OSTREAM_CONSOLE_H
+#define DJINTERP_C_UTIL_OSTREAM_CONSOLE_H 1
 
 // djinterp
-#include "../../djinterp.h"  // framework root
-#include "./ostream.h"       // struct dj_ostream
-#include "../../../config/c/util/ostream/cfg_ostream.h"
-                             // D_CFG_OSTREAM_CONSOLE_*
+#include "../../djinterp.h"                              // framework root
+#include "./ostream.h"                                   // struct dj_ostream
+#include "../../../config/c/util/ostream/cfg_ostream.h"  // D_CFG_OSTREAM_CONSOLE_*
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t
 
@@ -122,10 +140,14 @@ struct dj_ostream_console
  *                       released.
  * @return 1, or 0 when the stream was refused.
  */
-int32_t d_ostream_init_console(struct dj_ostream*         _os,
-                               struct dj_ostream_console* _console,
-                               int32_t                    _channel,
-                               int32_t                    _flags);
+int32_t
+d_ostream_init_console(
+    struct dj_ostream*         _os,
+    struct dj_ostream_console* _console,
+    int32_t                    _channel,
+    int32_t                    _flags
+);
+
 /**
  * @brief Asks for ANSI/VT escape sequences to be interpreted on a console.
  *
@@ -136,12 +158,21 @@ int32_t d_ostream_init_console(struct dj_ostream*         _os,
  * @param[in,out] _console  the state of a console stream.
  * @return 1 when escape sequences will be interpreted, 0 otherwise.
  */
-int32_t d_ostream_console_enable_vt(struct dj_ostream_console* _console);
-// the backend this build uses: a D_CFG_OSTREAM_CONSOLE_* selector, never AUTO
-int32_t d_ostream_console_backend(void);
+int32_t
+d_ostream_console_enable_vt(
+    struct dj_ostream_console* _console
+);
+
+/**
+ * @brief The console backend this build uses.
+ *
+ * @return a D_CFG_OSTREAM_CONSOLE_* selector, never AUTO.
+ */
+int32_t
+d_ostream_console_backend(void);
 
 
 D_EXTERN_C_END
 
 
-#endif  // DJINTERP_C_UTIL_OSTREAM_OSTREAM_CONSOLE_H
+#endif  // DJINTERP_C_UTIL_OSTREAM_CONSOLE_H

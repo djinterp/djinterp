@@ -1,74 +1,98 @@
 /*******************************************************************************
 * djinterp [c][utility]                                                ostream.h
 *
-*   An output stream: one destination protocol for everything in the framework
-* that produces bytes - a string, a file, the console, a place in a document,
-* or several of those at once.
-* Compiled by BOTH C and C++.
+* An output stream: one destination protocol for everything in the framework
+* that produces bytes - a string, a file, the console, a place in a document, or
+* several of those at once.
+*   Compiled by both C and C++.
 *
-*   A STREAM IS A WINDOW AND A SLOW PATH.
-*   The stream exposes a window of writable bytes, [cur, end). Writing is one
-* comparison and a memcpy into the window, inlined at the call site; only when
-* the window cannot take a write does the stream call out of line, and only
-* then does it touch the destination. That is the shape LLVM's raw_ostream,
-* fmt's buffer, the C++ put area, libucw's fastbufs and Zig's Writer all
-* settled on, and it is what makes the stream's cost the cost of the memcpy.
+*   A stream is a window and a slow path. The stream exposes a window of
+* writable bytes, [cur, end). Writing is one comparison and a memcpy into the
+* window, inlined at the call site; only when the window cannot take a write
+* does the stream call out of line, and only then does it touch the destination.
+* That is the shape LLVM's raw_ostream, fmt's buffer, the C++ put area, libucw's
+* fastbufs and Zig's Writer all settled on, and it is what makes the stream's
+* cost the cost of the memcpy.
 *
-*   TWO KINDS OF DESTINATION.
-*     A TRANSPORT consumes bytes: a FILE*, the console, a socket, a fan-out,
-*   any struct dj_pack_sink. The window is the caller's buffer
-*   (d_ostream_set_buffer); a full window is drained through the sink's write
-*   in one call, and a write at least as large as the buffer goes straight to
-*   the sink, uncopied. Unbuffered, every write is one call to the sink.
-*     A STORAGE destination owns the memory the bytes end in: a dj_string, a
+*   Two kinds of destination.
+*     A transport consumes bytes: a FILE*, the console, a socket, a fan-out, any
+*   struct dj_pack_sink. The window is the caller's buffer
+*   (d_ostream_set_buffer); a full window is drained through the sink's write in
+*   one call, and a write at least as large as the buffer goes straight to the
+*   sink, uncopied. Unbuffered, every write is one call to the sink.
+*     A storage destination owns the memory the bytes end in: a dj_string, a
 *   fixed array. Its window is that memory, so a byte is copied once, into its
 *   final place. Its table's grow slot commits what the window holds and makes
 *   more room.
 *   Every sink in the framework is already a transport, and every stream lowers
 * back to a sink (d_ostream_as_sink) for the producers that take only that.
 *
-*   THE TABLE ANSWERS d_pdf_backend's THREE QUESTIONS, THE SAME WAY.
-*     WHO OWNS THE CONTEXT - the caller, unless the stream was initialised
-*   with D_OSTREAM_OWNS_CONTEXT; then d_ostream_close asks the close slot to
-*   release it. A stream told to own a context it has no slot to release is
-*   refused, and a refused stream owns nothing.
-*     WHAT A NULL SLOT MEANS - the operation does not apply, never a crash.
-*   For flush and close that is not a failure: a destination without them
-*   holds nothing back and has nothing to finish. For query it is reported,
-*   with every capability read as 0, the safe answer. A null grow makes the
-*   destination a transport.
-*     WHETHER THE TABLE IS VERSIONED - yes, by a leading `size`, checked and
-*   never trusted: a table smaller than its first version is refused, and a
-*   slot added later is read only from a table large enough to hold it.
-*   Unlike d_pdf_backend, the table carries no context: one static const
-*   table serves every stream of a kind, and the context travels in the sink.
+*   The table answers d_pdf_backend's three questions, the same way.
+*     Who owns the context - the caller, unless the stream was initialised with
+*   D_OSTREAM_OWNS_CONTEXT; then d_ostream_close asks the close slot to release
+*   it. A stream told to own a context it has no slot to release is refused, and
+*   a refused stream owns nothing.
+*     What a null slot means - the operation does not apply, never a crash. For
+*   flush and close that is not a failure: a destination without them holds
+*   nothing back and has nothing to finish. For query it is reported, with every
+*   capability read as 0, the safe answer. A null grow makes the destination a
+*   transport.
+*     Whether the table is versioned - yes, by a leading `size`, checked and
+*   never trusted: a table smaller than its first version is refused, and a slot
+*   added later is read only from a table large enough to hold it. Unlike
+*   d_pdf_backend, the table carries no context: one static const table serves
+*   every stream of a kind, and the context travels in the sink.
 *
-*   THE STATUS IS STICKY, AND FREE. The first failure is kept, and every write
+*   The status is sticky, and free. The first failure is kept, and every write
 * after it returns 0 without reaching the destination, so a producer can write
-* many times and check once. A failed or closed stream collapses its window,
-* so the inline path never tests the status: a write that does not fit was
-* going to the slow path anyway, and the slow path is where the status lives.
-* A producer that fails part-way through its own output says so with
-* d_ostream_fail. A caller's failure - d_ostream_fail, or a write of null
-* data - first delivers or commits what the stream had accepted, so what a
-* destination keeps of a failed output does not depend on the window's size,
-* and a fixed array is terminated after it. d_ostream_close reports the first
-* failure, as fclose reports a failed buffered write.
+* many times and check once. A failed or closed stream collapses its window, so
+* the inline path never tests the status: a write that does not fit was going to
+* the slow path anyway, and the slow path is where the status lives. A producer
+* that fails part-way through its own output says so with d_ostream_fail. A
+* caller's failure - d_ostream_fail, or a write of null data - first delivers or
+* commits what the stream had accepted, so what a destination keeps of a failed
+* output does not depend on the window's size, and a fixed array is terminated
+* after it. d_ostream_close reports the first failure, as fclose reports a
+* failed buffered write.
 *
-*   NOTHING HERE ALLOCATES, AND THERE IS NO <stdio.h>. Buffering is opt-in and
+*   Nothing here allocates, and there is no <stdio.h>. Buffering is opt-in and
 * uses the caller's storage. The FILE*, console and dj_string units are
 * ostream_file.h, ostream_console.h and ostream_string.c, and a double's
 * formatting and printf are text's (c/text/ostream_format.h), so a target
 * without stdio keeps this header and its source.
 *
-*   A STREAM BELONGS TO ONE THREAD AT A TIME. Locking is one more transport
+*   A stream belongs to one thread at a time. Locking is one more transport
 * wrapped around another.
+*
+* HOW TO USE
+* ----------
+*   Make a stream over its destination: d_ostream_init over any sink and table,
+* or a maker - d_ostream_init_fixed for an array, d_ostream_init_string for a
+* dj_string, d_ostream_init_fanout for several streams, and those of
+* ostream_file.h and ostream_console.h. Give a transport a buffer with
+* d_ostream_set_buffer. Write with d_ostream_write, d_ostream_write_char,
+* d_ostream_write_cstr, d_ostream_write_text, d_ostream_fill and the integer
+* writers, or reserve room and commit it; write many times and check once, with
+* d_ostream_is_ok or d_ostream_status. d_ostream_close delivers what is held
+* back and reports the first failure.
+*
+* OPTIONS
+* -------
+*   The flags a stream is made with: D_OSTREAM_OWNS_CONTEXT,
+* D_OSTREAM_LINE_BUFFERED, D_OSTREAM_BINARY, and one of D_OSTREAM_UTF8_REPLACE
+* and D_OSTREAM_UTF8_REFUSE, which d_ostream_set_utf8 also changes later. A
+* transport's buffer (d_ostream_set_buffer), and a fan-out's policy,
+* D_OSTREAM_FANOUT_ALL or D_OSTREAM_FANOUT_ANY.
+*
+* CONFIGURATION
+* -------------
+*   None: the stream has no knobs of its own.
 *
 *
 * path:      /inc/djinterp/c/util/ostream/ostream.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -121,8 +145,8 @@ TABLE OF CONTENTS
     5.  For destination authors
 */
 
-#ifndef DJINTERP_C_UTIL_OSTREAM_OSTREAM_H
-#define DJINTERP_C_UTIL_OSTREAM_OSTREAM_H 1
+#ifndef DJINTERP_C_UTIL_OSTREAM_H
+#define DJINTERP_C_UTIL_OSTREAM_H 1
 
 // std
 #include <stddef.h>  // size_t
@@ -131,8 +155,7 @@ TABLE OF CONTENTS
 #include "../../djinterp.h"  // framework root
 #include "../sink_common.h"  // struct dj_pack_sink, struct dj_pack_text
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"
-                                                // int32_t; INT64_MAX, uint64_t
+#include "../../../../re_std/c/cstdint/dstdint.h"  // INT64_MAX
 
 #if !defined(D_INLINE)
     #error "ostream.h needs D_INLINE; define it or set D_CFG_DEFINE_INLINE to 1"
@@ -218,7 +241,16 @@ enum dj_ostream_status
 // (D_CFG_OSTREAM_TEMPLATE_UTF8); a specification's own choice, "!json!refuse"
 // or "!json!replace", wins over both for its value. Set at d_ostream_init, or
 // later with d_ostream_set_utf8.
+
+// D_OSTREAM_UTF8_REPLACE
+//   constant: invalid UTF-8 in the JSON and XML text written onto the stream is
+// replaced, U+FFFD for each maximal invalid part.
 #define D_OSTREAM_UTF8_REPLACE   0x0008
+
+// D_OSTREAM_UTF8_REFUSE
+//   constant: invalid UTF-8 in the JSON and XML text written onto the stream is
+// refused: nothing of the value is written, and the stream fails with
+// D_OSTREAM_INVALID and EILSEQ.
 #define D_OSTREAM_UTF8_REFUSE    0x0010
 
 // 1.2    The destination's operations
@@ -360,8 +392,10 @@ struct dj_ostream_fanout
 
 D_STATIC_ASSERT(D_OSTREAM_OK == 0,
                 "dj_ostream: a zeroed status must read as a healthy stream");
+
 D_STATIC_ASSERT(sizeof(struct dj_ostream_info) == (4 * sizeof(int32_t)),
                 "dj_ostream_info: four int32_t members and no padding");
+
 D_STATIC_ASSERT(sizeof(unsigned char) == 1,
                 "dj_ostream: the window counts bytes as unsigned char");
 
@@ -394,10 +428,13 @@ D_STATIC_ASSERT(sizeof(unsigned char) == 1,
  *         neither or both of a write and a grow, D_OSTREAM_OWNS_CONTEXT
  *         without a close slot, both UTF-8 flags, or a failed first grow.
  */
-int32_t d_ostream_init(struct dj_ostream*           _os,
-                       struct dj_pack_sink          _sink,
-                       const struct dj_ostream_ops* _ops,
-                       int32_t                      _flags);
+int32_t
+d_ostream_init(
+    struct dj_ostream*           _os,
+    struct dj_pack_sink          _sink,
+    const struct dj_ostream_ops* _ops,
+    int32_t                      _flags
+);
 
 // 2.2    Buffering
 //------------------------------------------------------------------------------
@@ -415,9 +452,12 @@ int32_t d_ostream_init(struct dj_ostream*           _os,
  * @return 1, or 0 if the stream cannot be written, the old buffer could not
  *         be delivered, or the destination is a storage destination.
  */
-int32_t d_ostream_set_buffer(struct dj_ostream* _os,
-                             void*              _buffer,
-                             size_t             _capacity);
+int32_t
+d_ostream_set_buffer(
+    struct dj_ostream* _os,
+    void*              _buffer,
+    size_t             _capacity
+);
 
 // 2.3    Flush and close
 //------------------------------------------------------------------------------
@@ -430,7 +470,11 @@ int32_t d_ostream_set_buffer(struct dj_ostream* _os,
  * @param[in,out] _os  the stream.
  * @return 1, or 0 if the stream had failed or the flush failed.
  */
-int32_t d_ostream_flush(struct dj_ostream* _os);
+int32_t
+d_ostream_flush(
+    struct dj_ostream* _os
+);
+
 /**
  * @brief Delivers or commits the window, finishes the destination and, when
  *        the stream owns it, releases it.
@@ -441,7 +485,10 @@ int32_t d_ostream_flush(struct dj_ostream* _os);
  * @param[in,out] _os  the stream.
  * @return 1 when the stream never failed, 0 otherwise.
  */
-int32_t d_ostream_close(struct dj_ostream* _os);
+int32_t
+d_ostream_close(
+    struct dj_ostream* _os
+);
 
 
 //==============================================================================
@@ -470,9 +517,13 @@ int32_t d_ostream_close(struct dj_ostream* _os);
  * @return 1 when every byte was accepted (or, for 0, the stream is ready),
  *         0 otherwise.
  */
-int32_t d_ostream_write_slow(struct dj_ostream* _os,
-                             const void*        _data,
-                             size_t             _size);
+int32_t
+d_ostream_write_slow(
+    struct dj_ostream* _os,
+    const void*        _data,
+    size_t             _size
+);
+
 /**
  * @brief Writes one character the window could not take.
  *
@@ -480,8 +531,12 @@ int32_t d_ostream_write_slow(struct dj_ostream* _os,
  * @param[in]     _c   the character, as an unsigned char's value.
  * @return as d_ostream_write_slow().
  */
-int32_t d_ostream_write_char_slow(struct dj_ostream* _os,
-                                  int                _c);
+int32_t
+d_ostream_write_char_slow(
+    struct dj_ostream* _os,
+    int                _c
+);
+
 /**
  * @brief Makes room the window did not have: grows a storage destination, or
  *        drains a transport's buffer.
@@ -490,8 +545,12 @@ int32_t d_ostream_write_char_slow(struct dj_ostream* _os,
  * @param[in]     _need  the bytes wanted.
  * @return the room, or null when there is none to give or the stream failed.
  */
-char*   d_ostream_reserve_slow(struct dj_ostream* _os,
-                               size_t             _need);
+char*
+d_ostream_reserve_slow(
+    struct dj_ostream* _os,
+    size_t             _need
+);
+
 /**
  * @brief Finishes a commit past a collapsed window: a line-buffered stream
  *        is drained when the bytes committed hold a newline.
@@ -499,7 +558,11 @@ char*   d_ostream_reserve_slow(struct dj_ostream* _os,
  * @param[in,out] _os  the stream.
  * @return 1, or 0 when the stream has failed.
  */
-int32_t d_ostream_commit_slow(struct dj_ostream* _os);
+int32_t
+d_ostream_commit_slow(
+    struct dj_ostream* _os
+);
+
 /**
  * @brief Writes bytes a cursor could not take, then takes the window again.
  *
@@ -510,10 +573,13 @@ int32_t d_ostream_commit_slow(struct dj_ostream* _os);
  * @return the cursor to write through next; empty when the stream failed.
  */
 struct dj_ostream_cursor
-        d_ostream_cursor_write_slow(struct dj_ostream*       _os,
-                                    struct dj_ostream_cursor _cursor,
-                                    const void*              _data,
-                                    size_t                   _size);
+d_ostream_cursor_write_slow(
+    struct dj_ostream*       _os,
+    struct dj_ostream_cursor _cursor,
+    const void*              _data,
+    size_t                   _size
+);
+
 /**
  * @brief Writes one character a cursor could not take.
  *
@@ -523,9 +589,11 @@ struct dj_ostream_cursor
  * @return as d_ostream_cursor_write_slow().
  */
 struct dj_ostream_cursor
-        d_ostream_cursor_put_slow(struct dj_ostream*       _os,
-                                  struct dj_ostream_cursor _cursor,
-                                  int                      _c);
+d_ostream_cursor_put_slow(
+    struct dj_ostream*       _os,
+    struct dj_ostream_cursor _cursor,
+    int                      _c
+);
 
 // 3.2    Bytes and text
 //------------------------------------------------------------------------------
@@ -540,7 +608,8 @@ struct dj_ostream_cursor
  * @param[in]     _size  how many.
  * @return 1 when every byte was accepted, 0 otherwise.
  */
-D_INLINE int32_t
+D_INLINE
+int32_t
 d_ostream_write(
     struct dj_ostream* _os,
     const void*        _data,
@@ -552,13 +621,17 @@ d_ostream_write(
     // one comparison: _size - 1 wraps for 0, so an empty write goes slow too
     if ((size_t)(_size - 1u) < (size_t)(_os->end - cur))
     {
-        memcpy(cur, _data, _size);
+        memcpy(cur,
+               _data,
+               _size);
         _os->cur = cur + _size;
 
         return 1;
     }
 
-    return d_ostream_write_slow(_os, _data, _size);
+    return d_ostream_write_slow(_os,
+                                _data,
+                                _size);
 }
 
 /**
@@ -568,7 +641,8 @@ d_ostream_write(
  * @param[in]     _c   the character.
  * @return as d_ostream_write().
  */
-D_INLINE int32_t
+D_INLINE
+int32_t
 d_ostream_write_char(
     struct dj_ostream* _os,
     char               _c
@@ -582,7 +656,8 @@ d_ostream_write_char(
         return 1;
     }
 
-    return d_ostream_write_char_slow(_os, (int)(unsigned char)_c);
+    return d_ostream_write_char_slow(_os,
+                                     (int)(unsigned char)_c);
 }
 
 /**
@@ -595,7 +670,8 @@ d_ostream_write_char(
  * @param[in]     _cstr  the string; null is a bad argument.
  * @return as d_ostream_write().
  */
-D_INLINE int32_t
+D_INLINE
+int32_t
 d_ostream_write_cstr(
     struct dj_ostream* _os,
     const char*        _cstr
@@ -604,10 +680,14 @@ d_ostream_write_cstr(
     // a null string reaches the slow path as null data, which records it
     if (_cstr == NULL)
     {
-        return d_ostream_write_slow(_os, NULL, 1u);
+        return d_ostream_write_slow(_os,
+                                    NULL,
+                                    1u);
     }
 
-    return d_ostream_write(_os, _cstr, strlen(_cstr));
+    return d_ostream_write(_os,
+                           _cstr,
+                           strlen(_cstr));
 }
 
 /**
@@ -617,13 +697,16 @@ d_ostream_write_cstr(
  * @param[in]     _text  the span; its length is authoritative.
  * @return as d_ostream_write().
  */
-D_INLINE int32_t
+D_INLINE
+int32_t
 d_ostream_write_text(
     struct dj_ostream*  _os,
     struct dj_pack_text _text
 )
 {
-    return d_ostream_write(_os, _text.data, _text.length);
+    return d_ostream_write(_os,
+                           _text.data,
+                           _text.length);
 }
 
 /**
@@ -634,9 +717,12 @@ d_ostream_write_text(
  * @param[in]     _count  how many times.
  * @return as d_ostream_write().
  */
-int32_t d_ostream_fill(struct dj_ostream* _os,
-                       char               _c,
-                       size_t             _count);
+int32_t
+d_ostream_fill(
+    struct dj_ostream* _os,
+    char               _c,
+    size_t             _count
+);
 
 // 3.3    Writing in place
 //------------------------------------------------------------------------------
@@ -656,7 +742,8 @@ int32_t d_ostream_fill(struct dj_ostream* _os,
  * @post   the room is valid until the next call on the stream.
  * @return the room, or null when there is none.
  */
-D_INLINE char*
+D_INLINE
+char*
 d_ostream_reserve(
     struct dj_ostream* _os,
     size_t             _need
@@ -667,7 +754,8 @@ d_ostream_reserve(
         return (char*)_os->cur;
     }
 
-    return d_ostream_reserve_slow(_os, _need);
+    return d_ostream_reserve_slow(_os,
+                                  _need);
 }
 
 /**
@@ -678,7 +766,8 @@ d_ostream_reserve(
  *                       more than were reserved.
  * @return 1, or 0 when a line-buffered stream's drain failed.
  */
-D_INLINE int32_t
+D_INLINE
+int32_t
 d_ostream_commit(
     struct dj_ostream* _os,
     size_t             _used
@@ -719,7 +808,8 @@ d_ostream_commit(
  * @param[in] _os  the stream.
  * @return the cursor; empty when the stream cannot be written.
  */
-D_INLINE struct dj_ostream_cursor
+D_INLINE
+struct dj_ostream_cursor
 d_ostream_cursor_take(
     struct dj_ostream* _os
 )
@@ -728,9 +818,7 @@ d_ostream_cursor_take(
 
     cursor.cur = _os->cur;
     cursor.end = ( ((_os->flags & D_OSTREAM_LINE_BUFFERED) != 0) &&
-                   (_os->status == D_OSTREAM_OK) )
-                     ? _os->limit
-                     : _os->end;
+                   (_os->status == D_OSTREAM_OK) ) ? _os->limit : _os->end;
 
     return cursor;
 }
@@ -742,7 +830,8 @@ d_ostream_cursor_take(
  * @param[in]     _cursor  the cursor.
  * @return 1, or 0 when the stream has failed.
  */
-D_INLINE int32_t
+D_INLINE
+int32_t
 d_ostream_cursor_give(
     struct dj_ostream*       _os,
     struct dj_ostream_cursor _cursor
@@ -768,7 +857,8 @@ d_ostream_cursor_give(
  * @param[in]     _size    how many.
  * @return the cursor to write through next.
  */
-D_INLINE struct dj_ostream_cursor
+D_INLINE
+struct dj_ostream_cursor
 d_ostream_cursor_write(
     struct dj_ostream*       _os,
     struct dj_ostream_cursor _cursor,
@@ -778,13 +868,18 @@ d_ostream_cursor_write(
 {
     if ((size_t)(_size - 1u) < (size_t)(_cursor.end - _cursor.cur))
     {
-        memcpy(_cursor.cur, _data, _size);
+        memcpy(_cursor.cur,
+               _data,
+               _size);
         _cursor.cur += _size;
 
         return _cursor;
     }
 
-    return d_ostream_cursor_write_slow(_os, _cursor, _data, _size);
+    return d_ostream_cursor_write_slow(_os,
+                                       _cursor,
+                                       _data,
+                                       _size);
 }
 
 /**
@@ -795,7 +890,8 @@ d_ostream_cursor_write(
  * @param[in]     _c       the character.
  * @return the cursor to write through next.
  */
-D_INLINE struct dj_ostream_cursor
+D_INLINE
+struct dj_ostream_cursor
 d_ostream_cursor_put(
     struct dj_ostream*       _os,
     struct dj_ostream_cursor _cursor,
@@ -828,8 +924,12 @@ d_ostream_cursor_put(
  * @param[in]     _value  the value.
  * @return as d_ostream_write().
  */
-int32_t d_ostream_write_int(struct dj_ostream* _os,
-                            int                _value);
+int32_t
+d_ostream_write_int(
+    struct dj_ostream* _os,
+    int                _value
+);
+
 /**
  * @brief Writes an unsigned int in decimal.
  *
@@ -837,8 +937,12 @@ int32_t d_ostream_write_int(struct dj_ostream* _os,
  * @param[in]     _value  the value.
  * @return as d_ostream_write().
  */
-int32_t d_ostream_write_uint(struct dj_ostream* _os,
-                             unsigned int       _value);
+int32_t
+d_ostream_write_uint(
+    struct dj_ostream* _os,
+    unsigned int       _value
+);
+
 /**
  * @brief Writes a long in decimal.
  *
@@ -846,8 +950,12 @@ int32_t d_ostream_write_uint(struct dj_ostream* _os,
  * @param[in]     _value  the value.
  * @return as d_ostream_write().
  */
-int32_t d_ostream_write_long(struct dj_ostream* _os,
-                             long               _value);
+int32_t
+d_ostream_write_long(
+    struct dj_ostream* _os,
+    long               _value
+);
+
 /**
  * @brief Writes an unsigned long in decimal.
  *
@@ -855,8 +963,12 @@ int32_t d_ostream_write_long(struct dj_ostream* _os,
  * @param[in]     _value  the value.
  * @return as d_ostream_write().
  */
-int32_t d_ostream_write_ulong(struct dj_ostream* _os,
-                              unsigned long      _value);
+int32_t
+d_ostream_write_ulong(
+    struct dj_ostream* _os,
+    unsigned long      _value
+);
+
 /**
  * @brief Writes a size_t in decimal, whatever its width.
  *
@@ -864,8 +976,12 @@ int32_t d_ostream_write_ulong(struct dj_ostream* _os,
  * @param[in]     _value  the value.
  * @return as d_ostream_write().
  */
-int32_t d_ostream_write_size(struct dj_ostream* _os,
-                             size_t             _value);
+int32_t
+d_ostream_write_size(
+    struct dj_ostream* _os,
+    size_t             _value
+);
+
 /**
  * @brief Writes a size_t in lower-case hexadecimal, without a prefix.
  *
@@ -875,9 +991,12 @@ int32_t d_ostream_write_size(struct dj_ostream* _os,
  *                         size_t has, for none.
  * @return as d_ostream_write().
  */
-int32_t d_ostream_write_hex(struct dj_ostream* _os,
-                            size_t             _value,
-                            int32_t            _digits);
+int32_t
+d_ostream_write_hex(
+    struct dj_ostream* _os,
+    size_t             _value,
+    int32_t            _digits
+);
 
 // 64-bit floor: these two need a 64-bit integer type, which dstdint.h
 // declares only where the build can spell one. Below it - ISO strict C++98
@@ -891,8 +1010,12 @@ int32_t d_ostream_write_hex(struct dj_ostream* _os,
  * @param[in]     _value  the value.
  * @return as d_ostream_write().
  */
-int32_t d_ostream_write_int64(struct dj_ostream* _os,
-                              int64_t            _value);
+int32_t
+d_ostream_write_int64(
+    struct dj_ostream* _os,
+    int64_t            _value
+);
+
 /**
  * @brief Writes a uint64_t in decimal.
  *
@@ -900,8 +1023,11 @@ int32_t d_ostream_write_int64(struct dj_ostream* _os,
  * @param[in]     _value  the value.
  * @return as d_ostream_write().
  */
-int32_t d_ostream_write_uint64(struct dj_ostream* _os,
-                               uint64_t           _value);
+int32_t
+d_ostream_write_uint64(
+    struct dj_ostream* _os,
+    uint64_t           _value
+);
 #endif  // INT64_MAX
 
 // 3.6    A producer's own failure
@@ -921,9 +1047,12 @@ int32_t d_ostream_write_uint64(struct dj_ostream* _os,
  * @param[in]     _error   the errno value that explains it, or 0.
  * @return 0, so a producer can `return d_ostream_fail(...)`.
  */
-int32_t d_ostream_fail(struct dj_ostream* _os,
-                       int32_t            _status,
-                       int32_t            _error);
+int32_t
+d_ostream_fail(
+    struct dj_ostream* _os,
+    int32_t            _status,
+    int32_t            _error
+);
 
 
 //==============================================================================
@@ -937,9 +1066,46 @@ int32_t d_ostream_fail(struct dj_ostream* _os,
 // failure (an enum dj_ostream_status; INVALID for null), the errno recorded
 // with it (0 when the destination did not say), and whether the stream can
 // be written - made, healthy and open - as 1 or 0.
-int32_t d_ostream_status(const struct dj_ostream* _os);
-int32_t d_ostream_last_errno(const struct dj_ostream* _os);
-int32_t d_ostream_is_ok(const struct dj_ostream* _os);
+/**
+ * @brief The stream's first failure.
+ *
+ * @note Touches no destination.
+ *
+ * @param[in] _os  the stream; NULL is allowed.
+ * @return an enum dj_ostream_status: D_OSTREAM_OK while none has happened,
+ *         D_OSTREAM_INVALID for a NULL stream.
+ */
+int32_t
+d_ostream_status(
+    const struct dj_ostream* _os
+);
+
+/**
+ * @brief The errno recorded with the stream's first failure.
+ *
+ * @note Touches no destination.
+ *
+ * @param[in] _os  the stream; NULL is allowed.
+ * @return the errno; 0 when the destination did not say, and for a NULL stream.
+ */
+int32_t
+d_ostream_last_errno(
+    const struct dj_ostream* _os
+);
+
+/**
+ * @brief Whether the stream can be written: made, healthy and open.
+ *
+ * @note Touches no destination.
+ *
+ * @param[in] _os  the stream; NULL is allowed.
+ * @return 1 if it can, else 0; 0 for a NULL stream.
+ */
+int32_t
+d_ostream_is_ok(
+    const struct dj_ostream* _os
+);
+
 /**
  * @brief How many bytes the stream has accepted, buffered or delivered.
  *
@@ -950,11 +1116,22 @@ int32_t d_ostream_is_ok(const struct dj_ostream* _os);
  * @param[in] _os  the stream.
  * @return the count; 0 for a null _os.
  */
-size_t  d_ostream_written(const struct dj_ostream* _os);
+size_t
+d_ostream_written(
+    const struct dj_ostream* _os
+);
 #if defined(INT64_MAX)
-// as d_ostream_written, without the wrap: every byte, on every target
+/**
+ * @brief How many bytes the stream has accepted, as d_ostream_written, without
+ *        the wrap: every byte, on every target.
+ *
+ * @param[in] _os  the stream.
+ * @return the count; 0 for a NULL _os.
+ */
 uint64_t
-        d_ostream_written64(const struct dj_ostream* _os);
+d_ostream_written64(
+    const struct dj_ostream* _os
+);
 #endif  // INT64_MAX
 
 // 4.2    Capabilities
@@ -967,8 +1144,11 @@ uint64_t
  * @return 1, or 0 when the destination has no query slot, the stream is
  *         closed or was never valid, or the query failed.
  */
-int32_t d_ostream_query(const struct dj_ostream* _os,
-                        struct dj_ostream_info*  _out);
+int32_t
+d_ostream_query(
+    const struct dj_ostream* _os,
+    struct dj_ostream_info*  _out
+);
 
 // 4.3    Invalid UTF-8
 //------------------------------------------------------------------------------
@@ -986,8 +1166,11 @@ int32_t d_ostream_query(const struct dj_ostream* _os,
  * @return 1, or 0 for a null stream or any other _policy, which changes
  *         nothing.
  */
-int32_t d_ostream_set_utf8(struct dj_ostream* _os,
-                           int32_t            _policy);
+int32_t
+d_ostream_set_utf8(
+    struct dj_ostream* _os,
+    int32_t            _policy
+);
 
 /**
  * @brief The stream's choice for invalid UTF-8.
@@ -996,7 +1179,10 @@ int32_t d_ostream_set_utf8(struct dj_ostream* _os,
  * @return D_OSTREAM_UTF8_REPLACE, D_OSTREAM_UTF8_REFUSE, or 0 when the build's
  *         knob decides, as it does for a null stream.
  */
-int32_t d_ostream_utf8(const struct dj_ostream* _os);
+int32_t
+d_ostream_utf8(
+    const struct dj_ostream* _os
+);
 
 
 //==============================================================================
@@ -1013,7 +1199,10 @@ int32_t d_ostream_utf8(const struct dj_ostream* _os);
  * @param[in] _os  the stream, which must outlive the sink.
  * @return the sink.
  */
-struct dj_pack_sink d_ostream_as_sink(struct dj_ostream* _os);
+struct dj_pack_sink
+d_ostream_as_sink(
+    struct dj_ostream* _os
+);
 
 // 5.2    A fixed array, or a count
 //------------------------------------------------------------------------------
@@ -1033,14 +1222,38 @@ struct dj_pack_sink d_ostream_as_sink(struct dj_ostream* _os);
  * @param[in]  _terminate  non-zero to keep the array NUL-terminated.
  * @return as d_ostream_init().
  */
-int32_t d_ostream_init_fixed(struct dj_ostream*       _os,
-                             struct dj_ostream_fixed* _fixed,
-                             void*                    _data,
-                             size_t                   _capacity,
-                             int32_t                  _terminate);
-// as of the last flush or close: the bytes stored, and whether any did not fit
-size_t  d_ostream_fixed_length(const struct dj_ostream_fixed* _fixed);
-int32_t d_ostream_fixed_truncated(const struct dj_ostream_fixed* _fixed);
+int32_t
+d_ostream_init_fixed(
+    struct dj_ostream*       _os,
+    struct dj_ostream_fixed* _fixed,
+    void*                    _data,
+    size_t                   _capacity,
+    int32_t                  _terminate
+);
+
+/**
+ * @brief The bytes a fixed buffer holds, as of its stream's last flush or
+ *        close.
+ *
+ * @param[in] _fixed  the fixed buffer's record.
+ * @return the length.
+ */
+size_t
+d_ostream_fixed_length(
+    const struct dj_ostream_fixed* _fixed
+);
+
+/**
+ * @brief Whether any byte did not fit in a fixed buffer, as of its stream's
+ *        last flush or close.
+ *
+ * @param[in] _fixed  the fixed buffer's record.
+ * @return 1 if any did not fit, else 0.
+ */
+int32_t
+d_ostream_fixed_truncated(
+    const struct dj_ostream_fixed* _fixed
+);
 
 // 5.3    A dj_string
 //------------------------------------------------------------------------------
@@ -1059,8 +1272,11 @@ struct dj_string;
  * @param[in]  _string  the target, which must outlive the stream.
  * @return as d_ostream_init().
  */
-int32_t d_ostream_init_string(struct dj_ostream* _os,
-                              struct dj_string*  _string);
+int32_t
+d_ostream_init_string(
+    struct dj_ostream* _os,
+    struct dj_string*  _string
+);
 
 // 5.4    Several streams at once
 //------------------------------------------------------------------------------
@@ -1077,8 +1293,11 @@ int32_t d_ostream_init_string(struct dj_ostream* _os,
  * @return as d_ostream_init(); 0 as well for no targets, a null target or an
  *         unknown policy.
  */
-int32_t d_ostream_init_fanout(struct dj_ostream*        _os,
-                              struct dj_ostream_fanout* _fanout);
+int32_t
+d_ostream_init_fanout(
+    struct dj_ostream*        _os,
+    struct dj_ostream_fanout* _fanout
+);
 
 // 5.5    For destination authors
 //------------------------------------------------------------------------------
@@ -1091,13 +1310,33 @@ int32_t d_ostream_init_fanout(struct dj_ostream*        _os,
 // gives none fails the stream. _need of 0 asks only for the commit: flush and
 // close send it, and d_ostream_init sends it to get the first window. Return
 // 0, with errno set, when the storage cannot be had.
-void    d_ostream_window_set(struct dj_ostream* _os,
-                             void*              _begin,
-                             size_t             _size);
-void    d_ostream_window_clear(struct dj_ostream* _os);
+/**
+ * @brief Points a stream's window at free storage: a grow slot's answer.
+ *
+ * @param[in,out] _os     the stream whose grow slot is running.
+ * @param[in]     _begin  the first free byte.
+ * @param[in]     _size   how many bytes are free.
+ */
+void
+d_ostream_window_set(
+    struct dj_ostream* _os,
+    void*              _begin,
+    size_t             _size
+);
+
+/**
+ * @brief Empties a stream's window: a grow slot's answer when there is no room
+ *        to give.
+ *
+ * @param[in,out] _os  the stream whose grow slot is running.
+ */
+void
+d_ostream_window_clear(
+    struct dj_ostream* _os
+);
 
 
 D_EXTERN_C_END
 
 
-#endif  // DJINTERP_C_UTIL_OSTREAM_OSTREAM_H
+#endif  // DJINTERP_C_UTIL_OSTREAM_H

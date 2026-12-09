@@ -1,34 +1,51 @@
 /*******************************************************************************
 * djinterp [c][utility]                                           ostream_file.h
 *
-*   A stream over a C library FILE*: one the caller opened and lends, or one
-* opened here and owned. The FILE* is a transport: the bytes go through stdio,
-* so the stream interleaves correctly with anything else writing the same
-* FILE* once it is flushed.
+* A stream over a C library FILE*: one the caller opened and lends, or one
+* opened here and owned.
+*   The FILE* is a transport: the bytes go through stdio, so the stream
+* interleaves correctly with anything else writing the same FILE* once it is
+* flushed.
 *
-*   NO OS HERE. Opening, writing and closing go through c/filesys
-* (d_file_open_stream and d_file_close_stream; d_file_open, d_file_write_fd
-* and d_file_close_fd), which made every platform decision once; this unit
-* adds only the stream. A file opened here is opened in binary mode, so no C
-* library rewrites a byte of it. A borrowed FILE*'s mode is the caller's, and
-* its query calls it binary-safe only where no C library translates newlines.
+*   No OS here. Opening, writing and closing go through c/filesys
+* (d_file_open_stream and d_file_close_stream; d_file_open, d_file_write_fd and
+* d_file_close_fd), which made every platform decision once; this unit adds only
+* the stream. A file opened here is opened in binary mode, so no C library
+* rewrites a byte of it. A borrowed FILE*'s mode is the caller's, and its query
+* calls it binary-safe only where no C library translates newlines.
 *
-*   APPENDING KEEPS RECORDS WHOLE. A file opened here to append is not a
-* FILE*: it is a descriptor opened O_APPEND, written once per flush, so a
-* record no larger than the stream's buffer, written and then flushed,
-* reaches the file whole however many processes append to it.  stdio's own
-* buffer would split a record larger than it into several writes.
+*   Appending keeps records whole. A file opened here to append is not a FILE*:
+* it is a descriptor opened O_APPEND, written once per flush, so a record no
+* larger than the stream's buffer, written and then flushed, reaches the file
+* whole however many processes append to it. stdio's own buffer would split a
+* record larger than it into several writes.
 *
-*   GIVE IT A BUFFER. stdio already buffers, but every fwrite still takes the
-* FILE's lock and copies; with a buffer (d_ostream_set_buffer) the stream
-* calls fwrite once per buffer, and a write at least as large as the buffer
-* reaches fwrite uncopied.
+*   Give it a buffer. stdio already buffers, but every fwrite still takes the
+* FILE's lock and copies; with a buffer (d_ostream_set_buffer) the stream calls
+* fwrite once per buffer, and a write at least as large as the buffer reaches
+* fwrite uncopied.
+*
+* HOW TO USE
+* ----------
+*   Lend a FILE* the caller opened with d_ostream_init_file, or open a path with
+* d_ostream_open_file, a file the stream owns and d_ostream_close closes. Give
+* the stream a buffer, flush it where a record ends, and close it.
+*
+* OPTIONS
+* -------
+*   For a lent FILE*, the stream's flags: D_OSTREAM_OWNS_CONTEXT to have
+* d_ostream_close close it, and the others as for any stream. For a path,
+* whether to append or to truncate.
+*
+* CONFIGURATION
+* -------------
+*   None of its own: opening and writing follow c/filesys's configuration.
 *
 *
 * path:      /inc/djinterp/c/util/ostream/ostream_file.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.11.17
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -40,8 +57,8 @@ TABLE OF CONTENTS
     2.  A file opened here
 */
 
-#ifndef DJINTERP_C_UTIL_OSTREAM_OSTREAM_FILE_H
-#define DJINTERP_C_UTIL_OSTREAM_OSTREAM_FILE_H 1
+#ifndef DJINTERP_C_UTIL_OSTREAM_FILE_H
+#define DJINTERP_C_UTIL_OSTREAM_FILE_H 1
 
 // std
 #include <stdio.h>  // FILE
@@ -72,9 +89,12 @@ D_EXTERN_C_BEGIN
  *                     stream.
  * @return as d_ostream_init(); 0 as well for a null _file.
  */
-int32_t d_ostream_init_file(struct dj_ostream* _os,
-                            FILE*              _file,
-                            int32_t            _flags);
+int32_t
+d_ostream_init_file(
+    struct dj_ostream* _os,
+    FILE*              _file,
+    int32_t            _flags
+);
 
 // 1.2    A file opened here
 //------------------------------------------------------------------------------
@@ -98,12 +118,15 @@ int32_t d_ostream_init_file(struct dj_ostream* _os,
  * @param[in]  _append  non-zero to append; zero to truncate.
  * @return 1, or 0 when the file could not be opened.
  */
-int32_t d_ostream_open_file(struct dj_ostream* _os,
-                            const char*        _path,
-                            int32_t            _append);
+int32_t
+d_ostream_open_file(
+    struct dj_ostream* _os,
+    const char*        _path,
+    int32_t            _append
+);
 
 
 D_EXTERN_C_END
 
 
-#endif  // DJINTERP_C_UTIL_OSTREAM_OSTREAM_FILE_H
+#endif  // DJINTERP_C_UTIL_OSTREAM_FILE_H
