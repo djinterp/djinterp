@@ -165,15 +165,15 @@
   </style>
 </head>
 <body>
-<h1 id="djinterp-math-the-lanes-decisions-s1-to-s557">djinterp math: the
-lane's decisions, S1 to S557</h1>
+<h1 id="djinterp-math-the-lanes-decisions-s1-to-s562">djinterp math: the
+lane's decisions, S1 to S562</h1>
 <p>Every decision the math lane has taken, in the words of the record
 that took it, with the alternative it set aside. The numbers run across
 the lane's records from S1 (slice 3, 2026.10.08); each record's section
 of decisions is here as its README has it, its own first lines among it.
 A decision was the lane's to take within the owner's rulings, and stands
 once his next word on its delivery, his "continue", has accepted it: S1
-to S553 stand, his own rulings of 2026.10.27 on complex numbers and
+to S557 stand, his own rulings of 2026.10.27 on complex numbers and
 quaternions, S265 to S278, the design of steps 22 to 24, and his choice
 of 2026.11.07, S383, among them. His rulings of 2026.11.03 and
 2026.11.04 on the flagged decisions are in the reviews they rule, each
@@ -227,7 +227,8 @@ rulings of 2026.11.27 at 10:05, each as recommended. His rulings 12 to
 15 of 2026.11.24 are in chunk 63's opening lines. Chunks 55 and 56 are
 on his main since 2026.11.24, and chunks 58 to 67 since 2026.11.25
 (<code>29c0e4f4</code>), and chunks 68 and 69 since 2026.11.27
-(<code>9ce681be</code>). S511 to S517 are chunk 69's, step 55 begun, the
+(<code>9ce681be</code>), and chunks 70 to 73 since 2026.11.29
+(<code>37afdd7f</code>). S511 to S517 are chunk 69's, step 55 begun, the
 double family's reduction by pi/2 and the wrapping of an angle into one
 turn; and S518 to S523 are chunk 70's, the double family's names without
 <code>_d_</code>, and a plan for the slow functions, as he asked on
@@ -247,13 +248,16 @@ Chunks 69's to 72's decisions still open stand by his "continue" of
 <code>_c</code> dropped as he ruled S536, one name for each function,
 its body chosen by the knob <code>D_CFG_MATH_LIBRARY</code> where it has
 two, which stand by his "continue" of 13:46 the same day, each as
-recommended. S554 to S557 are chunk 74's, every line of the module
+recommended; S554 to S557 are chunk 74's, every line of the module
 within 80 columns and the prose of two forms as one name with two
-bodies, cut on main after the module move of 2026.12.03. His word of
-2026.11.14 on the language's names, which kept them flat in
-<code>djinterp::math</code>, is S397's. Where a later decision changes
-an earlier one, the later one says so; the earlier one stays here as it
-was taken.</p>
+bodies, cut on main after the module move of 2026.12.03, which stand by
+his rulings of 2026.12.04 at 08:59, each as recommended. S558 to S562
+are chunk 75's, the wraps' hardest angles found by a search that leaves
+out no double, as he ruled S513, and the sine's and cosine's distances
+from the published searches. His word of 2026.11.14 on the language's
+names, which kept them flat in <code>djinterp::math</code>, is S397's.
+Where a later decision changes an earlier one, the later one says so;
+the earlier one stays here as it was taken.</p>
 <p>A decision names files and functions as they were when it was taken.
 Chunk 73 dropped <code>_c</code> (S547): an earlier decision's
 <code>d_math_exp_c_dbl</code> is ours,
@@ -292,7 +296,7 @@ review recommends, judged on accuracy and functionality, the best
 solution rather than the cheapest. A review ends "Taken" where the path
 taken is the one it recommends, or "Ruled" where the owner ruled it; it
 ends in a flag where the path taken is not the one it recommends, or has
-a significant drawback. The 28 flagged decisions, the outstanding ones,
+a significant drawback. The 27 flagged decisions, the outstanding ones,
 come first, in seven groups by what they concern, the most urgent first
 in each (section 1); then every decision, by record (section 2).</p>
 <p>The questions put to the owner before the S numbers began, M0 to M3,
@@ -302,14 +306,14 @@ the notes that followed it; his rulings on them are the roadmap's
 principles and items (<code>roadmap.html</code>). From chunk 34 on, each
 chunk's delivery brings this file, its own decisions added at the end.
 This file is made by
-<code>_handoffs/math98_chunk72_2026.11.28/tools/decisions_c73.py</code>.</p>
+<code>_handoffs/math98_chunk75_2026.12.04/tools/decisions_c75.py</code>.</p>
 <h2 id="1-outstanding-decisions">1. Outstanding decisions</h2>
-<p>The 28 flagged decisions: those whose review recommends what is not
+<p>The 27 flagged decisions: those whose review recommends what is not
 yet done, or names a significant drawback of what was. Each gives when
 it is due, by the roadmap's steps, its flag and its review's
 recommendation; the decision itself and its whole review are in its
 record's part of section 2. The groups and the steps are
-<code>decisions_outstanding_c74.md</code>'s, in chunk 74's record.</p>
+<code>decisions_outstanding_c75.md</code>'s, in chunk 75's record.</p>
 <h3 id="11-the-expression-language">1.1 The expression language</h3>
 <ul>
 <li>S190. When: before step 25 (4a): decided on 2026.11.06 with lane F,
@@ -496,27 +500,20 @@ due with them (S533, S553). Recommended: as taken. Taken. Not ruled
 2026.11.27 (20:05); his note asks whether to fix it for accuracy and
 what other libraries do: answered, and a fix proposed, in S532. Accepted
 2026.11.29 (07:46, his "continue"): as recommended, with S532.</li>
-<li>S513. When: ruled B on 2026.11.27: the search for the wraps' hardest
-angles, next, in chunk 75 (S553). The search, due in S533's chunk.
-Recommended: as taken; a proof by search if the owner wants one. Taken.
-Ruled 2026.11.27 (the owner's rulings of 20:05): B, against the
-recommendation: an exhaustive search for the hardest angle; planned in
-S533.</li>
 <li>S531. When: accepted 2026.11.29: the paths and the precision the
-caller's to choose, by knobs and at run time, after the search (S533,
-S553). Due with the reduction's options, after the search (S533, S553).
+caller's to choose, by knobs and at run time, next, in chunk 76 (S553).
+Due with the reduction's options, after the search (S533, S553).
 Recommended: as proposed, after the searches. Accepted 2026.11.29
 (07:46, his "continue"): as proposed.</li>
 <li>S532. When: accepted 2026.11.29: the reduction's precision the
 caller's, pair, triple or fixed point, with S531. Due with S531, after
 the search (S533, S553). Recommended: as proposed. Accepted 2026.11.29
 (07:46, his "continue"): as proposed.</li>
-<li>S533. When: accepted 2026.11.29: the search next, in chunk 75
-(S553), the options in 76, the Stumpff functions in 77. The search, due
-after the rewrap (S553). Recommended: as proposed. Accepted 2026.11.29
-(07:46, his "continue"): as proposed, the search in chunk 74, the
-options in 75, the Stumpff functions in 76; S553 proposes each one chunk
-later, the rewrap first.</li>
+<li>S561. When: when Lefèvre's lists for the sine on [2.57, 2^11) and
+the cosine on [1.57, 2^11) are to hand; minor. Minor: the runs of the
+sine on [2.57, 2^11) and the cosine on [1.57, 2^11) to be read from
+Lefèvre's lists. Recommended: as taken; the middle range's longest runs
+read when its lists are to hand.</li>
 </ul>
 <h2 id="2-every-decision-by-record">2. Every decision, by record</h2>
 <h3 id="s1-to-s3-slice-3-20261008">S1 to S3: slice 3, 2026.10.08</h3>
@@ -14559,8 +14556,9 @@ double; the other end of the turn, the same function; an exhaustive
 search, days of machine time. Recommended: as taken; a proof by search
 if the owner wants one. Taken. Ruled 2026.11.27 (the owner's rulings of
 20:05): B, against the recommendation: an exhaustive search for the
-hardest angle; planned in S533. <strong>Flag:</strong> the search, due
-in S533's chunk.</p>
+hardest angle; planned in S533. Done in chunk 75 (S558): the nearest
+angle 2^-116.99 from a midpoint, the fixed path's error 104 bits below
+it.</p>
 </blockquote>
 <p><strong>S514. <code>d_math_d_wrap_180(x)</code>, x's angle in degrees
 in (-180, 180]: the exact remainder by 360 (<code>remainder.h</code>'s,
@@ -14651,7 +14649,8 @@ at 1,400 bits, not by the code's method; constant expressions through
 each path. Against: 242 hard arguments from the binades the search
 covers, x from 2^40 to 2^54; the count, not the references, carries the
 fixed path's sufficiency. The alternative: random arguments alone.
-Recommended: as taken. Taken.</p>
+Recommended: as taken. Taken. Since chunk 75 the search carries it
+(S558), and the tests hold each binade's hardest angle (S560).</p>
 </blockquote>
 <p><strong>S517. The delivery: chunk 69's zip over the owner's main
 <code>527a9661</code> with chunk 68's zip laid first, as chunk 68 has
@@ -15036,7 +15035,10 @@ paths out of line. Against: the last phase's sufficiency rests on a
 count, as S513's does, not on a search of every double; 808 doubles of
 table. The alternatives: Lefèvre's worst cases, where published; one
 phase in triple-doubles; long double as before. Recommended: as taken; a
-search for the worst cases if the owner wants a proof. Taken.</p>
+search for the worst cases if the owner wants a proof. Taken. Corrected
+in chunk 75 (S561): its cases lie near a double; the published searches
+give 15 bits to spare, the middle range below 2^11 resting on lists not
+read.</p>
 </blockquote>
 <p><strong>S526. The plain double sin and cos are sin_c and cos_c, as
 the owner's ruling 12 allows once a function is within about twice the C
@@ -15150,7 +15152,7 @@ references made at 1,400 bits by mpmath, not by the code's method;
 constant expressions through each path. Against: 160 hard arguments from
 3,000,000; the count, not the references, carries the last phase's
 sufficiency. The alternative: random arguments alone. Recommended: as
-taken. Taken.</p>
+taken. Taken. Since chunk 75 the published searches carry it (S561).</p>
 </blockquote>
 <p><strong>S529. The tangent is not in this chunk: it follows the
 Stumpff functions, step 55's last (S522, S533), in S523's first group,
@@ -15301,8 +15303,7 @@ later. The alternatives: the Stumpff functions first; the search and the
 options together. Recommended: as proposed. Accepted 2026.11.29 (07:46,
 his "continue"): as proposed, the search in chunk 74, the options in 75,
 the Stumpff functions in 76; S553 proposes each one chunk later, the
-rewrap first. <strong>Flag:</strong> the search, due after the rewrap
-(S553).</p>
+rewrap first. Done in chunk 75 (S558 to S561).</p>
 </blockquote>
 <p><strong>S534. The names with the family last, as the owner's notes on
 decisions 90, 91 and 93 (S518, S519, S521) asked, in the tags he ruled
@@ -15985,7 +15986,8 @@ generator keeping its headers within 80 from now on. Against: 215 files
 changed at once, each a merge for a branch that touches them; 79 lines
 left, 37 include paths, 7 banners' paths and 35 in files the pass leaves
 alone. The alternatives: clang-format; the generated headers alone.
-Recommended: as taken. Taken.</p>
+Recommended: as taken. Taken. Ruled 2026.12.04 (08:59): A, as
+recommended.</p>
 </blockquote>
 <p><strong>S555. The prose of two forms written as one name with two
 bodies (S536, S547, S552). In the generator's text: each function "has
@@ -16012,7 +16014,8 @@ no name in the code is.</li>
 code does since chunk 73, one vocabulary for the core, the plain name
 for what a caller writes. Against: "the library body" names a body the
 knob may never call, under 0. The alternatives: "ours" and "the C
-library's"; the old words with a note. Recommended: as taken. Taken.</p>
+library's"; the old words with a note. Recommended: as taken. Taken.
+Ruled 2026.12.04 (08:59): A, as recommended.</p>
 </blockquote>
 <p><strong>S556. The knob headers' includes as main's headers have them
 since the module move, <code>"../config/c/cfg_mat.h"</code> and
@@ -16027,7 +16030,8 @@ one file where the move chose the shorter.</li>
 <blockquote>
 <p><strong>Review.</strong> Taken: for, <code>--check</code> holding on
 main again, and one spelling of each include. Against: none. The
-alternative: the longer path. Recommended: as taken. Taken.</p>
+alternative: the longer path. Recommended: as taken. Taken. Ruled
+2026.12.04 (08:59): A, as recommended.</p>
 </blockquote>
 <p><strong>S557. Each file chunk 74 changes revised 2026.12.03, the
 generator's banners and split parts with them; the zip cut on main after
@@ -16044,7 +16048,184 @@ needs no mapping.</p>
 <p><strong>Review.</strong> Taken: for, each file's date the day it
 changed, and the chunk cut on the main it was asked for, by the pass
 itself. Against: none. The alternative: chunk 73's work mapped through
-the move. Recommended: as taken. Taken.</p>
+the move. Recommended: as taken. Taken. Ruled 2026.12.04 (08:59): A, as
+recommended.</p>
+</blockquote>
+<h3 id="s558-to-s562-chunk-75-20261204">S558 to S562: chunk 75,
+2026.12.04</h3>
+<p>The record:
+<code>_handoffs/math98_chunk75_2026.12.04/README.md</code>.</p>
+<p>Chunk 75's decisions, S558 to S562: the wraps' hardest angles found
+by a search that leaves out no double, as the owner ruled decision 85
+(S513) B and S533 and S553 planned, and the sine's and cosine's
+distances from the published searches, each against its path's error.
+His rulings of 2026.12.04 at 08:59 accepted chunk 74's decisions, 126 to
+129, each as recommended. Nothing here rests on a decision still open.
+The chunk is cut on main after the module move with chunk 74's zip laid
+over it, as the window of 2026.12.07 is to leave it.</p>
+<p><strong>S558. The wraps' hardest angles found by a search that leaves
+out no double, as the owner ruled decision 85 (S513) B: of every angle
+either wrap rounds, pair of binades by pair of binades, the nearest a
+rounding midpoint is that of x = 0x1.b16df69b18624p+437, 2^-63.99 of an
+ulp from one, 2^-116.99 absolutely and 2^-116.73 relatively, and the
+fixed path's error, 6.6 units of 2^-224, 2^-221.28, lies 104 bits below
+it: the wraps round every finite x correctly, and the bound stands
+(<code>proofs/wrap_search.py</code>,
+<code>raw/wrap_cells.txt</code>).</strong> Every angle either wrap
+rounds is |A|, A = X - 2 pi N, X a positive double from 2^-60, N at
+least 1 and |A| below 2 pi, wrap_pi's below pi; each lies in one cell,
+x's binade E, the angle's binade F and its sign. Where E &gt;= F, X is a
+multiple of the angle's last place, so the angle's distance from a
+midpoint depends on N alone: a cell whose window of X is at least x's
+last place long holds every N of a run, and its least is a
+one-dimensional minimum, found by a lattice in two dimensions; a cell
+whose window is shorter holds an N only where 2 pi N lies near a
+multiple of x's last place, and its least is found by a lattice in
+three, the significands of X and of the midpoint, and N. Where E &lt; F,
+x below 2 pi - 4, the least is a residue's. Every angle below 2^-45 is
+listed, binade by binade, by a lattice in two dimensions. Each lattice
+is reduced by Cohen's integral LLL and every point of its box enumerated
+in rational arithmetic, the box growing until it holds a candidate; each
+candidate's distance is computed with 2 pi to 2,300 bits, as an interval
+that must decide. 54,961 pairs of binades hold an angle, x's binades -60
+to 1023; their 110,026 results, a cell's least for each sign and, in
+binade 1, below pi apart, took 80 seconds on two cores. The same x
+doubled and doubled again gives the same angle doubled, as hard. The
+double nearest a multiple of 2 pi is 0x1.6ac5b262ca1ffp+851, 2^-58.89
+from one: four times the reduction's worst case, 6381956970095103 2^797
+(S511). The pair path needs no proof: it rounds only where its interval
+decides.</p>
+<ul>
+<li>Alternative: a run over every double, as the sine's searches did:
+some 2^63 angles, weeks of machine time, for the same minima.</li>
+<li>Alternative: the count, as before: no proof, which the owner ruled
+against.</li>
+<li>Alternative: the fixed path shortened to what the hardest needs,
+some 2^-125: faster where the pair path declines, but no longer the
+reduction's triple S532 offers.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the owner's ruling carried out:
+every angle either wrap rounds shown correctly rounded, the hardest
+named and the bound's margin measured, 104 bits, by a method that runs
+over no double, each cell's least decided by intervals, and checked six
+ways (S559). Against: a proof by a program of some 800 lines, trusted as
+far as its checks go; the search is the record's, not the tree's. The
+alternatives: a run over every double; the count; the fixed path
+shortened. Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S559. The search checked six ways, apart from itself where it
+can be: run at 8 to 16 bits over some 60 binades and every angle of each
+listed (5,246,599 angles, every cell's least the same); each cell's
+hardest at 1,400 bits by mpmath, apart from the search's integers
+(110,026, none differs); chunk 69's 364 closest-vector findings against
+their cells (829 cells, none nearer than the cell's least, 237 at it);
+the regular cells of seven binades counted N by N (574 cells, each the
+same); every angle of the binades -45 to -42 listed and compared with
+the cells (8,176, each the same); and 200 cells searched again in 16
+parts of their x, each part its own lattice (each the same)
+(<code>proofs/run_all.sh</code>, <code>raw/wrap_brute.txt</code>,
+<code>raw/wrap_check1400.txt</code>,
+<code>raw/wrap_checks53.txt</code>).</strong> The 200: the 60 whose
+least lies farthest above what a uniform spread of their angles would
+give, and 140 at random. Some cells lie far above it: their angles lie
+on lines along which the distance hardly changes, some 2^-34 of an ulp a
+step, where a double's angle lies very near a double, so that a cell
+holds fewer independent distances; each searched again agrees. All of
+it, the search with it, runs in 4 minutes 47 seconds on two cores.</p>
+<ul>
+<li>Alternative: the search alone: its lattices unchecked at 53
+bits.</li>
+<li>Alternative: random arguments alone, as chunk 69's tests had: none
+comes near a hardest angle.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, every kind of cell checked by a
+means apart from the search: exhaustively at small widths, its results
+at 1,400 bits, its small cells against a full listing and in parts, its
+regular cells N by N, its findings against chunk 69's. Against: at 53
+bits no check runs over every double, which only a run over every double
+could. The alternatives: the search alone; random arguments.
+Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S560. The tests: <code>math_tests_wrap_refs.h</code>, new,
+made by <code>tools/refs_wrap_c75.py</code> at 1,400 bits: each binade's
+hardest angle, 1,084 of them, x of the angle's sign, and wrap_pi's
+nearest where that lies past pi, 652; 1,642 with an angle the pair path
+must decline. <code>t_circular.c</code> checks both wraps exactly the
+reference at each, the fixed path alone at each it takes, the pair path
+wherever it decides and declining where it must, and, from C++14, the
+hardest of all as a constant expression.</strong> The pair path decides
+645 of the wraps it may take there and the fixed path 2,765. C99 with
+gcc, C++14 with gcc and C++20 with clang pass it.</p>
+<ul>
+<li>Alternative: the hardest of all alone: one argument, the binades'
+range untested.</li>
+<li>Alternative: every cell's hardest: 110,026 arguments, some 220,000
+lines, past the module's 4,000-line files.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, each binade's hardest angle in
+the tests, both wraps and each path alone checked at it, the pair path
+shown to decline 1,642; a constant expression at the hardest of all.
+Against: 3,520 lines of references. The alternatives: the hardest alone;
+every cell's. Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S561. The sine's and cosine's distances in the proof, S525
+corrected: of the 29 cases the published searches' tables give, each
+computed at 1,400 bits (<code>proofs/sincos_hardest.py</code>), the
+longest run of like bits after the round bit is 88, Lefèvre and Muller's
+cosine of 0x1.8000000000009p-23, so every value of those searches lies
+at least 2^-90 of an ulp from a midpoint, 2^-143 relatively, and the
+last phase's error, 2^-158.14, lies 15 bits below. The cases S525 cites,
+the sine of 0x1.6ac5b262ca1ffp+849 and the cosine of p+850, lie near a
+double, hard for directed rounding alone, not 2^-122 from a midpoint;
+the nearest a midpoint of the 29 is the cosine of
+0x1.b7fe89bf86037p+917, 2^-115.75; and the 36 bits S525 gave were
+15.</strong> The tables read: Lefèvre and Muller's of 2000 for the sine
+on [2^-24, 2.57] and the cosine on [2^-25, 1.57], and Lefèvre, Ly and
+Zimmermann's of every binade from 2^10 (ARITH 33). Below 2^11 the rest
+is known, as Brisebarre, Hanrot, Muller and Zimmermann's survey of 2026
+reports, but its runs are not in those tables: there the margin rests on
+them, and a run past 102 would break it. <code>circular.h</code>'s last
+phase says so; it said the margin rested on a count.</p>
+<ul>
+<li>Alternative: the last phase lengthened for a wider margin: slower at
+every declined argument, for a margin the proof already gives.</li>
+<li>Alternative: S525's words left: a case near a double counted as near
+a midpoint, and a margin overstated.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, S525's error corrected, its
+cases near a double and its margin 15 bits rather than 36; every
+published case checked at 1,400 bits; the last phase shown sufficient
+wherever the tables reach. Against: the middle range below 2^11, from
+2.57 for the sine and from 1.57 for the cosine, rests on lists not read
+here. The alternatives: the last phase lengthened; S525's words left.
+Recommended: as taken; the middle range's longest runs read when its
+lists are to hand. <strong>Flag:</strong> minor: the runs of the sine on
+[2.57, 2^11) and the cosine on [1.57, 2^11) to be read from Lefèvre's
+lists.</p>
+</blockquote>
+<p><strong>S562. The changed files revised 2026.12.04; the zip cut on
+main <code>a3be66d2</code> with chunk 74's zip laid over it, for the
+window of 2026.12.09, as chunk 74 is to land on 2026.12.07; the search,
+its checks and its tables in the record, outside the tree.</strong> A
+cut that waits for Monday's main loses two days; a tool that takes
+minutes and its 110,026 lines are the record's, as chunk 69's search
+was.</p>
+<ul>
+<li>Alternative: the cut on Monday's main: the same files two days
+later.</li>
+<li>Alternative: the search in <code>scripts/</code>: a proof's tool
+among the build's, run by no build.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the chunk ready for the window
+of 2026.12.09 two days sooner, and the proof's tools beside its record.
+Against: a zip over a main that Monday's window must first make. The
+alternatives: the cut on Monday's main; the search in
+<code>scripts/</code>. Recommended: as taken. Taken.</p>
 </blockquote>
 </body>
 </html>

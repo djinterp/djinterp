@@ -2154,6 +2154,25 @@ files', the plain name, whatever body the knob gives it (S555). The
 generator writes the knob headers' includes as main's headers have them
 since the move, so that its <code>--check</code> holds again (S556).
 Every file it changes is revised 2026.12.03 (S557).</p>
+<p><strong>The wraps' hardest angles.</strong> Chunk 75 (S558 to S562),
+as the owner ruled decision 85 (S513) B. A search that leaves out no
+double finds, for each pair of binades - x's and its angle's - the angle
+nearest a rounding midpoint: the nearest of all is that of x =
+0x1.b16df69b18624p+437, 2^-116.99 from one, and the wraps' fixed path,
+within 6.6 units of 2^-224, lies 104 bits below it, so that
+<code>d_math_wrap_pi_dbl</code> and <code>d_math_wrap_two_pi_dbl</code>
+are proven correctly rounded at every finite x (S558). Where many
+doubles share a multiple of 2 pi, the angle's distance depends on the
+multiple alone, a one-dimensional minimum; where they do not, a lattice
+in three dimensions finds it; each result is checked at 1,400 bits, and
+the search against every angle of runs at 8 to 16 bits (S559).
+<code>math_tests_wrap_refs.h</code> holds each binade's hardest angle,
+1,736 arguments, which <code>t_circular.c</code> checks through each
+path (S560). The sine's and cosine's margin is the published searches':
+their longest run of like bits after the round bit, 88, leaves the last
+phase 15 bits to spare, not 36, the cases chunk 71 cited lying near a
+double rather than a midpoint (S561). Every file it changes is revised
+2026.12.04, its zip over main with chunk 74's laid over it (S562).</p>
 <p><strong>Decimal text.</strong> <code>decimal.h</code> reads a decimal
 number of any length as the nearest <code>float</code>,
 <code>double</code> or <code>long double</code>, ties to even, whatever
@@ -2760,6 +2779,11 @@ the rewrap next, as chunk 74</td>
 <td>chunk 74 cut on main after the module move ("continue", 19:48): the
 search, chunk 75, next</td>
 </tr>
+<tr class="odd">
+<td>2026.12.04</td>
+<td>chunk 75, the search ("Let's do chunk 75", 08:51); chunk 74's
+decisions as recommended (08:59): 126 to 129</td>
+</tr>
 </tbody>
 </table>
 <hr />
@@ -2827,14 +2851,14 @@ his main of 2026.11.26, <code>527a9661</code>, alone (S508), and chunk
 2026.11.27, each as cut; chunk 70's goes over that main (S522), and
 chunk 71's after chunk 70's (S530); chunks 70 to 73 landed in his main
 by 2026.11.29 (<code>37afdd7f</code>), and chunk 74's goes over his main
-of 2026.12.03, after the module move (<code>a3be66d2</code>, S557). From
-2026.11.18 the lane's notes and deliveries go out once a day. From
-2026.11.26 the module's documents are HTML pages in
-<code>docs/djinterp/modules/math/cpp/</code>, as the owner's rule on
-file kinds has them; the lane keeps their Markdown with its records and
-writes each page from it by pandoc and the tree's hyphen pass, as his
-conversion did, the pages of his main coming out byte for byte
-(S510).</p>
+of 2026.12.03, after the module move (<code>a3be66d2</code>, S557), and
+chunk 75's after chunk 74's (S562). From 2026.11.18 the lane's notes and
+deliveries go out once a day. From 2026.11.26 the module's documents are
+HTML pages in <code>docs/djinterp/modules/math/cpp/</code>, as the
+owner's rule on file kinds has them; the lane keeps their Markdown with
+its records and writes each page from it by pandoc and the tree's hyphen
+pass, as his conversion did, the pages of his main coming out byte for
+byte (S510).</p>
 <p>Outside <code>modules/math/cpp/</code>, <code>modules/math/c/</code>
 and their tests, this lane changed:</p>
 <ul>

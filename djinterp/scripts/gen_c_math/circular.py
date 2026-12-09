@@ -933,13 +933,15 @@ d_math_reduce_half_pi_dbl(
 // pi/2, c from -2 to 4 as the quadrant and r's sign give it: within 2^-100 of
 // the angle, relatively, and rounded where the interval that bound allows
 // rounds one way, as Ziv's method has it; where it does not, the fixed path:
-// (q + f) pi/2, its magnitude within 6.6 units of 2^-224 of the angle's, some
-// 2^-160.4 of the angle relatively, which no double's angle is known to come
-// near a rounding boundary by - of some 2^63 doubles, each might come some
-// 2^-116 near, by count (S513). NaN and the infinities give NaN. A constant
-// expression from C++14. Where double is evaluated wider than double, a 32-bit
-// x87, every x takes the fixed path, which is integer arithmetic and exact
-// conversions: the same bits, slower.
+// (q + f) pi/2, its magnitude within 6.6 units of 2^-224 of the angle's,
+// 2^-221.28, rounded once. No double's angle comes so near a rounding
+// boundary: a search that leaves out no double, cell by cell over the binades
+// of x and of the angle, finds the nearest at 0x1.b16df69b18624p+437, its
+// angle 2^-116.99 from a midpoint, 104 bits farther than the fixed path's
+// error (S558). NaN and the infinities give NaN. A constant expression from
+// C++14. Where double is evaluated wider than double, a 32-bit x87, every x
+// takes the fixed path, which is integer arithmetic and exact conversions:
+// the same bits, slower.
 
 // d_internal_math_wrap_fixed_dbl
 //   _x's angle by the fixed path: in [-pi, pi] (_upper false) or [0, 2 pi)
@@ -1423,9 +1425,11 @@ d_internal_math_sincos_first_dbl(
 // each term from the last by a product by t^2 and a division, truncated,
 // the positive and negative terms summed apart: within 32 units in all
 // (proofs/sincos_last.py). The least |r| at any x is 2^-60.89, so the
-// value is within 2^-158 of sin x or cos x, relatively; that no double's
-// sine or cosine lies so near a rounding midpoint rests on a count, as the
-// wraps' fixed path does (S513), not a proof.
+// value is within 2^-158 of sin x or cos x, relatively. No double's sine or
+// cosine lies so near a rounding midpoint: the published searches, which
+// cover every double, find no run past 88 like bits after the round bit,
+// so every value lies 2^-143 or more of itself from a midpoint, 15 bits past
+// that error (S561).
 
 // d_internal_math_sincos_series_dbl
 //   sin(_t) or, _cos true, cos(_t), in units of 2^-224, _t <= pi/4 2^224.
@@ -1699,13 +1703,13 @@ def circular():
         "and Hanek's past it, in columns of doubles (S511, S512, chunk 71), and in",
         "fixed point for a value the pair cannot round. wrap_pi and wrap_two_pi",
         "give x's angle in [-pi, pi] and in [0, 2 pi), correctly rounded at every",
-        "finite x (S513); wrap_180 and wrap_360 the same in degrees, the first",
-        "exact (S514). Every function is double arithmetic and integers alone - no",
-        "long double and no C library - and a constant expression from C++14, and",
-        "its results are the same bits wherever it compiles; where double is",
-        "evaluated wider than double, a 32-bit x87, the wraps take the fixed path,",
-        "which needs no exact double sum, and reduce_half_pi refuses to compile,",
-        "as exp_c does.",
+        "finite x, which a search that leaves out no double proves (S513, S558);",
+        "wrap_180 and wrap_360 the same in degrees, the first exact (S514). Every",
+        "function is double arithmetic and integers alone - no long double and no C",
+        "library - and a constant expression from C++14, and its results are the",
+        "same bits wherever it compiles; where double is evaluated wider than",
+        "double, a 32-bit x87, the wraps take the fixed path, which needs no exact",
+        "double sum, and reduce_half_pi refuses to compile, as exp_c does.",
         "  sin_c and cos_c are the double nearest sin x and cos x at every finite",
         "x, on that reduction: a first phase in pairs of doubles from a table,",
         "within 2^-67.28, and a last in fixed point where it cannot round (chunk",
@@ -1715,7 +1719,7 @@ def circular():
         "alone. The double sine and cosine are this header's, not elementary.h's:",
         "the reduction's headers include elementary.h.",
     ]
-    text = banner("circular.h", lines, "2026.11.27", "2026.12.03")
+    text = banner("circular.h", lines, "2026.11.27", "2026.12.04")
     text += "\n" + CIRCULAR_HEAD
     body = CIRCULAR_BODY + CIRCULAR_SINCOS
     for key, value in zip(("P1", "P2", "P3"), circ_near_parts()):

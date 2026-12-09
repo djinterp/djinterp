@@ -12,6 +12,11 @@
 *     and the pair path's wherever it decides; the pair path must decline
 *     each angle within 2^-100.5 of a midpoint (S513). How many each path
 *     decides is printed;
+*   - the same at each binade's hardest angle (math_tests_wrap_refs.h):
+*     for each binade of x, the argument whose angle lies nearest a
+*     rounding midpoint, which the search that leaves out no double found,
+*     and wrap_pi's nearest where that lies past pi, 1,736 in all, the pair
+*     path declining the 1,642 within 2^-100.5 (S558, S560);
 *   - reduce_half_pi's quadrant the reference's, and its pair within 2^-102
 *     of x less that many quarter turns, relatively (S512);
 *   - at a million random arguments below 2^40 and two hundred thousand over
@@ -57,7 +62,7 @@
 * path:      /tests/djinterp/modules/math/c/t_circular.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.27
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 // std
 #include <float.h>   // DBL_MAX, DBL_MIN, DBL_EPSILON
@@ -73,6 +78,7 @@
 #include "./math_tests_circular_refs.h"  // g_ref_circular_random ... _edges
 #include "./math_tests_random.h"         // d_tests_seed, d_tests_top ...
 #include "./math_tests_sincos_refs.h"    // g_ref_sincos_random ... _edges
+#include "./math_tests_wrap_refs.h"      // g_ref_wrap_hardest
 
 
 // the C library's exact remainder and fmod, called through volatile
@@ -280,6 +286,75 @@ d_tests_refs(void)
                   D_TESTS_COUNT(g_ref_circular_hard));
     d_tests_group("edge", g_ref_circular_edges,
                   D_TESTS_COUNT(g_ref_circular_edges));
+
+    return;
+}
+
+// d_tests_hardest
+//   math_tests_wrap_refs.h, each binade's hardest angle, which the search
+// that leaves out no double found (S558): both wraps exactly the reference,
+// the fixed path alone at every argument it takes, the pair path wherever
+// it decides, declining where the reference says it must. Prints how many
+// each path decides.
+static void
+d_tests_hardest(void)
+{
+    const size_t count = D_TESTS_COUNT(g_ref_wrap_hardest);
+    long         pair  = 0;
+    long         fixed = 0;
+    size_t       i     = 0;
+
+    for (i = 0; i < count; ++i)
+    {
+        const struct dj_tests_wrap_ref* r = &g_ref_wrap_hardest[i];
+        // stored, so that no compiler sees x and folds the work
+        volatile double x_v  = d_tests_value(&r->x);
+        const double    x    = x_v;
+        const double    p    = d_tests_value(&r->p);
+        const double    t    = d_tests_value(&r->t);
+        int             form = 0;
+
+        D_TESTS_EXPECT(d_tests_same_dbl(d_math_wrap_pi_dbl(x), p),
+                       "wrap_pi correctly rounded at a hardest angle", x);
+        D_TESTS_EXPECT(d_tests_same_dbl(d_math_wrap_two_pi_dbl(x), t),
+                       "wrap_two_pi correctly rounded at a hardest angle", x);
+
+        for (form = 0; form < 2; ++form)
+        {
+            const bool   upper = (form == 1);
+            const double want  = upper ? t : p;
+
+            if (!d_tests_fixed_takes(x, upper))
+            {
+                continue;
+            }
+
+            D_TESTS_EXPECT(d_tests_same_dbl(
+                               d_internal_math_wrap_fixed_dbl(x, upper), want),
+                           "the wraps' fixed path, at a hardest angle", x);
+#if !D_MATH_DBL_EVAL_WIDE
+            {
+                const struct dj_internal_math_wrap_result_dbl one =
+                    d_internal_math_wrap_pair_dbl(x, upper);
+
+                D_TESTS_EXPECT( (!one.decided) ||
+                                (d_tests_same_dbl(one.value, want)),
+                                "the wraps' pair path, where it decides", x);
+                D_TESTS_EXPECT( ((r->fixed & (upper ? 2 : 1)) == 0) ||
+                                (!one.decided),
+                                "the wraps' pair path declines an angle "
+                                "within 2^-100.5 of a midpoint", x);
+                ++(*(one.decided ? &pair : &fixed));
+            }
+#else
+            ++fixed;
+#endif  // !D_MATH_DBL_EVAL_WIDE
+        }
+    }
+
+    printf("double: the wraps at %lu hardest angles, each binade's; of the "
+           "wraps the fixed path takes, the pair path decides %ld, the "
+           "fixed path %ld\n", (unsigned long)count, pair, fixed);
 
     return;
 }
@@ -716,12 +791,15 @@ d_tests_sincos_specials(void)
 #if ( defined(__cplusplus) &&                                                 \
       (__cplusplus >= 201402L) )
 // the wraps as constant expressions: by the pair path, by the far pair
-// path, by the fixed path (a hard argument, which the pair path declines),
-// and in degrees
-static constexpr double g_cwrap_pair  = d_math_wrap_pi_dbl(1000.0);
-static constexpr double g_cwrap_far   = d_math_wrap_two_pi_dbl(-1.0e22);
-static constexpr double g_cwrap_hard  =
+// path, by the fixed path (a hard argument, which the pair path declines,
+// and the hardest angle of all, 0x1.b16df69b18624p+437's, S558), and in
+// degrees
+static constexpr double g_cwrap_pair    = d_math_wrap_pi_dbl(1000.0);
+static constexpr double g_cwrap_far     = d_math_wrap_two_pi_dbl(-1.0e22);
+static constexpr double g_cwrap_hard    =
     d_math_wrap_pi_dbl(1297464926182694.5);
+static constexpr double g_cwrap_hardest =
+    d_math_wrap_two_pi_dbl(6.008784808096727e+131);
 static constexpr double g_cwrap_180   = d_math_wrap_180_dbl(-5400.5);
 static constexpr double g_cwrap_360   = d_math_wrap_360_dbl(-1.0e-300);
 
@@ -790,6 +868,7 @@ d_tests_constant_evaluation(void)
     volatile double pair = 1000.0;
     volatile double far  = -1.0e22;
     volatile double hard = 1297464926182694.5;
+    volatile double most = 6.008784808096727e+131;
     volatile double deg  = -5400.5;
     volatile double tiny = -1.0e-300;
     volatile double v[6] = { 0.5, -10.0, 20000000.0, 1.0e300,
@@ -801,6 +880,8 @@ d_tests_constant_evaluation(void)
                                       d_math_wrap_two_pi_dbl(far))) &&
                     (d_tests_same_dbl(g_cwrap_hard,
                                       d_math_wrap_pi_dbl(hard))) &&
+                    (d_tests_same_dbl(g_cwrap_hardest,
+                                      d_math_wrap_two_pi_dbl(most))) &&
                     (d_tests_same_dbl(g_cwrap_180, d_math_wrap_180_dbl(deg))) &&
                     (d_tests_same_dbl(g_cwrap_360, d_math_wrap_360_dbl(tiny))),
                     "constant evaluation agrees with the run time: the "
@@ -851,6 +932,7 @@ main(void)
            "first phase not checked\n");
 #endif  // D_MATH_DBL_EVAL_WIDE
     d_tests_refs();
+    d_tests_hardest();
     d_tests_wraps_random(1000000L, 40.0);
     d_tests_wraps_random(200000L, 1023.99);
 #if !D_MATH_DBL_EVAL_WIDE
