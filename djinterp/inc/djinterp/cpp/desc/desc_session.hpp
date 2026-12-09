@@ -4,7 +4,7 @@
 *   desc in C++: sessions, what they read, the receivers they offer it to,
 * and what those say back.
 *
-*   DSession owns a desc session for a language - a C pack, or a C++
+*   DSession owns a desc session for a language - a C one, or a C++
 * DLanguage whose hooks are its own; DSessionView is the same operations
 * without the ownership, which is what a receiver is handed. A session, a
 * receiver, a lexicon and a language are DObjects (desc_object.hpp), with a
@@ -72,6 +72,13 @@ TABLE OF CONTENTS
 3.  SESSIONS
     --------
     1.  DSessionView
+         1.  Words and grammar
+         2.  Reading
+         3.  Offering
+         4.  Writing
+         5.  Running a text
+         6.  Ties
+         7.  Terms
     2.  DSession
     3.  DPack
 4.  LAMBDAS (C++11)
@@ -80,7 +87,8 @@ TABLE OF CONTENTS
     2.  DSessionView::run_with
 5.  THE C BOUNDARY
     --------------
-    1.  desc_accept, desc_put (internal)
+    1.  d_internal_desc_cpp_accept (internal)
+    2.  d_internal_desc_cpp_put (internal)
 */
 
 #ifndef DJINTERP_DESC_SESSION_HPP
@@ -115,7 +123,8 @@ NS_DESC
 
 class DSessionView;
 
-// 1.1
+// 1.1    DReport
+//------------------------------------------------------------------------------
 // DReport
 //   class: what reading a sentence came to - its status, its readings best
 // first, what reading saw of how it was written, and when nothing read it,
@@ -141,7 +150,10 @@ public:
         return static_cast<DStatus::value>(m_report.status);
     }
 
-    bool ok() const D_NOEXCEPT { return (m_report.status == D_DESC_OK); }
+    bool ok() const D_NOEXCEPT
+    {
+        return (m_report.status == D_DESC_OK);
+    }
 
     // count, found, reading, penalty, left_out, construction
     //   functions: the readings kept (best first, by cost) and found; one of
@@ -166,7 +178,8 @@ public:
     ) const D_NOEXCEPT
     {
         return (_index < count())
-                   ? DTerm(m_session, m_report.readings[_index].meaning)
+                   ? DTerm(m_session,
+                           m_report.readings[_index].meaning)
                    : DTerm();
     }
 
@@ -193,8 +206,8 @@ public:
     {
         return (_index < count())
                    ? std::string(::d_desc_symbol_text(
-                                     m_session,
-                                     m_report.readings[_index].name))
+                       m_session,
+                       m_report.readings[_index].name))
                    : std::string();
     }
 
@@ -218,7 +231,10 @@ public:
         return static_cast<std::size_t>(m_report.tied);
     }
 
-    unsigned parted() const D_NOEXCEPT { return m_report.parted; }
+    unsigned parted() const D_NOEXCEPT
+    {
+        return m_report.parted;
+    }
 
     // part_count, parts
     //   functions: a reading's parts - each construction and list that read
@@ -250,10 +266,25 @@ public:
     // reading taken said back as it would be written, where it saw past a
     // slip ("(I read that as: I am ready.)"; "" for none; L22 A); and where
     // reading stopped, a byte of the sentence.
-    std::string message() const    { return m_report.message; }
-    std::string suggestion() const { return m_report.suggestion; }
-    std::string ignored() const    { return m_report.ignored; }
-    std::string read_as() const    { return m_report.read_as; }
+    std::string message() const
+    {
+        return m_report.message;
+    }
+
+    std::string suggestion() const
+    {
+        return m_report.suggestion;
+    }
+
+    std::string ignored() const
+    {
+        return m_report.ignored;
+    }
+
+    std::string read_as() const
+    {
+        return m_report.read_as;
+    }
 
     std::size_t
     stop() const D_NOEXCEPT
@@ -270,10 +301,20 @@ public:
         return m_report.seen;
     }
 
-    const std::string& text() const D_NOEXCEPT { return m_text; }
+    const std::string& text() const D_NOEXCEPT
+    {
+        return m_text;
+    }
 
-    ::dj_desc_report&         core() D_NOEXCEPT       { return m_report; }
-    const ::dj_desc_report&   core() const D_NOEXCEPT { return m_report; }
+    ::dj_desc_report& core() D_NOEXCEPT
+    {
+        return m_report;
+    }
+
+    const ::dj_desc_report& core() const D_NOEXCEPT
+    {
+        return m_report;
+    }
 
 private:
     friend class DSessionView;
@@ -283,7 +324,8 @@ private:
     const ::dj_desc*   m_session;
 };
 
-// 1.2
+// 1.2    DReply
+//------------------------------------------------------------------------------
 // DReply
 //   class: what a receiver says back - the terms to write, in order - or,
 // when it refuses, why, and the part of the reading it refused. A receiver
@@ -297,8 +339,8 @@ public:
     {}
 
     DReply(
-        const ::dj_desc*         _session,
-        const ::dj_desc_reply&   _reply
+        const ::dj_desc*       _session,
+        const ::dj_desc_reply& _reply
     ) D_NOEXCEPT
         : m_reply(_reply),
           m_session(_session)
@@ -312,7 +354,8 @@ public:
         const DTerm& _term
     ) D_NOEXCEPT
     {
-        if ( (!_term.valid()) || (m_reply.count >= D_DESC_REPLY_TERMS) )
+        if ( (!_term.valid()) ||
+             (m_reply.count >= D_DESC_REPLY_TERMS) )
         {
             return false;
         }
@@ -339,7 +382,8 @@ public:
             size = sizeof(m_reply.why) - 1u;
         }
 
-        _why.copy(m_reply.why, size);
+        _why.copy(m_reply.why,
+                  size);
         m_reply.why[size] = '\0';
         m_reply.about     = _about.core();
 
@@ -360,16 +404,31 @@ public:
         std::size_t _index
     ) const D_NOEXCEPT
     {
-        return (_index < count()) ? DTerm(m_session, m_reply.say[_index])
+        return (_index < count()) ? DTerm(m_session,
+                                          m_reply.say[_index])
                                   : DTerm();
     }
 
-    std::string why() const { return m_reply.why; }
+    std::string why() const
+    {
+        return m_reply.why;
+    }
 
-    DTerm about() const D_NOEXCEPT { return DTerm(m_session, m_reply.about); }
+    DTerm about() const D_NOEXCEPT
+    {
+        return DTerm(m_session,
+                     m_reply.about);
+    }
 
-    ::dj_desc_reply&         core() D_NOEXCEPT       { return m_reply; }
-    const ::dj_desc_reply&   core() const D_NOEXCEPT { return m_reply; }
+    ::dj_desc_reply& core() D_NOEXCEPT
+    {
+        return m_reply;
+    }
+
+    const ::dj_desc_reply& core() const D_NOEXCEPT
+    {
+        return m_reply;
+    }
 
 private:
     ::dj_desc_reply    m_reply;
@@ -381,19 +440,24 @@ private:
 // 2.  WHERE IT GOES
 //==============================================================================
 
-// 2.1
+// 2.1    DPut
+//------------------------------------------------------------------------------
 // DPut
 //   class: where run puts each line it writes. put returns false to stop
 // the run.
 class DPut
 {
 public:
-    virtual ~DPut() {}
+    virtual ~DPut()
+    {}
 
-    virtual bool put(const std::string& _line) = 0;
+    virtual bool put(
+        const std::string& _line
+    ) = 0;
 };
 
-// 2.2
+// 2.2    DLines
+//------------------------------------------------------------------------------
 // DLines
 //   class: a DPut that keeps every line.
 class DLines : public DPut
@@ -442,7 +506,12 @@ public:
         return out;
     }
 
-    void clear() { m_lines.clear(); }
+    void clear()
+    {
+        m_lines.clear();
+
+        return;
+    }
 
 private:
     std::vector<std::string> m_lines;
@@ -469,7 +538,8 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// 2.3
+// 2.3    DReceiver
+//------------------------------------------------------------------------------
 // DReceiver
 //   class: a receiver written in C++. A derived class implements accept;
 // the session calls it through a C receiver this object holds (core()),
@@ -498,7 +568,8 @@ public:
         m_receiver.domain  = m_domain.empty() ? D_NULLPTR : m_domain.c_str();
     }
 
-    virtual ~DReceiver() {}
+    virtual ~DReceiver()
+    {}
 
 #if (D_MOVE_ENABLED == 1)
     DReceiver(
@@ -525,12 +596,26 @@ public:
         DReply&       _reply
     )
     {
-        return static_cast<int>(accept(_session, _meaning, _dry, _reply));
+        return static_cast<int>(accept(_session,
+                                       _meaning,
+                                       _dry,
+                                       _reply));
     }
 
-    const std::string&          name() const D_NOEXCEPT { return m_name; }
-    const std::string&          domain() const D_NOEXCEPT { return m_domain; }
-    const ::dj_desc_receiver&   core() const D_NOEXCEPT { return m_receiver; }
+    const std::string& name() const D_NOEXCEPT
+    {
+        return m_name;
+    }
+
+    const std::string& domain() const D_NOEXCEPT
+    {
+        return m_domain;
+    }
+
+    const ::dj_desc_receiver& core() const D_NOEXCEPT
+    {
+        return m_receiver;
+    }
 
     std::string
     summary() const D_OVERRIDE
@@ -563,7 +648,8 @@ private:
 // 3.  SESSIONS
 //==============================================================================
 
-// 3.1
+// 3.1    DSessionView
+//------------------------------------------------------------------------------
 // DSessionView
 //   class: a desc session's operations, over a session it does not own.
 // A view of no session (one DSession could not make) is not open, and
@@ -577,17 +663,21 @@ public:
         : m_session(_session)
     {}
 
-    bool is_open() const D_NOEXCEPT { return (m_session != D_NULLPTR); }
+    bool is_open() const D_NOEXCEPT
+    {
+        return (m_session != D_NULLPTR);
+    }
 
     // language
-    //   function: the session's language pack, or none.
+    //   function: the session's language, or none.
     const ::dj_desc_language*
     language() const D_NOEXCEPT
     {
         return ::d_desc_language(m_session);
     }
 
-    // 3.1.1  Words and grammar
+    // 3.1.1
+    // Words and grammar
     // use
     //   function: reads through a lexicon, above those used before it; it
     // must outlive the session. 0, or DStatus::bad_argument (another
@@ -597,7 +687,8 @@ public:
         const DLexicon& _lexicon
     ) D_NOEXCEPT
     {
-        return ::d_desc_use(m_session, _lexicon.core());
+        return ::d_desc_use(m_session,
+                            _lexicon.core());
     }
 
     int
@@ -605,7 +696,8 @@ public:
         const ::dj_desc_lexicon* _lexicon
     ) D_NOEXCEPT
     {
-        return ::d_desc_use(m_session, _lexicon);
+        return ::d_desc_use(m_session,
+                            _lexicon);
     }
 
     // unuse
@@ -616,7 +708,8 @@ public:
         const DLexicon& _lexicon
     ) D_NOEXCEPT
     {
-        return ::d_desc_unuse(m_session, _lexicon.core());
+        return ::d_desc_unuse(m_session,
+                              _lexicon.core());
     }
 
     // define
@@ -633,7 +726,9 @@ public:
 
         why[0] = '\0';
         line   = ::d_desc_lexicon_load(::d_desc_words(m_session),
-                                       _words.data(), _words.size(), why,
+                                       _words.data(),
+                                       _words.size(),
+                                       why,
                                        sizeof(why));
 
         if (_why != D_NULLPTR)
@@ -657,8 +752,11 @@ public:
         int  line;
 
         why[0] = '\0';
-        line   = ::d_desc_grammar(m_session, _constructions.data(),
-                                  _constructions.size(), why, sizeof(why));
+        line   = ::d_desc_grammar(m_session,
+                                  _constructions.data(),
+                                  _constructions.size(),
+                                  why,
+                                  sizeof(why));
 
         if (_why != D_NULLPTR)
         {
@@ -690,7 +788,9 @@ public:
         int  status;
 
         why[0] = '\0';
-        status = ::d_desc_check(m_session, why, sizeof(why));
+        status = ::d_desc_check(m_session,
+                                why,
+                                sizeof(why));
 
         if (_why != D_NULLPTR)
         {
@@ -700,7 +800,8 @@ public:
         return static_cast<DStatus::value>(status);
     }
 
-    // 3.1.2  Reading
+    // 3.1.2
+    // Reading
     // read
     //   function: reads one sentence. The report holds its status; its
     // terms last until the session's next reading.
@@ -711,7 +812,8 @@ public:
     {
         DReport report;
 
-        read(_sentence, report);
+        read(_sentence,
+             report);
 
         return report;
     }
@@ -727,9 +829,10 @@ public:
         _report.m_text    = _sentence;
         _report.m_session = m_session;
 
-        return static_cast<DStatus::value>(
-                   ::d_desc_read(m_session, _report.m_text.data(),
-                                 _report.m_text.size(), &_report.m_report));
+        return static_cast<DStatus::value>(::d_desc_read(m_session,
+                                                         _report.m_text.data(),
+                                                         _report.m_text.size(),
+                                                         &_report.m_report));
     }
 
     // heard
@@ -744,7 +847,8 @@ public:
         return (seen != D_NULLPTR) ? *seen : none;
     }
 
-    // 3.1.3  Offering
+    // 3.1.3
+    // Offering
     // offer
     //   function: offers a report's readings to a receiver, and tells it the
     // one it accepts. The report's status says what came of it (ok,
@@ -752,17 +856,21 @@ public:
     // not_mine); the reply is what the receiver said.
     DReply
     offer(
-        DReport&                    _report,
-        const ::dj_desc_receiver&   _receiver
+        DReport&                  _report,
+        const ::dj_desc_receiver& _receiver
     )
     {
         ::dj_desc_reply reply = ::dj_desc_reply();
 
-        (void)::d_desc_offer(m_session, _report.m_text.data(),
-                             _report.m_text.size(), &_receiver,
-                             &_report.m_report, &reply);
+        (void)::d_desc_offer(m_session,
+                             _report.m_text.data(),
+                             _report.m_text.size(),
+                             &_receiver,
+                             &_report.m_report,
+                             &reply);
 
-        return DReply(m_session, reply);
+        return DReply(m_session,
+                      reply);
     }
 
     DReply
@@ -771,10 +879,12 @@ public:
         DReceiver& _receiver
     )
     {
-        return offer(_report, _receiver.core());
+        return offer(_report,
+                     _receiver.core());
     }
 
-    // 3.1.4  Writing
+    // 3.1.4
+    // Writing
     // say
     //   function: a term in words, in a style (the default when none); ""
     // when no construction says it.
@@ -783,7 +893,8 @@ public:
         const DTerm& _term
     )
     {
-        return say(_term, DStyle());
+        return say(_term,
+                   DStyle());
     }
 
     std::string
@@ -797,22 +908,27 @@ public:
         return internal::whole_text(say_it);
     }
 
-    // 3.1.5  Running a text
+    // 3.1.5
+    // Running a text
     // run
     //   function: reads every sentence of a text, offers each to the
     // receiver, and puts each line of each reply, refusal and suggestion,
     // written in the style. Returns the number of sentences not accepted.
     int
     run(
-        const std::string&          _text,
-        const ::dj_desc_receiver&   _receiver,
-        const DStyle&               _style,
-        DPut&                       _put
+        const std::string&        _text,
+        const ::dj_desc_receiver& _receiver,
+        const DStyle&             _style,
+        DPut&                     _put
     )
     {
-        return ::d_desc_converse(m_session, _text.data(), _text.size(),
-                                 &_receiver, &_style.core(),
-                                 &internal::d_internal_desc_cpp_put, &_put);
+        return ::d_desc_converse(m_session,
+                                 _text.data(),
+                                 _text.size(),
+                                 &_receiver,
+                                 &_style.core(),
+                                 &internal::d_internal_desc_cpp_put,
+                                 &_put);
     }
 
     int
@@ -823,23 +939,30 @@ public:
         DPut&              _put
     )
     {
-        return run(_text, _receiver.core(), _style, _put);
+        return run(_text,
+                   _receiver.core(),
+                   _style,
+                   _put);
     }
 
     // run
     //   function: as run, adding each line to _lines.
     int
     run(
-        const std::string&          _text,
-        const ::dj_desc_receiver&   _receiver,
-        const DStyle&               _style,
-        std::vector<std::string>&   _lines
+        const std::string&        _text,
+        const ::dj_desc_receiver& _receiver,
+        const DStyle&             _style,
+        std::vector<std::string>& _lines
     )
     {
         DLines lines;
-        int    failed = run(_text, _receiver, _style, lines);
+        int    failed = run(_text,
+                            _receiver,
+                            _style,
+                            lines);
 
-        _lines.insert(_lines.end(), lines.lines().begin(),
+        _lines.insert(_lines.end(),
+                      lines.lines().begin(),
                       lines.lines().end());
 
         return failed;
@@ -853,7 +976,10 @@ public:
         std::vector<std::string>& _lines
     )
     {
-        return run(_text, _receiver.core(), _style, _lines);
+        return run(_text,
+                   _receiver.core(),
+                   _style,
+                   _lines);
     }
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
@@ -865,7 +991,8 @@ public:
                  Put&&              _put);
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 
-    // 3.1.6  Ties
+    // 3.1.6
+    // Ties
     // ties, set_ties
     //   functions: what the session does with readings that mean different
     // things at the best cost (desc_session.h, 3.7); and sets it, from
@@ -886,18 +1013,22 @@ public:
         const ::dj_desc_ties& _ties
     ) D_NOEXCEPT
     {
-        return ::d_desc_set_ties(m_session, &_ties);
+        return ::d_desc_set_ties(m_session,
+                                 &_ties);
     }
 
     int
     set_ties(
-        unsigned            _accept,
-        unsigned            _offer,
-        const std::string&  _rules
+        unsigned           _accept,
+        unsigned           _offer,
+        const std::string& _rules
     ) D_NOEXCEPT
     {
-        return ::d_desc_set_ties_text(m_session, _accept, _offer,
-                                      _rules.data(), _rules.size());
+        return ::d_desc_set_ties_text(m_session,
+                                      _accept,
+                                      _offer,
+                                      _rules.data(),
+                                      _rules.size());
     }
 
     // reader, set_reader
@@ -918,10 +1049,12 @@ public:
         unsigned _reader
     ) D_NOEXCEPT
     {
-        return ::d_desc_set_reader(m_session, _reader);
+        return ::d_desc_set_reader(m_session,
+                                   _reader);
     }
 
-    // 3.1.7  Terms
+    // 3.1.7
+    // Terms
     // symbol, integer, number, text, list, term, keep
     //   functions: a term made in the session's scratch, which lasts until
     // the next reading (empty when the scratch is spent); term reads one
@@ -932,7 +1065,9 @@ public:
         const char* _name
     ) D_NOEXCEPT
     {
-        return DTerm(m_session, ::d_desc_term_symbol(m_session, _name));
+        return DTerm(m_session,
+                     ::d_desc_term_symbol(m_session,
+                                          _name));
     }
 
     DTerm
@@ -940,7 +1075,9 @@ public:
         int64_t _value
     ) D_NOEXCEPT
     {
-        return DTerm(m_session, ::d_desc_term_integer(m_session, _value));
+        return DTerm(m_session,
+                     ::d_desc_term_integer(m_session,
+                                           _value));
     }
 
     DTerm
@@ -948,7 +1085,9 @@ public:
         const ::dj_desc_number& _value
     ) D_NOEXCEPT
     {
-        return DTerm(m_session, ::d_desc_term_number(m_session, &_value));
+        return DTerm(m_session,
+                     ::d_desc_term_number(m_session,
+                                          &_value));
     }
 
     DTerm
@@ -956,8 +1095,10 @@ public:
         const std::string& _words
     ) D_NOEXCEPT
     {
-        return DTerm(m_session, ::d_desc_term_text(m_session, _words.data(),
-                                                   _words.size()));
+        return DTerm(m_session,
+                     ::d_desc_term_text(m_session,
+                                        _words.data(),
+                                        _words.size()));
     }
 
     DTerm
@@ -974,10 +1115,10 @@ public:
             items[i] = _items[i].core();
         }
 
-        return DTerm(m_session, ::d_desc_term_list(
-                                    m_session,
-                                    (_count != 0u) ? &items[0] : D_NULLPTR,
-                                    _count));
+        return DTerm(m_session,
+                     ::d_desc_term_list(m_session,
+                                        (_count != 0u) ? &items[0] : D_NULLPTR,
+                                        _count));
     }
 
     DTerm
@@ -985,7 +1126,8 @@ public:
         const std::vector<DTerm>& _items
     )
     {
-        return list(_items.empty() ? D_NULLPTR : &_items[0], _items.size());
+        return list(_items.empty() ? D_NULLPTR : &_items[0],
+                    _items.size());
     }
 
     DTerm
@@ -993,9 +1135,10 @@ public:
         const std::string& _expression
     ) D_NOEXCEPT
     {
-        return DTerm(m_session, ::d_desc_term_read(m_session,
-                                                   _expression.data(),
-                                                   _expression.size()));
+        return DTerm(m_session,
+                     ::d_desc_term_read(m_session,
+                                        _expression.data(),
+                                        _expression.size()));
     }
 
     DTerm
@@ -1003,8 +1146,9 @@ public:
         const DTerm& _term
     ) D_NOEXCEPT
     {
-        return DTerm(m_session, ::d_desc_term_keep(m_session,
-                                                   _term.core()));
+        return DTerm(m_session,
+                     ::d_desc_term_keep(m_session,
+                                        _term.core()));
     }
 
     // scope
@@ -1018,7 +1162,8 @@ public:
     ) D_NOEXCEPT
     {
         return DTerm(m_session,
-                     ::d_desc_scope_meaning(m_session, _meaning.core(),
+                     ::d_desc_scope_meaning(m_session,
+                                            _meaning.core(),
                                             _domain.empty()
                                                 ? D_NULLPTR
                                                 : _domain.c_str()));
@@ -1031,10 +1176,14 @@ public:
         uint32_t _symbol
     ) const
     {
-        return std::string(::d_desc_symbol_text(m_session, _symbol));
+        return std::string(::d_desc_symbol_text(m_session,
+                                                _symbol));
     }
 
-    ::dj_desc* core() const D_NOEXCEPT { return m_session; }
+    ::dj_desc* core() const D_NOEXCEPT
+    {
+        return m_session;
+    }
 
 protected:
     ::dj_desc* m_session;
@@ -1054,16 +1203,21 @@ private:
             std::size_t _capacity
         ) const
         {
-            return ::d_desc_say(session, term, style, _out, _capacity);
+            return ::d_desc_say(session,
+                                term,
+                                style,
+                                _out,
+                                _capacity);
         }
     };
 };
 
-// 3.2
+// 3.2    DSession
+//------------------------------------------------------------------------------
 // DSession
-//   class: a desc session, which it owns and frees, for a language pack,
-// with the pack's core lexicon and grammar loaded. One that could not be
-// made (a fault of the pack, or no memory) is not open. Lexicons it uses
+//   class: a desc session, which it owns and frees, for a language, with
+// the language's core lexicon and grammar loaded. One that could not be
+// made (a fault of the language, or no memory) is not open. Lexicons it uses
 // must outlive it. Not copyable; movable from C++11.
 class DSession : public DObject,
                  public DSessionView
@@ -1125,7 +1279,11 @@ public:
         return *this;
     }
 
-    explicit operator bool() const D_NOEXCEPT { return is_open(); }
+    explicit operator bool() const D_NOEXCEPT
+    {
+        return is_open();
+    }
+
 #endif  // D_MOVE_ENABLED
 
 private:
@@ -1134,7 +1292,8 @@ private:
 };
 
 
-// 3.3
+// 3.3    DPack
+//------------------------------------------------------------------------------
 // DPack
 //   class: a pack a session holds while this lives (desc_pack.h): loaded
 // from its text when made, and unloaded when destroyed. One the session
@@ -1161,10 +1320,14 @@ public:
         char why[D_DESC_REPORT_TEXT];
 
         why[0]   = '\0';
-        m_status = static_cast<DStatus::value>(
-                       ::d_desc_pack_load(m_session, _text.data(),
-                                          _text.size(), _flags, _limits,
-                                          &m_pack, why, sizeof(why)));
+        m_status = static_cast<DStatus::value>(::d_desc_pack_load(m_session,
+                                                                  _text.data(),
+                                                                  _text.size(),
+                                                                  _flags,
+                                                                  _limits,
+                                                                  &m_pack,
+                                                                  why,
+                                                                  sizeof(why)));
         m_why    = why;
     }
 
@@ -1172,13 +1335,25 @@ public:
     {
         if (m_pack != D_NULLPTR)
         {
-            (void)::d_desc_pack_unload(m_session, m_pack);
+            (void)::d_desc_pack_unload(m_session,
+                                       m_pack);
         }
     }
 
-    bool is_loaded() const D_NOEXCEPT { return (m_pack != D_NULLPTR); }
-    DStatus::value status() const D_NOEXCEPT { return m_status; }
-    const std::string& why() const D_NOEXCEPT { return m_why; }
+    bool is_loaded() const D_NOEXCEPT
+    {
+        return (m_pack != D_NULLPTR);
+    }
+
+    DStatus::value status() const D_NOEXCEPT
+    {
+        return m_status;
+    }
+
+    const std::string& why() const D_NOEXCEPT
+    {
+        return m_why;
+    }
 
     // name, version, receiver, trusted
     //   functions: what its header says ("" and 0 when not loaded); and
@@ -1217,12 +1392,16 @@ public:
         const std::string& _key
     ) const
     {
-        const char* message = ::d_desc_pack_say(m_pack, _key.c_str());
+        const char* message = ::d_desc_pack_say(m_pack,
+                                                _key.c_str());
 
         return (message != D_NULLPTR) ? std::string(message) : std::string();
     }
 
-    ::dj_desc_pack* core() const D_NOEXCEPT { return m_pack; }
+    ::dj_desc_pack* core() const D_NOEXCEPT
+    {
+        return m_pack;
+    }
 
     std::string
     summary() const D_OVERRIDE
@@ -1253,7 +1432,8 @@ public:
         {
             if (m_pack != D_NULLPTR)
             {
-                (void)::d_desc_pack_unload(m_session, m_pack);
+                (void)::d_desc_pack_unload(m_session,
+                                           m_pack);
             }
 
             m_session     = _other.m_session;
@@ -1335,7 +1515,8 @@ NS_INTERNAL
             const std::string& _line
         ) D_OVERRIDE
         {
-            return call_put<Put>::call(m_put, _line);
+            return call_put<Put>::call(m_put,
+                                       _line);
         }
 
     private:
@@ -1344,7 +1525,8 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// 4.1
+// 4.1    DReceiverFn
+//------------------------------------------------------------------------------
 // DReceiverFn
 //   class: a receiver whose accept is a callable, taking (DSessionView&,
 // const DTerm&, bool dry, DReply&) and returning DStatus::value.
@@ -1371,7 +1553,10 @@ protected:
         DReply&       _reply
     ) D_OVERRIDE
     {
-        return m_accept(_session, _meaning, _dry, _reply);
+        return m_accept(_session,
+                        _meaning,
+                        _dry,
+                        _reply);
     }
 
 private:
@@ -1390,7 +1575,8 @@ make_receiver(
     return DReceiverFn<Accept>(_name, std::move(_accept));
 }
 
-// 4.2
+// 4.2    DSessionView::run_with
+//------------------------------------------------------------------------------
 // DSessionView::run_with
 //   function: run, putting each line to a callable taking the line (and
 // returning false to stop, or nothing).
@@ -1406,7 +1592,10 @@ DSessionView::run_with(
 {
     internal::put_fn<typename std::remove_reference<Put>::type> put(_put);
 
-    return run(_text, _receiver, _style, put);
+    return run(_text,
+               _receiver,
+               _style,
+               put);
 }
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
@@ -1416,60 +1605,82 @@ DSessionView::run_with(
 // 5.  THE C BOUNDARY
 //==============================================================================
 
+// 5.1    d_internal_desc_cpp_accept (internal)
+//------------------------------------------------------------------------------
 NS_INTERNAL
 
     extern "C"
     {
-        // 5.1
         // d_internal_desc_cpp_accept
         //   function: a DReceiver as a C receiver: its reply copied in and
         // out, and an exception it throws turned into a refusal, so that
         // none reaches desc's C frames.
         inline int
         d_internal_desc_cpp_accept(
-            void*                   _context,
-            ::dj_desc*              _session,
-            const ::dj_desc_term*   _meaning,
-            int                     _dry,
-            ::dj_desc_reply*        _reply
+            void*                 _context,
+            ::dj_desc*            _session,
+            const ::dj_desc_term* _meaning,
+            int                   _dry,
+            ::dj_desc_reply*      _reply
         )
         {
             DReceiver*   receiver = static_cast<DReceiver*>(_context);
             DSessionView session(_session);
-            DReply       reply(_session, *_reply);
+            DReply       reply(_session,
+                               *_reply);
             int          status;
 
 #if D_ENV_CPP98_HAS_EXCEPTION
             try
             {
-                status = receiver->answer(session, DTerm(_session, _meaning),
-                                          (_dry != 0), reply);
+                status = receiver->answer(session,
+                                          DTerm(_session,
+                                                _meaning),
+                                          (_dry != 0),
+                                          reply);
             }
             catch (...)
             {
                 const ::dj_desc_language* language =
                     ::d_desc_language(_session);
+                const char* const* messages = (language != D_NULLPTR)
+                                                  ? language->messages
+                                                  : D_NULLPTR;
+                const char* failed = "The receiver stopped on an error.";
 
-                reply  = DReply(_session, ::dj_desc_reply());
-                status = static_cast<int>(reply.refuse(
-                             ( (language != D_NULLPTR) &&
-                               (language->messages != D_NULLPTR) &&
-                               (language->messages[D_DESC_MESSAGE_FAILED] !=
-                                D_NULLPTR) )
-                                 ? language->messages[D_DESC_MESSAGE_FAILED]
-                                 : "The receiver stopped on an error."));
+                // the language's own words for it, when it has them
+                if ( (messages != D_NULLPTR) &&
+                     (messages[D_DESC_MESSAGE_FAILED] != D_NULLPTR) )
+                {
+                    failed = messages[D_DESC_MESSAGE_FAILED];
+                }
+
+                reply  = DReply(_session,
+                                ::dj_desc_reply());
+                status = static_cast<int>(reply.refuse(failed));
             }
 #else
-            status = receiver->answer(session, DTerm(_session, _meaning),
-                                      (_dry != 0), reply);
+            status = receiver->answer(session,
+                                      DTerm(_session,
+                                            _meaning),
+                                      (_dry != 0),
+                                      reply);
 #endif  // D_ENV_CPP98_HAS_EXCEPTION
 
             *_reply = reply.core();
 
             return status;
         }
+    }
 
-        // 5.2
+NS_END  // internal
+
+// 5.2    d_internal_desc_cpp_put (internal)
+//------------------------------------------------------------------------------
+NS_INTERNAL
+
+    extern "C"
+    {
         // d_internal_desc_cpp_put
         //   function: a DPut as run's C put; an exception it throws stops the
         // run.
@@ -1485,14 +1696,16 @@ NS_INTERNAL
 #if D_ENV_CPP98_HAS_EXCEPTION
             try
             {
-                return put->put(std::string(_text, _size)) ? 0 : 1;
+                return put->put(std::string(_text,
+                                            _size)) ? 0 : 1;
             }
             catch (...)
             {
                 return 1;
             }
 #else
-            return put->put(std::string(_text, _size)) ? 0 : 1;
+            return put->put(std::string(_text,
+                                        _size)) ? 0 : 1;
 #endif  // D_ENV_CPP98_HAS_EXCEPTION
         }
     }

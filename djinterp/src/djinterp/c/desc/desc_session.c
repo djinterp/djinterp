@@ -969,8 +969,9 @@ d_internal_desc_evidence(
 
 /**
  * @brief What reading expected where it stopped, after _out's text: each word
- *        quoted as the pack quotes one, each slot by its pack's name ("a
- *        noun"), the last after the pack's "or" and its serial comma.
+ *        quoted as the language quotes one, each slot by its language's name
+ *        ("a noun"), the last after the language's "or" and its serial
+ *        comma.
  *
  * @param[in]     _session   the session.
  * @param[in]     _chart     the chart, with what was expected where it stopped.

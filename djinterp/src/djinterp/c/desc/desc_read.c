@@ -406,7 +406,8 @@ d_internal_desc_class(
 
 /**
  * @brief Keeps what was expected at the furthest token reading reached: a word
- *        the pattern says, or what a slot takes, by its pack's name ("a noun").
+ *        the pattern says, or what a slot takes, by its language's name ("a
+ *        noun").
  *
  * @note A word the lexicon has as a determiner, a preposition or a conjunction
  *       is kept as that ("a determiner", not 'the', 'a', 'every' ...), and when

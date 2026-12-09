@@ -30,7 +30,7 @@
 * path:      /inc/djinterp/cpp/container/stack/min_stack_desc.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.11.25
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 
 /*
@@ -61,7 +61,8 @@ NS_DESC
 // 1.  THE STACK
 //==============================================================================
 
-// 1.1
+// 1.1    DMinStackDesc
+//------------------------------------------------------------------------------
 // DMinStackDesc
 //   class: a stack of numbers and the receiver that speaks for it. One that
 // could not be made (its words did not load, or no memory) is not open; its
@@ -111,10 +112,17 @@ public:
         return *this;
     }
 
-    explicit operator bool() const D_NOEXCEPT { return is_open(); }
+    explicit operator bool() const D_NOEXCEPT
+    {
+        return is_open();
+    }
+
 #endif  // D_MOVE_ENABLED
 
-    bool is_open() const D_NOEXCEPT { return (m_stack != D_NULLPTR); }
+    bool is_open() const D_NOEXCEPT
+    {
+        return (m_stack != D_NULLPTR);
+    }
 
     // receiver
     //   function: the receiver to offer readings to; one that accepts
@@ -159,7 +167,8 @@ public:
     DTerm
     describe() D_NOEXCEPT
     {
-        return DTerm(m_session, ::d_min_stack_desc_describe(m_stack));
+        return DTerm(m_session,
+                     ::d_min_stack_desc_describe(m_stack));
     }
 
     // stack, core
@@ -171,7 +180,10 @@ public:
         return ::d_min_stack_desc_stack(m_stack);
     }
 
-    ::dj_min_stack_desc* core() D_NOEXCEPT { return m_stack; }
+    ::dj_min_stack_desc* core() D_NOEXCEPT
+    {
+        return m_stack;
+    }
 
 private:
     D_DELETED_FN(DMinStackDesc(const DMinStackDesc&))

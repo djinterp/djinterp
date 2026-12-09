@@ -33,7 +33,7 @@
 * path:      /inc/djinterp/cpp/desc/desc_lexicon.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.11.25
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 
 /*
@@ -87,7 +87,10 @@ NS_INTERNAL
             std::size_t _capacity
         ) const
         {
-            return ::d_desc_lexicon_form(lexicon, entry, form, _out,
+            return ::d_desc_lexicon_form(lexicon,
+                                         entry,
+                                         form,
+                                         _out,
                                          _capacity);
         }
     };
@@ -104,7 +107,9 @@ NS_INTERNAL
             std::size_t _capacity
         ) const
         {
-            return ::d_desc_lexicon_write(lexicon, _out, _capacity);
+            return ::d_desc_lexicon_write(lexicon,
+                                          _out,
+                                          _capacity);
         }
     };
 
@@ -120,7 +125,8 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// 1.1
+// 1.1    DEntry
+//------------------------------------------------------------------------------
 // DEntry
 //   class: a view of a word in its lexicon, valid while the lexicon lasts
 // and the word is not replaced. An empty DEntry is a word not found.
@@ -133,14 +139,17 @@ public:
     {}
 
     DEntry(
-        const ::dj_desc_lexicon*   _lexicon,
-        const ::dj_desc_entry*     _entry
+        const ::dj_desc_lexicon* _lexicon,
+        const ::dj_desc_entry*   _entry
     ) D_NOEXCEPT
         : m_lexicon(_lexicon),
           m_entry(_entry)
     {}
 
-    bool valid() const D_NOEXCEPT { return (m_entry != D_NULLPTR); }
+    bool valid() const D_NOEXCEPT
+    {
+        return (m_entry != D_NULLPTR);
+    }
 
     // lemma, sense, domain, gloss
     //   functions: the word's texts ("" where it has none).
@@ -202,7 +211,10 @@ public:
         return valid() ? internal::whole_text(writer) : std::string();
     }
 
-    const ::dj_desc_entry* core() const D_NOEXCEPT { return m_entry; }
+    const ::dj_desc_entry* core() const D_NOEXCEPT
+    {
+        return m_entry;
+    }
 
 private:
     const ::dj_desc_lexicon*   m_lexicon;
@@ -214,7 +226,8 @@ private:
 // 2.  LEXICONS
 //==============================================================================
 
-// 2.1
+// 2.1    DPolicy
+//------------------------------------------------------------------------------
 // DPolicy
 //   struct: what an add or a merge does with a word a lexicon already has,
 // desc_lexicon.h's D_DESC_POLICY_* by name.
@@ -228,7 +241,8 @@ struct DPolicy
     };
 };
 
-// 2.2
+// 2.2    DLexicon
+//------------------------------------------------------------------------------
 // DLexicon
 //   class: a lexicon, which it owns and frees. One that could not be made
 // (no memory) is not open, and every operation on it fails or finds nothing.
@@ -241,8 +255,8 @@ class DLexicon : public DObject
 public:
     // an empty lexicon of a language, by name
     DLexicon(
-        const ::dj_desc_language&   _language,
-        const char*                 _name
+        const ::dj_desc_language& _language,
+        const char*               _name
     ) D_NOEXCEPT
         : DObject(),
           m_lexicon(::d_desc_lexicon_new(&_language, _name))
@@ -286,10 +300,17 @@ public:
         return *this;
     }
 
-    explicit operator bool() const D_NOEXCEPT { return is_open(); }
+    explicit operator bool() const D_NOEXCEPT
+    {
+        return is_open();
+    }
+
 #endif  // D_MOVE_ENABLED
 
-    bool is_open() const D_NOEXCEPT { return (m_lexicon != D_NULLPTR); }
+    bool is_open() const D_NOEXCEPT
+    {
+        return (m_lexicon != D_NULLPTR);
+    }
 
     // load
     //   function: adds a .lex text's words. Returns 0, or the first bad
@@ -304,8 +325,11 @@ public:
         int  line;
 
         why[0] = '\0';
-        line   = ::d_desc_lexicon_load(m_lexicon, _text.data(),
-                                       _text.size(), why, sizeof(why));
+        line   = ::d_desc_lexicon_load(m_lexicon,
+                                       _text.data(),
+                                       _text.size(),
+                                       why,
+                                       sizeof(why));
 
         if (_why != D_NULLPTR)
         {
@@ -320,11 +344,12 @@ public:
     // -1 a bad word or no memory.
     int
     add(
-        const ::dj_desc_entry&   _entry,
-        DPolicy::value           _policy = DPolicy::keep
+        const ::dj_desc_entry& _entry,
+        DPolicy::value         _policy = DPolicy::keep
     ) D_NOEXCEPT
     {
-        return ::d_desc_lexicon_add(m_lexicon, &_entry,
+        return ::d_desc_lexicon_add(m_lexicon,
+                                    &_entry,
                                     static_cast<unsigned>(_policy));
     }
 
@@ -339,7 +364,8 @@ public:
         DPolicy::value  _policy = DPolicy::keep
     ) D_NOEXCEPT
     {
-        return ::d_desc_lexicon_merge(m_lexicon, _from.m_lexicon,
+        return ::d_desc_lexicon_merge(m_lexicon,
+                                      _from.m_lexicon,
                                       static_cast<unsigned>(_policy));
     }
 
@@ -349,7 +375,9 @@ public:
         const char*     _domain
     ) D_NOEXCEPT
     {
-        return ::d_desc_lexicon_split(m_lexicon, _from.m_lexicon, _domain);
+        return ::d_desc_lexicon_split(m_lexicon,
+                                      _from.m_lexicon,
+                                      _domain);
     }
 
     // count, name, entry, find
@@ -373,7 +401,9 @@ public:
         std::size_t _index
     ) const D_NOEXCEPT
     {
-        return DEntry(m_lexicon, ::d_desc_lexicon_entry(m_lexicon, _index));
+        return DEntry(m_lexicon,
+                      ::d_desc_lexicon_entry(m_lexicon,
+                                             _index));
     }
 
     DEntry
@@ -383,7 +413,9 @@ public:
     ) const D_NOEXCEPT
     {
         return DEntry(m_lexicon,
-                      ::d_desc_lexicon_find(m_lexicon, _lemma, _category));
+                      ::d_desc_lexicon_find(m_lexicon,
+                                            _lemma,
+                                            _category));
     }
 
     // write, hash
@@ -406,12 +438,17 @@ public:
     // source
     //   function: has the lexicon read a source's live words after its own;
     // the source must outlive the lexicon's use of it (section 3).
-    inline void source(const DSource& _source) D_NOEXCEPT;
+    inline void source(
+        const DSource& _source
+    ) D_NOEXCEPT;
 
     void
     no_source() D_NOEXCEPT
     {
-        ::d_desc_lexicon_source(m_lexicon, D_NULLPTR);
+        ::d_desc_lexicon_source(m_lexicon,
+                                D_NULLPTR);
+
+        return;
     }
 
     std::string
@@ -420,8 +457,15 @@ public:
         return std::string(class_name()) + " " + name();
     }
 
-    ::dj_desc_lexicon*         core() D_NOEXCEPT       { return m_lexicon; }
-    const ::dj_desc_lexicon*   core() const D_NOEXCEPT { return m_lexicon; }
+    ::dj_desc_lexicon* core() D_NOEXCEPT
+    {
+        return m_lexicon;
+    }
+
+    const ::dj_desc_lexicon* core() const D_NOEXCEPT
+    {
+        return m_lexicon;
+    }
 
 private:
     D_DELETED_FN(DLexicon(const DLexicon&))
@@ -439,13 +483,20 @@ NS_INTERNAL
 
     extern "C"
     {
-        inline const ::dj_desc_entry* d_internal_desc_cpp_source_entry(
-            void* _context, std::size_t _index);
+        // d_internal_desc_cpp_source_entry
+        //   function: declared here for DSource's constructor; defined in
+        // 3.2.
+        inline const ::dj_desc_entry*
+        d_internal_desc_cpp_source_entry(
+            void*       _context,
+            std::size_t _index
+        );
     }
 
 NS_END  // internal
 
-// 3.1
+// 3.1    DSource
+//------------------------------------------------------------------------------
 // DSource
 //   class: words a lexicon reads from something as it stands - a module's
 // names, a folder's files - as dj_desc_source. A derived class gives its
@@ -464,13 +515,19 @@ public:
         m_source.entry   = &internal::d_internal_desc_cpp_source_entry;
     }
 
-    virtual ~DSource() {}
+    virtual ~DSource()
+    {}
 
     // entry
     //   function: the source's entry at an index, or NULL past its last.
-    virtual const ::dj_desc_entry* entry(std::size_t _index) const = 0;
+    virtual const ::dj_desc_entry* entry(
+        std::size_t _index
+    ) const = 0;
 
-    const ::dj_desc_source& core() const D_NOEXCEPT { return m_source; }
+    const ::dj_desc_source& core() const D_NOEXCEPT
+    {
+        return m_source;
+    }
 
 private:
     ::dj_desc_source m_source;
@@ -481,14 +538,18 @@ DLexicon::source(
     const DSource& _source
 ) D_NOEXCEPT
 {
-    ::d_desc_lexicon_source(m_lexicon, &_source.core());
+    ::d_desc_lexicon_source(m_lexicon,
+                            &_source.core());
+
+    return;
 }
 
+// 3.2    d_internal_desc_cpp_source_entry (internal)
+//------------------------------------------------------------------------------
 NS_INTERNAL
 
     extern "C"
     {
-        // 3.2
         // d_internal_desc_cpp_source_entry
         //   function: a DSource as a C source; an exception it throws is no
         // entry.

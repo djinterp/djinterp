@@ -26,7 +26,7 @@ and writes, for the languages it finds,
                                              dimension's place, each
                                              language's word
   inc/djinterp/cpp/desc/desc_layout.hpp  the same, as types
-  src/djinterp/c/desc/desc_<tag>_data.c  a language's pack, whole
+  src/djinterp/c/desc/desc_<tag>_data.c  a language, whole
   inc/djinterp/cpp/desc/desc_<tag>_grammar.hpp
                                              its constructions, as handles
   and each module's data (MODULES below).
@@ -206,7 +206,7 @@ def read_dims(path):
 
 
 def read_language(folder, dims):
-    """language.def: the pack, as a dict."""
+    """language.def: the language, as a dict."""
     path = os.path.join(folder, "language.def")
     lang = {"forms": [], "features": {}, "hooks": {}, "ordinals": [],
             "contractions": [],
@@ -901,10 +901,10 @@ def write_pack_c(t, lang, dims, placed, words, rules, lists, messages, lex,
             [n + ".def" for n in sorted(lists)] + \
             ["messages.msg", "core.lex", "core.gram"]
     lines = [banner(out_path, [
-        "desc's %s pack, whole: its profile, its feature layout, its "
+        "desc's %s, whole: its profile, its feature layout, its "
         "forms and the rules that make them, the tables its functions read, "
         "its messages, and its core lexicon and grammar, as lines; and the "
-        "pack itself, d_desc_%s, which names the functions that hold what "
+        "language itself, d_desc_%s, which names the functions that hold what "
         "tables cannot (desc_%s.c)." % (lang["name"], t, t),
         generated(res + "/ (" + ", ".join(files) + ")")]),
         '#include "./desc_%s_data.h"  // corresponding header' % t,
@@ -1018,7 +1018,7 @@ def write_pack_c(t, lang, dims, placed, words, rules, lists, messages, lex,
                        else "NULL"),
               "    %s_lexicon," % p,
               "    %s_grammar," % p,
-              "    NULL  // a C pack's; a C++ language's object (DLanguage)",
+              "    NULL  // none in C; a C++ language's object (DLanguage)",
               "};", "", "#endif  // " + knob, ""]
     return out_path, "\n".join(lines)
 

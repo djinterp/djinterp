@@ -168,7 +168,8 @@ d_desc_form_features(
 
 /**
  * @brief Whether an entry has a form: its lemma; one it lists; one its
- *        language's rules make for its category (or its pack's own hook may).
+ *        language's rules make for its category (or its language's own hook
+ *        may).
  *        An auxiliary has only those it lists: be's "am", which do has not.
  *
  * @param[in] _language  the language: its hook and its rules.

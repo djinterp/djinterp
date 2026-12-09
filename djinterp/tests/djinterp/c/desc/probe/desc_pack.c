@@ -28,28 +28,41 @@
 #include "djinterp/c/desc/desc_session.h"   // sessions, packs
 #include "djinterp/c/desc/desc_en.h"        // English
 
-// a file's bytes, NUL-ended, in malloc's memory; NULL when unreadable
+/**
+ * @brief A file's bytes, NUL-ended, in malloc's memory.
+ *
+ * @param[in]  _path  the file's path.
+ * @param[out] _size  its size in bytes.
+ * @return the bytes, for free; `NULL` when the file cannot be read.
+ */
 static char*
 read_file(
     const char* _path,
     size_t*     _size
 )
 {
-    FILE*  f = fopen(_path, "rb");
-    char*  text;
-    long   n;
+    FILE*  f = fopen(_path,
+                     "rb");
 
     if (f == NULL)
     {
         return NULL;
     }
 
-    (void)fseek(f, 0L, SEEK_END);
-    n = ftell(f);
-    (void)fseek(f, 0L, SEEK_SET);
-    text = (n >= 0L) ? (char*)malloc((size_t)n + 1u) : NULL;
+    (void)fseek(f,
+                0L,
+                SEEK_END);
+    const long n = ftell(f);
+    (void)fseek(f,
+                0L,
+                SEEK_SET);
+    char* text = (n >= 0L) ? (char*)malloc((size_t)n + 1u) : NULL;
 
-    if ( (text != NULL) && (fread(text, 1u, (size_t)n, f) != (size_t)n) )
+    if ( (text != NULL) &&
+         (fread(text,
+                1u,
+                (size_t)n,
+                f) != (size_t)n) )
     {
         free(text);
         text = NULL;
@@ -66,7 +79,15 @@ read_file(
     return text;
 }
 
-// text added to a growing buffer; 0, or -1 with no memory
+/**
+ * @brief Adds text to a growing buffer.
+ *
+ * @param[in,out] _buffer  the buffer, in malloc's memory; moved as it grows.
+ * @param[in,out] _size    its size in bytes.
+ * @param[in]     _text    the text.
+ * @param[in]     _n       its size in bytes.
+ * @return 0, or -1 with no memory.
+ */
 static int
 add(
     char**      _buffer,
@@ -75,14 +96,17 @@ add(
     size_t      _n
 )
 {
-    char* grown = (char*)realloc(*_buffer, *_size + _n + 1u);
+    char* grown = (char*)realloc(*_buffer,
+                                 *_size + _n + 1u);
 
     if (grown == NULL)
     {
         return -1;
     }
 
-    memcpy(grown + *_size, _text, _n);
+    memcpy(grown + *_size,
+           _text,
+           _n);
     *_size         += _n;
     grown[*_size]   = '\0';
     *_buffer        = grown;
@@ -109,7 +133,8 @@ carried(
     };
     const char*   at = _source;
     const char*   end;
-    const char*   slash = strrchr(_path, '/');
+    const char*   slash = strrchr(_path,
+                                  '/');
     char          path[1024];
     char*         out = NULL;
     char*         part;
@@ -121,17 +146,25 @@ carried(
 
     while (*at != '\0')
     {
-        end = strchr(at, '\n');
+        end = strchr(at,
+                     '\n');
         end = (end != NULL) ? end + 1 : at + strlen(at);
 
-        for (i = 0; (parts[i] != NULL) &&
-                    (strncmp(at, parts[i], strlen(parts[i])) != 0); ++i)
+        for (i = 0;
+             (parts[i] != NULL) &&
+             (strncmp(at,
+                      parts[i],
+                      strlen(parts[i])) != 0);
+             ++i)
         {
         }
 
         if (parts[i] == NULL)
         {
-            if (add(&out, _size, at, (size_t)(end - at)) != 0)
+            if (add(&out,
+                    _size,
+                    at,
+                    (size_t)(end - at)) != 0)
             {
                 return NULL;
             }
@@ -143,23 +176,43 @@ carried(
         k = strlen(parts[i]);
         n = (size_t)(end - at) - k;
 
-        while ( (n != 0u) && ( (at[k + n - 1] == '\n') ||
-                               (at[k + n - 1] == ' ') ) )
+        while ( (n != 0u) &&
+                ( (at[k + n - 1] == '\n') ||
+                  (at[k + n - 1] == ' ') ) )
         {
             --n;
         }
 
-        snprintf(path, sizeof(path), "%.*s%.*s",
-                 (slash != NULL) ? (int)(slash - _path + 1) : 0, _path,
-                 (int)n, at + k);
-        part = read_file(path, &n);
+        snprintf(path,
+                 sizeof(path),
+                 "%.*s%.*s",
+                 (slash != NULL) ? (int)(slash - _path + 1) : 0,
+                 _path,
+                 (int)n,
+                 at + k);
+        part = read_file(path,
+                         &n);
 
-        if ( (part == NULL) || (add(&out, _size, "== ", 3u) != 0) ||
-             (add(&out, _size, parts[i], k - 1u) != 0) ||
-             (add(&out, _size, "\n", 1u) != 0) ||
-             (add(&out, _size, part, n) != 0) )
+        if ( (part == NULL) ||
+             (add(&out,
+                  _size,
+                  "== ",
+                  3u) != 0) ||
+             (add(&out,
+                  _size,
+                  parts[i],
+                  k - 1u) != 0) ||
+             (add(&out,
+                  _size,
+                  "\n",
+                  1u) != 0) ||
+             (add(&out,
+                  _size,
+                  part,
+                  n) != 0) )
         {
-            printf("  cannot read %s\n", path);
+            printf("  cannot read %s\n",
+                   path);
             free(part);
             free(out);
 
@@ -186,25 +239,30 @@ stamp(
     uint64_t    _digest
 )
 {
-    char          line[40];
-    const char*   old = strstr(_source, "\nchecked ");
-    const char*   ir  = strstr(_source, "\nir ");
-    const char*   cut;
-    const char*   rest;
-    FILE*         f;
+    char          line[40] = { 0 };
+    const char*   old = strstr(_source,
+                               "\nchecked ");
+    const char*   ir  = strstr(_source,
+                               "\nir ");
+    const char*   cut = NULL;
+    const char*   rest = NULL;
 
-    snprintf(line, sizeof(line), "checked %016llx\n",
+    snprintf(line,
+             sizeof(line),
+             "checked %016llx\n",
              (unsigned long long)_digest);
 
     if (old != NULL)
     {
         cut  = old + 1;
-        rest = strchr(cut, '\n');
+        rest = strchr(cut,
+                      '\n');
         rest = (rest != NULL) ? rest + 1 : cut + strlen(cut);
     }
     else if (ir != NULL)
     {
-        cut  = strchr(ir + 1, '\n');
+        cut  = strchr(ir + 1,
+                      '\n');
         cut  = (cut != NULL) ? cut + 1 : ir + strlen(ir);
         rest = cut;
     }
@@ -213,28 +271,44 @@ stamp(
         return -1;
     }
 
-    f = fopen(_path, "wb");
+    FILE* f = fopen(_path,
+                    "wb");
 
     if (f == NULL)
     {
         return -1;
     }
 
-    (void)fwrite(_source, 1u, (size_t)(cut - _source), f);
-    (void)fwrite(line, 1u, strlen(line), f);
-    (void)fwrite(rest, 1u, strlen(rest), f);
+    (void)fwrite(_source,
+                 1u,
+                 (size_t)(cut - _source),
+                 f);
+    (void)fwrite(line,
+                 1u,
+                 strlen(line),
+                 f);
+    (void)fwrite(rest,
+                 1u,
+                 strlen(rest),
+                 f);
     fclose(f);
 
     return 0;
 }
 
-// the digest a pack's checked line names, or 0 for none
+/**
+ * @brief The digest a pack's checked line names.
+ *
+ * @param[in] _source  the pack's text.
+ * @return the digest, or 0 for none.
+ */
 static uint64_t
 checked_of(
     const char* _source
 )
 {
-    const char*   at = strstr(_source, "\nchecked ");
+    const char*   at = strstr(_source,
+                              "\nchecked ");
     uint64_t      digest = 0;
 
     if (at == NULL)
@@ -242,8 +316,12 @@ checked_of(
         return 0;
     }
 
-    for (at += 9; ( (*at >= '0') && (*at <= '9') ) ||
-                  ( (*at >= 'a') && (*at <= 'f') ); ++at)
+    for (at += 9;
+         ( (*at >= '0') &&
+           (*at <= '9') ) ||
+         ( (*at >= 'a') &&
+           (*at <= 'f') );
+         ++at)
     {
         digest = (digest << 4) |
                  (uint64_t)( (*at <= '9') ? (*at - '0') : (*at - 'a' + 10) );
@@ -252,69 +330,93 @@ checked_of(
     return digest;
 }
 
-// one pack checked, and stamped if asked: 0 passes, 1 fails, 2 unreadable
+/**
+ * @brief One pack checked, and stamped if asked.
+ *
+ * @param[in] _path   the pack's path.
+ * @param[in] _stamp  nonzero to write the stamp.
+ * @return 0 when it passes, 1 when it fails, 2 when it cannot be read.
+ */
 static int
 one(
     const char* _path,
     int         _stamp
 )
 {
-    struct dj_desc*        session;
     struct dj_desc_pack*   pack = NULL;
-    char                   why[1024];
-    char*                  source;
-    char*                  text;
+    char                   why[1024] = { 0 };
     size_t                 size = 0;
-    uint64_t               digest;
-    int                    status;
 
-    source = read_file(_path, &size);
-    text   = (source != NULL) ? carried(_path, source, &size) : NULL;
+    char* source = read_file(_path,
+                             &size);
+    char* text = (source != NULL) ? carried(_path,
+                                            source,
+                                            &size) : NULL;
 
     if (text == NULL)
     {
-        printf("%s: cannot be read\n", _path);
+        printf("%s: cannot be read\n",
+               _path);
         free(source);
 
         return 2;
     }
 
-    session = d_desc_new(&d_desc_en);
-    status  = (session != NULL)
-                  ? d_desc_pack_load(session, text, size, 0u, NULL, &pack,
-                                     why, sizeof(why))
-                  : D_DESC_NO_MEMORY;
+    struct dj_desc* session = d_desc_new(&d_desc_en);
+    int status = (session != NULL)
+                     ? d_desc_pack_load(session,
+                                        text,
+                                        size,
+                                        0u,
+                                        NULL,
+                                        &pack,
+                                        why,
+                                        sizeof(why))
+                     : D_DESC_NO_MEMORY;
 
     if (status == D_DESC_OK)
     {
-        status = d_desc_check(session, why, sizeof(why));
+        status = d_desc_check(session,
+                              why,
+                              sizeof(why));
     }
 
-    digest = (status == D_DESC_OK) ? d_desc_digest(session) : 0u;
+    const uint64_t digest = (status == D_DESC_OK) ? d_desc_digest(session) : 0u;
 
     if (status != D_DESC_OK)
     {
-        printf("%s: FAIL (%d): %s\n", _path, status, why);
+        printf("%s: FAIL (%d): %s\n",
+               _path,
+               status,
+               why);
     }
-    else if (_stamp && (digest != checked_of(source)))
+    else if (_stamp &&
+             (digest != checked_of(source)))
     {
-        status = (stamp(_path, source, digest) == 0) ? D_DESC_OK : -1;
-        printf("%s: %s %016llx\n", _path, (status == D_DESC_OK)
-                                              ? "pass; stamped"
-                                              : "pass; NOT stamped",
+        status = (stamp(_path,
+                        source,
+                        digest) == 0) ? D_DESC_OK : -1;
+        printf("%s: %s %016llx\n",
+               _path,
+               (status == D_DESC_OK)
+                   ? "pass; stamped"
+                   : "pass; NOT stamped",
                (unsigned long long)digest);
     }
     else if (digest != checked_of(source))
     {
         printf("%s: FAIL: its checked line names %016llx; the set it makes "
-               "is %016llx (desc_pack --stamp)\n", _path,
+               "is %016llx (desc_pack --stamp)\n",
+               _path,
                (unsigned long long)checked_of(source),
                (unsigned long long)digest);
         status = D_DESC_REFUSED;
     }
     else
     {
-        printf("%s: pass, %s %016llx\n", _path, d_desc_pack_name(pack),
+        printf("%s: pass, %s %016llx\n",
+               _path,
+               d_desc_pack_name(pack),
                (unsigned long long)digest);
     }
 
@@ -325,26 +427,31 @@ one(
     return (status == D_DESC_OK) ? 0 : 1;
 }
 
+/*
+main
+  Each pack named on the command line is checked, and stamped with --stamp;
+the exit status is the worst of theirs.
+*/
 int
 main(
-    int     argc,
-    char**  argv
+    int    argc,
+    char** argv
 )
 {
     int   do_stamp = 0;
     int   worst    = 0;
-    int   r;
-    int   i;
 
-    for (i = 1; i < argc; ++i)
+    for (int i = 1; i < argc; ++i)
     {
-        if (strcmp(argv[i], "--stamp") == 0)
+        if (strcmp(argv[i],
+                   "--stamp") == 0)
         {
             do_stamp = 1;
             continue;
         }
 
-        r     = one(argv[i], do_stamp);
+        const int r = one(argv[i],
+                          do_stamp);
         worst = (r > worst) ? r : worst;
     }
 

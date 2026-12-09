@@ -33,7 +33,14 @@ struct d_example_tally
     int64_t total;
 };
 
-// whether a term is the symbol named
+/**
+ * @brief Whether a term is the symbol named.
+ *
+ * @param[in] _session  the session the term is in.
+ * @param[in] _term     the term.
+ * @param[in] _name     the symbol's name.
+ * @return 1 when it is, else 0.
+ */
 static int
 d_example_named(
     const struct dj_desc*      _session,
@@ -41,12 +48,22 @@ d_example_named(
     const char*                _name
 )
 {
-    return (_term != NULL) && (_term->kind == D_DESC_TERM_SYMBOL) &&
-           (_term->symbol == d_desc_symbol_find(_session, _name,
+    return (_term != NULL) &&
+           (_term->kind == D_DESC_TERM_SYMBOL) &&
+           (_term->symbol == d_desc_symbol_find(_session,
+                                                _name,
                                                 strlen(_name)));
 }
 
-// whether a meaning is the one an s-expression writes
+/**
+ * @brief Whether a meaning is the one an s-expression writes.
+ *
+ * @param[in,out] _session   the session; the s-expression is read in its
+ *                           scratch.
+ * @param[in]     _meaning   the meaning.
+ * @param[in]     _expected  the s-expression.
+ * @return 1 when it is, else 0.
+ */
 static int
 d_example_means(
     struct dj_desc*            _session,
@@ -55,33 +72,52 @@ d_example_means(
 )
 {
     return d_desc_term_equal(_meaning,
-                             d_desc_term_read(_session, _expected,
+                             d_desc_term_read(_session,
+                                              _expected,
                                               strlen(_expected)));
 }
 
-// "The total is 8.": (statement (clause be (subj (np total (det the)))
-// (comp 8)))
+/**
+ * @brief "The total is N." as a term: (statement (clause be (subj (np total
+ *        (det the))) (comp N))).
+ *
+ * @param[in,out] _session  the session, whose scratch holds the term.
+ * @param[in]     _total    the total.
+ * @return the term, or `NULL` when the scratch is spent.
+ */
 static const struct dj_desc_term*
 d_example_total(
     struct dj_desc* _session,
     int64_t         _total
 )
 {
-    const struct dj_desc_term* comp[2];
-    const struct dj_desc_term* clause[4];
-    const struct dj_desc_term* statement[2];
+    const struct dj_desc_term* comp[2] = { 0 };
+    const struct dj_desc_term* clause[4] = { 0 };
+    const struct dj_desc_term* statement[2] = { 0 };
 
-    comp[0]      = d_desc_term_symbol(_session, "comp");
-    comp[1]      = d_desc_term_integer(_session, _total);
-    clause[0]    = d_desc_term_symbol(_session, "clause");
-    clause[1]    = d_desc_term_symbol(_session, "be");
-    clause[2]    = d_desc_term_read(_session, "(subj (np total (det the)))",
+    comp[0]      = d_desc_term_symbol(_session,
+                                      "comp");
+    comp[1]      = d_desc_term_integer(_session,
+                                       _total);
+    clause[0]    = d_desc_term_symbol(_session,
+                                      "clause");
+    clause[1]    = d_desc_term_symbol(_session,
+                                      "be");
+    clause[2]    = d_desc_term_read(_session,
+                                    "(subj (np total (det the)))",
                                     27u);
-    clause[3]    = d_desc_term_list(_session, comp, 2u);
-    statement[0] = d_desc_term_symbol(_session, "statement");
-    statement[1] = d_desc_term_list(_session, clause, 4u);
+    clause[3]    = d_desc_term_list(_session,
+                                    comp,
+                                    2u);
+    statement[0] = d_desc_term_symbol(_session,
+                                      "statement");
+    statement[1] = d_desc_term_list(_session,
+                                    clause,
+                                    4u);
 
-    return d_desc_term_list(_session, statement, 2u);
+    return d_desc_term_list(_session,
+                            statement,
+                            2u);
 }
 
 /*
@@ -101,21 +137,33 @@ d_example_command(
     struct dj_desc_reply*      _reply
 )
 {
-    const struct dj_desc_term*   verb = d_desc_term_item(_clause, 1);
-    int64_t                      n;
-    int                          add  = d_example_named(_session, verb, "add");
+    const struct dj_desc_term*   verb = d_desc_term_item(_clause,
+                                                         1);
+    int64_t                      n = 0;
+    int                          add  = d_example_named(_session,
+                                                        verb,
+                                                        "add");
 
-    if ( d_desc_term_is(_session, _clause, "clause") &&
-         (add || d_example_named(_session, verb, "subtract")) )
+    if ( d_desc_term_is(_session,
+                        _clause,
+                        "clause") &&
+         (add ||
+          d_example_named(_session,
+                          verb,
+                          "subtract")) )
     {
         if ( (_clause->count != 3u) ||
-             (d_desc_term_integer_of(
-                  d_desc_term_item(
-                      d_desc_term_part(_session, _clause, "obj"), 1),
-                  &n) != 0) )
+             (d_desc_term_integer_of(d_desc_term_item(d_desc_term_part(_session,
+                                                                       _clause,
+                                                                       "obj"),
+                                                      1),
+                                     &n) != 0) )
         {
-            snprintf(_reply->why, sizeof(_reply->why), "I %s a whole number "
-                     "and nothing more: %s 5.", add ? "add" : "subtract",
+            snprintf(_reply->why,
+                     sizeof(_reply->why),
+                     "I %s a whole number "
+                     "and nothing more: %s 5.",
+                     add ? "add" : "subtract",
                      add ? "add" : "subtract");
 
             return D_DESC_REFUSED;
@@ -126,8 +174,10 @@ d_example_command(
         return D_DESC_OK;
     }
 
-    if (d_example_means(_session, _clause, "(clause reset (obj (np tally "
-                                           "(det the))))"))
+    if (d_example_means(_session,
+                        _clause,
+                        "(clause reset (obj (np tally "
+                        "(det the))))"))
     {
         _tally->total = _dry ? _tally->total : 0;
 
@@ -156,30 +206,35 @@ d_example_accept(
 )
 {
     struct d_example_tally*      tally = (struct d_example_tally*)_context;
-    const struct dj_desc_term*   said  = d_desc_term_item(_meaning, 1);
-    size_t                       i;
+    const struct dj_desc_term*   said  = d_desc_term_item(_meaning,
+                                                          1);
     size_t                       first = 0;
     size_t                       count = 1;
     int                          r     = D_DESC_NOT_MINE;
-    int                          pass;
 
-    if (d_desc_term_is(_session, _meaning, "command"))
+    if (d_desc_term_is(_session,
+                       _meaning,
+                       "command"))
     {
         // a sequence's commands are its items after (and)
-        if (d_desc_term_is(_session, said, "and"))
+        if (d_desc_term_is(_session,
+                           said,
+                           "and"))
         {
             first = 1;
             count = said->count - 1u;
         }
 
         // first every one checked, then, told to, every one done
-        for (pass = 1; pass >= (_dry ? 1 : 0); --pass)
+        for (int pass = 1; pass >= (_dry ? 1 : 0); --pass)
         {
-            for (i = 0; i < count; ++i)
+            for (size_t i = 0; i < count; ++i)
             {
-                r = d_example_command(tally, _session,
+                r = d_example_command(tally,
+                                      _session,
                                       first ? said->items[first + i] : said,
-                                      pass, _reply);
+                                      pass,
+                                      _reply);
 
                 if (r != D_DESC_OK)
                 {
@@ -188,14 +243,17 @@ d_example_accept(
             }
         }
     }
-    else if (d_example_means(_session, _meaning, "(question (clause be (subj "
-                                                 "(np total (det the))) (comp "
-                                                 "(wh what))))"))
+    else if (d_example_means(_session,
+                             _meaning,
+                             "(question (clause be (subj "
+                             "(np total (det the))) (comp "
+                             "(wh what))))"))
     {
         r = D_DESC_OK;
     }
 
-    if ( (r == D_DESC_OK) && !_dry )
+    if ( (r == D_DESC_OK) &&
+         !_dry )
     {
         _reply->say[_reply->count++] = d_example_total(_session,
                                                        tally->total);
@@ -204,7 +262,14 @@ d_example_accept(
     return r;
 }
 
-// each line desc writes back, indented
+/**
+ * @brief Puts a line desc writes back on standard output, indented.
+ *
+ * @param[in] _context  unused.
+ * @param[in] _text     the line.
+ * @param[in] _size     its size in bytes.
+ * @return 0, to go on.
+ */
 static int
 d_example_put(
     void*       _context,
@@ -213,31 +278,42 @@ d_example_put(
 )
 {
     (void)_context;
-    printf("   %.*s\n", (int)_size, _text);
+    printf("   %.*s\n",
+           (int)_size,
+           _text);
 
     return 0;
 }
 
+/*
+main
+  A session of English, the two words it lacks and the receiver are set up,
+then each line of standard input is run, its replies written back.
+*/
 int
 main(void)
 {
     struct d_example_tally    tally = { 0 };
-    struct dj_desc_receiver   receiver;
-    struct dj_desc*           session;
-    struct dj_desc_lexicon*   words;
-    char                      line[256];
-    size_t                    n;
+    struct dj_desc_receiver   receiver = { 0 };
+    char                      line[256] = { 0 };
 
     // a session in English, and the tally's words above its core's
-    session = d_desc_new(&d_desc_en);
-    words   = d_desc_lexicon_new(&d_desc_en, "tally");
+    struct dj_desc* session = d_desc_new(&d_desc_en);
+    struct dj_desc_lexicon* words = d_desc_lexicon_new(&d_desc_en,
+                                                       "tally");
 
-    if ( (session == NULL) || (words == NULL) ||
-         (d_desc_lexicon_load(words, d_example_words,
-                              sizeof(d_example_words) - 1u, NULL, 0u) != 0) ||
-         (d_desc_use(session, words) != 0) )
+    if ( (session == NULL) ||
+         (words == NULL) ||
+         (d_desc_lexicon_load(words,
+                              d_example_words,
+                              sizeof(d_example_words) - 1u,
+                              NULL,
+                              0u) != 0) ||
+         (d_desc_use(session,
+                     words) != 0) )
     {
-        fprintf(stderr, "tally: desc did not start\n");
+        fprintf(stderr,
+                "tally: desc did not start\n");
         d_desc_free(session);
         d_desc_lexicon_free(words);
 
@@ -249,16 +325,25 @@ main(void)
     receiver.accept  = d_example_accept;
 
     // a line at a time: read, offered to the tally, its reply written back
-    while (fgets(line, sizeof(line), stdin) != NULL)
+    while (fgets(line,
+                 sizeof(line),
+                 stdin) != NULL)
     {
-        n = strcspn(line, "\r\n");
+        const size_t n = strcspn(line,
+                                 "\r\n");
         line[n] = '\0';
 
         if (n != 0u)
         {
-            printf("> %s\n", line);
-            (void)d_desc_converse(session, line, n, &receiver, NULL,
-                                  d_example_put, NULL);
+            printf("> %s\n",
+                   line);
+            (void)d_desc_converse(session,
+                                  line,
+                                  n,
+                                  &receiver,
+                                  NULL,
+                                  d_example_put,
+                                  NULL);
         }
     }
 

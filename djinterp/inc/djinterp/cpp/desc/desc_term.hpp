@@ -29,7 +29,7 @@
 * path:      /inc/djinterp/cpp/desc/desc_term.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 
 /*
@@ -59,7 +59,8 @@ NS_DESC
 // 1.  TERMS
 //==============================================================================
 
-// 1.1
+// 1.1    DTermKind
+//------------------------------------------------------------------------------
 // DTermKind
 //   struct: what a term is, desc_term.h's D_DESC_TERM_* by name.
 struct DTermKind
@@ -90,7 +91,10 @@ NS_INTERNAL
             std::size_t _capacity
         ) const
         {
-            return ::d_desc_term_write(session, term, _out, _capacity);
+            return ::d_desc_term_write(session,
+                                       term,
+                                       _out,
+                                       _capacity);
         }
     };
 
@@ -107,13 +111,17 @@ NS_INTERNAL
             std::size_t _capacity
         ) const
         {
-            return ::d_desc_source(session, term, _out, _capacity);
+            return ::d_desc_source(session,
+                                   term,
+                                   _out,
+                                   _capacity);
         }
     };
 
 NS_END  // internal
 
-// 1.2
+// 1.2    DTerm
+//------------------------------------------------------------------------------
 // DTerm
 //   class: a view of a term in its session. An empty DTerm (no term) is
 // valid to ask: it is no kind, holds nothing, and is no list.
@@ -128,8 +136,8 @@ public:
 
     // a term of a session
     DTerm(
-        const ::dj_desc*        _session,
-        const ::dj_desc_term*   _term
+        const ::dj_desc*      _session,
+        const ::dj_desc_term* _term
     ) D_NOEXCEPT
         : m_session(_session),
           m_term(_term)
@@ -137,7 +145,10 @@ public:
 
     // valid
     //   function: whether there is a term to show.
-    bool valid() const D_NOEXCEPT { return (m_term != D_NULLPTR); }
+    bool valid() const D_NOEXCEPT
+    {
+        return (m_term != D_NULLPTR);
+    }
 
     // kind
     //   function: what the term is; DTermKind::none for an empty term.
@@ -149,10 +160,25 @@ public:
                    : DTermKind::none;
     }
 
-    bool is_symbol() const D_NOEXCEPT { return (kind() == DTermKind::symbol); }
-    bool is_number() const D_NOEXCEPT { return (kind() == DTermKind::number); }
-    bool is_text() const D_NOEXCEPT   { return (kind() == DTermKind::text); }
-    bool is_list() const D_NOEXCEPT   { return (kind() == DTermKind::list); }
+    bool is_symbol() const D_NOEXCEPT
+    {
+        return (kind() == DTermKind::symbol);
+    }
+
+    bool is_number() const D_NOEXCEPT
+    {
+        return (kind() == DTermKind::number);
+    }
+
+    bool is_text() const D_NOEXCEPT
+    {
+        return (kind() == DTermKind::text);
+    }
+
+    bool is_list() const D_NOEXCEPT
+    {
+        return (kind() == DTermKind::list);
+    }
 
     // is_new
     //   function: whether the term is a word no lexicon had (written with a
@@ -178,7 +204,9 @@ public:
         std::size_t _index
     ) const D_NOEXCEPT
     {
-        return DTerm(m_session, ::d_desc_term_item(m_term, _index));
+        return DTerm(m_session,
+                     ::d_desc_term_item(m_term,
+                                        _index));
     }
 
     // is, head, part
@@ -190,14 +218,16 @@ public:
         const char* _head
     ) const D_NOEXCEPT
     {
-        return (::d_desc_term_is(m_session, m_term, _head) != 0);
+        return (::d_desc_term_is(m_session,
+                                 m_term,
+                                 _head) != 0);
     }
 
     std::string
     head() const
     {
-        return std::string(::d_desc_symbol_text(
-                               m_session, ::d_desc_term_head(m_term)));
+        return std::string(::d_desc_symbol_text(m_session,
+                                                ::d_desc_term_head(m_term)));
     }
 
     DTerm
@@ -206,7 +236,9 @@ public:
     ) const D_NOEXCEPT
     {
         return DTerm(m_session,
-                     ::d_desc_term_part(m_session, m_term, _head));
+                     ::d_desc_term_part(m_session,
+                                        m_term,
+                                        _head));
     }
 
     // name
@@ -232,8 +264,10 @@ public:
         const char* _name
     ) const
     {
-        return is_symbol() && (_name != D_NULLPTR) &&
-               (std::strcmp(::d_desc_symbol_text(m_session, m_term->symbol),
+        return is_symbol() &&
+               (_name != D_NULLPTR) &&
+               (std::strcmp(::d_desc_symbol_text(m_session,
+                                                 m_term->symbol),
                             _name) == 0);
     }
 
@@ -245,7 +279,8 @@ public:
         int64_t& _out
     ) const D_NOEXCEPT
     {
-        return (::d_desc_term_integer_of(m_term, &_out) == 0);
+        return (::d_desc_term_integer_of(m_term,
+                                         &_out) == 0);
     }
 
     ::dj_desc_number
@@ -268,7 +303,8 @@ public:
     bool
     is_sum() const D_NOEXCEPT
     {
-        return (::d_desc_calc_is(m_session, m_term) != 0);
+        return (::d_desc_calc_is(m_session,
+                                 m_term) != 0);
     }
 
     int
@@ -276,7 +312,9 @@ public:
         ::dj_desc_number& _out
     ) const D_NOEXCEPT
     {
-        return ::d_desc_calc_value(m_session, m_term, &_out);
+        return ::d_desc_calc_value(m_session,
+                                   m_term,
+                                   &_out);
     }
 
     // write, source
@@ -307,7 +345,8 @@ public:
         const DTerm& _other
     ) const D_NOEXCEPT
     {
-        return (::d_desc_term_equal(m_term, _other.m_term) != 0);
+        return (::d_desc_term_equal(m_term,
+                                    _other.m_term) != 0);
     }
 
     bool operator==(const DTerm& _other) const D_NOEXCEPT
@@ -322,8 +361,15 @@ public:
 
     // core, session
     //   functions: the C term and its session.
-    const ::dj_desc_term*   core() const D_NOEXCEPT    { return m_term; }
-    const ::dj_desc*        session() const D_NOEXCEPT { return m_session; }
+    const ::dj_desc_term* core() const D_NOEXCEPT
+    {
+        return m_term;
+    }
+
+    const ::dj_desc* session() const D_NOEXCEPT
+    {
+        return m_session;
+    }
 
 private:
     const ::dj_desc*        m_session;

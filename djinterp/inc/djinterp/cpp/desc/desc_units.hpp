@@ -13,6 +13,21 @@
 * the unit that would say it in no ring. What the value decides, the plan
 * decides, at run time, as in C.
 *
+* HOW TO USE
+* ----------
+*   Specialize units<T> for a type, its type() returning the type's struct
+* dj_desc_type, and type_name<T> (or D_DESC_TYPE_NAME) for its name; then
+* say(object, put, context) puts its description, and describe(object)
+* returns it.
+*
+* OPTIONS
+* -------
+*   A description's ring, layers and flags, as desc_units.h has them: say's
+* and describe's arguments, by default D_DESC_RING_OPTION and
+* D_DESC_LAYERS_OPTION.
+*
+* CONFIGURATION
+* -------------
 *   From C++98; static_assert's message, where a type has no name, from
 * C++11. Nothing here allocates but describe(), which returns a std::string.
 *
@@ -20,7 +35,7 @@
 * path:      /inc/djinterp/cpp/desc/desc_units.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 
 /*
@@ -64,7 +79,8 @@ D_NAMESPACE(desc)
 // 1.  NAMES AND LITERALS
 //==============================================================================
 
-// 1.1
+// 1.1    type_name
+//------------------------------------------------------------------------------
 // type_name
 //   trait: a type's name in prose, from text(). A type without one fails to
 // compile when it is named; from C++11, the message says what to add.
@@ -81,7 +97,8 @@ struct type_name
 #endif
 };
 
-// 1.2
+// 1.2    D_DESC_TYPE_NAME
+//------------------------------------------------------------------------------
 // D_DESC_TYPE_NAME
 //   macro: names a type in prose, at namespace djinterp::desc.
 #define D_DESC_TYPE_NAME(type_, text_)                                         \
@@ -98,7 +115,8 @@ D_DESC_TYPE_NAME(uint32_t,    "uint32_t");
 D_DESC_TYPE_NAME(uint64_t,    "uint64_t");
 D_DESC_TYPE_NAME(std::string, "string");
 
-// 1.3
+// 1.3    D_DESC_LITERAL
+//------------------------------------------------------------------------------
 // D_DESC_LITERAL
 //   macro: a literal as a type, for pick.
 #define D_DESC_LITERAL(name_, text_)                                           \
@@ -107,23 +125,31 @@ D_DESC_TYPE_NAME(std::string, "string");
         static const char* text() { return (text_); }                          \
     }
 
-// 1.4
+// 1.4    pick
+//------------------------------------------------------------------------------
 // pick
 //   trait: a literal the type keeps, or none. A literal a type rules out is
 // never referenced, so it is not in the binary.
 template<bool Keep, typename Literal>
 struct pick
 {
-    static const char* text() { return Literal::text(); }
+    static const char* text()
+    {
+        return Literal::text();
+    }
 };
 
 template<typename Literal>
 struct pick<false, Literal>
 {
-    static const char* text() { return NULL; }
+    static const char* text()
+    {
+        return NULL;
+    }
 };
 
-// 1.5
+// 1.5    D_DESC_RING_IF
+//------------------------------------------------------------------------------
 // D_DESC_RING_IF
 //   macro: a unit's ring when the type keeps it; else no ring shows it. The
 // row stays in the table; its own text, through pick, does not.
@@ -135,7 +161,8 @@ struct pick<false, Literal>
 // 2.  DESCRIBING
 //==============================================================================
 
-// 2.1
+// 2.1    units
+//------------------------------------------------------------------------------
 // units
 //   trait: a type's description. A specialization gives
 //     static const struct dj_desc_type& type();
@@ -152,12 +179,14 @@ d_internal_desc_put_string(
     std::size_t _size
 )
 {
-    static_cast<std::string*>(_context)->append(_text, _size);
+    static_cast<std::string*>(_context)->append(_text,
+                                                _size);
 
     return 0;
 }
 
-// 2.2
+// 2.2    say
+//------------------------------------------------------------------------------
 // say
 //   function: describes an object to a put, as d_desc_units_say.
 template<typename T>
@@ -171,11 +200,17 @@ say(
     uint32_t    _flags  = 0u
 )
 {
-    return d_desc_units_say(&units<T>::type(), &_object, _ring, _layers, _flags,
-                            _put, _context);
+    return d_desc_units_say(&units<T>::type(),
+                            &_object,
+                            _ring,
+                            _layers,
+                            _flags,
+                            _put,
+                            _context);
 }
 
-// 2.3
+// 2.3    describe
+//------------------------------------------------------------------------------
 // describe
 //   function: an object's description, as a std::string.
 template<typename T>
@@ -189,13 +224,19 @@ describe(
 {
     std::string text;
 
-    (void)d_desc_units_say(&units<T>::type(), &_object, _ring, _layers, _flags,
-                           d_internal_desc_put_string, &text);
+    (void)d_desc_units_say(&units<T>::type(),
+                           &_object,
+                           _ring,
+                           _layers,
+                           _flags,
+                           d_internal_desc_put_string,
+                           &text);
 
     return text;
 }
 
-// 2.4
+// 2.4    facts
+//------------------------------------------------------------------------------
 // facts
 //   function: an object's facts, from its type's field list, into a sink,
 // as d_desc_facts.
@@ -206,7 +247,9 @@ facts(
     struct dj_desc_sink* _sink
 )
 {
-    return d_desc_facts(&units<T>::type(), &_object, _sink);
+    return d_desc_facts(&units<T>::type(),
+                        &_object,
+                        _sink);
 }
 
 

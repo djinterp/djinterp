@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/desc/negative/cases.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.25
-*                                                            revised: 2026.11.30
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 // djinterp
 #include "djinterp/cpp/desc/desc_en.hpp"  // English, in C++
@@ -19,7 +19,13 @@ using namespace djinterp::desc;
 
 struct klingon {};
 
-int main()
+/*
+main
+  The case CASE_n names, or the control: a C++ face it must refuse to
+compile, or one it must take.
+*/
+int
+main()
 {
     features<lang::english> f;
 #if CASE_0

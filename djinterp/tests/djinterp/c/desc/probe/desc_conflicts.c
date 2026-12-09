@@ -34,7 +34,13 @@ static const char* const texts[] =
     "res/desc/en/core.gram", "res/desc/en/container.stack.gram"
 };
 
-// writes a build's lowered grammar to FOLDER/NAME.bnf
+/**
+ * @brief Writes a build's lowered grammar to FOLDER/NAME.bnf.
+ *
+ * @param[in] _lr      the build.
+ * @param[in] _folder  the folder.
+ * @param[in] _name    the file's name, without .bnf.
+ */
 static void
 write_bnf(
     const struct dj_desc_lr* _lr,
@@ -42,23 +48,34 @@ write_bnf(
     const char*              _name
 )
 {
-    char     path[1024];
-    char*    text;
-    size_t   need = d_desc_lr_bnf(_lr, NULL, 0u);
-    FILE*    f;
+    char     path[1024] = { 0 };
+    size_t   need = d_desc_lr_bnf(_lr,
+                                  NULL,
+                                  0u);
 
-    snprintf(path, sizeof(path), "%s/%s.bnf", _folder, _name);
-    text = (char*)malloc(need + 1u);
-    f    = fopen(path, "w");
+    snprintf(path,
+             sizeof(path),
+             "%s/%s.bnf",
+             _folder,
+             _name);
+    char* text = (char*)malloc(need + 1u);
+    FILE* f = fopen(path,
+                    "w");
 
-    if ( (text != NULL) && (f != NULL) )
+    if ( (text != NULL) &&
+         (f != NULL) )
     {
-        d_desc_lr_bnf(_lr, text, need + 1u);
-        fputs(text, f);
+        d_desc_lr_bnf(_lr,
+                      text,
+                      need + 1u);
+        fputs(text,
+              f);
     }
     else
     {
-        fprintf(stderr, "desc_conflicts: cannot write %s\n", path);
+        fprintf(stderr,
+                "desc_conflicts: cannot write %s\n",
+                path);
     }
 
     if (f != NULL)
@@ -71,7 +88,17 @@ write_bnf(
     return;
 }
 
-// one build, its counts and its findings; how many fail, or -1
+/**
+ * @brief One build, its counts and its findings, on standard output.
+ *
+ * @param[in] _name      the build's name, as printed.
+ * @param[in] _stack     nonzero for the stack's grammar, else the core's.
+ * @param[in] _kind      the tables' kind: IELR(1) or LALR(1).
+ * @param[in] _declared  nonzero to report the declared conflicts too, each with
+ *                       a sentence.
+ * @param[in] _bnf       a folder to write the lowered grammar to, or `NULL`.
+ * @return how many findings fail, or -1 when the build fails.
+ */
 static long
 check(
     const char* _name,
@@ -84,58 +111,80 @@ check(
     struct dj_desc*             session = d_desc_new(&d_desc_en);
     struct dj_min_stack_desc*   stack   = NULL;
     struct dj_desc_lr*          lr      = NULL;
-    struct dj_desc_lr_counts    counts;
-    char*                       report;
-    size_t                      need;
-    long                        failing;
-    clock_t                     start;
-    int                         status;
+    struct dj_desc_lr_counts    counts = { 0 };
+    int                         status = 0;
 
-    if ( _stack && (session != NULL) )
+    if ( _stack &&
+         (session != NULL) )
     {
         stack = d_min_stack_desc_new(session);
     }
 
-    if ( (session == NULL) || (_stack && (stack == NULL)) )
+    if ( (session == NULL) ||
+         (_stack &&
+          (stack == NULL)) )
     {
-        fprintf(stderr, "desc_conflicts: no session for %s\n", _name);
+        fprintf(stderr,
+                "desc_conflicts: no session for %s\n",
+                _name);
         d_min_stack_desc_free(stack);
         d_desc_free(session);
 
         return -1;
     }
 
-    start  = clock();
+    clock_t start = clock();
     status = d_desc_lr_build(session,
                              _kind | (_declared ? D_DESC_LR_EXAMPLES : 0u),
                              &lr);
-    d_desc_lr_counts(lr, &counts);
+    d_desc_lr_counts(lr,
+                     &counts);
     printf("%s: %s, %.0f ms: %lu constructions and %lu pieces, %lu rules, "
            "%lu productions, %lu terminals, %lu states; %lu conflicts, %lu "
-           "undeclared\n", _name,
+           "undeclared\n",
+           _name,
            (_kind == D_DESC_LR_LALR) ? "LALR(1)" : "IELR(1)",
            1000.0 * (double)(clock() - start) / (double)CLOCKS_PER_SEC,
-           (unsigned long)counts.constructions, (unsigned long)counts.pieces,
-           (unsigned long)counts.rules, (unsigned long)counts.productions,
-           (unsigned long)counts.terminals, (unsigned long)counts.states,
-           (unsigned long)counts.conflicts, (unsigned long)counts.undeclared);
-    failing = (lr != NULL) ? (long)d_desc_lr_failing(lr) : -1;
-    need    = d_desc_lr_report(lr, texts, 2u, _declared, NULL, 0u);
-    report  = (char*)malloc(need + 1u);
+           (unsigned long)counts.constructions,
+           (unsigned long)counts.pieces,
+           (unsigned long)counts.rules,
+           (unsigned long)counts.productions,
+           (unsigned long)counts.terminals,
+           (unsigned long)counts.states,
+           (unsigned long)counts.conflicts,
+           (unsigned long)counts.undeclared);
+    const long failing = (lr != NULL) ? (long)d_desc_lr_failing(lr) : -1;
+    const size_t need = d_desc_lr_report(lr,
+                                         texts,
+                                         2u,
+                                         _declared,
+                                         NULL,
+                                         0u);
+    char* report = (char*)malloc(need + 1u);
 
     if (report != NULL)
     {
-        d_desc_lr_report(lr, texts, 2u, _declared, report, need + 1u);
-        fputs(report, stdout);
+        d_desc_lr_report(lr,
+                         texts,
+                         2u,
+                         _declared,
+                         report,
+                         need + 1u);
+        fputs(report,
+              stdout);
         free(report);
     }
 
-    if ( (_bnf != NULL) && (lr != NULL) )
+    if ( (_bnf != NULL) &&
+         (lr != NULL) )
     {
-        write_bnf(lr, _bnf, _name);
+        write_bnf(lr,
+                  _bnf,
+                  _name);
     }
 
-    printf("%s: %s\n\n", _name,
+    printf("%s: %s\n\n",
+           _name,
            (status == D_DESC_NO_MEMORY) ? "no memory"
            : (failing == 0) ? "pass" : "FAIL");
     d_desc_lr_free(lr);
@@ -145,46 +194,67 @@ check(
     return failing;
 }
 
+/*
+main
+  The options are read, then the core grammar's build is checked, and the
+core with the stack's: 0 when both pass, 1 when either fails, 2 for an
+option there is not or a build that fails.
+*/
 int
-main(int argc, char** argv)
+main(
+    int    argc,
+    char** argv
+)
 {
     const char*   bnf      = NULL;
     unsigned      kind     = D_DESC_LR_IELR;
     int           declared = 0;
-    long          a;
-    long          b;
-    int           i;
 
-    for (i = 1; i < argc; ++i)
+    for (int i = 1; i < argc; ++i)
     {
-        if (strcmp(argv[i], "--lalr") == 0)
+        if (strcmp(argv[i],
+                   "--lalr") == 0)
         {
             kind = D_DESC_LR_LALR;
         }
-        else if (strcmp(argv[i], "--declared") == 0)
+        else if (strcmp(argv[i],
+                        "--declared") == 0)
         {
             declared = 1;
         }
-        else if ( (strcmp(argv[i], "--bnf") == 0) && (i + 1 < argc) )
+        else if ( (strcmp(argv[i],
+                          "--bnf") == 0) &&
+                  (i + 1 < argc) )
         {
             bnf = argv[++i];
         }
         else
         {
-            fprintf(stderr, "usage: desc_conflicts [--lalr] [--declared] "
+            fprintf(stderr,
+                    "usage: desc_conflicts [--lalr] [--declared] "
                     "[--bnf FOLDER]\n");
 
             return 2;
         }
     }
 
-    a = check("core", 0, kind, declared, bnf);
-    b = check("stack", 1, kind, declared, bnf);
+    const long a = check("core",
+                         0,
+                         kind,
+                         declared,
+                         bnf);
+    const long b = check("stack",
+                         1,
+                         kind,
+                         declared,
+                         bnf);
 
-    if ( (a < 0) || (b < 0) )
+    if ( (a < 0) ||
+         (b < 0) )
     {
         return 2;
     }
 
-    return ( (a == 0) && (b == 0) ) ? 0 : 1;
+    return ( (a == 0) &&
+             (b == 0) ) ? 0 : 1;
 }

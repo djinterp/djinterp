@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/desc/desc_session_tests_min_stack.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.11.25
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 #include "./desc_session_tests.hpp"  // corresponding header
 // std
@@ -27,7 +27,6 @@ using namespace djinterp::desc;
 
 namespace
 {
-
 // a conversation, every kind of exchange the stack has
 const char* const CONVERSATION[] =
 {
@@ -61,18 +60,26 @@ extern "C"
             *heard += '\n';
         }
 
-        heard->append(_text, _size);
+        heard->append(_text,
+                      _size);
 
         return 0;
     }
 }
 
-// the conversation through the C API, one entry per sentence
+/**
+ * @brief A conversation through the C API, one entry per sentence.
+ *
+ * @param[in] _language      the language.
+ * @param[in] _conversation  the sentences, ended by `NULL`.
+ * @param[in] _echo          whether each sentence is echoed before its reply.
+ * @return what was said back to each sentence.
+ */
 std::vector<std::string>
 converse_in_c(
-    const ::dj_desc_language&   _language,
-    const char* const*          _conversation,
-    bool                        _echo
+    const ::dj_desc_language& _language,
+    const char* const*        _conversation,
+    bool                      _echo
 )
 {
     std::vector<std::string>    heard;
@@ -88,10 +95,13 @@ converse_in_c(
     {
         std::string said;
 
-        (void)::d_desc_converse(session, _conversation[i],
+        (void)::d_desc_converse(session,
+                                _conversation[i],
                                 std::strlen(_conversation[i]),
-                                ::d_min_stack_desc_receiver(stack), &style,
-                                &d_tests_desc_c_put, &said);
+                                ::d_min_stack_desc_receiver(stack),
+                                &style,
+                                &d_tests_desc_c_put,
+                                &said);
         heard.push_back(said);
     }
 
@@ -101,12 +111,19 @@ converse_in_c(
     return heard;
 }
 
-// the same through the face
+/**
+ * @brief A conversation through the face, one entry per sentence.
+ *
+ * @param[in] _language      the language.
+ * @param[in] _conversation  the sentences, ended by `NULL`.
+ * @param[in] _echo          whether each sentence is echoed before its reply.
+ * @return what was said back to each sentence.
+ */
 std::vector<std::string>
 converse_in_cpp(
-    const ::dj_desc_language&   _language,
-    const char* const*          _conversation,
-    bool                        _echo
+    const ::dj_desc_language& _language,
+    const char* const*        _conversation,
+    bool                      _echo
 )
 {
     std::vector<std::string> heard;
@@ -121,7 +138,10 @@ converse_in_cpp(
     {
         DLines lines;
 
-        (void)session.run(_conversation[i], stack.receiver(), style, lines);
+        (void)session.run(_conversation[i],
+                          stack.receiver(),
+                          style,
+                          lines);
         heard.push_back(lines.joined());
     }
 
@@ -135,6 +155,13 @@ converse_in_cpp(
 // 1.  THE STACK THROUGH THE FACE
 //==============================================================================
 
+/*
+d_tests_desc_stack_face
+  The minimum stack through the face.
+  Tests the following:
+  - a stack is made, spoken to and described
+  - a stack of no session accepts nothing
+*/
 static void
 d_tests_desc_stack_face(
     struct dj_test_suite* _suite
@@ -144,30 +171,45 @@ d_tests_desc_stack_face(
     DMinStackDesc   stack(session);
     DLines          lines;
 
-    (void)d_test_suite_test(_suite, "a stack is made, spoken to and "
+    (void)d_test_suite_test(_suite,
+                            "a stack is made, spoken to and "
                             "described");
 
-    D_TEST_CHECK(_suite, stack.is_open() && (stack.count() == 0u));
-    D_TEST_CHECK(_suite, session.run("push 3, 8 and 13", stack.receiver(),
-                                     DStyle(), lines) == 0);
-    D_TEST_CHECK(_suite, (stack.count() == 3u) && (stack.stack() !=
-                                                   D_NULLPTR));
-    D_TEST_CHECK_TEXT(_suite, "described",
+    D_TEST_CHECK(_suite,
+                 stack.is_open() &&
+                 (stack.count() == 0u));
+    D_TEST_CHECK(_suite,
+                 session.run("push 3, 8 and 13",
+                             stack.receiver(),
+                             DStyle(),
+                             lines) == 0);
+    D_TEST_CHECK(_suite,
+                 (stack.count() == 3u) &&
+                 (stack.stack() !=
+                  D_NULLPTR));
+    D_TEST_CHECK_TEXT(_suite,
+                      "described",
                       d_test_text_cstr(session.say(stack.describe()).c_str()),
                       d_test_text_cstr("The stack holds three numbers: 13, "
                                        "8, and 3; 13 is on top."));
 
-    (void)d_test_suite_test(_suite, "a stack of no session accepts nothing");
+    (void)d_test_suite_test(_suite,
+                            "a stack of no session accepts nothing");
     {
         DSessionView    none(D_NULLPTR);
         DMinStackDesc   closed(none);
         DReport         report = session.read("pop");
 
-        D_TEST_CHECK(_suite, !closed.is_open() && (closed.count() == 0u) &&
-                             (closed.receiver().accept == D_NULLPTR));
-        (void)session.offer(report, closed.receiver());
-        D_TEST_CHECK(_suite, report.status() == DStatus::bad_argument);
-        D_TEST_CHECK(_suite, stack.count() == 3u);
+        D_TEST_CHECK(_suite,
+                     !closed.is_open() &&
+                     (closed.count() == 0u) &&
+                     (closed.receiver().accept == D_NULLPTR));
+        (void)session.offer(report,
+                            closed.receiver());
+        D_TEST_CHECK(_suite,
+                     report.status() == DStatus::bad_argument);
+        D_TEST_CHECK(_suite,
+                     stack.count() == 3u);
     }
 
     return;
@@ -178,19 +220,20 @@ d_tests_desc_stack_face(
 // 2.  PARITY
 //==============================================================================
 
-// one language's conversation, plain and echoed, through C and the face
+/*
+d_tests_desc_stack_parity_in
+  One language's conversation, plain and echoed, through C and the face.
+*/
 static void
 d_tests_desc_stack_parity_in(
-    struct dj_test_suite*       _suite,
-    const ::dj_desc_language&   _language,
-    const char* const*          _conversation,
-    const char*                 _plain,
-    const char*                 _echoed
+    struct dj_test_suite*     _suite,
+    const ::dj_desc_language& _language,
+    const char* const*        _conversation,
+    const char*               _plain,
+    const char*               _echoed
 )
 {
-    int echo;
-
-    for (echo = 0; echo < 2; ++echo)
+    for (int echo = 0; echo < 2; ++echo)
     {
         std::vector<std::string> in_c   = converse_in_c(_language,
                                                         _conversation,
@@ -200,14 +243,21 @@ d_tests_desc_stack_parity_in(
                                                           echo != 0);
         std::size_t              i;
 
-        (void)d_test_suite_test(_suite, echo ? _echoed : _plain);
+        (void)d_test_suite_test(_suite,
+                                echo ? _echoed : _plain);
 
-        D_TEST_CHECK(_suite, in_c.size() == in_cpp.size());
+        D_TEST_CHECK(_suite,
+                     in_c.size() == in_cpp.size());
 
-        for (i = 0; (i < in_c.size()) && (i < in_cpp.size()); ++i)
+        for (i = 0;
+             (i < in_c.size()) &&
+             (i < in_cpp.size());
+             ++i)
         {
-            D_TEST_CHECK(_suite, !in_c[i].empty());
-            D_TEST_CHECK_TEXT(_suite, _conversation[i],
+            D_TEST_CHECK(_suite,
+                         !in_c[i].empty());
+            D_TEST_CHECK_TEXT(_suite,
+                              _conversation[i],
                               d_test_text_cstr(in_cpp[i].c_str()),
                               d_test_text_cstr(in_c[i].c_str()));
         }
@@ -216,12 +266,20 @@ d_tests_desc_stack_parity_in(
     return;
 }
 
+/*
+d_tests_desc_stack_parity
+  The face and C, line for line.
+  Tests the following:
+  - d_tests_desc_stack_parity_in
+*/
 static void
 d_tests_desc_stack_parity(
     struct dj_test_suite* _suite
 )
 {
-    d_tests_desc_stack_parity_in(_suite, english(), CONVERSATION,
+    d_tests_desc_stack_parity_in(_suite,
+                                 english(),
+                                 CONVERSATION,
                                  "the face says what C says, line for "
                                  "line",
                                  "the face says what C says, echoed");
@@ -234,12 +292,20 @@ d_tests_desc_stack_parity(
 // 3.  THE SECTION
 //==============================================================================
 
+/*
+d_tests_desc_stack
+  The minimum stack's C++ section of the suite.
+  Tests the following:
+  - d_tests_desc_stack_face
+  - d_tests_desc_stack_parity
+*/
 void
 d_tests_desc_stack(
     struct dj_test_suite* _suite
 )
 {
-    (void)d_test_suite_block(_suite, "DMinStackDesc");
+    (void)d_test_suite_block(_suite,
+                             "DMinStackDesc");
     d_tests_desc_stack_face(_suite);
     d_tests_desc_stack_parity(_suite);
 

@@ -163,7 +163,7 @@ static const struct dj_tests_desc_exchange d_tests_desc_named[] =
     { "call the stack \xC3\x89lan", "I called the stack \xC3\x89lan." },
     { "push 2 onto \xC3\xA9lan",     "I pushed 2; 2 is on top." },
     { "push 4 onto \xC3\xA9lam",     "I don't know the word '\xC3\xA9lam'.\n"
-                                    "Did you mean: push 4 onto \xC3\x89lan?" },
+                                     "Did you mean: push 4 onto \xC3\x89lan?" },
     { "call the frobnicator box", "I don't know the word 'frobnicator'." },
     { NULL, NULL }
 };
@@ -243,6 +243,10 @@ struct dj_tests_desc_heard
     size_t size;
 };
 
+/*
+d_tests_desc_hear
+  A put that keeps each line, a newline between.
+*/
 static int
 d_tests_desc_hear(
     void*       _context,
@@ -250,9 +254,7 @@ d_tests_desc_hear(
     size_t      _size
 )
 {
-    struct dj_tests_desc_heard* heard;
-
-    heard = (struct dj_tests_desc_heard*)_context;
+    struct dj_tests_desc_heard* heard = (struct dj_tests_desc_heard*)_context;
 
     if (heard->size + _size + 2u >= sizeof(heard->text))
     {
@@ -264,13 +266,19 @@ d_tests_desc_hear(
         heard->text[heard->size++] = '\n';
     }
 
-    memcpy(heard->text + heard->size, _text, _size);
+    memcpy(heard->text + heard->size,
+           _text,
+           _size);
     heard->size += _size;
     heard->text[heard->size] = '\0';
 
     return 0;
 }
 
+/*
+d_tests_desc_converse
+  A conversation with the minimum stack, each line as meant.
+*/
 static void
 d_tests_desc_converse(
     struct dj_test_suite*                _suite,
@@ -279,15 +287,14 @@ d_tests_desc_converse(
     int                                  _echo
 )
 {
-    struct dj_desc*                  session;
-    struct dj_min_stack_desc*        stack;
-    struct dj_desc_style             style;
-    struct dj_tests_desc_heard       heard;
-    size_t                           i;
+    struct dj_desc_style             style = { 0 };
+    struct dj_tests_desc_heard       heard = { 0 };
 
-    session = d_desc_new(_language);
-    stack   = d_min_stack_desc_new(session);
-    D_TEST_CHECK(_suite, (session != NULL) && (stack != NULL));
+    struct dj_desc* session = d_desc_new(_language);
+    struct dj_min_stack_desc* stack = d_min_stack_desc_new(session);
+    D_TEST_CHECK(_suite,
+                 (session != NULL) &&
+                 (stack != NULL));
 
     if (stack == NULL)
     {
@@ -299,15 +306,19 @@ d_tests_desc_converse(
     d_desc_style_init(&style);
     style.echo = (uint8_t)_echo;
 
-    for (i = 0; _exchanges[i].said != NULL; ++i)
+    for (size_t i = 0; _exchanges[i].said != NULL; ++i)
     {
         heard.size    = 0;
         heard.text[0] = '\0';
-        (void)d_desc_converse(session, _exchanges[i].said,
+        (void)d_desc_converse(session,
+                              _exchanges[i].said,
                               strlen(_exchanges[i].said),
-                              d_min_stack_desc_receiver(stack), &style,
-                              d_tests_desc_hear, &heard);
-        D_TEST_CHECK_TEXT(_suite, _exchanges[i].said,
+                              d_min_stack_desc_receiver(stack),
+                              &style,
+                              d_tests_desc_hear,
+                              &heard);
+        D_TEST_CHECK_TEXT(_suite,
+                          _exchanges[i].said,
                           d_test_text_cstr(heard.text),
                           d_test_text_cstr(_exchanges[i].replied));
     }
@@ -323,6 +334,8 @@ d_tests_desc_converse(
 d_tests_desc_cut
   A reply written into a buffer too small for it is cut between characters,
 never inside one, and its length is still the whole reply's.
+  Tests the following:
+  - a reply cut short is cut between characters
 */
 static void
 d_tests_desc_cut(
@@ -338,28 +351,44 @@ d_tests_desc_cut(
     char                        text[64] = "";
     size_t                      size     = 0;
 
-    (void)d_test_suite_test(_suite, "a reply cut short is cut between "
-                                    "characters");
+    (void)d_test_suite_test(_suite,
+                            "a reply cut short is cut between "
+                            "characters");
 
     session = d_desc_new(&d_desc_en);
     stack   = d_min_stack_desc_new(session);
 
     if ( (stack != NULL) &&
-         (d_desc_read(session, said, strlen(said), &report) ==
+         (d_desc_read(session,
+                      said,
+                      strlen(said),
+                      &report) ==
           D_DESC_OK) &&
-         (d_desc_offer(session, said, strlen(said),
-                       d_min_stack_desc_receiver(stack), &report,
+         (d_desc_offer(session,
+                       said,
+                       strlen(said),
+                       d_min_stack_desc_receiver(stack),
+                       &report,
                        &reply) == D_DESC_OK) &&
          (reply.count != 0u) )
     {
         // room for "I called the stack " and one byte of the two of its
         // capital E
-        memset(text, 'x', sizeof(text) - 1u);
-        size = d_desc_say(session, reply.say[0], NULL, text, 21u);
+        memset(text,
+               'x',
+               sizeof(text) - 1u);
+        size = d_desc_say(session,
+                          reply.say[0],
+                          NULL,
+                          text,
+                          21u);
     }
 
-    D_TEST_CHECK(_suite, size == strlen(whole));
-    D_TEST_CHECK_TEXT(_suite, said, d_test_text_cstr(text),
+    D_TEST_CHECK(_suite,
+                 size == strlen(whole));
+    D_TEST_CHECK_TEXT(_suite,
+                      said,
+                      d_test_text_cstr(text),
                       d_test_text_cstr("I called the stack "));
 
     d_min_stack_desc_free(stack);
@@ -391,6 +420,8 @@ d_tests_desc_read_back
   Each sentence is read and offered; each term the stack says back is
 written, kept, and its writing read again: one of the readings must be the
 term itself.
+  Tests the following:
+  - every reply reads back to its term, in each language
 */
 static void
 d_tests_desc_read_back(
@@ -399,11 +430,9 @@ d_tests_desc_read_back(
     const char* const*             _said
 )
 {
-    struct dj_desc*              session;
-    struct dj_min_stack_desc*    stack;
-    struct dj_desc_report        report;
-    struct dj_desc_reply         reply;
-    const struct dj_desc_term*   kept[D_DESC_REPLY_TERMS];
+    struct dj_desc_report        report = { 0 };
+    struct dj_desc_reply         reply = { 0 };
+    const struct dj_desc_term*   kept[D_DESC_REPLY_TERMS] = { 0 };
     char                         text[D_DESC_REPLY_TERMS][512];
     size_t                       count;
     size_t                       i;
@@ -413,15 +442,17 @@ d_tests_desc_read_back(
     size_t                       back  = 0;
     int                          found;
 
-    (void)d_test_suite_test(_suite, "every reply reads back to its term, in "
-                                    "each language");
+    (void)d_test_suite_test(_suite,
+                            "every reply reads back to its term, in "
+                            "each language");
 
-    session = d_desc_new(_language);
-    stack   = d_min_stack_desc_new(session);
+    struct dj_desc* session = d_desc_new(_language);
+    struct dj_min_stack_desc* stack = d_min_stack_desc_new(session);
 
     if (stack == NULL)
     {
-        D_TEST_CHECK(_suite, stack != NULL);
+        D_TEST_CHECK(_suite,
+                     stack != NULL);
         d_desc_free(session);
 
         return;
@@ -429,10 +460,16 @@ d_tests_desc_read_back(
 
     for (i = 0; _said[i] != NULL; ++i)
     {
-        if ( (d_desc_read(session, _said[i], strlen(_said[i]), &report) !=
+        if ( (d_desc_read(session,
+                          _said[i],
+                          strlen(_said[i]),
+                          &report) !=
               D_DESC_OK) ||
-             (d_desc_offer(session, _said[i], strlen(_said[i]),
-                           d_min_stack_desc_receiver(stack), &report,
+             (d_desc_offer(session,
+                           _said[i],
+                           strlen(_said[i]),
+                           d_min_stack_desc_receiver(stack),
+                           &report,
                            &reply) != D_DESC_OK) )
         {
             continue;
@@ -441,8 +478,12 @@ d_tests_desc_read_back(
         // kept before reading again, which ends the reading's terms
         for (count = 0; count < reply.count; ++count)
         {
-            kept[count] = d_desc_term_keep(session, reply.say[count]);
-            (void)d_desc_say(session, reply.say[count], NULL, text[count],
+            kept[count] = d_desc_term_keep(session,
+                                           reply.say[count]);
+            (void)d_desc_say(session,
+                             reply.say[count],
+                             NULL,
+                             text[count],
                              sizeof(text[count]));
         }
 
@@ -451,10 +492,16 @@ d_tests_desc_read_back(
             ++terms;
             found = 0;
 
-            if (d_desc_read(session, text[k], strlen(text[k]), &report) ==
+            if (d_desc_read(session,
+                            text[k],
+                            strlen(text[k]),
+                            &report) ==
                 D_DESC_OK)
             {
-                for (r = 0; (r < report.count) && !found; ++r)
+                for (r = 0;
+                     (r < report.count) &&
+                     !found;
+                     ++r)
                 {
                     found = d_desc_term_equal(report.readings[r].meaning,
                                               kept[k]);
@@ -467,14 +514,18 @@ d_tests_desc_read_back(
             }
             else
             {
-                (void)d_test_suite_note(_suite, "not read back: %s", text[k]);
+                (void)d_test_suite_note(_suite,
+                                        "not read back: %s",
+                                        text[k]);
             }
         }
     }
 
 
-    D_TEST_CHECK(_suite, terms >= 15u);
-    D_TEST_CHECK(_suite, back == terms);
+    D_TEST_CHECK(_suite,
+                 terms >= 15u);
+    D_TEST_CHECK(_suite,
+                 back == terms);
 
     d_min_stack_desc_free(stack);
     d_desc_free(session);
@@ -491,6 +542,8 @@ d_tests_desc_read_back(
 d_tests_desc_name_kept
   The stack's name is the last one given, as written, and a reply prefers
 the construction the style names: "named" for "called".
+  Tests the following:
+  - the name kept, a construction preferred, the grammar added once
 */
 static void
 d_tests_desc_name_kept(
@@ -499,43 +552,59 @@ d_tests_desc_name_kept(
 {
     struct dj_desc*              session = d_desc_new(&d_desc_en);
     struct dj_min_stack_desc*    stack   = d_min_stack_desc_new(session);
-    struct dj_min_stack_desc*    again;
-    struct dj_desc_style         style;
-    struct dj_tests_desc_heard   heard;
-    struct dj_desc_report        report;
+    struct dj_desc_style         style = { 0 };
+    struct dj_tests_desc_heard   heard = { 0 };
+    struct dj_desc_report        report = { 0 };
     static const char* const     named[] = { "container.stack:cl.named",
                                              NULL };
 
-    (void)d_test_suite_test(_suite, "the name kept, a construction "
-                                    "preferred, the grammar added once");
+    (void)d_test_suite_test(_suite,
+                            "the name kept, a construction "
+                            "preferred, the grammar added once");
 
     if (stack == NULL)
     {
-        D_TEST_CHECK(_suite, stack != NULL);
+        D_TEST_CHECK(_suite,
+                     stack != NULL);
         d_desc_free(session);
 
         return;
     }
 
-    D_TEST_CHECK(_suite, strcmp(d_min_stack_desc_name(stack), "") == 0);
+    D_TEST_CHECK(_suite,
+                 strcmp(d_min_stack_desc_name(stack),
+                        "") == 0);
     d_desc_style_init(&style);
     style.prefer  = named;
     heard.size    = 0;
     heard.text[0] = '\0';
-    (void)d_desc_converse(session, "call the stack Todo", 19,
-                          d_min_stack_desc_receiver(stack), &style,
-                          d_tests_desc_hear, &heard);
-    D_TEST_CHECK_TEXT(_suite, "preferred", d_test_text_cstr(heard.text),
+    (void)d_desc_converse(session,
+                          "call the stack Todo",
+                          19,
+                          d_min_stack_desc_receiver(stack),
+                          &style,
+                          d_tests_desc_hear,
+                          &heard);
+    D_TEST_CHECK_TEXT(_suite,
+                      "preferred",
+                      d_test_text_cstr(heard.text),
                       d_test_text_cstr("I named the stack Todo."));
-    D_TEST_CHECK(_suite, strcmp(d_min_stack_desc_name(stack), "Todo") == 0);
+    D_TEST_CHECK(_suite,
+                 strcmp(d_min_stack_desc_name(stack),
+                        "Todo") == 0);
 
     // a second stack in the session adds no second copy of the grammar, so
     // naming one reads one way, not two
-    again = d_min_stack_desc_new(session);
-    D_TEST_CHECK(_suite, again != NULL);
-    D_TEST_CHECK(_suite, d_desc_read(session, "call the stack todo", 19,
-                                     &report) == D_DESC_OK);
-    D_TEST_CHECK(_suite, report.count == 1u);
+    struct dj_min_stack_desc* again = d_min_stack_desc_new(session);
+    D_TEST_CHECK(_suite,
+                 again != NULL);
+    D_TEST_CHECK(_suite,
+                 d_desc_read(session,
+                             "call the stack todo",
+                             19,
+                             &report) == D_DESC_OK);
+    D_TEST_CHECK(_suite,
+                 report.count == 1u);
 
     d_min_stack_desc_free(again);
     d_min_stack_desc_free(stack);
@@ -549,34 +618,68 @@ d_tests_desc_name_kept(
 // 4.  THE SECTION
 //==============================================================================
 
+/*
+d_tests_desc_min_stack
+  The minimum stack spoken to.
+  Tests the following:
+  - a conversation, in the default style
+  - a conversation, echoed
+  - sums pushed as their values, refused where they have none it holds, asked
+    about and counted
+  - the stack named, its name a live word
+  - what it does not handle, refused and never done (T7)
+*/
 void
 d_tests_desc_min_stack(
     struct dj_test_suite* _suite
 )
 {
-    (void)d_test_suite_block(_suite, "min_stack_desc");
+    (void)d_test_suite_block(_suite,
+                             "min_stack_desc");
 
-    (void)d_test_suite_test(_suite, "a conversation, in the default style");
-    d_tests_desc_converse(_suite, &d_desc_en, d_tests_desc_talk, 0);
+    (void)d_test_suite_test(_suite,
+                            "a conversation, in the default style");
+    d_tests_desc_converse(_suite,
+                          &d_desc_en,
+                          d_tests_desc_talk,
+                          0);
 
-    (void)d_test_suite_test(_suite, "a conversation, echoed");
-    d_tests_desc_converse(_suite, &d_desc_en, d_tests_desc_echoed, 1);
+    (void)d_test_suite_test(_suite,
+                            "a conversation, echoed");
+    d_tests_desc_converse(_suite,
+                          &d_desc_en,
+                          d_tests_desc_echoed,
+                          1);
 
-    (void)d_test_suite_test(_suite, "sums pushed as their values, refused "
+    (void)d_test_suite_test(_suite,
+                            "sums pushed as their values, refused "
                             "where they have none it holds, asked about "
                             "and counted");
-    d_tests_desc_converse(_suite, &d_desc_en, d_tests_desc_sums, 0);
+    d_tests_desc_converse(_suite,
+                          &d_desc_en,
+                          d_tests_desc_sums,
+                          0);
 
-    (void)d_test_suite_test(_suite, "the stack named, its name a live word");
-    d_tests_desc_converse(_suite, &d_desc_en, d_tests_desc_named, 0);
+    (void)d_test_suite_test(_suite,
+                            "the stack named, its name a live word");
+    d_tests_desc_converse(_suite,
+                          &d_desc_en,
+                          d_tests_desc_named,
+                          0);
     d_tests_desc_name_kept(_suite);
     d_tests_desc_cut(_suite);
 
-    (void)d_test_suite_test(_suite, "what it does not handle, refused and "
+    (void)d_test_suite_test(_suite,
+                            "what it does not handle, refused and "
                             "never done (T7)");
-    d_tests_desc_converse(_suite, &d_desc_en, d_tests_desc_probes, 0);
+    d_tests_desc_converse(_suite,
+                          &d_desc_en,
+                          d_tests_desc_probes,
+                          0);
 
-    d_tests_desc_read_back(_suite, &d_desc_en, d_tests_desc_said);
+    d_tests_desc_read_back(_suite,
+                           &d_desc_en,
+                           d_tests_desc_said);
 
 
     return;

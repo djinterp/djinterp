@@ -35,8 +35,19 @@
 * path:      /inc/djinterp/cpp/desc/desc_features.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.25
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.08
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  CONCEPTS (C++20)
+    ----------------
+    1.  language, has_dimension_v
+2.  FEATURES
+    --------
+    1.  features
+*/
 
 #ifndef DJINTERP_DESC_FEATURES_HPP
 #define DJINTERP_DESC_FEATURES_HPP 1
@@ -55,7 +66,8 @@ NS_DESC
 
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
 
-// 1.1
+// 1.1    language, has_dimension_v
+//------------------------------------------------------------------------------
 // language, has_dimension_v
 //   concept and constant: a type desc has a layout for; and whether its
 // words say a dimension.
@@ -82,7 +94,8 @@ inline constexpr bool has_dimension_v = has_dimension<L, D>::value;
 // 2.  FEATURES
 //==============================================================================
 
-// 2.1
+// 2.1    features
+//------------------------------------------------------------------------------
 // features
 //   class: a word's features in a language: its traits' storage, two octets
 // for English. Setting or getting a dimension the language does not have is
@@ -167,7 +180,9 @@ public:
         typedef typename dimension_of<Value>::type dim;
 
         return has_dimension<Language, dim>::value &&
-               traits::uses(dim::id, static_cast<unsigned>(_value));
+                                       traits::uses(
+                                           dim::id,
+                                           static_cast<unsigned>(_value));
     }
 
     // agrees, merged
@@ -181,7 +196,9 @@ public:
     {
         return D_DESC_AGREE(static_cast<word_type>(m_bits),
                             static_cast<word_type>(_other.m_bits),
-                            traits::fields, traits::lo, traits::hi);
+                            traits::fields,
+                            traits::lo,
+                            traits::hi);
     }
 
     features
@@ -209,7 +226,10 @@ public:
 
     // word
     //   function: the engine's word (dj_desc_features).
-    word_type word() const D_NOEXCEPT { return m_bits; }
+    word_type word() const D_NOEXCEPT
+    {
+        return m_bits;
+    }
 
     bool
     operator==(

@@ -7,14 +7,14 @@
 * read and written by a language's own names; forms by rules - English's, and a
 * toy morphology's, to show the rule engine knows no English; a form chosen
 * among those a word has, and a meaning read two ways counted once; live words,
-* read through a source as it stands; lines loaded; and the pack, whole, as the
+* read through a source as it stands; lines loaded; and English, whole, as the
 * data made it.
 *
 *
 * path:      /tests/djinterp/c/desc/desc_session_tests_data.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.25
-*                                                            revised: 2026.11.26
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std
@@ -28,21 +28,26 @@
 // 1.  THE LAYOUT
 //==============================================================================
 
-// two words agree by definition: every dimension both say is the same
+/*
+d_tests_desc_agree_by_hand
+  Two words agree by definition: every dimension both say is the same.
+*/
 static int
 d_tests_desc_agree_by_hand(
     dj_desc_features _a,
     dj_desc_features _b
 )
 {
-    unsigned           d;
-    dj_desc_features   m;
+    dj_desc_features   m = 0u;
 
-    for (d = 0; d < D_DESC_DIMENSIONS; ++d)
+    for (unsigned d = 0; d < D_DESC_DIMENSIONS; ++d)
     {
-        m = d_desc_dimension(&d_desc_en, d);
+        m = d_desc_dimension(&d_desc_en,
+                             d);
 
-        if ( ((_a & m) != 0u) && ((_b & m) != 0u) && ((_a & m) != (_b & m)) )
+        if ( ((_a & m) != 0u) &&
+             ((_b & m) != 0u) &&
+             ((_a & m) != (_b & m)) )
         {
             return 0;
         }
@@ -51,67 +56,81 @@ d_tests_desc_agree_by_hand(
     return 1;
 }
 
+/*
+d_tests_desc_layout
+  English's feature word, as the data made it.
+  Tests the following:
+  - English's feature word: two octets, made from data
+*/
 static void
 d_tests_desc_layout(
     struct dj_test_suite* _suite
 )
 {
-    dj_desc_features a;
-    dj_desc_features   b;
     unsigned           wrong_agree = 0;
     unsigned           wrong_merge = 0;
-    unsigned           d;
-    dj_desc_features   m;
-    dj_desc_features want;
+    dj_desc_features   m = 0u;
 
-    (void)d_test_suite_test(_suite, "English's feature word: two octets, made "
-                                    "from data");
+    (void)d_test_suite_test(_suite,
+                            "English's feature word: two octets, made "
+                            "from data");
 
-    D_TEST_CHECK(_suite, (D_DESC_EN_FIELDS == 0x3FFu) &&
-                         (D_DESC_EN_HI == 0x2AAu) &&
-                         (D_DESC_EN_LO == 0x155u) &&
-                         (D_DESC_EN_OCTETS == 2u));
-    D_TEST_CHECK(_suite, sizeof(dj_desc_en_features) == 2u);
+    D_TEST_CHECK(_suite,
+                 (D_DESC_EN_FIELDS == 0x3FFu) &&
+                 (D_DESC_EN_HI == 0x2AAu) &&
+                 (D_DESC_EN_LO == 0x155u) &&
+                 (D_DESC_EN_OCTETS == 2u));
+    D_TEST_CHECK(_suite,
+                 sizeof(dj_desc_en_features) == 2u);
 
     // the engine's word: the knob's width, by default the narrowest that
     // holds every built language's (L10 A)
-    D_TEST_CHECK(_suite, (D_DESC_EN_BITS == 10u) &&
-                         (D_DESC_FEATURE_BITS_NEEDED == 32));
-    D_TEST_CHECK(_suite, sizeof(dj_desc_features) * 8u ==
-                         (size_t)D_CFG_DESC_FEATURE_BITS);
-    D_TEST_CHECK(_suite, (D_DESC_FEATURE_NUMBER == 0x03u) &&
-                         (D_DESC_FEATURE_PERSON == 0x0Cu) &&
-                         (D_DESC_FEATURE_TENSE == 0x30u) &&
-                         (D_DESC_FEATURE_VERBFORM == 0xC0u) &&
-                         (D_DESC_FEATURE_CASE == 0x300u));
+    D_TEST_CHECK(_suite,
+                 (D_DESC_EN_BITS == 10u) &&
+                 (D_DESC_FEATURE_BITS_NEEDED == 32));
+    D_TEST_CHECK(_suite,
+                 sizeof(dj_desc_features) * 8u ==
+                 (size_t)D_CFG_DESC_FEATURE_BITS);
+    D_TEST_CHECK(_suite,
+                 (D_DESC_FEATURE_NUMBER == 0x03u) &&
+                 (D_DESC_FEATURE_PERSON == 0x0Cu) &&
+                 (D_DESC_FEATURE_TENSE == 0x30u) &&
+                 (D_DESC_FEATURE_VERBFORM == 0xC0u) &&
+                 (D_DESC_FEATURE_CASE == 0x300u));
 
     // the dimensions English's forms do not tell apart, it has not; case it
     // has, for its pronouns (I, me)
     D_TEST_CHECK(_suite,
-                 (d_desc_dimension(&d_desc_en, D_DESC_DIMENSION_MOOD) ==
+                 (d_desc_dimension(&d_desc_en,
+                                   D_DESC_DIMENSION_MOOD) ==
                   0u) &&
                  (d_desc_dimension(&d_desc_en,
                                    D_DESC_DIMENSION_GENDER) == 0u) &&
-                 (d_desc_dimension(&d_desc_en, D_DESC_DIMENSION_CASE) ==
+                 (d_desc_dimension(&d_desc_en,
+                                   D_DESC_DIMENSION_CASE) ==
                   D_DESC_FEATURE_CASE));
 
     // agreement, every field at once, is the definition, for every pair;
     // and a merge is a's dimensions, then b's where a says none
-    for (a = 0; a <= D_DESC_EN_FIELDS; ++a)
+    for (dj_desc_features a = 0; a <= D_DESC_EN_FIELDS; ++a)
     {
-        for (b = 0; b <= D_DESC_EN_FIELDS; ++b)
+        for (dj_desc_features b = 0; b <= D_DESC_EN_FIELDS; ++b)
         {
-            if (d_desc_features_agree(&d_desc_en, a, b) !=
-                d_tests_desc_agree_by_hand(a, b))
+            if (d_desc_features_agree(&d_desc_en,
+                                      a,
+                                      b) !=
+                d_tests_desc_agree_by_hand(a,
+                                           b))
             {
                 ++wrong_agree;
             }
 
-            want = a;
+            dj_desc_features want = a;
 
-            for (d = 0; d < D_DESC_DIMENSIONS; ++d)
+            for (unsigned d = 0; d < D_DESC_DIMENSIONS; ++d)
             {
-                m = d_desc_dimension(&d_desc_en, d);
+                m = d_desc_dimension(&d_desc_en,
+                                     d);
 
                 if ((a & m) == 0u)
                 {
@@ -119,49 +138,78 @@ d_tests_desc_layout(
                 }
             }
 
-            if (d_desc_features_merge(&d_desc_en, a, b) != want)
+            if (d_desc_features_merge(&d_desc_en,
+                                      a,
+                                      b) != want)
             {
                 ++wrong_merge;
             }
         }
     }
 
-    D_TEST_CHECK(_suite, wrong_agree == 0u);
-    D_TEST_CHECK(_suite, wrong_merge == 0u);
+    D_TEST_CHECK(_suite,
+                 wrong_agree == 0u);
+    D_TEST_CHECK(_suite,
+                 wrong_merge == 0u);
 
     return;
 }
 
+/*
+d_tests_desc_feature_names
+  Features by English's own names.
+  Tests the following:
+  - features by English's own names
+*/
 static void
 d_tests_desc_feature_names(
     struct dj_test_suite* _suite
 )
 {
     dj_desc_features   features = 0u;
-    char               text[64];
+    char               text[64] = { 0 };
 
-    (void)d_test_suite_test(_suite, "features by English's own names");
+    (void)d_test_suite_test(_suite,
+                            "features by English's own names");
 
-    D_TEST_CHECK(_suite, (d_desc_features_read(&d_desc_en, "pres.3.sg",
-                                               9, &features) == 0) &&
-                         (features == (D_DESC_FEATURE_PRESENT |
-                                       D_DESC_FEATURE_THIRD |
-                                       D_DESC_FEATURE_SG)));
+    D_TEST_CHECK(_suite,
+                 (d_desc_features_read(&d_desc_en,
+                                       "pres.3.sg",
+                                       9,
+                                       &features) == 0) &&
+                 (features == (D_DESC_FEATURE_PRESENT |
+                               D_DESC_FEATURE_THIRD |
+                               D_DESC_FEATURE_SG)));
 
     // another language's names are not English's: it has two cases, not
     // Latin's seven, and no gender or mood
     D_TEST_CHECK(_suite,
-                 (d_desc_features_read(&d_desc_en, "acc", 3, NULL) ==
+                 (d_desc_features_read(&d_desc_en,
+                                       "acc",
+                                       3,
+                                       NULL) ==
                   0) &&
-                 (d_desc_features_read(&d_desc_en, "dat", 3, NULL) ==
+                 (d_desc_features_read(&d_desc_en,
+                                       "dat",
+                                       3,
+                                       NULL) ==
                   -1) &&
-                 (d_desc_features_read(&d_desc_en, "m", 1, NULL) == -1) &&
-                 (d_desc_features_read(&d_desc_en, "imp", 3, NULL) == -1));
+                 (d_desc_features_read(&d_desc_en,
+                                       "m",
+                                       1,
+                                       NULL) == -1) &&
+                 (d_desc_features_read(&d_desc_en,
+                                       "imp",
+                                       3,
+                                       NULL) == -1));
 
     (void)d_desc_features_write(&d_desc_en,
                                 D_DESC_FEATURE_PL | D_DESC_FEATURE_THIRD,
-                                text, sizeof(text));
-    D_TEST_CHECK_TEXT(_suite, "pl.3", d_test_text_cstr(text),
+                                text,
+                                sizeof(text));
+    D_TEST_CHECK_TEXT(_suite,
+                      "pl.3",
+                      d_test_text_cstr(text),
                       d_test_text_cstr("pl.3"));
 
     return;
@@ -286,98 +334,153 @@ static const struct dj_desc_morphology d_tests_desc_toy =
     d_tests_desc_toy_tests, d_tests_desc_toy_steps
 };
 
+/*
+d_tests_desc_rules
+  Forms made by rules: English's, and a toy language's.
+  Tests the following:
+  - forms by English's rules, and a toy language's
+*/
 static void
 d_tests_desc_rules(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_desc_entry   entry;
-    char                   text[128];
-    size_t                 i;
+    struct dj_desc_entry   entry = { 0 };
+    char                   text[128] = { 0 };
     unsigned               wrong = 0;
 
-    (void)d_test_suite_test(_suite, "forms by English's rules, and a toy "
-                                    "language's");
+    (void)d_test_suite_test(_suite,
+                            "forms by English's rules, and a toy "
+                            "language's");
 
-    for (i = 0; d_tests_desc_forms[i].lemma != NULL; ++i)
+    for (size_t i = 0; d_tests_desc_forms[i].lemma != NULL; ++i)
     {
-        memset(&entry, 0, sizeof(entry));
+        memset(&entry,
+               0,
+               sizeof(entry));
         entry.lemma    = d_tests_desc_forms[i].lemma;
         entry.category = (uint16_t)d_tests_desc_forms[i].category;
         entry.flags    = (uint16_t)d_tests_desc_forms[i].flags;
         entry.forms[D_DESC_WORD_FORM_PAST] = d_tests_desc_forms[i].past;
-        (void)d_desc_inflect(&d_desc_en, &entry,
-                             d_tests_desc_forms[i].form, text,
+        (void)d_desc_inflect(&d_desc_en,
+                             &entry,
+                             d_tests_desc_forms[i].form,
+                             text,
                              sizeof(text));
 
-        if (strcmp(text, d_tests_desc_forms[i].expected) != 0)
+        if (strcmp(text,
+                   d_tests_desc_forms[i].expected) != 0)
         {
             ++wrong;
-            (void)d_test_suite_note(_suite, "%s form %u: %s, not %s",
+            (void)d_test_suite_note(_suite,
+                                    "%s form %u: %s, not %s",
                                     d_tests_desc_forms[i].lemma,
-                                    d_tests_desc_forms[i].form, text,
+                                    d_tests_desc_forms[i].form,
+                                    text,
                                     d_tests_desc_forms[i].expected);
         }
     }
 
-    for (i = 0; d_tests_desc_lemmas[i].word != NULL; ++i)
+    for (size_t i = 0; d_tests_desc_lemmas[i].word != NULL; ++i)
     {
-        (void)d_desc_lemma(&d_desc_en, d_tests_desc_lemmas[i].word,
+        (void)d_desc_lemma(&d_desc_en,
+                           d_tests_desc_lemmas[i].word,
                            strlen(d_tests_desc_lemmas[i].word),
                            d_tests_desc_lemmas[i].category,
-                           D_DESC_WORD_FORM_PLURAL, text, sizeof(text));
+                           D_DESC_WORD_FORM_PLURAL,
+                           text,
+                           sizeof(text));
 
-        if (strcmp(text, d_tests_desc_lemmas[i].expected) != 0)
+        if (strcmp(text,
+                   d_tests_desc_lemmas[i].expected) != 0)
         {
             ++wrong;
-            (void)d_test_suite_note(_suite, "lemma of %s: %s, not %s",
-                                    d_tests_desc_lemmas[i].word, text,
+            (void)d_test_suite_note(_suite,
+                                    "lemma of %s: %s, not %s",
+                                    d_tests_desc_lemmas[i].word,
+                                    text,
                                     d_tests_desc_lemmas[i].expected);
         }
     }
 
-    D_TEST_CHECK(_suite, wrong == 0u);
+    D_TEST_CHECK(_suite,
+                 wrong == 0u);
 
-    // English's rules are its pack's tables, and no hook of its
-    D_TEST_CHECK(_suite, (d_desc_en.inflect == NULL) &&
-                         (d_desc_en.lemma == NULL) &&
-                         (d_desc_en.morphology != NULL));
+    // English's rules are its language's tables, and no hook of its
+    D_TEST_CHECK(_suite,
+                 (d_desc_en.inflect == NULL) &&
+                 (d_desc_en.lemma == NULL) &&
+                 (d_desc_en.morphology != NULL));
 
     // the same engine, a toy's tables: a class of UTF-8 letters
-    memset(&entry, 0, sizeof(entry));
+    memset(&entry,
+           0,
+           sizeof(entry));
     entry.category = D_DESC_CATEGORY_NOUN;
     entry.lemma    = "Katze";
-    (void)d_desc_rules_form(&d_tests_desc_toy, &entry, 1u, text,
+    (void)d_desc_rules_form(&d_tests_desc_toy,
+                            &entry,
+                            1u,
+                            text,
                             sizeof(text));
-    D_TEST_CHECK_TEXT(_suite, "Katze", d_test_text_cstr(text),
+    D_TEST_CHECK_TEXT(_suite,
+                      "Katze",
+                      d_test_text_cstr(text),
                       d_test_text_cstr("Katzen"));
     entry.lemma = "T\xC3\xBCr";
-    (void)d_desc_rules_form(&d_tests_desc_toy, &entry, 1u, text,
+    (void)d_desc_rules_form(&d_tests_desc_toy,
+                            &entry,
+                            1u,
+                            text,
                             sizeof(text));
-    D_TEST_CHECK_TEXT(_suite, "Tuer", d_test_text_cstr(text),
+    D_TEST_CHECK_TEXT(_suite,
+                      "Tuer",
+                      d_test_text_cstr(text),
                       d_test_text_cstr("T\xC3\xBCren"));
     entry.lemma = "Frau";
-    (void)d_desc_rules_form(&d_tests_desc_toy, &entry, 1u, text,
+    (void)d_desc_rules_form(&d_tests_desc_toy,
+                            &entry,
+                            1u,
+                            text,
                             sizeof(text));
-    D_TEST_CHECK_TEXT(_suite, "Frau", d_test_text_cstr(text),
+    D_TEST_CHECK_TEXT(_suite,
+                      "Frau",
+                      d_test_text_cstr(text),
                       d_test_text_cstr("Frauen"));
-    D_TEST_CHECK(_suite, (d_desc_rules_lemma(&d_tests_desc_toy,
-                                             "Katzen", 6,
-                                             D_DESC_CATEGORY_NOUN, 1u,
-                                             text, sizeof(text)) == 5u) &&
-                         (strcmp(text, "Katze") == 0));
-    D_TEST_CHECK(_suite, d_desc_rules_lemma(&d_tests_desc_toy, "Frau", 4,
-                                            D_DESC_CATEGORY_NOUN, 1u,
-                                            text, sizeof(text)) == 0u);
+    D_TEST_CHECK(_suite,
+                 (d_desc_rules_lemma(&d_tests_desc_toy,
+                                     "Katzen",
+                                     6,
+                                     D_DESC_CATEGORY_NOUN,
+                                     1u,
+                                     text,
+                                     sizeof(text)) == 5u) &&
+                 (strcmp(text,
+                         "Katze") == 0));
+    D_TEST_CHECK(_suite,
+                 d_desc_rules_lemma(&d_tests_desc_toy,
+                                    "Frau",
+                                    4,
+                                    D_DESC_CATEGORY_NOUN,
+                                    1u,
+                                    text,
+                                    sizeof(text)) == 0u);
 
     // a doubled letter is a whole letter, never half of one
-    memset(&entry, 0, sizeof(entry));
+    memset(&entry,
+           0,
+           sizeof(entry));
     entry.category = D_DESC_CATEGORY_VERB;
     entry.flags    = D_DESC_FLAG_DOUBLE;
     entry.lemma    = "caf\xC3\xA9";
-    (void)d_desc_inflect(&d_desc_en, &entry, D_DESC_WORD_FORM_ING, text,
+    (void)d_desc_inflect(&d_desc_en,
+                         &entry,
+                         D_DESC_WORD_FORM_ING,
+                         text,
                          sizeof(text));
-    D_TEST_CHECK_TEXT(_suite, "cafe, doubled", d_test_text_cstr(text),
+    D_TEST_CHECK_TEXT(_suite,
+                      "cafe, doubled",
+                      d_test_text_cstr(text),
                       d_test_text_cstr("caf\xC3\xA9\xC3\xA9ing"));
 
     return;
@@ -395,6 +498,10 @@ struct dj_tests_desc_live
     int                    on;
 };
 
+/*
+d_tests_desc_live_entry
+  A live source's entry: its one word while it is on.
+*/
 static const struct dj_desc_entry*
 d_tests_desc_live_entry(
     void*  _context,
@@ -403,65 +510,100 @@ d_tests_desc_live_entry(
 {
     struct dj_tests_desc_live* live = (struct dj_tests_desc_live*)_context;
 
-    return ( (_index == 0u) && live->on ) ? &live->name : NULL;
+    return ( (_index == 0u) &&
+             live->on ) ? &live->name : NULL;
 }
 
+/*
+d_tests_desc_sources
+  Live words through a source.
+  Tests the following:
+  - live words, through a source as it stands
+*/
 static void
 d_tests_desc_sources(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_tests_desc_live   live;
-    struct dj_desc_source       source;
-    struct dj_desc_lexicon*     lexicon;
-    struct dj_desc*             session;
-    struct dj_desc_analysis     found[4];
+    struct dj_tests_desc_live   live = { 0 };
+    struct dj_desc_source       source = { 0 };
+    struct dj_desc_analysis     found[4] = { 0 };
 
-    (void)d_test_suite_test(_suite, "live words, through a source as it "
-                                    "stands");
+    (void)d_test_suite_test(_suite,
+                            "live words, through a source as it "
+                            "stands");
 
-    memset(&live, 0, sizeof(live));
+    memset(&live,
+           0,
+           sizeof(live));
     live.name.lemma    = "Rex";
     live.name.category = D_DESC_CATEGORY_NAME;
     live.on            = 1;
     source.context     = &live;
     source.entry       = d_tests_desc_live_entry;
 
-    session = d_desc_new(&d_desc_en);
-    lexicon = d_desc_lexicon_new(&d_desc_en, "live");
+    struct dj_desc* session = d_desc_new(&d_desc_en);
+    struct dj_desc_lexicon* lexicon = d_desc_lexicon_new(&d_desc_en,
+                                                         "live");
 
-    if ( (session == NULL) || (lexicon == NULL) )
+    if ( (session == NULL) ||
+         (lexicon == NULL) )
     {
-        D_TEST_CHECK(_suite, (session != NULL) && (lexicon != NULL));
+        D_TEST_CHECK(_suite,
+                     (session != NULL) &&
+                     (lexicon != NULL));
         d_desc_lexicon_free(lexicon);
         d_desc_free(session);
 
         return;
     }
 
-    D_TEST_CHECK(_suite, d_desc_lexicon_load_lines(
-                             lexicon, d_desc_en.lexicon, NULL, 0) == 0);
-    d_desc_lexicon_source(lexicon, &source);
-    (void)d_desc_use(session, lexicon);
+    D_TEST_CHECK(_suite,
+                 d_desc_lexicon_load_lines(lexicon,
+                                           d_desc_en.lexicon,
+                                           NULL,
+                                           0) == 0);
+    d_desc_lexicon_source(lexicon,
+                          &source);
+    (void)d_desc_use(session,
+                     lexicon);
 
     // read as the lexicon's own words are: case ignored, found, counted
-    D_TEST_CHECK(_suite, (d_desc_lexicon_analyse(lexicon, "rex", 3, found,
-                                                 4) == 1u) &&
-                         (found[0].entry == &live.name));
-    D_TEST_CHECK(_suite, d_desc_lexicon_find(lexicon, "Rex",
-                                             D_DESC_CATEGORY_NAME) ==
-                         &live.name);
-    D_TEST_CHECK(_suite, d_desc_lexicon_entry(
-                             lexicon, d_desc_lexicon_count(lexicon) - 1u) ==
-                         &live.name);
-    D_TEST_CHECK(_suite, d_desc_known(session, "REX", 3) &&
-                         d_desc_known(session, "frobnicate", 10) == 0);
+    D_TEST_CHECK(_suite,
+                 (d_desc_lexicon_analyse(lexicon,
+                                         "rex",
+                                         3,
+                                         found,
+                                         4) == 1u) &&
+                 (found[0].entry == &live.name));
+    D_TEST_CHECK(_suite,
+                 d_desc_lexicon_find(lexicon,
+                                     "Rex",
+                                     D_DESC_CATEGORY_NAME) ==
+                 &live.name);
+    D_TEST_CHECK(_suite,
+                 d_desc_lexicon_entry(lexicon,
+                                      d_desc_lexicon_count(lexicon) - 1u) ==
+                 &live.name);
+    D_TEST_CHECK(_suite,
+                 d_desc_known(session,
+                              "REX",
+                              3) &&
+                 d_desc_known(session,
+                              "frobnicate",
+                              10) == 0);
 
     // gone when the source no longer has it
     live.on = 0;
-    D_TEST_CHECK(_suite, (d_desc_lexicon_analyse(lexicon, "rex", 3, found,
-                                                 4) == 0u) &&
-                         !d_desc_known(session, "rex", 3));
+    D_TEST_CHECK(_suite,
+                 (d_desc_lexicon_analyse(lexicon,
+                                         "rex",
+                                         3,
+                                         found,
+                                         4) == 0u) &&
+                 !d_desc_known(session,
+                               "rex",
+                               3));
 
     d_desc_free(session);
     d_desc_lexicon_free(lexicon);
@@ -474,41 +616,55 @@ d_tests_desc_sources(
 // 4.  THE PACK, AS THE DATA MADE IT
 //==============================================================================
 
+/*
+d_tests_desc_pack
+  English, whole.
+  Tests the following:
+  - English, whole, as the data made it
+*/
 static void
 d_tests_desc_pack(
     struct dj_test_suite* _suite
 )
 {
-    size_t i;
     int    whole = 1;
     int    hundred = 0;
 
-    (void)d_test_suite_test(_suite, "the pack, whole, as the data made it");
+    (void)d_test_suite_test(_suite,
+                            "English, whole, as the data made it");
 
-    D_TEST_CHECK(_suite, (strcmp(d_desc_en.tag, "en") == 0) &&
-                         (d_desc_en.layout != NULL) &&
-                         (d_desc_en.layout->octets == D_DESC_EN_OCTETS) &&
-                         (d_desc_en.context == NULL));
+    D_TEST_CHECK(_suite,
+                 (strcmp(d_desc_en.tag,
+                         "en") == 0) &&
+                 (d_desc_en.layout != NULL) &&
+                 (d_desc_en.layout->octets == D_DESC_EN_OCTETS) &&
+                 (d_desc_en.context == NULL));
 
-    for (i = 0; i < D_DESC_MESSAGES; ++i)
+    for (size_t i = 0; i < D_DESC_MESSAGES; ++i)
     {
-        whole = whole && (d_desc_en.messages[i] != NULL);
+        whole = whole &&
+                (d_desc_en.messages[i] != NULL);
     }
 
-    for (i = 0; d_desc_en.number_words[i] != NULL; ++i)
+    for (size_t i = 0; d_desc_en.number_words[i] != NULL; ++i)
     {
         hundred = hundred ||
-                  (strcmp(d_desc_en.number_words[i], "hundred") == 0);
+                  (strcmp(d_desc_en.number_words[i],
+                          "hundred") == 0);
     }
 
-    D_TEST_CHECK(_suite, whole && hundred);
-    D_TEST_CHECK_TEXT(_suite, "the unknown word",
-                      d_test_text_cstr(d_desc_en.messages[
-                          D_DESC_MESSAGE_UNKNOWN_WORD]),
-                      d_test_text_cstr("I don't know the word '%s'."));
-    D_TEST_CHECK(_suite, (d_desc_en.number_read != NULL) &&
-                         (d_desc_en.number_write != NULL) &&
-                         (d_desc_en.article != NULL));
+    D_TEST_CHECK(_suite,
+                 whole &&
+                 hundred);
+    D_TEST_CHECK_TEXT(
+        _suite,
+        "the unknown word",
+        d_test_text_cstr(d_desc_en.messages[D_DESC_MESSAGE_UNKNOWN_WORD]),
+        d_test_text_cstr("I don't know the word '%s'."));
+    D_TEST_CHECK(_suite,
+                 (d_desc_en.number_read != NULL) &&
+                 (d_desc_en.number_write != NULL) &&
+                 (d_desc_en.article != NULL));
 
     return;
 }
@@ -520,6 +676,8 @@ d_tests_desc_choice
 as dare (an auxiliary here, and only one) has no "are" of its own though an
 auxiliary may; and a meaning read two ways - "do" is an auxiliary and a verb,
 and {=do} reads either - is one reading.
+  Tests the following:
+  - a form chosen among those a word has; a meaning read two ways, once
 */
 static void
 d_tests_desc_choice(
@@ -554,41 +712,59 @@ d_tests_desc_choice(
     char                         text[128];
     size_t                       i;
 
-    (void)d_test_suite_test(_suite, "a form chosen among those a word has; a "
-                                    "meaning read two ways, once");
+    (void)d_test_suite_test(_suite,
+                            "a form chosen among those a word has; a "
+                            "meaning read two ways, once");
 
     session = d_desc_new(&d_desc_en);
-    D_TEST_CHECK(_suite, session != NULL);
+    D_TEST_CHECK(_suite,
+                 session != NULL);
 
     if (session == NULL)
     {
         return;
     }
 
-    D_TEST_CHECK(_suite, (d_desc_lexicon_load(d_desc_words(session), dare,
-                                              sizeof(dare) - 1u, NULL,
-                                              0u) == 0) &&
-                         (d_desc_grammar(session, dare_not,
-                                         sizeof(dare_not) - 1u, NULL,
-                                         0u) == 0));
+    D_TEST_CHECK(_suite,
+                 (d_desc_lexicon_load(d_desc_words(session),
+                                      dare,
+                                      sizeof(dare) - 1u,
+                                      NULL,
+                                      0u) == 0) &&
+                 (d_desc_grammar(session,
+                                 dare_not,
+                                 sizeof(dare_not) - 1u,
+                                 NULL,
+                                 0u) == 0));
 
     for (i = 0; said[i][0] != NULL; ++i)
     {
-        term    = d_desc_term_read(session, said[i][0], strlen(said[i][0]));
+        term    = d_desc_term_read(session,
+                                   said[i][0],
+                                   strlen(said[i][0]));
         text[0] = '\0';
 
         if (term != NULL)
         {
-            (void)d_desc_say(session, term, NULL, text, sizeof(text));
+            (void)d_desc_say(session,
+                             term,
+                             NULL,
+                             text,
+                             sizeof(text));
         }
 
-        D_TEST_CHECK_TEXT(_suite, said[i][1], d_test_text_cstr(text),
+        D_TEST_CHECK_TEXT(_suite,
+                          said[i][1],
+                          d_test_text_cstr(text),
                           d_test_text_cstr(said[i][1]));
     }
 
-    D_TEST_CHECK(_suite, (d_desc_read(session, "do you see it?", 14,
-                                      &report) == D_DESC_OK) &&
-                         (report.count == 1u));
+    D_TEST_CHECK(_suite,
+                 (d_desc_read(session,
+                              "do you see it?",
+                              14,
+                              &report) == D_DESC_OK) &&
+                 (report.count == 1u));
 
     d_desc_free(session);
 
@@ -600,12 +776,24 @@ d_tests_desc_choice(
 // 5.  THE SECTION
 //==============================================================================
 
+/*
+d_tests_desc_data
+  The languages-as-data section of the suite.
+  Tests the following:
+  - d_tests_desc_layout
+  - d_tests_desc_feature_names
+  - d_tests_desc_rules
+  - d_tests_desc_choice
+  - d_tests_desc_sources
+  - d_tests_desc_pack
+*/
 void
 d_tests_desc_data(
     struct dj_test_suite* _suite
 )
 {
-    (void)d_test_suite_block(_suite, "desc's data");
+    (void)d_test_suite_block(_suite,
+                             "desc's data");
 
     d_tests_desc_layout(_suite);
     d_tests_desc_feature_names(_suite);

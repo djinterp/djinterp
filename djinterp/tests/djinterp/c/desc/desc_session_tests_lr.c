@@ -63,18 +63,27 @@ d_tests_desc_lr_build(
 
     if ( (*_session == NULL) ||
          ( (_expect != NULL) &&
-           (d_desc_grammar(*_session, _expect, strlen(_expect), NULL, 0u)
+           (d_desc_grammar(*_session,
+                           _expect,
+                           strlen(_expect),
+                           NULL,
+                           0u)
             != 0) ) )
     {
         return NULL;
     }
 
-    (void)d_desc_lr_build(*_session, D_DESC_LR_IELR, &lr);
+    (void)d_desc_lr_build(*_session,
+                          D_DESC_LR_IELR,
+                          &lr);
 
     return lr;
 }
 
-// the finding of a kind, the first, or NULL
+/*
+d_tests_desc_lr_find
+  The finding of a kind, the first, or NULL.
+*/
 static const struct dj_desc_lr_finding*
 d_tests_desc_lr_find(
     const struct dj_desc_lr* _lr,
@@ -82,10 +91,10 @@ d_tests_desc_lr_find(
 )
 {
     const struct dj_desc_lr_finding*   f = NULL;
-    size_t                             n = d_desc_lr_findings(_lr, &f);
-    size_t                             i;
+    size_t                             n = d_desc_lr_findings(_lr,
+                                                              &f);
 
-    for (i = 0; i < n; ++i)
+    for (size_t i = 0; i < n; ++i)
     {
         if (f[i].kind == _kind)
         {
@@ -96,7 +105,10 @@ d_tests_desc_lr_find(
     return NULL;
 }
 
-// a finding's text, or ""
+/*
+d_tests_desc_lr_text
+  A finding's text, or "".
+*/
 static const char*
 d_tests_desc_lr_text(
     const char* _text
@@ -105,71 +117,111 @@ d_tests_desc_lr_text(
     return (_text != NULL) ? _text : "";
 }
 
+/*
+d_tests_desc_lr_undeclared
+  A conflict no expect line declares.
+  Tests the following:
+  - a conflict no line declares is found, by what made it and its words, with a
+    sentence
+  - the report gives the line that would declare it
+  - a construction a reading cannot use is found, and makes no production
+*/
 static void
 d_tests_desc_lr_undeclared(
     struct dj_test_suite*          _suite,
     const struct dj_desc_language* _language
 )
 {
-    const struct dj_desc_lr_finding*   f;
-    struct dj_desc*                    session;
-    struct dj_desc_lr*                 lr;
-    char*                              report;
-    size_t                             need;
+    const struct dj_desc_lr_finding*   f = NULL;
+    struct dj_desc*                    session = NULL;
 
-    lr = d_tests_desc_lr_build(_language, NULL, &session);
+    struct dj_desc_lr* lr = d_tests_desc_lr_build(_language,
+                                                  NULL,
+                                                  &session);
 
-    (void)d_test_suite_test(_suite, "a conflict no line declares is found, "
+    (void)d_test_suite_test(_suite,
+                            "a conflict no line declares is found, "
                             "by what made it and its words, with a "
                             "sentence");
 
-    f = d_tests_desc_lr_find(lr, D_DESC_LR_UNDECLARED);
-    D_TEST_CHECK(_suite, (lr != NULL) && (f != NULL));
-    D_TEST_CHECK_TEXT(_suite, "first",
+    f = d_tests_desc_lr_find(lr,
+                             D_DESC_LR_UNDECLARED);
+    D_TEST_CHECK(_suite,
+                 (lr != NULL) &&
+                 (f != NULL));
+    D_TEST_CHECK_TEXT(_suite,
+                      "first",
                       d_test_text_cstr((f != NULL) ? f->first : ""),
                       d_test_text_cstr("[very]"));
-    D_TEST_CHECK_TEXT(_suite, "second",
+    D_TEST_CHECK_TEXT(_suite,
+                      "second",
                       d_test_text_cstr((f != NULL) ? f->second : ""),
                       d_test_text_cstr("shift"));
-    D_TEST_CHECK_TEXT(_suite, "words",
+    D_TEST_CHECK_TEXT(_suite,
+                      "words",
                       d_test_text_cstr((f != NULL) ? f->words : ""),
                       d_test_text_cstr("very"));
-    D_TEST_CHECK(_suite, (f != NULL) && (f + 1)->kind ==
-                                        D_DESC_LR_UNDECLARED);
-    D_TEST_CHECK_TEXT(_suite, "the other",
+    D_TEST_CHECK(_suite,
+                 (f != NULL) &&
+                 (f + 1)->kind ==
+                 D_DESC_LR_UNDECLARED);
+    D_TEST_CHECK_TEXT(_suite,
+                      "the other",
                       d_test_text_cstr((f != NULL) ? (f + 1)->first : ""),
                       d_test_text_cstr("n.one"));
-    D_TEST_CHECK_TEXT(_suite, "its words",
+    D_TEST_CHECK_TEXT(_suite,
+                      "its words",
                       d_test_text_cstr((f != NULL) ? (f + 1)->words : ""),
                       d_test_text_cstr("on"));
-    D_TEST_CHECK(_suite, (f != NULL) &&
-                         (strstr(d_tests_desc_lr_text((f + 1)->example),
-                                 "ambiguous: push 5 ") != NULL));
-    D_TEST_CHECK(_suite, d_desc_lr_failing(lr) == 3u);
+    D_TEST_CHECK(_suite,
+                 (f != NULL) &&
+                 (strstr(d_tests_desc_lr_text((f + 1)->example),
+                         "ambiguous: push 5 ") != NULL));
+    D_TEST_CHECK(_suite,
+                 d_desc_lr_failing(lr) == 3u);
 
-    (void)d_test_suite_test(_suite, "the report gives the line that would "
+    (void)d_test_suite_test(_suite,
+                            "the report gives the line that would "
                             "declare it");
 
-    need   = d_desc_lr_report(lr, NULL, 0u, 0, NULL, 0u);
-    report = (char*)malloc(need + 1u);
-    D_TEST_CHECK(_suite, report != NULL);
+    const size_t need = d_desc_lr_report(lr,
+                                         NULL,
+                                         0u,
+                                         0,
+                                         NULL,
+                                         0u);
+    char* report = (char*)malloc(need + 1u);
+    D_TEST_CHECK(_suite,
+                 report != NULL);
 
     if (report != NULL)
     {
-        D_TEST_CHECK(_suite, d_desc_lr_report(lr, NULL, 0u, 0, report,
-                                              need + 1u) == need);
-        D_TEST_CHECK(_suite, strstr(report, "expect n.one shift on on "
-                                            "# why") != NULL);
-        D_TEST_CHECK(_suite, strstr(report, "t.pop: no reading can use it")
-                             != NULL);
+        D_TEST_CHECK(_suite,
+                     d_desc_lr_report(lr,
+                                      NULL,
+                                      0u,
+                                      0,
+                                      report,
+                                      need + 1u) == need);
+        D_TEST_CHECK(_suite,
+                     strstr(report,
+                            "expect n.one shift on on "
+                            "# why") != NULL);
+        D_TEST_CHECK(_suite,
+                     strstr(report,
+                            "t.pop: no reading can use it")
+                     != NULL);
         free(report);
     }
 
-    (void)d_test_suite_test(_suite, "a construction a reading cannot use is "
+    (void)d_test_suite_test(_suite,
+                            "a construction a reading cannot use is "
                             "found, and makes no production");
 
-    f = d_tests_desc_lr_find(lr, D_DESC_LR_UNREAD);
-    D_TEST_CHECK_TEXT(_suite, "unread",
+    f = d_tests_desc_lr_find(lr,
+                             D_DESC_LR_UNREAD);
+    D_TEST_CHECK_TEXT(_suite,
+                      "unread",
                       d_test_text_cstr((f != NULL) ? f->first : ""),
                       d_test_text_cstr("t.pop"));
     d_desc_lr_free(lr);
@@ -178,6 +230,14 @@ d_tests_desc_lr_undeclared(
     return;
 }
 
+/*
+d_tests_desc_lr_declared
+  A conflict an expect line declares.
+  Tests the following:
+  - an expect line declares a conflict, a piece by its name however it is
+    written
+  - a production says what made it
+*/
 static void
 d_tests_desc_lr_declared(
     struct dj_test_suite*          _suite,
@@ -192,37 +252,68 @@ d_tests_desc_lr_declared(
     struct dj_desc_lr*                 lr;
     struct dj_desc_lr_counts           counts;
 
-    lr = d_tests_desc_lr_build(_language, expect, &session);
+    lr = d_tests_desc_lr_build(_language,
+                               expect,
+                               &session);
 
-    (void)d_test_suite_test(_suite, "an expect line declares a conflict, a "
+    (void)d_test_suite_test(_suite,
+                            "an expect line declares a conflict, a "
                             "piece by its name however it is written");
 
-    D_TEST_CHECK(_suite, lr != NULL);
-    D_TEST_CHECK(_suite, d_tests_desc_lr_find(lr, D_DESC_LR_UNDECLARED) ==
-                         NULL);
-    f = d_tests_desc_lr_find(lr, D_DESC_LR_DECLARED);
-    D_TEST_CHECK_TEXT(_suite, "declared",
+    D_TEST_CHECK(_suite,
+                 lr != NULL);
+    D_TEST_CHECK(_suite,
+                 d_tests_desc_lr_find(lr,
+                                      D_DESC_LR_UNDECLARED) ==
+                 NULL);
+    f = d_tests_desc_lr_find(lr,
+                             D_DESC_LR_DECLARED);
+    D_TEST_CHECK_TEXT(_suite,
+                      "declared",
                       d_test_text_cstr((f != NULL) ? f->first : ""),
                       d_test_text_cstr("[very]"));
-    D_TEST_CHECK(_suite, (f != NULL) && (f->example == NULL));
-    D_TEST_CHECK(_suite, d_desc_lr_failing(lr) == 1u);
-    d_desc_lr_counts(lr, &counts);
-    D_TEST_CHECK(_suite, (counts.constructions == 8u) &&
-                         (counts.pieces == 1u) && (counts.undeclared == 0u) &&
-                         (counts.conflicts >= 2u));
+    D_TEST_CHECK(_suite,
+                 (f != NULL) &&
+                 (f->example == NULL));
+    D_TEST_CHECK(_suite,
+                 d_desc_lr_failing(lr) == 1u);
+    d_desc_lr_counts(lr,
+                     &counts);
+    D_TEST_CHECK(_suite,
+                 (counts.constructions == 8u) &&
+                 (counts.pieces == 1u) &&
+                 (counts.undeclared == 0u) &&
+                 (counts.conflicts >= 2u));
 
-    (void)d_test_suite_test(_suite, "a production says what made it");
+    (void)d_test_suite_test(_suite,
+                            "a production says what made it");
 
-    D_TEST_CHECK(_suite, (d_desc_lr_tables(lr) != NULL) &&
-                         (strcmp(d_desc_lr_label(lr, 0u), "") == 0) &&
-                         (strcmp(d_desc_lr_label(lr, 100000u), "") == 0));
-    D_TEST_CHECK(_suite, d_desc_lr_bnf(lr, NULL, 0u) > 0u);
+    D_TEST_CHECK(_suite,
+                 (d_desc_lr_tables(lr) != NULL) &&
+                 (strcmp(d_desc_lr_label(lr,
+                                         0u),
+                         "") == 0) &&
+                 (strcmp(d_desc_lr_label(lr,
+                                         100000u),
+                         "") == 0));
+    D_TEST_CHECK(_suite,
+                 d_desc_lr_bnf(lr,
+                               NULL,
+                               0u) > 0u);
     d_desc_lr_free(lr);
     d_desc_free(session);
 
     return;
 }
 
+/*
+d_tests_desc_lr_lines
+  What a grammar's lines name that is not there.
+  Tests the following:
+  - a line's word with no conflict left on it is found, with its text and line
+  - a word that is no terminal, and a name that is nothing, are found; a piece
+    by its one name
+*/
 static void
 d_tests_desc_lr_lines(
     struct dj_test_suite*          _suite,
@@ -238,34 +329,51 @@ d_tests_desc_lr_lines(
     struct dj_desc*                    session;
     struct dj_desc_lr*                 lr;
 
-    lr = d_tests_desc_lr_build(_language, expect, &session);
+    lr = d_tests_desc_lr_build(_language,
+                               expect,
+                               &session);
 
-    (void)d_test_suite_test(_suite, "a line's word with no conflict left on "
+    (void)d_test_suite_test(_suite,
+                            "a line's word with no conflict left on "
                             "it is found, with its text and line");
 
-    f = d_tests_desc_lr_find(lr, D_DESC_LR_STALE);
-    D_TEST_CHECK_TEXT(_suite, "stale",
+    f = d_tests_desc_lr_find(lr,
+                             D_DESC_LR_STALE);
+    D_TEST_CHECK_TEXT(_suite,
+                      "stale",
                       d_test_text_cstr((f != NULL) ? f->words : ""),
                       d_test_text_cstr("push"));
-    D_TEST_CHECK(_suite, (f != NULL) && (f->text == 1u) && (f->line == 1u));
+    D_TEST_CHECK(_suite,
+                 (f != NULL) &&
+                 (f->text == 1u) &&
+                 (f->line == 1u));
 
-    (void)d_test_suite_test(_suite, "a word that is no terminal, and a name "
+    (void)d_test_suite_test(_suite,
+                            "a word that is no terminal, and a name "
                             "that is nothing, are found; a piece by its "
                             "one name");
 
-    f = d_tests_desc_lr_find(lr, D_DESC_LR_NO_TERMINAL);
-    D_TEST_CHECK_TEXT(_suite, "no terminal",
+    f = d_tests_desc_lr_find(lr,
+                             D_DESC_LR_NO_TERMINAL);
+    D_TEST_CHECK_TEXT(_suite,
+                      "no terminal",
                       d_test_text_cstr((f != NULL) ? f->words : ""),
                       d_test_text_cstr("7"));
-    f = d_tests_desc_lr_find(lr, D_DESC_LR_NO_NAME);
-    D_TEST_CHECK_TEXT(_suite, "no name",
+    f = d_tests_desc_lr_find(lr,
+                             D_DESC_LR_NO_NAME);
+    D_TEST_CHECK_TEXT(_suite,
+                      "no name",
                       d_test_text_cstr((f != NULL) ? f->first : ""),
                       d_test_text_cstr("n.zz"));
-    D_TEST_CHECK(_suite, (f != NULL) && (f->line == 3u));
-    D_TEST_CHECK_TEXT(_suite, "a piece's one name",
+    D_TEST_CHECK(_suite,
+                 (f != NULL) &&
+                 (f->line == 3u));
+    D_TEST_CHECK_TEXT(_suite,
+                      "a piece's one name",
                       d_test_text_cstr((f != NULL) ? (f + 1)->first : ""),
                       d_test_text_cstr("{many PRE}"));
-    D_TEST_CHECK(_suite, d_desc_lr_failing(lr) == 5u);
+    D_TEST_CHECK(_suite,
+                 d_desc_lr_failing(lr) == 5u);
     d_desc_lr_free(lr);
     d_desc_free(session);
 
@@ -277,6 +385,15 @@ d_tests_desc_lr_lines(
 // 2.  ENGLISH'S CORE GRAMMAR
 //==============================================================================
 
+/*
+d_tests_desc_lr_core
+  English's core grammar's tables, every conflict declared (DS3 A).
+  Tests the following:
+  - English's core grammar: every conflict of its IELR(1) tables declared (DS3
+    A)
+  - and of its LALR(1) tables
+  - a build asked for what there is not is refused
+*/
 static void
 d_tests_desc_lr_core(
     struct dj_test_suite* _suite
@@ -285,44 +402,69 @@ d_tests_desc_lr_core(
     const struct dj_desc_lr_finding*   f = NULL;
     struct dj_desc*                    session = d_desc_new(&d_desc_en);
     struct dj_desc_lr*                 lr = NULL;
-    size_t                             n;
-    size_t                             i;
     size_t                             declared = 0;
 
-    (void)d_test_suite_test(_suite, "English's core grammar: every conflict "
+    (void)d_test_suite_test(_suite,
+                            "English's core grammar: every conflict "
                             "of its IELR(1) tables declared (DS3 A)");
 
-    D_TEST_CHECK(_suite, d_desc_lr_build(session, D_DESC_LR_IELR, &lr) ==
-                         D_DESC_OK);
-    n = d_desc_lr_findings(lr, &f);
+    D_TEST_CHECK(_suite,
+                 d_desc_lr_build(session,
+                                 D_DESC_LR_IELR,
+                                 &lr) ==
+                 D_DESC_OK);
+    const size_t n = d_desc_lr_findings(lr,
+                                        &f);
 
-    for (i = 0; i < n; ++i)
+    for (size_t i = 0; i < n; ++i)
     {
         declared += (f[i].kind == D_DESC_LR_DECLARED) ? 1u : 0u;
     }
 
-    D_TEST_CHECK(_suite, (d_desc_lr_failing(lr) == 0u) && (declared == 29u));
+    D_TEST_CHECK(_suite,
+                 (d_desc_lr_failing(lr) == 0u) &&
+                 (declared == 29u));
     d_desc_lr_free(lr);
     lr = NULL;
 
-    (void)d_test_suite_test(_suite, "and of its LALR(1) tables");
+    (void)d_test_suite_test(_suite,
+                            "and of its LALR(1) tables");
 
-    D_TEST_CHECK(_suite, (d_desc_lr_build(session, D_DESC_LR_LALR, &lr) ==
-                          D_DESC_OK) && (d_desc_lr_failing(lr) == 0u));
+    D_TEST_CHECK(_suite,
+                 (d_desc_lr_build(session,
+                                  D_DESC_LR_LALR,
+                                  &lr) ==
+                  D_DESC_OK) &&
+                 (d_desc_lr_failing(lr) == 0u));
     d_desc_lr_free(lr);
 
-    (void)d_test_suite_test(_suite, "a build asked for what there is not is "
+    (void)d_test_suite_test(_suite,
+                            "a build asked for what there is not is "
                             "refused");
 
-    D_TEST_CHECK(_suite, d_desc_lr_build(session, 0x80u, &lr) ==
-                         D_DESC_BAD_ARGUMENT);
-    D_TEST_CHECK(_suite, (lr == NULL) && (d_desc_lr_failing(NULL) == 0u) &&
-                         (d_desc_lr_tables(NULL) == NULL));
+    D_TEST_CHECK(_suite,
+                 d_desc_lr_build(session,
+                                 0x80u,
+                                 &lr) ==
+                 D_DESC_BAD_ARGUMENT);
+    D_TEST_CHECK(_suite,
+                 (lr == NULL) &&
+                 (d_desc_lr_failing(NULL) == 0u) &&
+                 (d_desc_lr_tables(NULL) == NULL));
     d_desc_free(session);
 
     return;
 }
 
+/*
+d_tests_desc_lr
+  The LR tables' section of the suite.
+  Tests the following:
+  - d_tests_desc_lr_undeclared
+  - d_tests_desc_lr_declared
+  - d_tests_desc_lr_lines
+  - d_tests_desc_lr_core
+*/
 void
 d_tests_desc_lr(
     struct dj_test_suite* _suite
@@ -331,9 +473,12 @@ d_tests_desc_lr(
     struct dj_desc_language   small = d_desc_en;
 
     small.grammar = d_tests_desc_lr_grammar;
-    d_tests_desc_lr_undeclared(_suite, &small);
-    d_tests_desc_lr_declared(_suite, &small);
-    d_tests_desc_lr_lines(_suite, &small);
+    d_tests_desc_lr_undeclared(_suite,
+                               &small);
+    d_tests_desc_lr_declared(_suite,
+                             &small);
+    d_tests_desc_lr_lines(_suite,
+                          &small);
     d_tests_desc_lr_core(_suite);
 
     return;

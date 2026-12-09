@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/c/desc/probe/desc_talk.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.25
-*                                                            revised: 2026.11.30
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 // std
 #include <stdio.h>  // fprintf, fgets, stderr, stdin
@@ -25,43 +25,53 @@ static int
 put(void* _context, const char* _text, size_t _size)
 {
     (void)_context;
-    printf("   %.*s\n", (int)_size, _text);
+    printf("   %.*s\n",
+           (int)_size,
+           _text);
 
     return 0;
 }
 
+/*
+main
+  The options are read, then each line of standard input is run as
+sentences to the stack, its replies written back indented.
+*/
 int
-main(int argc, char** argv)
+main(
+    int    argc,
+    char** argv
+)
 {
     const struct dj_desc_language*   language = &d_desc_en;
-    struct dj_desc*                  session;
-    struct dj_min_stack_desc*        stack;
-    struct dj_desc_style             style;
-    char                             line[512];
-    size_t                           n;
+    struct dj_min_stack_desc*        stack = NULL;
+    struct dj_desc_style             style = { 0 };
+    char                             line[512] = { 0 };
     int                              echo = 0;
-    int                              i;
 
-    for (i = 1; i < argc; ++i)
+    for (int i = 1; i < argc; ++i)
     {
-        if (strcmp(argv[i], "--echo") == 0)
+        if (strcmp(argv[i],
+                   "--echo") == 0)
         {
             echo = 1;
         }
         else
         {
-            fprintf(stderr, "usage: desc_talk [--echo]\n");
+            fprintf(stderr,
+                    "usage: desc_talk [--echo]\n");
 
             return 2;
         }
     }
 
-    session = d_desc_new(language);
+    struct dj_desc* session = d_desc_new(language);
     stack   = (session != NULL) ? d_min_stack_desc_new(session) : NULL;
 
     if (stack == NULL)
     {
-        fprintf(stderr, "desc_talk: no session or no stack\n");
+        fprintf(stderr,
+                "desc_talk: no session or no stack\n");
         d_desc_free(session);
 
         return 1;
@@ -70,12 +80,15 @@ main(int argc, char** argv)
     d_desc_style_init(&style);
     style.echo = (uint8_t)echo;
 
-    while (fgets(line, sizeof(line), stdin) != NULL)
+    while (fgets(line,
+                 sizeof(line),
+                 stdin) != NULL)
     {
-        n = strlen(line);
+        size_t n = strlen(line);
 
         while ( (n != 0u) &&
-                ((line[n - 1u] == '\n') || (line[n - 1u] == '\r')) )
+                ((line[n - 1u] == '\n') ||
+                 (line[n - 1u] == '\r')) )
         {
             line[--n] = '\0';
         }
@@ -85,9 +98,14 @@ main(int argc, char** argv)
             continue;
         }
 
-        printf("> %s\n", line);
-        (void)d_desc_converse(session, line, n,
-                              d_min_stack_desc_receiver(stack), &style, put,
+        printf("> %s\n",
+               line);
+        (void)d_desc_converse(session,
+                              line,
+                              n,
+                              d_min_stack_desc_receiver(stack),
+                              &style,
+                              put,
                               NULL);
     }
 

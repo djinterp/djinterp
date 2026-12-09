@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/desc/desc_session_tests_object.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.25
-*                                                            revised: 2026.11.26
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 #include "./desc_session_tests.hpp"  // corresponding header
 // std
@@ -30,8 +30,14 @@ using namespace djinterp::desc;
 
 namespace
 {
-
-// one sentence to a stack in a language, in a style: what it said back
+/**
+ * @brief Sentences run to a stack in a language, in a style.
+ *
+ * @param[in] _language   the language.
+ * @param[in] _sentences  the sentences, ended by `NULL`.
+ * @param[in] _style      the style.
+ * @return every line it said back, joined.
+ */
 std::string
 said(
     const DLanguage&   _language,
@@ -46,7 +52,10 @@ said(
 
     for (i = 0; _sentences[i] != D_NULLPTR; ++i)
     {
-        (void)session.run(_sentences[i], stack.receiver(), _style, lines);
+        (void)session.run(_sentences[i],
+                          stack.receiver(),
+                          _style,
+                          lines);
     }
 
     return lines.joined();
@@ -82,11 +91,11 @@ class DThrowingEnglish : public DEnglish
 public:
     std::size_t
     number_write(
-        const ::dj_desc_number&   _value,
-        unsigned                  _flags,
-        ::dj_desc_features        _features,
-        char*                     _out,
-        std::size_t               _capacity
+        const ::dj_desc_number& _value,
+        unsigned                _flags,
+        ::dj_desc_features      _features,
+        char*                   _out,
+        std::size_t             _capacity
     ) const D_OVERRIDE
     {
         (void)_value;
@@ -114,7 +123,8 @@ public:
         std::size_t i;
 
         m_names = _names;
-        m_entries.assign(m_names.size(), ::dj_desc_entry());
+        m_entries.assign(m_names.size(),
+                         ::dj_desc_entry());
 
         for (i = 0; i < m_names.size(); ++i)
         {
@@ -143,6 +153,12 @@ private:
 // 1.  ONE ROOT
 //==============================================================================
 
+/*
+d_tests_desc_object_root
+  One root class, and casts by it.
+  Tests the following:
+  - one root: each class by its DMeta, cast by it
+*/
 static void
 d_tests_desc_object_root(
     struct dj_test_suite* _suite
@@ -151,38 +167,47 @@ d_tests_desc_object_root(
     DEnglish        english;
     DBritishEnglish british;
     DSession        session(english);
-    DLexicon        words(english, "words");
+    DLexicon        words(english,
+                          "words");
     DObject*        object;
     DObject*        as_session;
 
-    (void)d_test_suite_test(_suite, "one root: each class by its DMeta, cast "
-                                    "by it");
+    (void)d_test_suite_test(_suite,
+                            "one root: each class by its DMeta, cast "
+                            "by it");
 
     object     = &british;
     as_session = &session;
 
-    D_TEST_CHECK(_suite, DBritishEnglish::static_meta().inherits(
-                             DLanguage::static_meta()) &&
-                         !DLanguage::static_meta().inherits(
-                             DEnglish::static_meta()));
-    D_TEST_CHECK(_suite, british.is<DEnglish>() && british.is<DObject>() &&
-                         !english.is<DBritishEnglish>());
-    D_TEST_CHECK(_suite, (object_cast<DEnglish>(object) == &british) &&
-                         (object_cast<DSession>(object) == D_NULLPTR) &&
-                         (object_cast<DSession>(as_session) == &session));
-    D_TEST_CHECK(_suite, std::string(object->class_name()) ==
-                         "DBritishEnglish");
-    D_TEST_CHECK_TEXT(_suite, "british",
+    D_TEST_CHECK(
+        _suite,
+        DBritishEnglish::static_meta().inherits(DLanguage::static_meta()) &&
+        !DLanguage::static_meta().inherits(DEnglish::static_meta()));
+    D_TEST_CHECK(_suite,
+                 british.is<DEnglish>() &&
+                 british.is<DObject>() &&
+                 !english.is<DBritishEnglish>());
+    D_TEST_CHECK(_suite,
+                 (object_cast<DEnglish>(object) == &british) &&
+                 (object_cast<DSession>(object) == D_NULLPTR) &&
+                 (object_cast<DSession>(as_session) == &session));
+    D_TEST_CHECK(_suite,
+                 std::string(object->class_name()) ==
+                 "DBritishEnglish");
+    D_TEST_CHECK_TEXT(_suite,
+                      "british",
                       d_test_text_cstr(british.summary().c_str()),
                       d_test_text_cstr("DBritishEnglish en-GB (British "
                                        "English)"));
-    D_TEST_CHECK(_suite, (session.summary() == "DSession en") &&
-                         (words.summary() == "DLexicon words"));
+    D_TEST_CHECK(_suite,
+                 (session.summary() == "DSession en") &&
+                 (words.summary() == "DLexicon words"));
 
     // a language object's pack is its own, the same data as its base's
-    D_TEST_CHECK(_suite, (english.core().context == &english) &&
-                         (english.core().layout == ::d_desc_en.layout) &&
-                         (&english.base() == &::d_desc_en));
+    D_TEST_CHECK(_suite,
+                 (english.core().context == &english) &&
+                 (english.core().layout == ::d_desc_en.layout) &&
+                 (&english.base() == &::d_desc_en));
 
     return;
 }
@@ -192,6 +217,12 @@ d_tests_desc_object_root(
 // 2.  HOOKS IN C++, CALLED FROM C
 //==============================================================================
 
+/*
+d_tests_desc_object_hooks
+  A language's hooks in C++.
+  Tests the following:
+  - a language's hooks overridden in C++, called by the C engine
+*/
 static void
 d_tests_desc_object_hooks(
     struct dj_test_suite* _suite
@@ -203,34 +234,45 @@ d_tests_desc_object_hooks(
     DAnEnglish               an_english;
     DStyle                   words;
 
-    (void)d_test_suite_test(_suite, "a language's hooks overridden in C++, "
-                                    "called by the C engine");
+    (void)d_test_suite_test(_suite,
+                            "a language's hooks overridden in C++, "
+                            "called by the C engine");
 
     (void)words.values(DNumbers::words);
 
     // British English's one override, number_write; and its stack, whose
     // words it finds by its primary subtag ("en-GB": "en")
-    D_TEST_CHECK_TEXT(_suite, "English",
-                      d_test_text_cstr(said(english, push, words).c_str()),
+    D_TEST_CHECK_TEXT(_suite,
+                      "English",
+                      d_test_text_cstr(said(english,
+                                            push,
+                                            words).c_str()),
                       d_test_text_cstr("I pushed one hundred five; one "
                                        "hundred five is on top."));
-    D_TEST_CHECK_TEXT(_suite, "British",
-                      d_test_text_cstr(said(british, push, words).c_str()),
+    D_TEST_CHECK_TEXT(_suite,
+                      "British",
+                      d_test_text_cstr(said(british,
+                                            push,
+                                            words).c_str()),
                       d_test_text_cstr("I pushed one hundred and five; one "
                                        "hundred and five is on top."));
 
     // what is not overridden is the pack's: the conversation as C has it
-    D_TEST_CHECK(_suite, said(british, push, DStyle()) ==
-                         "I pushed 105; 105 is on top.");
+    D_TEST_CHECK(_suite,
+                 said(british,
+                      push,
+                      DStyle()) ==
+                 "I pushed 105; 105 is on top.");
 
     {
         DSession plain(english);
         DSession an(an_english);
 
-        D_TEST_CHECK(_suite, (plain.say(plain.term("(np stack (det a))")) ==
-                              "A stack") &&
-                             (an.say(an.term("(np stack (det a))")) ==
-                              "An stack"));
+        D_TEST_CHECK(_suite,
+                     (plain.say(plain.term("(np stack (det a))")) ==
+                      "A stack") &&
+                     (an.say(an.term("(np stack (det a))")) ==
+                      "An stack"));
     }
 
 #if D_ENV_CPP98_HAS_EXCEPTION
@@ -238,8 +280,11 @@ d_tests_desc_object_hooks(
         // a hook that throws says nothing; the writer falls back to digits
         DThrowingEnglish throwing;
 
-        D_TEST_CHECK(_suite, said(throwing, push, words) ==
-                             "I pushed 105; 105 is on top.");
+        D_TEST_CHECK(_suite,
+                     said(throwing,
+                          push,
+                          words) ==
+                     "I pushed 105; 105 is on top.");
     }
 #endif  // D_ENV_CPP98_HAS_EXCEPTION
 
@@ -251,6 +296,12 @@ d_tests_desc_object_hooks(
 // 3.  FEATURES, TYPED
 //==============================================================================
 
+/*
+d_tests_desc_object_features
+  A language's features, as a C++ type.
+  Tests the following:
+  - features<lang::english>: its layout's octets, its dimensions checked
+*/
 static void
 d_tests_desc_object_features(
     struct dj_test_suite* _suite
@@ -262,43 +313,51 @@ d_tests_desc_object_features(
     english_features plural;
     english_features present;
 
-    (void)d_test_suite_test(_suite, "features<lang::english>: its layout's "
-                                    "octets, its dimensions checked");
+    (void)d_test_suite_test(_suite,
+                            "features<lang::english>: its layout's "
+                            "octets, its dimensions checked");
 
     (void)third_sg.set(dimension::number::sg).set(dimension::person::third);
     (void)plural.set(dimension::number::pl);
     (void)present.set(dimension::tense::present);
 
-    D_TEST_CHECK(_suite, sizeof(english_features) == D_DESC_EN_OCTETS);
-    D_TEST_CHECK(_suite, third_sg.word() == (D_DESC_FEATURE_SG |
-                                             D_DESC_FEATURE_THIRD));
+    D_TEST_CHECK(_suite,
+                 sizeof(english_features) == D_DESC_EN_OCTETS);
+    D_TEST_CHECK(_suite,
+                 third_sg.word() == (D_DESC_FEATURE_SG |
+                                     D_DESC_FEATURE_THIRD));
     D_TEST_CHECK(_suite,
                  (third_sg.get<dimension::number>() == dimension::number::sg) &&
                  third_sg.says<dimension::person>() &&
                  !third_sg.says<dimension::tense>());
-    D_TEST_CHECK(_suite, !third_sg.agrees(plural) &&
-                         third_sg.agrees(present) &&
-                         (third_sg.agrees(present) ==
-                          (::d_desc_features_agree(&::d_desc_en,
-                                                   third_sg.word(),
-                                                   present.word()) != 0)));
-    D_TEST_CHECK(_suite, third_sg.merged(present).word() ==
-                         ::d_desc_features_merge(&::d_desc_en,
-                                                 third_sg.word(),
-                                                 present.word()));
-    D_TEST_CHECK(_suite, english_features(0xFFFFFFFFu).word() ==
-                         D_DESC_EN_FIELDS);
+    D_TEST_CHECK(_suite,
+                 !third_sg.agrees(plural) &&
+                 third_sg.agrees(present) &&
+                 (third_sg.agrees(present) ==
+                  (::d_desc_features_agree(&::d_desc_en,
+                                           third_sg.word(),
+                                           present.word()) != 0)));
+    D_TEST_CHECK(_suite,
+                 third_sg.merged(present).word() ==
+                 ::d_desc_features_merge(&::d_desc_en,
+                                         third_sg.word(),
+                                         present.word()));
+    D_TEST_CHECK(_suite,
+                 english_features(0xFFFFFFFFu).word() ==
+                 D_DESC_EN_FIELDS);
 
     // what set cannot see, a value's use, asked at run time
-    D_TEST_CHECK(_suite, english_features::uses(dimension::number::pl) &&
-                         !english_features::uses(dimension::number::dual) &&
-                         !english_features::uses(dimension::gender::fem));
-    D_TEST_CHECK(_suite, ( has_dimension<lang::english,
-                                         dimension::number>::value &&
-                           has_dimension<lang::english,
-                                         dimension::case_>::value &&
-                           !has_dimension<lang::english,
-                                          dimension::mood>::value ));
+    D_TEST_CHECK(_suite,
+                 english_features::uses(dimension::number::pl) &&
+                 !english_features::uses(dimension::number::dual) &&
+                 !english_features::uses(dimension::gender::fem));
+    D_TEST_CHECK(_suite,
+                 ( has_dimension<lang::english,
+                                 dimension::number>::value &&
+                   has_dimension<lang::english,
+                                 dimension::case_>::value &&
+                   !has_dimension<lang::english,
+                                  dimension::mood>::value ));
 
     return;
 }
@@ -308,6 +367,12 @@ d_tests_desc_object_features(
 // 4.  CONSTRUCTIONS AS HANDLES
 //==============================================================================
 
+/*
+d_tests_desc_object_constructions
+  Constructions as handles.
+  Tests the following:
+  - constructions as handles, preferred by a style
+*/
 static void
 d_tests_desc_object_constructions(
     struct dj_test_suite* _suite
@@ -318,23 +383,32 @@ d_tests_desc_object_constructions(
     DPreferences<lang::english> named(en::stack::cl_named);
     DStyle                   style;
 
-    (void)d_test_suite_test(_suite, "constructions as handles, preferred by "
-                                    "a style");
+    (void)d_test_suite_test(_suite,
+                            "constructions as handles, preferred by "
+                            "a style");
 
-    D_TEST_CHECK(_suite, (std::string(en::cl_be.name) == "cl.be") &&
-                         (std::string(en::cl_be.category) == "CL") &&
-                         (std::string(en::whnp_how_many.name) ==
-                          "whnp.how-many"));
-    D_TEST_CHECK(_suite, (named.count() == 1u) &&
-                         (std::string(named.names()[0]) ==
-                          "container.stack:cl.named") &&
-                         (named.names()[1] == D_NULLPTR));
+    D_TEST_CHECK(_suite,
+                 (std::string(en::cl_be.name) == "cl.be") &&
+                 (std::string(en::cl_be.category) == "CL") &&
+                 (std::string(en::whnp_how_many.name) ==
+                  "whnp.how-many"));
+    D_TEST_CHECK(_suite,
+                 (named.count() == 1u) &&
+                 (std::string(named.names()[0]) ==
+                  "container.stack:cl.named") &&
+                 (named.names()[1] == D_NULLPTR));
 
-    D_TEST_CHECK(_suite, said(english, call, style) ==
-                         "I called the stack todo.");
+    D_TEST_CHECK(_suite,
+                 said(english,
+                      call,
+                      style) ==
+                 "I called the stack todo.");
     (void)style.prefer(named);
-    D_TEST_CHECK(_suite, said(english, call, style) ==
-                         "I named the stack todo.");
+    D_TEST_CHECK(_suite,
+                 said(english,
+                      call,
+                      style) ==
+                 "I named the stack todo.");
 
     return;
 }
@@ -344,6 +418,12 @@ d_tests_desc_object_constructions(
 // 5.  LIVE WORDS FROM C++
 //==============================================================================
 
+/*
+d_tests_desc_object_source
+  Live words from a C++ source.
+  Tests the following:
+  - live words from a C++ source
+*/
 static void
 d_tests_desc_object_source(
     struct dj_test_suite* _suite
@@ -351,11 +431,13 @@ d_tests_desc_object_source(
 {
     DEnglish                 english;
     DSession                 session(english);
-    DLexicon                 names(english, "names");
+    DLexicon                 names(english,
+                                   "names");
     DNames                   source;
     std::vector<std::string> some;
 
-    (void)d_test_suite_test(_suite, "live words from a C++ source");
+    (void)d_test_suite_test(_suite,
+                            "live words from a C++ source");
 
     some.push_back("Rex");
     some.push_back("Fido");
@@ -363,22 +445,34 @@ d_tests_desc_object_source(
     names.source(source);
     (void)session.use(names);
 
-    D_TEST_CHECK(_suite, (names.count() == 2u) &&
-                         (names.find("Fido",
-                                     D_DESC_CATEGORY_NAME).lemma() ==
-                          "Fido"));
-    D_TEST_CHECK(_suite, ::d_desc_known(session.core(), "rex", 3) &&
-                         !::d_desc_known(session.core(), "spot", 4));
+    D_TEST_CHECK(_suite,
+                 (names.count() == 2u) &&
+                 (names.find("Fido",
+                             D_DESC_CATEGORY_NAME).lemma() ==
+                  "Fido"));
+    D_TEST_CHECK(_suite,
+                 ::d_desc_known(session.core(),
+                                "rex",
+                                3) &&
+                 !::d_desc_known(session.core(),
+                                 "spot",
+                                 4));
 
     some.clear();
     some.push_back("Spot");
     source.set(some);
-    D_TEST_CHECK(_suite, !::d_desc_known(session.core(), "rex", 3) &&
-                         ::d_desc_known(session.core(), "spot", 4) &&
-                         (names.count() == 1u));
+    D_TEST_CHECK(_suite,
+                 !::d_desc_known(session.core(),
+                                 "rex",
+                                 3) &&
+                 ::d_desc_known(session.core(),
+                                "spot",
+                                4) &&
+                 (names.count() == 1u));
 
     names.no_source();
-    D_TEST_CHECK(_suite, names.count() == 0u);
+    D_TEST_CHECK(_suite,
+                 names.count() == 0u);
 
     return;
 }
@@ -390,7 +484,6 @@ d_tests_desc_object_source(
 
 namespace
 {
-
 const char* const NAMING[] =
 {
     "push 5 onto todo", "call the stack todo", "push 3 onto todo",
@@ -416,7 +509,8 @@ extern "C"
             *heard += '\n';
         }
 
-        heard->append(_text, _size);
+        heard->append(_text,
+                      _size);
 
         return 0;
     }
@@ -424,6 +518,12 @@ extern "C"
 
 }  // namespace
 
+/*
+d_tests_desc_object_naming
+  The stack named, through the face.
+  Tests the following:
+  - the stack named, the same through the face as through C
+*/
 static void
 d_tests_desc_object_naming(
     struct dj_test_suite* _suite
@@ -432,7 +532,7 @@ d_tests_desc_object_naming(
     struct dj_desc*             c_session = ::d_desc_new(&::d_desc_en);
     struct dj_min_stack_desc*   c_stack   = ::d_min_stack_desc_new(
                                                 c_session);
-    struct dj_desc_style        c_style;
+    struct dj_desc_style        c_style = {};
     DEnglish                    english;
     DSession                    session(english);
     DMinStackDesc               stack(session);
@@ -440,8 +540,9 @@ d_tests_desc_object_naming(
     std::size_t                 i;
     std::size_t                 differ = 0;
 
-    (void)d_test_suite_test(_suite, "the stack named, the same through the "
-                                    "face as through C");
+    (void)d_test_suite_test(_suite,
+                            "the stack named, the same through the "
+                            "face as through C");
 
     ::d_desc_style_init(&c_style);
 
@@ -450,22 +551,34 @@ d_tests_desc_object_naming(
         std::string in_c;
         DLines      lines;
 
-        (void)::d_desc_converse(c_session, NAMING[i], std::strlen(NAMING[i]),
-                                ::d_min_stack_desc_receiver(c_stack), &c_style,
-                                &d_tests_desc_object_put, &in_c);
-        (void)session.run(NAMING[i], stack.receiver(), style, lines);
+        (void)::d_desc_converse(c_session,
+                                NAMING[i],
+                                std::strlen(NAMING[i]),
+                                ::d_min_stack_desc_receiver(c_stack),
+                                &c_style,
+                                &d_tests_desc_object_put,
+                                &in_c);
+        (void)session.run(NAMING[i],
+                          stack.receiver(),
+                          style,
+                          lines);
 
         if (in_c != lines.joined())
         {
             ++differ;
-            (void)d_test_suite_note(_suite, "%s: C '%s', C++ '%s'", NAMING[i],
-                                    in_c.c_str(), lines.joined().c_str());
+            (void)d_test_suite_note(_suite,
+                                    "%s: C '%s', C++ '%s'",
+                                    NAMING[i],
+                                    in_c.c_str(),
+                                    lines.joined().c_str());
         }
     }
 
-    D_TEST_CHECK(_suite, differ == 0u);
-    D_TEST_CHECK(_suite, (stack.name() == "ToDo") &&
-                         (stack.summary() == "DMinStackDesc ToDo"));
+    D_TEST_CHECK(_suite,
+                 differ == 0u);
+    D_TEST_CHECK(_suite,
+                 (stack.name() == "ToDo") &&
+                 (stack.summary() == "DMinStackDesc ToDo"));
 
     ::d_min_stack_desc_free(c_stack);
     ::d_desc_free(c_session);
@@ -478,12 +591,24 @@ d_tests_desc_object_naming(
 // 7.  THE SECTION
 //==============================================================================
 
+/*
+d_tests_desc_object
+  The C++ object model's section of the suite.
+  Tests the following:
+  - d_tests_desc_object_root
+  - d_tests_desc_object_hooks
+  - d_tests_desc_object_features
+  - d_tests_desc_object_constructions
+  - d_tests_desc_object_source
+  - d_tests_desc_object_naming
+*/
 void
 d_tests_desc_object(
     struct dj_test_suite* _suite
 )
 {
-    (void)d_test_suite_block(_suite, "desc's C++ objects and views");
+    (void)d_test_suite_block(_suite,
+                             "desc's C++ objects and views");
 
     d_tests_desc_object_root(_suite);
     d_tests_desc_object_hooks(_suite);

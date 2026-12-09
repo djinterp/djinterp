@@ -13,8 +13,8 @@
 * HOW TO USE
 * ----------
 *   Nothing to call here: the other headers include it. A program includes
-* desc_session.hpp (sessions, reports, receivers), desc_lexicon.hpp and a pack's
-* header (desc_en.hpp), and links desc's C units.
+* desc_session.hpp (sessions, reports, receivers), desc_lexicon.hpp and a
+* language's header (desc_en.hpp), and links desc's C units.
 *
 * OPTIONS
 * -------
@@ -29,7 +29,7 @@
 * path:      /inc/djinterp/cpp/desc/desc_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 
 /*
@@ -63,7 +63,8 @@ TABLE OF CONTENTS
 // 1.  THE NAMESPACE
 //==============================================================================
 
-// 1.1
+// 1.1    D_KEYWORD_DESC
+//------------------------------------------------------------------------------
 // D_KEYWORD_DESC
 //   keyword: resolves to `desc`, for identifiers, macros and namespaces of
 // the natural-language subframework. Guarded, so the core may adopt it.
@@ -71,7 +72,8 @@ TABLE OF CONTENTS
     #define D_KEYWORD_DESC desc
 #endif  // D_KEYWORD_DESC
 
-// 1.2
+// 1.2    NS_DESC
+//------------------------------------------------------------------------------
 // NS_DESC
 //   namespace: opens the `desc` namespace. Nest it inside NS_DJINTERP and
 // close it with NS_END.
@@ -88,7 +90,8 @@ NS_DESC
 // 2.  STATUSES
 //==============================================================================
 
-// 2.1
+// 2.1    DStatus
+//------------------------------------------------------------------------------
 // DStatus
 //   struct: what a reading or an offer came to, the C core's D_DESC_*
 // codes by name.
@@ -134,9 +137,10 @@ struct DStatus
 // 3.  TEXT
 //==============================================================================
 
+// 3.1    whole_text (internal)
+//------------------------------------------------------------------------------
 NS_INTERNAL
 
-    // 3.1
     // whole_text
     //   function: the whole of what one of desc's C writers writes. Every
     // one returns the length the whole would have, so it is given a small
@@ -150,19 +154,23 @@ NS_INTERNAL
         char        small[256];
         std::size_t length;
 
-        length = _writer(small, sizeof(small));
+        length = _writer(small,
+                         sizeof(small));
 
         if (length < sizeof(small))
         {
-            return std::string(small, length);
+            return std::string(small,
+                               length);
         }
 
         std::vector<char> large(length + 1u);
 
-        length = _writer(&large[0], large.size());
+        length = _writer(&large[0],
+                         large.size());
 
-        return std::string(&large[0], (length < large.size())
-                                          ? length : large.size() - 1u);
+        return std::string(&large[0],
+                           (length < large.size())
+                               ? length : large.size() - 1u);
     }
 
 NS_END  // internal

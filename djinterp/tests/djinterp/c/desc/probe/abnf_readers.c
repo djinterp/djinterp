@@ -30,8 +30,17 @@
 static char text[1 << 16];
 static char whole[(1 << 16) + 64];
 
-// a pack's text read by the session's spec-made readers: 0 when it is a
-// pack, whether or not the session holds it; 1 when its text is not
+/**
+ * @brief A pack's text read by the session's spec-made readers.
+ *
+ * @param[in,out] _session   the session.
+ * @param[in]     _text      the pack's text.
+ * @param[in]     _size      its size in bytes.
+ * @param[out]    _why       why it is not a pack, when it is not.
+ * @param[in]     _capacity  _why's size in bytes.
+ * @return 0 when it is a pack, whether or not the session holds it; 1 when its
+ *         text is not.
+ */
 static int
 d_internal_probe_pack(
     struct dj_desc* _session,
@@ -43,31 +52,46 @@ d_internal_probe_pack(
 {
     struct dj_desc_pack* pack = NULL;
 
-    return (d_desc_pack_load(_session, _text, _size, 0u, NULL, &pack, _why,
+    return (d_desc_pack_load(_session,
+                             _text,
+                             _size,
+                             0u,
+                             NULL,
+                             &pack,
+                             _why,
                              _capacity) == D_DESC_BAD_TEXT) ? 1 : 0;
 }
 
+/*
+main
+  The kind and the file are read from the arguments, then the text is handed
+to that kind's reader; its answer is printed.
+*/
 int
-main(int argc, char** argv)
+main(
+    int    argc,
+    char** argv
+)
 {
-    struct dj_desc*           session;
-    struct dj_desc_lexicon*   words;
-    char                      why[512];
-    size_t                    size;
+    char                      why[512] = { 0 };
     int                       line = 0;
 
     if (argc != 2)
     {
-        fprintf(stderr, "usage: abnf_readers term|gram|lex|pack|corpus < "
-                        "TEXT\n");
+        fprintf(stderr,
+                "usage: abnf_readers term|gram|lex|pack|corpus < "
+                "TEXT\n");
 
         return 2;
     }
 
-    size = fread(text, 1, sizeof(text) - 1u, stdin);
+    size_t size = fread(text,
+                        1,
+                        sizeof(text) - 1u,
+                        stdin);
     text[size] = '\0';
     why[0] = '\0';
-    session = d_desc_new(&d_desc_en);
+    struct dj_desc* session = d_desc_new(&d_desc_en);
 
     if (session == NULL)
     {
@@ -76,36 +100,65 @@ main(int argc, char** argv)
         return 2;
     }
 
-    if (strcmp(argv[1], "term") == 0)
+    if (strcmp(argv[1],
+               "term") == 0)
     {
-        line = (d_desc_term_read(session, text, size) == NULL) ? 1 : 0;
-        strcpy(why, "not a term");
+        line = (d_desc_term_read(session,
+                                 text,
+                                 size) == NULL) ? 1 : 0;
+        strcpy(why,
+               "not a term");
     }
-    else if (strcmp(argv[1], "gram") == 0)
+    else if (strcmp(argv[1],
+                    "gram") == 0)
     {
-        line = d_desc_grammar(session, text, size, why, sizeof(why));
+        line = d_desc_grammar(session,
+                              text,
+                              size,
+                              why,
+                              sizeof(why));
     }
-    else if (strcmp(argv[1], "lex") == 0)
+    else if (strcmp(argv[1],
+                    "lex") == 0)
     {
-        words = d_desc_lexicon_new(&d_desc_en, "probe");
-        line  = (words == NULL) ? -1 : d_desc_lexicon_load(words, text, size,
-                                                           why, sizeof(why));
+        struct dj_desc_lexicon* words = d_desc_lexicon_new(&d_desc_en,
+                                                           "probe");
+        line  = (words == NULL) ? -1 : d_desc_lexicon_load(words,
+                                                           text,
+                                                           size,
+                                                           why,
+                                                           sizeof(why));
         d_desc_lexicon_free(words);
     }
-    else if (strcmp(argv[1], "pack") == 0)
+    else if (strcmp(argv[1],
+                    "pack") == 0)
     {
-        line = d_internal_probe_pack(session, text, size, why, sizeof(why));
+        line = d_internal_probe_pack(session,
+                                     text,
+                                     size,
+                                     why,
+                                     sizeof(why));
     }
-    else if (strcmp(argv[1], "corpus") == 0)
+    else if (strcmp(argv[1],
+                    "corpus") == 0)
     {
-        size = (size_t)snprintf(whole, sizeof(whole), "pack probe.corpus\n"
+        size = (size_t)snprintf(whole,
+                                sizeof(whole),
+                                "pack probe.corpus\n"
                                 "version 1\nlanguage en\nir 0\n"
-                                "== corpus\n%s", text);
-        line = d_internal_probe_pack(session, whole, size, why, sizeof(why));
+                                "== corpus\n%s",
+                                text);
+        line = d_internal_probe_pack(session,
+                                     whole,
+                                     size,
+                                     why,
+                                     sizeof(why));
     }
     else
     {
-        fprintf(stderr, "abnf_readers: no kind %s\n", argv[1]);
+        fprintf(stderr,
+                "abnf_readers: no kind %s\n",
+                argv[1]);
         d_desc_free(session);
 
         return 2;
@@ -115,7 +168,9 @@ main(int argc, char** argv)
 
     if (line != 0)
     {
-        printf("refused: line %d: %s\n", line, why);
+        printf("refused: line %d: %s\n",
+               line,
+               why);
 
         return 1;
     }

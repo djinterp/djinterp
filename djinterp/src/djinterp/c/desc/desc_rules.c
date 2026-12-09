@@ -10,8 +10,8 @@
 * case is ignored.
 *
 *   The engine asks here through d_desc_inflect and d_desc_lemma, which
-* call a pack's hook instead where it has one: a language whose forms no table
-* can say keeps them in code.
+* call a language's hook instead where it has one: a language whose forms no
+* table can say keeps them in code.
 *
 *
 * path:      /src/djinterp/c/desc/desc_rules.c

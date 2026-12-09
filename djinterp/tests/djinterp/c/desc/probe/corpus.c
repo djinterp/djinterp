@@ -33,319 +33,765 @@
 * path:      /tests/djinterp/c/desc/probe/corpus.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.25
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 // std
-#include <ctype.h>  // isspace, tolower
-#include <stdio.h>  // fprintf, snprintf, fgets, fopen
-#include <string.h>  // strlen, strcmp, memcpy, strchr
+#include <ctype.h>   // isspace, tolower
+#include <stdio.h>   // printf, fprintf, snprintf, fgets, fopen
+#include <string.h>  // strlen, strcmp, memcpy, strchr, strstr
 // djinterp
-#include "djinterp/c/desc/desc_session.h"  // sessions, receivers
-#include "djinterp/c/desc/desc_en.h"  // English
+#include "djinterp/c/desc/desc_session.h"               // sessions
+#include "djinterp/c/desc/desc_en.h"                    // English
 #include "djinterp/c/container/stack/min_stack_desc.h"  // the stack
 
-/* a sentence, its first letter lower case and its last mark gone */
-static void
-bare(const char* _in, char* _out, size_t _cap)
-{
-    size_t n;
 
-    snprintf(_out, _cap, "%s", _in);
-    n = strlen(_out);
-    while (n && isspace((unsigned char)_out[n - 1])) _out[--n] = '\0';
-    if (n && strchr(".?!", _out[n - 1])) _out[--n] = '\0';
-    if (_out[0]) _out[0] = (char)tolower((unsigned char)_out[0]);
-}
+//==============================================================================
+// 1.  READINGS
+//==============================================================================
 
-/* a reading's cost, by which readings are ranked: its penalty and the
-   filler words it left out (DS6 A) */
+// COST
+//   macro: a reading's cost, by which readings are ranked: its penalty and
+// the filler words it left out (DS6 A).
 #define COST(_r) ((unsigned)(_r).penalty + (_r).left_out)
 
-/* the meanings a report holds at its best cost and first rank, told apart
-   by text */
+/**
+ * @brief A sentence, its first letter lower case and its last mark gone.
+ *
+ * @param[in]  _in   the sentence.
+ * @param[out] _out  the buffer.
+ * @param[in]  _cap  its size in bytes.
+ */
+static void
+bare(
+    const char* _in,
+    char*       _out,
+    size_t      _cap
+)
+{
+    (void)snprintf(_out,
+                   _cap,
+                   "%s",
+                   _in);
+
+    size_t n = strlen(_out);
+
+    // the space at its end
+    while ( (n != 0u) &&
+            isspace((unsigned char)_out[n - 1]) )
+    {
+        _out[--n] = '\0';
+    }
+
+    // its last mark
+    if ( (n != 0u) &&
+         (strchr(".?!",
+                 _out[n - 1]) != NULL) )
+    {
+        _out[--n] = '\0';
+    }
+
+    // its first letter
+    if (_out[0] != '\0')
+    {
+        _out[0] = (char)tolower((unsigned char)_out[0]);
+    }
+
+    return;
+}
+
+/**
+ * @brief The meanings a report holds at its best cost and first rank, told
+ *        apart by text.
+ *
+ * @param[in]  _s      the session.
+ * @param[in]  _r      the report.
+ * @param[out] _first  the first meaning, written, when there is one.
+ * @return how many, at most 8.
+ */
 static unsigned
-meanings(struct dj_desc* _s, const struct dj_desc_report* _r,
-         char _first[2048])
+meanings(
+    struct dj_desc*              _s,
+    const struct dj_desc_report* _r,
+    char                         _first[2048]
+)
 {
     char     seen[8][2048];
-    unsigned n = 0, i, k;
+    unsigned n = 0u;
 
-    for (i = 0; i < _r->count; ++i)
+    for (unsigned i = 0u; i < _r->count; ++i)
     {
+        // past the best cost, or the first rank
         if ( (COST(_r->readings[i]) != COST(_r->readings[0])) ||
-             (_r->readings[i].rank != 0u) ) break;
-        (void)d_desc_term_write(_s, _r->readings[i].meaning,
-                                seen[n < 8 ? n : 7],
+             (_r->readings[i].rank != 0u) )
+        {
+            break;
+        }
+
+        char*    one = seen[(n < 8u) ? n : 7u];
+        unsigned k   = 0u;
+
+        (void)d_desc_term_write(_s,
+                                _r->readings[i].meaning,
+                                one,
                                 sizeof(seen[0]));
-        for (k = 0; k < n && strcmp(seen[k], seen[n < 8 ? n : 7]) != 0; ++k) {}
-        if (k == n && n < 8) ++n;
+
+        while ( (k < n) &&
+                (strcmp(seen[k],
+                        one) != 0) )
+        {
+            ++k;
+        }
+
+        // a meaning not seen before
+        if ( (k == n) &&
+             (n < 8u) )
+        {
+            ++n;
+        }
     }
-    if (n) memcpy(_first, seen[0], sizeof(seen[0]));
+
+    if (n != 0u)
+    {
+        memcpy(_first,
+               seen[0],
+               sizeof(seen[0]));
+    }
+
     return n;
 }
 
-/* what a reader read a sentence to, for --oracle: its status; its
-   readings' meanings in order; their penalties and ranks; the first one's
-   parts; and, where nothing reads, the message and where it stopped */
+
+//==============================================================================
+// 2.  THE ORACLE
+//==============================================================================
+
+// look
+//   struct: what a reader read a sentence to, for --oracle.
 struct look
 {
-    int      status;
-    unsigned stop;
-    char     meanings[4096];
-    char     ranks[512];
-    char     parts[2048];
-    char     message[600];
+    int      status;          // its status
+    unsigned stop;            // where it stopped, when nothing reads
+    char     meanings[4096];  // its readings' meanings, in order
+    char     ranks[512];      // their penalties and ranks
+    char     parts[2048];     // the first reading's parts
+    char     message[600];    // the message, when nothing reads
 };
 
-static void
-look_at(struct dj_desc* _s, unsigned _reader, const char* _text,
-        struct look* _out)
+// tally
+//   struct: what --oracle counts.
+struct tally
 {
-    struct dj_desc_report r;
-    char                  one[2048];
-    size_t                at = 0, rk = 0, pt = 0;
-    unsigned              k;
+    unsigned same;      // sentences read alike: status, meanings in order
+    unsigned ranks;     // of them, with the same penalties and ranks
+    unsigned parts;     // of them, with the same parts
+    unsigned unread;    // sentences the chart reader does not read
+    unsigned stops;     // of them, where both stop at the same token
+    unsigned messages;  // of them, where both say the same of it
+};
 
-    memset(_out, 0, sizeof(*_out));
-    (void)d_desc_set_reader(_s, _reader);
-    _out->status = d_desc_read(_s, _text, strlen(_text), &r);
-    (void)d_desc_set_reader(_s, D_DESC_READER_GLR);
-    for (k = 0; k < r.count; ++k)
+/**
+ * @brief What a reader reads a sentence to.
+ *
+ * @param[in,out] _s       the session; its reader is the parser after.
+ * @param[in]     _reader  the reader: D_DESC_READER_GLR or _CHART.
+ * @param[in]     _text    the sentence.
+ * @param[out]    _out     what it read.
+ */
+static void
+look_at(
+    struct dj_desc* _s,
+    unsigned        _reader,
+    const char*     _text,
+    struct look*    _out
+)
+{
+    struct dj_desc_report r = { 0 };
+    size_t                at = 0u;
+    size_t                rk = 0u;
+    size_t                pt = 0u;
+
+    memset(_out,
+           0,
+           sizeof(*_out));
+    (void)d_desc_set_reader(_s,
+                            _reader);
+    _out->status = d_desc_read(_s,
+                               _text,
+                               strlen(_text),
+                               &r);
+    (void)d_desc_set_reader(_s,
+                            D_DESC_READER_GLR);
+
+    for (unsigned k = 0u; k < r.count; ++k)
     {
-        (void)d_desc_term_write(_s, r.readings[k].meaning, one, sizeof one);
+        char one[2048];
+
+        (void)d_desc_term_write(_s,
+                                r.readings[k].meaning,
+                                one,
+                                sizeof(one));
         at += (size_t)snprintf(_out->meanings + at,
                                (at < sizeof(_out->meanings))
                                    ? sizeof(_out->meanings) - at : 0u,
-                               "%s%s", k ? " | " : "", one);
+                               "%s%s",
+                               (k != 0u) ? " | " : "",
+                               one);
         rk += (size_t)snprintf(_out->ranks + rk,
                                (rk < sizeof(_out->ranks))
                                    ? sizeof(_out->ranks) - rk : 0u,
-                               " %u/%u", r.readings[k].penalty,
+                               " %u/%u",
+                               r.readings[k].penalty,
                                r.readings[k].rank);
     }
-    for (k = 0; (r.count != 0u) && (k < r.readings[0].part_count); ++k)
+
+    for (unsigned k = 0u;
+         (r.count != 0u) &&
+         (k < r.readings[0].part_count);
+         ++k)
+    {
+        const struct dj_desc_part* part = &r.readings[0].parts[k];
+
         pt += (size_t)snprintf(_out->parts + pt,
                                (pt < sizeof(_out->parts))
                                    ? sizeof(_out->parts) - pt : 0u,
                                " %s[%u,%u)^%u",
                                d_desc_symbol_text(_s,
-                                                  r.readings[0].parts[k].name),
-                               r.readings[0].parts[k].start,
-                               r.readings[0].parts[k].end,
-                               r.readings[0].parts[k].parent);
+                                                  part->name),
+                               part->start,
+                               part->end,
+                               part->parent);
+    }
+
+    // nothing read: why, and where it stopped
     if (r.count == 0u)
     {
-        snprintf(_out->message, sizeof _out->message, "%s", r.message);
+        (void)snprintf(_out->message,
+                       sizeof(_out->message),
+                       "%s",
+                       r.message);
         _out->stop = (unsigned)r.stop;
     }
+
+    return;
 }
 
-/* --oracle: a sentence read by step 5's parser and by the chart reader;
-   returns 1 when they read it to the same meanings, in order */
-struct tally
-{
-    unsigned same, ranks, parts, unread, stops, messages;
-};
-
+/**
+ * @brief A sentence read by step 5's parser and by the chart reader, and
+ *        counted; one they read to other meanings is printed (ORACLE).
+ *
+ * @param[in,out] _s     the session.
+ * @param[in]     _text  the sentence.
+ * @param[in,out] _t     the counts.
+ * @return 1 when they read it to the same meanings, in order, else 0.
+ */
 static int
-oracle(struct dj_desc* _s, const char* _text, struct tally* _t)
+oracle(
+    struct dj_desc* _s,
+    const char*     _text,
+    struct tally*   _t
+)
 {
-    static struct look parser, chart;
-    int alike;
+    static struct look parser;
+    static struct look chart;
 
-    look_at(_s, D_DESC_READER_GLR, _text, &parser);
-    look_at(_s, D_DESC_READER_CHART, _text, &chart);
-    alike = (parser.status == chart.status) &&
-            (strcmp(parser.meanings, chart.meanings) == 0);
+    look_at(_s,
+            D_DESC_READER_GLR,
+            _text,
+            &parser);
+    look_at(_s,
+            D_DESC_READER_CHART,
+            _text,
+            &chart);
+
+    const int alike = (parser.status == chart.status) &&
+                      (strcmp(parser.meanings,
+                              chart.meanings) == 0);
+    const int unread = (chart.status != D_DESC_OK);
+
     _t->same     += alike ? 1u : 0u;
-    _t->ranks    += (alike && !strcmp(parser.ranks, chart.ranks)) ? 1u : 0u;
-    _t->parts    += (alike && !strcmp(parser.parts, chart.parts)) ? 1u : 0u;
-    _t->unread   += (chart.status != D_DESC_OK) ? 1u : 0u;
-    _t->stops    += ( (chart.status != D_DESC_OK) &&
+    _t->ranks    += ( alike &&
+                      (strcmp(parser.ranks,
+                              chart.ranks) == 0) ) ? 1u : 0u;
+    _t->parts    += ( alike &&
+                      (strcmp(parser.parts,
+                              chart.parts) == 0) ) ? 1u : 0u;
+    _t->unread   += unread ? 1u : 0u;
+    _t->stops    += ( unread &&
                       (parser.stop == chart.stop) ) ? 1u : 0u;
-    _t->messages += ( (chart.status != D_DESC_OK) &&
-                      !strcmp(parser.message, chart.message) ) ? 1u : 0u;
+    _t->messages += ( unread &&
+                      (strcmp(parser.message,
+                              chart.message) == 0) ) ? 1u : 0u;
+
+    // two readers that differ
     if (!alike)
+    {
         printf("ORACLE  %s\n        parser %d: %s\n        chart  %d: %s\n",
-               _text, parser.status, parser.meanings, chart.status,
+               _text,
+               parser.status,
+               parser.meanings,
+               chart.status,
                chart.meanings);
+    }
+
     return alike;
 }
 
-int
-main(int argc, char** argv)
+
+//==============================================================================
+// 3.  THE PROGRAM
+//==============================================================================
+
+/**
+ * @brief Prints a report's readings, a line each: penalty/rank, name, meaning.
+ *
+ * @param[in] _s  the session.
+ * @param[in] _r  the report.
+ */
+static void
+readings(
+    struct dj_desc*              _s,
+    const struct dj_desc_report* _r
+)
 {
-    struct dj_desc*             s = d_desc_new(&d_desc_en);
-    struct dj_min_stack_desc*   stack = NULL;
-    struct dj_desc_report       report;
-    char  line[1024], text[1024], want[1024], said[1024], a[1024], b[1024];
-    char  term[2048], again[2048];
-    int   terms = 0, check = 0, i;
-    FILE* uses = NULL;
-    unsigned total = 0, pass = 0, n, apart = 0;
-    unsigned parted[D_DESC_TIE_RULE_COUNT] = { 0 };
-    struct tally alike;
-
-    memset(&alike, 0, sizeof alike);
-
-    for (i = 1; i < argc; ++i)
+    for (unsigned k = 0u; k < _r->count; ++k)
     {
-        if (strcmp(argv[i], "--stack") == 0) stack = d_min_stack_desc_new(s);
-        if (strcmp(argv[i], "--terms") == 0) terms = 1;
-        if ((strcmp(argv[i], "--uses") == 0) && (i + 1 < argc))
-            uses = fopen(argv[++i], "w");
-        if (strcmp(argv[i], "--oracle") == 0) check = 1;
+        char again[2048];
+
+        (void)d_desc_term_write(_s,
+                                _r->readings[k].meaning,
+                                again,
+                                sizeof(again));
+        printf("        [%u/%u %s] %s\n",
+               _r->readings[k].penalty,
+               _r->readings[k].rank,
+               d_desc_symbol_text(_s,
+                                  _r->readings[k].name),
+               again);
     }
 
-    while (fgets(line, sizeof(line), stdin))
-    {
-        char* arrow;
-        size_t len = strlen(line);
+    return;
+}
 
-        while (len && (line[len - 1] == '\n' || line[len - 1] == '\r'))
-            line[--len] = 0;
-        if (len == 0) continue;
-        if (line[0] == '#')
+/**
+ * @brief A sentence marked "x " (not English): it must not read without a
+ *        slip seen past.
+ *
+ * @param[in,out] _s     the session.
+ * @param[in]     _text  the sentence, its mark gone.
+ * @return 1 when it passes, else 0.
+ */
+static int
+not_english(
+    struct dj_desc* _s,
+    const char*     _text
+)
+{
+    struct dj_desc_report report = { 0 };
+
+    if ( ( (d_desc_read(_s,
+                        _text,
+                        strlen(_text),
+                        &report) != D_DESC_OK) &&
+           (report.count == 0u) ) ||
+         (report.readings[0].penalty > 0u) )
+    {
+        printf("ok-x    %s\n",
+               _text);
+
+        return 1;
+    }
+
+    char again[2048];
+
+    (void)d_desc_term_write(_s,
+                            report.readings[0].meaning,
+                            again,
+                            sizeof(again));
+    printf("READS   %s\n        %s\n",
+           _text,
+           again);
+
+    return 0;
+}
+
+/**
+ * @brief A sentence marked "~ " (English's own ambiguity): it must read two
+ *        ways or more.
+ *
+ * @param[in,out] _s      the session.
+ * @param[in]     _text   the sentence, its mark gone.
+ * @param[in]     _terms  nonzero to print each reading.
+ * @return 1 when it passes, else 0.
+ */
+static int
+ambiguous(
+    struct dj_desc* _s,
+    const char*     _text,
+    int             _terms
+)
+{
+    struct dj_desc_report report = { 0 };
+    char                  term[2048] = { 0 };
+    unsigned              n = 0u;
+
+    if ( (d_desc_read(_s,
+                      _text,
+                      strlen(_text),
+                      &report) == D_DESC_OK) ||
+         (report.count != 0u) )
+    {
+        n = meanings(_s,
+                     &report,
+                     term);
+    }
+
+    if (n >= 2u)
+    {
+        printf("ok~%u   %s\n",
+               n,
+               _text);
+    }
+    else
+    {
+        printf("NOTAMBIG %s\n",
+               _text);
+    }
+
+    if (_terms)
+    {
+        readings(_s,
+                 &report);
+    }
+
+    return (n >= 2u) ? 1 : 0;
+}
+
+/*
+main
+  The options are read; then each line of the corpus is read, as English,
+as not English ("x "), or as English's own ambiguity ("~ "): a sentence of
+one meaning is written back and read again, and must be as it was written,
+or as its canonical form after " => ", and read back the same. The last
+lines count what passed, the ties the rules parted and, with --oracle, how
+the two readers compare. The exit status is 0 when every sentence passes
+and the readers read every one alike, else 1.
+*/
+int
+main(
+    int    argc,
+    char** argv
+)
+{
+    struct dj_desc*           s      = d_desc_new(&d_desc_en);
+    struct dj_min_stack_desc* stack  = NULL;
+    int                       terms  = 0;
+    int                       check  = 0;
+    FILE*                     uses   = NULL;
+    unsigned                  total  = 0u;
+    unsigned                  pass   = 0u;
+    unsigned                  apart  = 0u;
+    unsigned                  parted[D_DESC_TIE_RULE_COUNT] = { 0 };
+    struct tally              alike  = { 0 };
+    char                      line[1024] = { 0 };
+
+    for (int i = 1; i < argc; ++i)
+    {
+        // each option
+        if (strcmp(argv[i],
+                   "--stack") == 0)
         {
-            if (line[1] == '#') printf("\n%s\n", line);
+            stack = d_min_stack_desc_new(s);
+        }
+
+        if (strcmp(argv[i],
+                   "--terms") == 0)
+        {
+            terms = 1;
+        }
+
+        if ( (strcmp(argv[i],
+                     "--uses") == 0) &&
+             (i + 1 < argc) )
+        {
+            uses = fopen(argv[++i],
+                         "w");
+        }
+
+        if (strcmp(argv[i],
+                   "--oracle") == 0)
+        {
+            check = 1;
+        }
+    }
+
+    while (fgets(line,
+                 sizeof(line),
+                 stdin) != NULL)
+    {
+        size_t len = strlen(line);
+        char   text[1024];
+        char   want[1024];
+
+        // the line's end
+        while ( (len != 0u) &&
+                ( (line[len - 1] == '\n') ||
+                  (line[len - 1] == '\r') ) )
+        {
+            line[--len] = '\0';
+        }
+
+        if (len == 0u)
+        {
             continue;
         }
 
+        // a comment; "##" a heading, printed
+        if (line[0] == '#')
+        {
+            if (line[1] == '#')
+            {
+                printf("\n%s\n",
+                       line);
+            }
+
+            continue;
+        }
+
+        char* arrow = strstr(line,
+                             " => ");
+
+        // the two readers, on the sentence without its mark or its form
         if (check)
         {
-            arrow = strstr(line, " => ");
-            snprintf(text, sizeof text, "%.*s",
-                     arrow ? (int)(arrow - line) : (int)len, line);
-            apart += oracle(s, (text[0] && strchr("x~", text[0]) &&
-                                text[1] == ' ') ? text + 2 : text,
+            (void)snprintf(text,
+                           sizeof(text),
+                           "%.*s",
+                           (arrow != NULL) ? (int)(arrow - line) : (int)len,
+                           line);
+            apart += oracle(s,
+                            ( (text[0] != '\0') &&
+                              (strchr("x~",
+                                      text[0]) != NULL) &&
+                              (text[1] == ' ') ) ? text + 2 : text,
                             &alike) ? 0u : 1u;
         }
 
-        if (line[0] == 'x' && line[1] == ' ')
+        // not English
+        if ( (line[0] == 'x') &&
+             (line[1] == ' ') )
         {
-            snprintf(text, sizeof text, "%s", line + 2);
             ++total;
-            if ((d_desc_read(s, text, strlen(text), &report) != D_DESC_OK &&
-                 report.count == 0) || report.readings[0].penalty > 0)
-            {
-                ++pass;
-                printf("ok-x    %s\n", text);
-            }
-            else
-            {
-                (void)d_desc_term_write(s, report.readings[0].meaning,
-                                        again, sizeof again);
-                printf("READS   %s\n        %s\n", text, again);
-            }
+            pass += (unsigned)not_english(s,
+                                          line + 2);
+
             continue;
         }
 
-        if (line[0] == '~' && line[1] == ' ')
+        // English's own ambiguity
+        if ( (line[0] == '~') &&
+             (line[1] == ' ') )
         {
-            unsigned k;
-            snprintf(text, sizeof text, "%s", line + 2);
             ++total;
-            if (d_desc_read(s, text, strlen(text), &report) != D_DESC_OK &&
-                report.count == 0) n = 0;
-            else n = meanings(s, &report, term);
-            if (n >= 2) { ++pass; printf("ok~%u   %s\n", n, text); }
-            else printf("NOTAMBIG %s\n", text);
-            if (terms) for (k = 0; k < report.count; ++k)
-            {
-                (void)d_desc_term_write(s, report.readings[k].meaning,
-                                        again, sizeof again);
-                printf("        [%u/%u %s] %s\n", report.readings[k].penalty,
-                       report.readings[k].rank,
-                       d_desc_symbol_text(s, report.readings[k].name), again);
-            }
+            pass += (unsigned)ambiguous(s,
+                                        line + 2,
+                                        terms);
+
             continue;
         }
 
-        arrow = strstr(line, " => ");
-        if (arrow) { *arrow = 0; snprintf(want, sizeof want, "%s", arrow + 4); }
-        else snprintf(want, sizeof want, "%s", line);
-        snprintf(text, sizeof text, "%s", line);
+        // the canonical form, when it has one
+        if (arrow != NULL)
+        {
+            *arrow = '\0';
+            (void)snprintf(want,
+                           sizeof(want),
+                           "%s",
+                           arrow + 4);
+        }
+        else
+        {
+            (void)snprintf(want,
+                           sizeof(want),
+                           "%s",
+                           line);
+        }
+
+        (void)snprintf(text,
+                       sizeof(text),
+                       "%s",
+                       line);
         ++total;
 
-        if (d_desc_read(s, text, strlen(text), &report) != D_DESC_OK &&
-            report.count == 0)
+        struct dj_desc_report report;
+
+        if ( (d_desc_read(s,
+                          text,
+                          strlen(text),
+                          &report) != D_DESC_OK) &&
+             (report.count == 0u) )
         {
-            printf("NOREAD  %s\n        %s\n", text, report.message);
+            printf("NOREAD  %s\n        %s\n",
+                   text,
+                   report.message);
+
             continue;
         }
 
-        n = meanings(s, &report, term);
-        if ( (n == 1) && (report.tied != 0u) )
-            ++parted[report.parted < D_DESC_TIE_RULE_COUNT ? report.parted
-                                                           : 0];
-        if (n != 1)
+        char           term[2048];
+        const unsigned n = meanings(s,
+                                    &report,
+                                    term);
+
+        // a tie the rules parted, by the rule that did
+        if ( (n == 1u) &&
+             (report.tied != 0u) )
         {
-            unsigned k;
-            printf("AMBIG%u  %s\n", n, text);
-            for (k = 0; k < report.count; ++k)
-            {
-                (void)d_desc_term_write(s, report.readings[k].meaning,
-                                        again, sizeof again);
-                printf("        [%u/%u %s] %s\n", report.readings[k].penalty,
-                       report.readings[k].rank,
-                       d_desc_symbol_text(s, report.readings[k].name), again);
-            }
+            ++parted[(report.parted < D_DESC_TIE_RULE_COUNT) ? report.parted
+                                                             : 0u];
+        }
+
+        if (n != 1u)
+        {
+            printf("AMBIG%u  %s\n",
+                   n,
+                   text);
+            readings(s,
+                     &report);
+
             continue;
         }
 
-        {
-            struct dj_desc_evidence seen = report.seen;
-            unsigned k;
+        char                          said[1024];
+        const struct dj_desc_evidence seen = report.seen;
 
-            (void)d_desc_say(s, report.readings[0].meaning, NULL, said,
-                             sizeof said);
-            if (uses) for (k = 0; k < seen.used; ++k)
-                fprintf(uses, "%s\t%s\n",
-                        d_desc_symbol_text(s, seen.names[k]), text);
+        (void)d_desc_say(s,
+                         report.readings[0].meaning,
+                         NULL,
+                         said,
+                         sizeof(said));
+
+        // with --uses, each construction the sentence used
+        for (unsigned k = 0u;
+             (uses != NULL) &&
+             (k < seen.used);
+             ++k)
+        {
+            fprintf(uses,
+                    "%s\t%s\n",
+                    d_desc_symbol_text(s,
+                                       seen.names[k]),
+                    text);
         }
-        bare(said, a, sizeof a);
-        bare(want, b, sizeof b);
 
-        /* the writing, read back */
-        if (d_desc_read(s, said, strlen(said), &report) == D_DESC_OK ||
-            report.count != 0)
+        char a[1024];
+        char b[1024];
+        char again[2048];
+
+        bare(said,
+             a,
+             sizeof(a));
+        bare(want,
+             b,
+             sizeof(b));
+
+        // the writing, read back
+        if ( (d_desc_read(s,
+                          said,
+                          strlen(said),
+                          &report) == D_DESC_OK) ||
+             (report.count != 0u) )
         {
-            (void)meanings(s, &report, again);
+            (void)meanings(s,
+                           &report,
+                           again);
         }
         else
         {
             again[0] = '\0';
         }
 
-        if (strcmp(a, b) != 0)
-            printf("WRITES  %s\n        as: %s\n", text, said);
-        else if (strcmp(again, term) != 0)
-            printf("DRIFTS  %s\n        %s\n        %s\n", text, term, again);
+        // written otherwise, read back otherwise, or as it was
+        if (strcmp(a,
+                   b) != 0)
+        {
+            printf("WRITES  %s\n        as: %s\n",
+                   text,
+                   said);
+        }
+        else if (strcmp(again,
+                        term) != 0)
+        {
+            printf("DRIFTS  %s\n        %s\n        %s\n",
+                   text,
+                   term,
+                   again);
+        }
         else
         {
             ++pass;
-            printf("ok      %s\n", text);
+            printf("ok      %s\n",
+                   text);
         }
-        if (terms) printf("        %s\n", term);
+
+        if (terms)
+        {
+            printf("        %s\n",
+                   term);
+        }
     }
 
     printf("\n%u of %u sentences: one meaning, written back as they were, "
-           "read back the same\n", pass, total);
-    for (n = 1, i = 0; n < D_DESC_TIE_RULE_COUNT; ++n) i += (int)parted[n];
-    printf("%d ties parted by the rules:", i);
-    for (n = 1; n < D_DESC_TIE_RULE_COUNT; ++n)
-        if (parted[n]) printf(" %s %u", d_desc_tie_name(n), parted[n]);
+           "read back the same\n",
+           pass,
+           total);
+
+    int ties = 0;
+
+    for (unsigned n = 1u; n < D_DESC_TIE_RULE_COUNT; ++n)
+    {
+        ties += (int)parted[n];
+    }
+
+    printf("%d ties parted by the rules:",
+           ties);
+
+    for (unsigned n = 1u; n < D_DESC_TIE_RULE_COUNT; ++n)
+    {
+        // each rule that parted one
+        if (parted[n] != 0u)
+        {
+            printf(" %s %u",
+                   d_desc_tie_name(n),
+                   parted[n]);
+        }
+    }
+
     printf("\n");
+
     if (check)
+    {
         printf("oracle: %u of %u sentences read alike by step 5's parser "
                "and the chart reader (status, meanings in order); of them %u "
                "with the same penalties and ranks, %u the same parts; of "
                "the %u the chart reader does not read, %u stop at the same "
-               "token, and %u say the same of it\n", alike.same, total,
-               alike.ranks, alike.parts, alike.unread, alike.stops,
+               "token, and %u say the same of it\n",
+               alike.same,
+               total,
+               alike.ranks,
+               alike.parts,
+               alike.unread,
+               alike.stops,
                alike.messages);
-    if (uses) fclose(uses);
+    }
+
+    if (uses != NULL)
+    {
+        fclose(uses);
+    }
+
     d_min_stack_desc_free(stack);
     d_desc_free(s);
-    return ( (pass == total) && (apart == 0u) ) ? 0 : 1;
+
+    return ( (pass == total) &&
+             (apart == 0u) ) ? 0 : 1;
 }

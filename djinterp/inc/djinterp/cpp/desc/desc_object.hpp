@@ -34,8 +34,21 @@
 * path:      /inc/djinterp/cpp/desc/desc_object.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.25
-*                                                            revised: 2026.11.25
+*                                                            revised: 2026.12.08
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  WHAT A CLASS IS
+    ---------------
+    1.  DMeta
+    2.  D_DESC_OBJECT
+2.  THE ROOT
+    --------
+    1.  DObject
+    2.  object_cast
+*/
 
 #ifndef DJINTERP_DESC_OBJECT_HPP
 #define DJINTERP_DESC_OBJECT_HPP 1
@@ -54,7 +67,8 @@ NS_DESC
 // 1.  WHAT A CLASS IS
 //==============================================================================
 
-// 1.1
+// 1.1    DMeta
+//------------------------------------------------------------------------------
 // DMeta
 //   struct: a class: its name and its base's DMeta (NULL for DObject's). One
 // for each class, made the first time it is asked for.
@@ -84,7 +98,8 @@ struct DMeta
     }
 };
 
-// 1.2
+// 1.2    D_DESC_OBJECT
+//------------------------------------------------------------------------------
 // D_DESC_OBJECT
 //   macro: what a class of desc's objects opens with: its DMeta
 // (static_meta) and meta, which says it. It leaves the class's members
@@ -115,7 +130,8 @@ private:
 // 2.  THE ROOT
 //==============================================================================
 
-// 2.1
+// 2.1    DObject
+//------------------------------------------------------------------------------
 // DObject
 //   class: the root. It is not copied, since what derives from it is a
 // thing with an identity that C holds pointers to; a derived class may
@@ -123,7 +139,8 @@ private:
 class DObject
 {
 public:
-    virtual ~DObject() {}
+    virtual ~DObject()
+    {}
 
     static const DMeta&
     static_meta()
@@ -142,7 +159,10 @@ public:
         return static_meta();
     }
 
-    const char* class_name() const { return meta().name; }
+    const char* class_name() const
+    {
+        return meta().name;
+    }
 
     template<typename T>
     bool
@@ -161,14 +181,16 @@ public:
     }
 
 protected:
-    DObject() {}
+    DObject()
+    {}
 
 private:
     D_DELETED_FN(DObject(const DObject&))
     D_DELETED_FN(DObject& operator=(const DObject&))
 };
 
-// 2.2
+// 2.2    object_cast
+//------------------------------------------------------------------------------
 // object_cast
 //   function: the object as a T, when it is one; NULL when it is not, or is
 // NULL. It casts by the objects' DMeta, not RTTI.

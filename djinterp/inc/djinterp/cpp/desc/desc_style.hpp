@@ -31,7 +31,7 @@
 * path:      /inc/djinterp/cpp/desc/desc_style.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 
 /*
@@ -64,7 +64,8 @@ NS_DESC
 // 1.  VOCABULARY
 //==============================================================================
 
-// 1.1
+// 1.1    DTone
+//------------------------------------------------------------------------------
 // DTone
 //   struct: how much a reply says, desc_style.h's D_DESC_TONE_* by name.
 struct DTone
@@ -77,7 +78,8 @@ struct DTone
     };
 };
 
-// 1.2
+// 1.2    DNumbers
+//------------------------------------------------------------------------------
 // DNumbers
 //   struct: how numbers are written, D_DESC_NUMBERS_* by name.
 struct DNumbers
@@ -92,7 +94,8 @@ struct DNumbers
 };
 
 
-// 1.3
+// 1.3    DSums
+//------------------------------------------------------------------------------
 // DSums
 //   struct: how a sum is said, D_DESC_SUMS_* by name: plain, never leaning
 // on which operator binds first; written, leaning on it where written math
@@ -106,7 +109,8 @@ struct DSums
     };
 };
 
-// 1.4
+// 1.4    DConstruction
+//------------------------------------------------------------------------------
 // DConstruction
 //   struct: a construction of a language's grammar, as a handle: its name
 // and its category. gen_desc.py writes one for every construction a
@@ -119,7 +123,8 @@ struct DConstruction
     const char* category;  // "CL"
 };
 
-// 1.5
+// 1.5    DPreferences
+//------------------------------------------------------------------------------
 // DPreferences
 //   class: constructions a style prefers where they can say a meaning, all
 // of one language, as handles: DPreferences<lang::english>(en::d_the). It holds
@@ -160,11 +165,17 @@ public:
         return *this;
     }
 
-    std::size_t count() const D_NOEXCEPT { return m_count; }
+    std::size_t count() const D_NOEXCEPT
+    {
+        return m_count;
+    }
 
     // names
     //   function: the names, NULL-ended, as dj_desc_style's prefer.
-    const char* const* names() const D_NOEXCEPT { return m_names; }
+    const char* const* names() const D_NOEXCEPT
+    {
+        return m_names;
+    }
 
 private:
     const char* m_names[Capacity + 1u];
@@ -176,7 +187,8 @@ private:
 // 2.  STYLES
 //==============================================================================
 
-// 2.1
+// 2.1    DStyle
+//------------------------------------------------------------------------------
 // DStyle
 //   class: a style, its C struct held by value. The default is
 // d_desc_style_init's: plain, the serial comma, counts in words up to
@@ -203,7 +215,8 @@ public:
         DTone::value _tone
     ) D_NOEXCEPT
     {
-        ::d_desc_style_tone(&m_style, static_cast<unsigned>(_tone));
+        ::d_desc_style_tone(&m_style,
+                            static_cast<unsigned>(_tone));
 
         return *this;
     }
@@ -217,7 +230,8 @@ public:
         int64_t         _words_upto = 9
     ) D_NOEXCEPT
     {
-        ::d_desc_style_numbers(&m_style, static_cast<unsigned>(_mode),
+        ::d_desc_style_numbers(&m_style,
+                               static_cast<unsigned>(_mode),
                                _words_upto);
 
         return *this;
@@ -304,13 +318,21 @@ public:
         const ::dj_desc_evidence& _seen
     ) D_NOEXCEPT
     {
-        ::d_desc_style_echo(&m_style, &_seen);
+        ::d_desc_style_echo(&m_style,
+                            &_seen);
 
         return *this;
     }
 
-    ::dj_desc_style&         core() D_NOEXCEPT       { return m_style; }
-    const ::dj_desc_style&   core() const D_NOEXCEPT { return m_style; }
+    ::dj_desc_style& core() D_NOEXCEPT
+    {
+        return m_style;
+    }
+
+    const ::dj_desc_style& core() const D_NOEXCEPT
+    {
+        return m_style;
+    }
 
 private:
     ::dj_desc_style m_style;

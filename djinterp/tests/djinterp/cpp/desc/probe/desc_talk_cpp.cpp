@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/desc/probe/desc_talk_cpp.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.25
-*                                                            revised: 2026.11.30
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 // std
 #include <cstdio>  // std::printf, std::fprintf, stderr
@@ -25,8 +25,16 @@
 
 using namespace djinterp::desc;
 
+/*
+main
+  The options are read, then each line of standard input is run as
+sentences to the stack through the face, its replies written back indented.
+*/
 int
-main(int argc, char** argv)
+main(
+    int    argc,
+    char** argv
+)
 {
     DEnglish                    english;
     DBritishEnglish             british;
@@ -38,16 +46,31 @@ main(int argc, char** argv)
 
     for (i = 1; i < argc; ++i)
     {
-        if (std::strcmp(argv[i], "--british") == 0)    language = &british;
-        else if (std::strcmp(argv[i], "--words") == 0)
+        if (std::strcmp(argv[i],
+                        "--british") == 0)
+        {
+            language = &british;
+        }
+        else if (std::strcmp(argv[i],
+                             "--words") == 0)
+        {
             (void)style.values(DNumbers::words);
-        else if (std::strcmp(argv[i], "--named") == 0)
+        }
+        else if (std::strcmp(argv[i],
+                             "--named") == 0)
+        {
             (void)style.prefer(named);
-        else if (std::strcmp(argv[i], "--echo") == 0)  (void)style.echo(true);
+        }
+        else if (std::strcmp(argv[i],
+                             "--echo") == 0)
+        {
+            (void)style.echo(true);
+        }
         else
         {
-            std::fprintf(stderr, "usage: desc_talk_cpp [--british] [--words] "
-                                 "[--named] [--echo]\n");
+            std::fprintf(stderr,
+                         "usage: desc_talk_cpp [--british] [--words] "
+                         "[--named] [--echo]\n");
 
             return 2;
         }
@@ -56,17 +79,27 @@ main(int argc, char** argv)
     DSession        session(*language);
     DMinStackDesc   stack(session);
 
-    std::printf("(%s; %s)\n", session.summary().c_str(),
+    std::printf("(%s; %s)\n",
+                session.summary().c_str(),
                 language->summary().c_str());
 
-    while (std::getline(std::cin, line))
+    while (std::getline(std::cin,
+                        line))
     {
         DLines lines;
 
-        if (line.empty()) continue;
-        std::printf("> %s\n", line.c_str());
-        (void)session.run(line, stack.receiver(), style, lines);
-        std::printf("   %s\n", lines.joined().c_str());
+        if (line.empty())
+        {
+            continue;
+        }
+        std::printf("> %s\n",
+                    line.c_str());
+        (void)session.run(line,
+                          stack.receiver(),
+                          style,
+                          lines);
+        std::printf("   %s\n",
+                    lines.joined().c_str());
     }
 
     return 0;
