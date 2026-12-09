@@ -93,7 +93,7 @@
 * path:      /inc/djinterp/env/env_printer.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -917,7 +917,8 @@ d_env_style_template(
  * section env can be told not to detect ends with `detected`, false when the
  * build pre-defined the section's results (D_CFG_ENV_CUSTOM).
  */
-D_STATIC_INLINE const struct dj_env_report*
+D_STATIC_INLINE
+const struct dj_env_report*
 d_env_report_here(void)
 {
     // constant data: exempt from the 100-line limit
@@ -1633,7 +1634,8 @@ d_env_report_here(void)
  * @return as d_env_printer_print(); 0 as well for a script that fails, which
  *         is recorded as D_OSTREAM_INVALID and prints nothing.
  */
-D_STATIC_INLINE int32_t
+D_STATIC_INLINE
+int32_t
 d_env_print(
     struct dj_ostream* _os,
     const char*        _script
@@ -1666,7 +1668,8 @@ d_env_print(
  * @return 1 when the whole report reached the file, 0 otherwise, with errno
  *         set where the file said why.
  */
-D_STATIC_INLINE int32_t
+D_STATIC_INLINE
+int32_t
 d_env_print_file(
     FILE*       _file,
     const char* _script
