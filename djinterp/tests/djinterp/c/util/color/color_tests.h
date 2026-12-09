@@ -51,12 +51,20 @@ D_EXTERN_C_BEGIN
 //------------------------------------------------------------------------------
 // 1.1.1
 // d_tests_color_de_near
-//   function: whether _got is within 1e-4 of _want plus 2e-5 of _want. The
-// first term covers the reference values' rounding to four decimal places
-// (5e-5 at most); the second covers single precision, whose error against a
-// double-precision evaluation of the same formula is under 9e-6 of the
-// value. Both are well below any real fault: the one this suite was written
-// to catch moved a reference value by 5e-4 and another by 3.1.
+/**
+ * @brief Whether a colour difference is within 1e-4 of its reference, plus
+ *        2e-5 of the reference.
+ *
+ * @param[in] _got   the difference computed, in single precision.
+ * @param[in] _want  the reference value.
+ * @return true when it is.
+ *
+ * The first term covers the reference values' rounding to four decimal places
+ * (5e-5 at most); the second covers single precision, whose error against a
+ * double-precision evaluation of the same formula is under 9e-6 of the value.
+ * Both are well below any real fault: the one this suite was written to catch
+ * moved a reference value by 5e-4 and another by 3.1.
+ */
 D_STATIC_INLINE
 bool
 d_tests_color_de_near(
@@ -75,21 +83,51 @@ d_tests_color_de_near(
 
 // 2.1    Perceptual difference
 //------------------------------------------------------------------------------
+/**
+ * @brief Tests the published values.
+ *
+ * @return true if every check passed, else false.
+ */
 bool
 d_tests_color_delta_e_reference(void);
 
+/**
+ * @brief Tests the order of the arguments.
+ *
+ * @return true if every check passed, else false.
+ */
 bool
 d_tests_color_delta_e_symmetric(void);
 
+/**
+ * @brief Tests a color against itself.
+ *
+ * @return true if every check passed, else false.
+ */
 bool
 d_tests_color_delta_e_identity(void);
 
+/**
+ * @brief Tests grays, where only lightness differs.
+ *
+ * @return true if every check passed, else false.
+ */
 bool
 d_tests_color_delta_e_lightness(void);
 
+/**
+ * @brief Tests the rotation term's chroma weighting, R_C.
+ *
+ * @return true if every check passed, else false.
+ */
 bool
 d_tests_color_delta_e_rotation(void);
 
+/**
+ * @brief Tests the RGB convenience form.
+ *
+ * @return true if every check passed, else false.
+ */
 bool
 d_tests_color_rgb_delta_e(void);
 
@@ -148,8 +186,11 @@ static const struct dj_test_module_spec d_tests_color_module =
     sizeof(d_tests_color_blocks) / sizeof(d_tests_color_blocks[0])
 };
 
-// d_tests_color_spec
-//   function: the suite's provider.
+/**
+ * @brief The suite's provider: the module spec DTest's runner reads.
+ *
+ * @return the module spec.
+ */
 D_STATIC_INLINE
 const struct dj_test_module_spec*
 d_tests_color_spec(void)
