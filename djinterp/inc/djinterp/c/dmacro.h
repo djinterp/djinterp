@@ -33,7 +33,7 @@
 * path:      /inc/djinterp/c/dmacro.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2023.03.23
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -1129,15 +1129,44 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
 // takes N named parameters and then ..., which ISO C before C23 requires to
 // receive an argument, so a call with exactly N arguments was an error under
 // -pedantic-errors (D_VARG_GET_FIFTH(1, 2, 3, 4, 5)).
+// D_VARG_GET_FIRST
+//   macro: the first argument.
 #define D_VARG_GET_FIRST(...)   D_VARG_GET_ARG_1(__VA_ARGS__, ~)
+
+// D_VARG_GET_SECOND
+//   macro: the second argument.
 #define D_VARG_GET_SECOND(...)  D_VARG_GET_ARG_2(__VA_ARGS__, ~)
+
+// D_VARG_GET_THIRD
+//   macro: the third argument.
 #define D_VARG_GET_THIRD(...)   D_VARG_GET_ARG_3(__VA_ARGS__, ~)
+
+// D_VARG_GET_FOURTH
+//   macro: the fourth argument.
 #define D_VARG_GET_FOURTH(...)  D_VARG_GET_ARG_4(__VA_ARGS__, ~)
+
+// D_VARG_GET_FIFTH
+//   macro: the fifth argument.
 #define D_VARG_GET_FIFTH(...)   D_VARG_GET_ARG_5(__VA_ARGS__, ~)
+
+// D_VARG_GET_SIXTH
+//   macro: the sixth argument.
 #define D_VARG_GET_SIXTH(...)   D_VARG_GET_ARG_6(__VA_ARGS__, ~)
+
+// D_VARG_GET_SEVENTH
+//   macro: the seventh argument.
 #define D_VARG_GET_SEVENTH(...) D_VARG_GET_ARG_7(__VA_ARGS__, ~)
+
+// D_VARG_GET_EIGHTH
+//   macro: the eighth argument.
 #define D_VARG_GET_EIGHTH(...)  D_VARG_GET_ARG_8(__VA_ARGS__, ~)
+
+// D_VARG_GET_NINTH
+//   macro: the ninth argument.
 #define D_VARG_GET_NINTH(...)   D_VARG_GET_ARG_9(__VA_ARGS__, ~)
+
+// D_VARG_GET_TENTH
+//   macro: the tenth argument.
 #define D_VARG_GET_TENTH(...)   D_VARG_GET_ARG_10(__VA_ARGS__, ~)
 
 // 3.2    List operations
@@ -1189,25 +1218,57 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
 // D_INTERNAL_EVAL_<0001-1024>
 //   macro (internal): cascading expansion helpers, each twice the one
 // before.
+// D_INTERNAL_EVAL_0001
+//   macro (internal): its arguments, given one more scan; the cascade's base.
 #define D_INTERNAL_EVAL_0001(...)  __VA_ARGS__
+
+// D_INTERNAL_EVAL_0002
+//   macro (internal): D_INTERNAL_EVAL_0001 applied twice, so twice its scans.
 #define D_INTERNAL_EVAL_0002(...)                                              \
     D_INTERNAL_EVAL_0001(D_INTERNAL_EVAL_0001(__VA_ARGS__))
+
+// D_INTERNAL_EVAL_0004
+//   macro (internal): D_INTERNAL_EVAL_0002 applied twice, so twice its scans.
 #define D_INTERNAL_EVAL_0004(...)                                              \
     D_INTERNAL_EVAL_0002(D_INTERNAL_EVAL_0002(__VA_ARGS__))
+
+// D_INTERNAL_EVAL_0008
+//   macro (internal): D_INTERNAL_EVAL_0004 applied twice, so twice its scans.
 #define D_INTERNAL_EVAL_0008(...)                                              \
     D_INTERNAL_EVAL_0004(D_INTERNAL_EVAL_0004(__VA_ARGS__))
+
+// D_INTERNAL_EVAL_0016
+//   macro (internal): D_INTERNAL_EVAL_0008 applied twice, so twice its scans.
 #define D_INTERNAL_EVAL_0016(...)                                              \
     D_INTERNAL_EVAL_0008(D_INTERNAL_EVAL_0008(__VA_ARGS__))
+
+// D_INTERNAL_EVAL_0032
+//   macro (internal): D_INTERNAL_EVAL_0016 applied twice, so twice its scans.
 #define D_INTERNAL_EVAL_0032(...)                                              \
     D_INTERNAL_EVAL_0016(D_INTERNAL_EVAL_0016(__VA_ARGS__))
+
+// D_INTERNAL_EVAL_0064
+//   macro (internal): D_INTERNAL_EVAL_0032 applied twice, so twice its scans.
 #define D_INTERNAL_EVAL_0064(...)                                              \
     D_INTERNAL_EVAL_0032(D_INTERNAL_EVAL_0032(__VA_ARGS__))
+
+// D_INTERNAL_EVAL_0128
+//   macro (internal): D_INTERNAL_EVAL_0064 applied twice, so twice its scans.
 #define D_INTERNAL_EVAL_0128(...)                                              \
     D_INTERNAL_EVAL_0064(D_INTERNAL_EVAL_0064(__VA_ARGS__))
+
+// D_INTERNAL_EVAL_0256
+//   macro (internal): D_INTERNAL_EVAL_0128 applied twice, so twice its scans.
 #define D_INTERNAL_EVAL_0256(...)                                              \
     D_INTERNAL_EVAL_0128(D_INTERNAL_EVAL_0128(__VA_ARGS__))
+
+// D_INTERNAL_EVAL_0512
+//   macro (internal): D_INTERNAL_EVAL_0256 applied twice, so twice its scans.
 #define D_INTERNAL_EVAL_0512(...)                                              \
     D_INTERNAL_EVAL_0256(D_INTERNAL_EVAL_0256(__VA_ARGS__))
+
+// D_INTERNAL_EVAL_1024
+//   macro (internal): D_INTERNAL_EVAL_0512 applied twice, so twice its scans.
 #define D_INTERNAL_EVAL_1024(...)                                              \
     D_INTERNAL_EVAL_0512(D_INTERNAL_EVAL_0512(__VA_ARGS__))
 
@@ -1276,9 +1337,22 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
 //   macro (internal): D_IF's branches: D_IF_1 keeps its case and drops the
 // else, through D_IF_1_ELSE; D_IF_0 drops its case and keeps the else,
 // through D_IF_0_ELSE.
+// D_IF_1
+//   macro (internal): D_IF's branch for 1: keeps true_case and drops the else,
+// through D_IF_1_ELSE.
 #define D_IF_1(true_case) true_case D_IF_1_ELSE
+
+// D_IF_0
+//   macro (internal): D_IF's branch for 0: drops true_case and keeps the else,
+// through D_IF_0_ELSE.
 #define D_IF_0(true_case) D_IF_0_ELSE
+
+// D_IF_1_ELSE
+//   macro (internal): the else D_IF_1 drops: nothing.
 #define D_IF_1_ELSE(...)
+
+// D_IF_0_ELSE
+//   macro (internal): the else D_IF_0 keeps: its arguments.
 #define D_IF_0_ELSE(...) __VA_ARGS__
 
 // 5.5    Immediate if
@@ -1291,7 +1365,12 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
 // 5.5.2
 // D_IIF_<0-1>
 //   macro (internal): D_IIF's two branches.
+// D_IIF_0
+//   macro (internal): D_IIF's branch for 0: f.
 #define D_IIF_0(t, f) f
+
+// D_IIF_1
+//   macro (internal): D_IIF's branch for 1: t.
 #define D_IIF_1(t, f) t
 
 // 5.6    Negation
@@ -1314,7 +1393,12 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
 // 5.6.4
 // D_COMPL_<0-1>
 //   macro (internal): D_COMPL's two results.
+// D_COMPL_0
+//   macro (internal): D_COMPL's result for 0: 1.
 #define D_COMPL_0 1
+
+// D_COMPL_1
+//   macro (internal): D_COMPL's result for 1: 0.
 #define D_COMPL_1 0
 
 // 5.7    Normalization
@@ -1334,9 +1418,20 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
 // 5.8.2
 // D_AND_<00-11>
 //   macro (internal): D_AND's table.
+// D_AND_00
+//   macro (internal): D_AND's result for 0 and 0: 0.
 #define D_AND_00 0
+
+// D_AND_01
+//   macro (internal): D_AND's result for 0 and 1: 0.
 #define D_AND_01 0
+
+// D_AND_10
+//   macro (internal): D_AND's result for 1 and 0: 0.
 #define D_AND_10 0
+
+// D_AND_11
+//   macro (internal): D_AND's result for 1 and 1: 1.
 #define D_AND_11 1
 
 // 5.8.3
@@ -1347,9 +1442,20 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
 // 5.8.4
 // D_OR_<00-11>
 //   macro (internal): D_OR's table.
+// D_OR_00
+//   macro (internal): D_OR's result for 0 and 0: 0.
 #define D_OR_00 0
+
+// D_OR_01
+//   macro (internal): D_OR's result for 0 and 1: 1.
 #define D_OR_01 1
+
+// D_OR_10
+//   macro (internal): D_OR's result for 1 and 0: 1.
 #define D_OR_10 1
+
+// D_OR_11
+//   macro (internal): D_OR's result for 1 and 1: 1.
 #define D_OR_11 1
 
 
@@ -1760,8 +1866,15 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
 // 9.1.1
 // D_INTERNAL_MAP_ADJ<0-1>
 //   macro (internal): D_FOR_EACH_ADJACENT_PAIR's workers, even and odd steps.
+// D_INTERNAL_MAP_ADJ0
+//   macro (internal): D_FOR_EACH_ADJACENT_PAIR's even step: f(x, y), then
+// D_INTERNAL_MAP_ADJ1 on the rest, or the end where peek ends the list.
 #define D_INTERNAL_MAP_ADJ0(f, x, y, peek, ...) f(x, y)                       \
     D_INTERNAL_MAP_NEXT(peek, D_INTERNAL_MAP_ADJ1)(f, y, peek, __VA_ARGS__)
+
+// D_INTERNAL_MAP_ADJ1
+//   macro (internal): D_FOR_EACH_ADJACENT_PAIR's odd step: f(x, y), then
+// D_INTERNAL_MAP_ADJ0 on the rest, or the end where peek ends the list.
 #define D_INTERNAL_MAP_ADJ1(f, x, y, peek, ...) f(x, y)                       \
     D_INTERNAL_MAP_NEXT(peek, D_INTERNAL_MAP_ADJ0)(f, y, peek, __VA_ARGS__)
 
@@ -1783,11 +1896,20 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
 // 10.1.1
 // D_INTERNAL_MAP_DATA_COMMA<0-1>
 //   macro (internal): D_FOR_EACH_DATA_COMMA's workers, even and odd steps.
+// D_INTERNAL_MAP_DATA_COMMA0
+//   macro (internal): D_FOR_EACH_DATA_COMMA's even step: a comma and
+// f(data, x), then D_INTERNAL_MAP_DATA_COMMA1 on the rest, or the end where
+// peek ends the list.
 #define D_INTERNAL_MAP_DATA_COMMA0(f, data, x, peek, ...) , f(data, x)         \
     D_INTERNAL_MAP_NEXT(peek, D_INTERNAL_MAP_DATA_COMMA1)(f,                   \
                                                           data,                \
                                                           peek,                \
                                                           __VA_ARGS__)
+
+// D_INTERNAL_MAP_DATA_COMMA1
+//   macro (internal): D_FOR_EACH_DATA_COMMA's odd step: a comma and f(data, x),
+// then D_INTERNAL_MAP_DATA_COMMA0 on the rest, or the end where peek ends the
+// list.
 #define D_INTERNAL_MAP_DATA_COMMA1(f, data, x, peek, ...) , f(data, x)         \
     D_INTERNAL_MAP_NEXT(peek, D_INTERNAL_MAP_DATA_COMMA0)(f,                   \
                                                           data,                \
