@@ -38,7 +38,7 @@
 * path:      /inc/djinterp/cpp/memory/mem_source.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*

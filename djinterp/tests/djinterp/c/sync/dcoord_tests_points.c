@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/c/sync/dcoord_tests_points.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.16
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #include "./dcoord_tests.h"  // corresponding header

@@ -55,7 +55,7 @@
 * path:      /inc/djinterp/cpp/filesys/dfile.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.19
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef DJINTERP_FILESYS_DFILE_HPP

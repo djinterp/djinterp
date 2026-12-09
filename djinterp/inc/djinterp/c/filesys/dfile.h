@@ -52,7 +52,7 @@
 * path:      /inc/djinterp/c/filesys/dfile.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.16
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef DJINTERP_C_FILESYS_DFILE_H

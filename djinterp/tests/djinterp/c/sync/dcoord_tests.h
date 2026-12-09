@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/c/sync/dcoord_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.16
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_C_SYNC_DCOORD_TESTS_H

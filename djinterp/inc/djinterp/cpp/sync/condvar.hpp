@@ -30,7 +30,7 @@
 * path:      /inc/djinterp/cpp/sync/condvar.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.07
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*

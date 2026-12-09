@@ -42,7 +42,7 @@
 * path:      /inc/djinterp/cpp/filesys/file_ops.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.18
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*

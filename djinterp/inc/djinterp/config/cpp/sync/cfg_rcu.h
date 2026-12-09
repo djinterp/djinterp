@@ -31,7 +31,7 @@
 * path:      /inc/djinterp/config/cpp/sync/cfg_rcu.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.22
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef DJINTERP_CONFIG_CPP_SYNC_CFG_RCU_H

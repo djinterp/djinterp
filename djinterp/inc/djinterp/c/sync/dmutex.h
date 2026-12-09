@@ -35,7 +35,7 @@
 * path:      /inc/djinterp/c/sync/dmutex.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.06
-*                                                            revised: 2026.12.16
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*

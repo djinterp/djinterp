@@ -12,7 +12,7 @@
 * path:      /src/djinterp/c/sync/dcoord.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.16
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #include "../../../../inc/djinterp/c/sync/dcoord.h"  // corresponding header

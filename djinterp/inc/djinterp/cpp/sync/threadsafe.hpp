@@ -41,7 +41,7 @@
 * path:      /inc/djinterp/cpp/sync/threadsafe.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.23
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef DJINTERP_SYNC_THREADSAFE_HPP
