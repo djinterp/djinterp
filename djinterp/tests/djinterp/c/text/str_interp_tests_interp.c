@@ -7,10 +7,14 @@
 * author(s): TBA                                             created: 2026.02.26
 *                                                            revised: 2026.11.09
 *******************************************************************************/
+// std
+#include <stddef.h>  // NULL
+#include <stdlib.h>  // free
 // djinterp
-#include "./str_interp_tests.h"
-#include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's
-                                                                // C face
+#include "./str_interp_tests.h"                                  // d_tests_str_interp_interp, dj_test_suite
+#include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../inc/djinterp/c/text/str_interp.h"          // dj_str_interp_context
+#include "../../../../inc/djinterp/c/string_fn.h"                // d_strequals
 
 
 /******************************************************************************
@@ -34,7 +38,10 @@ d_tests_str_interp_interp
   - returns ERROR_BUFFER_TOO_SMALL when buffer is insufficient
   - handles adjacent specifiers with no gap
 */
-bool d_tests_str_interp_interp(struct dj_test_suite* _suite)
+bool
+d_tests_str_interp_interp(
+    struct dj_test_suite* _suite
+)
 {
     struct dj_str_interp_context* ctx;
     enum dj_str_interp_error      err;
@@ -57,14 +64,17 @@ bool d_tests_str_interp_interp(struct dj_test_suite* _suite)
     test_single = false;
     if (ctx)
     {
-        d_str_interp_add_specifier(ctx, "NAME", "Alice");
+        d_str_interp_add_specifier(ctx,
+                                   "NAME",
+                                   "Alice");
         err = d_str_interp(ctx,
                            buf,
                            sizeof(buf),
                            "Hello NAME!");
         test_single = ( (err == D_STR_INTERP_SUCCESS) &&
                         (d_strequals(buf,
-                                     d_strnlen(buf, sizeof(buf)),
+                                     d_strnlen(buf,
+                                               sizeof(buf)),
                                      "Hello Alice!",
                                      12)) );
         d_str_interp_context_free(ctx);
@@ -75,15 +85,20 @@ bool d_tests_str_interp_interp(struct dj_test_suite* _suite)
     test_multiple = false;
     if (ctx)
     {
-        d_str_interp_add_specifier(ctx, "FIRST", "Jane");
-        d_str_interp_add_specifier(ctx, "LAST", "Doe");
+        d_str_interp_add_specifier(ctx,
+                                   "FIRST",
+                                   "Jane");
+        d_str_interp_add_specifier(ctx,
+                                   "LAST",
+                                   "Doe");
         err = d_str_interp(ctx,
                            buf,
                            sizeof(buf),
                            "FIRST LAST");
         test_multiple = ( (err == D_STR_INTERP_SUCCESS) &&
                           (d_strequals(buf,
-                                       d_strnlen(buf, sizeof(buf)),
+                                       d_strnlen(buf,
+                                                 sizeof(buf)),
                                        "Jane Doe",
                                        8)) );
         d_str_interp_context_free(ctx);
@@ -94,14 +109,17 @@ bool d_tests_str_interp_interp(struct dj_test_suite* _suite)
     test_passthrough = false;
     if (ctx)
     {
-        d_str_interp_add_specifier(ctx, "KEY", "val");
+        d_str_interp_add_specifier(ctx,
+                                   "KEY",
+                                   "val");
         err = d_str_interp(ctx,
                            buf,
                            sizeof(buf),
                            "no match here");
         test_passthrough = ( (err == D_STR_INTERP_SUCCESS) &&
                              (d_strequals(buf,
-                                          d_strnlen(buf, sizeof(buf)),
+                                          d_strnlen(buf,
+                                                    sizeof(buf)),
                                           "no match here",
                                           13)) );
         d_str_interp_context_free(ctx);
@@ -118,7 +136,8 @@ bool d_tests_str_interp_interp(struct dj_test_suite* _suite)
                            "plain text");
         test_no_specs = ( (err == D_STR_INTERP_SUCCESS) &&
                           (d_strequals(buf,
-                                       d_strnlen(buf, sizeof(buf)),
+                                       d_strnlen(buf,
+                                                 sizeof(buf)),
                                        "plain text",
                                        10)) );
         d_str_interp_context_free(ctx);
@@ -129,7 +148,9 @@ bool d_tests_str_interp_interp(struct dj_test_suite* _suite)
     test_empty = false;
     if (ctx)
     {
-        d_str_interp_add_specifier(ctx, "X", "Y");
+        d_str_interp_add_specifier(ctx,
+                                   "X",
+                                   "Y");
         err = d_str_interp(ctx,
                            buf,
                            sizeof(buf),
@@ -144,8 +165,12 @@ bool d_tests_str_interp_interp(struct dj_test_suite* _suite)
     test_longest_match = false;
     if (ctx)
     {
-        d_str_interp_add_specifier(ctx, "var", "SHORT");
-        d_str_interp_add_specifier(ctx, "variable", "LONG");
+        d_str_interp_add_specifier(ctx,
+                                   "var",
+                                   "SHORT");
+        d_str_interp_add_specifier(ctx,
+                                   "variable",
+                                   "LONG");
         err = d_str_interp(ctx,
                            buf,
                            sizeof(buf),
@@ -153,7 +178,8 @@ bool d_tests_str_interp_interp(struct dj_test_suite* _suite)
         /* "variable" should match the longer key "variable", not "var" */
         test_longest_match = ( (err == D_STR_INTERP_SUCCESS) &&
                                (d_strequals(buf,
-                                            d_strnlen(buf, sizeof(buf)),
+                                            d_strnlen(buf,
+                                                      sizeof(buf)),
                                             "LONG",
                                             4)) );
         d_str_interp_context_free(ctx);
@@ -164,21 +190,27 @@ bool d_tests_str_interp_interp(struct dj_test_suite* _suite)
     test_repeated = false;
     if (ctx)
     {
-        d_str_interp_add_specifier(ctx, "X", "!");
+        d_str_interp_add_specifier(ctx,
+                                   "X",
+                                   "!");
         err = d_str_interp(ctx,
                            buf,
                            sizeof(buf),
                            "aXbXc");
         test_repeated = ( (err == D_STR_INTERP_SUCCESS) &&
                           (d_strequals(buf,
-                                       d_strnlen(buf, sizeof(buf)),
+                                       d_strnlen(buf,
+                                                 sizeof(buf)),
                                        "a!b!c",
                                        5)) );
         d_str_interp_context_free(ctx);
     }
 
     /* --- NULL context --- */
-    err = d_str_interp(NULL, buf, sizeof(buf), "test");
+    err = d_str_interp(NULL,
+                       buf,
+                       sizeof(buf),
+                       "test");
     test_null_ctx = (err == D_STR_INTERP_ERROR_NULL_PARAM);
 
     /* --- NULL buffer --- */
@@ -186,7 +218,10 @@ bool d_tests_str_interp_interp(struct dj_test_suite* _suite)
     test_null_buf = false;
     if (ctx)
     {
-        err = d_str_interp(ctx, NULL, 100, "test");
+        err = d_str_interp(ctx,
+                           NULL,
+                           100,
+                           "test");
         test_null_buf = (err == D_STR_INTERP_ERROR_NULL_PARAM);
         d_str_interp_context_free(ctx);
     }
@@ -196,7 +231,10 @@ bool d_tests_str_interp_interp(struct dj_test_suite* _suite)
     test_null_input = false;
     if (ctx)
     {
-        err = d_str_interp(ctx, buf, sizeof(buf), NULL);
+        err = d_str_interp(ctx,
+                           buf,
+                           sizeof(buf),
+                           NULL);
         test_null_input = (err == D_STR_INTERP_ERROR_NULL_PARAM);
         d_str_interp_context_free(ctx);
     }
@@ -206,7 +244,9 @@ bool d_tests_str_interp_interp(struct dj_test_suite* _suite)
     test_buf_small = false;
     if (ctx)
     {
-        d_str_interp_add_specifier(ctx, "BIG", "very long replacement");
+        d_str_interp_add_specifier(ctx,
+                                   "BIG",
+                                   "very long replacement");
         err = d_str_interp(ctx,
                            buf,
                            5,     /* tiny buffer */
@@ -220,22 +260,28 @@ bool d_tests_str_interp_interp(struct dj_test_suite* _suite)
     test_adjacent = false;
     if (ctx)
     {
-        d_str_interp_add_specifier(ctx, "AA", "1");
-        d_str_interp_add_specifier(ctx, "BB", "2");
+        d_str_interp_add_specifier(ctx,
+                                   "AA",
+                                   "1");
+        d_str_interp_add_specifier(ctx,
+                                   "BB",
+                                   "2");
         err = d_str_interp(ctx,
                            buf,
                            sizeof(buf),
                            "AABB");
         test_adjacent = ( (err == D_STR_INTERP_SUCCESS) &&
                           (d_strequals(buf,
-                                       d_strnlen(buf, sizeof(buf)),
+                                       d_strnlen(buf,
+                                                 sizeof(buf)),
                                        "12",
                                        2)) );
         d_str_interp_context_free(ctx);
     }
 
     /* --- build result tree --- */
-    d_test_suite_test(_suite, "d_str_interp");
+    d_test_suite_test(_suite,
+                      "d_str_interp");
 
     D_TEST_CHECK_MSG(_suite,
                      "single",
@@ -253,7 +299,10 @@ bool d_tests_str_interp_interp(struct dj_test_suite* _suite)
                      "no_specs",
                      test_no_specs,
                      "no specifiers passes through");
-    D_TEST_CHECK_MSG(_suite, "empty", test_empty, "handles empty input");
+    D_TEST_CHECK_MSG(_suite,
+                     "empty",
+                     test_empty,
+                     "handles empty input");
     D_TEST_CHECK_MSG(_suite,
                      "longest_match",
                      test_longest_match,
@@ -299,7 +348,10 @@ d_tests_str_interp_alloc
   - handles value longer than name (expansion)
   - handles value shorter than name (contraction)
 */
-bool d_tests_str_interp_alloc(struct dj_test_suite* _suite)
+bool
+d_tests_str_interp_alloc(
+    struct dj_test_suite* _suite
+)
 {
     struct dj_str_interp_context* ctx;
     enum dj_str_interp_error      err;
@@ -321,12 +373,17 @@ bool d_tests_str_interp_alloc(struct dj_test_suite* _suite)
     result = NULL;
     if (ctx)
     {
-        d_str_interp_add_specifier(ctx, "WHO", "World");
-        err = d_str_interp_alloc(ctx, "Hello WHO", &result);
+        d_str_interp_add_specifier(ctx,
+                                   "WHO",
+                                   "World");
+        err = d_str_interp_alloc(ctx,
+                                 "Hello WHO",
+                                 &result);
         test_correct = ( (err == D_STR_INTERP_SUCCESS) &&
-                         (result != NULL) &&
+                         (result != NULL)              &&
                          (d_strequals(result,
-                                      d_strnlen(result, 256),
+                                      d_strnlen(result,
+                                                256),
                                       "Hello World",
                                       11)) );
 
@@ -353,7 +410,9 @@ bool d_tests_str_interp_alloc(struct dj_test_suite* _suite)
     result = NULL;
     if (ctx)
     {
-        err = d_str_interp_alloc(ctx, "", &result);
+        err = d_str_interp_alloc(ctx,
+                                 "",
+                                 &result);
         test_empty = ( (err == D_STR_INTERP_SUCCESS) &&
                        (result != NULL)              &&
                        (result[0] == '\0') );
@@ -371,12 +430,17 @@ bool d_tests_str_interp_alloc(struct dj_test_suite* _suite)
     result = NULL;
     if (ctx)
     {
-        d_str_interp_add_specifier(ctx, "ZZZ", "zzz");
-        err = d_str_interp_alloc(ctx, "abc", &result);
+        d_str_interp_add_specifier(ctx,
+                                   "ZZZ",
+                                   "zzz");
+        err = d_str_interp_alloc(ctx,
+                                 "abc",
+                                 &result);
         test_no_match = ( (err == D_STR_INTERP_SUCCESS) &&
                           (result != NULL)              &&
                           (d_strequals(result,
-                                       d_strnlen(result, 256),
+                                       d_strnlen(result,
+                                                 256),
                                        "abc",
                                        3)) );
         if (result)
@@ -388,7 +452,9 @@ bool d_tests_str_interp_alloc(struct dj_test_suite* _suite)
     }
 
     /* --- NULL params --- */
-    err = d_str_interp_alloc(NULL, "test", &result);
+    err = d_str_interp_alloc(NULL,
+                             "test",
+                             &result);
     test_null_param = (err == D_STR_INTERP_ERROR_NULL_PARAM);
 
     /* --- expansion (value longer than name) --- */
@@ -397,12 +463,17 @@ bool d_tests_str_interp_alloc(struct dj_test_suite* _suite)
     result = NULL;
     if (ctx)
     {
-        d_str_interp_add_specifier(ctx, "X", "EXPANDED");
-        err = d_str_interp_alloc(ctx, "aXb", &result);
+        d_str_interp_add_specifier(ctx,
+                                   "X",
+                                   "EXPANDED");
+        err = d_str_interp_alloc(ctx,
+                                 "aXb",
+                                 &result);
         test_expansion = ( (err == D_STR_INTERP_SUCCESS) &&
                            (result != NULL)              &&
                            (d_strequals(result,
-                                        d_strnlen(result, 256),
+                                        d_strnlen(result,
+                                                  256),
                                         "aEXPANDEDb",
                                         10)) );
         if (result)
@@ -419,12 +490,17 @@ bool d_tests_str_interp_alloc(struct dj_test_suite* _suite)
     result = NULL;
     if (ctx)
     {
-        d_str_interp_add_specifier(ctx, "LONGNAME", "s");
-        err = d_str_interp_alloc(ctx, "aLONGNAMEb", &result);
+        d_str_interp_add_specifier(ctx,
+                                   "LONGNAME",
+                                   "s");
+        err = d_str_interp_alloc(ctx,
+                                 "aLONGNAMEb",
+                                 &result);
         test_contraction = ( (err == D_STR_INTERP_SUCCESS) &&
                              (result != NULL)              &&
                              (d_strequals(result,
-                                          d_strnlen(result, 256),
+                                          d_strnlen(result,
+                                                    256),
                                           "asb",
                                           3)) );
         if (result)
@@ -436,7 +512,8 @@ bool d_tests_str_interp_alloc(struct dj_test_suite* _suite)
     }
 
     /* --- build result tree --- */
-    d_test_suite_test(_suite, "d_str_interp_alloc");
+    d_test_suite_test(_suite,
+                      "d_str_interp_alloc");
 
     D_TEST_CHECK_MSG(_suite,
                      "correct",
@@ -446,8 +523,14 @@ bool d_tests_str_interp_alloc(struct dj_test_suite* _suite)
                      "null_term",
                      test_null_term,
                      "result is null-terminated");
-    D_TEST_CHECK_MSG(_suite, "freeable", test_freeable, "result can be freed");
-    D_TEST_CHECK_MSG(_suite, "empty", test_empty, "handles empty input");
+    D_TEST_CHECK_MSG(_suite,
+                     "freeable",
+                     test_freeable,
+                     "result can be freed");
+    D_TEST_CHECK_MSG(_suite,
+                     "empty",
+                     test_empty,
+                     "handles empty input");
     D_TEST_CHECK_MSG(_suite,
                      "no_match",
                      test_no_match,
@@ -480,7 +563,10 @@ d_tests_str_interp_length
   - returns ERROR_NULL_PARAM for NULL inputs
   - handles multiple replacements in length sum
 */
-bool d_tests_str_interp_length(struct dj_test_suite* _suite)
+bool
+d_tests_str_interp_length(
+    struct dj_test_suite* _suite
+)
 {
     struct dj_str_interp_context* ctx;
     enum dj_str_interp_error      err;
@@ -498,8 +584,12 @@ bool d_tests_str_interp_length(struct dj_test_suite* _suite)
     test_simple = false;
     if (ctx)
     {
-        d_str_interp_add_specifier(ctx, "AB", "XY");
-        err = d_str_interp_length(ctx, "1AB2", &len);
+        d_str_interp_add_specifier(ctx,
+                                   "AB",
+                                   "XY");
+        err = d_str_interp_length(ctx,
+                                  "1AB2",
+                                  &len);
         /* "1" + "XY" + "2" = 4 */
         test_simple = ( (err == D_STR_INTERP_SUCCESS) &&
                         (len == 4) );
@@ -511,7 +601,9 @@ bool d_tests_str_interp_length(struct dj_test_suite* _suite)
     test_empty = false;
     if (ctx)
     {
-        err = d_str_interp_length(ctx, "", &len);
+        err = d_str_interp_length(ctx,
+                                  "",
+                                  &len);
         test_empty = ( (err == D_STR_INTERP_SUCCESS) &&
                        (len == 0) );
         d_str_interp_context_free(ctx);
@@ -522,8 +614,12 @@ bool d_tests_str_interp_length(struct dj_test_suite* _suite)
     test_no_match = false;
     if (ctx)
     {
-        d_str_interp_add_specifier(ctx, "ZZZ", "z");
-        err = d_str_interp_length(ctx, "abcdef", &len);
+        d_str_interp_add_specifier(ctx,
+                                   "ZZZ",
+                                   "z");
+        err = d_str_interp_length(ctx,
+                                  "abcdef",
+                                  &len);
         test_no_match = ( (err == D_STR_INTERP_SUCCESS) &&
                           (len == 6) );
         d_str_interp_context_free(ctx);
@@ -534,8 +630,12 @@ bool d_tests_str_interp_length(struct dj_test_suite* _suite)
     test_expansion = false;
     if (ctx)
     {
-        d_str_interp_add_specifier(ctx, "X", "HUGE");
-        err = d_str_interp_length(ctx, "aXb", &len);
+        d_str_interp_add_specifier(ctx,
+                                   "X",
+                                   "HUGE");
+        err = d_str_interp_length(ctx,
+                                  "aXb",
+                                  &len);
         /* "a" + "HUGE" + "b" = 6 */
         test_expansion = ( (err == D_STR_INTERP_SUCCESS) &&
                            (len == 6) );
@@ -547,8 +647,12 @@ bool d_tests_str_interp_length(struct dj_test_suite* _suite)
     test_contraction = false;
     if (ctx)
     {
-        d_str_interp_add_specifier(ctx, "LONGKEY", "s");
-        err = d_str_interp_length(ctx, "LONGKEY", &len);
+        d_str_interp_add_specifier(ctx,
+                                   "LONGKEY",
+                                   "s");
+        err = d_str_interp_length(ctx,
+                                  "LONGKEY",
+                                  &len);
         /* "s" = 1 */
         test_contraction = ( (err == D_STR_INTERP_SUCCESS) &&
                              (len == 1) );
@@ -556,7 +660,9 @@ bool d_tests_str_interp_length(struct dj_test_suite* _suite)
     }
 
     /* --- NULL params --- */
-    err = d_str_interp_length(NULL, "abc", &len);
+    err = d_str_interp_length(NULL,
+                              "abc",
+                              &len);
     test_null_param = (err == D_STR_INTERP_ERROR_NULL_PARAM);
 
     /* --- multiple replacements --- */
@@ -564,9 +670,15 @@ bool d_tests_str_interp_length(struct dj_test_suite* _suite)
     test_multi = false;
     if (ctx)
     {
-        d_str_interp_add_specifier(ctx, "A", "xx");
-        d_str_interp_add_specifier(ctx, "B", "yy");
-        err = d_str_interp_length(ctx, "AzB", &len);
+        d_str_interp_add_specifier(ctx,
+                                   "A",
+                                   "xx");
+        d_str_interp_add_specifier(ctx,
+                                   "B",
+                                   "yy");
+        err = d_str_interp_length(ctx,
+                                  "AzB",
+                                  &len);
         /* "xx" + "z" + "yy" = 5 */
         test_multi = ( (err == D_STR_INTERP_SUCCESS) &&
                        (len == 5) );
@@ -574,13 +686,17 @@ bool d_tests_str_interp_length(struct dj_test_suite* _suite)
     }
 
     /* --- build result tree --- */
-    d_test_suite_test(_suite, "d_str_interp_length");
+    d_test_suite_test(_suite,
+                      "d_str_interp_length");
 
     D_TEST_CHECK_MSG(_suite,
                      "simple",
                      test_simple,
                      "correct length for simple case");
-    D_TEST_CHECK_MSG(_suite, "empty", test_empty, "returns 0 for empty input");
+    D_TEST_CHECK_MSG(_suite,
+                     "empty",
+                     test_empty,
+                     "returns 0 for empty input");
     D_TEST_CHECK_MSG(_suite,
                      "no_match",
                      test_no_match,
@@ -597,7 +713,10 @@ bool d_tests_str_interp_length(struct dj_test_suite* _suite)
                      "null_param",
                      test_null_param,
                      "ERROR_NULL_PARAM for NULL inputs");
-    D_TEST_CHECK_MSG(_suite, "multi", test_multi, "sums multiple replacements");
+    D_TEST_CHECK_MSG(_suite,
+                     "multi",
+                     test_multi,
+                     "sums multiple replacements");
 
     return true;
 }
@@ -610,9 +729,13 @@ d_tests_str_interp_interp_all
   - d_str_interp_alloc
   - d_str_interp_length
 */
-bool d_tests_str_interp_interp_all(struct dj_test_suite* _suite)
+bool
+d_tests_str_interp_interp_all(
+    struct dj_test_suite* _suite
+)
 {
-    d_test_suite_block(_suite, "Interpolation Functions");
+    d_test_suite_block(_suite,
+                       "Interpolation Functions");
 
     d_tests_str_interp_interp(_suite);
     d_tests_str_interp_alloc(_suite);

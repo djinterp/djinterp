@@ -7,10 +7,13 @@
 * author(s): TBA                                             created: 2026.10.15
 *                                                            revised: 2026.11.09
 *******************************************************************************/
+// std
+#include <stddef.h>  // NULL
 // djinterp
-#include "./text_template_tests.h"
-#include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's
-                                                                // C face
+#include "./text_template_tests.h"                               // d_tests_text_template_error_string
+#include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../inc/djinterp/c/text/text_template.h"       // d_text_template_error_string
+#include "../../../../inc/djinterp/c/string_fn.h"                // d_strcontains
 
 
 /******************************************************************************
@@ -37,7 +40,10 @@ d_tests_text_template_error_string
   - LIST_ITEM_RENDER_FAILED string contains "list"
   - returns non-NULL for unknown/invalid error code
 */
-bool d_tests_text_template_error_string(struct dj_test_suite* _suite)
+bool
+d_tests_text_template_error_string(
+    struct dj_test_suite* _suite
+)
 {
     const char*           s_success;
     const char*           s_null;
@@ -111,15 +117,15 @@ bool d_tests_text_template_error_string(struct dj_test_suite* _suite)
                           (s_unknown     != NULL) );
 
     // test 2: distinct strings (spot-check several pairs)
-    test_distinct = ( (s_success     != s_null)        &&
-                      (s_success     != s_buffer)      &&
-                      (s_null        != s_key)         &&
-                      (s_key         != s_nest)        &&
-                      (s_nest        != s_alloc)       &&
-                      (s_marker      != s_interp)      &&
-                      (s_interp      != s_cycle)       &&
-                      (s_cycle       != s_func)        &&
-                      (s_func        != s_list_cb)     &&
+    test_distinct = ( (s_success     != s_null)    &&
+                      (s_success     != s_buffer)  &&
+                      (s_null        != s_key)     &&
+                      (s_key         != s_nest)    &&
+                      (s_nest        != s_alloc)   &&
+                      (s_marker      != s_interp)  &&
+                      (s_interp      != s_cycle)   &&
+                      (s_cycle       != s_func)    &&
+                      (s_func        != s_list_cb) &&
                       (s_list_cb     != s_list_render) );
 
     // test 3: SUCCESS contains "success"
@@ -127,7 +133,8 @@ bool d_tests_text_template_error_string(struct dj_test_suite* _suite)
     if (s_success)
     {
         test_success_str = d_strcontains(s_success,
-                                         d_strnlen(s_success, 128),
+                                         d_strnlen(s_success,
+                                                   128),
                                          "success");
     }
 
@@ -136,7 +143,8 @@ bool d_tests_text_template_error_string(struct dj_test_suite* _suite)
     if (s_null)
     {
         test_null_str = d_strcontains(s_null,
-                                      d_strnlen(s_null, 128),
+                                      d_strnlen(s_null,
+                                                128),
                                       "null");
     }
 
@@ -145,7 +153,8 @@ bool d_tests_text_template_error_string(struct dj_test_suite* _suite)
     if (s_buffer)
     {
         test_buffer_str = d_strcontains(s_buffer,
-                                        d_strnlen(s_buffer, 128),
+                                        d_strnlen(s_buffer,
+                                                  128),
                                         "buffer");
     }
 
@@ -154,7 +163,8 @@ bool d_tests_text_template_error_string(struct dj_test_suite* _suite)
     if (s_key)
     {
         test_key_str = d_strcontains(s_key,
-                                     d_strnlen(s_key, 128),
+                                     d_strnlen(s_key,
+                                               128),
                                      "not found");
     }
 
@@ -163,7 +173,8 @@ bool d_tests_text_template_error_string(struct dj_test_suite* _suite)
     if (s_nest)
     {
         test_nest_str = d_strcontains(s_nest,
-                                      d_strnlen(s_nest, 128),
+                                      d_strnlen(s_nest,
+                                                128),
                                       "nesting");
     }
 
@@ -172,7 +183,8 @@ bool d_tests_text_template_error_string(struct dj_test_suite* _suite)
     if (s_alloc)
     {
         test_alloc_str = d_strcontains(s_alloc,
-                                       d_strnlen(s_alloc, 128),
+                                       d_strnlen(s_alloc,
+                                                 128),
                                        "allocation");
     }
 
@@ -181,7 +193,8 @@ bool d_tests_text_template_error_string(struct dj_test_suite* _suite)
     if (s_marker)
     {
         test_marker_str = d_strcontains(s_marker,
-                                        d_strnlen(s_marker, 128),
+                                        d_strnlen(s_marker,
+                                                  128),
                                         "marker");
     }
 
@@ -190,7 +203,8 @@ bool d_tests_text_template_error_string(struct dj_test_suite* _suite)
     if (s_interp)
     {
         test_interp_str = d_strcontains(s_interp,
-                                        d_strnlen(s_interp, 128),
+                                        d_strnlen(s_interp,
+                                                  128),
                                         "interp");
     }
 
@@ -199,7 +213,8 @@ bool d_tests_text_template_error_string(struct dj_test_suite* _suite)
     if (s_cycle)
     {
         test_cycle_str = d_strcontains(s_cycle,
-                                       d_strnlen(s_cycle, 128),
+                                       d_strnlen(s_cycle,
+                                                 128),
                                        "cycle");
     }
 
@@ -208,7 +223,8 @@ bool d_tests_text_template_error_string(struct dj_test_suite* _suite)
     if (s_func)
     {
         test_func_str = d_strcontains(s_func,
-                                      d_strnlen(s_func, 128),
+                                      d_strnlen(s_func,
+                                                128),
                                       "function");
     }
 
@@ -217,7 +233,8 @@ bool d_tests_text_template_error_string(struct dj_test_suite* _suite)
     if (s_list_cb)
     {
         test_list_cb_str = d_strcontains(s_list_cb,
-                                         d_strnlen(s_list_cb, 128),
+                                         d_strnlen(s_list_cb,
+                                                   128),
                                          "callback");
     }
 
@@ -226,7 +243,8 @@ bool d_tests_text_template_error_string(struct dj_test_suite* _suite)
     if (s_list_render)
     {
         test_list_render_str = d_strcontains(s_list_render,
-                                             d_strnlen(s_list_render, 128),
+                                             d_strnlen(s_list_render,
+                                                       128),
                                              "list");
     }
 
@@ -234,11 +252,13 @@ bool d_tests_text_template_error_string(struct dj_test_suite* _suite)
     test_unknown_str = false;
     if (s_unknown)
     {
-        test_unknown_str = (d_strnlen(s_unknown, 128) > 0);
+        test_unknown_str = (d_strnlen(s_unknown,
+                                      128) > 0);
     }
 
     // build result tree
-    d_test_suite_test(_suite, "d_text_template_error_string");
+    d_test_suite_test(_suite,
+                      "d_text_template_error_string");
 
     D_TEST_CHECK_MSG(_suite,
                      "all_non_null",
@@ -310,9 +330,13 @@ d_tests_text_template_utility_all
   Tests the following:
   - d_text_template_error_string
 */
-bool d_tests_text_template_utility_all(struct dj_test_suite* _suite)
+bool
+d_tests_text_template_utility_all(
+    struct dj_test_suite* _suite
+)
 {
-    d_test_suite_block(_suite, "Utility Functions");
+    d_test_suite_block(_suite,
+                       "Utility Functions");
 
     d_tests_text_template_error_string(_suite);
 

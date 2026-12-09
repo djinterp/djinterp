@@ -1,40 +1,78 @@
 /*******************************************************************************
 * djinterp [c][text]                                             text_template.h
 *
-*   Marker-aware text templating engine built on top of `string_interp.h`.
-* Supports configurable prefix/suffix marker strings (e.g., "{{" / "}}",
-* "%" / "%", "${" / "}"), binding keys to plain string values, to other
-* text templates for recursive (nested) expansion, to user-supplied
-* functions for computed / dynamic content, or to list bindings that
-* iterate a sub-template over a counted sequence with per-item callbacks.
+* Marker-aware text templates, built on str_interp.h.
+*   A key is written between a prefix and a suffix of the caller's choosing -
+* "{{" and "}}", "%" and "%", "${" and "}" - and bound to a string, to another
+* template for nested expansion, to a function for computed text, or to a list
+* that repeats a sub-template over a counted sequence.
 *
-*   List bindings enable iteration without adding loop syntax to templates.
-* A key is bound to a sub-template, count, and per-item callback. During
-* rendering, the renderer loops `count` times: clears the sub-template,
-* injects auto-keys (_index, _number, _count, _is_first, _is_last),
-* invokes the callback to bind domain-specific keys, renders the sub-
-* template, and appends the result. An optional separator string is
-* inserted between items. Nested list bindings compose naturally - the
-* callback for an outer list can itself bind an inner list on the sub-
-* template - with all nesting counted against the configurable depth
-* limit.
+*   List bindings give iteration without loop syntax in the template. A key is
+* bound to a sub-template, a count and a callback; rendering then loops count
+* times: it clears the sub-template, binds the automatic keys _index, _number,
+* _count, _is_first and _is_last, calls the callback to bind the rest, renders
+* the sub-template and appends the result, with an optional separator between
+* items. A callback for an outer list can bind an inner list on its
+* sub-template, and every level counts against the template's depth limit.
 *
-*   No hardcoded limits on binding count, marker length, or key length.
-* All strings are heap-allocated with explicit lengths (sized strings).
-* The binding array grows dynamically. The maximum nesting depth is a
-* per-template configurable field with a sensible default.
+*   Nothing here has a fixed limit on bindings, markers or keys: every string is
+* allocated with its length, the binding array grows, and the depth limit is the
+* template's own, set at run time.
 *
-* Implementation dependencies:
-*   dmemory.h   - d_memcpy, d_memset, d_memdup_s for binding array growth
-*   string_fn.h - d_strdup, d_strndup, d_strequals, d_strnlen for sized
-*                 string operations on markers, keys, and values
+* HOW TO USE
+* ----------
+*   Make a template with d_text_template_new, or
+* d_text_template_new_with_markers for markers other than "%"; bind keys with
+* d_text_template_bind_string, d_text_template_bind_template,
+* d_text_template_bind_function and d_text_template_bind_list; render a format
+* with d_text_template_render into a buffer, sized first with
+* d_text_template_render_length, or with d_text_template_render_alloc into an
+* allocation; free it with d_text_template_free. d_text_template_wrap_keys puts
+* the markers around bare key names in a string.
+*
+* OPTIONS
+* -------
+*   Per template, its markers (d_text_template_set_markers) and its nesting
+* depth (d_text_template_set_max_depth); per list binding, its separator and
+* padding.
+*
+* CONFIGURATION
+* -------------
+*   None: the D_TEXT_TEMPLATE_DEFAULT_* values are constants.
 *
 *
 * path:      /inc/djinterp/c/text/text_template.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.26
-*                                                            revised: 2026.11.17
+*                                                            revised: 2026.12.05
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  DEFAULT VALUES
+    --------------
+2.  ENUMERATIONS
+    ------------
+3.  FUNCTION TYPES
+    --------------
+4.  STRUCTURES
+    ----------
+5.  TEMPLATE LIFECYCLE
+    ------------------
+6.  MARKER CONFIGURATION
+    --------------------
+7.  NESTING DEPTH CONFIGURATION
+    ---------------------------
+8.  BINDING MANAGEMENT
+    ------------------
+9.  RENDERING
+    ---------
+10. KEY WRAPPING UTILITY
+    --------------------
+11. UTILITY FUNCTIONS
+    -----------------
+*/
 
 #ifndef DJINTERP_C_TEXT_TEMPLATE_H
 #define DJINTERP_C_TEXT_TEMPLATE_H 1
@@ -42,40 +80,42 @@
 // std
 #include <stddef.h>  // size_t, NULL
 // djinterp
-#include "../djinterp.h"    // framework root
+#include "../djinterp.h"   // framework root
 #include "./str_interp.h"  // struct dj_str_interp_context
 
 
-// =============================================================================
-// Default Values
-// =============================================================================
+//==============================================================================
+// 1.  DEFAULT VALUES
+//==============================================================================
+
 
 // D_TEXT_TEMPLATE_DEFAULT_NESTING_DEPTH
-//   default: initial maximum recursion depth for nested template expansion.
-//   This limit is shared across all nesting mechanisms: nested template
-//   bindings, function bindings, and list bindings. Each level of list
-//   iteration that triggers a sub-template render counts as one depth.
-//   Configurable per-template via d_text_template_set_max_depth().
+//   constant: a new template's limit on nested expansion, shared by every way
+// of nesting - template, function and list bindings - where each level of a
+// list's iteration that renders a sub-template counts as one.
+// d_text_template_set_max_depth sets a template's own.
 #define D_TEXT_TEMPLATE_DEFAULT_NESTING_DEPTH 16
 
 // D_TEXT_TEMPLATE_DEFAULT_BINDING_CAPACITY
-//   default: initial allocation size (in slots) for the binding array.
-//   The array grows automatically when this capacity is exceeded. This
-//   is a performance hint, not a limit.
+//   constant: the slots a new template's binding array starts with. The array
+// grows past it, so it is a hint, not a limit.
 #define D_TEXT_TEMPLATE_DEFAULT_BINDING_CAPACITY 8
 
 // D_TEXT_TEMPLATE_DEFAULT_PREFIX
-//   default: prefix marker string used when no prefix is specified.
+//   constant: a new template's prefix marker, until
+// d_text_template_set_markers sets its own.
 #define D_TEXT_TEMPLATE_DEFAULT_PREFIX "%"
 
 // D_TEXT_TEMPLATE_DEFAULT_SUFFIX
-//   default: suffix marker string used when no suffix is specified.
+//   constant: a new template's suffix marker, until
+// d_text_template_set_markers sets its own.
 #define D_TEXT_TEMPLATE_DEFAULT_SUFFIX "%"
 
 
-// =============================================================================
-// Enumerations
-// =============================================================================
+//==============================================================================
+// 2.  ENUMERATIONS
+//==============================================================================
+
 
 // dj_text_template_binding_type
 //   enum: the type of value a binding maps to.
@@ -123,9 +163,10 @@ enum dj_text_template_error
 };
 
 
-// =============================================================================
-// Function Types
-// =============================================================================
+//==============================================================================
+// 3.  FUNCTION TYPES
+//==============================================================================
+
 
 // dj_text_template_fn
 //   function pointer: a user-supplied callback invoked at render time for
@@ -181,9 +222,10 @@ typedef bool (*dj_text_template_list_fn)(size_t                  _index,
                                         void*                   _context);
 
 
-// =============================================================================
-// Structures
-// =============================================================================
+//==============================================================================
+// 4.  STRUCTURES
+//==============================================================================
+
 
 // dj_text_template_marker_config
 //   struct: configuration for the prefix and suffix marker strings used to
@@ -354,77 +396,252 @@ struct dj_text_template
 };
 
 
-// =============================================================================
-// Template Lifecycle
-// =============================================================================
-struct dj_text_template* d_text_template_new(void);
-struct dj_text_template* d_text_template_new_with_markers(
+//==============================================================================
+// 5.  TEMPLATE LIFECYCLE
+//==============================================================================
+
+
+/**
+ * @brief Allocate and initialize a new template with default markers ("%"/"%"
+ *        from D_TEXT_TEMPLATE_DEFAULT_PREFIX/SUFFIX), an empty binding array of
+ *        D_TEXT_TEMPLATE_DEFAULT_BINDING_CAPACITY slots, and max nesting depth
+ *        of D_TEXT_TEMPLATE_DEFAULT_NESTING_DEPTH.
+ *
+ * @return a non-NULL pointer on success, or NULL on allocation failure.
+ */
+struct dj_text_template*
+d_text_template_new(void);
+
+/**
+ * @brief Allocate and initialize a new template with the specified prefix and
+ *        suffix marker strings. Both are duplicated via d_strdup from
+ *        string_fn.h.
+ *
+ * @param[in] _prefix  prefix marker string (null-terminated); must not be NULL.
+ * @param[in] _suffix  suffix marker string (null-terminated); must not be NULL.
+ * @return a non-NULL pointer on success, or NULL on allocation failure or NULL
+ *         params.
+ */
+struct dj_text_template*
+d_text_template_new_with_markers(
     const char* _prefix,
     const char* _suffix
 );
-void d_text_template_free(
+
+/**
+ * @brief Free a template and all owned resources. Frees the marker strings, all
+ *        binding keys and string values (via string_fn.h), and the binding
+ *        array itself (via dmemory.h). Does not free referenced templates,
+ *        function contexts, or list item templates (these are not owned).
+ *        NULL-safe.
+ *
+ * @param[in,out] _template  the template to free; may be NULL.
+ */
+void
+d_text_template_free(
     struct dj_text_template* _template
 );
-void d_text_template_clear(
+
+/**
+ * @brief Remove all bindings from a template without freeing the template
+ *        itself. Frees all binding keys and string values. Resets binding_count
+ *        to 0 but retains the allocated binding_capacity. Does not modify
+ *        markers or max_nesting_depth. NULL-safe.
+ *
+ * @param[in,out] _template  the template to clear; may be NULL.
+ */
+void
+d_text_template_clear(
     struct dj_text_template* _template
 );
 
 
-// =============================================================================
-// Marker Configuration
-// =============================================================================
-enum dj_text_template_error d_text_template_set_markers(
+//==============================================================================
+// 6.  MARKER CONFIGURATION
+//==============================================================================
+
+
+/**
+ * @brief Sets the prefix and suffix marker strings for a template. Frees the
+ *        old marker strings and duplicates the new ones via d_strdup from
+ *        string_fn.h. Empty strings are not allowed.
+ *
+ * @param[in,out] _template  the template to configure.
+ * @param[in]     _prefix    the prefix marker string.
+ * @param[in]     _suffix    the suffix marker string.
+ * @return D_TEXT_TEMPLATE_SUCCESS on success, or an appropriate error code.
+ */
+enum dj_text_template_error
+d_text_template_set_markers(
     struct dj_text_template* _template,
     const char*              _prefix,
     const char*              _suffix
 );
-const char* d_text_template_get_prefix(
+
+/**
+ * @brief Returns the prefix marker string.
+ *
+ * @param[in] _template  the template to query.
+ * @return the prefix string, or NULL if _template is NULL.
+ */
+const char*
+d_text_template_get_prefix(
     const struct dj_text_template* _template
 );
-const char* d_text_template_get_suffix(
+
+/**
+ * @brief Returns the suffix marker string.
+ *
+ * @param[in] _template  the template to query.
+ * @return the suffix string, or NULL if _template is NULL.
+ */
+const char*
+d_text_template_get_suffix(
     const struct dj_text_template* _template
 );
 
 
-// =============================================================================
-// Nesting Depth Configuration
-// =============================================================================
-enum dj_text_template_error d_text_template_set_max_depth(
+//==============================================================================
+// 7.  NESTING DEPTH CONFIGURATION
+//==============================================================================
+
+
+/**
+ * @brief Sets the maximum recursion depth for nested template expansion. This
+ *        limit applies to all nesting mechanisms: nested template bindings,
+ *        function bindings, and list bindings.
+ *
+ * @param[in,out] _template  the template to configure.
+ * @param[in]     _depth     the new maximum nesting depth.
+ * @return D_TEXT_TEMPLATE_SUCCESS on success, or
+ *         D_TEXT_TEMPLATE_ERROR_NULL_PARAM if _template is NULL.
+ */
+enum dj_text_template_error
+d_text_template_set_max_depth(
     struct dj_text_template* _template,
     size_t                   _depth
 );
-size_t d_text_template_get_max_depth(
+
+/**
+ * @brief Returns the maximum recursion depth configured for this template.
+ *
+ * @param[in] _template  the template to query.
+ * @return the max nesting depth, or 0 if _template is NULL.
+ */
+size_t
+d_text_template_get_max_depth(
     const struct dj_text_template* _template
 );
 
 
-// =============================================================================
-// Binding Management
-// =============================================================================
-enum dj_text_template_error d_text_template_bind_string(
+//==============================================================================
+// 8.  BINDING MANAGEMENT
+//==============================================================================
+
+
+/**
+ * @brief Bind a key to a string value. Both key and value are duplicated via
+ *        d_strdup / d_strndup from string_fn.h. If a binding with the same key
+ *        already exists (compared via d_strequals), it is replaced. The binding
+ *        array grows automatically via dmemory.h if capacity is exceeded.
+ *
+ * @param[in,out] _template  the template to add the binding to.
+ * @param[in]     _key       the key name (null-terminated).
+ * @param[in]     _value     the string value to bind (null-terminated).
+ * @return D_TEXT_TEMPLATE_SUCCESS : binding added or updated.
+ *         D_TEXT_TEMPLATE_ERROR_NULL_PARAM : _template, _key, or _value is
+ *         NULL. D_TEXT_TEMPLATE_ERROR_ALLOCATION_FAILED : string duplication or
+ *         array growth failed.
+ */
+enum dj_text_template_error
+d_text_template_bind_string(
     struct dj_text_template* _template,
     const char*              _key,
     const char*              _value
 );
-enum dj_text_template_error d_text_template_bind_string_n(
+
+/**
+ * @brief Bind a key to a string value with explicit lengths. Uses d_strndup
+ *        from string_fn.h for length-aware duplication, avoiding strlen calls
+ *        when lengths are already known.
+ *
+ * @param[in,out] _template      the template to add the binding to.
+ * @param[in]     _key           the key name.
+ * @param[in]     _key_length    the length of the key string.
+ * @param[in]     _value         the string value to bind.
+ * @param[in]     _value_length  the length of the value string.
+ * @return D_TEXT_TEMPLATE_SUCCESS on success, or an appropriate error code.
+ */
+enum dj_text_template_error
+d_text_template_bind_string_n(
     struct dj_text_template* _template,
     const char*              _key,
     size_t                   _key_length,
     const char*              _value,
     size_t                   _value_length
 );
-enum dj_text_template_error d_text_template_bind_template(
+
+/**
+ * @brief Binds a key to another text template for nested expansion. The nested
+ *        template is referenced but not owned by this binding; the caller must
+ *        ensure it remains valid for the lifetime of this binding.
+ *
+ * @param[in,out] _template  the template to add the binding to.
+ * @param[in]     _key       the key name (null-terminated).
+ * @param[in,out] _nested    pointer to the nested template.
+ * @return D_TEXT_TEMPLATE_SUCCESS on success, or an appropriate error code.
+ */
+enum dj_text_template_error
+d_text_template_bind_template(
     struct dj_text_template* _template,
     const char*              _key,
     struct dj_text_template* _nested
 );
-enum dj_text_template_error d_text_template_bind_function(
+
+/**
+ * @brief Binds a key to a user-supplied function that produces the replacement
+ *        string at render time. The function callback and context are stored in
+ *        the binding but not owned; the caller manages their lifetimes.
+ *
+ * @param[in,out] _template  the template to add the binding to.
+ * @param[in]     _key       the key name (null-terminated).
+ * @param[in]     _fn        the callback invoked at render time; must not be
+ *                           NULL.
+ * @param[in]     _context   opaque user data passed to _fn (may be NULL).
+ * @return D_TEXT_TEMPLATE_SUCCESS on success, or an appropriate error code.
+ */
+enum dj_text_template_error
+d_text_template_bind_function(
     struct dj_text_template* _template,
     const char*              _key,
     dj_text_template_fn      _fn,
     void*                    _context
 );
-enum dj_text_template_error d_text_template_bind_list(
+
+/**
+ * @brief Bind a key to a list iteration. When the renderer encounters this key
+ *        during expansion, it iterates `_count` times, rendering the
+ *        sub-template `_item_template` once per item.
+ *
+ * @param[in,out] _template       the parent template to add the binding to.
+ * @param[in]     _key            the key name (null-terminated) that triggers
+ *                                iteration.
+ * @param[in,out] _item_template  sub-template rendered per item; must have a
+ *                                format string set before the parent template
+ *                                is rendered.
+ * @param[in]     _count          number of items (iterations); may be 0.
+ * @param[in]     _bind_fn        per-item callback; must not be NULL.
+ * @param[in]     _context        opaque user data for _bind_fn (may be NULL).
+ * @param[in]     _options        rendering options (separator, padding, etc.);
+ *                                NULL for defaults (no separator, 1-based
+ *                                zero-padded number).
+ * @return D_TEXT_TEMPLATE_SUCCESS : binding added successfully.
+ *         D_TEXT_TEMPLATE_ERROR_NULL_PARAM : _template, _key, _item_template,
+ *         or _bind_fn is NULL. D_TEXT_TEMPLATE_ERROR_ALLOCATION_FAILED : key
+ *         duplication or array growth failed.
+ */
+enum dj_text_template_error
+d_text_template_bind_list(
     struct dj_text_template*                    _template,
     const char*                                 _key,
     struct dj_text_template*                    _item_template,
@@ -433,65 +650,175 @@ enum dj_text_template_error d_text_template_bind_list(
     void*                                       _context,
     const struct dj_text_template_list_options* _options
 );
-enum dj_text_template_error d_text_template_unbind(
+
+/**
+ * @brief Removes a binding from the template by key name.
+ *
+ * @param[in,out] _template  the template to remove the binding from.
+ * @param[in]     _key       the key name of the binding to remove.
+ * @return D_TEXT_TEMPLATE_SUCCESS on success, or an appropriate error code.
+ */
+enum dj_text_template_error
+d_text_template_unbind(
     struct dj_text_template* _template,
     const char*              _key
 );
-enum dj_text_template_error d_text_template_update_string(
+
+/**
+ * @brief Updates the string value of an existing binding.
+ *
+ * @param[in,out] _template  the template containing the binding.
+ * @param[in]     _key       the key name of the binding to update.
+ * @param[in]     _value     the new string value.
+ * @return D_TEXT_TEMPLATE_SUCCESS on success, or an appropriate error code.
+ */
+enum dj_text_template_error
+d_text_template_update_string(
     struct dj_text_template* _template,
     const char*              _key,
     const char*              _value
 );
-bool d_text_template_has_binding(
+
+/**
+ * @brief Checks if a binding exists in the template.
+ *
+ * @param[in] _template  the template to search.
+ * @param[in] _key       the key name to find.
+ * @return true if the binding exists, false otherwise.
+ */
+bool
+d_text_template_has_binding(
     const struct dj_text_template* _template,
     const char*                    _key
 );
-size_t d_text_template_binding_count(
+
+/**
+ * @brief Return the number of currently registered bindings. Returns 0 if
+ *        _template is NULL.
+ *
+ * @param[in] _template  the template to query.
+ * @return the number of bindings, or 0 if _template is NULL.
+ */
+size_t
+d_text_template_binding_count(
     const struct dj_text_template* _template
 );
 
 
-// =============================================================================
-// Rendering (Template Expansion)
-// =============================================================================
-enum dj_text_template_error d_text_template_render(
+//==============================================================================
+// 9.  RENDERING
+//==============================================================================
+
+
+/**
+ * @brief Renders a template by replacing all marker-delimited keys in the
+ *        format string with their bound values. Nested template bindings are
+ *        recursively expanded.
+ *
+ * @param[in]  _template     the template containing bindings and marker config.
+ * @param[in]  _format       the format string (e.g., "Hello %name%, you are
+ *                           %age%.").
+ * @param[out] _buffer       destination buffer for the rendered string.
+ * @param[in]  _buffer_size  size of the destination buffer in bytes.
+ * @return D_TEXT_TEMPLATE_SUCCESS on success, or an appropriate error code.
+ */
+enum dj_text_template_error
+d_text_template_render(
     const struct dj_text_template* _template,
     const char*                    _format,
     char*                          _buffer,
     size_t                         _buffer_size
 );
-enum dj_text_template_error d_text_template_render_alloc(
+
+/**
+ * @brief Renders a template and allocates memory for the result.
+ *
+ * @param[in]  _template  the template containing bindings and marker config.
+ * @param[in]  _format    the format string.
+ * @param[out] _result    pointer to receive the allocated result string. Caller
+ *                        must free the returned string.
+ * @return D_TEXT_TEMPLATE_SUCCESS on success, or an appropriate error code.
+ */
+enum dj_text_template_error
+d_text_template_render_alloc(
     const struct dj_text_template* _template,
     const char*                    _format,
     char**                         _result
 );
-enum dj_text_template_error d_text_template_render_length(
+
+/**
+ * @brief Calculates the length of the rendered string without performing the
+ *        substitution.
+ *
+ * @param[in]  _template  the template containing bindings and marker config.
+ * @param[in]  _format    the format string.
+ * @param[out] _length    pointer to receive the calculated length (excluding
+ *                        null).
+ * @return D_TEXT_TEMPLATE_SUCCESS on success, or an appropriate error code.
+ */
+enum dj_text_template_error
+d_text_template_render_length(
     const struct dj_text_template* _template,
     const char*                    _format,
     size_t*                        _length
 );
 
 
-// =============================================================================
-// Key Wrapping Utility
-// =============================================================================
-enum dj_text_template_error d_text_template_wrap_keys(
+//==============================================================================
+// 10.  KEY WRAPPING UTILITY
+//==============================================================================
+
+
+/**
+ * @brief Scans the input string for occurrences of any bound key name (without
+ *        markers) and wraps each match with the template's prefix and suffix
+ *        markers. This is useful for converting a plain string into a format
+ *        string suitable for rendering.
+ *
+ * @param[in]  _template     the template whose keys and markers to use.
+ * @param[in]  _input        the input string containing bare key names.
+ * @param[out] _buffer       destination buffer for the result.
+ * @param[in]  _buffer_size  size of the destination buffer in bytes.
+ * @return D_TEXT_TEMPLATE_SUCCESS on success, or an appropriate error code.
+ */
+enum dj_text_template_error
+d_text_template_wrap_keys(
     const struct dj_text_template* _template,
     const char*                    _input,
     char*                          _buffer,
     size_t                         _buffer_size
 );
-enum dj_text_template_error d_text_template_wrap_keys_alloc(
+
+/**
+ * @brief Like d_text_template_wrap_keys, but allocates the result buffer.
+ *
+ * @param[in]  _template  the template whose keys and markers to use.
+ * @param[in]  _input     the input string containing bare key names.
+ * @param[out] _result    pointer to receive the allocated result string. Caller
+ *                        must free the returned string.
+ * @return D_TEXT_TEMPLATE_SUCCESS on success, or an appropriate error code.
+ */
+enum dj_text_template_error
+d_text_template_wrap_keys_alloc(
     const struct dj_text_template* _template,
     const char*                    _input,
     char**                         _result
 );
 
 
-// =============================================================================
-// Utility Functions
-// =============================================================================
-const char* d_text_template_error_string(
+//==============================================================================
+// 11.  UTILITY FUNCTIONS
+//==============================================================================
+
+
+/**
+ * @brief Returns a human-readable string describing the given error code.
+ *
+ * @param[in] _error  the error code to describe.
+ * @return a constant string describing the error.
+ */
+const char*
+d_text_template_error_string(
     enum dj_text_template_error _error
 );
 

@@ -7,10 +7,13 @@
 * author(s): TBA                                             created: 2026.02.26
 *                                                            revised: 2026.11.09
 *******************************************************************************/
+// std
+#include <stddef.h>  // NULL
 // djinterp
-#include "./str_interp_tests.h"
-#include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's
-                                                                // C face
+#include "./str_interp_tests.h"                                  // d_tests_str_interp_context_new
+#include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../inc/djinterp/c/text/str_interp.h"          // dj_str_interp_context
+#include "../../../../inc/djinterp/c/memory/dmemory.h"           // d_memset
 
 
 /******************************************************************************
@@ -26,7 +29,10 @@ d_tests_str_interp_context_new
   - multiple contexts can be created independently
   - context is usable immediately after creation
 */
-bool d_tests_str_interp_context_new(struct dj_test_suite* _suite)
+bool
+d_tests_str_interp_context_new(
+    struct dj_test_suite* _suite
+)
 {
     struct dj_str_interp_context* ctx1;
     struct dj_str_interp_context* ctx2;
@@ -50,13 +56,16 @@ bool d_tests_str_interp_context_new(struct dj_test_suite* _suite)
     ctx2 = d_str_interp_context_new();
     test_independent = ( (ctx2 != NULL) &&
                          (ctx1 != ctx2) );
-    if (ctx1 && ctx2)
+    if ( (ctx1) &&
+         (ctx2) )
     {
         // adding to ctx1 should not affect ctx2
-        d_str_interp_add_specifier(ctx1, "key", "val");
-        test_independent = test_independent &&
-                           (ctx1->specifier_count == 1) &&
-                           (ctx2->specifier_count == 0);
+        d_str_interp_add_specifier(ctx1,
+                                   "key",
+                                   "val");
+        test_independent = ( (test_independent)           &&
+                             (ctx1->specifier_count == 1) &&
+                             (ctx2->specifier_count == 0) );
     }
 
     // test 4: context is immediately usable for add
@@ -64,7 +73,9 @@ bool d_tests_str_interp_context_new(struct dj_test_suite* _suite)
     if (ctx1)
     {
         enum dj_str_interp_error err;
-        err = d_str_interp_add_specifier(ctx1, "test", "value");
+        err = d_str_interp_add_specifier(ctx1,
+                                         "test",
+                                         "value");
         test_usable = (err == D_STR_INTERP_SUCCESS);
     }
 
@@ -80,7 +91,8 @@ bool d_tests_str_interp_context_new(struct dj_test_suite* _suite)
     }
 
     // build result tree
-    d_test_suite_test(_suite, "d_str_interp_context_new");
+    d_test_suite_test(_suite,
+                      "d_str_interp_context_new");
 
     D_TEST_CHECK_MSG(_suite,
                      "not_null",
@@ -111,7 +123,10 @@ d_tests_str_interp_context_free
   - frees context with specifiers without leaking
   - frees context with many specifiers
 */
-bool d_tests_str_interp_context_free(struct dj_test_suite* _suite)
+bool
+d_tests_str_interp_context_free(
+    struct dj_test_suite* _suite
+)
 {
     struct dj_str_interp_context* ctx;
     bool                         test_null_safe;
@@ -139,9 +154,15 @@ bool d_tests_str_interp_context_free(struct dj_test_suite* _suite)
     test_with_specs = false;
     if (ctx)
     {
-        d_str_interp_add_specifier(ctx, "name", "Alice");
-        d_str_interp_add_specifier(ctx, "city", "Wonderland");
-        d_str_interp_add_specifier(ctx, "item", "teacup");
+        d_str_interp_add_specifier(ctx,
+                                   "name",
+                                   "Alice");
+        d_str_interp_add_specifier(ctx,
+                                   "city",
+                                   "Wonderland");
+        d_str_interp_add_specifier(ctx,
+                                   "item",
+                                   "teacup");
         test_with_specs = (ctx->specifier_count == 3);
         d_str_interp_context_free(ctx);
     }
@@ -154,13 +175,17 @@ bool d_tests_str_interp_context_free(struct dj_test_suite* _suite)
         for (i = 0; i < D_STR_INTERP_MAX_SPECIFIERS; i++)
         {
             /* build a unique name for each specifier */
-            d_memset(name_buf, 0, sizeof(name_buf));
+            d_memset(name_buf,
+                     0,
+                     sizeof(name_buf));
             name_buf[0] = 'k';
             name_buf[1] = (char)('0' + (i / 10));
             name_buf[2] = (char)('0' + (i % 10));
             name_buf[3] = '\0';
 
-            d_str_interp_add_specifier(ctx, name_buf, "v");
+            d_str_interp_add_specifier(ctx,
+                                       name_buf,
+                                       "v");
         }
 
         test_many_specs = (ctx->specifier_count == D_STR_INTERP_MAX_SPECIFIERS);
@@ -168,13 +193,17 @@ bool d_tests_str_interp_context_free(struct dj_test_suite* _suite)
     }
 
     // build result tree
-    d_test_suite_test(_suite, "d_str_interp_context_free");
+    d_test_suite_test(_suite,
+                      "d_str_interp_context_free");
 
     D_TEST_CHECK_MSG(_suite,
                      "null_safe",
                      test_null_safe,
                      "does not crash on NULL");
-    D_TEST_CHECK_MSG(_suite, "empty", test_empty, "frees empty context safely");
+    D_TEST_CHECK_MSG(_suite,
+                     "empty",
+                     test_empty,
+                     "frees empty context safely");
     D_TEST_CHECK_MSG(_suite,
                      "with_specs",
                      test_with_specs,
@@ -198,7 +227,10 @@ d_tests_str_interp_context_clear
   - does not crash on already-empty context
   - previously-added specifiers are gone after clear
 */
-bool d_tests_str_interp_context_clear(struct dj_test_suite* _suite)
+bool
+d_tests_str_interp_context_clear(
+    struct dj_test_suite* _suite
+)
 {
     struct dj_str_interp_context* ctx;
     bool                         test_clears;
@@ -217,9 +249,15 @@ bool d_tests_str_interp_context_clear(struct dj_test_suite* _suite)
     test_specs_gone = false;
     if (ctx)
     {
-        d_str_interp_add_specifier(ctx, "alpha", "one");
-        d_str_interp_add_specifier(ctx, "beta", "two");
-        d_str_interp_add_specifier(ctx, "gamma", "three");
+        d_str_interp_add_specifier(ctx,
+                                   "alpha",
+                                   "one");
+        d_str_interp_add_specifier(ctx,
+                                   "beta",
+                                   "two");
+        d_str_interp_add_specifier(ctx,
+                                   "gamma",
+                                   "three");
 
         // test 1: clear succeeds (count was 3)
         test_clears = (ctx->specifier_count == 3);
@@ -231,15 +269,21 @@ bool d_tests_str_interp_context_clear(struct dj_test_suite* _suite)
 
         // test 3: context is reusable
         enum dj_str_interp_error err;
-        err = d_str_interp_add_specifier(ctx, "delta", "four");
+        err = d_str_interp_add_specifier(ctx,
+                                         "delta",
+                                         "four");
         test_reusable = ( (err == D_STR_INTERP_SUCCESS) &&
                           (ctx->specifier_count == 1) );
 
         // test 6: old specifiers are gone
-        test_specs_gone = ( (!d_str_interp_has_specifier(ctx, "alpha")) &&
-                            (!d_str_interp_has_specifier(ctx, "beta"))  &&
-                            (!d_str_interp_has_specifier(ctx, "gamma")) &&
-                            ( d_str_interp_has_specifier(ctx, "delta")) );
+        test_specs_gone = ( (!d_str_interp_has_specifier(ctx,
+                                                         "alpha")) &&
+                            (!d_str_interp_has_specifier(ctx,
+                                                         "beta"))  &&
+                            (!d_str_interp_has_specifier(ctx,
+                                                         "gamma")) &&
+                            ( d_str_interp_has_specifier(ctx,
+                                                         "delta")) );
 
         d_str_interp_context_free(ctx);
     }
@@ -259,7 +303,8 @@ bool d_tests_str_interp_context_clear(struct dj_test_suite* _suite)
     }
 
     // build result tree
-    d_test_suite_test(_suite, "d_str_interp_context_clear");
+    d_test_suite_test(_suite,
+                      "d_str_interp_context_clear");
 
     D_TEST_CHECK_MSG(_suite,
                      "clears",
@@ -297,9 +342,13 @@ d_tests_str_interp_context_all
   - d_str_interp_context_free
   - d_str_interp_context_clear
 */
-bool d_tests_str_interp_context_all(struct dj_test_suite* _suite)
+bool
+d_tests_str_interp_context_all(
+    struct dj_test_suite* _suite
+)
 {
-    d_test_suite_block(_suite, "Context Management");
+    d_test_suite_block(_suite,
+                       "Context Management");
 
     d_tests_str_interp_context_new(_suite);
     d_tests_str_interp_context_free(_suite);

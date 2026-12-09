@@ -20,18 +20,22 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
 *                                                            revised: 2026.11.09
 *******************************************************************************/
-#include "text_template_overflow_tests.h"  // the entry point, DTest's C face
+#include "./text_template_overflow_tests.h"  // corresponding header
 // std
-#include <stdio.h>   // printf
+#include <stdio.h>  // printf
 // djinterp
 #include "../../../../src/djinterp/c/text/text_template.c"  // the unit, whole
+#include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // dj_test_suite
+#include "../../../../inc/djinterp/c/text/text_template.h"  // dj_text_template
 
 
 // D_TESTS_TT_OVERFLOW_CHECK
 //   macro: one check: counts it, and prints the expression and line on
 // failure.
 #define D_TESTS_TT_OVERFLOW_CHECK(expr)                                        \
-    d_tests_tt_overflow_check(((expr) ? 1 : 0), #expr, __LINE__)
+    d_tests_tt_overflow_check(((expr) ? 1 : 0),                                \
+                              #expr,                                           \
+                              __LINE__)
 
 // D_TESTS_TT_OVERFLOW_MAX
 //   constant: the largest size_t.
@@ -41,12 +45,15 @@
 //   the suite being built, for the checks; set by d_tests_tt_overflow_all.
 static struct dj_test_suite* d_tests_tt_overflow_suite;
 
-
-/*
-d_tests_tt_overflow_check
-  Records one check against the open test.
-*/
-static void
+/**
+ * @brief Records one check against the open test.
+ *
+ * @param[in] _passed      the check's result; nonzero passes.
+ * @param[in] _expression  the check's text, as written.
+ * @param[in] _line        the line the check is on.
+ */
+static
+void
 d_tests_tt_overflow_check(
     int         _passed,
     const char* _expression,
@@ -62,14 +69,19 @@ d_tests_tt_overflow_check(
     return;
 }
 
-/*
-d_tests_tt_overflow_refused
-  Whether growing a template whose binding array claims _capacity full slots
-fails as an allocation does, leaving the template as it was. The array it
-points at is the template's own; nothing reads past it, since the growth is
-refused before the copy.
-*/
-static int
+/**
+ * @brief Whether growing a template whose binding array claims _capacity full
+ *        slots fails as an allocation does.
+ *
+ * @param[in,out] _template  the template.
+ * @param[in]     _capacity  the capacity its array claims, every slot full.
+ * @return 1 when it is refused and the template is unchanged, else 0.
+ *
+ * The template must be left as it was. The array it points at is the template's
+ * own; nothing reads past it, since the growth is refused before the copy.
+ */
+static
+int
 d_tests_tt_overflow_refused(
     struct dj_text_template* _template,
     size_t                   _capacity
@@ -85,7 +97,7 @@ d_tests_tt_overflow_refused(
 
     const enum dj_text_template_error err =
         d_internal_template_ensure_capacity(_template);
-    const int unchanged = ( (_template->bindings == bindings)          &&
+    const int unchanged = ( (_template->bindings == bindings) &&
                             (_template->binding_capacity == _capacity) );
 
     // give the template back its true counts, so it frees what it owns
@@ -98,13 +110,15 @@ d_tests_tt_overflow_refused(
 
 /*
 d_tests_tt_overflow_growth
+  Tests a template's binding array where its size would overflow.
   Tests the following:
   - a capacity that cannot double is refused (SIZE_MAX / 2 + 1)
   - a capacity that doubles, but whose bytes do not fit, is refused
   - an ordinary template still grows, from 8 slots to 16, keeping its
     bindings
 */
-static void
+static
+void
 d_tests_tt_overflow_growth(void)
 {
     struct dj_text_template* const tmpl = d_text_template_new();
@@ -126,12 +140,14 @@ d_tests_tt_overflow_growth(void)
         d_tests_tt_overflow_refused(tmpl,
                                     (D_TESTS_TT_OVERFLOW_MAX / 2u) + 1u));
     D_TESTS_TT_OVERFLOW_CHECK(
-        d_tests_tt_overflow_refused(tmpl, D_TESTS_TT_OVERFLOW_MAX));
+        d_tests_tt_overflow_refused(tmpl,
+                                    D_TESTS_TT_OVERFLOW_MAX));
 
     // the doubling fits, the bytes wrap
     const size_t wraps = (D_TESTS_TT_OVERFLOW_MAX / slot / 2u) + 1u;
 
-    D_TESTS_TT_OVERFLOW_CHECK(d_tests_tt_overflow_refused(tmpl, wraps));
+    D_TESTS_TT_OVERFLOW_CHECK(d_tests_tt_overflow_refused(tmpl,
+                                                          wraps));
 
     // an ordinary growth: fill the eight slots, and bind a ninth
     const size_t count = D_TEXT_TEMPLATE_DEFAULT_BINDING_CAPACITY + 1u;
@@ -144,7 +160,9 @@ d_tests_tt_overflow_growth(void)
         key[1] = (char)('a' + (int)i);
         key[2] = '\0';
 
-        D_TESTS_TT_OVERFLOW_CHECK(d_text_template_bind_string(tmpl, key, "v")
+        D_TESTS_TT_OVERFLOW_CHECK(d_text_template_bind_string(tmpl,
+                                                              key,
+                                                              "v")
                                   == D_TEXT_TEMPLATE_SUCCESS);
     }
 
@@ -152,14 +170,15 @@ d_tests_tt_overflow_growth(void)
                               D_TEXT_TEMPLATE_DEFAULT_BINDING_CAPACITY + 1u);
     D_TESTS_TT_OVERFLOW_CHECK(tmpl->binding_capacity ==
                               2u * D_TEXT_TEMPLATE_DEFAULT_BINDING_CAPACITY);
-    D_TESTS_TT_OVERFLOW_CHECK(d_text_template_has_binding(tmpl, "ka"));
-    D_TESTS_TT_OVERFLOW_CHECK(d_text_template_has_binding(tmpl, "ki"));
+    D_TESTS_TT_OVERFLOW_CHECK(d_text_template_has_binding(tmpl,
+                                                          "ka"));
+    D_TESTS_TT_OVERFLOW_CHECK(d_text_template_has_binding(tmpl,
+                                                          "ki"));
 
     d_text_template_free(tmpl);
 
     return;
 }
-
 
 /*
 d_tests_tt_overflow_all
@@ -172,12 +191,15 @@ d_tests_tt_overflow_all(
 {
     d_tests_tt_overflow_suite = _suite;
 
-    (void)d_test_suite_module(_suite, "text_template_overflow");
+    (void)d_test_suite_module(_suite,
+                              "text_template_overflow");
     (void)d_test_suite_describe(_suite,
                                 "text_template.c's allocation sizes, checked "
                                 "with d_ckd_mul");
-    (void)d_test_suite_block(_suite, "text_template.c");
-    (void)d_test_suite_test(_suite, "growth");
+    (void)d_test_suite_block(_suite,
+                             "text_template.c");
+    (void)d_test_suite_test(_suite,
+                            "growth");
     (void)d_test_suite_describe(_suite,
                                 "a size that cannot double, or whose bytes "
                                 "wrap, is refused; an ordinary one grows");

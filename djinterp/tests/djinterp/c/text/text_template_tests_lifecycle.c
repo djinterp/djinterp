@@ -7,23 +7,31 @@
 * author(s): TBA                                             created: 2026.10.15
 *                                                            revised: 2026.11.09
 *******************************************************************************/
+// std
+#include <stddef.h>  // NULL
 // djinterp
-#include "./text_template_tests.h"
-#include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's
-                                                                // C face
+#include "./text_template_tests.h"                               // d_tests_text_template_new, dj_test_suite
+#include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../inc/djinterp/c/text/text_template.h"       // dj_text_template_error
+#include "../../../../inc/djinterp/c/string_fn.h"                // d_strdup
+#include "../../../../inc/djinterp/c/memory/dmemory.h"           // d_memset
 
 
 /******************************************************************************
  * STATIC TEST HELPERS
  *****************************************************************************/
 
-/*
-d_test_internal_lifecycle_fn
-  Dummy callback for function binding free tests.
-*/
-static enum dj_text_template_error
-d_test_internal_lifecycle_fn
-(
+/**
+ * @brief A function binding's callback for the free tests: "lifecycle".
+ *
+ * @param[in]  _context     unused.
+ * @param[out] _out_result  receives the text, on the heap.
+ * @return D_TEXT_TEMPLATE_SUCCESS; D_TEXT_TEMPLATE_ERROR_ALLOCATION_FAILED when
+ *         the copy cannot be made.
+ */
+static
+enum dj_text_template_error
+d_test_internal_lifecycle_fn(
     void*  _context,
     char** _out_result
 )
@@ -40,12 +48,20 @@ d_test_internal_lifecycle_fn
     return D_TEXT_TEMPLATE_SUCCESS;
 }
 
-/*
-d_test_internal_lifecycle_list_fn
-  Dummy per-item callback for list binding free tests.
-*/
+/**
+ * @brief A list binding's per-item callback for the free tests.
+ *
+ * @param[in]     _index          the item's index.
+ * @param[in]     _count          how many items.
+ * @param[in,out] _item_template  the item's template.
+ * @param[in]     _context        unused.
+ * @return true.
+ *
+ * It binds no keys, and lets the iteration go on.
+ */
 static
-bool d_test_internal_lifecycle_list_fn(
+bool
+d_test_internal_lifecycle_list_fn(
     size_t                   _index,
     size_t                   _count,
     struct dj_text_template* _item_template,
@@ -59,7 +75,6 @@ bool d_test_internal_lifecycle_list_fn(
 
     return true;
 }
-
 
 /******************************************************************************
  * TEMPLATE LIFECYCLE TESTS
@@ -79,7 +94,10 @@ d_tests_text_template_new
   - template is usable immediately after creation
   - multiple templates are independent
 */
-bool d_tests_text_template_new(struct dj_test_suite* _suite)
+bool
+d_tests_text_template_new(
+    struct dj_test_suite* _suite
+)
 {
     struct dj_text_template* tmpl;
     struct dj_text_template* tmpl2;
@@ -127,15 +145,14 @@ bool d_tests_text_template_new(struct dj_test_suite* _suite)
     if (tmpl)
     {
         pfx = d_text_template_get_prefix(tmpl);
-        test_default_prefix =
-            ( (pfx != NULL) &&
-              (d_strequals(
-                   pfx,
-                   d_strnlen(pfx, 32),
-                   D_TEXT_TEMPLATE_DEFAULT_PREFIX,
-                   d_strnlen(
-                       D_TEXT_TEMPLATE_DEFAULT_PREFIX,
-                       32))) );
+        test_default_prefix = ( (pfx != NULL) &&
+                                (d_strequals(pfx,
+                                             d_strnlen(pfx,
+                                                       32),
+                                             D_TEXT_TEMPLATE_DEFAULT_PREFIX,
+                                             d_strnlen(
+                                                 D_TEXT_TEMPLATE_DEFAULT_PREFIX,
+                                                 32))) );
     }
 
     // test 7: default suffix
@@ -143,15 +160,14 @@ bool d_tests_text_template_new(struct dj_test_suite* _suite)
     if (tmpl)
     {
         sfx = d_text_template_get_suffix(tmpl);
-        test_default_suffix =
-            ( (sfx != NULL) &&
-              (d_strequals(
-                   sfx,
-                   d_strnlen(sfx, 32),
-                   D_TEXT_TEMPLATE_DEFAULT_SUFFIX,
-                   d_strnlen(
-                       D_TEXT_TEMPLATE_DEFAULT_SUFFIX,
-                       32))) );
+        test_default_suffix = ( (sfx != NULL) &&
+                                (d_strequals(sfx,
+                                             d_strnlen(sfx,
+                                                       32),
+                                             D_TEXT_TEMPLATE_DEFAULT_SUFFIX,
+                                             d_strnlen(
+                                                 D_TEXT_TEMPLATE_DEFAULT_SUFFIX,
+                                                 32))) );
     }
 
     // test 8: immediately usable
@@ -159,19 +175,21 @@ bool d_tests_text_template_new(struct dj_test_suite* _suite)
     if (tmpl)
     {
         enum dj_text_template_error err;
-        err = d_text_template_bind_string(tmpl, "key", "val");
+        err = d_text_template_bind_string(tmpl,
+                                          "key",
+                                          "val");
         test_usable = (err == D_TEXT_TEMPLATE_SUCCESS);
     }
 
     // test 9: multiple templates are independent
     tmpl2 = d_text_template_new();
     test_independent = false;
-    if (tmpl && tmpl2)
+    if ( (tmpl) &&
+         (tmpl2) )
     {
-        test_independent =
-            ( (tmpl != tmpl2)             &&
-              (tmpl->binding_count == 1)  &&
-              (tmpl2->binding_count == 0) );
+        test_independent = ( (tmpl != tmpl2)            &&
+                             (tmpl->binding_count == 1) &&
+                             (tmpl2->binding_count == 0) );
     }
 
     // cleanup
@@ -186,7 +204,8 @@ bool d_tests_text_template_new(struct dj_test_suite* _suite)
     }
 
     // build result tree
-    d_test_suite_test(_suite, "d_text_template_new");
+    d_test_suite_test(_suite,
+                      "d_text_template_new");
 
     D_TEST_CHECK_MSG(_suite,
                      "not_null",
@@ -242,7 +261,10 @@ d_tests_text_template_new_with_markers
   - returns NULL for empty prefix
   - returns NULL for empty suffix
 */
-bool d_tests_text_template_new_with_markers(struct dj_test_suite* _suite)
+bool
+d_tests_text_template_new_with_markers(
+    struct dj_test_suite* _suite
+)
 {
     struct dj_text_template* tmpl;
     const char*             pfx;
@@ -258,7 +280,8 @@ bool d_tests_text_template_new_with_markers(struct dj_test_suite* _suite)
     bool                    test_empty_suffix;
 
     // test 1: valid markers
-    tmpl = d_text_template_new_with_markers("<<", ">>");
+    tmpl = d_text_template_new_with_markers("<<",
+                                            ">>");
     test_not_null = (tmpl != NULL);
 
     // test 2: prefix stored
@@ -268,7 +291,8 @@ bool d_tests_text_template_new_with_markers(struct dj_test_suite* _suite)
         pfx = d_text_template_get_prefix(tmpl);
         test_prefix = ( (pfx != NULL) &&
                         (d_strequals(pfx,
-                                     d_strnlen(pfx, 32),
+                                     d_strnlen(pfx,
+                                               32),
                                      "<<",
                                      2)) );
     }
@@ -280,65 +304,95 @@ bool d_tests_text_template_new_with_markers(struct dj_test_suite* _suite)
         sfx = d_text_template_get_suffix(tmpl);
         test_suffix = ( (sfx != NULL) &&
                         (d_strequals(sfx,
-                                     d_strnlen(sfx, 32),
+                                     d_strnlen(sfx,
+                                               32),
                                      ">>",
                                      2)) );
         d_text_template_free(tmpl);
     }
 
     // test 4: asymmetric markers
-    tmpl = d_text_template_new_with_markers("${", "}");
+    tmpl = d_text_template_new_with_markers("${",
+                                            "}");
     test_asymmetric = false;
     if (tmpl)
     {
         pfx = d_text_template_get_prefix(tmpl);
         sfx = d_text_template_get_suffix(tmpl);
-        test_asymmetric = ( (pfx != NULL) &&
-                            (sfx != NULL) &&
-                            (d_strequals(pfx, d_strnlen(pfx, 32), "${", 2)) &&
-                            (d_strequals(sfx, d_strnlen(sfx, 32), "}",  1)) );
+        test_asymmetric = ( (pfx != NULL)    &&
+                            (sfx != NULL)    &&
+                            (d_strequals(pfx,
+                                         d_strnlen(pfx,
+                                                   32),
+                                         "${",
+                                         2)) &&
+                            (d_strequals(sfx,
+                                         d_strnlen(sfx,
+                                                   32),
+                                         "}",
+                                         1)) );
         d_text_template_free(tmpl);
     }
 
     // test 5: multi-char markers
-    tmpl = d_text_template_new_with_markers("{{", "}}");
+    tmpl = d_text_template_new_with_markers("{{",
+                                            "}}");
     test_multi_char = false;
     if (tmpl)
     {
         pfx = d_text_template_get_prefix(tmpl);
         sfx = d_text_template_get_suffix(tmpl);
-        test_multi_char = ( (pfx != NULL) &&
-                            (sfx != NULL) &&
-                            (d_strequals(pfx, d_strnlen(pfx, 32), "{{", 2)) &&
-                            (d_strequals(sfx, d_strnlen(sfx, 32), "}}", 2)) );
+        test_multi_char = ( (pfx != NULL)    &&
+                            (sfx != NULL)    &&
+                            (d_strequals(pfx,
+                                         d_strnlen(pfx,
+                                                   32),
+                                         "{{",
+                                         2)) &&
+                            (d_strequals(sfx,
+                                         d_strnlen(sfx,
+                                                   32),
+                                         "}}",
+                                         2)) );
         d_text_template_free(tmpl);
     }
 
     // test 6: NULL prefix
-    tmpl = d_text_template_new_with_markers(NULL, "}");
+    tmpl = d_text_template_new_with_markers(NULL,
+                                            "}");
     test_null_prefix = (tmpl == NULL);
 
     // test 7: NULL suffix
-    tmpl = d_text_template_new_with_markers("{", NULL);
+    tmpl = d_text_template_new_with_markers("{",
+                                            NULL);
     test_null_suffix = (tmpl == NULL);
 
     // test 8: empty prefix
-    tmpl = d_text_template_new_with_markers("", "}");
+    tmpl = d_text_template_new_with_markers("",
+                                            "}");
     test_empty_prefix = (tmpl == NULL);
 
     // test 9: empty suffix
-    tmpl = d_text_template_new_with_markers("{", "");
+    tmpl = d_text_template_new_with_markers("{",
+                                            "");
     test_empty_suffix = (tmpl == NULL);
 
     // build result tree
-    d_test_suite_test(_suite, "d_text_template_new_with_markers");
+    d_test_suite_test(_suite,
+                      "d_text_template_new_with_markers");
 
     D_TEST_CHECK_MSG(_suite,
                      "not_null",
                      test_not_null,
                      "returns non-NULL with valid markers");
-    D_TEST_CHECK_MSG(_suite, "prefix", test_prefix, "prefix stored correctly");
-    D_TEST_CHECK_MSG(_suite, "suffix", test_suffix, "suffix stored correctly");
+    D_TEST_CHECK_MSG(_suite,
+                     "prefix",
+                     test_prefix,
+                     "prefix stored correctly");
+    D_TEST_CHECK_MSG(_suite,
+                     "suffix",
+                     test_suffix,
+                     "suffix stored correctly");
     D_TEST_CHECK_MSG(_suite,
                      "asymmetric",
                      test_asymmetric,
@@ -378,7 +432,10 @@ d_tests_text_template_free
   - frees template with function bindings (context survives)
   - frees template with list bindings (item_template survives)
 */
-bool d_tests_text_template_free(struct dj_test_suite* _suite)
+bool
+d_tests_text_template_free(
+    struct dj_test_suite* _suite
+)
 {
     struct dj_text_template*              tmpl;
     struct dj_text_template*              nested;
@@ -411,9 +468,15 @@ bool d_tests_text_template_free(struct dj_test_suite* _suite)
     test_with_strings = false;
     if (tmpl)
     {
-        d_text_template_bind_string(tmpl, "a", "alpha");
-        d_text_template_bind_string(tmpl, "b", "bravo");
-        d_text_template_bind_string(tmpl, "c", "charlie");
+        d_text_template_bind_string(tmpl,
+                                    "a",
+                                    "alpha");
+        d_text_template_bind_string(tmpl,
+                                    "b",
+                                    "bravo");
+        d_text_template_bind_string(tmpl,
+                                    "c",
+                                    "charlie");
         test_with_strings = (tmpl->binding_count == 3);
         d_text_template_free(tmpl);
     }
@@ -422,10 +485,15 @@ bool d_tests_text_template_free(struct dj_test_suite* _suite)
     tmpl   = d_text_template_new();
     nested = d_text_template_new();
     test_with_nested = false;
-    if (tmpl && nested)
+    if ( (tmpl) &&
+         (nested) )
     {
-        d_text_template_bind_string(nested, "inner", "value");
-        d_text_template_bind_template(tmpl, "child", nested);
+        d_text_template_bind_string(nested,
+                                    "inner",
+                                    "value");
+        d_text_template_bind_template(tmpl,
+                                      "child",
+                                      nested);
         d_text_template_free(tmpl);
 
         // nested should still be valid (not owned)
@@ -465,9 +533,12 @@ bool d_tests_text_template_free(struct dj_test_suite* _suite)
     tmpl      = d_text_template_new();
     item_tmpl = d_text_template_new();
     test_with_list = false;
-    if (tmpl && item_tmpl)
+    if ( (tmpl) &&
+         (item_tmpl) )
     {
-        d_memset(&opts, 0, sizeof(opts));
+        d_memset(&opts,
+                 0,
+                 sizeof(opts));
         opts.separator  = ", ";
         opts.empty_text = "(empty)";
 
@@ -501,7 +572,8 @@ bool d_tests_text_template_free(struct dj_test_suite* _suite)
     }
 
     // build result tree
-    d_test_suite_test(_suite, "d_text_template_free");
+    d_test_suite_test(_suite,
+                      "d_text_template_free");
 
     D_TEST_CHECK_MSG(_suite,
                      "null_safe",
@@ -544,7 +616,10 @@ d_tests_text_template_clear
   - max_nesting_depth is preserved after clear
   - binding_capacity is preserved after clear
 */
-bool d_tests_text_template_clear(struct dj_test_suite* _suite)
+bool
+d_tests_text_template_clear(
+    struct dj_test_suite* _suite
+)
 {
     struct dj_text_template* tmpl;
     const char*             pfx;
@@ -558,7 +633,8 @@ bool d_tests_text_template_clear(struct dj_test_suite* _suite)
     bool                    test_capacity_kept;
     size_t                  saved_capacity;
 
-    tmpl = d_text_template_new_with_markers("{{", "}}");
+    tmpl = d_text_template_new_with_markers("{{",
+                                            "}}");
 
     test_clears        = false;
     test_count_zero    = false;
@@ -570,11 +646,18 @@ bool d_tests_text_template_clear(struct dj_test_suite* _suite)
     if (tmpl)
     {
         // configure a non-default depth to verify preservation
-        d_text_template_set_max_depth(tmpl, 5);
+        d_text_template_set_max_depth(tmpl,
+                                      5);
 
-        d_text_template_bind_string(tmpl, "x", "1");
-        d_text_template_bind_string(tmpl, "y", "2");
-        d_text_template_bind_string(tmpl, "z", "3");
+        d_text_template_bind_string(tmpl,
+                                    "x",
+                                    "1");
+        d_text_template_bind_string(tmpl,
+                                    "y",
+                                    "2");
+        d_text_template_bind_string(tmpl,
+                                    "z",
+                                    "3");
 
         // test 1: had bindings before clear
         test_clears = (tmpl->binding_count == 3);
@@ -589,18 +672,20 @@ bool d_tests_text_template_clear(struct dj_test_suite* _suite)
 
         // test 3: reusable
         enum dj_text_template_error err;
-        err = d_text_template_bind_string(tmpl, "w", "4");
+        err = d_text_template_bind_string(tmpl,
+                                          "w",
+                                          "4");
         test_reusable = ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
                           (tmpl->binding_count == 1) );
 
         // test 6: markers preserved
         pfx = d_text_template_get_prefix(tmpl);
-        test_markers_kept =
-            ( (pfx != NULL) &&
-              (d_strequals(pfx,
-                           d_strnlen(pfx, 32),
-                           "{{",
-                           2)) );
+        test_markers_kept = ( (pfx != NULL) &&
+                              (d_strequals(pfx,
+                                           d_strnlen(pfx,
+                                                     32),
+                                           "{{",
+                                           2)) );
 
         // test 7: max_nesting_depth preserved
         test_depth_kept =
@@ -628,7 +713,8 @@ bool d_tests_text_template_clear(struct dj_test_suite* _suite)
     }
 
     // build result tree
-    d_test_suite_test(_suite, "d_text_template_clear");
+    d_test_suite_test(_suite,
+                      "d_text_template_clear");
 
     D_TEST_CHECK_MSG(_suite,
                      "clears",
@@ -675,9 +761,13 @@ d_tests_text_template_lifecycle_all
   - d_text_template_free
   - d_text_template_clear
 */
-bool d_tests_text_template_lifecycle_all(struct dj_test_suite* _suite)
+bool
+d_tests_text_template_lifecycle_all(
+    struct dj_test_suite* _suite
+)
 {
-    d_test_suite_block(_suite, "Template Lifecycle");
+    d_test_suite_block(_suite,
+                       "Template Lifecycle");
 
     d_tests_text_template_new(_suite);
     d_tests_text_template_new_with_markers(_suite);

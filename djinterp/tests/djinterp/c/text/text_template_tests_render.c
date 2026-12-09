@@ -7,24 +7,32 @@
 * author(s): TBA                                             created: 2026.10.15
 *                                                            revised: 2026.11.09
 *******************************************************************************/
+// std
+#include <stddef.h>  // NULL
+#include <stdlib.h>  // free
 // djinterp
-#include "./text_template_tests.h"
-#include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's
-                                                                // C face
+#include "./text_template_tests.h"                               // d_tests_text_template_render
+#include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../inc/djinterp/c/text/text_template.h"       // dj_text_template_error
+#include "../../../../inc/djinterp/c/string_fn.h"                // d_strdup
+#include "../../../../inc/djinterp/c/memory/dmemory.h"           // d_memset
 
 
 /******************************************************************************
  * STATIC TEST HELPERS
  *****************************************************************************/
 
-/*
-d_test_internal_render_fn
-  Dummy function binding callback that returns "computed" as a
-heap-allocated string.
-*/
-static enum dj_text_template_error
-d_test_internal_render_fn
-(
+/**
+ * @brief A function binding's callback for the render tests: "computed".
+ *
+ * @param[in]  _context     unused.
+ * @param[out] _out_result  receives the text, on the heap.
+ * @return D_TEXT_TEMPLATE_SUCCESS; D_TEXT_TEMPLATE_ERROR_ALLOCATION_FAILED when
+ *         the copy cannot be made.
+ */
+static
+enum dj_text_template_error
+d_test_internal_render_fn(
     void*  _context,
     char** _out_result
 )
@@ -41,13 +49,20 @@ d_test_internal_render_fn
     return D_TEXT_TEMPLATE_SUCCESS;
 }
 
-/*
-d_test_internal_render_list_fn
-  Per-item callback that binds "item" to "a", "b", or "c" based
-on the index.
-*/
+/**
+ * @brief A list binding's per-item callback for the render tests.
+ *
+ * @param[in]     _index          the item's index.
+ * @param[in]     _count          how many items.
+ * @param[in,out] _item_template  the item's template.
+ * @param[in]     _context        unused.
+ * @return true.
+ *
+ * It binds "item" to "a", "b" or "c", by the index.
+ */
 static
-bool d_test_internal_render_list_fn(
+bool
+d_test_internal_render_list_fn(
     size_t                   _index,
     size_t                   _count,
     struct dj_text_template* _item_template,
@@ -68,7 +83,6 @@ bool d_test_internal_render_list_fn(
 
     return true;
 }
-
 
 /******************************************************************************
  * RENDERING TESTS
@@ -94,7 +108,10 @@ d_tests_text_template_render
   - renders list binding concatenation
   - returns ERROR_NESTING_TOO_DEEP for depth overflow
 */
-bool d_tests_text_template_render(struct dj_test_suite* _suite)
+bool
+d_tests_text_template_render(
+    struct dj_test_suite* _suite
+)
 {
     struct dj_text_template*     tmpl;
     struct dj_text_template*     item_tmpl;
@@ -121,14 +138,17 @@ bool d_tests_text_template_render(struct dj_test_suite* _suite)
     test_single = false;
     if (tmpl)
     {
-        d_text_template_bind_string(tmpl, "NAME", "Alice");
+        d_text_template_bind_string(tmpl,
+                                    "NAME",
+                                    "Alice");
         err = d_text_template_render(tmpl,
                                      "Hello %NAME%!",
                                      buf,
                                      sizeof(buf));
         test_single = ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
                         (d_strequals(buf,
-                                     d_strnlen(buf, sizeof(buf)),
+                                     d_strnlen(buf,
+                                               sizeof(buf)),
                                      "Hello Alice!",
                                      12)) );
         d_text_template_free(tmpl);
@@ -139,15 +159,20 @@ bool d_tests_text_template_render(struct dj_test_suite* _suite)
     test_multiple = false;
     if (tmpl)
     {
-        d_text_template_bind_string(tmpl, "FIRST", "Jane");
-        d_text_template_bind_string(tmpl, "LAST", "Doe");
+        d_text_template_bind_string(tmpl,
+                                    "FIRST",
+                                    "Jane");
+        d_text_template_bind_string(tmpl,
+                                    "LAST",
+                                    "Doe");
         err = d_text_template_render(tmpl,
                                      "%FIRST% %LAST%",
                                      buf,
                                      sizeof(buf));
         test_multiple = ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
                           (d_strequals(buf,
-                                       d_strnlen(buf, sizeof(buf)),
+                                       d_strnlen(buf,
+                                                 sizeof(buf)),
                                        "Jane Doe",
                                        8)) );
         d_text_template_free(tmpl);
@@ -158,14 +183,17 @@ bool d_tests_text_template_render(struct dj_test_suite* _suite)
     test_passthrough = false;
     if (tmpl)
     {
-        d_text_template_bind_string(tmpl, "KEY", "val");
+        d_text_template_bind_string(tmpl,
+                                    "KEY",
+                                    "val");
         err = d_text_template_render(tmpl,
                                      "no markers here",
                                      buf,
                                      sizeof(buf));
         test_passthrough = ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
                              (d_strequals(buf,
-                                          d_strnlen(buf, sizeof(buf)),
+                                          d_strnlen(buf,
+                                                    sizeof(buf)),
                                           "no markers here",
                                           15)) );
         d_text_template_free(tmpl);
@@ -182,7 +210,8 @@ bool d_tests_text_template_render(struct dj_test_suite* _suite)
                                      sizeof(buf));
         test_no_markers = ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
                             (d_strequals(buf,
-                                         d_strnlen(buf, sizeof(buf)),
+                                         d_strnlen(buf,
+                                                   sizeof(buf)),
                                          "plain text",
                                          10)) );
         d_text_template_free(tmpl);
@@ -193,7 +222,9 @@ bool d_tests_text_template_render(struct dj_test_suite* _suite)
     test_empty = false;
     if (tmpl)
     {
-        d_text_template_bind_string(tmpl, "X", "Y");
+        d_text_template_bind_string(tmpl,
+                                    "X",
+                                    "Y");
         err = d_text_template_render(tmpl,
                                      "",
                                      buf,
@@ -208,39 +239,49 @@ bool d_tests_text_template_render(struct dj_test_suite* _suite)
     test_default_markers = false;
     if (tmpl)
     {
-        d_text_template_bind_string(tmpl, "CITY", "Paris");
+        d_text_template_bind_string(tmpl,
+                                    "CITY",
+                                    "Paris");
         err = d_text_template_render(tmpl,
                                      "Visit %CITY% today",
                                      buf,
                                      sizeof(buf));
         test_default_markers = ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
                                  (d_strequals(buf,
-                                              d_strnlen(buf, sizeof(buf)),
+                                              d_strnlen(buf,
+                                                        sizeof(buf)),
                                               "Visit Paris today",
                                               17)) );
         d_text_template_free(tmpl);
     }
 
     /* --- custom markers ({{...}}) --- */
-    tmpl = d_text_template_new_with_markers("{{", "}}");
+    tmpl = d_text_template_new_with_markers("{{",
+                                            "}}");
     test_custom_markers = false;
     if (tmpl)
     {
-        d_text_template_bind_string(tmpl, "lang", "C");
+        d_text_template_bind_string(tmpl,
+                                    "lang",
+                                    "C");
         err = d_text_template_render(tmpl,
                                      "Written in {{lang}}",
                                      buf,
                                      sizeof(buf));
         test_custom_markers = ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
                                 (d_strequals(buf,
-                                             d_strnlen(buf, sizeof(buf)),
+                                             d_strnlen(buf,
+                                                       sizeof(buf)),
                                              "Written in C",
                                              12)) );
         d_text_template_free(tmpl);
     }
 
     /* --- NULL template --- */
-    err = d_text_template_render(NULL, "test", buf, sizeof(buf));
+    err = d_text_template_render(NULL,
+                                 "test",
+                                 buf,
+                                 sizeof(buf));
     test_null_tmpl = (err == D_TEXT_TEMPLATE_ERROR_NULL_PARAM);
 
     /* --- NULL format --- */
@@ -248,7 +289,10 @@ bool d_tests_text_template_render(struct dj_test_suite* _suite)
     test_null_fmt = false;
     if (tmpl)
     {
-        err = d_text_template_render(tmpl, NULL, buf, sizeof(buf));
+        err = d_text_template_render(tmpl,
+                                     NULL,
+                                     buf,
+                                     sizeof(buf));
         test_null_fmt = (err == D_TEXT_TEMPLATE_ERROR_NULL_PARAM);
         d_text_template_free(tmpl);
     }
@@ -258,7 +302,10 @@ bool d_tests_text_template_render(struct dj_test_suite* _suite)
     test_null_buf = false;
     if (tmpl)
     {
-        err = d_text_template_render(tmpl, "test", NULL, 100);
+        err = d_text_template_render(tmpl,
+                                     "test",
+                                     NULL,
+                                     100);
         test_null_buf = (err == D_TEXT_TEMPLATE_ERROR_NULL_PARAM);
         d_text_template_free(tmpl);
     }
@@ -268,7 +315,9 @@ bool d_tests_text_template_render(struct dj_test_suite* _suite)
     test_buf_small = false;
     if (tmpl)
     {
-        d_text_template_bind_string(tmpl, "BIG", "very long replacement");
+        d_text_template_bind_string(tmpl,
+                                    "BIG",
+                                    "very long replacement");
         err = d_text_template_render(tmpl,
                                      "%BIG%",
                                      buf,
@@ -282,15 +331,20 @@ bool d_tests_text_template_render(struct dj_test_suite* _suite)
     test_adjacent = false;
     if (tmpl)
     {
-        d_text_template_bind_string(tmpl, "A", "1");
-        d_text_template_bind_string(tmpl, "B", "2");
+        d_text_template_bind_string(tmpl,
+                                    "A",
+                                    "1");
+        d_text_template_bind_string(tmpl,
+                                    "B",
+                                    "2");
         err = d_text_template_render(tmpl,
                                      "%A%%B%",
                                      buf,
                                      sizeof(buf));
         test_adjacent = ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
                           (d_strequals(buf,
-                                       d_strnlen(buf, sizeof(buf)),
+                                       d_strnlen(buf,
+                                                 sizeof(buf)),
                                        "12",
                                        2)) );
         d_text_template_free(tmpl);
@@ -310,12 +364,12 @@ bool d_tests_text_template_render(struct dj_test_suite* _suite)
                                      "val=%FN%",
                                      buf,
                                      sizeof(buf));
-        test_fn_binding =
-            ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
-              (d_strequals(buf,
-                           d_strnlen(buf, sizeof(buf)),
-                           "val=computed",
-                           12)) );
+        test_fn_binding = ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
+                            (d_strequals(buf,
+                                         d_strnlen(buf,
+                                                   sizeof(buf)),
+                                         "val=computed",
+                                         12)) );
         d_text_template_free(tmpl);
     }
 
@@ -323,11 +377,14 @@ bool d_tests_text_template_render(struct dj_test_suite* _suite)
     tmpl      = d_text_template_new();
     item_tmpl = d_text_template_new();
     test_list_binding = false;
-    if (tmpl && item_tmpl)
+    if ( (tmpl) &&
+         (item_tmpl) )
     {
         struct dj_text_template_list_options opts;
 
-        d_memset(&opts, 0, sizeof(opts));
+        d_memset(&opts,
+                 0,
+                 sizeof(opts));
         opts.separator = ",";
 
         d_text_template_bind_list(
@@ -347,17 +404,19 @@ bool d_tests_text_template_render(struct dj_test_suite* _suite)
            _is_last, and "item" - the exact output depends
            on key ordering; verify call succeeds and output
            contains the domain values */
-        test_list_binding =
-            ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
-              (d_strcontains(buf,
-                             d_strnlen(buf, sizeof(buf)),
-                             "a")) &&
-              (d_strcontains(buf,
-                             d_strnlen(buf, sizeof(buf)),
-                             "b")) &&
-              (d_strcontains(buf,
-                             d_strnlen(buf, sizeof(buf)),
-                             "c")) );
+        test_list_binding = ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
+                              (d_strcontains(buf,
+                                             d_strnlen(buf,
+                                                       sizeof(buf)),
+                                             "a"))             &&
+                              (d_strcontains(buf,
+                                             d_strnlen(buf,
+                                                       sizeof(buf)),
+                                             "b"))             &&
+                              (d_strcontains(buf,
+                                             d_strnlen(buf,
+                                                       sizeof(buf)),
+                                             "c")) );
     }
 
     if (tmpl)
@@ -377,7 +436,8 @@ bool d_tests_text_template_render(struct dj_test_suite* _suite)
     {
         struct dj_text_template* deep;
 
-        d_text_template_set_max_depth(tmpl, 1);
+        d_text_template_set_max_depth(tmpl,
+                                      1);
         deep = d_text_template_new();
         if (deep)
         {
@@ -421,7 +481,8 @@ bool d_tests_text_template_render(struct dj_test_suite* _suite)
     }
 
     /* --- build result tree --- */
-    d_test_suite_test(_suite, "d_text_template_render");
+    d_test_suite_test(_suite,
+                      "d_text_template_render");
 
     D_TEST_CHECK_MSG(_suite,
                      "single",
@@ -439,7 +500,10 @@ bool d_tests_text_template_render(struct dj_test_suite* _suite)
                      "no_markers",
                      test_no_markers,
                      "no markers passes through");
-    D_TEST_CHECK_MSG(_suite, "empty", test_empty, "handles empty format");
+    D_TEST_CHECK_MSG(_suite,
+                     "empty",
+                     test_empty,
+                     "handles empty format");
     D_TEST_CHECK_MSG(_suite,
                      "default_markers",
                      test_default_markers,
@@ -499,7 +563,10 @@ d_tests_text_template_render_alloc
   - returns ERROR_NULL_PARAM for NULL result pointer
   - allocates function binding result
 */
-bool d_tests_text_template_render_alloc(struct dj_test_suite* _suite)
+bool
+d_tests_text_template_render_alloc(
+    struct dj_test_suite* _suite
+)
 {
     struct dj_text_template*     tmpl;
     enum dj_text_template_error  err;
@@ -523,14 +590,17 @@ bool d_tests_text_template_render_alloc(struct dj_test_suite* _suite)
     result = NULL;
     if (tmpl)
     {
-        d_text_template_bind_string(tmpl, "WHO", "World");
+        d_text_template_bind_string(tmpl,
+                                    "WHO",
+                                    "World");
         err = d_text_template_render_alloc(tmpl,
                                            "Hello %WHO%",
                                            &result);
         test_correct = ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
-                         (result != NULL) &&
+                         (result != NULL)                 &&
                          (d_strequals(result,
-                                      d_strnlen(result, 256),
+                                      d_strnlen(result,
+                                                256),
                                       "Hello World",
                                       11)) );
 
@@ -557,9 +627,11 @@ bool d_tests_text_template_render_alloc(struct dj_test_suite* _suite)
     result = NULL;
     if (tmpl)
     {
-        err = d_text_template_render_alloc(tmpl, "", &result);
+        err = d_text_template_render_alloc(tmpl,
+                                           "",
+                                           &result);
         test_empty = ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
-                       (result != NULL)                &&
+                       (result != NULL)                 &&
                        (result[0] == '\0') );
         if (result)
         {
@@ -575,12 +647,17 @@ bool d_tests_text_template_render_alloc(struct dj_test_suite* _suite)
     result = NULL;
     if (tmpl)
     {
-        d_text_template_bind_string(tmpl, "ZZZ", "zzz");
-        err = d_text_template_render_alloc(tmpl, "abc", &result);
+        d_text_template_bind_string(tmpl,
+                                    "ZZZ",
+                                    "zzz");
+        err = d_text_template_render_alloc(tmpl,
+                                           "abc",
+                                           &result);
         test_no_match = ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
-                          (result != NULL) &&
+                          (result != NULL)                 &&
                           (d_strequals(result,
-                                       d_strnlen(result, 256),
+                                       d_strnlen(result,
+                                                 256),
                                        "abc",
                                        3)) );
         if (result)
@@ -592,7 +669,9 @@ bool d_tests_text_template_render_alloc(struct dj_test_suite* _suite)
     }
 
     /* --- NULL params --- */
-    err = d_text_template_render_alloc(NULL, "test", &result);
+    err = d_text_template_render_alloc(NULL,
+                                       "test",
+                                       &result);
     test_null_param = (err == D_TEXT_TEMPLATE_ERROR_NULL_PARAM);
 
     /* --- expansion --- */
@@ -601,12 +680,17 @@ bool d_tests_text_template_render_alloc(struct dj_test_suite* _suite)
     result = NULL;
     if (tmpl)
     {
-        d_text_template_bind_string(tmpl, "X", "EXPANDED_VALUE");
-        err = d_text_template_render_alloc(tmpl, "a%X%b", &result);
+        d_text_template_bind_string(tmpl,
+                                    "X",
+                                    "EXPANDED_VALUE");
+        err = d_text_template_render_alloc(tmpl,
+                                           "a%X%b",
+                                           &result);
         test_expansion = ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
-                           (result != NULL) &&
+                           (result != NULL)                 &&
                            (d_strequals(result,
-                                        d_strnlen(result, 256),
+                                        d_strnlen(result,
+                                                  256),
                                         "aEXPANDED_VALUEb",
                                         16)) );
         if (result)
@@ -623,14 +707,17 @@ bool d_tests_text_template_render_alloc(struct dj_test_suite* _suite)
     result = NULL;
     if (tmpl)
     {
-        d_text_template_bind_string(tmpl, "LONGKEYNAME", "s");
+        d_text_template_bind_string(tmpl,
+                                    "LONGKEYNAME",
+                                    "s");
         err = d_text_template_render_alloc(tmpl,
                                            "a%LONGKEYNAME%b",
                                            &result);
         test_contraction = ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
-                             (result != NULL) &&
+                             (result != NULL)                 &&
                              (d_strequals(result,
-                                          d_strnlen(result, 256),
+                                          d_strnlen(result,
+                                                    256),
                                           "asb",
                                           3)) );
         if (result)
@@ -668,13 +755,13 @@ bool d_tests_text_template_render_alloc(struct dj_test_suite* _suite)
         err = d_text_template_render_alloc(tmpl,
                                            "out=%FN%",
                                            &result);
-        test_fn_alloc =
-            ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
-              (result != NULL) &&
-              (d_strequals(result,
-                           d_strnlen(result, 256),
-                           "out=computed",
-                           12)) );
+        test_fn_alloc = ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
+                          (result != NULL)                 &&
+                          (d_strequals(result,
+                                       d_strnlen(result,
+                                                 256),
+                                       "out=computed",
+                                       12)) );
         if (result)
         {
             free(result);
@@ -684,7 +771,8 @@ bool d_tests_text_template_render_alloc(struct dj_test_suite* _suite)
     }
 
     /* --- build result tree --- */
-    d_test_suite_test(_suite, "d_text_template_render_alloc");
+    d_test_suite_test(_suite,
+                      "d_text_template_render_alloc");
 
     D_TEST_CHECK_MSG(_suite,
                      "correct",
@@ -694,8 +782,14 @@ bool d_tests_text_template_render_alloc(struct dj_test_suite* _suite)
                      "null_term",
                      test_null_term,
                      "result is null-terminated");
-    D_TEST_CHECK_MSG(_suite, "freeable", test_freeable, "result can be freed");
-    D_TEST_CHECK_MSG(_suite, "empty", test_empty, "handles empty format");
+    D_TEST_CHECK_MSG(_suite,
+                     "freeable",
+                     test_freeable,
+                     "result can be freed");
+    D_TEST_CHECK_MSG(_suite,
+                     "empty",
+                     test_empty,
+                     "handles empty format");
     D_TEST_CHECK_MSG(_suite,
                      "no_match",
                      test_no_match,
@@ -737,7 +831,10 @@ d_tests_text_template_render_length
   - returns ERROR_NULL_PARAM for NULL length pointer
   - handles multiple substitutions in length sum
 */
-bool d_tests_text_template_render_length(struct dj_test_suite* _suite)
+bool
+d_tests_text_template_render_length(
+    struct dj_test_suite* _suite
+)
 {
     struct dj_text_template*     tmpl;
     enum dj_text_template_error  err;
@@ -756,8 +853,12 @@ bool d_tests_text_template_render_length(struct dj_test_suite* _suite)
     test_simple = false;
     if (tmpl)
     {
-        d_text_template_bind_string(tmpl, "XY", "12");
-        err = d_text_template_render_length(tmpl, "a%XY%b", &len);
+        d_text_template_bind_string(tmpl,
+                                    "XY",
+                                    "12");
+        err = d_text_template_render_length(tmpl,
+                                            "a%XY%b",
+                                            &len);
         test_simple = ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
                         (len == 4) );
         d_text_template_free(tmpl);
@@ -768,7 +869,9 @@ bool d_tests_text_template_render_length(struct dj_test_suite* _suite)
     test_empty = false;
     if (tmpl)
     {
-        err = d_text_template_render_length(tmpl, "", &len);
+        err = d_text_template_render_length(tmpl,
+                                            "",
+                                            &len);
         test_empty = ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
                        (len == 0) );
         d_text_template_free(tmpl);
@@ -779,8 +882,12 @@ bool d_tests_text_template_render_length(struct dj_test_suite* _suite)
     test_no_match = false;
     if (tmpl)
     {
-        d_text_template_bind_string(tmpl, "ZZZ", "z");
-        err = d_text_template_render_length(tmpl, "abcdef", &len);
+        d_text_template_bind_string(tmpl,
+                                    "ZZZ",
+                                    "z");
+        err = d_text_template_render_length(tmpl,
+                                            "abcdef",
+                                            &len);
         test_no_match = ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
                           (len == 6) );
         d_text_template_free(tmpl);
@@ -791,8 +898,12 @@ bool d_tests_text_template_render_length(struct dj_test_suite* _suite)
     test_expansion = false;
     if (tmpl)
     {
-        d_text_template_bind_string(tmpl, "X", "HUGE");
-        err = d_text_template_render_length(tmpl, "a%X%b", &len);
+        d_text_template_bind_string(tmpl,
+                                    "X",
+                                    "HUGE");
+        err = d_text_template_render_length(tmpl,
+                                            "a%X%b",
+                                            &len);
         test_expansion = ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
                            (len == 6) );
         d_text_template_free(tmpl);
@@ -803,15 +914,21 @@ bool d_tests_text_template_render_length(struct dj_test_suite* _suite)
     test_contraction = false;
     if (tmpl)
     {
-        d_text_template_bind_string(tmpl, "LONGKEY", "s");
-        err = d_text_template_render_length(tmpl, "%LONGKEY%", &len);
+        d_text_template_bind_string(tmpl,
+                                    "LONGKEY",
+                                    "s");
+        err = d_text_template_render_length(tmpl,
+                                            "%LONGKEY%",
+                                            &len);
         test_contraction = ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
                              (len == 1) );
         d_text_template_free(tmpl);
     }
 
     /* --- NULL params --- */
-    err = d_text_template_render_length(NULL, "abc", &len);
+    err = d_text_template_render_length(NULL,
+                                        "abc",
+                                        &len);
     test_null_param = (err == D_TEXT_TEMPLATE_ERROR_NULL_PARAM);
 
     /* --- NULL length pointer --- */
@@ -832,22 +949,32 @@ bool d_tests_text_template_render_length(struct dj_test_suite* _suite)
     test_multi = false;
     if (tmpl)
     {
-        d_text_template_bind_string(tmpl, "A", "xx");
-        d_text_template_bind_string(tmpl, "B", "yy");
-        err = d_text_template_render_length(tmpl, "%A%z%B%", &len);
+        d_text_template_bind_string(tmpl,
+                                    "A",
+                                    "xx");
+        d_text_template_bind_string(tmpl,
+                                    "B",
+                                    "yy");
+        err = d_text_template_render_length(tmpl,
+                                            "%A%z%B%",
+                                            &len);
         test_multi = ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
                        (len == 5) );
         d_text_template_free(tmpl);
     }
 
     /* --- build result tree --- */
-    d_test_suite_test(_suite, "d_text_template_render_length");
+    d_test_suite_test(_suite,
+                      "d_text_template_render_length");
 
     D_TEST_CHECK_MSG(_suite,
                      "simple",
                      test_simple,
                      "correct length for simple case");
-    D_TEST_CHECK_MSG(_suite, "empty", test_empty, "returns 0 for empty format");
+    D_TEST_CHECK_MSG(_suite,
+                     "empty",
+                     test_empty,
+                     "returns 0 for empty format");
     D_TEST_CHECK_MSG(_suite,
                      "no_match",
                      test_no_match,
@@ -887,7 +1014,10 @@ d_tests_text_template_render_nested
   - unbound marker in nested template passes through literally
   - nested template contributes to parent rendering
 */
-bool d_tests_text_template_render_nested(struct dj_test_suite* _suite)
+bool
+d_tests_text_template_render_nested(
+    struct dj_test_suite* _suite
+)
 {
     struct dj_text_template*     parent;
     struct dj_text_template*     child;
@@ -910,10 +1040,15 @@ bool d_tests_text_template_render_nested(struct dj_test_suite* _suite)
     parent = d_text_template_new();
     child  = d_text_template_new();
     test_single_nest = false;
-    if (parent && child)
+    if ( (parent) &&
+         (child) )
     {
-        d_text_template_bind_string(child, "msg", "World");
-        d_text_template_bind_template(parent, "greeting", child);
+        d_text_template_bind_string(child,
+                                    "msg",
+                                    "World");
+        d_text_template_bind_template(parent,
+                                      "greeting",
+                                      child);
         err = d_text_template_render(parent,
                                      "Hello %greeting%!",
                                      buf,
@@ -928,7 +1063,8 @@ bool d_tests_text_template_render_nested(struct dj_test_suite* _suite)
            minimum that the call succeeded and produced output. */
         if (test_single_nest)
         {
-            test_single_nest = (d_strnlen(buf, sizeof(buf)) > 0);
+            test_single_nest = (d_strnlen(buf,
+                                          sizeof(buf)) > 0);
         }
     }
 
@@ -947,11 +1083,19 @@ bool d_tests_text_template_render_nested(struct dj_test_suite* _suite)
     child      = d_text_template_new();
     grandchild = d_text_template_new();
     test_two_level = false;
-    if (parent && child && grandchild)
+    if ( (parent) &&
+         (child)  &&
+         (grandchild) )
     {
-        d_text_template_bind_string(grandchild, "leaf", "deep");
-        d_text_template_bind_template(child, "inner", grandchild);
-        d_text_template_bind_template(parent, "outer", child);
+        d_text_template_bind_string(grandchild,
+                                    "leaf",
+                                    "deep");
+        d_text_template_bind_template(child,
+                                      "inner",
+                                      grandchild);
+        d_text_template_bind_template(parent,
+                                      "outer",
+                                      child);
         err = d_text_template_render(parent,
                                      "start %outer% end",
                                      buf,
@@ -959,7 +1103,8 @@ bool d_tests_text_template_render_nested(struct dj_test_suite* _suite)
         test_two_level = (err == D_TEXT_TEMPLATE_SUCCESS);
         if (test_two_level)
         {
-            test_two_level = (d_strnlen(buf, sizeof(buf)) > 0);
+            test_two_level = (d_strnlen(buf,
+                                        sizeof(buf)) > 0);
         }
     }
 
@@ -980,12 +1125,19 @@ bool d_tests_text_template_render_nested(struct dj_test_suite* _suite)
 
     /* --- nested template with different markers --- */
     parent = d_text_template_new();                         /* %...% */
-    child  = d_text_template_new_with_markers("{{", "}}"); /* {{...}} */
+    // {{...}}
+    child  = d_text_template_new_with_markers("{{",
+                                              "}}");
     test_diff_markers = false;
-    if (parent && child)
+    if ( (parent) &&
+         (child) )
     {
-        d_text_template_bind_string(child, "item", "widget");
-        d_text_template_bind_template(parent, "content", child);
+        d_text_template_bind_string(child,
+                                    "item",
+                                    "widget");
+        d_text_template_bind_template(parent,
+                                      "content",
+                                      child);
         err = d_text_template_render(parent,
                                      "Result: %content%",
                                      buf,
@@ -1007,12 +1159,21 @@ bool d_tests_text_template_render_nested(struct dj_test_suite* _suite)
     parent = d_text_template_new();
     child  = d_text_template_new();
     test_multi_bind = false;
-    if (parent && child)
+    if ( (parent) &&
+         (child) )
     {
-        d_text_template_bind_string(child, "a", "1");
-        d_text_template_bind_string(child, "b", "2");
-        d_text_template_bind_string(child, "c", "3");
-        d_text_template_bind_template(parent, "nums", child);
+        d_text_template_bind_string(child,
+                                    "a",
+                                    "1");
+        d_text_template_bind_string(child,
+                                    "b",
+                                    "2");
+        d_text_template_bind_string(child,
+                                    "c",
+                                    "3");
+        d_text_template_bind_template(parent,
+                                      "nums",
+                                      child);
         err = d_text_template_render(parent,
                                      "Numbers: %nums%",
                                      buf,
@@ -1035,7 +1196,9 @@ bool d_tests_text_template_render_nested(struct dj_test_suite* _suite)
     test_unbound_pass = false;
     if (parent)
     {
-        d_text_template_bind_string(parent, "known", "yes");
+        d_text_template_bind_string(parent,
+                                    "known",
+                                    "yes");
         err = d_text_template_render(parent,
                                      "%known% and %unknown%",
                                      buf,
@@ -1045,7 +1208,8 @@ bool d_tests_text_template_render_nested(struct dj_test_suite* _suite)
         if (test_unbound_pass)
         {
             test_unbound_pass = d_strcontains(buf,
-                                              d_strnlen(buf, sizeof(buf)),
+                                              d_strnlen(buf,
+                                                        sizeof(buf)),
                                               "yes");
         }
 
@@ -1057,11 +1221,18 @@ bool d_tests_text_template_render_nested(struct dj_test_suite* _suite)
     child  = d_text_template_new();
     test_contributes = false;
     result = NULL;
-    if (parent && child)
+    if ( (parent) &&
+         (child) )
     {
-        d_text_template_bind_string(child, "detail", "fine");
-        d_text_template_bind_string(parent, "greeting", "Hi");
-        d_text_template_bind_template(parent, "body", child);
+        d_text_template_bind_string(child,
+                                    "detail",
+                                    "fine");
+        d_text_template_bind_string(parent,
+                                    "greeting",
+                                    "Hi");
+        d_text_template_bind_template(parent,
+                                      "body",
+                                      child);
         err = d_text_template_render_alloc(parent,
                                            "%greeting% - %body%",
                                            &result);
@@ -1070,10 +1241,11 @@ bool d_tests_text_template_render_nested(struct dj_test_suite* _suite)
         if (result)
         {
             /* must contain the string binding "Hi" */
-            test_contributes = test_contributes &&
-                               d_strcontains(result,
-                                             d_strnlen(result, 256),
-                                             "Hi");
+            test_contributes = ( (test_contributes) &&
+                                 (d_strcontains(result,
+                                                d_strnlen(result,
+                                                          256),
+                                                "Hi")) );
             free(result);
         }
     }
@@ -1089,7 +1261,8 @@ bool d_tests_text_template_render_nested(struct dj_test_suite* _suite)
     }
 
     /* --- build result tree --- */
-    d_test_suite_test(_suite, "render (nested templates)");
+    d_test_suite_test(_suite,
+                      "render (nested templates)");
 
     D_TEST_CHECK_MSG(_suite,
                      "single_nest",
@@ -1128,9 +1301,13 @@ d_tests_text_template_render_all
   - d_text_template_render_length
   - nested template rendering
 */
-bool d_tests_text_template_render_all(struct dj_test_suite* _suite)
+bool
+d_tests_text_template_render_all(
+    struct dj_test_suite* _suite
+)
 {
-    d_test_suite_block(_suite, "Rendering");
+    d_test_suite_block(_suite,
+                       "Rendering");
 
     d_tests_text_template_render(_suite);
     d_tests_text_template_render_alloc(_suite);

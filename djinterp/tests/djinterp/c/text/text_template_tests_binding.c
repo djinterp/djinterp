@@ -7,24 +7,32 @@
 * author(s): TBA                                             created: 2026.10.15
 *                                                            revised: 2026.11.09
 *******************************************************************************/
+// std
+#include <stddef.h>  // NULL
+#include <string.h>  // strcmp
 // djinterp
-#include "./text_template_tests.h"
-#include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's
-                                                                // C face
+#include "./text_template_tests.h"                               // d_tests_text_template_bind_string
+#include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../inc/djinterp/c/text/text_template.h"       // dj_text_template_error
+#include "../../../../inc/djinterp/c/string_fn.h"                // d_strdup
+#include "../../../../inc/djinterp/c/memory/dmemory.h"           // d_memset
 
 
 /******************************************************************************
  * STATIC TEST HELPERS
  *****************************************************************************/
 
-/*
-d_test_internal_dummy_template_fn
-  Dummy callback for function binding tests. Returns a heap-allocated
-string "dummy".
-*/
-static enum dj_text_template_error
-d_test_internal_dummy_template_fn
-(
+/**
+ * @brief A function binding's callback for the binding tests: "dummy".
+ *
+ * @param[in]  _context     unused.
+ * @param[out] _out_result  receives the text, on the heap.
+ * @return D_TEXT_TEMPLATE_SUCCESS; D_TEXT_TEMPLATE_ERROR_ALLOCATION_FAILED when
+ *         the copy cannot be made.
+ */
+static
+enum dj_text_template_error
+d_test_internal_dummy_template_fn(
     void*  _context,
     char** _out_result
 )
@@ -41,13 +49,20 @@ d_test_internal_dummy_template_fn
     return D_TEXT_TEMPLATE_SUCCESS;
 }
 
-/*
-d_test_internal_dummy_list_fn
-  Dummy per-item callback for list binding tests. Binds no additional
-keys; simply returns true to allow iteration to proceed.
-*/
+/**
+ * @brief A list binding's per-item callback for the binding tests.
+ *
+ * @param[in]     _index          the item's index.
+ * @param[in]     _count          how many items.
+ * @param[in,out] _item_template  the item's template.
+ * @param[in]     _context        unused.
+ * @return true.
+ *
+ * It binds no keys, and lets the iteration go on.
+ */
 static
-bool d_test_internal_dummy_list_fn(
+bool
+d_test_internal_dummy_list_fn(
     size_t                   _index,
     size_t                   _count,
     struct dj_text_template* _item_template,
@@ -61,7 +76,6 @@ bool d_test_internal_dummy_list_fn(
 
     return true;
 }
-
 
 /******************************************************************************
  * BINDING MANAGEMENT TESTS
@@ -83,7 +97,10 @@ d_tests_text_template_bind_string
     is found (the fixed maximum and its ERROR_TOO_MANY_BINDINGS are gone;
     the growth's size checks are text_template_overflow_tests.c's)
 */
-bool d_tests_text_template_bind_string(struct dj_test_suite* _suite)
+bool
+d_tests_text_template_bind_string(
+    struct dj_test_suite* _suite
+)
 {
     struct dj_text_template*     tmpl;
     enum dj_text_template_error  err;
@@ -111,7 +128,9 @@ bool d_tests_text_template_bind_string(struct dj_test_suite* _suite)
     if (tmpl)
     {
         // test 1: add succeeds
-        err = d_text_template_bind_string(tmpl, "name", "Alice");
+        err = d_text_template_bind_string(tmpl,
+                                          "name",
+                                          "Alice");
         test_success = (err == D_TEXT_TEMPLATE_SUCCESS);
 
         // test 2: count incremented
@@ -124,23 +143,23 @@ bool d_tests_text_template_bind_string(struct dj_test_suite* _suite)
                                       4));
 
         // test 4: value matches
-        test_value_match = ( (tmpl->bindings[0].type ==
-                              D_TEXT_TEMPLATE_BINDING_STRING) &&
-                             (d_strequals(
-                                  tmpl->bindings[0].value.string.text,
-                                  tmpl->bindings[0].value.string.length,
-                                  "Alice",
-                                  5)) );
+        test_value_match =
+            ( (tmpl->bindings[0].type == D_TEXT_TEMPLATE_BINDING_STRING) &&
+              (d_strequals(tmpl->bindings[0].value.string.text,
+                           tmpl->bindings[0].value.string.length,
+                           "Alice",
+                           5)) );
 
         // test 5: duplicate key updates
-        err = d_text_template_bind_string(tmpl, "name", "Bob");
-        test_duplicate = ( (err == D_TEXT_TEMPLATE_SUCCESS)  &&
-                           (tmpl->binding_count == 1)        &&
-                           (d_strequals(
-                                tmpl->bindings[0].value.string.text,
-                                tmpl->bindings[0].value.string.length,
-                                "Bob",
-                                3)) );
+        err = d_text_template_bind_string(tmpl,
+                                          "name",
+                                          "Bob");
+        test_duplicate = ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
+                           (tmpl->binding_count == 1)       &&
+                           (d_strequals(tmpl->bindings[0].value.string.text,
+                                        tmpl->bindings[0].value.string.length,
+                                        "Bob",
+                                        3)) );
 
         // test 9: grows past its first capacity, keeping every binding
         d_text_template_clear(tmpl);
@@ -148,30 +167,38 @@ bool d_tests_text_template_bind_string(struct dj_test_suite* _suite)
 
         for (i = 0; i < 100u; i++)
         {
-            d_memset(key_buf, 0, sizeof(key_buf));
+            d_memset(key_buf,
+                     0,
+                     sizeof(key_buf));
             key_buf[0] = 'k';
             key_buf[1] = (char)('0' + (i / 10));
             key_buf[2] = (char)('0' + (i % 10));
             key_buf[3] = '\0';
 
-            if (d_text_template_bind_string(tmpl, key_buf, "v") !=
+            if (d_text_template_bind_string(tmpl,
+                                            key_buf,
+                                            "v") !=
                     D_TEXT_TEMPLATE_SUCCESS)
             {
                 test_grows = false;
             }
         }
 
-        test_grows = ( test_grows                          &&
-                       (tmpl->binding_count == 100u)       &&
-                       (tmpl->binding_capacity >= 100u)    &&
-                       d_text_template_has_binding(tmpl, "k00") &&
-                       d_text_template_has_binding(tmpl, "k99") );
+        test_grows = ( (test_grows)                         &&
+                       (tmpl->binding_count == 100u)        &&
+                       (tmpl->binding_capacity >= 100u)     &&
+                       (d_text_template_has_binding(tmpl,
+                                                    "k00")) &&
+                       (d_text_template_has_binding(tmpl,
+                                                    "k99")) );
 
         d_text_template_free(tmpl);
     }
 
     // test 6: NULL template
-    err = d_text_template_bind_string(NULL, "k", "v");
+    err = d_text_template_bind_string(NULL,
+                                      "k",
+                                      "v");
     test_null_tmpl = (err == D_TEXT_TEMPLATE_ERROR_NULL_PARAM);
 
     // test 7: NULL key
@@ -179,7 +206,9 @@ bool d_tests_text_template_bind_string(struct dj_test_suite* _suite)
     test_null_key = false;
     if (tmpl)
     {
-        err = d_text_template_bind_string(tmpl, NULL, "v");
+        err = d_text_template_bind_string(tmpl,
+                                          NULL,
+                                          "v");
         test_null_key = (err == D_TEXT_TEMPLATE_ERROR_NULL_PARAM);
         d_text_template_free(tmpl);
     }
@@ -189,19 +218,25 @@ bool d_tests_text_template_bind_string(struct dj_test_suite* _suite)
     test_null_val = false;
     if (tmpl)
     {
-        err = d_text_template_bind_string(tmpl, "k", NULL);
+        err = d_text_template_bind_string(tmpl,
+                                          "k",
+                                          NULL);
         test_null_val = (err == D_TEXT_TEMPLATE_ERROR_NULL_PARAM);
         d_text_template_free(tmpl);
     }
 
     // build result tree
-    d_test_suite_test(_suite, "d_text_template_bind_string");
+    d_test_suite_test(_suite,
+                      "d_text_template_bind_string");
 
     D_TEST_CHECK_MSG(_suite,
                      "success",
                      test_success,
                      "bind_string returns SUCCESS");
-    D_TEST_CHECK_MSG(_suite, "count", test_count, "binding_count incremented");
+    D_TEST_CHECK_MSG(_suite,
+                     "count",
+                     test_count,
+                     "binding_count incremented");
     D_TEST_CHECK_MSG(_suite,
                      "key_match",
                      test_key_match,
@@ -245,7 +280,10 @@ d_tests_text_template_bind_string_n
   - handles zero-length value
   - returns ERROR_NULL_PARAM for NULL inputs
 */
-bool d_tests_text_template_bind_string_n(struct dj_test_suite* _suite)
+bool
+d_tests_text_template_bind_string_n(
+    struct dj_test_suite* _suite
+)
 {
     struct dj_text_template*     tmpl;
     enum dj_text_template_error  err;
@@ -286,7 +324,7 @@ bool d_tests_text_template_bind_string_n(struct dj_test_suite* _suite)
                                             8,
                                             "Bob",
                                             3);
-        test_substring = ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
+        test_substring = ( (err == D_TEXT_TEMPLATE_SUCCESS)    &&
                            (tmpl->bindings[1].key_length == 8) &&
                            (d_strequals(tmpl->bindings[1].key,
                                         8,
@@ -306,11 +344,16 @@ bool d_tests_text_template_bind_string_n(struct dj_test_suite* _suite)
     }
 
     // test 6: NULL inputs
-    err = d_text_template_bind_string_n(NULL, "a", 1, "b", 1);
+    err = d_text_template_bind_string_n(NULL,
+                                        "a",
+                                        1,
+                                        "b",
+                                        1);
     test_null_param = (err == D_TEXT_TEMPLATE_ERROR_NULL_PARAM);
 
     // build result tree
-    d_test_suite_test(_suite, "d_text_template_bind_string_n");
+    d_test_suite_test(_suite,
+                      "d_text_template_bind_string_n");
 
     D_TEST_CHECK_MSG(_suite,
                      "success",
@@ -353,7 +396,10 @@ d_tests_text_template_bind_template
   - returns ERROR_NULL_PARAM for NULL nested
   - duplicate key replaces binding type
 */
-bool d_tests_text_template_bind_template(struct dj_test_suite* _suite)
+bool
+d_tests_text_template_bind_template(
+    struct dj_test_suite* _suite
+)
 {
     struct dj_text_template*     parent;
     struct dj_text_template*     child;
@@ -376,12 +422,17 @@ bool d_tests_text_template_bind_template(struct dj_test_suite* _suite)
     test_ptr      = false;
     test_replaces = false;
 
-    if (parent && child)
+    if ( (parent) &&
+         (child) )
     {
-        d_text_template_bind_string(child, "inner", "value");
+        d_text_template_bind_string(child,
+                                    "inner",
+                                    "value");
 
         // test 1: bind succeeds
-        err = d_text_template_bind_template(parent, "child", child);
+        err = d_text_template_bind_template(parent,
+                                            "child",
+                                            child);
         test_success = (err == D_TEXT_TEMPLATE_SUCCESS);
 
         // test 2: type is TEMPLATE
@@ -395,9 +446,11 @@ bool d_tests_text_template_bind_template(struct dj_test_suite* _suite)
         test_ptr = (parent->bindings[0].value.tmpl == child);
 
         // test 8: bind a string with the same key replaces the template
-        err = d_text_template_bind_string(parent, "child", "override");
-        test_replaces = ( (err == D_TEXT_TEMPLATE_SUCCESS)  &&
-                          (parent->binding_count == 1)      &&
+        err = d_text_template_bind_string(parent,
+                                          "child",
+                                          "override");
+        test_replaces = ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
+                          (parent->binding_count == 1)     &&
                           (parent->bindings[0].type ==
                            D_TEXT_TEMPLATE_BINDING_STRING) );
     }
@@ -413,16 +466,21 @@ bool d_tests_text_template_bind_template(struct dj_test_suite* _suite)
     }
 
     // test 5: NULL template
-    err = d_text_template_bind_template(NULL, "k", child);
+    err = d_text_template_bind_template(NULL,
+                                        "k",
+                                        child);
     test_null_tmpl = (err == D_TEXT_TEMPLATE_ERROR_NULL_PARAM);
 
     // test 6: NULL key
     parent = d_text_template_new();
     child  = d_text_template_new();
     test_null_key = false;
-    if (parent && child)
+    if ( (parent) &&
+         (child) )
     {
-        err = d_text_template_bind_template(parent, NULL, child);
+        err = d_text_template_bind_template(parent,
+                                            NULL,
+                                            child);
         test_null_key = (err == D_TEXT_TEMPLATE_ERROR_NULL_PARAM);
     }
 
@@ -441,20 +499,29 @@ bool d_tests_text_template_bind_template(struct dj_test_suite* _suite)
     test_null_nested = false;
     if (parent)
     {
-        err = d_text_template_bind_template(parent, "k", NULL);
+        err = d_text_template_bind_template(parent,
+                                            "k",
+                                            NULL);
         test_null_nested = (err == D_TEXT_TEMPLATE_ERROR_NULL_PARAM);
         d_text_template_free(parent);
     }
 
     // build result tree
-    d_test_suite_test(_suite, "d_text_template_bind_template");
+    d_test_suite_test(_suite,
+                      "d_text_template_bind_template");
 
     D_TEST_CHECK_MSG(_suite,
                      "success",
                      test_success,
                      "bind_template returns SUCCESS");
-    D_TEST_CHECK_MSG(_suite, "type", test_type, "binding type is TEMPLATE");
-    D_TEST_CHECK_MSG(_suite, "count", test_count, "binding_count incremented");
+    D_TEST_CHECK_MSG(_suite,
+                     "type",
+                     test_type,
+                     "binding type is TEMPLATE");
+    D_TEST_CHECK_MSG(_suite,
+                     "count",
+                     test_count,
+                     "binding_count incremented");
     D_TEST_CHECK_MSG(_suite,
                      "ptr",
                      test_ptr,
@@ -494,7 +561,10 @@ d_tests_text_template_bind_function
   - returns ERROR_NULL_PARAM for NULL fn
   - duplicate key replaces binding type
 */
-bool d_tests_text_template_bind_function(struct dj_test_suite* _suite)
+bool
+d_tests_text_template_bind_function(
+    struct dj_test_suite* _suite
+)
 {
     struct dj_text_template*     tmpl;
     enum dj_text_template_error  err;
@@ -554,12 +624,13 @@ bool d_tests_text_template_bind_function(struct dj_test_suite* _suite)
                   d_test_internal_dummy_template_fn,
                   NULL);
         test_null_ctx = ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
-                          (tmpl->bindings[0].value.function.context
-                           == NULL) );
+                          (tmpl->bindings[0].value.function.context == NULL) );
 
         // test 10: duplicate key replaces binding type
         d_text_template_clear(tmpl);
-        d_text_template_bind_string(tmpl, "shared", "text_value");
+        d_text_template_bind_string(tmpl,
+                                    "shared",
+                                    "text_value");
         err = d_text_template_bind_function(
                   tmpl,
                   "shared",
@@ -609,16 +680,29 @@ bool d_tests_text_template_bind_function(struct dj_test_suite* _suite)
     }
 
     // build result tree
-    d_test_suite_test(_suite, "d_text_template_bind_function");
+    d_test_suite_test(_suite,
+                      "d_text_template_bind_function");
 
     D_TEST_CHECK_MSG(_suite,
                      "success",
                      test_success,
                      "bind_function returns SUCCESS");
-    D_TEST_CHECK_MSG(_suite, "type", test_type, "binding type is FUNCTION");
-    D_TEST_CHECK_MSG(_suite, "count", test_count, "binding_count incremented");
-    D_TEST_CHECK_MSG(_suite, "fn_ptr", test_fn_ptr, "function pointer stored");
-    D_TEST_CHECK_MSG(_suite, "ctx_ptr", test_ctx_ptr, "context pointer stored");
+    D_TEST_CHECK_MSG(_suite,
+                     "type",
+                     test_type,
+                     "binding type is FUNCTION");
+    D_TEST_CHECK_MSG(_suite,
+                     "count",
+                     test_count,
+                     "binding_count incremented");
+    D_TEST_CHECK_MSG(_suite,
+                     "fn_ptr",
+                     test_fn_ptr,
+                     "function pointer stored");
+    D_TEST_CHECK_MSG(_suite,
+                     "ctx_ptr",
+                     test_ctx_ptr,
+                     "context pointer stored");
     D_TEST_CHECK_MSG(_suite,
                      "null_ctx",
                      test_null_ctx,
@@ -661,7 +745,10 @@ d_tests_text_template_bind_list
   - returns ERROR_NULL_PARAM for NULL bind_fn
   - duplicate key replaces binding type
 */
-bool d_tests_text_template_bind_list(struct dj_test_suite* _suite)
+bool
+d_tests_text_template_bind_list(
+    struct dj_test_suite* _suite
+)
 {
     struct dj_text_template*              tmpl;
     struct dj_text_template*              item_tmpl;
@@ -696,7 +783,8 @@ bool d_tests_text_template_bind_list(struct dj_test_suite* _suite)
     test_replaces    = false;
     dummy_ctx        = 99;
 
-    if (tmpl && item_tmpl)
+    if ( (tmpl) &&
+         (item_tmpl) )
     {
         // test 1: bind with NULL options succeeds
         err = d_text_template_bind_list(
@@ -732,21 +820,19 @@ bool d_tests_text_template_bind_list(struct dj_test_suite* _suite)
 
         // test 7: NULL options -> all defaults (zeroed)
         test_null_opts =
-            ( (tmpl->bindings[0].value.list.options.separator
-               == NULL) &&
-              (tmpl->bindings[0].value.list.options.empty_text
-               == NULL) &&
-              (tmpl->bindings[0].value.list.options
-                   .number_pad_width == 0) &&
-              (tmpl->bindings[0].value.list.options
-                   .number_pad_char == 0) &&
-              (tmpl->bindings[0].value.list.options
-                   .number_from_zero == false) );
+            ( (tmpl->bindings[0].value.list.options.separator == NULL) &&
+              (tmpl->bindings[0].value.list.options.empty_text == NULL) &&
+              (tmpl->bindings[0].value.list.options.number_pad_width == 0) &&
+              (tmpl->bindings[0].value.list.options.number_pad_char == 0) &&
+              (tmpl->bindings[0].value.list.options.number_from_zero ==
+               false) );
 
         // test 8: options with values are deep-copied
         d_text_template_clear(tmpl);
 
-        d_memset(&opts, 0, sizeof(opts));
+        d_memset(&opts,
+                 0,
+                 sizeof(opts));
         opts.separator        = ", ";
         opts.empty_text       = "(none)";
         opts.number_pad_width = 3;
@@ -764,28 +850,24 @@ bool d_tests_text_template_bind_list(struct dj_test_suite* _suite)
 
         test_opts_copied =
             ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
-              (tmpl->bindings[0].value.list.options.separator
-               != opts.separator) &&
-              (strcmp(
-                   tmpl->bindings[0].value.list.options
-                       .separator,
-                   ", ") == 0) &&
-              (tmpl->bindings[0].value.list.options.empty_text
-               != opts.empty_text) &&
-              (strcmp(
-                   tmpl->bindings[0].value.list.options
-                       .empty_text,
-                   "(none)") == 0) &&
-              (tmpl->bindings[0].value.list.options
-                   .number_pad_width == 3) &&
-              (tmpl->bindings[0].value.list.options
-                   .number_pad_char == '0') &&
-              (tmpl->bindings[0].value.list.options
-                   .number_from_zero == true) );
+              (tmpl->bindings[0].value.list.options.separator !=
+               opts.separator) &&
+              (strcmp(tmpl->bindings[0].value.list.options.separator,
+                      ", ") == 0) &&
+              (tmpl->bindings[0].value.list.options.empty_text !=
+               opts.empty_text) &&
+              (strcmp(tmpl->bindings[0].value.list.options.empty_text,
+                      "(none)") == 0) &&
+              (tmpl->bindings[0].value.list.options.number_pad_width == 3) &&
+              (tmpl->bindings[0].value.list.options.number_pad_char == '0') &&
+              (tmpl->bindings[0].value.list.options.number_from_zero ==
+               true) );
 
         // test 13: duplicate key replaces binding type
         d_text_template_clear(tmpl);
-        d_text_template_bind_string(tmpl, "reuse", "placeholder");
+        d_text_template_bind_string(tmpl,
+                                    "reuse",
+                                    "placeholder");
         err = d_text_template_bind_list(
                   tmpl,
                   "reuse",
@@ -794,11 +876,10 @@ bool d_tests_text_template_bind_list(struct dj_test_suite* _suite)
                   d_test_internal_dummy_list_fn,
                   NULL,
                   NULL);
-        test_replaces =
-            ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
-              (tmpl->binding_count == 1)       &&
-              (tmpl->bindings[0].type ==
-               D_TEXT_TEMPLATE_BINDING_LIST) );
+        test_replaces = ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
+                          (tmpl->binding_count == 1)       &&
+                          (tmpl->bindings[0].type ==
+                           D_TEXT_TEMPLATE_BINDING_LIST) );
     }
 
     if (tmpl)
@@ -832,7 +913,8 @@ bool d_tests_text_template_bind_list(struct dj_test_suite* _suite)
     tmpl      = d_text_template_new();
     item_tmpl = d_text_template_new();
     test_null_key = false;
-    if (tmpl && item_tmpl)
+    if ( (tmpl) &&
+         (item_tmpl) )
     {
         err = d_text_template_bind_list(
                   tmpl,
@@ -877,7 +959,8 @@ bool d_tests_text_template_bind_list(struct dj_test_suite* _suite)
     tmpl      = d_text_template_new();
     item_tmpl = d_text_template_new();
     test_null_fn = false;
-    if (tmpl && item_tmpl)
+    if ( (tmpl) &&
+         (item_tmpl) )
     {
         err = d_text_template_bind_list(
                   tmpl,
@@ -902,19 +985,29 @@ bool d_tests_text_template_bind_list(struct dj_test_suite* _suite)
     }
 
     // build result tree
-    d_test_suite_test(_suite, "d_text_template_bind_list");
+    d_test_suite_test(_suite,
+                      "d_text_template_bind_list");
 
     D_TEST_CHECK_MSG(_suite,
                      "success",
                      test_success,
                      "bind_list returns SUCCESS");
-    D_TEST_CHECK_MSG(_suite, "type", test_type, "binding type is LIST");
-    D_TEST_CHECK_MSG(_suite, "count", test_count, "binding_count incremented");
+    D_TEST_CHECK_MSG(_suite,
+                     "type",
+                     test_type,
+                     "binding type is LIST");
+    D_TEST_CHECK_MSG(_suite,
+                     "count",
+                     test_count,
+                     "binding_count incremented");
     D_TEST_CHECK_MSG(_suite,
                      "item_ptr",
                      test_item_ptr,
                      "item_template pointer stored");
-    D_TEST_CHECK_MSG(_suite, "bind_fn", test_bind_fn, "bind_fn pointer stored");
+    D_TEST_CHECK_MSG(_suite,
+                     "bind_fn",
+                     test_bind_fn,
+                     "bind_fn pointer stored");
     D_TEST_CHECK_MSG(_suite,
                      "list_count",
                      test_list_count,
@@ -964,7 +1057,10 @@ d_tests_text_template_unbind
   - returns ERROR_NULL_PARAM for NULL key
   - removes until empty
 */
-bool d_tests_text_template_unbind(struct dj_test_suite* _suite)
+bool
+d_tests_text_template_unbind(
+    struct dj_test_suite* _suite
+)
 {
     struct dj_text_template*     tmpl;
     enum dj_text_template_error  err;
@@ -988,31 +1084,44 @@ bool d_tests_text_template_unbind(struct dj_test_suite* _suite)
 
     if (tmpl)
     {
-        d_text_template_bind_string(tmpl, "alpha", "1");
-        d_text_template_bind_string(tmpl, "beta",  "2");
-        d_text_template_bind_string(tmpl, "gamma", "3");
+        d_text_template_bind_string(tmpl,
+                                    "alpha",
+                                    "1");
+        d_text_template_bind_string(tmpl,
+                                    "beta",
+                                    "2");
+        d_text_template_bind_string(tmpl,
+                                    "gamma",
+                                    "3");
 
         // test 1: remove succeeds
-        err = d_text_template_unbind(tmpl, "beta");
+        err = d_text_template_unbind(tmpl,
+                                     "beta");
         test_remove = (err == D_TEXT_TEMPLATE_SUCCESS);
 
         // test 2: count decremented
         test_count = (tmpl->binding_count == 2);
 
         // test 3: removed binding gone
-        test_gone = (!d_text_template_has_binding(tmpl, "beta"));
+        test_gone = (!d_text_template_has_binding(tmpl,
+                                                  "beta"));
 
         // test 4: remaining preserved
-        test_remain = ( (d_text_template_has_binding(tmpl, "alpha")) &&
-                        (d_text_template_has_binding(tmpl, "gamma")) );
+        test_remain = ( (d_text_template_has_binding(tmpl,
+                                                     "alpha")) &&
+                        (d_text_template_has_binding(tmpl,
+                                                     "gamma")) );
 
         // test 5: unknown key
-        err = d_text_template_unbind(tmpl, "nonexistent");
+        err = d_text_template_unbind(tmpl,
+                                     "nonexistent");
         test_not_found = (err == D_TEXT_TEMPLATE_ERROR_KEY_NOT_FOUND);
 
         // test 8: remove until empty
-        d_text_template_unbind(tmpl, "alpha");
-        err = d_text_template_unbind(tmpl, "gamma");
+        d_text_template_unbind(tmpl,
+                               "alpha");
+        err = d_text_template_unbind(tmpl,
+                                     "gamma");
         test_empty = ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
                        (tmpl->binding_count == 0) );
 
@@ -1020,7 +1129,8 @@ bool d_tests_text_template_unbind(struct dj_test_suite* _suite)
     }
 
     // test 6: NULL template
-    err = d_text_template_unbind(NULL, "key");
+    err = d_text_template_unbind(NULL,
+                                 "key");
     test_null_tmpl = (err == D_TEXT_TEMPLATE_ERROR_NULL_PARAM);
 
     // test 7: NULL key
@@ -1028,16 +1138,24 @@ bool d_tests_text_template_unbind(struct dj_test_suite* _suite)
     test_null_key = false;
     if (tmpl)
     {
-        err = d_text_template_unbind(tmpl, NULL);
+        err = d_text_template_unbind(tmpl,
+                                     NULL);
         test_null_key = (err == D_TEXT_TEMPLATE_ERROR_NULL_PARAM);
         d_text_template_free(tmpl);
     }
 
     // build result tree
-    d_test_suite_test(_suite, "d_text_template_unbind");
+    d_test_suite_test(_suite,
+                      "d_text_template_unbind");
 
-    D_TEST_CHECK_MSG(_suite, "remove", test_remove, "removes existing binding");
-    D_TEST_CHECK_MSG(_suite, "count", test_count, "count decremented");
+    D_TEST_CHECK_MSG(_suite,
+                     "remove",
+                     test_remove,
+                     "removes existing binding");
+    D_TEST_CHECK_MSG(_suite,
+                     "count",
+                     test_count,
+                     "count decremented");
     D_TEST_CHECK_MSG(_suite,
                      "gone",
                      test_gone,
@@ -1058,7 +1176,10 @@ bool d_tests_text_template_unbind(struct dj_test_suite* _suite)
                      "null_key",
                      test_null_key,
                      "ERROR_NULL_PARAM for NULL key");
-    D_TEST_CHECK_MSG(_suite, "empty", test_empty, "removes until empty");
+    D_TEST_CHECK_MSG(_suite,
+                     "empty",
+                     test_empty,
+                     "removes until empty");
 
     return true;
 }
@@ -1074,7 +1195,10 @@ d_tests_text_template_update_string
   - returns ERROR_NULL_PARAM for NULL inputs
   - updates value to shorter string
 */
-bool d_tests_text_template_update_string(struct dj_test_suite* _suite)
+bool
+d_tests_text_template_update_string(
+    struct dj_test_suite* _suite
+)
 {
     struct dj_text_template*     tmpl;
     enum dj_text_template_error  err;
@@ -1095,16 +1219,19 @@ bool d_tests_text_template_update_string(struct dj_test_suite* _suite)
 
     if (tmpl)
     {
-        d_text_template_bind_string(tmpl, "color", "red");
+        d_text_template_bind_string(tmpl,
+                                    "color",
+                                    "red");
 
         // test 1: update succeeds
-        err = d_text_template_update_string(tmpl, "color", "blue");
+        err = d_text_template_update_string(tmpl,
+                                            "color",
+                                            "blue");
         test_update = ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
-                        (d_strequals(
-                             tmpl->bindings[0].value.string.text,
-                             tmpl->bindings[0].value.string.length,
-                             "blue",
-                             4)) );
+                        (d_strequals(tmpl->bindings[0].value.string.text,
+                                     tmpl->bindings[0].value.string.length,
+                                     "blue",
+                                     4)) );
 
         // test 2: value_length updated
         test_length = (tmpl->bindings[0].value.string.length == 4);
@@ -1113,11 +1240,15 @@ bool d_tests_text_template_update_string(struct dj_test_suite* _suite)
         test_count = (tmpl->binding_count == 1);
 
         // test 4: unknown key
-        err = d_text_template_update_string(tmpl, "shape", "circle");
+        err = d_text_template_update_string(tmpl,
+                                            "shape",
+                                            "circle");
         test_not_found = (err == D_TEXT_TEMPLATE_ERROR_KEY_NOT_FOUND);
 
         // test 6: update to shorter value
-        err = d_text_template_update_string(tmpl, "color", "a");
+        err = d_text_template_update_string(tmpl,
+                                            "color",
+                                            "a");
         test_shorter = ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
                          (tmpl->bindings[0].value.string.length == 1) );
 
@@ -1125,14 +1256,23 @@ bool d_tests_text_template_update_string(struct dj_test_suite* _suite)
     }
 
     // test 5: NULL inputs
-    err = d_text_template_update_string(NULL, "k", "v");
+    err = d_text_template_update_string(NULL,
+                                        "k",
+                                        "v");
     test_null_param = (err == D_TEXT_TEMPLATE_ERROR_NULL_PARAM);
 
     // build result tree
-    d_test_suite_test(_suite, "d_text_template_update_string");
+    d_test_suite_test(_suite,
+                      "d_text_template_update_string");
 
-    D_TEST_CHECK_MSG(_suite, "update", test_update, "updates value correctly");
-    D_TEST_CHECK_MSG(_suite, "length", test_length, "value_length updated");
+    D_TEST_CHECK_MSG(_suite,
+                     "update",
+                     test_update,
+                     "updates value correctly");
+    D_TEST_CHECK_MSG(_suite,
+                     "length",
+                     test_length,
+                     "value_length updated");
     D_TEST_CHECK_MSG(_suite,
                      "count",
                      test_count,
@@ -1164,7 +1304,10 @@ d_tests_text_template_has_binding
   - returns false after unbind
   - returns true after re-bind
 */
-bool d_tests_text_template_has_binding(struct dj_test_suite* _suite)
+bool
+d_tests_text_template_has_binding(
+    struct dj_test_suite* _suite
+)
 {
     struct dj_text_template* tmpl;
     bool                    test_exists;
@@ -1183,39 +1326,51 @@ bool d_tests_text_template_has_binding(struct dj_test_suite* _suite)
 
     if (tmpl)
     {
-        d_text_template_bind_string(tmpl, "fruit", "apple");
+        d_text_template_bind_string(tmpl,
+                                    "fruit",
+                                    "apple");
 
         // test 1: exists
-        test_exists = d_text_template_has_binding(tmpl, "fruit");
+        test_exists = d_text_template_has_binding(tmpl,
+                                                  "fruit");
 
         // test 2: unknown
-        test_unknown = (!d_text_template_has_binding(tmpl, "veggie"));
+        test_unknown = (!d_text_template_has_binding(tmpl,
+                                                     "veggie"));
 
         // test 5: after unbind
-        d_text_template_unbind(tmpl, "fruit");
-        test_after_unbind = (!d_text_template_has_binding(tmpl, "fruit"));
+        d_text_template_unbind(tmpl,
+                               "fruit");
+        test_after_unbind = (!d_text_template_has_binding(tmpl,
+                                                          "fruit"));
 
         // test 6: re-bind
-        d_text_template_bind_string(tmpl, "fruit", "banana");
-        test_rebind = d_text_template_has_binding(tmpl, "fruit");
+        d_text_template_bind_string(tmpl,
+                                    "fruit",
+                                    "banana");
+        test_rebind = d_text_template_has_binding(tmpl,
+                                                  "fruit");
 
         d_text_template_free(tmpl);
     }
 
     // test 3: NULL template
-    test_null_tmpl = (!d_text_template_has_binding(NULL, "key"));
+    test_null_tmpl = (!d_text_template_has_binding(NULL,
+                                                   "key"));
 
     // test 4: NULL key
     tmpl = d_text_template_new();
     test_null_key = false;
     if (tmpl)
     {
-        test_null_key = (!d_text_template_has_binding(tmpl, NULL));
+        test_null_key = (!d_text_template_has_binding(tmpl,
+                                                      NULL));
         d_text_template_free(tmpl);
     }
 
     // build result tree
-    d_test_suite_test(_suite, "d_text_template_has_binding");
+    d_test_suite_test(_suite,
+                      "d_text_template_has_binding");
 
     D_TEST_CHECK_MSG(_suite,
                      "exists",
@@ -1256,7 +1411,10 @@ d_tests_text_template_binding_count
   - returns 0 after clear
   - returns 0 for NULL template
 */
-bool d_tests_text_template_binding_count(struct dj_test_suite* _suite)
+bool
+d_tests_text_template_binding_count(
+    struct dj_test_suite* _suite
+)
 {
     struct dj_text_template* tmpl;
     bool                    test_zero;
@@ -1280,16 +1438,23 @@ bool d_tests_text_template_binding_count(struct dj_test_suite* _suite)
         test_zero = (d_text_template_binding_count(tmpl) == 0);
 
         // test 2: one binding
-        d_text_template_bind_string(tmpl, "a", "1");
+        d_text_template_bind_string(tmpl,
+                                    "a",
+                                    "1");
         test_one = (d_text_template_binding_count(tmpl) == 1);
 
         // test 3: multiple bindings
-        d_text_template_bind_string(tmpl, "b", "2");
-        d_text_template_bind_string(tmpl, "c", "3");
+        d_text_template_bind_string(tmpl,
+                                    "b",
+                                    "2");
+        d_text_template_bind_string(tmpl,
+                                    "c",
+                                    "3");
         test_multi = (d_text_template_binding_count(tmpl) == 3);
 
         // test 4: count decrements after unbind
-        d_text_template_unbind(tmpl, "b");
+        d_text_template_unbind(tmpl,
+                               "b");
         test_unbind = (d_text_template_binding_count(tmpl) == 2);
 
         // test 5: count returns 0 after clear
@@ -1303,17 +1468,33 @@ bool d_tests_text_template_binding_count(struct dj_test_suite* _suite)
     test_null = (d_text_template_binding_count(NULL) == 0);
 
     // build result tree
-    d_test_suite_test(_suite, "d_text_template_binding_count");
+    d_test_suite_test(_suite,
+                      "d_text_template_binding_count");
 
-    D_TEST_CHECK_MSG(_suite, "zero", test_zero, "returns 0 for new template");
-    D_TEST_CHECK_MSG(_suite, "one", test_one, "returns 1 after one binding");
+    D_TEST_CHECK_MSG(_suite,
+                     "zero",
+                     test_zero,
+                     "returns 0 for new template");
+    D_TEST_CHECK_MSG(_suite,
+                     "one",
+                     test_one,
+                     "returns 1 after one binding");
     D_TEST_CHECK_MSG(_suite,
                      "multi",
                      test_multi,
                      "returns correct after multiple");
-    D_TEST_CHECK_MSG(_suite, "unbind", test_unbind, "decrements after unbind");
-    D_TEST_CHECK_MSG(_suite, "clear", test_clear, "returns 0 after clear");
-    D_TEST_CHECK_MSG(_suite, "null", test_null, "returns 0 for NULL template");
+    D_TEST_CHECK_MSG(_suite,
+                     "unbind",
+                     test_unbind,
+                     "decrements after unbind");
+    D_TEST_CHECK_MSG(_suite,
+                     "clear",
+                     test_clear,
+                     "returns 0 after clear");
+    D_TEST_CHECK_MSG(_suite,
+                     "null",
+                     test_null,
+                     "returns 0 for NULL template");
 
     return true;
 }
@@ -1332,9 +1513,13 @@ d_tests_text_template_binding_all
   - d_text_template_has_binding
   - d_text_template_binding_count
 */
-bool d_tests_text_template_binding_all(struct dj_test_suite* _suite)
+bool
+d_tests_text_template_binding_all(
+    struct dj_test_suite* _suite
+)
 {
-    d_test_suite_block(_suite, "Binding Management");
+    d_test_suite_block(_suite,
+                       "Binding Management");
 
     d_tests_text_template_bind_string(_suite);
     d_tests_text_template_bind_string_n(_suite);

@@ -1,40 +1,85 @@
 /*******************************************************************************
 * djinterp [c][text]                                                str_interp.h
 *
-*   Pure key-value string interpolation engine. Maps named specifiers to
-* replacement values and performs batch find-and-replace substitution on
-* input strings. Marker-aware parsing (prefix/suffix delimiters, nesting)
-* is provided by the higher-level `DTextTemplate` module.
+* Named-specifier interpolation: a table of names and values, and a
+* find-and-replace of every name in a string by its value.
+*   A name is matched as it is written, with no delimiters: at each position the
+* longest name that matches there is replaced, so of two names one of which
+* begins the other, the longer wins. Marker-aware parsing - a prefix and a
+* suffix around each name, and nesting - is text_template.h's, built on this.
+*
+*   A context holds at most D_STR_INTERP_MAX_SPECIFIERS names, in a table inside
+* it; each name and value is copied into an allocation of its own when it is
+* added.
+*
+* HOW TO USE
+* ----------
+*   Make a context with d_str_interp_context_new, add names and values with
+* d_str_interp_add_specifier, then interpolate into a buffer with d_str_interp,
+* sized first with d_str_interp_length, or into an allocation with
+* d_str_interp_alloc; free the context with d_str_interp_context_free.
+* d_str_interp_quick does all of it for one call, from two NULL-terminated
+* arrays of names and values.
+*
+* OPTIONS
+* -------
+*   None beyond each call's arguments.
+*
+* CONFIGURATION
+* -------------
+*   None: D_STR_INTERP_MAX_SPECIFIERS is a constant.
 *
 *
 * path:      /inc/djinterp/c/text/str_interp.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.01.02
-*                                                            revised: 2026.09.29
+*                                                            revised: 2026.12.05
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  CONSTANTS
+    ---------
+2.  ENUMERATIONS
+    ------------
+3.  STRUCTURES
+    ----------
+4.  CONTEXT MANAGEMENT
+    ------------------
+5.  SPECIFIER MANAGEMENT
+    --------------------
+6.  INTERPOLATION FUNCTIONS
+    -----------------------
+7.  SINGLE-CALL INTERPOLATION
+    -------------------------
+8.  UTILITY FUNCTIONS
+    -----------------
+*/
 
 #ifndef DJINTERP_C_TEXT_STR_INTERP_H
 #define DJINTERP_C_TEXT_STR_INTERP_H 1
 
 // std
-#include <stddef.h>
+#include <stddef.h>  // size_t
 // djinterp
-#include "../djinterp.h"
-#include "../memory/dmemory.h"
-#include "../string_fn.h"
+#include "../djinterp.h"  // framework root
 
 
-// =============================================================================
-// Constants
-// =============================================================================
+//==============================================================================
+// 1.  CONSTANTS
+//==============================================================================
+
 
 // D_STR_INTERP_MAX_SPECIFIERS
 //   constant: maximum number of specifiers that can be registered at once.
 #define D_STR_INTERP_MAX_SPECIFIERS 32
 
-// =============================================================================
-// Enumerations
-// =============================================================================
+
+//==============================================================================
+// 2.  ENUMERATIONS
+//==============================================================================
+
 
 // dj_str_interp_error
 //   enum: error codes returned by string interpolation functions.
@@ -48,9 +93,11 @@ enum dj_str_interp_error
     D_STR_INTERP_ERROR_ALLOCATION_FAILED
 };
 
-// =============================================================================
-// Structures
-// =============================================================================
+
+//==============================================================================
+// 3.  STRUCTURES
+//==============================================================================
+
 
 // dj_str_interp_specifier
 //   struct: represents a single named specifier and its replacement value.
@@ -83,78 +130,231 @@ struct dj_str_interp_context
     size_t                        specifier_count;
 };
 
-// =============================================================================
-// Context Management
-// =============================================================================
 
-struct dj_str_interp_context* d_str_interp_context_new(void);
-void d_str_interp_context_free(
+//==============================================================================
+// 4.  CONTEXT MANAGEMENT
+//==============================================================================
+
+
+/**
+ * @brief Creates a new interpolation context with default settings.
+ *
+ * @return a pointer to a newly allocated dj_str_interp_context, or NULL if
+ *         allocation failed.
+ */
+struct dj_str_interp_context*
+d_str_interp_context_new(void);
+
+/**
+ * @brief Frees an interpolation context and all associated memory including
+ *        specifier names and values.
+ *
+ * @param[in,out] _context  the context to free; may be NULL.
+ */
+void
+d_str_interp_context_free(
     struct dj_str_interp_context* _context
 );
-void d_str_interp_context_clear(
+
+/**
+ * @brief Clears all specifiers from a context without freeing the context
+ *        itself.
+ *
+ * @param[in,out] _context  the context to clear; may be NULL.
+ */
+void
+d_str_interp_context_clear(
     struct dj_str_interp_context* _context
 );
 
-// =============================================================================
-// Specifier Management
-// =============================================================================
 
-enum dj_str_interp_error d_str_interp_add_specifier(
+//==============================================================================
+// 5.  SPECIFIER MANAGEMENT
+//==============================================================================
+
+
+/**
+ * @brief Adds a new specifier to the context. If a specifier with the same name
+ *        already exists, its value is updated instead.
+ *
+ * @param[in,out] _context  the context to add the specifier to.
+ * @param[in]     _name     the name of the specifier (null-terminated).
+ * @param[in]     _value    the value to substitute for this specifier
+ *                          (null-terminated).
+ * @return D_STR_INTERP_SUCCESS on success, or an appropriate error code: -
+ *         D_STR_INTERP_ERROR_NULL_PARAM if any parameter is NULL, -
+ *         D_STR_INTERP_ERROR_TOO_MANY_SPECIFIERS if limit reached, -
+ *         D_STR_INTERP_ERROR_ALLOCATION_FAILED if memory allocation fails.
+ */
+enum dj_str_interp_error
+d_str_interp_add_specifier(
     struct dj_str_interp_context* _context,
     const char*                   _name,
     const char*                   _value
 );
-enum dj_str_interp_error d_str_interp_add_specifier_n(
+
+/**
+ * @brief Adds a new specifier to the context with explicit name and value
+ *        lengths. If a specifier with the same name already exists, its value
+ *        is updated instead.
+ *
+ * @param[in,out] _context       the context to add the specifier to.
+ * @param[in]     _name          the name of the specifier.
+ * @param[in]     _name_length   the length of the name string.
+ * @param[in]     _value         the value to substitute for this specifier.
+ * @param[in]     _value_length  the length of the value string.
+ * @return D_STR_INTERP_SUCCESS on success, or an appropriate error code: -
+ *         D_STR_INTERP_ERROR_NULL_PARAM if any parameter is NULL, -
+ *         D_STR_INTERP_ERROR_TOO_MANY_SPECIFIERS if limit reached, -
+ *         D_STR_INTERP_ERROR_ALLOCATION_FAILED if memory allocation fails.
+ */
+enum dj_str_interp_error
+d_str_interp_add_specifier_n(
     struct dj_str_interp_context* _context,
     const char*                   _name,
     size_t                        _name_length,
     const char*                   _value,
     size_t                        _value_length
 );
-enum dj_str_interp_error d_str_interp_remove_specifier(
+
+/**
+ * @brief Removes a specifier from the context by name.
+ *
+ * @param[in,out] _context  the context to remove the specifier from.
+ * @param[in]     _name     the name of the specifier to remove.
+ * @return D_STR_INTERP_SUCCESS on success, or an appropriate error code: -
+ *         D_STR_INTERP_ERROR_NULL_PARAM if any parameter is NULL, -
+ *         D_STR_INTERP_ERROR_SPECIFIER_NOT_FOUND if specifier doesn't exist.
+ */
+enum dj_str_interp_error
+d_str_interp_remove_specifier(
     struct dj_str_interp_context* _context,
     const char*                   _name
 );
-enum dj_str_interp_error d_str_interp_update_specifier(
+
+/**
+ * @brief Updates the value of an existing specifier.
+ *
+ * @param[in,out] _context  the context containing the specifier.
+ * @param[in]     _name     the name of the specifier to update.
+ * @param[in]     _value    the new value for the specifier.
+ * @return D_STR_INTERP_SUCCESS on success, or an appropriate error code: -
+ *         D_STR_INTERP_ERROR_NULL_PARAM if any parameter is NULL, -
+ *         D_STR_INTERP_ERROR_SPECIFIER_NOT_FOUND if specifier doesn't exist, -
+ *         D_STR_INTERP_ERROR_ALLOCATION_FAILED if memory allocation fails.
+ */
+enum dj_str_interp_error
+d_str_interp_update_specifier(
     struct dj_str_interp_context* _context,
     const char*                   _name,
     const char*                   _value
 );
-const char* d_str_interp_get_specifier(
-    const struct dj_str_interp_context* _context,
-    const char*                         _name
-);
-bool d_str_interp_has_specifier(
+
+/**
+ * @brief Retrieves the value of a specifier by name.
+ *
+ * @param[in] _context  the context to search.
+ * @param[in] _name     the name of the specifier to find.
+ * @return the value string if found, or NULL if not found or parameters are
+ *         invalid.
+ */
+const char*
+d_str_interp_get_specifier(
     const struct dj_str_interp_context* _context,
     const char*                         _name
 );
 
-// =============================================================================
-// Interpolation Functions
-// =============================================================================
+/**
+ * @brief Checks if a specifier exists in the context.
+ *
+ * @param[in] _context  the context to search.
+ * @param[in] _name     the name of the specifier to find.
+ * @return true if the specifier exists, false otherwise.
+ */
+bool
+d_str_interp_has_specifier(
+    const struct dj_str_interp_context* _context,
+    const char*                         _name
+);
 
-enum dj_str_interp_error d_str_interp(
+
+//==============================================================================
+// 6.  INTERPOLATION FUNCTIONS
+//==============================================================================
+
+
+/**
+ * @brief Performs string interpolation by replacing all occurrences of
+ *        registered specifier names with their corresponding values.
+ *
+ * @param[in]  _context      the interpolation context containing specifiers.
+ * @param[out] _buffer       destination buffer for the interpolated string.
+ * @param[in]  _buffer_size  size of the destination buffer in bytes.
+ * @param[in]  _input        the input string containing specifier names to
+ *                           replace.
+ * @return D_STR_INTERP_SUCCESS on success, or an appropriate error code.
+ */
+enum dj_str_interp_error
+d_str_interp(
     const struct dj_str_interp_context* _context,
     char*                               _buffer,
     size_t                              _buffer_size,
     const char*                         _input
 );
-enum dj_str_interp_error d_str_interp_alloc(
+
+/**
+ * @brief Performs string interpolation and allocates memory for the result.
+ *
+ * @param[in]  _context  the interpolation context containing specifiers.
+ * @param[in]  _input    the input string containing specifier names to replace.
+ * @param[out] _result   pointer to receive the allocated result string. Caller
+ *                       must free the returned string.
+ * @return D_STR_INTERP_SUCCESS on success, or an appropriate error code.
+ */
+enum dj_str_interp_error
+d_str_interp_alloc(
     const struct dj_str_interp_context* _context,
     const char*                         _input,
     char**                              _result
 );
-enum dj_str_interp_error d_str_interp_length(
+
+/**
+ * @brief Calculates the length of the interpolated string without performing
+ *        the substitution. Scans the input for exact occurrences of registered
+ *        specifier names and computes the total result length.
+ *
+ * @param[in]  _context  the interpolation context containing specifiers.
+ * @param[in]  _input    the input string containing specifier names to replace.
+ * @param[out] _length   pointer to receive the calculated length (excluding
+ *                       null).
+ * @return D_STR_INTERP_SUCCESS on success, or an appropriate error code.
+ */
+enum dj_str_interp_error
+d_str_interp_length(
     const struct dj_str_interp_context* _context,
     const char*                         _input,
     size_t*                             _length
 );
 
-// =============================================================================
-// Convenience Functions (Single-Call Interpolation)
-// =============================================================================
 
-enum dj_str_interp_error d_str_interp_quick(
+//==============================================================================
+// 7.  SINGLE-CALL INTERPOLATION
+//==============================================================================
+
+
+/**
+ * @brief Performs a single interpolation without explicit context management.
+ *
+ * @param[out] _buffer       destination buffer for the interpolated string.
+ * @param[in]  _buffer_size  size of the destination buffer in bytes.
+ * @param[in]  _input        the input string containing specifier names to
+ *                           replace.
+ * @param[in]  _names        null-terminated array of specifier names.
+ * @param[in]  _values       null-terminated array of specifier values.
+ * @return D_STR_INTERP_SUCCESS on success, or an appropriate error code.
+ */
+enum dj_str_interp_error
+d_str_interp_quick(
     char*        _buffer,
     size_t       _buffer_size,
     const char*  _input,
@@ -162,11 +362,20 @@ enum dj_str_interp_error d_str_interp_quick(
     const char** _values
 );
 
-// =============================================================================
-// Utility Functions
-// =============================================================================
 
-const char* d_str_interp_error_string(
+//==============================================================================
+// 8.  UTILITY FUNCTIONS
+//==============================================================================
+
+
+/**
+ * @brief Returns a human-readable string describing the given error code.
+ *
+ * @param[in] _error  the error code to describe.
+ * @return a constant string describing the error.
+ */
+const char*
+d_str_interp_error_string(
     enum dj_str_interp_error _error
 );
 

@@ -7,10 +7,11 @@
 * author(s): TBA                                             created: 2026.10.15
 *                                                            revised: 2026.11.09
 *******************************************************************************/
+#include "./text_template_tests.h"  // corresponding header
+// std
+#include <stdio.h>  // printf
 // djinterp
-#include "./text_template_tests.h"
-#include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's
-                                                                // C face
+#include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
 
 /******************************************************************************
@@ -21,7 +22,8 @@
 d_tests_text_template_setup
   Sets up test environment for text template tests.
 */
-bool d_tests_text_template_setup(void)
+bool
+d_tests_text_template_setup(void)
 {
     /* no specific setup needed; present for consistency */
 
@@ -32,13 +34,13 @@ bool d_tests_text_template_setup(void)
 d_tests_text_template_teardown
   Cleans up test environment.
 */
-bool d_tests_text_template_teardown(void)
+bool
+d_tests_text_template_teardown(void)
 {
     /* no specific teardown needed; present for consistency */
 
     return true;
 }
-
 
 /******************************************************************************
  * MASTER TEST RUNNER
@@ -56,7 +58,10 @@ d_tests_text_template_run_all
   - Key wrapping (wrap_keys, wrap_keys_alloc)
   - Utility functions (error_string)
 */
-bool d_tests_text_template_run_all(struct dj_test_suite* _suite)
+bool
+d_tests_text_template_run_all(
+    struct dj_test_suite* _suite
+)
 {
     bool                  setup_ok;
 
@@ -71,7 +76,8 @@ bool d_tests_text_template_run_all(struct dj_test_suite* _suite)
     }
 
     // create master group
-    d_test_suite_block(_suite, "text_template Module Tests");
+    d_test_suite_block(_suite,
+                       "text_template Module Tests");
 
     // run all test categories
     d_tests_text_template_lifecycle_all(_suite);
