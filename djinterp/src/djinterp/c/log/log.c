@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/log/log.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/log/log.h"  // corresponding header
 
@@ -139,7 +139,8 @@ static const struct dj_log_level BUILT_IN[] =
  * @param[in] _other  the NUL-terminated name.
  * @return 1 when they match, 0 otherwise.
  */
-static int
+static
+int
 d_internal_log_same(
     const char* _name,
     size_t      _size,
@@ -172,7 +173,8 @@ d_internal_log_same(
  * @param[in] _index  the place, from 0.
  * @return the level; null past the last.
  */
-static const struct dj_log_level*
+static
+const struct dj_log_level*
 d_internal_log_level_at(
     size_t _index
 )
@@ -454,7 +456,8 @@ d_log_code_key(
  * @param[in] _other   a module registered.
  * @return 1 when two keys meet, 0 otherwise.
  */
-static int
+static
+int
 d_internal_log_keys_meet(
     const struct dj_log_module* _module,
     const struct dj_log_module* _other
@@ -487,7 +490,8 @@ d_internal_log_keys_meet(
  * The keys are compared only where D_CFG_EVENT_KEY_CHECK asks: 1 in debug
  * builds, 2 always.
  */
-static int
+static
+int
 d_internal_log_collides(
     const struct dj_log_module* _module
 )
@@ -527,7 +531,8 @@ d_internal_log_collides(
  *                     NUL among them.
  * @param[in]  _name   the module's name.
  */
-static void
+static
+void
 d_internal_log_scope_name(
     char*       _scope,
     const char* _name
@@ -893,7 +898,8 @@ d_log_register(
  * @param[in] _var    the setting, D_LOG_VAR_*.
  * @return the value.
  */
-static int64_t
+static
+int64_t
 d_internal_log_int(
     uint32_t _scope,
     uint32_t _var
@@ -913,7 +919,8 @@ d_internal_log_int(
  * @param[in] _var  the setting, D_LOG_VAR_*.
  * @return the text, the djin's; null for none.
  */
-static const char*
+static
+const char*
 d_internal_log_text(
     uint32_t _var
 )
@@ -933,7 +940,8 @@ d_internal_log_text(
  * @param[in] _var    the setting, D_LOG_VAR_*.
  * @return 1 when true, 0 otherwise.
  */
-static uint32_t
+static
+uint32_t
 d_internal_log_bool(
     uint32_t _scope,
     uint32_t _var
@@ -988,7 +996,8 @@ d_log_register(
  * @return the module's own scope when it is registered and has one; else
  *         D_OPTION_ENV_GLOBAL.
  */
-static uint32_t
+static
+uint32_t
 d_internal_log_scope_of(
     const struct dj_log_module* _module,
     size_t*                     _slot
@@ -1024,10 +1033,12 @@ d_internal_log_scope_of(
     return D_OPTION_ENV_GLOBAL;
 }
 
-static void
+static
+void
 d_internal_log_lock(void);
 
-static void
+static
+void
 d_internal_log_unlock(void);
 
 /**
@@ -1038,7 +1049,8 @@ d_internal_log_unlock(void);
  * Settings are written before the program's threads start, and d_log_init
  * makes the cache, so threads then only read.
  */
-static void
+static
+void
 d_internal_log_refresh(void)
 {
 #if D_INTERNAL_LOG_OPTIONS
@@ -1111,7 +1123,8 @@ d_internal_log_refresh(void)
  *
  * Two keys under one name would write one attribute twice.
  */
-static int
+static
+int
 d_internal_log_names_bad(
     const struct dj_log_module* _module
 )
@@ -1431,7 +1444,8 @@ d_log_settings(
  * CLOCK_REALTIME there for its own d_clock_gettime, and the Microsoft runtime
  * has no clock_gettime.
  */
-static uint64_t
+static
+uint64_t
 d_internal_log_now(
     void* _context
 )
@@ -1470,7 +1484,8 @@ d_internal_log_now(
  *
  * @return the time, in nanoseconds since 1970.
  */
-static uint64_t
+static
+uint64_t
 d_internal_log_clock_now(void)
 {
     return (d_internal_log.clock != NULL)
@@ -1485,7 +1500,8 @@ d_internal_log_clock_now(void)
  * Two threads that log first at the same moment make one lock between them. It
  * lasts as long as the program.
  */
-static void
+static
+void
 d_internal_log_lock_make(void)
 {
     d_internal_log.lock_ready = (d_mutex_init(&d_internal_log.lock) == 0)
@@ -1501,7 +1517,8 @@ d_internal_log_lock_make(void)
  * The lock is made on first use; where it could not be made, records are
  * written without it.
  */
-static void
+static
+void
 d_internal_log_lock(void)
 {
 #if D_CFG_LOG_THREADSAFE
@@ -1520,7 +1537,8 @@ d_internal_log_lock(void)
 /**
  * @brief Lets go of the lock d_internal_log_lock took.
  */
-static void
+static
+void
 d_internal_log_unlock(void)
 {
 #if D_CFG_LOG_THREADSAFE
@@ -1536,7 +1554,8 @@ d_internal_log_unlock(void)
 /**
  * @brief Closes the log's own stream: flushed, and a file it opened closed.
  */
-static void
+static
+void
 d_internal_log_close_own(void)
 {
     if (d_internal_log.own_open != 0)
@@ -1564,7 +1583,8 @@ d_internal_log_close_own(void)
  *
  * @return 0; -1 when a file could not be opened, which leaves standard error.
  */
-static int
+static
+int
 d_internal_log_open_own(void)
 {
     const char* destination = "stderr";
@@ -1627,7 +1647,8 @@ d_internal_log_open_own(void)
  *
  * @return the stream; null for none.
  */
-static struct dj_ostream*
+static
+struct dj_ostream*
 d_internal_log_stream(void)
 {
     if (d_internal_log.program_os != NULL)
@@ -1651,7 +1672,8 @@ d_internal_log_stream(void)
  * @return the writer; null where the build leaves that format out
  *         (D_CFG_LOG_FORMATS).
  */
-static const struct dj_log_writer*
+static
+const struct dj_log_writer*
 d_internal_log_writer(
     uint32_t _format
 )
@@ -1672,7 +1694,8 @@ d_internal_log_writer(
  * The names are copied into the log's own storage, since the djin's text may
  * move.
  */
-static void
+static
+void
 d_internal_log_levels_from_text(void)
 {
 #if (D_CFG_LOG_LEVELS >= 3) && D_INTERNAL_LOG_OPTIONS
@@ -1830,7 +1853,8 @@ d_log_failures(void)
  * @param[in] _code  the code.
  * @return the slot.
  */
-static const struct dj_internal_log_cache*
+static
+const struct dj_internal_log_cache*
 d_internal_log_cache_of(
     const struct dj_log_code* _code
 )
@@ -1992,7 +2016,8 @@ struct dj_internal_log_fields
  * @param[out] _start  where the name starts.
  * @return its length; 0 when there is none.
  */
-static size_t
+static
+size_t
 d_internal_log_name_at(
     const char*  _names,
     uint32_t     _index,
@@ -2050,7 +2075,8 @@ d_internal_log_name_at(
  * @param[in] _size     its length.
  * @return the place, from 0; -1 for a name the list lacks.
  */
-static int32_t
+static
+int32_t
 d_internal_log_lookup(
     void*       _context,
     const char* _name,
@@ -2089,7 +2115,8 @@ d_internal_log_lookup(
  * @param[out] _value    the value; none for a fact the record lacks.
  * @return 1: every field resolves, to none where the record lacks its fact.
  */
-static int32_t
+static
+int32_t
 d_internal_log_resolve(
     void*                    _context,
     uint32_t                 _field,
@@ -2139,7 +2166,8 @@ d_internal_log_resolve(
  * Text too long is cut where a character starts; a template that does not
  * compile is written as it is.
  */
-static size_t
+static
+size_t
 d_internal_log_body(
     const struct dj_log_record* _record,
     char*                       _body,
@@ -2301,7 +2329,8 @@ d_log_module_check(
  * snprintf and strtod read one decimal point, the locale's, so the text
  * between them reads back as written.
  */
-static void
+static
+void
 d_internal_log_round_reals(
     struct dj_desc_collect_state* _facts,
     uint32_t                      _digits
@@ -2345,7 +2374,8 @@ d_internal_log_round_reals(
  * @return D_OSTREAM_UTF8_*: the setting's choice; else the stream's; else the
  *         build's (the log's decision 52).
  */
-static int32_t
+static
+int32_t
 d_internal_log_utf8(
     const struct dj_log_settings* _settings,
     const struct dj_ostream*      _os
@@ -2384,7 +2414,8 @@ d_internal_log_utf8(
  * The record is written first to a stream that only counts and refuses, so a
  * refusal fails that stream and not the log's.
  */
-static int
+static
+int
 d_internal_log_refused(
     const struct dj_log_writer* _writer,
     const struct dj_log_entry*  _entry
@@ -2423,7 +2454,8 @@ d_internal_log_refused(
  * is not written at all, so the stream can take the next; a program's writer
  * meets the stream's rule (d_log_set_writer).
  */
-static int
+static
+int
 d_internal_log_write(
     struct dj_ostream*          _os,
     const struct dj_log_writer* _writer,

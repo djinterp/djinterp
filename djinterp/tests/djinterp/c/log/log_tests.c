@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/c/log/log_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./log_tests.h"  // corresponding header
 
@@ -150,7 +150,8 @@ D_LOG_CODES_DEFINE_NAMED(tnamed,
  * @param[in] _context  unused.
  * @return the fixed time, in nanoseconds since 1970.
  */
-static uint64_t
+static
+uint64_t
 d_tests_log_clock(
     void* _context
 )
@@ -166,7 +167,8 @@ d_tests_log_clock(
  * @param[in,out] _context  the readings so far, an unsigned, counted.
  * @return the time, a second past the last reading's.
  */
-static uint64_t
+static
+uint64_t
 d_tests_log_step(
     void* _context
 )
@@ -193,7 +195,8 @@ static struct dj_tests_log_out d_tests_log_out;
  * @brief Puts the log back to its defaults: every setting unbound, the fixed
  *        clock, and an empty destination.
  */
-static void
+static
+void
 d_tests_log_reset(void)
 {
     if (d_log_djin() != NULL)
@@ -221,7 +224,8 @@ d_tests_log_reset(void)
  * @param[in] _statement  the binding, as "name=value".
  * @return 1 when bound, 0 otherwise or where the log has no djin.
  */
-static int
+static
+int
 d_tests_log_put(
     const char* _statement
 )
@@ -238,7 +242,8 @@ d_tests_log_put(
  * @param[in] _expected  the text expected.
  * @return 1 when it is, 0 otherwise.
  */
-static int
+static
+int
 d_tests_log_is(
     const char* _expected
 )
@@ -265,7 +270,8 @@ d_tests_log_is(
  * @param[in,out] _sink    the sink.
  * @return 0.
  */
-static int
+static
+int
 d_tests_log_nested(
     const void*          _object,
     struct dj_desc_sink* _sink
@@ -304,7 +310,8 @@ d_tests_log_nested(
  *
  * @param[in] _code  the code.
  */
-static void
+static
+void
 d_tests_log_peer_of(
     const struct dj_log_code* _code
 )
@@ -340,7 +347,8 @@ d_tests_log_peer_of(
 /**
  * @brief Writes t.net's connect_timeout, as d_tests_log_peer_of writes it.
  */
-static void
+static
+void
 d_tests_log_peer_record(void)
 {
     d_tests_log_peer_of(&d_log_code_tnet_connect_timeout);
@@ -355,7 +363,8 @@ d_tests_log_peer_record(void)
  * @param[in] _part  the text.
  * @return 1 when it does, 0 otherwise.
  */
-static int
+static
+int
 d_tests_log_has(
     const char* _part
 )
@@ -383,7 +392,8 @@ d_tests_log_has(
  * @param[in] _expected  OpenTelemetry's name expected; null expects none.
  * @return 1 when it does, 0 otherwise.
  */
-static int
+static
+int
 d_tests_log_named_is(
     const struct dj_log_module* _module,
     const char*                 _key,
@@ -443,7 +453,8 @@ d_tests_log_any_build
     and D_CFG_LOG_LEVEL_MIN, or always without levels, never without a log
   - a record wanted is written, and one not wanted is not
 */
-static void
+static
+void
 d_tests_log_any_build(
     struct dj_test_suite* _suite
 )
@@ -487,7 +498,8 @@ d_tests_log_levels
   - the name a severity is written with: its level's, or the nearest below
   - adding a level at run time, where the registry is built
 */
-static void
+static
+void
 d_tests_log_levels(
     struct dj_test_suite* _suite
 )
@@ -563,7 +575,8 @@ d_tests_log_codes
   - the tables of the modules below the log register, and again, none
     refused
 */
-static void
+static
+void
 d_tests_log_codes(
     struct dj_test_suite* _suite
 )
@@ -633,7 +646,8 @@ d_tests_log_threshold
   - log.grade_<grade> changes a grade's level
   - a record not wanted is not written
 */
-static void
+static
+void
 d_tests_log_threshold(
     struct dj_test_suite* _suite
 )
@@ -700,7 +714,8 @@ d_tests_log_text
   - a template's conditional, and a fact it names that is missing
   - a nested fact dotted; the code by number and both
 */
-static void
+static
+void
 d_tests_log_text(
     struct dj_test_suite* _suite
 )
@@ -772,7 +787,8 @@ d_tests_log_classes
   - every class has a name of its own, dotted but for "none", and a
     number past the vocabulary is written "?"
 */
-static void
+static
+void
 d_tests_log_classes(
     struct dj_test_suite* _suite
 )
@@ -839,7 +855,8 @@ d_tests_log_signed
   - the classes ruled on 11-17 by their names
   - log.real_digits rounds a real fact before every writer, and leaves NaN
 */
-static void
+static
+void
 d_tests_log_signed(
     struct dj_test_suite* _suite
 )
@@ -930,7 +947,8 @@ d_tests_log_json
   - integers as strings (log.json_integers), non-finite reals as strings
     (log.json_nonfinite), the resource (log.resource)
 */
-static void
+static
+void
 d_tests_log_json(
     struct dj_test_suite* _suite
 )
@@ -1026,7 +1044,8 @@ d_tests_log_json_utf8
   - stream, the default: the stream's own choice, replace or refuse, the
     same way; a refusal leaves the stream as it was
 */
-static void
+static
+void
 d_tests_log_json_utf8(
     struct dj_test_suite* _suite
 )
@@ -1157,7 +1176,8 @@ d_tests_log_otlp
     OpenTelemetry (log.otlp_names=scoped, the default); the facts within
     the nested one under their keys
 */
-static void
+static
+void
 d_tests_log_otlp(
     struct dj_test_suite* _suite
 )
@@ -1218,7 +1238,8 @@ d_tests_log_otlp_names
   - JSON lines keep the keys
   - the djin declares each of its D_LOG_VARS variables
 */
-static void
+static
+void
 d_tests_log_otlp_names(
     struct dj_test_suite* _suite
 )
@@ -1390,7 +1411,8 @@ d_tests_log_caps
   - past log.depth_max a describer's levels are refused
   - a body past D_CFG_LOG_BODY_MAX is cut where a character starts
 */
-static void
+static
+void
 d_tests_log_caps(
     struct dj_test_suite* _suite
 )
@@ -1479,7 +1501,8 @@ struct dj_tests_log_seen
  * @param[in]     _entry    the record.
  * @return 0.
  */
-static int
+static
+int
 d_tests_log_writer_record(
     void*                      _context,
     struct dj_ostream*         _os,
@@ -1513,7 +1536,8 @@ d_tests_log_programs
   - a file: records appended, whole lines
   - a stream that failed counts the record as a failure
 */
-static void
+static
+void
 d_tests_log_programs(
     struct dj_test_suite* _suite
 )
@@ -1640,7 +1664,8 @@ d_tests_log_times
     and at a year's last second
   - local time with its offset, in a zone of a known offset
 */
-static void
+static
+void
 d_tests_log_times(
     struct dj_test_suite* _suite
 )
@@ -1756,7 +1781,8 @@ d_tests_log_held
   - a held record's time is when it opened; its observed time, when it was
     written, where log.observed_time is on
 */
-static void
+static
+void
 d_tests_log_held(
     struct dj_test_suite* _suite
 )
@@ -1825,7 +1851,8 @@ d_tests_log_checked
   - a template with a block unclosed fails, named
   - with templates not built, every module passes
 */
-static void
+static
+void
 d_tests_log_checked(
     struct dj_test_suite* _suite
 )
@@ -1884,7 +1911,8 @@ d_tests_log_checked(
  * @param[in] _module  the table.
  * @return 1 when they do, 0 otherwise.
  */
-static int
+static
+int
 d_tests_log_below_compiles(
     const struct dj_log_module* _module
 )
@@ -1920,7 +1948,8 @@ d_tests_log_below
     archive's are dj_pack_status's, the formal and the mechanical alike,
     each table in its own words for the same status
 */
-static void
+static
+void
 d_tests_log_below(
     struct dj_test_suite* _suite
 )
