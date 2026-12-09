@@ -169,13 +169,22 @@ d_internal_tls_out_args_ok(
                (_capacity == 0) ) );
 }
 
-/*
-d_internal_tls_out_check
-  Applies the tail of the two-call protocol once the exact size is known:
-record it, then decide between measure, too-small, and produce. Every producer
-reaches its byte-writing step only through here, so none can write past a
-buffer. _reserve counts bytes needed beyond _size, such as a NUL.
-*/
+/**
+ * @brief Applies the tail of the two-call protocol once the exact size is
+ *        known.
+ *
+ * @param[in]  _out       the caller's buffer, NULL to measure.
+ * @param[in]  _capacity  its room.
+ * @param[in]  _size      the exact size.
+ * @param[in]  _reserve   the bytes needed beyond it, such as a NUL.
+ * @param[out] _out_size  takes the size.
+ * @return D_TLS_OK to measure or to produce, or D_TLS_ERROR_BUFFER_TOO_SMALL.
+ *
+ * Applies the tail of the two-call protocol once the exact size is known:
+ * record it, then decide between measure, too-small, and produce. Every
+ * producer reaches its byte-writing step only through here, so none can write
+ * past a buffer. _reserve counts bytes needed beyond _size, such as a NUL.
+ */
 static
 enum dj_tls_error
 d_internal_tls_out_check(
@@ -1856,11 +1865,16 @@ d_tls_alpn_select(
 // 8.  SNIFFING
 //==============================================================================
 
-/*
-d_internal_tls_sniff_ssl2
-  The SSL 2.0 form: a two-byte length with its top bit set, message type 1
-(CLIENT-HELLO), then a version of 0x0002 or 0x03xx.
-*/
+/**
+ * @brief Judges a peer's first bytes as SSL 2.0's CLIENT-HELLO form.
+ *
+ * @param[in] _data  the bytes.
+ * @param[in] _size  how many.
+ * @return D_TLS_SNIFF_SSL2, D_TLS_SNIFF_NEED_MORE, or D_TLS_SNIFF_NOT_TLS.
+ *
+ * The SSL 2.0 form: a two-byte length with its top bit set, message type 1
+ * (CLIENT-HELLO), then a version of 0x0002 or 0x03xx.
+ */
 static
 enum dj_tls_sniff_result
 d_internal_tls_sniff_ssl2(
@@ -2489,12 +2503,18 @@ d_internal_tls_cipher_ok(
     return true;
 }
 
-/*
-d_internal_tls_versions_ok
-  The version rules of d_tls_config_validate. SSL 3.0 is UNSUPPORTED wherever
-it appears; so is a legacy minimum, unless the build allows one. A zero or
-unknown minimum, or a maximum below it, is CONFIG.
-*/
+/**
+ * @brief Applies d_tls_config_validate's version rules.
+ *
+ * @param[in] _config  the configuration.
+ * @return D_TLS_OK; D_TLS_ERROR_INSECURE for SSL 3.0 anywhere, or a legacy
+ *         minimum the build does not allow; or D_TLS_ERROR_CONFIG for a zero or
+ *         unknown minimum, or a maximum below it.
+ *
+ * The version rules of d_tls_config_validate. SSL 3.0 is UNSUPPORTED wherever
+ * it appears; so is a legacy minimum, unless the build allows one. A zero or
+ * unknown minimum, or a maximum below it, is CONFIG.
+ */
 static
 enum dj_tls_error
 d_internal_tls_versions_ok(
@@ -2815,15 +2835,21 @@ d_tls_config_plan(
 // 13. CONTEXTS
 //==============================================================================
 
-/*
-d_internal_tls_engine_status
-  Holds an engine to its contract. OK, the known formal statuses,
-OUT_OF_MEMORY, and BACKEND pass as they are; so do WANT_READ and
-CLOSED where the operation may return them. Anything else -
-WOULD_BLOCK and TRANSPORT above all, which only a transport may report
--- becomes BACKEND, so a misbehaving engine can neither make the kernel
-retry forever nor pass itself off as the network.
-*/
+/**
+ * @brief Holds an engine's status to its contract.
+ *
+ * @param[in] _status     the engine's status.
+ * @param[in] _may_want   whether the operation may return WANT_READ.
+ * @param[in] _may_close  whether it may return CLOSED.
+ * @return `_status` when the contract allows it, else D_TLS_ERROR_BACKEND.
+ *
+ * Holds an engine to its contract. OK, the known formal statuses,
+ * OUT_OF_MEMORY, and BACKEND pass as they are; so do WANT_READ and CLOSED where
+ * the operation may return them. Anything else - WOULD_BLOCK and TRANSPORT
+ * above all, which only a transport may report - becomes BACKEND, so a
+ * misbehaving engine can neither make the kernel retry forever nor pass itself
+ * off as the network.
+ */
 static
 enum dj_tls_error
 d_internal_tls_engine_status(
@@ -2873,13 +2899,21 @@ d_internal_tls_engine_complete(
              (_engine->describe != NULL) );
 }
 
-/*
-d_internal_tls_fit_engine
-  Reconciles a plan with what the engine declares it can do. A maximum version
-is a ceiling, so it drops to the engine's newest; a minimum is a requirement,
-so it does not. Everything else the configuration needs and the engine lacks
-is refused here, before a handshake could quietly do less than was asked.
-*/
+/**
+ * @brief Reconciles a plan with what the engine declares it can do.
+ *
+ * @param[in]     _config  the configuration.
+ * @param[in]     _engine  the engine.
+ * @param[in,out] _plan    the plan; its maximum version drops to the engine's
+ *                         newest.
+ * @return D_TLS_OK, or D_TLS_ERROR_UNSUPPORTED for anything the configuration
+ *         needs and the engine lacks.
+ *
+ * Reconciles a plan with what the engine declares it can do. A maximum version
+ * is a ceiling, so it drops to the engine's newest; a minimum is a requirement,
+ * so it does not. Everything else the configuration needs and the engine lacks
+ * is refused here, before a handshake could quietly do less than was asked.
+ */
 static
 enum dj_tls_error
 d_internal_tls_fit_engine(
@@ -3077,12 +3111,15 @@ d_internal_tls_session_ok(
              (_session->context->engine != NULL) );
 }
 
-/*
-d_internal_tls_session_clear
-  Empties a session record, stage included, and points its base back at the
-view's table, so a session cleared by a failed init or by destroy is still
-a connection - a closed one.
-*/
+/**
+ * @brief Empties a session record, leaving it a closed connection.
+ *
+ * @param[in,out] _session  the session.
+ *
+ * Empties a session record, stage included, and points its base back at the
+ * view's table, so a session cleared by a failed init or by destroy is still a
+ * connection - a closed one.
+ */
 static
 void
 d_internal_tls_session_clear(
@@ -3098,11 +3135,14 @@ d_internal_tls_session_clear(
     return;
 }
 
-/*
-d_internal_tls_info_reset
-  What is known before anything is negotiated: no version, no alerts, and a
-peer not yet authenticated.
-*/
+/**
+ * @brief Resets what is known before anything is negotiated.
+ *
+ * @param[out] _info  the info.
+ *
+ * What is known before anything is negotiated: no version, no alerts, and a
+ * peer not yet authenticated.
+ */
 static
 void
 d_internal_tls_info_reset(
@@ -3163,10 +3203,15 @@ d_internal_tls_capture(
     return;
 }
 
-/*
-d_internal_tls_fail
-  Ends a session. The failure is recorded, and every later call repeats it.
-*/
+/**
+ * @brief Ends a session; every later call repeats the failure.
+ *
+ * @param[in,out] _session  the session; failed after.
+ * @param[in]     _status   the failure.
+ * @return `_status`.
+ *
+ * Ends a session. The failure is recorded, and every later call repeats it.
+ */
 static
 enum dj_tls_error
 d_internal_tls_fail(
@@ -3181,12 +3226,17 @@ d_internal_tls_fail(
     return _status;
 }
 
-/*
-d_internal_tls_lost
-  What a transport's failed write means to a session: a peer that has gone
--- the stream closed, reset, or aborted - no longer reads, which is CLOSED;
-anything else is a broken transport.
-*/
+/**
+ * @brief What a transport's failed write means to a session.
+ *
+ * @param[in] _error  the transport's error.
+ * @return D_TLS_ERROR_CLOSED for a peer that has gone; D_TLS_ERROR_TRANSPORT
+ *         for anything else.
+ *
+ * What a transport's failed write means to a session: a peer that has gone -
+ * the stream closed, reset, or aborted - no longer reads, which is CLOSED;
+ * anything else is a broken transport.
+ */
 static
 enum dj_tls_error
 d_internal_tls_lost(
@@ -3200,16 +3250,23 @@ d_internal_tls_lost(
            : D_TLS_ERROR_TRANSPORT;
 }
 
-/*
-d_internal_tls_flush
-  Moves ciphertext from the engine to the transport through the stage, until
-the engine has nothing left or the transport stops taking bytes. The stage is
-refilled only once empty, so bytes leave in the order the engine produced
-them however the transport splits its writes; what a write took counts
-before what it reported. Returns the transport's WOULD_BLOCK (noting that
-the session waits to write) or a departed peer's CLOSED, for the caller to
-judge, and any other trouble as TRANSPORT or BACKEND.
-*/
+/**
+ * @brief Moves ciphertext from the engine to the transport through the stage.
+ *
+ * @param[in,out] _session  the session.
+ * @return D_TLS_OK once the engine has nothing left; D_TLS_ERROR_WOULD_BLOCK,
+ *         the session noted as waiting to write, or D_TLS_ERROR_CLOSED for a
+ *         departed peer, for the caller to judge; or D_TLS_ERROR_TRANSPORT or
+ *         D_TLS_ERROR_BACKEND.
+ *
+ * Moves ciphertext from the engine to the transport through the stage, until
+ * the engine has nothing left or the transport stops taking bytes. The stage is
+ * refilled only once empty, so bytes leave in the order the engine produced
+ * them however the transport splits its writes; what a write took counts before
+ * what it reported. Returns the transport's WOULD_BLOCK (noting that the
+ * session waits to write) or a departed peer's CLOSED, for the caller to judge,
+ * and any other trouble as TRANSPORT or BACKEND.
+ */
 static
 enum dj_tls_error
 d_internal_tls_flush(
@@ -3281,12 +3338,18 @@ d_internal_tls_flush(
     }
 }
 
-/*
-d_internal_tls_sniff_input
-  Collects the peer's first bytes, up to a record header's worth, and judges
-them. Once they are judged TLS the session stops looking; NOT_TLS ends it
-before the engine has parsed a byte of whatever the peer is speaking.
-*/
+/**
+ * @brief Collects the peer's first bytes, and judges them.
+ *
+ * @param[in,out] _session  the session.
+ * @param[in]     _data     the bytes that arrived.
+ * @param[in]     _size     how many.
+ * @return D_TLS_OK, or D_TLS_ERROR_NOT_TLS.
+ *
+ * Collects the peer's first bytes, up to a record header's worth, and judges
+ * them. Once they are judged TLS the session stops looking; NOT_TLS ends it
+ * before the engine has parsed a byte of whatever the peer is speaking.
+ */
 static
 enum dj_tls_error
 d_internal_tls_sniff_input(
@@ -3326,15 +3389,23 @@ d_internal_tls_sniff_input(
     return D_TLS_OK;
 }
 
-/*
-d_internal_tls_pull
-  One transport read, sniffed if the session is still judging its peer, then
-fed to the engine whole. Bytes that arrived are taken whatever the read
-reported with them: a transport that failed after them says so again on the
-next read. With no bytes, returns the transport's WOULD_BLOCK (noting that
-the session waits to read), the end of its stream as CLOSED, for the caller
-to judge, or a failure as TRANSPORT.
-*/
+/**
+ * @brief Reads the transport once, sniffs the bytes while the peer is being
+ *        judged, and feeds them to the engine.
+ *
+ * @param[in,out] _session  the session.
+ * @return D_TLS_OK when bytes arrived; D_TLS_ERROR_WOULD_BLOCK, the session
+ *         noted as waiting to read, or D_TLS_ERROR_CLOSED at the stream's end,
+ *         for the caller to judge; D_TLS_ERROR_TRANSPORT; or the sniff's or the
+ *         engine's error.
+ *
+ * One transport read, sniffed if the session is still judging its peer, then
+ * fed to the engine whole. Bytes that arrived are taken whatever the read
+ * reported with them: a transport that failed after them says so again on the
+ * next read. With no bytes, returns the transport's WOULD_BLOCK (noting that
+ * the session waits to read), the end of its stream as CLOSED, for the caller
+ * to judge, or a failure as TRANSPORT.
+ */
 static
 enum dj_tls_error
 d_internal_tls_pull(
@@ -3389,12 +3460,17 @@ d_internal_tls_pull(
                false);
 }
 
-/*
-d_internal_tls_await
-  An engine step answered WANT_READ. Whatever the step produced goes out first
--- the peer may be waiting on exactly that - and only then is the transport
-read. OK means the step may be retried.
-*/
+/**
+ * @brief Answers an engine step's WANT_READ: flushes, then reads.
+ *
+ * @param[in,out] _session  the session.
+ * @return D_TLS_OK when the step may be retried, or the flush's or the pull's
+ *         status.
+ *
+ * An engine step answered WANT_READ. Whatever the step produced goes out first
+ * - the peer may be waiting on exactly that - and only then is the transport
+ * read. OK means the step may be retried.
+ */
 static
 enum dj_tls_error
 d_internal_tls_await(
@@ -3411,14 +3487,21 @@ d_internal_tls_await(
     return d_internal_tls_pull(_session);
 }
 
-/*
-d_internal_tls_io_failure
-  Judges what flush, pull, or await returned. WOULD_BLOCK is not a failure:
-the caller retries later. A transport that ends, in either direction, before
-the TLS stream has is TRUNCATED - never CLOSED, which is
-reserved for close_notify, so truncation cannot pass for a clean end.
-Everything else fails the session as it is.
-*/
+/**
+ * @brief Judges what a flush, a pull or an await returned.
+ *
+ * @param[in,out] _session  the session.
+ * @param[in]     _status   what it returned.
+ * @return D_TLS_ERROR_WOULD_BLOCK, which is no failure; D_TLS_ERROR_TRUNCATED,
+ *         failing the session, for a transport that ended before the TLS
+ *         stream; or `_status`, failing it.
+ *
+ * Judges what flush, pull, or await returned. WOULD_BLOCK is not a failure: the
+ * caller retries later. A transport that ends, in either direction, before the
+ * TLS stream has is TRUNCATED - never CLOSED, which is reserved for
+ * close_notify, so truncation cannot pass for a clean end. Everything else
+ * fails the session as it is.
+ */
 static
 enum dj_tls_error
 d_internal_tls_io_failure(
@@ -3441,11 +3524,17 @@ d_internal_tls_io_failure(
                                _status);
 }
 
-/*
-d_internal_tls_fail_engine
-  An engine step failed. Its info is captured for the caller, the alert it
-queued is sent if the transport takes it at once, and the session fails.
-*/
+/**
+ * @brief Fails the session on a failed engine step, sending the alert it queued
+ *        if the transport takes it at once.
+ *
+ * @param[in,out] _session  the session.
+ * @param[in]     _status   the step's failure.
+ * @return `_status`.
+ *
+ * An engine step failed. Its info is captured for the caller, the alert it
+ * queued is sent if the transport takes it at once, and the session fails.
+ */
 static
 enum dj_tls_error
 d_internal_tls_fail_engine(
@@ -3603,14 +3692,19 @@ d_internal_tls_peer_verdict(
     return verify;
 }
 
-/*
-d_internal_tls_check_peer
-  The kernel's checks on a finished engine handshake, run while its last
-flight is still inside the engine. The engine enforced the plan within the
-handshake; these confirm the outcome, and add the checks the kernel makes for
-every engine alike. The verification result is settled here, and a failure
-is VERIFY with the flags saying why.
-*/
+/**
+ * @brief Runs the kernel's checks on a finished engine handshake.
+ *
+ * @param[in,out] _session  the session.
+ * @return D_TLS_OK; D_TLS_ERROR_VERIFY, with the flags saying why; or
+ *         D_TLS_ERROR_HANDSHAKE for an outcome outside the plan.
+ *
+ * The kernel's checks on a finished engine handshake, run while its last flight
+ * is still inside the engine. The engine enforced the plan within the
+ * handshake; these confirm the outcome, and add the checks the kernel makes for
+ * every engine alike. The verification result is settled here, and a failure is
+ * VERIFY with the flags saying why.
+ */
 static
 enum dj_tls_error
 d_internal_tls_check_peer(
@@ -3672,14 +3766,19 @@ d_internal_tls_check_peer(
                                               : D_TLS_ERROR_VERIFY;
 }
 
-/*
-d_internal_tls_handshake_rounds
-  The engine's part of a handshake. Each round flushes what the engine queued,
-steps it, and, when it waits on the peer, flushes again and reads. Returns OK
-once the engine reports completion, which engine_done records; otherwise the
-transport's WOULD_BLOCK, for the caller to resume, or the failure that ended
-the session.
-*/
+/**
+ * @brief Runs the engine's part of a handshake.
+ *
+ * @param[in,out] _session  the session.
+ * @return D_TLS_OK once the engine completes; D_TLS_ERROR_WOULD_BLOCK, to
+ *         resume; or the failure, which fails the session.
+ *
+ * The engine's part of a handshake. Each round flushes what the engine queued,
+ * steps it, and, when it waits on the peer, flushes again and reads. Returns OK
+ * once the engine reports completion, which engine_done records; otherwise the
+ * transport's WOULD_BLOCK, for the caller to resume, or the failure that ended
+ * the session.
+ */
 static
 enum dj_tls_error
 d_internal_tls_handshake_rounds(
@@ -3736,14 +3835,20 @@ d_internal_tls_handshake_rounds(
     return D_TLS_OK;
 }
 
-/*
-d_internal_tls_handshake
-  Drives a handshake: the engine's rounds, then the kernel's checks, which run
-while the engine's last flight is still inside it, so a peer that fails them
-never receives it. The session is ESTABLISHED only once that flight is on the
-wire; engine_done and checked let a WOULD_BLOCK anywhere resume at the right
-step.
-*/
+/**
+ * @brief Drives a handshake: the engine's rounds, then the kernel's checks,
+ *        then the last flight.
+ *
+ * @param[in,out] _session  the session.
+ * @return D_TLS_OK once ESTABLISHED; D_TLS_ERROR_WOULD_BLOCK, to resume; or the
+ *         failure, which fails the session.
+ *
+ * Drives a handshake: the engine's rounds, then the kernel's checks, which run
+ * while the engine's last flight is still inside it, so a peer that fails them
+ * never receives it. The session is ESTABLISHED only once that flight is on the
+ * wire; engine_done and checked let a WOULD_BLOCK anywhere resume at the right
+ * step.
+ */
 static
 enum dj_tls_error
 d_internal_tls_handshake(
@@ -3790,12 +3895,21 @@ d_internal_tls_handshake(
     return D_TLS_OK;
 }
 
-/*
-d_internal_tls_read
-  The read pump of an established session. A WANT_READ may follow records
-the engine absorbed without yielding data - session tickets, key updates -
-so the loop runs until data, the peer's close_notify, or a failure.
-*/
+/**
+ * @brief Reads through an established session, until data, close_notify, or a
+ *        failure.
+ *
+ * @param[in,out] _session   the session.
+ * @param[out]    _buffer    where the plaintext goes.
+ * @param[in]     _capacity  its room.
+ * @param[out]    _out_read  how many came.
+ * @return D_TLS_OK; D_TLS_ERROR_CLOSED at the peer's close_notify;
+ *         D_TLS_ERROR_WOULD_BLOCK; or the failure, which fails the session.
+ *
+ * The read pump of an established session. A WANT_READ may follow records the
+ * engine absorbed without yielding data - session tickets, key updates - so the
+ * loop runs until data, the peer's close_notify, or a failure.
+ */
 static
 enum dj_tls_error
 d_internal_tls_read(
@@ -3872,12 +3986,20 @@ d_internal_tls_read(
     }
 }
 
-/*
-d_internal_tls_write
-  The write pump of an established session with nothing pending. Once the
-engine has taken data it is committed; a transport that then blocks delays
-its ciphertext but does not undo it.
-*/
+/**
+ * @brief Writes through an established session with nothing pending.
+ *
+ * @param[in,out] _session      the session.
+ * @param[in]     _data         the plaintext.
+ * @param[in]     _size         how many.
+ * @param[out]    _out_written  how many the engine took, committed.
+ * @return D_TLS_OK, the ciphertext perhaps delayed; D_TLS_ERROR_WOULD_BLOCK; or
+ *         the failure, which fails the session.
+ *
+ * The write pump of an established session with nothing pending. Once the
+ * engine has taken data it is committed; a transport that then blocks delays
+ * its ciphertext but does not undo it.
+ */
 static
 enum dj_tls_error
 d_internal_tls_write(
@@ -3947,12 +4069,21 @@ d_internal_tls_write(
     }
 }
 
-/*
-d_internal_tls_session_host
-  Validates the host for a session and copies it in without its trailing dot.
-A server names no host, and a client that checks names must name one; a host
-is an address literal or a valid name.
-*/
+/**
+ * @brief Validates the host for a session, and copies it in without its
+ *        trailing dot.
+ *
+ * @param[out] _session  takes the host.
+ * @param[in]  _context  the session's context.
+ * @param[in]  _host     the host.
+ * @return D_TLS_OK; D_TLS_ERROR_INVALID_ARGUMENT for a server that names one,
+ *         or a client checking names that names none; or D_TLS_ERROR_MALFORMED
+ *         for a host that is no address literal or valid name.
+ *
+ * Validates the host for a session and copies it in without its trailing dot. A
+ * server names no host, and a client that checks names must name one; a host is
+ * an address literal or a valid name.
+ */
 static
 enum dj_tls_error
 d_internal_tls_session_host(
@@ -4569,13 +4700,20 @@ d_tls_session_transport_error(
 // 15. SESSIONS AS CONNECTIONS
 //==============================================================================
 
-/*
-d_internal_tls_view_error
-  A session's failure in net.h's terms. Behind TRANSPORT stands the
-transport's own error, which the session kept; truncation is a stream that
-ended too soon; a closed session reads and writes as a closed connection;
-the rest map as d_tls_error_to_net maps them.
-*/
+/**
+ * @brief A session's failure, in net.h's terms.
+ *
+ * @param[in] _session  the session.
+ * @param[in] _status   the failure.
+ * @return the transport's own error behind TRANSPORT; D_NET_ERROR_CLOSED for a
+ *         closed session; else as d_tls_error_to_net maps it, truncation a
+ *         stream that ended too soon.
+ *
+ * A session's failure in net.h's terms. Behind TRANSPORT stands the transport's
+ * own error, which the session kept; truncation is a stream that ended too
+ * soon; a closed session reads and writes as a closed connection; the rest map
+ * as d_tls_error_to_net maps them.
+ */
 static
 enum dj_net_error
 d_internal_tls_view_error(
@@ -4599,11 +4737,19 @@ d_internal_tls_view_error(
     }
 }
 
-/*
-d_internal_tls_view_read
-  The peer's close_notify is the end of the stream, a count of 0 with no
-error, and d_tls_session_read repeats it on every read after.
-*/
+/**
+ * @brief Reads through the session: its view's read.
+ *
+ * @param[in,out] _connection  the view, a session's.
+ * @param[out]    _buffer      where the plaintext goes.
+ * @param[in]     _size        the most to read.
+ * @return the count read and D_NET_OK, none at the peer's close_notify; none
+ *         with D_NET_ERROR_CLOSED from a closed view; or none with the view's
+ *         error.
+ *
+ * The peer's close_notify is the end of the stream, a count of 0 with no error,
+ * and d_tls_session_read repeats it on every read after.
+ */
 static
 struct dj_net_io_result
 d_internal_tls_view_read(
@@ -4641,11 +4787,18 @@ d_internal_tls_view_read(
                                                           status));
 }
 
-/*
-d_internal_tls_view_write
-  One d_tls_session_write: at most a record's worth, which net.h's
-write_all loops over.
-*/
+/**
+ * @brief Writes at most a record's worth through the session: its view's write.
+ *
+ * @param[in,out] _connection  the view, a session's.
+ * @param[in]     _data        the plaintext.
+ * @param[in]     _size        how many.
+ * @return the count taken and D_NET_OK; none with D_NET_ERROR_CLOSED from a
+ *         closed view; or none with the view's error.
+ *
+ * One d_tls_session_write: at most a record's worth, which net.h's write_all
+ * loops over.
+ */
 static
 struct dj_net_io_result
 d_internal_tls_view_write(
@@ -4697,14 +4850,18 @@ d_internal_tls_view_is_open(
              (session->state != D_TLS_STATE_CLOSED) );
 }
 
-/*
-d_internal_tls_view_close
-  close_notify once, on an established session, as far as the transport
-takes it at once; then the view is closed, whatever the peer has said, and
-the transport with it when the session owns that. Closing again does
-nothing. The session's own state is left as it stands, for a caller that
-asks it why.
-*/
+/**
+ * @brief Sends close_notify once on an established session, then closes the
+ *        view: its view's close.
+ *
+ * @param[in,out] _connection  the view, a session's; the transport is closed
+ *                             too when the session owns it.
+ *
+ * close_notify once, on an established session, as far as the transport takes
+ * it at once; then the view is closed, whatever the peer has said, and the
+ * transport with it when the session owns that. Closing again does nothing. The
+ * session's own state is left as it stands, for a caller that asks it why.
+ */
 static
 void
 d_internal_tls_view_close(
@@ -4737,11 +4894,18 @@ d_internal_tls_view_close(
     return;
 }
 
-/*
-d_internal_tls_view_shutdown
-  WRITE and BOTH end the session's sending with close_notify; then the
-transport shuts the same direction down. The mode arrives validated.
-*/
+/**
+ * @brief Ends sending with close_notify, then shuts the transport's direction:
+ *        its view's shutdown.
+ *
+ * @param[in,out] _connection  the view, a session's.
+ * @param[in]     _mode        the direction or directions.
+ * @return D_NET_OK; D_NET_ERROR_CLOSED from a closed view; or the session's or
+ *         the transport's error.
+ *
+ * WRITE and BOTH end the session's sending with close_notify; then the
+ * transport shuts the same direction down. The mode arrives validated.
+ */
 static
 enum dj_net_error
 d_internal_tls_view_shutdown(

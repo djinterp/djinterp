@@ -53,14 +53,19 @@ D_STATIC_ASSERT(D_INTERNAL_STARTTLS_BUFFER_BYTES >= D_STARTTLS_BUFFER_MIN,
 #define D_INTERNAL_STARTTLS_LINE_STACK 512
 
 // session internals
-/*
-d_starttls_internal_fail
-  File-local, so its contract lives here: moves the session to
-D_STARTTLS_STATE_FAILED and returns `_status`, so each fatal path is a single
-return at its call site. Errors that leave the stream where it was -
-INVALID_ARGUMENT, STATE, an orderly CLOSED, a refused send - never come
-through here.
-*/
+/**
+ * @brief Fails the session, and returns the status.
+ *
+ * @param[in,out] _session  the session; D_STARTTLS_STATE_FAILED after.
+ * @param[in]     _status   the fatal status.
+ * @return `_status`.
+ *
+ * File-local, so its contract lives here: moves the session to
+ * D_STARTTLS_STATE_FAILED and returns `_status`, so each fatal path is a single
+ * return at its call site. Errors that leave the stream where it was -
+ * INVALID_ARGUMENT, STATE, an orderly CLOSED, a refused send - never come
+ * through here.
+ */
 D_STATIC
 enum dj_starttls_error
 d_starttls_internal_fail(
@@ -73,11 +78,15 @@ d_starttls_internal_fail(
     return _status;
 }
 
-/*
-d_starttls_internal_require_open
-  File-local: D_STARTTLS_OK if the session can carry I/O - it is plaintext
-or secure - and D_STARTTLS_ERROR_STATE otherwise.
-*/
+/**
+ * @brief Says whether the session can carry I/O: plaintext, or secure.
+ *
+ * @param[in] _session  the session.
+ * @return D_STARTTLS_OK, or D_STARTTLS_ERROR_STATE.
+ *
+ * File-local: D_STARTTLS_OK if the session can carry I/O - it is plaintext or
+ * secure - and D_STARTTLS_ERROR_STATE otherwise.
+ */
 D_STATIC
 enum dj_starttls_error
 d_starttls_internal_require_open(
@@ -93,12 +102,18 @@ d_starttls_internal_require_open(
     return D_STARTTLS_ERROR_STATE;
 }
 
-/*
-d_starttls_internal_decline
-  File-local: the outcome when TLS will not happen in this session: `_status`,
-fatally, under REQUIRED, and D_STARTTLS_OK - staying in plaintext - under
-OPPORTUNISTIC.
-*/
+/**
+ * @brief The outcome when TLS will not happen in this session.
+ *
+ * @param[in,out] _session  the session.
+ * @param[in]     _status   why.
+ * @return `_status`, the session failed, under REQUIRED; D_STARTTLS_OK, staying
+ *         in plaintext, under OPPORTUNISTIC.
+ *
+ * File-local: the outcome when TLS will not happen in this session: `_status`,
+ * fatally, under REQUIRED, and D_STARTTLS_OK - staying in plaintext - under
+ * OPPORTUNISTIC.
+ */
 D_STATIC
 enum dj_starttls_error
 d_starttls_internal_decline(
@@ -115,11 +130,17 @@ d_starttls_internal_decline(
     return D_STARTTLS_OK;
 }
 
-/*
-d_starttls_internal_from_connection
-  File-local: what the plaintext connection reported, in this module's
-terms, with the connection's own error kept as the cause.
-*/
+/**
+ * @brief What the plaintext connection reported, in this module's terms.
+ *
+ * @param[in,out] _session  the session; keeps the connection's error as the
+ *                          cause.
+ * @param[in]     _error    the connection's error.
+ * @return the error, as d_starttls_error_from_net gives it.
+ *
+ * File-local: what the plaintext connection reported, in this module's terms,
+ * with the connection's own error kept as the cause.
+ */
 D_STATIC
 enum dj_starttls_error
 d_starttls_internal_from_connection(
@@ -132,16 +153,26 @@ d_starttls_internal_from_connection(
     return d_starttls_error_from_net(_error);
 }
 
-/*
-d_starttls_internal_tls_error
-  File-local: an TLS kernel status in this module's terms. During the
-handshake, whatever ends it but the peer's certificate is a handshake
-failure, a peer that hangs up included; after it, a connection that ends
-without close_notify is a truncation, and a record that breaks the protocol
-is PROTOCOL. A connection that fails beneath TLS is TRANSPORT, or TIMED_OUT
-when its deadline expired; and one that would block is TRANSPORT too, since
-every call here blocks. Engine failures are the handshake's, or TRANSPORT.
-*/
+/**
+ * @brief A TLS kernel status, in this module's terms.
+ *
+ * @param[in] _status     the kernel's status.
+ * @param[in] _handshake  whether the handshake is under way.
+ * @param[in] _cause      the connection's error beneath it.
+ * @return D_STARTTLS_OK; D_STARTTLS_ERROR_CLOSED; D_STARTTLS_ERROR_VERIFY;
+ *         D_STARTTLS_ERROR_HANDSHAKE for anything else that ends a handshake;
+ *         D_STARTTLS_ERROR_TRUNCATED or D_STARTTLS_ERROR_PROTOCOL after it; or
+ *         D_STARTTLS_ERROR_TRANSPORT, D_STARTTLS_ERROR_TIMED_OUT when the
+ *         deadline expired.
+ *
+ * File-local: an TLS kernel status in this module's terms. During the
+ * handshake, whatever ends it but the peer's certificate is a handshake
+ * failure, a peer that hangs up included; after it, a connection that ends
+ * without close_notify is a truncation, and a record that breaks the protocol
+ * is PROTOCOL. A connection that fails beneath TLS is TRANSPORT, or TIMED_OUT
+ * when its deadline expired; and one that would block is TRANSPORT too, since
+ * every call here blocks. Engine failures are the handshake's, or TRANSPORT.
+ */
 D_STATIC
 enum dj_starttls_error
 d_starttls_internal_tls_error(
@@ -240,12 +271,20 @@ d_starttls_internal_tls_detail(
     return d_tls_error_name(_status);
 }
 
-/*
-d_starttls_internal_tls_outcome
-  File-local: a TLS call's status in this module's terms. A failure keeps
-the connection's error as its cause, when the connection had one, and its
-description as the session's detail.
-*/
+/**
+ * @brief A TLS call's status, in this module's terms.
+ *
+ * @param[in,out] _session    the session; a failure keeps the connection's
+ *                            error as its cause, and its description as the
+ *                            detail.
+ * @param[in]     _status     the call's status.
+ * @param[in]     _handshake  whether it was the handshake.
+ * @return the status, as d_starttls_internal_tls_error gives it.
+ *
+ * File-local: a TLS call's status in this module's terms. A failure keeps the
+ * connection's error as its cause, when the connection had one, and its
+ * description as the session's detail.
+ */
 D_STATIC
 enum dj_starttls_error
 d_starttls_internal_tls_outcome(
@@ -280,12 +319,21 @@ d_starttls_internal_tls_outcome(
                                          cause);
 }
 
-/*
-d_starttls_internal_read_plain
-  File-local: one read from the plaintext connection. Bytes it delivers
-count whatever it reported with them; with none, the end of its stream is
-CLOSED, and a failure is its error in this module's terms.
-*/
+/**
+ * @brief Reads once from the plaintext connection.
+ *
+ * @param[in,out] _session   the session.
+ * @param[out]    _buffer    where the bytes go.
+ * @param[in]     _capacity  its room.
+ * @param[out]    _received  how many came.
+ * @return D_STARTTLS_OK when bytes came, whatever was reported with them;
+ *         D_STARTTLS_ERROR_CLOSED at the stream's end; or the connection's
+ *         error, in this module's terms.
+ *
+ * File-local: one read from the plaintext connection. Bytes it delivers count
+ * whatever it reported with them; with none, the end of its stream is CLOSED,
+ * and a failure is its error in this module's terms.
+ */
 D_STATIC
 enum dj_starttls_error
 d_starttls_internal_read_plain(
@@ -318,13 +366,23 @@ d_starttls_internal_read_plain(
                                                result.error);
 }
 
-/*
-d_starttls_internal_read
-  File-local: one read straight into `_buffer`, from the connection before
-the upgrade and through TLS after it. The end of the stream - or the peer's
-close_notify - is returned as an orderly CLOSED, for the caller to judge;
-any other failure is fatal.
-*/
+/**
+ * @brief Reads once, from the connection before the upgrade and through TLS
+ *        after it.
+ *
+ * @param[in,out] _session   the session.
+ * @param[out]    _buffer    where the bytes go.
+ * @param[in]     _capacity  its room.
+ * @param[out]    _received  how many came.
+ * @return D_STARTTLS_OK; D_STARTTLS_ERROR_CLOSED, orderly, at the stream's end
+ *         or the peer's close_notify; or another error, which fails the
+ *         session.
+ *
+ * File-local: one read straight into `_buffer`, from the connection before the
+ * upgrade and through TLS after it. The end of the stream - or the peer's
+ * close_notify - is returned as an orderly CLOSED, for the caller to judge; any
+ * other failure is fatal.
+ */
 D_STATIC
 enum dj_starttls_error
 d_starttls_internal_read(
@@ -368,12 +426,18 @@ d_starttls_internal_read(
                                     status);
 }
 
-/*
-d_starttls_internal_write_all
-  File-local: writes every byte, through TLS once the session is secure. Any
-failure is fatal: once part of a message has gone out, the peer's view of
-the stream no longer matches this side's.
-*/
+/**
+ * @brief Writes every byte, through TLS once the session is secure.
+ *
+ * @param[in,out] _session  the session.
+ * @param[in]     _data     the bytes.
+ * @param[in]     _size     how many.
+ * @return D_STARTTLS_OK, or an error, which fails the session.
+ *
+ * File-local: writes every byte, through TLS once the session is secure. Any
+ * failure is fatal: once part of a message has gone out, the peer's view of the
+ * stream no longer matches this side's.
+ */
 D_STATIC
 enum dj_starttls_error
 d_starttls_internal_write_all(
@@ -418,14 +482,19 @@ d_starttls_internal_write_all(
     return D_STARTTLS_OK;
 }
 
-/*
-d_starttls_internal_fill
-  File-local: reads once into the free room of the receive buffer, which
-moves the unread bytes to the front when they have reached its end. A
-buffer already full of unread bytes is D_STARTTLS_ERROR_LINE_TOO_LONG,
-returned without reading and without failing the session: whether that is
-fatal is the caller's decision.
-*/
+/**
+ * @brief Reads once into the receive buffer's free room.
+ *
+ * @param[in,out] _session  the session.
+ * @return D_STARTTLS_OK; D_STARTTLS_ERROR_LINE_TOO_LONG for a buffer already
+ *         full, without reading or failing the session; or the read's error.
+ *
+ * File-local: reads once into the free room of the receive buffer, which moves
+ * the unread bytes to the front when they have reached its end. A buffer
+ * already full of unread bytes is D_STARTTLS_ERROR_LINE_TOO_LONG, returned
+ * without reading and without failing the session: whether that is fatal is the
+ * caller's decision.
+ */
 D_STATIC
 enum dj_starttls_error
 d_starttls_internal_fill(
@@ -459,16 +528,25 @@ d_starttls_internal_fill(
     return status;
 }
 
-/*
-d_starttls_internal_take_line
-  File-local: hands the caller the line the line buffer found. A CR just
-before the LF belongs to the terminator; without one the LF stands alone,
-which strict_crlf rejects. A CR or NUL left inside the line is malformed in
-every line-oriented STARTTLS protocol, and is where two parsers come to
-disagree about where a line ends, so it is rejected whatever the setting.
-The terminator's first byte becomes the NUL, so the line needs no copy. A
-line refused is not consumed.
-*/
+/**
+ * @brief Hands the caller the line the line buffer found, terminated in place.
+ *
+ * @param[in,out] _session  the session.
+ * @param[in]     _line     the line found.
+ * @param[out]    _out      the line, terminated, in the receive buffer.
+ * @param[out]    _length   its length.
+ * @return D_STARTTLS_OK, or D_STARTTLS_ERROR_PROTOCOL, failing the session, for
+ *         a bare LF under strict_crlf, or a CR or NUL inside the line; a line
+ *         refused is not consumed.
+ *
+ * File-local: hands the caller the line the line buffer found. A CR just before
+ * the LF belongs to the terminator; without one the LF stands alone, which
+ * strict_crlf rejects. A CR or NUL left inside the line is malformed in every
+ * line-oriented STARTTLS protocol, and is where two parsers come to disagree
+ * about where a line ends, so it is rejected whatever the setting. The
+ * terminator's first byte becomes the NUL, so the line needs no copy. A line
+ * refused is not consumed.
+ */
 D_STATIC
 enum dj_starttls_error
 d_starttls_internal_take_line(
@@ -505,14 +583,22 @@ d_starttls_internal_take_line(
     return D_STARTTLS_OK;
 }
 
-/*
-d_starttls_internal_send_text_line
-  File-local: sends `_text` and a CRLF as one write, so the line is never
-split across TLS records. It refuses, sending nothing, a line that holds CR,
-LF, or NUL, and one longer than the session's own line limit - the limit
-the peer's lines are held to. A line that fits the stack scratch is
-assembled there; a longer one borrows the heap for the length of the call.
-*/
+/**
+ * @brief Sends a line and its CRLF as one write.
+ *
+ * @param[in,out] _session  the session.
+ * @param[in]     _text     the line.
+ * @param[in]     _length   its length.
+ * @return D_STARTTLS_OK; D_STARTTLS_ERROR_INVALID_ARGUMENT for a line holding
+ *         CR, LF or NUL, or D_STARTTLS_ERROR_LINE_TOO_LONG past the line limit,
+ *         nothing sent; D_STARTTLS_ERROR_OUT_OF_MEMORY; or the write's error.
+ *
+ * File-local: sends `_text` and a CRLF as one write, so the line is never split
+ * across TLS records. It refuses, sending nothing, a line that holds CR, LF, or
+ * NUL, and one longer than the session's own line limit - the limit the peer's
+ * lines are held to. A line that fits the stack scratch is assembled there; a
+ * longer one borrows the heap for the length of the call.
+ */
 D_STATIC
 enum dj_starttls_error
 d_starttls_internal_send_text_line(
@@ -566,13 +652,24 @@ d_starttls_internal_send_text_line(
     return status;
 }
 
-/*
-d_starttls_internal_send_long_line
-  File-local: sends a formatted line too long for d_starttls_send_linef's
-stack scratch, `_measured` characters as that first attempt counted them. It
-is held to the line limit before any memory is spent on it, then formatted
-again from `_arguments` into memory of exactly its size.
-*/
+/**
+ * @brief Sends a formatted line too long for d_starttls_send_linef's stack
+ *        scratch.
+ *
+ * @param[in,out] _session    the session.
+ * @param[in]     _measured   the line's length, as the first attempt counted
+ *                            it.
+ * @param[in]     _format     the format.
+ * @param[in]     _arguments  the format's arguments.
+ * @return D_STARTTLS_OK; D_STARTTLS_ERROR_LINE_TOO_LONG past the line limit,
+ *         before any memory is spent; D_STARTTLS_ERROR_OUT_OF_MEMORY; or the
+ *         send's error.
+ *
+ * File-local: sends a formatted line too long for d_starttls_send_linef's stack
+ * scratch, `_measured` characters as that first attempt counted them. It is
+ * held to the line limit before any memory is spent on it, then formatted again
+ * from `_arguments` into memory of exactly its size.
+ */
 D_STATIC
 enum dj_starttls_error
 d_starttls_internal_send_long_line(
@@ -640,13 +737,19 @@ d_starttls_internal_copy_string(
     return copy;
 }
 
-/*
-d_starttls_internal_check_context
-  File-local: validates the context of a session that may upgrade. It must be
-initialized, made for the session's own role, and - for a client whose
-context checks host names - come with a name to check against. That name
-comes from the caller, because the peer can never be trusted to supply it.
-*/
+/**
+ * @brief Validates the context of a session that may upgrade.
+ *
+ * @param[in] _options  the options.
+ * @return D_STARTTLS_OK; D_STARTTLS_ERROR_NO_BACKEND for a context not
+ *         initialized; or D_STARTTLS_ERROR_INVALID_ARGUMENT for one of the
+ *         other role, or a client's that checks names given no name.
+ *
+ * File-local: validates the context of a session that may upgrade. It must be
+ * initialized, made for the session's own role, and - for a client whose
+ * context checks host names - come with a name to check against. That name
+ * comes from the caller, because the peer can never be trusted to supply it.
+ */
 D_STATIC
 enum dj_starttls_error
 d_starttls_internal_check_context(
@@ -682,12 +785,18 @@ d_starttls_internal_check_context(
     return D_STARTTLS_OK;
 }
 
-/*
-d_starttls_internal_check_options
-  File-local: validates what d_starttls_init is given, before anything is
-allocated. The policy's valid range starts at 1, so options that were only
-zero-initialized fail here rather than being read as DISABLED.
-*/
+/**
+ * @brief Validates what d_starttls_init is given, before anything is allocated.
+ *
+ * @param[in] _options     the options.
+ * @param[in] _connection  the connection.
+ * @return D_STARTTLS_OK; D_STARTTLS_ERROR_INVALID_ARGUMENT, for
+ *         zero-initialized options too; or the context's error.
+ *
+ * File-local: validates what d_starttls_init is given, before anything is
+ * allocated. The policy's valid range starts at 1, so options that were only
+ * zero-initialized fail here rather than being read as DISABLED.
+ */
 D_STATIC
 enum dj_starttls_error
 d_starttls_internal_check_options(
@@ -719,12 +828,17 @@ d_starttls_internal_check_options(
     return d_starttls_internal_check_context(_options);
 }
 
-/*
-d_starttls_internal_drain
-  File-local: reads and drops `_count` bytes that the connection reported as
-waiting, so they can never be read as TLS data. The receive buffer is empty
-at this point and serves as the scratch space.
-*/
+/**
+ * @brief Reads and drops bytes the connection reported as waiting.
+ *
+ * @param[in,out] _session  the session.
+ * @param[in]     _count    how many.
+ * @return D_STARTTLS_OK, or the read's error.
+ *
+ * File-local: reads and drops `_count` bytes that the connection reported as
+ * waiting, so they can never be read as TLS data. The receive buffer is empty
+ * at this point and serves as the scratch space.
+ */
 D_STATIC
 enum dj_starttls_error
 d_starttls_internal_drain(
@@ -760,16 +874,22 @@ d_starttls_internal_drain(
     return D_STARTTLS_OK;
 }
 
-/*
-d_starttls_internal_check_leftover
-  File-local: the upgrade point's defense. A client has read exactly the
-peer's go-ahead, and a conforming server sends nothing more until the
-ClientHello, so any plaintext still waiting was appended by someone else.
-Bytes already in the receive buffer are checked on either side. Only a
-client asks the connection about bytes it has not read yet: by the time a
-server upgrades, the client may legitimately have sent its ClientHello.
-Waiting bytes are refused, or with reject_leftover off, dropped and counted.
-*/
+/**
+ * @brief Checks for plaintext waiting at the upgrade point.
+ *
+ * @param[in,out] _session  the session.
+ * @return D_STARTTLS_OK, waiting bytes dropped and counted when reject_leftover
+ *         is off; D_STARTTLS_ERROR_INJECTION when it is on; or the drain's
+ *         error.
+ *
+ * File-local: the upgrade point's defense. A client has read exactly the peer's
+ * go-ahead, and a conforming server sends nothing more until the ClientHello,
+ * so any plaintext still waiting was appended by someone else. Bytes already in
+ * the receive buffer are checked on either side. Only a client asks the
+ * connection about bytes it has not read yet: by the time a server upgrades,
+ * the client may legitimately have sent its ClientHello. Waiting bytes are
+ * refused, or with reject_leftover off, dropped and counted.
+ */
 D_STATIC
 enum dj_starttls_error
 d_starttls_internal_check_leftover(
@@ -807,15 +927,21 @@ d_starttls_internal_check_leftover(
                                            waiting);
 }
 
-/*
-d_starttls_internal_tls_start
-  File-local: the TLS session the upgrade runs, over the session's own
-connection, from its context; a client names the server it expects, and a
-server names none. The kernel validates the name, so one it cannot use is
-CONFIG, as is a session the engine would not make for any reason but a lack
-of memory: the upgrade's own arguments were sound, whatever the engine
-called its refusal.
-*/
+/**
+ * @brief Makes the TLS session the upgrade runs, over the session's connection.
+ *
+ * @param[in,out] _session  the session.
+ * @return D_STARTTLS_OK; D_STARTTLS_ERROR_OUT_OF_MEMORY; or
+ *         D_STARTTLS_ERROR_CONFIG for a name the kernel cannot use, or any
+ *         other refusal.
+ *
+ * File-local: the TLS session the upgrade runs, over the session's own
+ * connection, from its context; a client names the server it expects, and a
+ * server names none. The kernel validates the name, so one it cannot use is
+ * CONFIG, as is a session the engine would not make for any reason but a lack
+ * of memory: the upgrade's own arguments were sound, whatever the engine called
+ * its refusal.
+ */
 D_STATIC
 enum dj_starttls_error
 d_starttls_internal_tls_start(

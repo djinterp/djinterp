@@ -28,7 +28,7 @@
 * path:      /inc/djinterp/modules/net/cpp/client.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.17
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -98,9 +98,16 @@ concept connector = requires(Type&           _connector,
 //==============================================================================
 
 
-// connect
-//   function: connects to a host and port without building an endpoint by
-// hand, filling `_out` in place; returns the error it records.
+/**
+ * @brief Connects to a host and port without building an endpoint by hand.
+ *
+ * @param[in,out] _connector  the connector that opens it.
+ * @param[in]     _host       the host.
+ * @param[in]     _port       the port.
+ * @param[out]    _out        filled in place: the connection, or the error.
+ * @param[in]     _proto      the transport, TCP unless told.
+ * @return the error `_out` records, io_error::none on success.
+ */
 template<typename Connector>
 D_INTERNAL_NET_REQUIRES_CONNECTOR(Connector)
 io_error::value
@@ -119,8 +126,16 @@ connect(
 }
 
 #if (D_MOVE_ENABLED == 1)
-// connect
-//   function: the same, returning the result, which C++11 can move.
+/**
+ * @brief Connects to a host and port, returning the result, which C++11 can
+ *        move.
+ *
+ * @param[in,out] _connector  the connector that opens it.
+ * @param[in]     _host       the host.
+ * @param[in]     _port       the port.
+ * @param[in]     _proto      the transport, TCP unless told.
+ * @return the connection, or the error.
+ */
 template<typename Connector>
 D_INTERNAL_NET_REQUIRES_CONNECTOR(Connector)
 D_NODISCARD
@@ -259,11 +274,17 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// connect_with_retry
-//   function: connects to `_endpoint` using `_connector`, retrying transient
-// failures per `_policy` with exponential backoff, into `_out`: the first
-// success, or the last failure once attempts are exhausted or a
-// non-retryable error occurs. Returns the error `_out` records.
+/**
+ * @brief Connects, retrying transient failures with exponential backoff.
+ *
+ * @param[in,out] _connector  the connector that opens it.
+ * @param[in]     _endpoint   where to connect.
+ * @param[out]    _out        the first success, or the last failure once the
+ *                            attempts are spent or an error is not one to
+ *                            retry.
+ * @param[in]     _policy     the attempts and the backoff.
+ * @return the error `_out` records, io_error::none on success.
+ */
 template<typename Connector>
 D_INTERNAL_NET_REQUIRES_CONNECTOR(Connector)
 io_error::value
@@ -310,8 +331,15 @@ connect_with_retry(
 }
 
 #if (D_MOVE_ENABLED == 1)
-// connect_with_retry
-//   function: the same, returning the result, which C++11 can move.
+/**
+ * @brief Connects, retrying transient failures, and returns the result, which
+ *        C++11 can move.
+ *
+ * @param[in,out] _connector  the connector that opens it.
+ * @param[in]     _endpoint   where to connect.
+ * @param[in]     _policy     the attempts and the backoff.
+ * @return the connection, or the last failure.
+ */
 template<typename Connector>
 D_INTERNAL_NET_REQUIRES_CONNECTOR(Connector)
 D_NODISCARD
@@ -405,6 +433,13 @@ public:
     // connect (endpoint)
     //   function: connects to `_endpoint` using the default retry policy,
     // into `_out`.
+    /**
+     * @brief Connects to an endpoint under the default retry policy.
+     *
+     * @param[in]  _endpoint  where to connect.
+     * @param[out] _out       the connection, or the last failure.
+     * @return the error `_out` records, io_error::none on success.
+     */
     io_error::value connect(
         const endpoint& _endpoint,
         open_result&    _out
@@ -419,6 +454,15 @@ public:
     // connect (host / port)
     //   function: connects to a host and port using the default retry policy,
     // into `_out`.
+    /**
+     * @brief Connects to a host and port under the default retry policy.
+     *
+     * @param[in]  _host   the host.
+     * @param[in]  _port   the port.
+     * @param[out] _out    the connection, or the last failure.
+     * @param[in]  _proto  the transport, TCP unless told.
+     * @return the error `_out` records, io_error::none on success.
+     */
     io_error::value connect(
         const std::string& _host,
         port_type          _port,
@@ -433,7 +477,13 @@ public:
     }
 
 #if (D_MOVE_ENABLED == 1)
-    // connect - the same two, returning the result, which C++11 can move
+    /**
+     * @brief Connects to an endpoint under the default retry policy, returning
+     *        the result, which C++11 can move.
+     *
+     * @param[in] _endpoint  where to connect.
+     * @return the connection, or the last failure.
+     */
     D_NODISCARD
     open_result connect(
         const endpoint& _endpoint
@@ -447,6 +497,15 @@ public:
         return result;
     }
 
+    /**
+     * @brief Connects to a host and port under the default retry policy,
+     *        returning the result, which C++11 can move.
+     *
+     * @param[in] _host   the host.
+     * @param[in] _port   the port.
+     * @param[in] _proto  the transport, TCP unless told.
+     * @return the connection, or the last failure.
+     */
     D_NODISCARD
     open_result connect(
         const std::string& _host,

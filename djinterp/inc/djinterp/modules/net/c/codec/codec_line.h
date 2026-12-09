@@ -18,7 +18,7 @@
 * path:      /inc/djinterp/modules/net/c/codec/codec_line.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -292,6 +292,11 @@ d_net_line_buffer_consume(
     size_t                     _count
 );
 
+/**
+ * @brief Discards everything the buffer holds; its capacity stays.
+ *
+ * @param[in,out] _buffer  the buffer; NULL is ignored.
+ */
 void
 d_net_line_buffer_clear(
     struct dj_net_line_buffer* _buffer

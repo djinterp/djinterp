@@ -253,14 +253,20 @@ d_ftp_internal_client_failure(
     return D_FTP_ERROR_TLS;
 }
 
-/*
-d_ftp_internal_client_dial_error
-  File-local: the FTP error for a failed connection attempt. A host the
-resolver rejects - a malformed address, a name that does not resolve
-(HOST_NOT_FOUND), an address this host does not have - is
-D_FTP_ERROR_RESOLVE; a host no route reaches stays `_lost`, with the exact
-cause left in `net_error`.
-*/
+/**
+ * @brief The FTP error for a failed connection attempt.
+ *
+ * @param[in] _error  the transport's error.
+ * @param[in] _lost   the error for a host no route reaches.
+ * @return D_FTP_OK for none; D_FTP_ERROR_TIMED_OUT; D_FTP_ERROR_RESOLVE for a
+ *         host the resolver rejects; D_FTP_ERROR_OUT_OF_MEMORY; or `_lost`.
+ *
+ * File-local: the FTP error for a failed connection attempt. A host the
+ * resolver rejects - a malformed address, a name that does not resolve
+ * (HOST_NOT_FOUND), an address this host does not have - is
+ * D_FTP_ERROR_RESOLVE; a host no route reaches stays `_lost`, with the exact
+ * cause left in `net_error`.
+ */
 D_STATIC
 enum dj_ftp_error
 d_ftp_internal_client_dial_error(
@@ -461,12 +467,18 @@ d_ftp_internal_client_drop(
     return;
 }
 
-/*
-d_ftp_internal_client_reset
-  File-local: closes both connections and returns the session's state to a
-new client's. The options and the context stay, and so do the last reply
-and the diagnostics, for the caller to inspect.
-*/
+/**
+ * @brief Closes both connections and returns the session's state to a new
+ *        client's.
+ *
+ * @param[in,out] _client   the client; its options, context, last reply and
+ *                          diagnostics stay.
+ * @param[in]     _orderly  whether to send the layer's close first.
+ *
+ * File-local: closes both connections and returns the session's state to a new
+ * client's. The options and the context stay, and so do the last reply and the
+ * diagnostics, for the caller to inspect.
+ */
 D_STATIC
 void
 d_ftp_internal_client_reset(
@@ -742,11 +754,16 @@ d_ftp_client_set_security(
     return;
 }
 
-/*
-d_ftp_internal_client_greeting
-  File-local: reads the server's greeting. 120 promises a 220 later, so it is
-waited out; anything but 220 ends the session.
-*/
+/**
+ * @brief Reads the server's greeting, waiting out a 120.
+ *
+ * @param[in,out] _client  the client.
+ * @return D_FTP_OK on 220; the reply's refusal for anything else; or the read's
+ *         error.
+ *
+ * File-local: reads the server's greeting. 120 promises a 220 later, so it is
+ * waited out; anything but 220 ends the session.
+ */
 D_STATIC
 enum dj_ftp_error
 d_ftp_internal_client_greeting(
@@ -772,16 +789,22 @@ d_ftp_internal_client_greeting(
     return d_ftp_internal_client_refusal(_client);
 }
 
-/*
-d_ftp_internal_client_upgrade
-  File-local: upgrades the control connection with AUTH and the layer's
-mechanism. Bytes received after the 234 but before the handshake are
-plaintext the server had no business sending: the shape of a STARTTLS
-command injection, where a forged reply rides in the clear behind the real
-one and a careless client reads it as protected. Such bytes already buffered
-refuse the upgrade here; ones still in flight reach the handshake first,
-where TLS's sniffing rejects them.
-*/
+/**
+ * @brief Upgrades the control connection with AUTH and the layer's mechanism.
+ *
+ * @param[in,out] _client  the client.
+ * @return D_FTP_OK once secured; D_FTP_ERROR_SECURITY for a refused AUTH when
+ *         security is required, or for plaintext already buffered behind the
+ *         234; the layer's error; or the exchange's.
+ *
+ * File-local: upgrades the control connection with AUTH and the layer's
+ * mechanism. Bytes received after the 234 but before the handshake are
+ * plaintext the server had no business sending: the shape of a STARTTLS command
+ * injection, where a forged reply rides in the clear behind the real one and a
+ * careless client reads it as protected. Such bytes already buffered refuse the
+ * upgrade here; ones still in flight reach the handshake first, where TLS's
+ * sniffing rejects them.
+ */
 D_STATIC
 enum dj_ftp_error
 d_ftp_internal_client_upgrade(
@@ -816,11 +839,16 @@ d_ftp_internal_client_upgrade(
                                         &_client->control);
 }
 
-/*
-d_ftp_internal_client_features
-  File-local: reads FEAT into `features`. A server without FEAT has no
-features to report, which is no failure; only losing the connection is.
-*/
+/**
+ * @brief Reads FEAT into the client's features.
+ *
+ * @param[in,out] _client  the client.
+ * @return D_FTP_OK, for a server without FEAT too; or the error of a lost
+ *         connection.
+ *
+ * File-local: reads FEAT into `features`. A server without FEAT has no features
+ * to report, which is no failure; only losing the connection is.
+ */
 D_STATIC
 enum dj_ftp_error
 d_ftp_internal_client_features(
@@ -851,13 +879,18 @@ d_ftp_internal_client_features(
     return D_FTP_OK;
 }
 
-/*
-d_ftp_internal_client_open
-  File-local: everything a connection needs before the login: the layer
-before the first byte for implicit security, the greeting, AUTH after it
-for explicit security, and the features, read once the connection is as
-secure as it will be, so no one on the path can edit the list.
-*/
+/**
+ * @brief Everything a connection needs before the login: security, the
+ *        greeting, and the features.
+ *
+ * @param[in,out] _client  the client.
+ * @return D_FTP_OK, or the error that ended the session.
+ *
+ * File-local: everything a connection needs before the login: the layer before
+ * the first byte for implicit security, the greeting, AUTH after it for
+ * explicit security, and the features, read once the connection is as secure as
+ * it will be, so no one on the path can edit the list.
+ */
 D_STATIC
 enum dj_ftp_error
 d_ftp_internal_client_open(
@@ -960,12 +993,18 @@ d_ftp_client_connect(
     return error;
 }
 
-/*
-d_ftp_internal_client_credentials
-  File-local: USER, then PASS on 331 and ACCT on 332. A server may accept
-the user alone (230), and RFC 2228 adds 232 for a login the security
-exchange already authorized.
-*/
+/**
+ * @brief Sends USER, then PASS on 331 and ACCT on 332.
+ *
+ * @param[in,out] _client  the client.
+ * @return D_FTP_OK on 230, or 232 after a security exchange;
+ *         D_FTP_ERROR_LOGIN_DENIED, or the reply's own error, for a refusal; or
+ *         the exchange's error.
+ *
+ * File-local: USER, then PASS on 331 and ACCT on 332. A server may accept the
+ * user alone (230), and RFC 2228 adds 232 for a login the security exchange
+ * already authorized.
+ */
 D_STATIC
 enum dj_ftp_error
 d_ftp_internal_client_credentials(
@@ -1016,12 +1055,19 @@ d_ftp_internal_client_credentials(
     return (error != D_FTP_OK) ? error : D_FTP_ERROR_LOGIN_DENIED;
 }
 
-/*
-d_ftp_internal_client_protect
-  File-local: PBSZ 0, then PROT. TLS, the one mechanism a layer gives,
-protects all or nothing, so only C and P mean anything (RFC 4217 section 9). A refusal keeps the data clear, which
-only a caller who did not require security accepts.
-*/
+/**
+ * @brief Sends PBSZ 0, then PROT.
+ *
+ * @param[in,out] _client  the client.
+ * @return D_FTP_OK; D_FTP_ERROR_UNSUPPORTED for a level TLS cannot give;
+ *         D_FTP_ERROR_SECURITY for a refusal when security is required; or the
+ *         exchange's error.
+ *
+ * File-local: PBSZ 0, then PROT. TLS, the one mechanism a layer gives, protects
+ * all or nothing, so only C and P mean anything (RFC 4217 section 9). A refusal
+ * keeps the data clear, which only a caller who did not require security
+ * accepts.
+ */
 D_STATIC
 enum dj_ftp_error
 d_ftp_internal_client_protect(
@@ -1073,12 +1119,18 @@ d_ftp_internal_client_protect(
                                                   : D_FTP_OK;
 }
 
-/*
-d_ftp_internal_client_clear
-  File-local: CCC. Once the server agrees, both ends close the layer: this
-end's close goes first, then the server's must arrive before anything else,
-and the transport carries plaintext from there on.
-*/
+/**
+ * @brief Sends CCC, and closes the layer once the server agrees.
+ *
+ * @param[in,out] _client  the client.
+ * @return D_FTP_OK, the control connection plaintext from there on;
+ *         D_FTP_ERROR_SECURITY for a refusal; or the exchange's or the layer's
+ *         error.
+ *
+ * File-local: CCC. Once the server agrees, both ends close the layer: this
+ * end's close goes first, then the server's must arrive before anything else,
+ * and the transport carries plaintext from there on.
+ */
 D_STATIC
 enum dj_ftp_error
 d_ftp_internal_client_clear(

@@ -33,7 +33,7 @@
 * path:      /inc/djinterp/modules/net/cpp/api/claude.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.16
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -1395,13 +1395,17 @@ public:
         return out;
     }
 
-    // stream
-    //   function: performs a streaming Messages call, forwarding each SSE event
-    // to `_on_event` (which returns false to stop early). Response status and
-    // headers land in `_meta`; the streamed body is delivered through the
-    // callback rather than buffered. Returns the neutral transport error.
-    // Note: `stream` is forced on in the sent request regardless of the flag on
-    // `_request`.
+    /**
+     * @brief Performs a streaming Messages call, forwarding each SSE event as
+     *        it arrives.
+     *
+     * @param[in]  _request   the request; sent with stream on, whatever its
+     *                        flag says.
+     * @param[in]  _on_event  takes each event; returns false to stop early.
+     * @param[out] _meta      the response's status and headers; the body goes
+     *                        to `_on_event`, and is not kept.
+     * @return transport_error::none, or the transport's error.
+     */
     D_NODISCARD
     transport_error::value stream(
         const message_request&      _request,

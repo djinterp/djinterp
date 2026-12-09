@@ -813,11 +813,21 @@ d_internal_smtp_reply_head(
     return (size_t)length;
 }
 
-/*
-d_internal_smtp_reply_append
-  Appends one reply line: its head, its text, and CRLF. A head of size 0, one
-d_internal_smtp_reply_head could not write, makes the reply invalid.
-*/
+/**
+ * @brief Appends one reply line: its head, its text, and CRLF.
+ *
+ * @param[in,out] _buffer     the reply being written.
+ * @param[in]     _head       the line's head: its code, and a space or a
+ *                            hyphen.
+ * @param[in]     _head_size  the head's size; 0 when it could not be written.
+ * @param[in]     _text       the line's text.
+ * @param[in]     _length     the text's length.
+ * @return D_SMTP_OK, or the buffer's error; a head of size 0 makes the reply
+ *         invalid.
+ *
+ * Appends one reply line: its head, its text, and CRLF. A head of size 0, one
+ * d_internal_smtp_reply_head could not write, makes the reply invalid.
+ */
 static
 enum dj_smtp_error
 d_internal_smtp_reply_append(
@@ -1732,11 +1742,21 @@ d_internal_smtp_path_route(
     return true;
 }
 
-/*
-d_internal_smtp_path_store
-  Fills the path from the brackets' contents and what follows them: the
-parameters, separated from the path by at least one space, or none.
-*/
+/**
+ * @brief Fills a path from its brackets' contents and the parameters after
+ *        them.
+ *
+ * @param[in]  _argument  the command's argument.
+ * @param[in]  _length    the argument's length.
+ * @param[in]  _address   the offset of the address, past '<'.
+ * @param[in]  _close     the offset of the closing '>'.
+ * @param[out] _path      takes the address and the parameters.
+ * @return D_SMTP_OK, or D_SMTP_ERROR_PROTOCOL when the parameters are not set
+ *         off by a space.
+ *
+ * Fills the path from the brackets' contents and what follows them: the
+ * parameters, separated from the path by at least one space, or none.
+ */
 static
 enum dj_smtp_error
 d_internal_smtp_path_store(

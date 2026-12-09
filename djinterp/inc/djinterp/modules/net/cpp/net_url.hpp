@@ -293,10 +293,15 @@ NS_INTERNAL
         return moved;
     }
 
-    // url_produce
-    //   function: runs one of the C text producers, whose signature is
-    // (buffer, capacity, length) -> dj_net_url_error, into a string: a stack
-    // buffer first, then, if that was too small, the length it reported.
+    /**
+     * @brief Runs one of the C text producers into a string: a stack buffer
+     *        first, then one of the length it reported.
+     *
+     * @param[out] _out      takes the text.
+     * @param[in]  _produce  the producer: (buffer, capacity, length) to a
+     *                       dj_net_url_error.
+     * @return url_error::none, or the producer's error.
+     */
     template<typename Producer>
     D_NODISCARD
     url_error::value
@@ -844,6 +849,12 @@ struct url_text_result
 // 3.1    Parsing
 //------------------------------------------------------------------------------
 // url::parse - the text moved into the url, and parsed where it now lives
+/**
+ * @brief Moves the text into a url, and parses it where it now lives.
+ *
+ * @param[in] _text  the text.
+ * @return the url, or the error that refused the text.
+ */
 inline
 url_result url::parse(
     std::string _text
@@ -874,6 +885,13 @@ url_result url::parse(
 //------------------------------------------------------------------------------
 // url::resolve - the target's text produced by the C resolver, then parsed
 // as a url of its own
+/**
+ * @brief Resolves a reference against this url, as the C resolver does, and
+ *        parses the target.
+ *
+ * @param[in] _reference  the reference.
+ * @return the target, or the error that stopped the resolution.
+ */
 inline
 url_result url::resolve(
     const url& _reference

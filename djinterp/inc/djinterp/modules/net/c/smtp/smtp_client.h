@@ -35,7 +35,7 @@
 * path:      /inc/djinterp/modules/net/c/smtp/smtp_client.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -602,25 +602,53 @@ d_smtp_client_send(
 // RSET, NOOP and QUIT - each returns D_SMTP_OK on a 2yz reply,
 // D_SMTP_ERROR_REJECTED otherwise, D_SMTP_ERROR_STATE out of sequence, or a
 // transport error. QUIT leaves the client in D_SMTP_CLIENT_QUIT either way.
+/**
+ * @brief Sends RSET, ending the transaction in progress.
+ *
+ * @param[in,out] _client  the client.
+ * @return D_SMTP_OK on a 2yz reply; D_SMTP_ERROR_REJECTED on any other;
+ *         D_SMTP_ERROR_STATE out of sequence; or a transport error.
+ */
 enum dj_smtp_error
 d_smtp_client_reset(
     struct dj_smtp_client* _client
 );
 
+/**
+ * @brief Sends NOOP.
+ *
+ * @param[in,out] _client  the client.
+ * @return D_SMTP_OK on a 2yz reply; D_SMTP_ERROR_REJECTED on any other;
+ *         D_SMTP_ERROR_STATE out of sequence; or a transport error.
+ */
 enum dj_smtp_error
 d_smtp_client_noop(
     struct dj_smtp_client* _client
 );
 
+/**
+ * @brief Sends QUIT, ending the session.
+ *
+ * @param[in,out] _client  the client; in D_SMTP_CLIENT_QUIT after, whatever the
+ *                         reply.
+ * @return D_SMTP_OK on a 2yz reply; D_SMTP_ERROR_REJECTED on any other;
+ *         D_SMTP_ERROR_STATE out of sequence; or a transport error.
+ */
 enum dj_smtp_error
 d_smtp_client_quit(
     struct dj_smtp_client* _client
 );
 
-// d_smtp_client_close - ends the session without QUIT: the TLS session the
-// client made sends close_notify and is released, and a connection
-// connect() opened is closed, while an attached one is left to its owner.
-// The last reply is kept. Idempotent; NULL is ignored.
+/**
+ * @brief Ends the session without QUIT.
+ *
+ * @note The TLS session the client made sends close_notify and is released, and
+ *       a connection connect() opened is closed; an attached one is left to its
+ *       owner. The last reply is kept.
+ *
+ * @param[in,out] _client  the client; NULL is ignored, and closing twice is
+ *                         harmless.
+ */
 void
 d_smtp_client_close(
     struct dj_smtp_client* _client

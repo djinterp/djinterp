@@ -685,28 +685,71 @@ public:
     // the build has no engine to make it with, and error::tls when the
     // options' files will not load; its name defaults to the host open()
     // connected to
+    /**
+     * @brief Upgrades the session with STARTTLS.
+     *
+     * @param[in] _options  the TLS options; the name defaults to the host
+     *                      open() connected to.
+     * @return the server's reply, or the failure: d_smtp_client_starttls's
+     *         errors, and error::unsupported when a context must be made and
+     *         the build has no engine, or error::tls when the options' files
+     *         will not load.
+     */
     D_NODISCARD
     reply_result starttls(
         const tls_options& _options
     );
 
+    /**
+     * @brief Authenticates with AUTH.
+     *
+     * @param[in] _credentials  the user, the secret, and the mechanism.
+     * @return the server's reply, or the failure, as
+     *         d_smtp_client_authenticate's errors.
+     */
     D_NODISCARD
     reply_result authenticate(
         const credentials& _credentials
     );
 
+    /**
+     * @brief Sends one message: MAIL, every RCPT, DATA and the body.
+     *
+     * @param[in] _envelope  the sender and the recipients.
+     * @param[in] _message   the message, headers and body, with CRLF line ends.
+     * @return the report: the recipients accepted and DATA's code, LMTP's reply
+     *         for each; or the failure, as d_smtp_client_send's errors.
+     */
     D_NODISCARD
     report_result send(
         const envelope&     _envelope,
         re_std::string_view _message
     );
 
+    /**
+     * @brief Sends RSET, ending the transaction in progress.
+     *
+     * @return the server's reply, or the failure, as d_smtp_client_reset's
+     *         errors.
+     */
     D_NODISCARD
     reply_result reset();
 
+    /**
+     * @brief Sends NOOP.
+     *
+     * @return the server's reply, or the failure, as d_smtp_client_noop's
+     *         errors.
+     */
     D_NODISCARD
     reply_result noop();
 
+    /**
+     * @brief Sends QUIT, ending the session.
+     *
+     * @return the server's reply, or the failure, as d_smtp_client_quit's
+     *         errors.
+     */
     D_NODISCARD
     reply_result quit();
 

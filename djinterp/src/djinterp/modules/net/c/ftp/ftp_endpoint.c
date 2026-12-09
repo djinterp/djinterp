@@ -560,11 +560,19 @@ d_ftp_internal_eprt_fields(
     return (count == 3u);
 }
 
-/*
-d_ftp_internal_eprt_store
-  File-local: checks an EPRT argument's address, of the protocol's family,
-and its port of 1 to 65535, then stores them.
-*/
+/**
+ * @brief Checks an EPRT argument's address and port, and stores them.
+ *
+ * @param[in]  _fields    the argument's fields: the protocol, the address and
+ *                        the port.
+ * @param[in]  _protocol  the protocol, 1 for IPv4 or 2 for IPv6.
+ * @param[out] _out       takes the address and the port.
+ * @return D_FTP_OK, or D_FTP_ERROR_MALFORMED for an address not of the
+ *         protocol's family, or a port outside 1 to 65535.
+ *
+ * File-local: checks an EPRT argument's address, of the protocol's family, and
+ * its port of 1 to 65535, then stores them.
+ */
 D_STATIC
 enum dj_ftp_error
 d_ftp_internal_eprt_store(

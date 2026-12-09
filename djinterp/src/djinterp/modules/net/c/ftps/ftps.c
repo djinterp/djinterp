@@ -222,10 +222,18 @@ d_ftps_internal_write(
     return d_ftps_internal_io(status);
 }
 
-/*
-d_ftps_internal_shutdown
-  File-local: sends close_notify on the connection's session.
-*/
+/**
+ * @brief Sends close_notify on the connection's TLS session: the layer's
+ *        shutdown.
+ *
+ * @param[in]     _layer       the layer's context, the FTPS client.
+ * @param[in,out] _connection  the connection whose session ends.
+ * @param[out]    _status      the TLS kernel's status, for a failure's
+ *                             diagnosis.
+ * @return D_FTP_IO_OK, or the I/O outcome the TLS status maps to.
+ *
+ * File-local: sends close_notify on the connection's session.
+ */
 D_STATIC
 enum dj_ftp_io
 d_ftps_internal_shutdown(

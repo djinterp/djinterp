@@ -160,14 +160,22 @@ d_ftp_internal_url_userinfo(
     return;
 }
 
-/*
-d_ftp_internal_url_host
-  File-local: reads the host and an optional port with net_url's authority
-parser, so the host is a registered name, an IPv4 address, or a bracketed
-IPv6 or IPvFuture literal as RFC 3986 writes them. A URL names a host; an
-explicit port is 1 to 65535, and an empty one means the scheme's default
-(RFC 3986 3.2.3).
-*/
+/**
+ * @brief Reads a URL's host and its optional port.
+ *
+ * @param[in]     _text   the whole URL.
+ * @param[in]     _start  the host's offset.
+ * @param[in]     _end    the authority's end.
+ * @param[in,out] _out    takes the host and the port.
+ * @return D_FTP_OK, or D_FTP_ERROR_MALFORMED for no host, a host RFC 3986 does
+ *         not allow, or a port outside 1 to 65535.
+ *
+ * File-local: reads the host and an optional port with net_url's authority
+ * parser, so the host is a registered name, an IPv4 address, or a bracketed
+ * IPv6 or IPvFuture literal as RFC 3986 writes them. A URL names a host; an
+ * explicit port is 1 to 65535, and an empty one means the scheme's default (RFC
+ * 3986 3.2.3).
+ */
 D_STATIC
 enum dj_ftp_error
 d_ftp_internal_url_host(
@@ -201,11 +209,18 @@ d_ftp_internal_url_host(
     return D_FTP_OK;
 }
 
-/*
-d_ftp_internal_url_path
-  File-local: records the path, first peeling off a trailing ";type=X"
-(RFC 1738 3.2.2).
-*/
+/**
+ * @brief Records a URL's path, peeling off a trailing ";type=X".
+ *
+ * @param[in]     _text    the path.
+ * @param[in]     _length  the path's length.
+ * @param[in,out] _out     takes the path and the type code.
+ * @return D_FTP_OK, or D_FTP_ERROR_MALFORMED for a type code other than a, i or
+ *         d.
+ *
+ * File-local: records the path, first peeling off a trailing ";type=X" (RFC
+ * 1738 3.2.2).
+ */
 D_STATIC
 enum dj_ftp_error
 d_ftp_internal_url_path(
@@ -273,12 +288,19 @@ d_ftp_internal_url_clean(
     return true;
 }
 
-/*
-d_ftp_internal_url_authority
-  File-local: reads the authority between `_start` and `_end`: credentials,
-which end at its last '@' so an unencoded '@' in a password still parses
-the way browsers and curl read it, then the host and port.
-*/
+/**
+ * @brief Reads a URL's authority: credentials, host and port.
+ *
+ * @param[in]     _text   the whole URL.
+ * @param[in]     _start  the authority's offset.
+ * @param[in]     _end    the authority's end.
+ * @param[in,out] _out    takes the credentials, the host and the port.
+ * @return D_FTP_OK, or D_FTP_ERROR_MALFORMED for a part it cannot read.
+ *
+ * File-local: reads the authority between `_start` and `_end`: credentials,
+ * which end at its last '@' so an unencoded '@' in a password still parses the
+ * way browsers and curl read it, then the host and port.
+ */
 D_STATIC
 enum dj_ftp_error
 d_ftp_internal_url_authority(
@@ -314,11 +336,18 @@ d_ftp_internal_url_authority(
                                    _out);
 }
 
-/*
-d_ftp_internal_url_rest
-  File-local: reads everything after "scheme://": the authority, which runs
-to the first '/', and the path that follows that '/'.
-*/
+/**
+ * @brief Reads everything after "scheme://": the authority, then the path.
+ *
+ * @param[in]     _text       the whole URL.
+ * @param[in]     _length     the URL's length.
+ * @param[in]     _authority  the authority's offset.
+ * @param[in,out] _out        takes the parts.
+ * @return D_FTP_OK, or D_FTP_ERROR_MALFORMED for a part it cannot read.
+ *
+ * File-local: reads everything after "scheme://": the authority, which runs to
+ * the first '/', and the path that follows that '/'.
+ */
 D_STATIC
 enum dj_ftp_error
 d_ftp_internal_url_rest(

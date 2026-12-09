@@ -10,7 +10,7 @@
 * path:      /inc/djinterp/modules/net/c/ssh/ssh_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -146,6 +146,17 @@ d_ssh_internal_host_valid(
     const char* _host
 );
 
+/**
+ * @brief Writes the lowercase name known_hosts records a host under: the host
+ *        on port 22, "[host]:port" on any other.
+ *
+ * @param[in]  _host      the host.
+ * @param[in]  _port      the port.
+ * @param[out] _name      takes the name, terminated.
+ * @param[in]  _capacity  the name's room.
+ * @return D_SSH_OK, or D_SSH_ERROR_MALFORMED for a host that cannot be
+ *         recorded, or a name that does not fit.
+ */
 D_NODISCARD
 enum dj_ssh_error
 d_ssh_internal_host_string(
@@ -155,6 +166,16 @@ d_ssh_internal_host_string(
     size_t       _capacity
 );
 
+/**
+ * @brief Starts a scan for a host and, when it has arrived, its key.
+ *
+ * @param[out] _scan      the scan; free it with d_ssh_internal_scan_free, even
+ *                        after a failure.
+ * @param[in]  _name      the name the host is recorded under.
+ * @param[in]  _key       the host's key blob, or NULL.
+ * @param[in]  _key_size  the blob's size.
+ * @return D_SSH_OK, or D_SSH_ERROR_OUT_OF_MEMORY.
+ */
 D_NODISCARD
 enum dj_ssh_error
 d_ssh_internal_scan_init(
@@ -164,6 +185,14 @@ d_ssh_internal_scan_init(
     size_t                       _key_size
 );
 
+/**
+ * @brief Applies every line of a known_hosts file to a scan.
+ *
+ * @param[in,out] _scan  the scan.
+ * @param[in]     _path  the file's path.
+ * @return D_SSH_OK, a missing file included; or D_SSH_ERROR_KNOWN_HOSTS for a
+ *         file that cannot be read, or a line too long to hold.
+ */
 D_NODISCARD
 enum dj_ssh_error
 d_ssh_internal_scan_file(
@@ -177,6 +206,11 @@ d_ssh_internal_scan_verdict(
     const struct dj_ssh_internal_scan* _scan
 );
 
+/**
+ * @brief Releases a scan's buffers.
+ *
+ * @param[in,out] _scan  the scan; safe after a failed init.
+ */
 void
 d_ssh_internal_scan_free(
     struct dj_ssh_internal_scan* _scan
@@ -195,6 +229,14 @@ d_ssh_internal_note(
     const char*            _detail
 );
 
+/**
+ * @brief Ends the session with a status, recording why.
+ *
+ * @param[in,out] _session  the session; failed after.
+ * @param[in]     _status   the status.
+ * @param[in]     _detail   why, or NULL for the engine's description.
+ * @return `_status`.
+ */
 enum dj_ssh_error
 d_ssh_internal_fail(
     struct dj_ssh_session* _session,
@@ -202,6 +244,14 @@ d_ssh_internal_fail(
     const char*            _detail
 );
 
+/**
+ * @brief Applies an engine result to the session.
+ *
+ * @param[in,out] _session  the session: failed by a fatal result, its last
+ *                          failure described by any other.
+ * @param[in]     _status   the engine's result.
+ * @return `_status`.
+ */
 enum dj_ssh_error
 d_ssh_internal_settle(
     struct dj_ssh_session* _session,
@@ -213,10 +263,21 @@ d_ssh_internal_settle(
 // engines - defined in ssh_libssh2.c.
 //   Acquire and release libssh2's global state; both do nothing where
 // libssh2 is not compiled.
+/**
+ * @brief Acquires libssh2's global state.
+ *
+ * @return D_SSH_OK, or D_SSH_ERROR_UNSUPPORTED when libssh2 cannot start;
+ *         D_SSH_OK where libssh2 is not compiled.
+ */
 D_NODISCARD
 enum dj_ssh_error
 d_ssh_internal_libssh2_startup(void);
 
+/**
+ * @brief Releases libssh2's global state, balancing one startup.
+ *
+ * @note It does nothing where libssh2 is not compiled.
+ */
 void
 d_ssh_internal_libssh2_shutdown(void);
 

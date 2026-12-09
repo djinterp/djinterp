@@ -11,7 +11,7 @@
 * path:      /src/djinterp/modules/net/c/ftp/ftp_listing_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -107,6 +107,16 @@ d_ftp_internal_unix_mode(
     uint32_t*               _out_mode
 );
 
+/**
+ * @brief Parses a Unix ls -l line.
+ *
+ * @param[in]  _line  the line.
+ * @param[in]  _now   the time that places a date without a year; NULL leaves
+ *                    such a time unknown.
+ * @param[out] _out   the entry.
+ * @return D_FTP_LINE_ENTRY for an entry, D_FTP_LINE_SKIP for a line that holds
+ *         none, or D_FTP_LINE_MALFORMED.
+ */
 enum dj_ftp_line_result
 d_ftp_internal_parse_unix(
     struct dj_pack_text       _line,
@@ -122,6 +132,14 @@ d_ftp_internal_is_dos_date(
     struct dj_pack_text _token
 );
 
+/**
+ * @brief Parses a DOS listing line.
+ *
+ * @param[in]  _line  the line.
+ * @param[out] _out   the entry.
+ * @return D_FTP_LINE_ENTRY for an entry, D_FTP_LINE_SKIP for a line that holds
+ *         none, or D_FTP_LINE_MALFORMED.
+ */
 enum dj_ftp_line_result
 d_ftp_internal_parse_dos(
     struct dj_pack_text  _line,
@@ -139,6 +157,14 @@ d_ftp_internal_mlsx_split(
     struct dj_pack_text* _out_name
 );
 
+/**
+ * @brief Parses an MLSD or MLST line: its facts, then its name.
+ *
+ * @param[in]  _line  the line.
+ * @param[out] _out   the entry.
+ * @return D_FTP_LINE_ENTRY for an entry, D_FTP_LINE_SKIP for a line that holds
+ *         none, or D_FTP_LINE_MALFORMED.
+ */
 enum dj_ftp_line_result
 d_ftp_internal_parse_mlsx(
     struct dj_pack_text  _line,

@@ -325,10 +325,16 @@ d_internal_curl_options_ok(
     }
 }
 
-/*
-d_internal_curl_report
-  Stores a result where the caller asked for one, and returns its status.
-*/
+/**
+ * @brief Stores a result where the caller asked for one, and returns its
+ *        status.
+ *
+ * @param[out] _out     takes a copy of the result; may be NULL.
+ * @param[in]  _result  the result.
+ * @return the result's status.
+ *
+ * Stores a result where the caller asked for one, and returns its status.
+ */
 static
 enum dj_curl_error
 d_internal_curl_report(
@@ -378,12 +384,16 @@ d_internal_curl_report(
     #define D_INTERNAL_CURL_BIT_THREADSAFE 0
 #endif  // CURL_VERSION_THREADSAFE
 
-/*
-d_internal_curl_status
-  Maps libcurl's codes to the binding's categories exactly as the C++
-layer's to_transport_error does, so a failure reads the same through
-either.
-*/
+/**
+ * @brief Maps a libcurl code to the binding's category.
+ *
+ * @param[in] _code  libcurl's code.
+ * @return D_CURL_OK for CURLE_OK, else the category the code falls in,
+ *         D_CURL_ERROR_UNKNOWN for one it does not name.
+ *
+ * Maps libcurl's codes to the binding's categories exactly as the C++ layer's
+ * to_transport_error does, so a failure reads the same through either.
+ */
 static
 enum dj_curl_error
 d_internal_curl_status(

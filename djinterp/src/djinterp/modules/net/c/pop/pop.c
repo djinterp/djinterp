@@ -192,12 +192,20 @@ d_internal_pop_text_is_clean(
                                          ' ')) ) );
 }
 
-/*
-d_internal_pop_copy_text
-  Copies a span into a fixed array as a C string. On overflow it stores the
-empty string rather than a truncated one, because a truncated mechanism list
-reads as a valid, shorter list.
-*/
+/**
+ * @brief Copies a span into a fixed array as a C string, or the empty string
+ *        when it does not fit.
+ *
+ * @param[out] _dest      the array.
+ * @param[in]  _capacity  the array's size.
+ * @param[in]  _text      the span.
+ * @return D_POP_OK, or D_POP_ERROR_BUFFER_TOO_SMALL with the empty string
+ *         stored.
+ *
+ * Copies a span into a fixed array as a C string. On overflow it stores the
+ * empty string rather than a truncated one, because a truncated mechanism list
+ * reads as a valid, shorter list.
+ */
 static
 enum dj_pop_error
 d_internal_pop_copy_text(
@@ -249,13 +257,21 @@ d_internal_pop_out_args_ok(
                (_capacity == 0) ) );
 }
 
-/*
-d_internal_pop_out_check
-  Applies the tail of the two-call protocol once the exact size is known:
-record it, then decide between measure, too-small, and produce. Every
-formatter reaches the byte-writing step only through here, so none of them can
-write past a buffer.
-*/
+/**
+ * @brief Applies the tail of the two-call protocol once the exact size is
+ *        known.
+ *
+ * @param[in]  _out       the caller's buffer, NULL to measure.
+ * @param[in]  _capacity  its room.
+ * @param[in]  _size      the exact size.
+ * @param[out] _out_size  takes the size.
+ * @return D_POP_OK to measure or to produce, or D_POP_ERROR_BUFFER_TOO_SMALL.
+ *
+ * Applies the tail of the two-call protocol once the exact size is known:
+ * record it, then decide between measure, too-small, and produce. Every
+ * formatter reaches the byte-writing step only through here, so none of them
+ * can write past a buffer.
+ */
 static
 enum dj_pop_error
 d_internal_pop_out_check(
@@ -309,13 +325,23 @@ d_internal_pop_put(
     return;
 }
 
-/*
-d_internal_pop_emit_scratch
-  Hands a line formatted into a scratch buffer to the caller under the two-call
-protocol. The listing formatters go through snprintf, which insists on a NUL
-the wire does not want; formatting to scratch keeps that NUL out of the
-caller's buffer and out of the reported size.
-*/
+/**
+ * @brief Hands a line formatted into scratch to the caller under the two-call
+ *        protocol, without snprintf's NUL.
+ *
+ * @param[in]  _scratch   the line.
+ * @param[in]  _written   snprintf's result.
+ * @param[out] _out       the caller's buffer, NULL to measure.
+ * @param[in]  _capacity  its room.
+ * @param[out] _out_size  the exact size.
+ * @return D_POP_OK; D_POP_ERROR_MALFORMED when snprintf failed or overran the
+ *         scratch; or D_POP_ERROR_BUFFER_TOO_SMALL.
+ *
+ * Hands a line formatted into a scratch buffer to the caller under the two-call
+ * protocol. The listing formatters go through snprintf, which insists on a NUL
+ * the wire does not want; formatting to scratch keeps that NUL out of the
+ * caller's buffer and out of the reported size.
+ */
 static
 enum dj_pop_error
 d_internal_pop_emit_scratch(
@@ -352,12 +378,18 @@ d_internal_pop_emit_scratch(
     return D_POP_OK;
 }
 
-/*
-d_internal_pop_emit
-  Pushes bytes to a sink, treating a NULL `write` as discard. Deliberately not
-d_sink_emit, which reports a NULL sink as a failure: here, discarding is how a
-caller skips a body it does not want.
-*/
+/**
+ * @brief Pushes bytes to a sink, a NULL write discarding them.
+ *
+ * @param[in] _sink  the sink.
+ * @param[in] _data  the bytes.
+ * @param[in] _size  how many.
+ * @return D_POP_OK, or D_POP_ERROR_SINK when the sink refuses them.
+ *
+ * Pushes bytes to a sink, treating a NULL `write` as discard. Deliberately not
+ * d_sink_emit, which reports a NULL sink as a failure: here, discarding is how
+ * a caller skips a body it does not want.
+ */
 static
 enum dj_pop_error
 d_internal_pop_emit(
@@ -957,13 +989,21 @@ d_internal_pop_capability_lookup(
     return 0;
 }
 
-/*
-d_internal_pop_parse_period
-  The shared parameter grammar of LOGIN-DELAY and EXPIRE: a number, or NEVER
-where `_allow_never`, optionally followed by USER. RFC 2449 lets the
-AUTHORIZATION state advertise USER ("varies by user") and TRANSACTION the
-actual value; both parse the same way.
-*/
+/**
+ * @brief Parses LOGIN-DELAY's and EXPIRE's parameter: a number, or NEVER,
+ *        optionally followed by USER.
+ *
+ * @param[in]  _params        the parameter text.
+ * @param[in]  _allow_never   whether NEVER may stand for the number.
+ * @param[out] _out_value     the number, or the NEVER sentinel.
+ * @param[out] _out_per_user  whether USER followed.
+ * @return D_POP_OK, or D_POP_ERROR_MALFORMED.
+ *
+ * The shared parameter grammar of LOGIN-DELAY and EXPIRE: a number, or NEVER
+ * where `_allow_never`, optionally followed by USER. RFC 2449 lets the
+ * AUTHORIZATION state advertise USER ("varies by user") and TRANSACTION the
+ * actual value; both parse the same way.
+ */
 static
 enum dj_pop_error
 d_internal_pop_parse_period(
@@ -1235,11 +1275,17 @@ d_pop_command_parse(
     return D_POP_OK;
 }
 
-/*
-d_internal_pop_command_measure
-  Validates a command for sending and computes its wire length. Separated from
-formatting so the two-call protocol measures exactly what it later writes.
-*/
+/**
+ * @brief Validates a command for sending, and computes its wire length.
+ *
+ * @param[in]  _command      the command.
+ * @param[out] _out_keyword  its keyword.
+ * @param[out] _out_size     its wire length, CRLF included.
+ * @return D_POP_OK, or D_POP_ERROR_MALFORMED.
+ *
+ * Validates a command for sending and computes its wire length. Separated from
+ * formatting so the two-call protocol measures exactly what it later writes.
+ */
 static
 enum dj_pop_error
 d_internal_pop_command_measure(
@@ -1503,11 +1549,17 @@ d_pop_response_parse(
                                                      : D_POP_OK;
 }
 
-/*
-d_internal_pop_response_parts
-  Resolves what a response will write: its indicator token and its code text.
-Kept apart from the length arithmetic so the validation reads as one list.
-*/
+/**
+ * @brief Resolves what a response will write: its indicator and its code text.
+ *
+ * @param[in]  _response   the response.
+ * @param[out] _out_token  the indicator: "+OK", "-ERR" or "+".
+ * @param[out] _out_code   the code text, empty without one.
+ * @return D_POP_OK, or D_POP_ERROR_MALFORMED.
+ *
+ * Resolves what a response will write: its indicator token and its code text.
+ * Kept apart from the length arithmetic so the validation reads as one list.
+ */
 static
 enum dj_pop_error
 d_internal_pop_response_parts(
@@ -1758,11 +1810,18 @@ d_pop_parse_decimal(
     return D_POP_OK;
 }
 
-/*
-d_internal_pop_parse_pair
-  The first two fields of a listing line as numbers, with the first bounded by
-`_first_min`. Trailing text is ignored, as the header documents.
-*/
+/**
+ * @brief Reads the first two fields of a listing line as numbers.
+ *
+ * @param[in]  _text        the line.
+ * @param[in]  _first_min   the first's least value.
+ * @param[out] _out_first   the first.
+ * @param[out] _out_second  the second.
+ * @return D_POP_OK, trailing text ignored; or D_POP_ERROR_MALFORMED.
+ *
+ * The first two fields of a listing line as numbers, with the first bounded by
+ * `_first_min`. Trailing text is ignored, as the header documents.
+ */
 static
 enum dj_pop_error
 d_internal_pop_parse_pair(
@@ -2236,10 +2295,17 @@ d_pop_body_decoder_is_done(
              (_decoder->state == D_INTERNAL_POP_DECODE_DONE) );
 }
 
-/*
-d_internal_pop_decode_flush
-  Emits the pending run of content and counts it.
-*/
+/**
+ * @brief Emits the pending run of content, and counts it.
+ *
+ * @param[in,out] _decoder  the decoder; counts the run.
+ * @param[in]     _sink     the sink.
+ * @param[in]     _run      the run.
+ * @param[in]     _length   its length.
+ * @return D_POP_OK, or D_POP_ERROR_SINK.
+ *
+ * Emits the pending run of content and counts it.
+ */
 static
 enum dj_pop_error
 d_internal_pop_decode_flush(
@@ -2359,10 +2425,17 @@ d_pop_body_encoder_init(
     return;
 }
 
-/*
-d_internal_pop_encode_emit
-  Emits and counts, as the decoder's flush does.
-*/
+/**
+ * @brief Emits bytes, and counts them.
+ *
+ * @param[in,out] _encoder  the encoder; counts them.
+ * @param[in]     _sink     the sink.
+ * @param[in]     _data     the bytes.
+ * @param[in]     _length   how many.
+ * @return D_POP_OK, or D_POP_ERROR_SINK.
+ *
+ * Emits and counts, as the decoder's flush does.
+ */
 static
 enum dj_pop_error
 d_internal_pop_encode_emit(
@@ -2549,14 +2622,21 @@ d_pop_reader_buffered(
                              : 0;
 }
 
-/*
-d_internal_pop_reader_fill
-  Pulls once from the connection into the buffer's room, keeping what the
-read reported. Bytes that arrive are kept whatever came with them, and the
-read succeeds on them; a lasting failure is the next read's to report. With
-nothing read, the end of the stream is CLOSED, a line being due, and a
-failure is the connection's error in this module's terms.
-*/
+/**
+ * @brief Pulls once from the connection into the buffer's room.
+ *
+ * @param[in,out] _reader      the reader; keeps what the read reported.
+ * @param[in,out] _connection  the connection.
+ * @return D_POP_OK when bytes arrived, whatever came with them;
+ *         D_POP_ERROR_CLOSED at the stream's end; or the connection's error, as
+ *         POP's.
+ *
+ * Pulls once from the connection into the buffer's room, keeping what the read
+ * reported. Bytes that arrive are kept whatever came with them, and the read
+ * succeeds on them; a lasting failure is the next read's to report. With
+ * nothing read, the end of the stream is CLOSED, a line being due, and a
+ * failure is the connection's error in this module's terms.
+ */
 static
 enum dj_pop_error
 d_internal_pop_reader_fill(

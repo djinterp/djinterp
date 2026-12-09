@@ -89,12 +89,19 @@ d_ssh_internal_final(
              (d_ssh_internal_is_fatal(_status)) );
 }
 
-/*
-d_ssh_internal_auth_outcome
-  File-local: folds a failed attempt into the overall result. A method that
-could not run here offered nothing; a key file that failed to load counts
-only until the server has refused something.
-*/
+/**
+ * @brief Folds a failed attempt into the overall result.
+ *
+ * @param[in] _outcome  the result so far.
+ * @param[in] _attempt  the attempt's error.
+ * @return the result with the attempt folded in: a method that could not run
+ *         changes nothing, and a key file that failed to load counts only until
+ *         the server has refused something.
+ *
+ * File-local: folds a failed attempt into the overall result. A method that
+ * could not run here offered nothing; a key file that failed to load counts
+ * only until the server has refused something.
+ */
 D_STATIC
 enum dj_ssh_error
 d_ssh_internal_auth_outcome(
@@ -116,11 +123,18 @@ d_ssh_internal_auth_outcome(
     return D_SSH_ERROR_AUTH;
 }
 
-/*
-d_ssh_internal_try_publickey
-  File-local: the agent's keys, then the key file. Returns a final status, or
-the outcome so far.
-*/
+/**
+ * @brief Tries public-key authentication: the agent's keys, then the key file.
+ *
+ * @param[in,out] _session      the session.
+ * @param[in]     _credentials  the credentials.
+ * @param[in,out] _outcome      the result so far, with any refusal folded in.
+ * @return D_SSH_OK once authenticated, a final error such as a broken
+ *         transport, or `*_outcome` to go on with the next method.
+ *
+ * File-local: the agent's keys, then the key file. Returns a final status, or
+ * the outcome so far.
+ */
 D_STATIC
 enum dj_ssh_error
 d_ssh_internal_try_publickey(
@@ -166,11 +180,17 @@ d_ssh_internal_try_publickey(
     return *_outcome;
 }
 
-/*
-d_ssh_internal_try_interactive
-  File-local: keyboard-interactive, answered by the caller's prompt, or else
-with the password for every hidden prompt.
-*/
+/**
+ * @brief Tries keyboard-interactive authentication, answered by the caller's
+ *        prompt, or else with the password for every hidden prompt.
+ *
+ * @param[in,out] _session      the session.
+ * @param[in]     _credentials  the credentials.
+ * @return D_SSH_OK once authenticated, or the attempt's error.
+ *
+ * File-local: keyboard-interactive, answered by the caller's prompt, or else
+ * with the password for every hidden prompt.
+ */
 D_STATIC
 enum dj_ssh_error
 d_ssh_internal_try_interactive(
@@ -194,12 +214,21 @@ d_ssh_internal_try_interactive(
                                       &password);
 }
 
-/*
-d_ssh_internal_try_methods
-  File-local: tries what the credentials allow, in OpenSSH's order and only
-where the server offers the method: publickey, keyboard-interactive, then
-password.
-*/
+/**
+ * @brief Tries what the credentials allow, where the server offers it:
+ *        publickey, keyboard-interactive, then password.
+ *
+ * @param[in,out] _session      the session.
+ * @param[in]     _credentials  the credentials.
+ * @param[in]     _methods      the methods the server offers, a comma-separated
+ *                              list.
+ * @return D_SSH_OK once authenticated, a final error, or the folded outcome of
+ *         every method tried.
+ *
+ * File-local: tries what the credentials allow, in OpenSSH's order and only
+ * where the server offers the method: publickey, keyboard-interactive, then
+ * password.
+ */
 D_STATIC
 enum dj_ssh_error
 d_ssh_internal_try_methods(

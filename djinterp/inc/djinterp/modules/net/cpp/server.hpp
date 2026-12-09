@@ -43,7 +43,7 @@
 * path:      /inc/djinterp/modules/net/cpp/server.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.17
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -265,13 +265,17 @@ NS_INTERNAL
               m_eof(false)
         {}
 
-        // read_line
-        //   function: reads one CRLF- (or LF-) terminated line into `_out`,
-        // without the terminator, framed by codec_line.h. closed at the end
-        // of the stream before a terminator (`_out` holding what came),
-        // message_too_large once the line passes `_max` characters (0 for no
-        // cap), a CR that would end it counted, `_out` holding the first
-        // `_max` + 1.
+        /**
+         * @brief Reads one CRLF- or LF-terminated line, framed by codec_line.h,
+         *        without its terminator.
+         *
+         * @param[out] _out  the line; what came, at a failure.
+         * @param[in]  _max  the most characters, a CR that would end it
+         *                   counted; 0 for no cap.
+         * @return io_error::none; closed at the stream's end before a
+         *         terminator; message_too_large past `_max`, `_out` holding the
+         *         first `_max` + 1; or the transport's error.
+         */
         D_NODISCARD
         net::io_error::value read_line(
             std::string& _out,
@@ -329,9 +333,14 @@ NS_INTERNAL
             }
         }
 
-        // read_exact
-        //   function: appends exactly `_count` bytes to `_out`; closed on a
-        // short read.
+        /**
+         * @brief Appends exactly `_count` bytes.
+         *
+         * @param[out] _out    appended to.
+         * @param[in]  _count  how many.
+         * @return io_error::none; closed on a short read; or the transport's
+         *         error.
+         */
         D_NODISCARD
         net::io_error::value read_exact(
             std::string& _out,
@@ -360,8 +369,15 @@ NS_INTERNAL
         }
 
     private:
-        // take - consumes `_count` buffered bytes into `_out`, returning
-        // `_error`
+        /**
+         * @brief Consumes buffered bytes into a string, and returns the outcome
+         *        it is given.
+         *
+         * @param[out] _out    takes the bytes.
+         * @param[in]  _count  how many.
+         * @param[in]  _error  the outcome to return.
+         * @return `_error`.
+         */
         D_NODISCARD
         net::io_error::value take(
             std::string&         _out,
@@ -377,7 +393,12 @@ NS_INTERNAL
             return _error;
         }
 
-        // fill - reads another chunk; closed at the end of the stream
+        /**
+         * @brief Reads another chunk into the buffer.
+         *
+         * @return io_error::none; closed at the stream's end; or the
+         *         transport's error.
+         */
         D_NODISCARD
         net::io_error::value fill()
         {
@@ -432,9 +453,13 @@ NS_INTERNAL
         bool             m_eof;
     };
 
-    // skip_trailers
-    //   function: after the last chunk, reads the trailers, which are
-    // ignored, up to the blank line that ends them.
+    /**
+     * @brief Reads a chunked body's trailers, which are ignored, up to the
+     *        blank line that ends them.
+     *
+     * @param[in,out] _reader  the request reader.
+     * @return io_error::none, or the read's error.
+     */
     D_NODISCARD
     inline
     net::io_error::value
@@ -462,10 +487,16 @@ NS_INTERNAL
         return net::io_error::none;
     }
 
-    // read_chunk_data
-    //   function: one chunk's `_size` bytes, appended to `_body`, and the
-    // empty line after them; message_too_large when they would take the body
-    // past `_max` (0 for no cap), unknown when that line is not empty.
+    /**
+     * @brief Reads one chunk's bytes, and the empty line after them.
+     *
+     * @param[in,out] _reader  the request reader.
+     * @param[in,out] _body    appended to.
+     * @param[in]     _size    the chunk's size.
+     * @param[in]     _max     the largest body, 0 for no cap.
+     * @return io_error::none; message_too_large past `_max`; unknown when the
+     *         line after is not empty; or the read's error.
+     */
     D_NODISCARD
     inline
     net::io_error::value
@@ -508,10 +539,15 @@ NS_INTERNAL
                                 : net::io_error::unknown;
     }
 
-    // read_chunked
-    //   function: decodes a chunked transfer-encoded body into `_body`,
-    // skipping chunk extensions and trailers; message_too_large past `_max`
-    // bytes (0 for no cap), unknown for a malformed chunk header.
+    /**
+     * @brief Decodes a chunked body, skipping chunk extensions and trailers.
+     *
+     * @param[in,out] _reader  the request reader.
+     * @param[out]    _body    the body.
+     * @param[in]     _max     the largest body, 0 for no cap.
+     * @return io_error::none; message_too_large past `_max`; unknown for a
+     *         malformed chunk header; or the read's error.
+     */
     D_NODISCARD
     inline
     net::io_error::value
@@ -1129,8 +1165,12 @@ public:
         return m_acceptor;
     }
 
-    // bind
-    //   function: binds the transport acceptor.
+    /**
+     * @brief Binds the transport acceptor.
+     *
+     * @param[in] _endpoint  the address and port.
+     * @return io_error::none, or the acceptor's error.
+     */
     D_NODISCARD
     net::io_error::value bind(
         const net::endpoint& _endpoint
@@ -1147,10 +1187,14 @@ public:
         return m_acceptor.local_endpoint();
     }
 
-    // run
-    //   function: serves HTTP with `_handler` until stop(), then waits for
-    // the connections still being served. Returns none after a stop, or the
-    // accept error that ended the loop otherwise.
+    /**
+     * @brief Serves HTTP until stop(), then waits for the connections still
+     *        being served.
+     *
+     * @param[in] _handler  answers each request.
+     * @return io_error::none after a stop, or the accept error that ended the
+     *         loop.
+     */
     D_NODISCARD
     net::io_error::value run(
         const request_handler& _handler

@@ -37,7 +37,7 @@
 * path:      /inc/djinterp/modules/net/cpp/api/claude_api.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.17
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -943,10 +943,16 @@ public:
         return m_options;
     }
 
-    // create
-    //   function: submits a new batch of items for asynchronous processing.
-    // The returned status carries the initial batch object (typically
-    // processing_status "in_progress").
+    /**
+     * @brief Submits a new batch of items for asynchronous processing.
+     *
+     * @note The batch returned is typically in processing_status "in_progress".
+     *
+     * @param[in] _items  the requests, each under its custom id.
+     * @return the status: ok() when the call completed cleanly with a 2xx, and
+     *         the batch object, its fields read on demand; else the transport's
+     *         error or the HTTP status, with the body.
+     */
     D_NODISCARD
     status create(
         const std::vector<item>& _items
@@ -963,8 +969,14 @@ public:
         return st;
     }
 
-    // retrieve
-    //   function: fetches the current state of a batch by id.
+    /**
+     * @brief Fetches the current state of a batch.
+     *
+     * @param[in] _batch_id  the batch's id.
+     * @return the status: ok() when the call completed cleanly with a 2xx, and
+     *         the batch object, its fields read on demand; else the transport's
+     *         error or the HTTP status, with the body.
+     */
     D_NODISCARD
     status retrieve(
         const std::string& _batch_id
@@ -981,9 +993,17 @@ public:
         return st;
     }
 
-    // cancel
-    //   function: requests cancellation of an in-progress batch. The batch
-    // moves to "canceling" and then "ended", possibly with partial results.
+    /**
+     * @brief Asks for an in-progress batch to be canceled.
+     *
+     * @note The batch moves to "canceling" and then "ended", possibly with
+     *       partial results.
+     *
+     * @param[in] _batch_id  the batch's id.
+     * @return the status: ok() when the call completed cleanly with a 2xx, and
+     *         the batch object, its fields read on demand; else the transport's
+     *         error or the HTTP status, with the body.
+     */
     D_NODISCARD
     status cancel(
         const std::string& _batch_id
@@ -1084,11 +1104,16 @@ public:
         return fetch_results(retrieve(_batch_id));
     }
 
-    // poll
-    //   function: blocks, re-checking the batch on `_config.interval_ms` until
-    // it ends, the optional `_config.max_wait_ms` budget is exhausted, or a
-    // retrieve fails at the transport/HTTP level. Returns the last status seen
-    // (call is_ended()/ok() on it to distinguish the reasons).
+    /**
+     * @brief Blocks, re-checking a batch until it ends, the wait runs out, or a
+     *        retrieve fails.
+     *
+     * @param[in] _batch_id  the batch's id.
+     * @param[in] _config    how often to check, and the longest to wait, 0 for
+     *                       no limit.
+     * @return the last status seen: is_ended() and ok() on it tell the reasons
+     *         apart.
+     */
     D_NODISCARD
     status poll(
         const std::string& _batch_id,
@@ -1261,16 +1286,21 @@ struct turn_result
     message_response response;
 };
 
-// run_conversation
-//   function: drives a linear, dependent multi-turn conversation to completion
-// using the synchronous claude::client. Starting from `_seed` (which presets
-// model / max_tokens / system, and may already contain prior messages), each
-// user turn in `_user_turns` is appended and sent with the full accumulated
-// context; the assistant's text reply is threaded back in before the next
-// turn. This is the structured equivalent of "answer arrived -> send the next
-// input." Stops early if a turn fails (the failing turn is included). Best
-// suited to straightforward text conversations; turns whose replies are not
-// plain text (e.g. tool use) thread back only their text portion.
+/**
+ * @brief Drives a linear, dependent multi-turn conversation to its end through
+ *        the synchronous client.
+ *
+ * @note Each turn is sent with the whole context so far, the assistant's text
+ *       threaded back before the next; a reply that is not plain text, such as
+ *       tool use, threads back only its text.
+ *
+ * @param[in] _client      the client that sends each turn.
+ * @param[in] _seed        the request each turn extends: model, max_tokens,
+ *                         system, and any prior messages.
+ * @param[in] _user_turns  the user turns, in order.
+ * @return each turn sent and its response, in order, up to and including the
+ *         first that failed.
+ */
 D_NODISCARD
 inline
 std::vector<turn_result>

@@ -53,13 +53,21 @@ d_net_url_find(
     return _text.length;
 }
 
-/*
-d_net_url_scan
-  Checks a component against its character class, escapes as units. On
-failure the offending offset, counted from the whole text, goes to
-_error_at, and the result is _refusal, or D_NET_URL_ERROR_PERCENT for a
-malformed escape.
-*/
+/**
+ * @brief Checks one component of a URL against the characters it allows.
+ *
+ * @param[in]  _part      the component.
+ * @param[in]  _offset    the component's offset in the whole text.
+ * @param[in]  _allows    the characters it may hold unescaped.
+ * @param[in]  _refusal   the error for a character it may not hold.
+ * @param[out] _error_at  on failure, the offending offset in the whole text.
+ * @return D_NET_URL_OK; `_refusal` for a character the component may not hold,
+ *         or D_NET_URL_ERROR_PERCENT for a malformed escape.
+ *
+ * Checks a component against its character class, escapes as units. On failure
+ * the offending offset, counted from the whole text, goes to _error_at, and the
+ * result is _refusal, or D_NET_URL_ERROR_PERCENT for a malformed escape.
+ */
 static
 enum dj_net_url_error
 d_net_url_scan(
@@ -384,13 +392,22 @@ d_net_url_literal_kind(
                    : D_NET_URL_HOST_NONE;
 }
 
-/*
-d_net_url_take_scheme
-  A scheme is everything before the first ':' that comes before any '/',
-'?', or '#', when that is a letter followed by letters, digits, '+', '-',
-and '.'. A colon there ending no valid scheme is an error: a relative
-reference's first segment may not hold one (RFC 3986, 4.2).
-*/
+/**
+ * @brief Takes a URL's scheme, if it has one.
+ *
+ * @param[in]     _text      the whole URL.
+ * @param[in,out] _out       the parts so far; takes the scheme.
+ * @param[in,out] _pos       where parsing stands; moved past the scheme and its
+ *                           colon.
+ * @param[out]    _error_at  on failure, the offending offset.
+ * @return D_NET_URL_OK, with or without a scheme, or D_NET_URL_ERROR_SCHEME for
+ *         a colon there that ends no valid scheme.
+ *
+ * A scheme is everything before the first ':' that comes before any '/', '?',
+ * or '#', when that is a letter followed by letters, digits, '+', '-', and '.'.
+ * A colon there ending no valid scheme is an error: a relative reference's
+ * first segment may not hold one (RFC 3986, 4.2).
+ */
 static
 enum dj_net_url_error
 d_net_url_take_scheme(
@@ -440,10 +457,19 @@ d_net_url_take_scheme(
                          : D_NET_URL_OK;
 }
 
-/*
-d_net_url_take_port
-  port = *DIGIT, here also bounded by 65535. Leading zeros are allowed.
-*/
+/**
+ * @brief Takes the port after a host's colon.
+ *
+ * @param[in]     _text      the whole URL.
+ * @param[in,out] _out       the parts so far; takes the port.
+ * @param[in]     _colon     the colon's offset.
+ * @param[in]     _end       the authority's end.
+ * @param[out]    _error_at  on failure, the offending offset.
+ * @return D_NET_URL_OK, or D_NET_URL_ERROR_PORT for a character that is not a
+ *         digit or a value past 65535.
+ *
+ * port = *DIGIT, here also bounded by 65535. Leading zeros are allowed.
+ */
 static
 enum dj_net_url_error
 d_net_url_take_port(
@@ -493,11 +519,20 @@ d_net_url_take_port(
     return D_NET_URL_OK;
 }
 
-/*
-d_net_url_take_literal
-  An IP literal: a bracketed IPv6 or IPvFuture address, which only a port
-may follow.
-*/
+/**
+ * @brief Takes a bracketed IP literal, and the port after it.
+ *
+ * @param[in]     _text      the whole URL.
+ * @param[in,out] _out       the parts so far; takes the host and any port.
+ * @param[in]     _start     the opening bracket's offset.
+ * @param[in]     _end       the authority's end.
+ * @param[out]    _error_at  on failure, the offending offset.
+ * @return D_NET_URL_OK; D_NET_URL_ERROR_IP_LITERAL for a literal that is not
+ *         one, or what is not a port after it; or the port's error.
+ *
+ * An IP literal: a bracketed IPv6 or IPvFuture address, which only a port may
+ * follow.
+ */
 static
 enum dj_net_url_error
 d_net_url_take_literal(
@@ -547,11 +582,20 @@ d_net_url_take_literal(
                                _error_at);
 }
 
-/*
-d_net_url_take_host
-  host = IP-literal / IPv4address / reg-name, and then the port. A name
-ends at the first ':', which no name may hold.
-*/
+/**
+ * @brief Takes a host, and the port after it.
+ *
+ * @param[in]     _text      the whole URL.
+ * @param[in,out] _out       the parts so far; takes the host and any port.
+ * @param[in]     _start     the host's offset.
+ * @param[in]     _end       the authority's end.
+ * @param[out]    _error_at  on failure, the offending offset.
+ * @return D_NET_URL_OK, or the error of the literal, the name or the port that
+ *         was refused.
+ *
+ * host = IP-literal / IPv4address / reg-name, and then the port. A name ends at
+ * the first ':', which no name may hold.
+ */
 static
 enum dj_net_url_error
 d_net_url_take_host(
@@ -603,12 +647,21 @@ d_net_url_take_host(
                                _error_at);
 }
 
-/*
-d_net_url_take_authority_body
-  authority = [ userinfo "@" ] host [ ":" port ], over [_first, _end): the
-part of a URL after "//", or an authority standing alone. No part of it
-may hold a second '@'.
-*/
+/**
+ * @brief Takes an authority: userinfo, host and port.
+ *
+ * @param[in]     _text      the whole URL, or an authority alone.
+ * @param[in,out] _out       the parts so far; takes the authority's.
+ * @param[in]     _first     the authority's first offset.
+ * @param[in]     _end       the offset past it.
+ * @param[out]    _error_at  on failure, the offending offset.
+ * @return D_NET_URL_OK, or the error of the userinfo, the host or the port that
+ *         was refused.
+ *
+ * authority = [ userinfo "@" ] host [ ":" port ], over [_first, _end): the part
+ * of a URL after "//", or an authority standing alone. No part of it may hold a
+ * second '@'.
+ */
 static
 enum dj_net_url_error
 d_net_url_take_authority_body(
@@ -661,10 +714,18 @@ d_net_url_take_authority_body(
                                _error_at);
 }
 
-/*
-d_net_url_take_authority
-  An authority follows "//", up to the next '/', '?', or '#'.
-*/
+/**
+ * @brief Takes the authority after "//", if there is one.
+ *
+ * @param[in]     _text      the whole URL.
+ * @param[in,out] _out       the parts so far; takes the authority's.
+ * @param[in,out] _pos       where parsing stands; moved past the authority.
+ * @param[out]    _error_at  on failure, the offending offset.
+ * @return D_NET_URL_OK, with or without an authority, or the error of the part
+ *         of it that was refused.
+ *
+ * An authority follows "//", up to the next '/', '?', or '#'.
+ */
 static
 enum dj_net_url_error
 d_net_url_take_authority(
@@ -697,12 +758,20 @@ d_net_url_take_authority(
                                          _error_at);
 }
 
-/*
-d_net_url_take_rest
-  The path, up to a '?' or '#'; the query, up to a '#'; the fragment, to
-the end. With an authority the path is empty or begins with '/', which the
-authority's own end guarantees.
-*/
+/**
+ * @brief Takes the path, the query and the fragment.
+ *
+ * @param[in]     _text      the whole URL.
+ * @param[in,out] _out       the parts so far; takes the rest.
+ * @param[in]     _pos       where the path starts.
+ * @param[out]    _error_at  on failure, the offending offset.
+ * @return D_NET_URL_OK, or the error of the part holding a character it may
+ *         not.
+ *
+ * The path, up to a '?' or '#'; the query, up to a '#'; the fragment, to the
+ * end. With an authority the path is empty or begins with '/', which the
+ * authority's own end guarantees.
+ */
 static
 enum dj_net_url_error
 d_net_url_take_rest(

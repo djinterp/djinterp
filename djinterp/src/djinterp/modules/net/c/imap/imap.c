@@ -192,12 +192,20 @@ d_imap_internal_span(
     return span;
 }
 
-/*
-d_imap_internal_parse_decimal
-  Parses an all-digit span, refusing any value above `_max` before the
-multiplication that would exceed it, so the accumulator never wraps. `_max` is
-at least 9 at every call site, so `_max - digit` cannot wrap either.
-*/
+/**
+ * @brief Parses an all-digit span, refusing a value above `_max` before it
+ *        could wrap.
+ *
+ * @param[in]  _text   the span.
+ * @param[in]  _max    the greatest value, at least 9.
+ * @param[out] _value  the value.
+ * @return D_IMAP_OK; D_IMAP_ERROR_MALFORMED for an empty span or one with a
+ *         non-digit; or D_IMAP_ERROR_RANGE above `_max`.
+ *
+ * Parses an all-digit span, refusing any value above `_max` before the
+ * multiplication that would exceed it, so the accumulator never wraps. `_max`
+ * is at least 9 at every call site, so `_max - digit` cannot wrap either.
+ */
 D_STATIC
 enum dj_imap_error
 d_imap_internal_parse_decimal(
@@ -308,11 +316,17 @@ d_imap_internal_append_decimal(
 
 // internal helpers: output
 
-/*
-d_imap_internal_emit
-  The one place a sink's refusal becomes D_IMAP_ERROR_SINK. d_sink_emit takes
-all of the bytes or none, so there is no partial count to report.
-*/
+/**
+ * @brief Emits bytes to a sink, all or none.
+ *
+ * @param[in] _sink  the sink.
+ * @param[in] _data  the bytes.
+ * @param[in] _size  how many.
+ * @return D_IMAP_OK, or D_IMAP_ERROR_SINK when the sink refuses.
+ *
+ * The one place a sink's refusal becomes D_IMAP_ERROR_SINK. d_sink_emit takes
+ * all of the bytes or none, so there is no partial count to report.
+ */
 D_STATIC
 enum dj_imap_error
 d_imap_internal_emit(
@@ -331,12 +345,19 @@ d_imap_internal_emit(
     return D_IMAP_OK;
 }
 
-/*
-d_imap_internal_emit_after
-  Emits only if nothing has failed yet, and otherwise passes the earlier error
-through. Chaining writes through it keeps a writer to one check at the end,
-and the first failure is the one reported.
-*/
+/**
+ * @brief Emits bytes only when nothing has failed yet.
+ *
+ * @param[in] _error  the outcome so far.
+ * @param[in] _sink   the sink.
+ * @param[in] _data   the bytes.
+ * @param[in] _size   how many.
+ * @return `_error` when it is a failure; else the emission's outcome.
+ *
+ * Emits only if nothing has failed yet, and otherwise passes the earlier error
+ * through. Chaining writes through it keeps a writer to one check at the end,
+ * and the first failure is the one reported.
+ */
 D_STATIC
 enum dj_imap_error
 d_imap_internal_emit_after(
@@ -474,11 +495,15 @@ d_imap_internal_writer_decimal(
     return;
 }
 
-/*
-d_imap_internal_writer_finish
-  Flushes what remains and reports the write's outcome: the first failure, or
-none.
-*/
+/**
+ * @brief Flushes what remains, and reports the write's outcome.
+ *
+ * @param[in,out] _writer  the writer.
+ * @return D_IMAP_OK, or the first failure.
+ *
+ * Flushes what remains and reports the write's outcome: the first failure, or
+ * none.
+ */
 D_STATIC
 enum dj_imap_error
 d_imap_internal_writer_finish(
@@ -1451,13 +1476,18 @@ d_imap_capability_from_name(
     return true;
 }
 
-/*
-d_imap_internal_capability_add
-  Files one advertised atom. Two shapes carry a value and are split before the
-table search: "AUTH=mechanism" and "APPENDLIMIT=n" (RFC 7889, where a bare
-APPENDLIMIT means the limit varies by mailbox). Everything else is a name
-looked up whole, and a miss is counted rather than rejected.
-*/
+/**
+ * @brief Files one advertised capability atom.
+ *
+ * @param[in,out] _caps  the capabilities; a name not known is counted.
+ * @param[in]     _atom  the atom.
+ * @return D_IMAP_OK, or the error of APPENDLIMIT's value.
+ *
+ * Files one advertised atom. Two shapes carry a value and are split before the
+ * table search: "AUTH=mechanism" and "APPENDLIMIT=n" (RFC 7889, where a bare
+ * APPENDLIMIT means the limit varies by mailbox). Everything else is a name
+ * looked up whole, and a miss is counted rather than rejected.
+ */
 D_STATIC
 enum dj_imap_error
 d_imap_internal_capability_add(
@@ -2058,13 +2088,21 @@ d_imap_status_item_from_name(
     return true;
 }
 
-/*
-d_imap_internal_lex_name_list
-  The shared body of the flag and attribute parsers: "(" then names then ")",
-each name looked up in `_table` and anything else counted. Flags arrive as
-FLAG tokens and keywords as atoms; NIL and all-digit atoms are keywords too,
-if odd ones. Any lexer failure inside the list is a malformed list.
-*/
+/**
+ * @brief Lexes a parenthesized list of names, each looked up in a table.
+ *
+ * @param[in,out] _lexer    the lexer.
+ * @param[in]     _table    the names known, in bit order.
+ * @param[in]     _count    the table's size.
+ * @param[out]    _set      the bits of the names known.
+ * @param[out]    _unknown  how many were not.
+ * @return D_IMAP_OK, or D_IMAP_ERROR_MALFORMED for any failure inside the list.
+ *
+ * The shared body of the flag and attribute parsers: "(" then names then ")",
+ * each name looked up in `_table` and anything else counted. Flags arrive as
+ * FLAG tokens and keywords as atoms; NIL and all-digit atoms are keywords too,
+ * if odd ones. Any lexer failure inside the list is a malformed list.
+ */
 D_STATIC
 enum dj_imap_error
 d_imap_internal_lex_name_list(
@@ -2122,10 +2160,14 @@ d_imap_internal_lex_name_list(
     }
 }
 
-/*
-d_imap_internal_expect_line_end
-  Succeeds when nothing but an optional line break remains.
-*/
+/**
+ * @brief Checks that nothing but an optional line break remains.
+ *
+ * @param[in,out] _lexer  the lexer.
+ * @return D_IMAP_OK, or D_IMAP_ERROR_MALFORMED.
+ *
+ * Succeeds when nothing but an optional line break remains.
+ */
 D_STATIC
 enum dj_imap_error
 d_imap_internal_expect_line_end(
@@ -2146,11 +2188,20 @@ d_imap_internal_expect_line_end(
     return D_IMAP_OK;
 }
 
-/*
-d_imap_internal_parse_name_list
-  A whole-input name list: the list, then nothing but a line end. Results go
-to locals first, so the caller's outputs are written only on success.
-*/
+/**
+ * @brief Parses a whole-input name list: the list, then nothing but a line end.
+ *
+ * @param[in]  _list     the input.
+ * @param[in]  _table    the names known, in bit order.
+ * @param[in]  _count    the table's size.
+ * @param[out] _set      the bits of the names known, on success.
+ * @param[out] _unknown  how many were not, on success.
+ * @return D_IMAP_OK; D_IMAP_ERROR_INVALID_ARGUMENT for NULL outputs; or the
+ *         list's error.
+ *
+ * A whole-input name list: the list, then nothing but a line end. Results go to
+ * locals first, so the caller's outputs are written only on success.
+ */
 D_STATIC
 enum dj_imap_error
 d_imap_internal_parse_name_list(
@@ -2201,11 +2252,18 @@ d_imap_internal_parse_name_list(
     return D_IMAP_OK;
 }
 
-/*
-d_imap_internal_write_name_list
-  Writes "(" + the names of the set bits in table order + ")", separated by
-single spaces. The caller has already refused bits outside the table.
-*/
+/**
+ * @brief Writes "(", the names of the set bits in table order, and ")".
+ *
+ * @param[in] _sink   the sink.
+ * @param[in] _table  the names, in bit order.
+ * @param[in] _count  the table's size.
+ * @param[in] _set    the bits, within the table.
+ * @return D_IMAP_OK, or D_IMAP_ERROR_SINK when the sink refuses.
+ *
+ * Writes "(" + the names of the set bits in table order + ")", separated by
+ * single spaces. The caller has already refused bits outside the table.
+ */
 D_STATIC
 enum dj_imap_error
 d_imap_internal_write_name_list(
@@ -2337,12 +2395,18 @@ d_imap_status_items_write(
                                            _items);
 }
 
-/*
-d_imap_internal_skip_value
-  Consumes one value of any shape: a single token, or a parenthesized list
-however deeply nested. It is what lets the STATUS parser step over an item
-it does not know without knowing what the item's value looks like.
-*/
+/**
+ * @brief Consumes one value of any shape: a token, or a list however deeply
+ *        nested.
+ *
+ * @param[in,out] _lexer  the lexer.
+ * @return D_IMAP_OK; D_IMAP_ERROR_INCOMPLETE when the input ends first;
+ *         D_IMAP_ERROR_MALFORMED; or the lexer's error.
+ *
+ * Consumes one value of any shape: a single token, or a parenthesized list
+ * however deeply nested. It is what lets the STATUS parser step over an item it
+ * does not know without knowing what the item's value looks like.
+ */
 D_STATIC
 enum dj_imap_error
 d_imap_internal_skip_value(
@@ -2413,13 +2477,20 @@ D_STATIC_ASSERT( (sizeof(d_imap_internal_status_fields) /
                  (D_IMAP_STATUS_DELETED + 1),
                 "every 32-bit STATUS item has its field");
 
-/*
-d_imap_internal_status_store
-  Files one known item's value after checking that it fits: 32 bits for the
-counts and UIDs, 63 for SIZE and HIGHESTMODSEQ. A 32-bit item's field is
-found by its offset in the record, a load where a switch took an indirect
-jump.
-*/
+/**
+ * @brief Files one known STATUS item's value, after checking that it fits.
+ *
+ * @param[in,out] _data   the STATUS data.
+ * @param[in]     _item   the item.
+ * @param[in]     _value  the value.
+ * @return D_IMAP_OK, or D_IMAP_ERROR_RANGE past 32 bits for a count or UID, or
+ *         63 for SIZE and HIGHESTMODSEQ.
+ *
+ * Files one known item's value after checking that it fits: 32 bits for the
+ * counts and UIDs, 63 for SIZE and HIGHESTMODSEQ. A 32-bit item's field is
+ * found by its offset in the record, a load where a switch took an indirect
+ * jump.
+ */
 D_STATIC
 enum dj_imap_error
 d_imap_internal_status_store(
@@ -2457,11 +2528,19 @@ d_imap_internal_status_store(
     return D_IMAP_OK;
 }
 
-/*
-d_imap_internal_status_pair
-  Reads one "name value" pair after its name: a known item must carry a
-number, and an unknown one's value is skipped whole.
-*/
+/**
+ * @brief Reads one STATUS pair's value, after its name.
+ *
+ * @param[in,out] _lexer  the lexer.
+ * @param[in]     _name   the item's name.
+ * @param[in,out] _data   the STATUS data.
+ * @return D_IMAP_OK, an unknown item's value skipped; D_IMAP_ERROR_INCOMPLETE;
+ *         D_IMAP_ERROR_MALFORMED for a known item without a number; or the
+ *         store's error.
+ *
+ * Reads one "name value" pair after its name: a known item must carry a number,
+ * and an unknown one's value is skipped whole.
+ */
 D_STATIC
 enum dj_imap_error
 d_imap_internal_status_pair(
@@ -2504,12 +2583,18 @@ d_imap_internal_status_pair(
                                         token.number);
 }
 
-/*
-d_imap_internal_status_pairs
-  The pairs of a STATUS list, after its "(" and through its ")". Running out
-of input before the ")" is INCOMPLETE rather than MALFORMED, since more of the
-line may yet arrive.
-*/
+/**
+ * @brief Reads the pairs of a STATUS list, through its ")".
+ *
+ * @param[in,out] _lexer  the lexer.
+ * @param[in,out] _data   the STATUS data.
+ * @return D_IMAP_OK; D_IMAP_ERROR_INCOMPLETE when the input ends before the
+ *         ")"; or a pair's error.
+ *
+ * The pairs of a STATUS list, after its "(" and through its ")". Running out of
+ * input before the ")" is INCOMPLETE rather than MALFORMED, since more of the
+ * line may yet arrive.
+ */
 D_STATIC
 enum dj_imap_error
 d_imap_internal_status_pairs(
@@ -2702,11 +2787,16 @@ d_imap_internal_literal_form(
     return D_IMAP_STRING_LITERAL;
 }
 
-/*
-d_imap_internal_write_quoted
-  Writes '"', the escaped value, and '"'. Runs between specials go out whole;
-each special is preceded by a backslash and then leads the next run.
-*/
+/**
+ * @brief Writes a quoted string, its specials escaped.
+ *
+ * @param[in] _sink   the sink.
+ * @param[in] _value  the value.
+ * @return D_IMAP_OK, or D_IMAP_ERROR_SINK when the sink refuses.
+ *
+ * Writes '"', the escaped value, and '"'. Runs between specials go out whole;
+ * each special is preceded by a backslash and then leads the next run.
+ */
 D_STATIC
 enum dj_imap_error
 d_imap_internal_write_quoted(
@@ -2747,11 +2837,17 @@ d_imap_internal_write_quoted(
                                       1);
 }
 
-/*
-d_imap_internal_write_literal_prefix
-  Builds "{n}" or "{n+}" and the CRLF in one buffer: one brace, twenty digits,
-the plus, the other brace, and two octets of line break.
-*/
+/**
+ * @brief Writes "{n}" or "{n+}" and the CRLF.
+ *
+ * @param[in] _sink  the sink.
+ * @param[in] _size  the literal's size.
+ * @param[in] _form  synchronizing, or not.
+ * @return D_IMAP_OK, or D_IMAP_ERROR_SINK when the sink refuses.
+ *
+ * Builds "{n}" or "{n+}" and the CRLF in one buffer: one brace, twenty digits,
+ * the plus, the other brace, and two octets of line break.
+ */
 D_STATIC
 enum dj_imap_error
 d_imap_internal_write_literal_prefix(
@@ -3059,11 +3155,14 @@ d_imap_internal_mutf7_unit(
     return;
 }
 
-/*
-d_imap_internal_mutf7_close
-  Ends an open run: the leftover bits, zero-padded to a sextet, then "-". The
-decoder insists on that zero padding, so the encoder must produce it.
-*/
+/**
+ * @brief Ends an open run: its bits, zero-padded to a sextet, then "-".
+ *
+ * @param[in,out] _encoder  the encoder.
+ *
+ * Ends an open run: the leftover bits, zero-padded to a sextet, then "-". The
+ * decoder insists on that zero padding, so the encoder must produce it.
+ */
 D_STATIC
 void
 d_imap_internal_mutf7_close(
@@ -3130,12 +3229,19 @@ d_imap_internal_mutf7_direct(
     return;
 }
 
-/*
-d_imap_internal_mutf7_encode
-  The encoder proper, over input already known to be valid UTF-8 without NUL.
-Printable US-ASCII stands for itself; everything else joins a BASE64 run as
-UTF-16, a supplementary character as its surrogate pair.
-*/
+/**
+ * @brief Encodes valid UTF-8 without NUL to modified UTF-7.
+ *
+ * @param[in] _sink    the sink.
+ * @param[in] _utf8    the name.
+ * @param[in] _escape  whether the output is a quoted string's, its specials
+ *                     escaped.
+ * @return D_IMAP_OK, or D_IMAP_ERROR_SINK when the sink refuses.
+ *
+ * The encoder proper, over input already known to be valid UTF-8 without NUL.
+ * Printable US-ASCII stands for itself; everything else joins a BASE64 run as
+ * UTF-16, a supplementary character as its surrogate pair.
+ */
 D_STATIC
 enum dj_imap_error
 d_imap_internal_mutf7_encode(
@@ -3238,13 +3344,20 @@ d_imap_mutf7_encode(
                                         false);
 }
 
-/*
-d_imap_internal_mutf7_accept
-  Takes one decoded UTF-16 unit. A high surrogate waits in `*_high` for its
-partner; any other unit must not be the partner of nothing, and must not be a
-character that was required to represent itself: printable US-ASCII, or NUL,
-which no mailbox name may hold.
-*/
+/**
+ * @brief Takes one decoded UTF-16 unit.
+ *
+ * @param[in,out] _writer  the writer.
+ * @param[in]     _unit    the unit.
+ * @param[in,out] _high    a high surrogate waiting for its partner, or 0.
+ * @return D_IMAP_OK, or D_IMAP_ERROR_ENCODING for a lone surrogate, or a
+ *         character required to represent itself.
+ *
+ * Takes one decoded UTF-16 unit. A high surrogate waits in `*_high` for its
+ * partner; any other unit must not be the partner of nothing, and must not be a
+ * character that was required to represent itself: printable US-ASCII, or NUL,
+ * which no mailbox name may hold.
+ */
 D_STATIC
 enum dj_imap_error
 d_imap_internal_mutf7_accept(
@@ -3297,14 +3410,21 @@ d_imap_internal_mutf7_accept(
     return D_IMAP_OK;
 }
 
-/*
-d_imap_internal_mutf7_run
-  Decodes the BASE64 run whose "&" is at `*_position`, through its closing
-"-". Every 16 bits make a unit. The run must yield at least one unit, end with
-no surrogate pending, and leave fewer than six padding bits, all zero; those
-are the conditions under which exactly one encoding exists for a name, which
-is what makes names comparable after decoding.
-*/
+/**
+ * @brief Decodes the BASE64 run whose "&" is at `*_position`.
+ *
+ * @param[in,out] _writer    the writer.
+ * @param[in]     _text      the name.
+ * @param[in,out] _position  on the "&"; moved past the closing "-".
+ * @return D_IMAP_OK, or D_IMAP_ERROR_ENCODING for a run that is not the one
+ *         encoding of its units.
+ *
+ * Decodes the BASE64 run whose "&" is at `*_position`, through its closing "-".
+ * Every 16 bits make a unit. The run must yield at least one unit, end with no
+ * surrogate pending, and leave fewer than six padding bits, all zero; those are
+ * the conditions under which exactly one encoding exists for a name, which is
+ * what makes names comparable after decoding.
+ */
 D_STATIC
 enum dj_imap_error
 d_imap_internal_mutf7_run(
@@ -3364,14 +3484,21 @@ d_imap_internal_mutf7_run(
     return D_IMAP_OK;
 }
 
-/*
-d_imap_internal_mutf7_decode
-  The strict decoder. `after_run` catches a null shift: a run that closes and
-is immediately reopened, which RFC 3501 forbids because the two runs should
-have been one. With `_escaped`, the input is a quoted string's raw content;
-its escapes can only stand for '"' and '\', both printable, so they are
-resolved on the direct path and a backslash inside a run is simply invalid.
-*/
+/**
+ * @brief Decodes modified UTF-7, strictly.
+ *
+ * @param[in] _sink     the sink.
+ * @param[in] _text     the name.
+ * @param[in] _escaped  whether it is a quoted string's raw content.
+ * @return D_IMAP_OK; D_IMAP_ERROR_ENCODING; D_IMAP_ERROR_MALFORMED for a bad
+ *         escape in quoted content; or D_IMAP_ERROR_SINK.
+ *
+ * The strict decoder. `after_run` catches a null shift: a run that closes and
+ * is immediately reopened, which RFC 3501 forbids because the two runs should
+ * have been one. With `_escaped`, the input is a quoted string's raw content;
+ * its escapes can only stand for '"' and '\', both printable, so they are
+ * resolved on the direct path and a backslash inside a run is simply invalid.
+ */
 D_STATIC
 enum dj_imap_error
 d_imap_internal_mutf7_decode(
@@ -3660,11 +3787,18 @@ d_imap_seqset_write(
     return d_imap_internal_writer_finish(&writer);
 }
 
-/*
-d_imap_internal_seq_number
-  Reads "*" or a nz-number at `*_position` and advances past it. Leading
-zeros are tolerated; the value 0 is not, since it names no message.
-*/
+/**
+ * @brief Reads "*" or a non-zero number, and advances past it.
+ *
+ * @param[in]     _text      the set.
+ * @param[in,out] _position  where it starts; moved past it.
+ * @param[out]    _value     the number, or D_IMAP_SEQ_STAR.
+ * @return D_IMAP_OK; D_IMAP_ERROR_RANGE for 0, or a value past 32 bits; or
+ *         D_IMAP_ERROR_MALFORMED.
+ *
+ * Reads "*" or a nz-number at `*_position` and advances past it. Leading zeros
+ * are tolerated; the value 0 is not, since it names no message.
+ */
 D_STATIC
 enum dj_imap_error
 d_imap_internal_seq_number(
@@ -3714,10 +3848,16 @@ d_imap_internal_seq_number(
     return D_IMAP_OK;
 }
 
-/*
-d_imap_internal_seq_range
-  Reads one element: a number, or two joined by ":".
-*/
+/**
+ * @brief Reads one element of a sequence set: a number, or two joined by ":".
+ *
+ * @param[in]     _text      the set.
+ * @param[in,out] _position  where it starts; moved past it.
+ * @param[out]    _range     the range.
+ * @return D_IMAP_OK, or a number's error.
+ *
+ * Reads one element: a number, or two joined by ":".
+ */
 D_STATIC
 enum dj_imap_error
 d_imap_internal_seq_range(
@@ -4435,11 +4575,17 @@ d_imap_internal_cursor_time(
                                             &_datetime->second)) );
 }
 
-/*
-d_imap_internal_cursor_zone
-  "+hhmm" or "-hhmm" into minutes east of UTC. Syntax failures are MALFORMED;
-minutes of 60 or more are RANGE, since the text was well formed.
-*/
+/**
+ * @brief Reads "+hhmm" or "-hhmm" as minutes east of UTC.
+ *
+ * @param[in,out] _cursor  the cursor.
+ * @param[out]    _zone    the minutes.
+ * @return D_IMAP_OK; D_IMAP_ERROR_MALFORMED; or D_IMAP_ERROR_RANGE for minutes
+ *         of 60 or more.
+ *
+ * "+hhmm" or "-hhmm" into minutes east of UTC. Syntax failures are MALFORMED;
+ * minutes of 60 or more are RANGE, since the text was well formed.
+ */
 D_STATIC
 enum dj_imap_error
 d_imap_internal_cursor_zone(
@@ -4820,12 +4966,19 @@ d_imap_internal_rest(
                                 end);
 }
 
-/*
-d_imap_internal_parse_code
-  "[" atom [SP argument] "]" at `*_position`, which is on the "[". The
-argument runs to the first "]": the grammar keeps "]" out of every code's
-argument, so no bracket counting is needed.
-*/
+/**
+ * @brief Parses a bracketed response code.
+ *
+ * @param[in]     _line      the line.
+ * @param[in,out] _position  on the "["; moved past the "]".
+ * @param[in]     _end       the line's end.
+ * @param[in,out] _response  the response.
+ * @return D_IMAP_OK, or D_IMAP_ERROR_MALFORMED.
+ *
+ * "[" atom [SP argument] "]" at `*_position`, which is on the "[". The argument
+ * runs to the first "]": the grammar keeps "]" out of every code's argument, so
+ * no bracket counting is needed.
+ */
 D_STATIC
 enum dj_imap_error
 d_imap_internal_parse_code(
@@ -4880,13 +5033,21 @@ d_imap_internal_parse_code(
     return D_IMAP_OK;
 }
 
-/*
-d_imap_internal_parse_resp_text
-  resp-text after a condition or a "+": an optional space, an optional
-bracketed code, another optional space, and text to the end of the line.
-Continuation text is resp-text or base64, and base64 never begins with "[",
-so one parser serves both.
-*/
+/**
+ * @brief Parses resp-text: an optional bracketed code, then text to the line's
+ *        end.
+ *
+ * @param[in]     _line      the line.
+ * @param[in]     _start     where it starts.
+ * @param[in]     _end       the line's end.
+ * @param[in,out] _response  the response.
+ * @return D_IMAP_OK, or the code's error.
+ *
+ * resp-text after a condition or a "+": an optional space, an optional
+ * bracketed code, another optional space, and text to the end of the line.
+ * Continuation text is resp-text or base64, and base64 never begins with "[",
+ * so one parser serves both.
+ */
 D_STATIC
 enum dj_imap_error
 d_imap_internal_parse_resp_text(
@@ -4952,11 +5113,19 @@ d_imap_internal_data_after(
                                 start);
 }
 
-/*
-d_imap_internal_parse_number_prefix
-  The "n " of "* n KEYWORD", if present at `*_position`: a number that fits
-32 bits, then exactly one space. Without digits there is nothing to read.
-*/
+/**
+ * @brief Parses the "n " of "* n KEYWORD", if present.
+ *
+ * @param[in]     _line      the line.
+ * @param[in]     _end       the line's end.
+ * @param[in,out] _position  moved past it.
+ * @param[in,out] _response  the response.
+ * @return D_IMAP_OK, with or without one; D_IMAP_ERROR_RANGE past 32 bits; or
+ *         D_IMAP_ERROR_MALFORMED.
+ *
+ * The "n " of "* n KEYWORD", if present at `*_position`: a number that fits 32
+ * bits, then exactly one space. Without digits there is nothing to read.
+ */
 D_STATIC
 enum dj_imap_error
 d_imap_internal_parse_number_prefix(
@@ -5000,12 +5169,19 @@ d_imap_internal_parse_number_prefix(
     return D_IMAP_OK;
 }
 
-/*
-d_imap_internal_parse_untagged
-  After "* ": an optional number, then a keyword. Unnumbered, the keyword may
-be a condition, making this a status response; otherwise it names the data
-that follows.
-*/
+/**
+ * @brief Parses what follows "* ": an optional number, then a keyword.
+ *
+ * @param[in]     _line      the line.
+ * @param[in]     _end       the line's end.
+ * @param[in,out] _response  the response.
+ * @return D_IMAP_OK, or D_IMAP_ERROR_MALFORMED, or the number's or the text's
+ *         error.
+ *
+ * After "* ": an optional number, then a keyword. Unnumbered, the keyword may
+ * be a condition, making this a status response; otherwise it names the data
+ * that follows.
+ */
 D_STATIC
 enum dj_imap_error
 d_imap_internal_parse_untagged(
@@ -5070,11 +5246,17 @@ d_imap_internal_parse_untagged(
     return D_IMAP_OK;
 }
 
-/*
-d_imap_internal_parse_tagged
-  tag SP condition resp-text. A tagged response completes a command, so only
-OK, NO, and BAD may follow the tag.
-*/
+/**
+ * @brief Parses a tagged response: the tag, OK, NO or BAD, and its text.
+ *
+ * @param[in]     _line      the line.
+ * @param[in]     _end       the line's end.
+ * @param[in,out] _response  the response.
+ * @return D_IMAP_OK, or D_IMAP_ERROR_MALFORMED, or the text's error.
+ *
+ * tag SP condition resp-text. A tagged response completes a command, so only
+ * OK, NO, and BAD may follow the tag.
+ */
 D_STATIC
 enum dj_imap_error
 d_imap_internal_parse_tagged(
@@ -5225,11 +5407,19 @@ d_imap_internal_input(
     return input;
 }
 
-/*
-d_imap_internal_lex_finish
-  Fills in a completed token and moves the lexer past it; every successful
-sub-lexer ends here, and no failing one does.
-*/
+/**
+ * @brief Fills in a completed token, and moves the lexer past it.
+ *
+ * @param[in,out] _lexer  the lexer.
+ * @param[out]    _token  the token.
+ * @param[in]     _kind   its kind.
+ * @param[in]     _start  the token's first octet.
+ * @param[in]     _end    the octet past it.
+ * @return D_IMAP_OK.
+ *
+ * Fills in a completed token and moves the lexer past it; every successful
+ * sub-lexer ends here, and no failing one does.
+ */
 D_STATIC
 enum dj_imap_error
 d_imap_internal_lex_finish(
@@ -5249,10 +5439,17 @@ d_imap_internal_lex_finish(
     return D_IMAP_OK;
 }
 
-/*
-d_imap_internal_lex_crlf
-  CR must be followed by LF; a bare LF is accepted as a line break alone.
-*/
+/**
+ * @brief Lexes a line break: CRLF, or a bare LF.
+ *
+ * @param[in,out] _lexer  the lexer.
+ * @param[in]     _start  the token's first octet.
+ * @param[out]    _token  the token.
+ * @return D_IMAP_OK; D_IMAP_ERROR_INCOMPLETE for a CR at the input's end; or
+ *         D_IMAP_ERROR_MALFORMED for a CR without its LF.
+ *
+ * CR must be followed by LF; a bare LF is accepted as a line break alone.
+ */
 D_STATIC
 enum dj_imap_error
 d_imap_internal_lex_crlf(
@@ -5285,13 +5482,20 @@ d_imap_internal_lex_crlf(
                                       end);
 }
 
-/*
-d_imap_internal_lex_quoted
-  A quoted string runs to the first unescaped '"'. The lexer only delimits,
-so any character may follow a backslash here, except a line break, which no
-quoted string can hold; d_imap_quoted_unescape() judges the escapes. Running
-out of input is INCOMPLETE, since the rest of the line may yet arrive.
-*/
+/**
+ * @brief Delimits a quoted string, to the first unescaped '"'.
+ *
+ * @param[in,out] _lexer  the lexer.
+ * @param[in]     _start  the token's first octet.
+ * @param[out]    _token  the token.
+ * @return D_IMAP_OK; D_IMAP_ERROR_MALFORMED for a line break inside it; or
+ *         D_IMAP_ERROR_INCOMPLETE when the input ends first.
+ *
+ * A quoted string runs to the first unescaped '"'. The lexer only delimits, so
+ * any character may follow a backslash here, except a line break, which no
+ * quoted string can hold; d_imap_quoted_unescape() judges the escapes. Running
+ * out of input is INCOMPLETE, since the rest of the line may yet arrive.
+ */
 D_STATIC
 enum dj_imap_error
 d_imap_internal_lex_quoted(
@@ -5337,11 +5541,18 @@ d_imap_internal_lex_quoted(
     return D_IMAP_ERROR_INCOMPLETE;
 }
 
-/*
-d_imap_internal_lex_expect
-  Consumes the octet `_c` at `*_position`: INCOMPLETE if the input ends
-first, MALFORMED if another octet is there.
-*/
+/**
+ * @brief Consumes one expected octet.
+ *
+ * @param[in]     _lexer     the lexer.
+ * @param[in,out] _position  moved past it.
+ * @param[in]     _c         the octet.
+ * @return D_IMAP_OK; D_IMAP_ERROR_INCOMPLETE when the input ends first; or
+ *         D_IMAP_ERROR_MALFORMED for another octet.
+ *
+ * Consumes the octet `_c` at `*_position`: INCOMPLETE if the input ends first,
+ * MALFORMED if another octet is there.
+ */
 D_STATIC
 enum dj_imap_error
 d_imap_internal_lex_expect(
@@ -5365,12 +5576,21 @@ d_imap_internal_lex_expect(
     return D_IMAP_OK;
 }
 
-/*
-d_imap_internal_lex_literal_head
-  From the "{" at `*_position`: the count, an optional "+", "}", and the line
-break, leaving `*_position` on the first octet. The count is bounded by
-number64 as it is read, and a missing count is MALFORMED.
-*/
+/**
+ * @brief Lexes a literal's head: the count, an optional "+", "}", and the line
+ *        break.
+ *
+ * @param[in]     _lexer     the lexer.
+ * @param[in,out] _position  on the "{"; left on the first octet.
+ * @param[out]    _count     the count.
+ * @param[out]    _flags     whether it was non-synchronizing.
+ * @return D_IMAP_OK; D_IMAP_ERROR_INCOMPLETE; D_IMAP_ERROR_MALFORMED for a
+ *         missing count; or the count's range error.
+ *
+ * From the "{" at `*_position`: the count, an optional "+", "}", and the line
+ * break, leaving `*_position` on the first octet. The count is bounded by
+ * number64 as it is read, and a missing count is MALFORMED.
+ */
 D_STATIC
 enum dj_imap_error
 d_imap_internal_lex_literal_head(
@@ -5436,13 +5656,21 @@ d_imap_internal_lex_literal_head(
     return error;
 }
 
-/*
-d_imap_internal_lex_literal
-  A literal or, after "~", a literal8. When the octets are not all present
-the token still carries the declared count and the octets so far, which is
-how a streaming reader learns how much more to fetch; the position does not
-move until the literal is whole.
-*/
+/**
+ * @brief Lexes a literal, or after "~" a literal8.
+ *
+ * @param[in,out] _lexer  the lexer.
+ * @param[in]     _start  the token's first octet.
+ * @param[out]    _token  the token: the declared count and the octets so far,
+ *                        whole or not.
+ * @return D_IMAP_OK when whole; D_IMAP_ERROR_INCOMPLETE, the position unmoved;
+ *         or the head's error.
+ *
+ * A literal or, after "~", a literal8. When the octets are not all present the
+ * token still carries the declared count and the octets so far, which is how a
+ * streaming reader learns how much more to fetch; the position does not move
+ * until the literal is whole.
+ */
 D_STATIC
 enum dj_imap_error
 d_imap_internal_lex_literal(
@@ -5491,10 +5719,16 @@ d_imap_internal_lex_literal(
     return D_IMAP_OK;
 }
 
-/*
-d_imap_internal_lex_flag
-  "\*", or a backslash and an atom: a system flag or a mailbox attribute.
-*/
+/**
+ * @brief Lexes "\*", or a backslash and an atom.
+ *
+ * @param[in,out] _lexer  the lexer.
+ * @param[in]     _start  the token's first octet.
+ * @param[out]    _token  the token.
+ * @return D_IMAP_OK; D_IMAP_ERROR_INCOMPLETE; or D_IMAP_ERROR_MALFORMED.
+ *
+ * "\*", or a backslash and an atom: a system flag or a mailbox attribute.
+ */
 D_STATIC
 enum dj_imap_error
 d_imap_internal_lex_flag(
@@ -5551,11 +5785,20 @@ d_imap_internal_lex_atom_char(
              (d_imap_internal_is_atom_char(_c)) );
 }
 
-/*
-d_imap_internal_lex_atom
-  The longest run of atom characters, then classified: all digits and within
-64 bits is a NUMBER, "NIL" in any case is NIL, and anything else an ATOM.
-*/
+/**
+ * @brief Lexes the longest run of atom characters, classified as a NUMBER, NIL
+ *        or an ATOM.
+ *
+ * @param[in,out] _lexer  the lexer.
+ * @param[in]     _start  the token's first octet.
+ * @param[in]     _flags  the context: whether "]" is an atom character, as in
+ *                        an astring.
+ * @param[out]    _token  the token.
+ * @return D_IMAP_OK, or D_IMAP_ERROR_MALFORMED for no atom character.
+ *
+ * The longest run of atom characters, then classified: all digits and within 64
+ * bits is a NUMBER, "NIL" in any case is NIL, and anything else an ATOM.
+ */
 D_STATIC
 enum dj_imap_error
 d_imap_internal_lex_atom(
@@ -5646,12 +5889,20 @@ d_imap_internal_punctuation(
     return kind;
 }
 
-/*
-d_imap_internal_lex_dispatch
-  Chooses the sub-lexer for a token that is not single punctuation, by its
-first octet: a line break, a quoted string, a flag, a literal or literal8,
-and failing all of those an atom.
-*/
+/**
+ * @brief Chooses the sub-lexer for a token that is not single punctuation, by
+ *        its first octet.
+ *
+ * @param[in,out] _lexer  the lexer.
+ * @param[in]     _start  the token's first octet.
+ * @param[in]     _flags  the context.
+ * @param[out]    _token  the token.
+ * @return the sub-lexer's outcome.
+ *
+ * Chooses the sub-lexer for a token that is not single punctuation, by its
+ * first octet: a line break, a quoted string, a flag, a literal or literal8,
+ * and failing all of those an atom.
+ */
 D_STATIC
 enum dj_imap_error
 d_imap_internal_lex_dispatch(
@@ -5873,11 +6124,16 @@ d_imap_mailbox_decode(
                                 _token);
 }
 
-/*
-d_imap_internal_list_delimiter
-  NIL, for a flat namespace, or a quoted single character, which may itself
-be an escaped '"' or '\'.
-*/
+/**
+ * @brief Reads a LIST response's delimiter: NIL, or a quoted single character.
+ *
+ * @param[in,out] _lexer      the lexer.
+ * @param[out]    _delimiter  the character, or -1 for NIL.
+ * @return D_IMAP_OK, or D_IMAP_ERROR_MALFORMED.
+ *
+ * NIL, for a flat namespace, or a quoted single character, which may itself be
+ * an escaped '"' or '\'.
+ */
 D_STATIC
 enum dj_imap_error
 d_imap_internal_list_delimiter(
@@ -5927,12 +6183,18 @@ d_imap_internal_list_delimiter(
     return D_IMAP_ERROR_MALFORMED;
 }
 
-/*
-d_imap_internal_list_name
-  The name is an astring, so it is lexed in astring context, where
-"[Gmail]/Sent" stays one atom. A literal name that has not fully arrived is
-INCOMPLETE; every other failure is a malformed listing.
-*/
+/**
+ * @brief Reads a LIST response's name, in astring context.
+ *
+ * @param[in,out] _lexer  the lexer.
+ * @param[out]    _name   the name.
+ * @return D_IMAP_OK; D_IMAP_ERROR_INCOMPLETE for a literal not fully arrived;
+ *         or D_IMAP_ERROR_MALFORMED.
+ *
+ * The name is an astring, so it is lexed in astring context, where
+ * "[Gmail]/Sent" stays one atom. A literal name that has not fully arrived is
+ * INCOMPLETE; every other failure is a malformed listing.
+ */
 D_STATIC
 enum dj_imap_error
 d_imap_internal_list_name(
@@ -6022,11 +6284,17 @@ d_imap_list_parse(
     return D_IMAP_OK;
 }
 
-/*
-d_imap_internal_search_modseq
-  The "(MODSEQ n)" CONDSTORE appends to SEARCH results, after its "(" has been
-read; it must end the response.
-*/
+/**
+ * @brief Reads CONDSTORE's "(MODSEQ n)" after its "(", which must end the
+ *        response.
+ *
+ * @param[in,out] _lexer   the lexer.
+ * @param[out]    _modseq  the value.
+ * @return D_IMAP_OK; D_IMAP_ERROR_RANGE; or D_IMAP_ERROR_MALFORMED.
+ *
+ * The "(MODSEQ n)" CONDSTORE appends to SEARCH results, after its "(" has been
+ * read; it must end the response.
+ */
 D_STATIC
 enum dj_imap_error
 d_imap_internal_search_modseq(
@@ -6066,12 +6334,23 @@ d_imap_internal_search_modseq(
     return d_imap_internal_expect_line_end(_lexer);
 }
 
-/*
-d_imap_internal_search_numbers
-  The body of a SEARCH response: numbers until the line ends, or until a "("
-opens the CONDSTORE suffix. Numbers past the capacity are still validated and
-counted, so a measuring pass sizes the filling pass exactly.
-*/
+/**
+ * @brief Reads a SEARCH response's numbers, and any CONDSTORE suffix.
+ *
+ * @param[in,out] _lexer     the lexer.
+ * @param[out]    _ids       the numbers, up to the capacity; may be NULL to
+ *                           measure.
+ * @param[in]     _capacity  its room.
+ * @param[out]    _count     how many there are, past the capacity too.
+ * @param[out]    _modseq    the suffix's value, or 0.
+ * @return D_IMAP_OK; D_IMAP_ERROR_MALFORMED for a token not a number;
+ *         D_IMAP_ERROR_RANGE for 0 or a number past 32 bits; or the suffix's
+ *         error.
+ *
+ * The body of a SEARCH response: numbers until the line ends, or until a "("
+ * opens the CONDSTORE suffix. Numbers past the capacity are still validated and
+ * counted, so a measuring pass sizes the filling pass exactly.
+ */
 D_STATIC
 enum dj_imap_error
 d_imap_internal_search_numbers(

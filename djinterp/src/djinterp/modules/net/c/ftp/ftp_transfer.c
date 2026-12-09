@@ -28,11 +28,17 @@
 // 3.  TRANSFER PARAMETERS
 //==============================================================================
 
-/*
-d_ftp_internal_type_append_control
-  File-local: appends an A or E type's format control, when one is named:
-one space and the control's letter, of the three RFC 959 defines.
-*/
+/**
+ * @brief Appends an A or E type's format control, when one is named.
+ *
+ * @param[in]     _type   the type.
+ * @param[in,out] _local  the buffer the argument is written into.
+ * @return D_FTP_OK, or D_FTP_ERROR_INVALID_ARGUMENT for a control RFC 959 does
+ *         not define, or one that does not fit.
+ *
+ * File-local: appends an A or E type's format control, when one is named: one
+ * space and the control's letter, of the three RFC 959 defines.
+ */
 D_STATIC
 enum dj_ftp_error
 d_ftp_internal_type_append_control(
@@ -123,11 +129,17 @@ d_ftp_type_format(
                                                        &local);
 }
 
-/*
-d_ftp_internal_type_local
-  File-local: reads the local type's argument: "L", one space, and a byte
-size of 1 to 255.
-*/
+/**
+ * @brief Reads the local type's argument: "L", one space, and a byte size.
+ *
+ * @param[in]  _text  the argument.
+ * @param[out] _out   takes the type and its byte size.
+ * @return D_FTP_OK, or D_FTP_ERROR_MALFORMED for anything but a byte size of 1
+ *         to 255 after one space.
+ *
+ * File-local: reads the local type's argument: "L", one space, and a byte size
+ * of 1 to 255.
+ */
 D_STATIC
 enum dj_ftp_error
 d_ftp_internal_type_local(
@@ -155,11 +167,17 @@ d_ftp_internal_type_local(
     return D_FTP_OK;
 }
 
-/*
-d_ftp_internal_type_control
-  File-local: reads the format control after an A or E type: one space,
-then N, T, or C, in either case.
-*/
+/**
+ * @brief Reads the format control after an A or E type.
+ *
+ * @param[in]  _text  what follows the type.
+ * @param[out] _out   takes the control.
+ * @return D_FTP_OK, or D_FTP_ERROR_MALFORMED for anything but one space and N,
+ *         T or C.
+ *
+ * File-local: reads the format control after an A or E type: one space, then N,
+ * T, or C, in either case.
+ */
 D_STATIC
 enum dj_ftp_error
 d_ftp_internal_type_control(

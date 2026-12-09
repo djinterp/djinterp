@@ -22,7 +22,7 @@
 * path:      /inc/djinterp/modules/net/c/sftp/sftp_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -574,6 +574,16 @@ d_sftp_packet_parse(
 // the message view borrows the packet. A handle longer than
 // D_SFTP_HANDLE_MAX is malformed. A NAME reply is read as its count, then
 // one d_sftp_read_name() per entry.
+/**
+ * @brief Reads a STATUS reply's body.
+ *
+ * @param[in,out] _reader       the packet's reader.
+ * @param[out]    _out_code     the status code.
+ * @param[out]    _out_message  the message, empty when the server omits it; it
+ *                              borrows the packet.
+ * @return D_SFTP_OK; D_SFTP_ERROR_PROTOCOL for a malformed body, or trailing
+ *         bytes; or D_SFTP_ERROR_INVALID_ARGUMENT for NULL arguments.
+ */
 enum dj_sftp_error
 d_sftp_read_status(
     struct dj_ssh_reader* _reader,
@@ -581,18 +591,43 @@ d_sftp_read_status(
     struct dj_pack_text*  _out_message
 );
 
+/**
+ * @brief Reads a HANDLE reply's body.
+ *
+ * @param[in,out] _reader  the packet's reader.
+ * @param[out]    _out     the handle.
+ * @return D_SFTP_OK; D_SFTP_ERROR_PROTOCOL for a malformed body, trailing
+ *         bytes, or a handle longer than D_SFTP_HANDLE_MAX; or
+ *         D_SFTP_ERROR_INVALID_ARGUMENT for NULL arguments.
+ */
 enum dj_sftp_error
 d_sftp_read_handle(
     struct dj_ssh_reader*  _reader,
     struct dj_sftp_handle* _out
 );
 
+/**
+ * @brief Reads a DATA reply's body.
+ *
+ * @param[in,out] _reader  the packet's reader.
+ * @param[out]    _out     the data; it borrows the packet.
+ * @return D_SFTP_OK; D_SFTP_ERROR_PROTOCOL for a malformed body, or trailing
+ *         bytes; or D_SFTP_ERROR_INVALID_ARGUMENT for NULL arguments.
+ */
 enum dj_sftp_error
 d_sftp_read_data(
     struct dj_ssh_reader* _reader,
     struct dj_pack_bytes* _out
 );
 
+/**
+ * @brief Reads one entry of a NAME reply, after its count.
+ *
+ * @param[in,out] _reader  the packet's reader, at the entry.
+ * @param[out]    _out     the entry; its names borrow the packet.
+ * @return D_SFTP_OK; D_SFTP_ERROR_PROTOCOL for a malformed body; or
+ *         D_SFTP_ERROR_INVALID_ARGUMENT for NULL arguments.
+ */
 enum dj_sftp_error
 d_sftp_read_name(
     struct dj_ssh_reader* _reader,

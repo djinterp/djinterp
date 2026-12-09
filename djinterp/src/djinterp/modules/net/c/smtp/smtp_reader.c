@@ -110,14 +110,19 @@ d_internal_smtp_give_up(
     return;
 }
 
-/*
-d_internal_smtp_pull
-  Reads once into the line buffer's room. Bytes that arrive are kept,
-whatever came with them; a read of nothing is the end of the stream when it
-reports nothing else, and the connection's failure, whose cause is kept,
-when it does. net.h holds the connection to its contract: a read claiming
-more than it had room for arrives here as nothing with UNKNOWN.
-*/
+/**
+ * @brief Reads once into the line buffer's room.
+ *
+ * @param[in,out] _reader  the reader; keeps the cause of a failed read.
+ * @return D_SMTP_OK when bytes arrived; D_SMTP_ERROR_CLOSED at the end of the
+ *         stream; or the connection's failure, as an SMTP error.
+ *
+ * Reads once into the line buffer's room. Bytes that arrive are kept, whatever
+ * came with them; a read of nothing is the end of the stream when it reports
+ * nothing else, and the connection's failure, whose cause is kept, when it
+ * does. net.h holds the connection to its contract: a read claiming more than
+ * it had room for arrives here as nothing with UNKNOWN.
+ */
 static
 enum dj_smtp_error
 d_internal_smtp_pull(
@@ -154,11 +159,19 @@ d_internal_smtp_pull(
     return d_smtp_error_from_net(result.error);
 }
 
-/*
-d_internal_smtp_close
-  Ends a line at the LF the line buffer found: its last piece kept, its bytes
-consumed, the line terminated, and its terminator recorded.
-*/
+/**
+ * @brief Ends a line at the LF the line buffer found.
+ *
+ * @param[in,out] _reader  the reader; the line's bytes are consumed.
+ * @param[in,out] _line    the line being built; takes its last piece, and is
+ *                         terminated.
+ * @param[in]     _found   the line the buffer found.
+ * @param[out]    _length  the line's length.
+ * @return D_SMTP_OK, or D_SMTP_ERROR_LINE_TOO_LONG for a line that overflowed.
+ *
+ * Ends a line at the LF the line buffer found: its last piece kept, its bytes
+ * consumed, the line terminated, and its terminator recorded.
+ */
 static
 enum dj_smtp_error
 d_internal_smtp_close(

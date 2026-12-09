@@ -9,7 +9,7 @@
 * path:      /inc/djinterp/modules/net/c/ftp/ftp_endpoint.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -209,24 +209,60 @@ d_ftp_parse_eprt(
 // EPRT forms are command arguments; the PASV and EPSV forms are reply texts,
 // "Entering Passive Mode (h1,h2,h3,h4,p1,p2)." and
 // "Entering Extended Passive Mode (|||port|)".
+/**
+ * @brief Appends an endpoint as PORT's argument.
+ *
+ * @param[in]     _endpoint  the endpoint.
+ * @param[in,out] _out       the buffer appended to.
+ * @return D_FTP_OK; D_FTP_ERROR_INVALID_ARGUMENT for an endpoint the encoding
+ *         cannot carry: a zero port, or any family but IPv4; or
+ *         D_FTP_ERROR_BUFFER_TOO_SMALL.
+ */
 enum dj_ftp_error
 d_ftp_format_port(
     const struct dj_ftp_endpoint* _endpoint,
     struct dj_ftp_buffer*         _out
 );
 
+/**
+ * @brief Appends an endpoint as EPRT's argument.
+ *
+ * @param[in]     _endpoint  the endpoint.
+ * @param[in,out] _out       the buffer appended to.
+ * @return D_FTP_OK; D_FTP_ERROR_INVALID_ARGUMENT for an endpoint the encoding
+ *         cannot carry: a zero port; or D_FTP_ERROR_BUFFER_TOO_SMALL.
+ */
 enum dj_ftp_error
 d_ftp_format_eprt(
     const struct dj_ftp_endpoint* _endpoint,
     struct dj_ftp_buffer*         _out
 );
 
+/**
+ * @brief Appends an endpoint as PASV's reply text: "Entering Passive Mode
+ *        (h1,h2,h3,h4,p1,p2)."
+ *
+ * @param[in]     _endpoint  the endpoint.
+ * @param[in,out] _out       the buffer appended to.
+ * @return D_FTP_OK; D_FTP_ERROR_INVALID_ARGUMENT for an endpoint the encoding
+ *         cannot carry: a zero port, or any family but IPv4; or
+ *         D_FTP_ERROR_BUFFER_TOO_SMALL.
+ */
 enum dj_ftp_error
 d_ftp_format_pasv(
     const struct dj_ftp_endpoint* _endpoint,
     struct dj_ftp_buffer*         _out
 );
 
+/**
+ * @brief Appends an endpoint as EPSV's reply text: "Entering Extended Passive
+ *        Mode (|||port|)"
+ *
+ * @param[in]     _endpoint  the endpoint.
+ * @param[in,out] _out       the buffer appended to.
+ * @return D_FTP_OK; D_FTP_ERROR_INVALID_ARGUMENT for an endpoint the encoding
+ *         cannot carry: a zero port; or D_FTP_ERROR_BUFFER_TOO_SMALL.
+ */
 enum dj_ftp_error
 d_ftp_format_epsv(
     const struct dj_ftp_endpoint* _endpoint,

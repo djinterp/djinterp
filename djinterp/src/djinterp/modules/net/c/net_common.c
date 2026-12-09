@@ -1531,11 +1531,19 @@ d_net_read_frame(
                               NULL);
 }
 
-/*
-d_net_read_to_sink
-  Moves exactly _length bytes from a connection into a sink through a stack
-buffer, one chunk-sized exact read at a time.
-*/
+/**
+ * @brief Moves exactly `_length` bytes from a connection into a sink.
+ *
+ * @param[in,out] _connection  the connection to read.
+ * @param[in]     _sink        where the bytes go.
+ * @param[in]     _length      how many.
+ * @return D_NET_OK; the read's error for a short or failed read; or
+ *         D_NET_ERROR_MESSAGE_TOO_LARGE when the sink takes less than it is
+ *         given.
+ *
+ * Moves exactly _length bytes from a connection into a sink through a stack
+ * buffer, one chunk-sized exact read at a time.
+ */
 static
 enum dj_net_error
 d_net_read_to_sink(

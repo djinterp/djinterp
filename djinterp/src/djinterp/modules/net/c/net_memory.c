@@ -107,12 +107,20 @@ d_net_limit(
 // 2.  PIPES
 //==============================================================================
 
-/*
-d_net_pipe_read
-  Whatever the inbound ring holds, up to the request and the chunk limit. An
-empty ring ends the stream once its writer is done, and is "not yet" until
-then; an end whose reading is shut down has nothing more to read.
-*/
+/**
+ * @brief Reads from a pipe's end: its connection's read.
+ *
+ * @param[in,out] _connection  the connection, one of this file's.
+ * @param[out]    _buffer      where the bytes go.
+ * @param[in]     _size        the most to read.
+ * @return the count read and D_NET_OK; no bytes with D_NET_OK at the stream's
+ *         end, with D_NET_ERROR_WOULD_BLOCK while the ring is empty and its
+ *         writer goes on, and with D_NET_ERROR_CLOSED from a closed end.
+ *
+ * Whatever the inbound ring holds, up to the request and the chunk limit. An
+ * empty ring ends the stream once its writer is done, and is "not yet" until
+ * then; an end whose reading is shut down has nothing more to read.
+ */
 static
 struct dj_net_io_result
 d_net_pipe_read(
@@ -159,12 +167,21 @@ d_net_pipe_read(
                                 D_NET_OK);
 }
 
-/*
-d_net_pipe_write
-  As much as the outbound ring has room for, up to the chunk limit. Writing
-after this end's own shutdown is CLOSED; into a ring nobody will read,
-CONNECTION_RESET, as a socket reports a peer that has gone.
-*/
+/**
+ * @brief Writes to a pipe's end: its connection's write.
+ *
+ * @param[in,out] _connection  the connection, one of this file's.
+ * @param[in]     _data        the bytes to write.
+ * @param[in]     _size        how many.
+ * @return the count taken and D_NET_OK; none with D_NET_ERROR_CLOSED from a
+ *         closed end or one done writing, with D_NET_ERROR_CONNECTION_RESET
+ *         once the other end has gone, and with D_NET_ERROR_WOULD_BLOCK while
+ *         the ring is full.
+ *
+ * As much as the outbound ring has room for, up to the chunk limit. Writing
+ * after this end's own shutdown is CLOSED; into a ring nobody will read,
+ * CONNECTION_RESET, as a socket reports a peer that has gone.
+ */
 static
 struct dj_net_io_result
 d_net_pipe_write(
@@ -252,11 +269,14 @@ d_net_pipe_shut(
     return;
 }
 
-/*
-d_net_pipe_close
-  Both directions down, and the inbound ring abandoned, so the other end's
-writes fail as they would to a socket closed under them.
-*/
+/**
+ * @brief Closes a pipe's end: its connection's close.
+ *
+ * @param[in,out] _connection  the connection, one of this file's; closed after.
+ *
+ * Both directions down, and the inbound ring abandoned, so the other end's
+ * writes fail as they would to a socket closed under them.
+ */
 static
 void
 d_net_pipe_close(
@@ -274,10 +294,15 @@ d_net_pipe_close(
     return;
 }
 
-/*
-d_net_pipe_shutdown
-  The mode arrives validated: net_common.c checks it before dispatching.
-*/
+/**
+ * @brief Shuts down a direction of a pipe's end: its connection's shutdown.
+ *
+ * @param[in,out] _connection  the connection, one of this file's.
+ * @param[in]     _mode        the direction or directions to shut down.
+ * @return D_NET_OK, or D_NET_ERROR_CLOSED for a closed end.
+ *
+ * The mode arrives validated: net_common.c checks it before dispatching.
+ */
 static
 enum dj_net_error
 d_net_pipe_shutdown(
@@ -455,11 +480,19 @@ d_net_pipe_set_chunk(
 // 3.  MEMORY STREAMS
 //==============================================================================
 
-/*
-d_net_memory_read
-  The next bytes of the input, up to the request and the chunk limit. The
-input's end is the stream's end, or a stall when block_at_end says so.
-*/
+/**
+ * @brief Reads from a memory connection's input: its connection's read.
+ *
+ * @param[in,out] _connection  the connection, one of this file's.
+ * @param[out]    _buffer      where the bytes go.
+ * @param[in]     _size        the most to read.
+ * @return the count read and D_NET_OK; at the input's end, none with D_NET_OK,
+ *         or with D_NET_ERROR_WOULD_BLOCK when block_at_end is set; none with
+ *         D_NET_ERROR_CLOSED from a closed connection.
+ *
+ * The next bytes of the input, up to the request and the chunk limit. The
+ * input's end is the stream's end, or a stall when block_at_end says so.
+ */
 static
 struct dj_net_io_result
 d_net_memory_read(
@@ -501,12 +534,20 @@ d_net_memory_read(
                                 D_NET_OK);
 }
 
-/*
-d_net_memory_write
-  Hands the bytes to the sink. A NULL write discards, as net's sinks
-elsewhere may; a sink that takes fewer bytes than it is given has stopped
-listening, which the write reports after the bytes it did take.
-*/
+/**
+ * @brief Writes to a memory connection's sink: its connection's write.
+ *
+ * @param[in,out] _connection  the connection, one of this file's.
+ * @param[in]     _data        the bytes to write.
+ * @param[in]     _size        how many.
+ * @return the count taken and D_NET_OK, all of them when there is no sink; what
+ *         the sink took with D_NET_ERROR_CONNECTION_RESET when it took fewer;
+ *         none with D_NET_ERROR_CLOSED from a closed connection.
+ *
+ * Hands the bytes to the sink. A NULL write discards, as net's sinks elsewhere
+ * may; a sink that takes fewer bytes than it is given has stopped listening,
+ * which the write reports after the bytes it did take.
+ */
 static
 struct dj_net_io_result
 d_net_memory_write(
@@ -560,10 +601,13 @@ d_net_memory_is_open(
     return ((const struct dj_net_memory*)_connection)->open;
 }
 
-/*
-d_net_memory_close
-  Nothing to release: the input and the sink are the caller's.
-*/
+/**
+ * @brief Closes a memory connection: its connection's close.
+ *
+ * @param[in,out] _connection  the connection, one of this file's; closed after.
+ *
+ * Nothing to release: the input and the sink are the caller's.
+ */
 static
 void
 d_net_memory_close(

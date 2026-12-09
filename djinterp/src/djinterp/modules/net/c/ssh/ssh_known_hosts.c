@@ -733,11 +733,19 @@ d_ssh_known_hosts_check(
     return status;
 }
 
-/*
-d_ssh_internal_hashed_field
-  File-local: "|1|salt|hash" into `_field`, the salt and the MAC in padded
-base64, as OpenSSH writes a hashed host.
-*/
+/**
+ * @brief Writes "|1|salt|hash", as OpenSSH writes a hashed host.
+ *
+ * @param[in]  _salt      the salt's 20 bytes.
+ * @param[in]  _mac       the HMAC-SHA1's 20 bytes.
+ * @param[out] _field     takes the field, terminated.
+ * @param[in]  _capacity  the field's room.
+ * @return D_SSH_OK, or D_SSH_ERROR_INVALID_ARGUMENT when the field does not
+ *         fit.
+ *
+ * File-local: "|1|salt|hash" into `_field`, the salt and the MAC in padded
+ * base64, as OpenSSH writes a hashed host.
+ */
 D_STATIC
 enum dj_ssh_error
 d_ssh_internal_hashed_field(
@@ -783,12 +791,22 @@ d_ssh_internal_hashed_field(
                                       : D_SSH_ERROR_INVALID_ARGUMENT;
 }
 
-/*
-d_ssh_internal_hosts_field
-  File-local: the hosts field of a new line: the name itself, or a salted
-HMAC-SHA1 of it in OpenSSH's "|1|salt|hash" form, with a fresh salt, so that
-equal names never yield equal fields.
-*/
+/**
+ * @brief Writes the hosts field of a new line: the name, or a salted HMAC-SHA1
+ *        of it with a fresh salt.
+ *
+ * @param[in]  _name      the host, as the line names it.
+ * @param[in]  _hashed    whether to hash it.
+ * @param[out] _field     takes the field, terminated.
+ * @param[in]  _capacity  the field's room.
+ * @return D_SSH_OK; D_SSH_ERROR_MALFORMED when the field would not fit; the
+ *         random source's error; or D_SSH_ERROR_INVALID_ARGUMENT when the HMAC
+ *         refuses its arguments, or the hashed field does not fit.
+ *
+ * File-local: the hosts field of a new line: the name itself, or a salted
+ * HMAC-SHA1 of it in OpenSSH's "|1|salt|hash" form, with a fresh salt, so that
+ * equal names never yield equal fields.
+ */
 D_STATIC
 enum dj_ssh_error
 d_ssh_internal_hosts_field(
@@ -847,11 +865,18 @@ d_ssh_internal_hosts_field(
                                        _capacity);
 }
 
-/*
-d_ssh_internal_append_line
-  File-local: appends a line to a file, first ending an unterminated last
-line, so that the two cannot merge into one entry.
-*/
+/**
+ * @brief Appends a line to a file, first ending an unterminated last line.
+ *
+ * @param[in] _path    the file's path.
+ * @param[in] _line    the line, with its newline.
+ * @param[in] _length  the line's length.
+ * @return D_SSH_OK, or D_SSH_ERROR_KNOWN_HOSTS when the file cannot be opened,
+ *         written or closed.
+ *
+ * File-local: appends a line to a file, first ending an unterminated last line,
+ * so that the two cannot merge into one entry.
+ */
 D_STATIC
 enum dj_ssh_error
 d_ssh_internal_append_line(
@@ -913,11 +938,21 @@ d_ssh_internal_append_line(
              (closed) ) ? D_SSH_OK : D_SSH_ERROR_KNOWN_HOSTS;
 }
 
-/*
-d_ssh_internal_compose_line
-  File-local: "prefix key\n" in a new allocation, the key in padded Base64,
-with its length, terminator excluded.
-*/
+/**
+ * @brief Composes "prefix key\n" in a new allocation, the key in padded Base64.
+ *
+ * @param[in]  _prefix    the line's start: its hosts field and the key's type.
+ * @param[in]  _key       the key's blob.
+ * @param[in]  _key_size  the blob's size.
+ * @param[out] _line      the line, the caller's to free.
+ * @param[out] _length    its length, the terminator excluded.
+ * @return D_SSH_OK; D_SSH_ERROR_MALFORMED for an empty key or a line whose
+ *         length would overflow; D_SSH_ERROR_OUT_OF_MEMORY; or
+ *         D_SSH_ERROR_INVALID_ARGUMENT when the encoding fails.
+ *
+ * File-local: "prefix key\n" in a new allocation, the key in padded Base64,
+ * with its length, terminator excluded.
+ */
 D_STATIC
 enum dj_ssh_error
 d_ssh_internal_compose_line(
@@ -980,12 +1015,22 @@ d_ssh_internal_compose_line(
     return D_SSH_OK;
 }
 
-/*
-d_ssh_internal_write_entry
-  File-local: an entry whose hosts field is in `_prefix`, which has room for
-the rest: a space and the key's type are put after the field, the line is
-composed in full with the key, and appended to the file with one call.
-*/
+/**
+ * @brief Writes an entry: the hosts field, the key's type, and the key,
+ *        appended to the file in one call.
+ *
+ * @param[in]     _path      the file's path.
+ * @param[in,out] _prefix    holds the hosts field, with room for the rest;
+ *                           takes a space and the type.
+ * @param[in]     _type      the key's type.
+ * @param[in]     _key       the key's blob.
+ * @param[in]     _key_size  the blob's size.
+ * @return D_SSH_OK, or the error of composing or appending the line.
+ *
+ * File-local: an entry whose hosts field is in `_prefix`, which has room for
+ * the rest: a space and the key's type are put after the field, the line is
+ * composed in full with the key, and appended to the file with one call.
+ */
 D_STATIC
 enum dj_ssh_error
 d_ssh_internal_write_entry(

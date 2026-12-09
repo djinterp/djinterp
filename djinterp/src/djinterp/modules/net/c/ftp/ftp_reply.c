@@ -254,12 +254,15 @@ d_ftp_reply_text(
     return NULL;
 }
 
-/*
-d_ftp_internal_reply_clear
-  File-local: forgets the reply in progress. The stored text is left in place,
-so a reply just handed out stays readable until new bytes overwrite it; the
-Telnet state is kept, since a sequence may straddle two replies.
-*/
+/**
+ * @brief Forgets the reply in progress.
+ *
+ * @param[in,out] _parser  the parser.
+ *
+ * File-local: forgets the reply in progress. The stored text is left in place,
+ * so a reply just handed out stays readable until new bytes overwrite it; the
+ * Telnet state is kept, since a sequence may straddle two replies.
+ */
 D_STATIC
 void
 d_ftp_internal_reply_clear(

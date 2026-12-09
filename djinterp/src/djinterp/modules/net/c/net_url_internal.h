@@ -345,8 +345,15 @@ d_net_url_put_escape(
     return;
 }
 
-// d_net_url_finish
-//   function: reports the length, and terminates the text when all of it fit.
+/**
+ * @brief Reports the length written, and terminates the text when all of it
+ *        fit.
+ *
+ * @param[in,out] _writer  the writer; its text is terminated when it fits.
+ * @param[out]    _length  the whole text's length, whether or not it fit.
+ * @return D_NET_URL_OK, or D_NET_URL_ERROR_BUFFER_TOO_SMALL when the text and
+ *         its terminator did not fit.
+ */
 static
 inline
 enum dj_net_url_error

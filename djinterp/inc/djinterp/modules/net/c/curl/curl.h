@@ -26,7 +26,7 @@
 * path:      /inc/djinterp/modules/net/c/curl/curl.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -244,6 +244,12 @@ d_curl_supports(
 enum dj_curl_error
 d_curl_global_init(void);
 
+/**
+ * @brief Balances one successful d_curl_global_init; the last releases
+ *        libcurl's global state.
+ *
+ * @note Without libcurl it does nothing.
+ */
 void
 d_curl_global_cleanup(void);
 

@@ -12,7 +12,7 @@
 * path:      /src/djinterp/modules/net/c/sftp/sftp_client_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -59,12 +59,31 @@ D_EXTERN_C_BEGIN
 // D_SFTP_ERROR_CONNECTION_LOST. d_sftp_internal_client_status() reads a
 // STATUS reply, keeping its code and message, and returns the error it
 // means; a packet that is no well-formed STATUS is D_SFTP_ERROR_PROTOCOL.
+/**
+ * @brief Reads the next whole packet.
+ *
+ * @param[in,out] _client  the client; its buffer holds the packet.
+ * @param[out]    _out     the packet, whose reader borrows the client's buffer
+ *                         until the next call.
+ * @return D_SFTP_OK; D_SFTP_ERROR_PROTOCOL for a length past the limit; or
+ *         D_SFTP_ERROR_TRANSPORT or D_SFTP_ERROR_CONNECTION_LOST for a failed
+ *         stream.
+ */
 enum dj_sftp_error
 d_sftp_internal_client_receive(
     struct dj_sftp_client* _client,
     struct dj_sftp_packet* _out
 );
 
+/**
+ * @brief Reads a STATUS reply, keeping its code and message, and returns the
+ *        error it means.
+ *
+ * @param[in,out] _client  the client; keeps the code and the message.
+ * @param[in,out] _packet  the packet, which should be a STATUS.
+ * @return the error the status means, D_SFTP_OK for OK; or
+ *         D_SFTP_ERROR_PROTOCOL for a packet that is no well-formed STATUS.
+ */
 enum dj_sftp_error
 d_sftp_internal_client_status(
     struct dj_sftp_client* _client,
@@ -77,6 +96,19 @@ d_sftp_internal_client_status(
 // `_length` bytes at `_offset`, or a WRITE of `_data` there. A request past
 // the packet limit is D_SFTP_ERROR_MESSAGE_TOO_LARGE, one the writer could not
 // build D_SFTP_ERROR_OUT_OF_MEMORY, and a failed stream as for receiving.
+/**
+ * @brief Sends a READ of `_length` bytes at `_offset`, under the next id.
+ *
+ * @param[in,out] _client  the client.
+ * @param[in]     _handle  the file's handle.
+ * @param[in]     _offset  where to read.
+ * @param[in]     _length  how many bytes.
+ * @param[out]    _out_id  the request's id.
+ * @return D_SFTP_OK; D_SFTP_ERROR_MESSAGE_TOO_LARGE for a request past the
+ *         packet limit; D_SFTP_ERROR_OUT_OF_MEMORY for one the writer could not
+ *         build; or D_SFTP_ERROR_TRANSPORT or D_SFTP_ERROR_CONNECTION_LOST for
+ *         a failed stream.
+ */
 enum dj_sftp_error
 d_sftp_internal_client_read_request(
     struct dj_sftp_client*       _client,
@@ -86,6 +118,19 @@ d_sftp_internal_client_read_request(
     uint32_t*                    _out_id
 );
 
+/**
+ * @brief Sends a WRITE of `_data` at `_offset`, under the next id.
+ *
+ * @param[in,out] _client  the client.
+ * @param[in]     _handle  the file's handle.
+ * @param[in]     _offset  where to write.
+ * @param[in]     _data    the bytes.
+ * @param[out]    _out_id  the request's id.
+ * @return D_SFTP_OK; D_SFTP_ERROR_MESSAGE_TOO_LARGE for a request past the
+ *         packet limit; D_SFTP_ERROR_OUT_OF_MEMORY for one the writer could not
+ *         build; or D_SFTP_ERROR_TRANSPORT or D_SFTP_ERROR_CONNECTION_LOST for
+ *         a failed stream.
+ */
 enum dj_sftp_error
 d_sftp_internal_client_write_request(
     struct dj_sftp_client*       _client,
@@ -106,6 +151,16 @@ d_sftp_internal_client_write_request(
 // d_sftp_internal_client_ready() is the check every operation starts with:
 // D_SFTP_ERROR_INVALID_ARGUMENT for a NULL client or pointer, then
 // D_SFTP_ERROR_STATE for a client not open.
+/**
+ * @brief The check every operation starts with.
+ *
+ * @param[in] _client  the client.
+ * @param[in] _first   an operation's pointer that may not be NULL; pass the
+ *                     client when there is none.
+ * @param[in] _second  another; likewise.
+ * @return D_SFTP_OK; D_SFTP_ERROR_INVALID_ARGUMENT for a NULL client or
+ *         pointer; then D_SFTP_ERROR_STATE for a client not open.
+ */
 enum dj_sftp_error
 d_sftp_internal_client_ready(
     const struct dj_sftp_client* _client,

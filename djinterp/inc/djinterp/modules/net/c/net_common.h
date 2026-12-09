@@ -904,6 +904,13 @@ d_net_connection_is_open(
     const struct dj_net_connection* _connection
 );
 
+/**
+ * @brief Releases the connection's resource.
+ *
+ * @param[in,out] _connection  the connection; NULL, or an incomplete
+ *                             connection, is left alone, and a closed one may
+ *                             be closed again.
+ */
 void
 d_net_connection_close(
     struct dj_net_connection* _connection

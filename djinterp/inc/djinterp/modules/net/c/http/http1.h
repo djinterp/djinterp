@@ -21,7 +21,7 @@
 * path:      /inc/djinterp/modules/net/c/http/http1.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -160,6 +160,12 @@ d_http1_parser_init(
     struct dj_http1_parser* _parser
 );
 
+/**
+ * @brief Forgets what was scanned and keeps the limits, to parse a head that
+ *        begins elsewhere, or the same bytes after they have moved.
+ *
+ * @param[in,out] _parser  the parser.
+ */
 void
 d_http1_parser_reset(
     struct dj_http1_parser* _parser

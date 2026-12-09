@@ -198,8 +198,12 @@ any_event(
 
 NS_INTERNAL
 
-    // set_nonblocking
-    //   function: sets O_NONBLOCK on a descriptor.
+    /**
+     * @brief Sets O_NONBLOCK on a descriptor.
+     *
+     * @param[in] _fd  the descriptor.
+     * @return io_error::none, or fcntl's errno, as net's.
+     */
     D_NODISCARD
     inline
     io_error::value
@@ -410,8 +414,15 @@ public:
         return (m_epoll >= 0);
     }
 
-    // add
-    //   function: registers a descriptor with an interest set and callback.
+    /**
+     * @brief Registers a descriptor with an interest set and a callback.
+     *
+     * @param[in] _fd        the descriptor.
+     * @param[in] _interest  the events wanted.
+     * @param[in] _cb        called with the descriptor and the events ready.
+     * @return io_error::none; io_error::invalid_argument without epoll, or for
+     *         a negative descriptor; or epoll's errno, as net's.
+     */
     D_NODISCARD
     io_error::value add(
         int               _fd,
@@ -452,8 +463,14 @@ public:
         return io_error::none;
     }
 
-    // modify
-    //   function: changes the interest set for a registered descriptor.
+    /**
+     * @brief Changes a registered descriptor's interest set.
+     *
+     * @param[in] _fd        the descriptor.
+     * @param[in] _interest  the events wanted.
+     * @return io_error::none; io_error::invalid_argument for one not
+     *         registered; or epoll's errno, as net's.
+     */
     D_NODISCARD
     io_error::value modify(
         int               _fd,
@@ -496,11 +513,17 @@ public:
         return io_error::none;
     }
 
-    // remove
-    //   function: unregisters a descriptor. The epoll deletion happens at once;
-    // the entry (and its callback) is erased after the current dispatch when
-    // called from within a callback, so a callback may safely remove its own
-    // fd.
+    /**
+     * @brief Unregisters a descriptor.
+     *
+     * @note The epoll deletion happens at once; from within a callback, the
+     *       entry and its callback go after the dispatch, so a callback may
+     *       remove its own descriptor.
+     *
+     * @param[in] _fd  the descriptor.
+     * @return io_error::none, or io_error::invalid_argument for one not
+     *         registered.
+     */
     io_error::value remove(
         int _fd
     )
@@ -532,9 +555,13 @@ public:
         return io_error::none;
     }
 
-    // run_once
-    //   function: waits up to `_timeout_ms` (-1 blocks) and dispatches ready
-    // callbacks once.
+    /**
+     * @brief Waits, and dispatches the ready callbacks once.
+     *
+     * @param[in] _timeout_ms  the longest wait; -1 blocks.
+     * @return io_error::none; io_error::interrupted for a wait a signal ended;
+     *         io_error::invalid_argument without epoll; or the poller's error.
+     */
     D_NODISCARD
     io_error::value run_once(
         int _timeout_ms
@@ -543,9 +570,12 @@ public:
         return dispatch(_timeout_ms);
     }
 
-    // run
-    //   function: dispatches until stop(). Returns none on a clean stop, or the
-    // first fatal poller error.
+    /**
+     * @brief Dispatches until stop().
+     *
+     * @return io_error::none on a clean stop; io_error::invalid_argument
+     *         without epoll; or the first fatal poller error.
+     */
     D_NODISCARD
     io_error::value run()
     {
@@ -742,9 +772,14 @@ private:
         return;
     }
 
-    // dispatch
-    //   function: one epoll_wait + callback dispatch, then process deferred
-    // removals.
+    /**
+     * @brief Waits once, dispatches the callbacks, then processes the deferred
+     *        removals.
+     *
+     * @param[in] _timeout_ms  the longest wait; -1 blocks.
+     * @return io_error::none; io_error::interrupted for a wait a signal ended;
+     *         io_error::invalid_argument without epoll; or the poller's error.
+     */
     D_NODISCARD
     io_error::value dispatch(
         int _timeout_ms
@@ -875,10 +910,15 @@ public:
         return m_socket.local_endpoint();
     }
 
-    // send
-    //   function: sends `_length` bytes, flushing immediately where possible
-    // and queuing the rest. Returns a transport error only on a hard failure;
-    // would_block is handled by queuing, not returned.
+    /**
+     * @brief Sends bytes, flushing at once where it can and queuing the rest.
+     *
+     * @param[in] _data    the bytes.
+     * @param[in] _length  how many.
+     * @return io_error::none, would_block being handled by queuing;
+     *         io_error::closed for a closed connection; or a hard transport
+     *         error.
+     */
     D_NODISCARD
     io_error::value send(
         const void* _data,
@@ -948,6 +988,13 @@ public:
         return io_error::none;
     }
 
+    /**
+     * @brief Sends a string's bytes, flushing at once where it can and queuing
+     *        the rest.
+     *
+     * @param[in] _text  the bytes.
+     * @return as send(const void*, std::size_t)'s.
+     */
     D_NODISCARD
     io_error::value send(
         const std::string& _text
@@ -957,9 +1004,12 @@ public:
                     _text.size());
     }
 
-    // flush_outbound
-    //   function: writes as much queued data as the socket accepts. Called by
-    // the server on write-readiness.
+    /**
+     * @brief Writes as much queued data as the socket takes; the server calls
+     *        it on write-readiness.
+     *
+     * @return io_error::none, or the write's error.
+     */
     D_NODISCARD
     io_error::value flush_outbound()
     {
@@ -1109,9 +1159,14 @@ public:
         return m_reactor.is_valid();
     }
 
-    // bind
-    //   function: binds and listens (via the TCP acceptor) and makes the
-    // listener non-blocking for the reactor.
+    /**
+     * @brief Binds and listens through the TCP acceptor, and makes the listener
+     *        non-blocking.
+     *
+     * @param[in] _endpoint  the address and port.
+     * @return io_error::none; the acceptor's error; io_error::unknown with no
+     *         descriptor to listen on; or fcntl's error.
+     */
     D_NODISCARD
     io_error::value bind(
         const endpoint& _endpoint
@@ -1144,9 +1199,14 @@ public:
         return m_acceptor.local_endpoint();
     }
 
-    // run
-    //   function: registers the listener and runs the reactor loop until
-    // stop().
+    /**
+     * @brief Registers the listener and runs the reactor loop until stop().
+     *
+     * @param[in] _callbacks  the server's callbacks.
+     * @return io_error::none on a clean stop; io_error::invalid_argument with
+     *         no reactor or nothing bound; or the registration's or the loop's
+     *         error.
+     */
     D_NODISCARD
     io_error::value run(
         const callbacks& _callbacks

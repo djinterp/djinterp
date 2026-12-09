@@ -37,7 +37,7 @@
 * path:      /inc/djinterp/modules/net/c/tls/tls.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -918,6 +918,15 @@ struct dj_tls_record_header
 // little as one byte when that byte already rules TLS out. On TLS, and when
 // _out_header is non-NULL, it stores the header of the opening record.
 // Given an empty prefix it returns NEED_MORE; it never fails.
+/**
+ * @brief Judges whether the first bytes a peer sent begin TLS.
+ *
+ * @param[in]  _prefix      the bytes so far.
+ * @param[out] _out_header  on TLS, the opening record's header; may be NULL.
+ * @return D_TLS_SNIFF_TLS, D_TLS_SNIFF_NOT_TLS - from one byte when it already
+ *         rules TLS out - or D_TLS_SNIFF_NEED_MORE, for an empty prefix too; it
+ *         never fails.
+ */
 enum dj_tls_sniff_result
 d_tls_sniff(
     struct dj_pack_bytes         _prefix,

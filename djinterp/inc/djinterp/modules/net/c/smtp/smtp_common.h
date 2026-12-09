@@ -20,7 +20,7 @@
 * path:      /inc/djinterp/modules/net/c/smtp/smtp_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -390,6 +390,11 @@ struct dj_smtp_reply
 // 3.2    Reply parsing
 //------------------------------------------------------------------------------
 // d_smtp_reply_clear - empties a reply for reuse; a NULL reply is ignored
+/**
+ * @brief Empties a reply for reuse.
+ *
+ * @param[in,out] _reply  the reply; NULL is ignored.
+ */
 void
 d_smtp_reply_clear(
     struct dj_smtp_reply* _reply
@@ -521,6 +526,11 @@ struct dj_smtp_capabilities
 // 4.2    Capability discovery
 //------------------------------------------------------------------------------
 // d_smtp_capabilities_clear - forgets every capability; NULL is ignored
+/**
+ * @brief Forgets every capability.
+ *
+ * @param[in,out] _capabilities  the capabilities; NULL is ignored.
+ */
 void
 d_smtp_capabilities_clear(
     struct dj_smtp_capabilities* _capabilities

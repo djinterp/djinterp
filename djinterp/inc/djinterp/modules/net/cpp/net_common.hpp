@@ -32,7 +32,7 @@
 * path:      /inc/djinterp/modules/net/cpp/net_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.17
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -898,12 +898,27 @@ public:
     ~c_connection() D_OVERRIDE;
 
     // the connection's operations, each forwarded to net.h's dispatch
+    /**
+     * @brief Reads what has arrived, through net.h's dispatch.
+     *
+     * @param[out] _buffer  where the bytes go.
+     * @param[in]  _size    the most to read.
+     * @return the count read and io_error::none, none at the stream's end; or
+     *         the error.
+     */
     D_NODISCARD
     io_result read(
         void*       _buffer,
         std::size_t _size
     ) D_OVERRIDE;
 
+    /**
+     * @brief Writes what the connection takes, through net.h's dispatch.
+     *
+     * @param[in] _data  the bytes.
+     * @param[in] _size  how many.
+     * @return the count taken and io_error::none, or the error.
+     */
     D_NODISCARD
     io_result write(
         const void* _data,
@@ -915,6 +930,12 @@ public:
 
     void close() D_OVERRIDE;
 
+    /**
+     * @brief Shuts down a direction, through net.h's dispatch.
+     *
+     * @param[in] _mode  the direction or directions.
+     * @return io_error::none, or the error.
+     */
     D_NODISCARD
     io_error::value shutdown(
         shutdown_mode::value _mode
@@ -1007,6 +1028,14 @@ private:
     ) D_NOEXCEPT;
 
     // the operations, each forwarded to the borrowed connection
+    /**
+     * @brief Reads through the borrowed connection: the C connection's read.
+     *
+     * @param[in,out] _connection  the adapter's C connection.
+     * @param[out]    _buffer      where the bytes go.
+     * @param[in]     _size        the most to read.
+     * @return the borrowed connection's result, as C's.
+     */
     static
     dj_net_io_result m_read(
         dj_net_connection* _connection,
@@ -1014,6 +1043,14 @@ private:
         std::size_t        _size
     ) D_NOEXCEPT;
 
+    /**
+     * @brief Writes through the borrowed connection: the C connection's write.
+     *
+     * @param[in,out] _connection  the adapter's C connection.
+     * @param[in]     _data        the bytes.
+     * @param[in]     _size        how many.
+     * @return the borrowed connection's result, as C's.
+     */
     static
     dj_net_io_result m_write(
         dj_net_connection* _connection,
@@ -1026,11 +1063,24 @@ private:
         const dj_net_connection* _connection
     ) D_NOEXCEPT;
 
+    /**
+     * @brief Closes the borrowed connection: the C connection's close.
+     *
+     * @param[in,out] _connection  the adapter's C connection.
+     */
     static
     void m_close(
         dj_net_connection* _connection
     ) D_NOEXCEPT;
 
+    /**
+     * @brief Shuts down a direction of the borrowed connection: the C
+     *        connection's shutdown.
+     *
+     * @param[in,out] _connection  the adapter's C connection.
+     * @param[in]     _mode        the direction or directions.
+     * @return the borrowed connection's error, as C's.
+     */
     static
     dj_net_error m_shutdown(
         dj_net_connection* _connection,
@@ -1370,7 +1420,13 @@ write_all(
     return io_error::none;
 }
 
-// write_all - the string form: the string's bytes, without a terminator
+/**
+ * @brief Writes a string's bytes, without a terminator, until all have gone.
+ *
+ * @param[in,out] _stream  the stream.
+ * @param[in]     _text    the bytes.
+ * @return io_error::none, or the error that stopped it.
+ */
 template<typename Stream>
 D_NODISCARD
 io_error::value
@@ -1619,7 +1675,15 @@ write_frame(
                      _size);
 }
 
-// write_frame - the string form: the string's bytes as the payload
+/**
+ * @brief Writes a string's bytes as one frame's payload.
+ *
+ * @param[in,out] _stream  the stream.
+ * @param[in]     _text    the payload.
+ * @param[in]     _max     the largest payload a frame may carry.
+ * @return io_error::none; message_too_large past `_max`; or the error that
+ *         stopped it.
+ */
 template<typename Stream>
 D_NODISCARD
 io_error::value

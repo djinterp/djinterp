@@ -49,14 +49,22 @@ static const uint64_t PACKET_ROOM = 1024u;
 // 3.  CLIENT
 //==============================================================================
 
-/*
-d_sftp_internal_client_failed
-  File-local: records a stream failure - the connection's error and, over
-the client's own channel, the SSH status beneath it - and returns its
-error. A read of nothing with no error is the stream's end, before the
-reply's: D_NET_ERROR_CLOSED, the stream ended too soon, as
-d_net_read_exactly would say, and the channel's output ended beneath it.
-*/
+/**
+ * @brief Records a stream failure, and returns its error.
+ *
+ * @param[in,out] _client  the client; keeps the connection's error and, over
+ *                         its own channel, the SSH status beneath it.
+ * @param[in]     _error   the connection's error; D_NET_OK for a read of
+ *                         nothing, the stream's end.
+ * @return D_SFTP_ERROR_CONNECTION_LOST for an ended or lost stream, else the
+ *         error as SFTP's.
+ *
+ * File-local: records a stream failure - the connection's error and, over the
+ * client's own channel, the SSH status beneath it - and returns its error. A
+ * read of nothing with no error is the stream's end, before the reply's:
+ * D_NET_ERROR_CLOSED, the stream ended too soon, as d_net_read_exactly would
+ * say, and the channel's output ended beneath it.
+ */
 D_STATIC
 enum dj_sftp_error
 d_sftp_internal_client_failed(
@@ -178,12 +186,20 @@ d_sftp_internal_client_begin(
                                _out_mark);
 }
 
-/*
-d_sftp_internal_client_send
-  File-local: finishes the request in the writer and writes it. Arguments
-are validated before building, so a request that could not be built was
-too long for a packet, or ran out of memory.
-*/
+/**
+ * @brief Finishes the request in the writer, and writes it.
+ *
+ * @param[in,out] _client  the client.
+ * @param[in]     _built   whether the request was built.
+ * @param[in]     _mark    where the request starts in the writer.
+ * @return D_SFTP_OK; D_SFTP_ERROR_MESSAGE_TOO_LARGE or
+ *         D_SFTP_ERROR_OUT_OF_MEMORY for a request that could not be built; or
+ *         the stream's error.
+ *
+ * File-local: finishes the request in the writer and writes it. Arguments are
+ * validated before building, so a request that could not be built was too long
+ * for a packet, or ran out of memory.
+ */
 D_STATIC
 enum dj_sftp_error
 d_sftp_internal_client_send(
@@ -212,11 +228,18 @@ d_sftp_internal_client_send(
                                                                  written);
 }
 
-/*
-d_sftp_internal_client_reply
-  File-local: reads the reply to the one request outstanding. A packet with
-any other id breaks the protocol.
-*/
+/**
+ * @brief Reads the reply to the one request outstanding.
+ *
+ * @param[in,out] _client  the client.
+ * @param[in]     _id      the request's id.
+ * @param[out]    _out     the reply.
+ * @return D_SFTP_OK; D_SFTP_ERROR_PROTOCOL for a reply with another id; or the
+ *         stream's error.
+ *
+ * File-local: reads the reply to the one request outstanding. A packet with any
+ * other id breaks the protocol.
+ */
 D_STATIC
 enum dj_sftp_error
 d_sftp_internal_client_reply(
@@ -280,11 +303,17 @@ d_sftp_internal_client_status(
     return d_sftp_error_from_status(code);
 }
 
-/*
-d_sftp_internal_client_done
-  File-local: awaits a request that STATUS alone answers - REMOVE, MKDIR,
-CLOSE, and the like - and returns what it means.
-*/
+/**
+ * @brief Awaits a request that STATUS alone answers, and returns what it means.
+ *
+ * @param[in,out] _client  the client.
+ * @param[in]     _id      the request's id.
+ * @return D_SFTP_OK; the server's refusal, as an SFTP error; or the stream's
+ *         error.
+ *
+ * File-local: awaits a request that STATUS alone answers - REMOVE, MKDIR,
+ * CLOSE, and the like - and returns what it means.
+ */
 D_STATIC
 enum dj_sftp_error
 d_sftp_internal_client_done(
@@ -302,12 +331,20 @@ d_sftp_internal_client_done(
                                                                 &packet);
 }
 
-/*
-d_sftp_internal_client_answer
-  File-local: awaits a reply of `_type`. A STATUS instead carries the
-server's refusal - or, if it claims success, breaks the protocol, since it
-answered without the result asked for.
-*/
+/**
+ * @brief Awaits a reply of `_type`.
+ *
+ * @param[in,out] _client  the client.
+ * @param[in]     _id      the request's id.
+ * @param[in]     _type    the reply wanted.
+ * @param[out]    _out     the reply.
+ * @return D_SFTP_OK; the server's refusal; D_SFTP_ERROR_PROTOCOL for a STATUS
+ *         claiming success, or a reply of another type; or the stream's error.
+ *
+ * File-local: awaits a reply of `_type`. A STATUS instead carries the server's
+ * refusal - or, if it claims success, breaks the protocol, since it answered
+ * without the result asked for.
+ */
 D_STATIC
 enum dj_sftp_error
 d_sftp_internal_client_answer(
@@ -334,11 +371,21 @@ d_sftp_internal_client_answer(
     return (error != D_SFTP_OK) ? error : D_SFTP_ERROR_PROTOCOL;
 }
 
-/*
-d_sftp_internal_client_path
-  File-local: sends a request whose body is one path: STAT, LSTAT, REMOVE,
-RMDIR, REALPATH, READLINK, or OPENDIR.
-*/
+/**
+ * @brief Sends a request whose body is one path.
+ *
+ * @param[in,out] _client  the client.
+ * @param[in]     _type    STAT, LSTAT, REMOVE, RMDIR, REALPATH, READLINK or
+ *                         OPENDIR.
+ * @param[in]     _path    the path.
+ * @param[out]    _out_id  the request's id.
+ * @return D_SFTP_OK; D_SFTP_ERROR_MESSAGE_TOO_LARGE or
+ *         D_SFTP_ERROR_OUT_OF_MEMORY for a request that could not be built; or
+ *         the stream's error.
+ *
+ * File-local: sends a request whose body is one path: STAT, LSTAT, REMOVE,
+ * RMDIR, REALPATH, READLINK, or OPENDIR.
+ */
 D_STATIC
 enum dj_sftp_error
 d_sftp_internal_client_path(
@@ -361,11 +408,21 @@ d_sftp_internal_client_path(
                                        mark);
 }
 
-/*
-d_sftp_internal_client_path_attributes
-  File-local: sends a request whose body is a path and an attribute record:
-MKDIR or SETSTAT.
-*/
+/**
+ * @brief Sends a request whose body is a path and an attribute record.
+ *
+ * @param[in,out] _client      the client.
+ * @param[in]     _type        MKDIR or SETSTAT.
+ * @param[in]     _path        the path.
+ * @param[in]     _attributes  the record.
+ * @param[out]    _out_id      the request's id.
+ * @return D_SFTP_OK; D_SFTP_ERROR_MESSAGE_TOO_LARGE or
+ *         D_SFTP_ERROR_OUT_OF_MEMORY for a request that could not be built; or
+ *         the stream's error.
+ *
+ * File-local: sends a request whose body is a path and an attribute record:
+ * MKDIR or SETSTAT.
+ */
 D_STATIC
 enum dj_sftp_error
 d_sftp_internal_client_path_attributes(
@@ -391,11 +448,22 @@ d_sftp_internal_client_path_attributes(
                                        mark);
 }
 
-/*
-d_sftp_internal_client_handle_request
-  File-local: sends a request whose body is a handle - CLOSE, FSTAT,
-READDIR - or, with `_extension`, an EXTENDED request naming it first.
-*/
+/**
+ * @brief Sends a request whose body is a handle, or an EXTENDED request naming
+ *        its extension first.
+ *
+ * @param[in,out] _client     the client.
+ * @param[in]     _type       CLOSE, FSTAT, READDIR, or EXTENDED.
+ * @param[in]     _extension  the extension's name, for EXTENDED; else NULL.
+ * @param[in]     _handle     the handle.
+ * @param[out]    _out_id     the request's id.
+ * @return D_SFTP_OK; D_SFTP_ERROR_MESSAGE_TOO_LARGE or
+ *         D_SFTP_ERROR_OUT_OF_MEMORY for a request that could not be built; or
+ *         the stream's error.
+ *
+ * File-local: sends a request whose body is a handle - CLOSE, FSTAT, READDIR -
+ * or, with `_extension`, an EXTENDED request naming it first.
+ */
 D_STATIC
 enum dj_sftp_error
 d_sftp_internal_client_handle_request(
@@ -486,10 +554,17 @@ d_sftp_internal_client_write_request(
                                        mark);
 }
 
-/*
-d_sftp_internal_client_handle
-  File-local: awaits a HANDLE reply, copying the handle out.
-*/
+/**
+ * @brief Awaits a HANDLE reply, and copies the handle out.
+ *
+ * @param[in,out] _client  the client.
+ * @param[in]     _id      the request's id.
+ * @param[out]    _out     the handle.
+ * @return D_SFTP_OK; D_SFTP_ERROR_PROTOCOL for a malformed handle; the server's
+ *         refusal, as an SFTP error; or the stream's error.
+ *
+ * File-local: awaits a HANDLE reply, copying the handle out.
+ */
 D_STATIC
 enum dj_sftp_error
 d_sftp_internal_client_handle(
@@ -510,10 +585,17 @@ d_sftp_internal_client_handle(
                                                      _out);
 }
 
-/*
-d_sftp_internal_client_attributes
-  File-local: awaits an ATTRS reply, reading the record out.
-*/
+/**
+ * @brief Awaits an ATTRS reply, and reads the record out.
+ *
+ * @param[in,out] _client  the client.
+ * @param[in]     _id      the request's id.
+ * @param[out]    _out     the record.
+ * @return D_SFTP_OK; D_SFTP_ERROR_PROTOCOL for a malformed record; the server's
+ *         refusal, as an SFTP error; or the stream's error.
+ *
+ * File-local: awaits an ATTRS reply, reading the record out.
+ */
 D_STATIC
 enum dj_sftp_error
 d_sftp_internal_client_attributes(
@@ -541,11 +623,21 @@ d_sftp_internal_client_attributes(
     return error;
 }
 
-/*
-d_sftp_internal_client_single_name
-  File-local: awaits a NAME reply holding exactly one entry, as REALPATH and
-READLINK return, and copies its name out, NUL-terminated.
-*/
+/**
+ * @brief Awaits a NAME reply of exactly one entry, and copies its name out,
+ *        terminated.
+ *
+ * @param[in,out] _client    the client.
+ * @param[in]     _id        the request's id.
+ * @param[out]    _out       the name.
+ * @param[in]     _capacity  its room.
+ * @return D_SFTP_OK; D_SFTP_ERROR_MESSAGE_TOO_LARGE for a name past
+ *         `_capacity`; D_SFTP_ERROR_PROTOCOL for any other count; the server's
+ *         refusal; or the stream's error.
+ *
+ * File-local: awaits a NAME reply holding exactly one entry, as REALPATH and
+ * READLINK return, and copies its name out, NUL-terminated.
+ */
 D_STATIC
 enum dj_sftp_error
 d_sftp_internal_client_single_name(
@@ -692,12 +784,16 @@ d_sftp_internal_packet_cap(
              (_data_limit > room) ) ? room : _data_limit;
 }
 
-/*
-d_sftp_internal_client_limits
-  File-local: asks for limits@openssh.com's limits and sizes chunks by them.
-The extension is a courtesy: a server that refuses the request leaves the
-defaults in place; only a broken stream fails the opening.
-*/
+/**
+ * @brief Asks for limits@openssh.com's limits, and sizes chunks by them.
+ *
+ * @param[in,out] _client  the client.
+ * @return D_SFTP_OK, a refusal leaving the defaults; or the stream's error.
+ *
+ * File-local: asks for limits@openssh.com's limits and sizes chunks by them.
+ * The extension is a courtesy: a server that refuses the request leaves the
+ * defaults in place; only a broken stream fails the opening.
+ */
 D_STATIC
 enum dj_sftp_error
 d_sftp_internal_client_limits(
@@ -759,13 +855,19 @@ d_sftp_internal_client_limits(
     return D_SFTP_OK;
 }
 
-/*
-d_sftp_internal_client_handshake
-  File-local: INIT, which carries the version where other packets carry an
-id, then VERSION. A server may answer with a version above 3 only by
-breaking draft 02, which bids it answer with the lower of the two; such a
-server is spoken to in version 3 all the same.
-*/
+/**
+ * @brief Sends INIT, then reads VERSION.
+ *
+ * @param[in,out] _client  the client.
+ * @return D_SFTP_OK; D_SFTP_ERROR_VERSION for a server below version 3;
+ *         D_SFTP_ERROR_PROTOCOL for a reply that is not VERSION; or the
+ *         stream's error.
+ *
+ * File-local: INIT, which carries the version where other packets carry an id,
+ * then VERSION. A server may answer with a version above 3 only by breaking
+ * draft 02, which bids it answer with the lower of the two; such a server is
+ * spoken to in version 3 all the same.
+ */
 D_STATIC
 enum dj_sftp_error
 d_sftp_internal_client_handshake(
@@ -1387,11 +1489,19 @@ d_sftp_client_rmdir(
                                                               id);
 }
 
-/*
-d_sftp_internal_client_entries
-  File-local: one READDIR, its entries passed on in order. Returns
-D_SFTP_ERROR_EOF once the directory is exhausted.
-*/
+/**
+ * @brief Sends one READDIR, and passes its entries on in order.
+ *
+ * @param[in,out] _client    the client.
+ * @param[in]     _handle    the directory's handle.
+ * @param[in]     _callback  takes each entry.
+ * @param[in]     _context   the callback's context.
+ * @return D_SFTP_OK; D_SFTP_ERROR_EOF once the directory is exhausted; the
+ *         callback's error; the server's refusal; or the stream's error.
+ *
+ * File-local: one READDIR, its entries passed on in order. Returns
+ * D_SFTP_ERROR_EOF once the directory is exhausted.
+ */
 D_STATIC
 enum dj_sftp_error
 d_sftp_internal_client_entries(

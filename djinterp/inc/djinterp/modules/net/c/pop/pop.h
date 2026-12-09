@@ -33,7 +33,7 @@
 * path:      /inc/djinterp/modules/net/c/pop/pop.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.25
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -826,18 +826,51 @@ d_pop_parse_decimal(
 // D_POP_ERROR_INVALID_ARGUMENT for a NULL `_out`. A message number must be at
 // least 1. Trailing text after the required fields is permitted and ignored,
 // as RFC 1939 allows servers to append information.
+/**
+ * @brief Parses STAT's maildrop listing: the count and the size.
+ *
+ * @note A message number must be at least 1; text after the fields is ignored,
+ *       as RFC 1939 allows a server to append it.
+ *
+ * @param[in]  _text  the text after "+OK ".
+ * @param[out] _out   the listing.
+ * @return D_POP_OK, D_POP_ERROR_MALFORMED, or D_POP_ERROR_INVALID_ARGUMENT for
+ *         a NULL `_out`.
+ */
 enum dj_pop_error
 d_pop_maildrop_parse(
     struct dj_pack_text     _text,
     struct dj_pop_maildrop* _out
 );
 
+/**
+ * @brief Parses a scan listing: a message's number and size.
+ *
+ * @note A message number must be at least 1; text after the fields is ignored,
+ *       as RFC 1939 allows a server to append it.
+ *
+ * @param[in]  _text  the text after "+OK ", or one body line of LIST.
+ * @param[out] _out   the listing.
+ * @return D_POP_OK, D_POP_ERROR_MALFORMED, or D_POP_ERROR_INVALID_ARGUMENT for
+ *         a NULL `_out`.
+ */
 enum dj_pop_error
 d_pop_scan_listing_parse(
     struct dj_pack_text         _text,
     struct dj_pop_scan_listing* _out
 );
 
+/**
+ * @brief Parses a unique-id listing: a message's number and uid.
+ *
+ * @note A message number must be at least 1; text after the fields is ignored,
+ *       as RFC 1939 allows a server to append it.
+ *
+ * @param[in]  _text  the text after "+OK ", or one body line of UIDL.
+ * @param[out] _out   the listing; its uid borrows `_text`.
+ * @return D_POP_OK, D_POP_ERROR_MALFORMED, or D_POP_ERROR_INVALID_ARGUMENT for
+ *         a NULL `_out`.
+ */
 enum dj_pop_error
 d_pop_uid_listing_parse(
     struct dj_pack_text        _text,
@@ -848,6 +881,18 @@ d_pop_uid_listing_parse(
 // as a body line, under the two-call protocol. They fail with
 // D_POP_ERROR_MALFORMED for a message number of 0 or an invalid uid,
 // D_POP_ERROR_BUFFER_TOO_SMALL, or D_POP_ERROR_INVALID_ARGUMENT.
+/**
+ * @brief Writes a maildrop listing, without CRLF.
+ *
+ * @param[in]  _maildrop  the listing.
+ * @param[out] _out       the text, not terminated; NULL, with a capacity of 0,
+ *                        to measure.
+ * @param[in]  _capacity  the text's room.
+ * @param[out] _out_size  the text's exact size, reported too when the buffer is
+ *                        too small.
+ * @return D_POP_OK; D_POP_ERROR_MALFORMED for a message number of 0;
+ *         D_POP_ERROR_BUFFER_TOO_SMALL; or D_POP_ERROR_INVALID_ARGUMENT.
+ */
 enum dj_pop_error
 d_pop_maildrop_format(
     const struct dj_pop_maildrop* _maildrop,
@@ -856,6 +901,18 @@ d_pop_maildrop_format(
     size_t*                       _out_size
 );
 
+/**
+ * @brief Writes a scan listing, without CRLF.
+ *
+ * @param[in]  _listing   the listing.
+ * @param[out] _out       the text, not terminated; NULL, with a capacity of 0,
+ *                        to measure.
+ * @param[in]  _capacity  the text's room.
+ * @param[out] _out_size  the text's exact size, reported too when the buffer is
+ *                        too small.
+ * @return D_POP_OK; D_POP_ERROR_MALFORMED for a message number of 0;
+ *         D_POP_ERROR_BUFFER_TOO_SMALL; or D_POP_ERROR_INVALID_ARGUMENT.
+ */
 enum dj_pop_error
 d_pop_scan_listing_format(
     const struct dj_pop_scan_listing* _listing,
@@ -864,6 +921,19 @@ d_pop_scan_listing_format(
     size_t*                           _out_size
 );
 
+/**
+ * @brief Writes a unique-id listing, without CRLF.
+ *
+ * @param[in]  _listing   the listing.
+ * @param[out] _out       the text, not terminated; NULL, with a capacity of 0,
+ *                        to measure.
+ * @param[in]  _capacity  the text's room.
+ * @param[out] _out_size  the text's exact size, reported too when the buffer is
+ *                        too small.
+ * @return D_POP_OK; D_POP_ERROR_MALFORMED for a message number of 0 or an
+ *         invalid uid; D_POP_ERROR_BUFFER_TOO_SMALL; or
+ *         D_POP_ERROR_INVALID_ARGUMENT.
+ */
 enum dj_pop_error
 d_pop_uid_listing_format(
     const struct dj_pop_uid_listing* _listing,
@@ -900,12 +970,36 @@ d_pop_uid_is_valid(
 // NULL connection, CLOSED for one that takes nothing. On WOULD_BLOCK the line
 // may be partly sent; a non-blocking caller formats and writes itself
 // instead, as does one that wants the connection's own error.
+/**
+ * @brief Formats a command line and writes it all.
+ *
+ * @note On WOULD_BLOCK the line may be partly sent; a non-blocking caller
+ *       formats and writes itself instead.
+ *
+ * @param[in,out] _connection  the connection.
+ * @param[in]     _command     the command.
+ * @return D_POP_OK; the formatter's error; or the connection's, through
+ *         d_pop_error_from_net: D_POP_ERROR_INVALID_ARGUMENT for a NULL
+ *         connection, D_POP_ERROR_CLOSED for one that takes nothing.
+ */
 enum dj_pop_error
 d_pop_send_command(
     struct dj_net_connection*         _connection,
     const struct dj_pop_command_line* _command
 );
 
+/**
+ * @brief Formats a response line and writes it all.
+ *
+ * @note On WOULD_BLOCK the line may be partly sent; a non-blocking caller
+ *       formats and writes itself instead.
+ *
+ * @param[in,out] _connection  the connection.
+ * @param[in]     _response    the response.
+ * @return D_POP_OK; the formatter's error; or the connection's, through
+ *         d_pop_error_from_net: D_POP_ERROR_INVALID_ARGUMENT for a NULL
+ *         connection, D_POP_ERROR_CLOSED for one that takes nothing.
+ */
 enum dj_pop_error
 d_pop_send_response(
     struct dj_net_connection*     _connection,

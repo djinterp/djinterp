@@ -38,7 +38,7 @@
 * path:      /inc/djinterp/modules/net/c/ftp/ftp_client.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -522,6 +522,13 @@ d_ftp_client_quit(
 // d_ftp_client_close() closes every connection at once, sending nothing, to
 // abandon a session; the client may connect again. NULL is ignored, and
 // closing twice is harmless.
+/**
+ * @brief Closes every connection at once, sending nothing, to abandon a
+ *        session; the client may connect again.
+ *
+ * @param[in,out] _client  the client; NULL is ignored, and closing twice is
+ *                         harmless.
+ */
 void
 d_ftp_client_close(
     struct dj_ftp_client* _client

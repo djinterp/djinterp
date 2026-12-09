@@ -21,7 +21,7 @@
 * path:      /inc/djinterp/modules/net/cpp/tcp/tcp.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.17
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -209,6 +209,14 @@ public:
 #endif  // D_MOVE_ENABLED
 
     // the connection's operations, each forwarded to tcp.h
+    /**
+     * @brief Reads what has arrived: tcp.h's d_tcp_connection_read.
+     *
+     * @param[out] _buffer  where the bytes go.
+     * @param[in]  _size    the most to read.
+     * @return the count read and io_error::none; none and io_error::none at the
+     *         stream's end; or the error, as d_tcp_connection_read's.
+     */
     D_NODISCARD
     io_result read(
         void*       _buffer,
@@ -220,6 +228,14 @@ public:
                                               _size));
     }
 
+    /**
+     * @brief Writes what the socket takes: tcp.h's d_tcp_connection_write.
+     *
+     * @param[in] _data  the bytes.
+     * @param[in] _size  how many.
+     * @return the count taken and io_error::none, or the error, as
+     *         d_tcp_connection_write's.
+     */
     D_NODISCARD
     io_result write(
         const void* _data,
@@ -244,6 +260,12 @@ public:
         return;
     }
 
+    /**
+     * @brief Shuts down a direction: tcp.h's d_tcp_connection_shutdown.
+     *
+     * @param[in] _mode  the direction or directions.
+     * @return io_error::none, or the error, as d_tcp_connection_shutdown's.
+     */
     D_NODISCARD
     io_error::value shutdown(
         shutdown_mode::value _mode
@@ -399,7 +421,12 @@ public:
     }
 
 #if (D_MOVE_ENABLED == 1)
-    // connect - the same, returning the result, which C++11 can move
+    /**
+     * @brief Connects, returning the result, which C++11 can move.
+     *
+     * @param[in] _endpoint  the host and port.
+     * @return the open connection, or the error that stopped it.
+     */
     D_NODISCARD
     open_result connect(
         const endpoint& _endpoint
@@ -479,8 +506,13 @@ public:
     }
 #endif  // D_MOVE_ENABLED
 
-    // bind - binds and listens, closing any earlier binding first; port 0
-    // takes an ephemeral port, which local_endpoint then reports
+    /**
+     * @brief Binds and listens, closing any earlier binding first.
+     *
+     * @param[in] _endpoint  the address and port; port 0 takes an ephemeral
+     *                       one, which local_endpoint then reports.
+     * @return io_error::none, or the error that stopped it.
+     */
     D_NODISCARD
     io_error::value bind(
         const endpoint& _endpoint
@@ -547,7 +579,12 @@ public:
     }
 
 #if (D_MOVE_ENABLED == 1)
-    // accept - the same, returning the result, which C++11 can move
+    /**
+     * @brief Accepts the next connection, returning the result, which C++11 can
+     *        move.
+     *
+     * @return the accepted connection, or the error, as accept(open_result&)'s.
+     */
     D_NODISCARD
     open_result accept()
     {
