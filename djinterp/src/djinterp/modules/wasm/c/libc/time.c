@@ -13,7 +13,7 @@
 * path:      /src/djinterp/modules/wasm/c/libc/time.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
-*                                                            revised: 2026.11.18
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 #include <time.h>      // corresponding header
@@ -347,7 +347,7 @@ gmtime(
     const time_t* _timer
 )
 {
-    static struct tm held;
+    static struct tm held;  // filled before it is read
 
     return gmtime_r(_timer,
                     &held);
@@ -435,7 +435,10 @@ mktime(
     return timegm(_tm);
 }
 
-// UTC, always: there is no zone to read
+/*
+tzset
+  Nothing: the zone is UTC, always, so there is none to read.
+*/
 void
 tzset(void)
 {
@@ -603,7 +606,7 @@ d_libc_text_number(
     long long            _value
 )
 {
-    char digits[32];
+    char digits[32];  // filled before it is read
 
     snprintf(digits,
              sizeof(digits),
@@ -1100,7 +1103,7 @@ asctime(
     const struct tm* _tm
 )
 {
-    static char held[26];
+    static char held[26];  // filled before it is read
 
     return asctime_r(_tm,
                      held);
@@ -1133,7 +1136,7 @@ ctime(
     const time_t* _timer
 )
 {
-    static char held[26];
+    static char held[26];  // filled before it is read
 
     return ctime_r(_timer,
                    held);

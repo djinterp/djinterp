@@ -18,7 +18,7 @@
 * path:      /src/djinterp/modules/wasm/c/libc/real.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
-*                                                            revised: 2026.11.18
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 #include "internal.h"  // corresponding header
@@ -156,7 +156,7 @@ d_libc_decimal_lshift(
     unsigned                _k
 )
 {
-    unsigned char out[D_LIBC_DECIMAL_DIGITS + 16];
+    unsigned char out[D_LIBC_DECIMAL_DIGITS + 16];  // filled before it is read
     int           w = (int)sizeof(out);
     uint64_t      n = 0u;
 
@@ -358,7 +358,7 @@ d_libc_decimal_from_double(
     const uint64_t frac  = bits & (((uint64_t)1 << 52) - 1u);
     uint64_t       mant  = (field == 0) ? frac : (frac | ((uint64_t)1 << 52));
     const int      exp   = (field == 0) ? -1074 : field - 1075;
-    unsigned char  tmp[20];
+    unsigned char  tmp[20];  // filled before it is read
     int            n     = 0;
 
     _a->nd    = 0;

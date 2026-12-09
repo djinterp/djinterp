@@ -25,7 +25,7 @@
 * path:      /inc/djinterp/modules/wasm/c/libc/assert.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
-*                                                            revised: 2026.11.30
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 #ifndef DJINTERP_C_WASM_LIBC_ASSERT_H
@@ -35,12 +35,23 @@
 extern "C" {
 #endif  // __cplusplus
 
-// says "FILE:LINE: FUNCTION: assertion failed: EXPRESSION" to the host, then
-// traps
-__attribute__((noreturn)) void d_libc_assert_fail(const char* _expression,
-                                                  const char* _file,
-                                                  int         _line,
-                                                  const char* _function);
+/**
+ * @brief Says "FILE:LINE: FUNCTION: assertion failed: EXPRESSION" to the host,
+ *        then traps.
+ *
+ * @param[in] _expression  the expression that was false, as text.
+ * @param[in] _file        the file it is in.
+ * @param[in] _line        its line.
+ * @param[in] _function    the function it is in.
+ */
+__attribute__((noreturn))
+void
+d_libc_assert_fail(
+    const char* _expression,
+    const char* _file,
+    int         _line,
+    const char* _function
+);
 
 #ifdef __cplusplus
 }

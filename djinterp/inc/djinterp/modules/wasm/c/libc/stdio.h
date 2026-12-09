@@ -36,7 +36,7 @@
 * path:      /inc/djinterp/modules/wasm/c/libc/stdio.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
-*                                                            revised: 2026.11.30
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 #ifndef DJINTERP_C_WASM_LIBC_STDIO_H
@@ -81,6 +81,17 @@ extern FILE* const stderr;
 #define stderr (stderr)
 
 // into a buffer
+/**
+ * @brief As C's: formats into a buffer of `_capacity` bytes, the text cut to
+ *        fit and NUL-terminated.
+ *
+ * @param[out] _buffer    receives the text; may be `NULL` when `_capacity` is
+ *                        0.
+ * @param[in]  _capacity  `_buffer`'s size in bytes.
+ * @param[in]  _format    the format.
+ * @return the length the whole text has, without its NUL, or a negative value
+ *         on an encoding error.
+ */
 int
 snprintf(
     char*       _buffer,
@@ -88,6 +99,18 @@ snprintf(
     const char* _format,
     ...
 );
+
+/**
+ * @brief As C's: snprintf with its arguments in a va_list.
+ *
+ * @param[out] _buffer    receives the text; may be `NULL` when `_capacity` is
+ *                        0.
+ * @param[in]  _capacity  `_buffer`'s size in bytes.
+ * @param[in]  _format    the format.
+ * @param[in]  _args      the format's arguments.
+ * @return the length the whole text has, without its NUL, or a negative value
+ *         on an encoding error.
+ */
 int
 vsnprintf(
     char*       _buffer,
@@ -95,12 +118,29 @@ vsnprintf(
     const char* _format,
     va_list     _args
 );
+
+/**
+ * @brief As C's: formats into a buffer assumed to have room.
+ *
+ * @param[out] _buffer  receives the text and its NUL.
+ * @param[in]  _format  the format.
+ * @return the length written, without the NUL.
+ */
 int
 sprintf(
     char*       _buffer,
     const char* _format,
     ...
 );
+
+/**
+ * @brief As C's: sprintf with its arguments in a va_list.
+ *
+ * @param[out] _buffer  receives the text and its NUL.
+ * @param[in]  _format  the format.
+ * @param[in]  _args    the format's arguments.
+ * @return the length written, without the NUL.
+ */
 int
 vsprintf(
     char*       _buffer,
@@ -109,51 +149,135 @@ vsprintf(
 );
 
 // to a stream
+/**
+ * @brief As C's: formats onto a stream.
+ *
+ * @param[in,out] _stream  the stream.
+ * @param[in]     _format  the format.
+ * @return the count of bytes written, or a negative value when the stream took
+ *         fewer.
+ */
 int
 fprintf(
     FILE*       _stream,
     const char* _format,
     ...
 );
+
+/**
+ * @brief As C's: fprintf with its arguments in a va_list.
+ *
+ * @param[in,out] _stream  the stream.
+ * @param[in]     _format  the format.
+ * @param[in]     _args    the format's arguments.
+ * @return the count of bytes written, or a negative value when the stream took
+ *         fewer.
+ */
 int
 vfprintf(
     FILE*       _stream,
     const char* _format,
     va_list     _args
 );
+
+/**
+ * @brief As C's: formats onto stdout.
+ *
+ * @param[in] _format  the format.
+ * @return the count of bytes written, or a negative value when the stream took
+ *         fewer.
+ */
 int
 printf(
     const char* _format,
     ...
 );
+
+/**
+ * @brief As C's: printf with its arguments in a va_list.
+ *
+ * @param[in] _format  the format.
+ * @param[in] _args    the format's arguments.
+ * @return the count of bytes written, or a negative value when the stream took
+ *         fewer.
+ */
 int
 vprintf(
     const char* _format,
     va_list     _args
 );
+
+/**
+ * @brief As C's: writes one character to a stream.
+ *
+ * @param[in]     _c       the character, converted to an unsigned char.
+ * @param[in,out] _stream  the stream.
+ * @return the character written, or EOF with the stream's error set.
+ */
 int
 fputc(
     int   _c,
     FILE* _stream
 );
+
+/**
+ * @brief As C's: fputc.
+ *
+ * @param[in]     _c       the character, converted to an unsigned char.
+ * @param[in,out] _stream  the stream.
+ * @return the character written, or EOF with the stream's error set.
+ */
 int
 putc(
     int   _c,
     FILE* _stream
 );
+
+/**
+ * @brief As C's: fputc onto stdout.
+ *
+ * @param[in] _c  the character, converted to an unsigned char.
+ * @return the character written, or EOF with the stream's error set.
+ */
 int
 putchar(
     int _c
 );
+
+/**
+ * @brief As C's: writes a string to a stream, without its NUL.
+ *
+ * @param[in]     _text    the string.
+ * @param[in,out] _stream  the stream.
+ * @return a nonnegative value, or EOF with the stream's error set.
+ */
 int
 fputs(
     const char* _text,
     FILE*       _stream
 );
+
+/**
+ * @brief As C's: writes a string and a newline to stdout.
+ *
+ * @param[in] _text  the string.
+ * @return a nonnegative value, or EOF with the stream's error set.
+ */
 int
 puts(
     const char* _text
 );
+
+/**
+ * @brief As C's: writes `_count` items of `_size` bytes to a stream.
+ *
+ * @param[in]     _data    the items.
+ * @param[in]     _size    an item's size in bytes.
+ * @param[in]     _count   the count of items.
+ * @param[in,out] _stream  the stream.
+ * @return the count of items written whole; fewer than `_count` with the
+ *         stream's error set.
+ */
 size_t
 fwrite(
     const void* _data,
@@ -161,39 +285,101 @@ fwrite(
     size_t      _count,
     FILE*       _stream
 );
+
+/**
+ * @brief As C's, with nothing held back to flush.
+ *
+ * @param[in,out] _stream  the stream, or `NULL` for all of them.
+ * @return 0.
+ */
 int
 fflush(
     FILE* _stream
 );
+
+/**
+ * @brief As C's: whether a stream's error is set.
+ *
+ * @param[in] _stream  the stream.
+ * @return nonzero when it is set, 0 when it is not.
+ */
 int
 ferror(
     FILE* _stream
 );
+
+/**
+ * @brief As C's: whether a stream's end-of-file indicator is set.
+ *
+ * @param[in] _stream  the stream.
+ * @return nonzero when it is set, 0 when it is not.
+ */
 int
 feof(
     FILE* _stream
 );
+
+/**
+ * @brief As C's: clears a stream's error and end-of-file indicators.
+ *
+ * @param[in,out] _stream  the stream.
+ */
 void
 clearerr(
     FILE* _stream
 );
 
 // files the host holds, to read
+/**
+ * @brief As C's, for reading only: opens a file the host holds.
+ *
+ * @param[in] _name  the file's name, as the host holds it.
+ * @param[in] _mode  "r" or "rb"; a mode that would write is refused.
+ * @return the stream; `NULL`, with EROFS for a mode that would write, ENOENT
+ *         when the host holds no such file, ENOSYS when it holds none at all.
+ */
 FILE*
 fopen(
     const char* _name,
     const char* _mode
 );
+
+/**
+ * @brief Reopens nothing: a stream is not reopened.
+ *
+ * @param[in] _name    unused.
+ * @param[in] _mode    unused.
+ * @param[in] _stream  unused.
+ * @return `NULL`, with ENOSYS.
+ */
 FILE*
 freopen(
     const char* _name,
     const char* _mode,
     FILE*       _stream
 );
+
+/**
+ * @brief As C's: closes a stream and frees it; stdout and stderr stay open.
+ *
+ * @param[in,out] _stream  the stream.
+ * @return 0, or EOF with EBADF for a `NULL` stream.
+ */
 int
 fclose(
     FILE* _stream
 );
+
+/**
+ * @brief As C's: reads `_count` items of `_size` bytes from a stream.
+ *
+ * @param[out]    _data    receives the items.
+ * @param[in]     _size    an item's size in bytes.
+ * @param[in]     _count   the count of items.
+ * @param[in,out] _stream  the stream.
+ * @return the count of items read whole; fewer than `_count` at the end or on
+ *         an error, with the stream's indicator set.
+ */
 size_t
 fread(
     void*  _data,
@@ -201,48 +387,123 @@ fread(
     size_t _count,
     FILE*  _stream
 );
+
+/**
+ * @brief As C's: reads one character from a stream.
+ *
+ * @param[in,out] _stream  the stream.
+ * @return the character as an unsigned char, or EOF at the end or on an error.
+ */
 int
 fgetc(
     FILE* _stream
 );
+
+/**
+ * @brief As C's: fgetc.
+ *
+ * @param[in,out] _stream  the stream.
+ * @return the character as an unsigned char, or EOF at the end or on an error.
+ */
 int
 getc(
     FILE* _stream
 );
+
+/**
+ * @brief As C's: pushes one character back onto a stream.
+ *
+ * @param[in]     _c       the character.
+ * @param[in,out] _stream  the stream.
+ * @return `_c` as an unsigned char, or EOF when it cannot be pushed back: one
+ *         byte waits at a time.
+ */
 int
 ungetc(
     int   _c,
     FILE* _stream
 );
+
+/**
+ * @brief As C's: reads a line, or as much of it as fits, from a stream.
+ *
+ * @param[out]    _text    receives the line, its newline and a NUL.
+ * @param[in]     _size    `_text`'s size in bytes.
+ * @param[in,out] _stream  the stream.
+ * @return `_text`, or `NULL` at the end before any character, or on an error.
+ */
 char*
 fgets(
     char* _text,
     int   _size,
     FILE* _stream
 );
+
+/**
+ * @brief As C's: moves a stream's position.
+ *
+ * @param[in,out] _stream  the stream.
+ * @param[in]     _offset  the offset.
+ * @param[in]     _whence  SEEK_SET, SEEK_CUR or SEEK_END.
+ * @return 0, or nonzero when it cannot move there.
+ */
 int
 fseek(
     FILE* _stream,
     long  _offset,
     int   _whence
 );
+
+/**
+ * @brief As C's: a stream's position.
+ *
+ * @param[in] _stream  the stream.
+ * @return the position in bytes from the start, or -1 on an error.
+ */
 long
 ftell(
     FILE* _stream
 );
+
+/**
+ * @brief As C's: moves a stream to its start and clears its error.
+ *
+ * @param[in,out] _stream  the stream.
+ */
 void
 rewind(
     FILE* _stream
 );
+
+/**
+ * @brief Removes nothing: to a module, its host's files are read only.
+ *
+ * @param[in] _name  unused.
+ * @return -1, with EROFS.
+ */
 int
 remove(
     const char* _name
 );
+
+/**
+ * @brief Renames nothing: to a module, its host's files are read only.
+ *
+ * @param[in] _old  unused.
+ * @param[in] _new  unused.
+ * @return -1, with EROFS.
+ */
 int
 rename(
     const char* _old,
     const char* _new
 );
+
+/**
+ * @brief Opens nothing: to a module, its host's files are read only.
+ *
+ * @return `NULL`, with EROFS.
+ */
 FILE*
 tmpfile(void);
 

@@ -48,7 +48,7 @@
 * path:      /inc/djinterp/modules/wasm/c/wasm.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
-*                                                            revised: 2026.11.18
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 #ifndef DJINTERP_C_WASM_H
@@ -57,7 +57,7 @@
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../c/djinterp.h" // framework root
+#include "../../../c/djinterp.h"  // framework root
 
 
 // D_WASM_HAS_HOST

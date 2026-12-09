@@ -15,7 +15,7 @@
 * path:      /src/djinterp/modules/wasm/c/libc/file.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
-*                                                            revised: 2026.11.18
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 #include <stdio.h>     // corresponding header
@@ -53,7 +53,8 @@ d_libc_read_error(
 
 /*
 fopen
-  As C's fopen.
+  As C's fopen, for reading only: a mode that would write gets NULL, with
+EROFS.
 */
 FILE*
 fopen(
@@ -145,7 +146,7 @@ fclose(
 
 /*
 freopen
-  As C's freopen.
+  NULL, with ENOSYS: a stream is not reopened.
 */
 FILE*
 freopen(
@@ -164,7 +165,7 @@ freopen(
 
 /*
 remove
-  As C's remove.
+  -1, with EROFS: to a module, its host's files are read only.
 */
 int
 remove(
@@ -179,7 +180,7 @@ remove(
 
 /*
 rename
-  As C's rename.
+  -1, with EROFS: to a module, its host's files are read only.
 */
 int
 rename(
@@ -194,6 +195,10 @@ rename(
     return -1;
 }
 
+/*
+tmpfile
+  NULL, with EROFS: to a module, its host's files are read only.
+*/
 FILE*
 tmpfile(void)
 {

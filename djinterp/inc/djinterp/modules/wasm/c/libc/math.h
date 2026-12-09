@@ -26,7 +26,7 @@
 * path:      /inc/djinterp/modules/wasm/c/libc/math.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
-*                                                            revised: 2026.11.30
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 #ifndef DJINTERP_C_WASM_LIBC_MATH_H
@@ -64,47 +64,126 @@ extern "C" {
 //   macro: nonzero when x's sign bit is set.
 #define signbit(x)  (__builtin_signbit(x))
 
+/**
+ * @brief As C's: the square root.
+ *
+ * @param[in] _x  the value.
+ * @return its square root; NaN for a value below 0.
+ */
 double
 sqrt(
     double _x
 );
+
+/**
+ * @brief As C's: the largest whole number not above `_x`.
+ *
+ * @param[in] _x  the value.
+ * @return that number.
+ */
 double
 floor(
     double _x
 );
+
+/**
+ * @brief As C's: the smallest whole number not below `_x`.
+ *
+ * @param[in] _x  the value.
+ * @return that number.
+ */
 double
 ceil(
     double _x
 );
+
+/**
+ * @brief As C's: `_x` cut toward 0.
+ *
+ * @param[in] _x  the value.
+ * @return the whole number nearest `_x` and no larger in magnitude.
+ */
 double
 trunc(
     double _x
 );
+
+/**
+ * @brief As C's: the absolute value.
+ *
+ * @param[in] _x  the value.
+ * @return `_x` without its sign.
+ */
 double
 fabs(
     double _x
 );
+
+/**
+ * @brief As C's: `_x` - n * `_y`, for the n that is `_x` / `_y` cut toward 0,
+ *        exactly.
+ *
+ * @param[in] _x  the dividend.
+ * @param[in] _y  the divisor.
+ * @return the remainder, with the sign of `_x`; NaN, with EDOM, for a `_y` of 0
+ *         or an infinite `_x`.
+ */
 double
 fmod(
     double _x,
     double _y
 );
+
+/**
+ * @brief As C's: sqrt for a float.
+ *
+ * @param[in] _x  the value.
+ * @return its square root; NaN for a value below 0.
+ */
 float
 sqrtf(
     float _x
 );
+
+/**
+ * @brief As C's: floor for a float.
+ *
+ * @param[in] _x  the value.
+ * @return the largest whole number not above `_x`.
+ */
 float
 floorf(
     float _x
 );
+
+/**
+ * @brief As C's: ceil for a float.
+ *
+ * @param[in] _x  the value.
+ * @return the smallest whole number not below `_x`.
+ */
 float
 ceilf(
     float _x
 );
+
+/**
+ * @brief As C's: trunc for a float.
+ *
+ * @param[in] _x  the value.
+ * @return `_x` cut toward 0.
+ */
 float
 truncf(
     float _x
 );
+
+/**
+ * @brief As C's: fabs for a float.
+ *
+ * @param[in] _x  the value.
+ * @return `_x` without its sign.
+ */
 float
 fabsf(
     float _x

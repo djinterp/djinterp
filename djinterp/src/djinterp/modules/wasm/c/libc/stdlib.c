@@ -18,7 +18,7 @@
 * path:      /src/djinterp/modules/wasm/c/libc/stdlib.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
-*                                                            revised: 2026.11.18
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 #include <stdlib.h>    // corresponding header
@@ -1007,7 +1007,7 @@ getenv(
     const char* _name
 )
 {
-    static char   small[256];
+    static char   small[256];  // filled before it is read
     static char*  held      = small;
     static size_t held_size = sizeof(small);
 
@@ -1049,16 +1049,29 @@ getenv(
 // 5.  STOPPING
 //==============================================================================
 
-__attribute__((noreturn)) void
-d_libc_stop(const char* _why,
-            size_t _size)
+/*
+d_libc_stop
+  The host is told first, since the trap that follows ends the program with
+no word of its own.
+*/
+__attribute__((noreturn))
+void
+d_libc_stop(
+    const char* _why,
+    size_t      _size
+)
 {
     d_host_abort(_why,
                  (uint32_t)_size);
     __builtin_trap();
 }
 
-__attribute__((noreturn)) void
+/*
+abort
+  As C's abort: the host is told "abort", then the program traps.
+*/
+__attribute__((noreturn))
+void
 abort(void)
 {
     d_libc_stop("abort",

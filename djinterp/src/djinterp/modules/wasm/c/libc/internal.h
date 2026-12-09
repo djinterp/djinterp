@@ -14,7 +14,7 @@
 * path:      /src/djinterp/modules/wasm/c/libc/internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
-*                                                            revised: 2026.11.18
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 #ifndef DJINTERP_C_WASM_LIBC_INTERNAL_H
@@ -35,9 +35,15 @@
 #define D_LIBC_HOST_IMPORT(name)                                               \
     __attribute__((import_module("env"), import_name(#name)))
 
-// writes _size bytes to the host's stream _stream (1 standard output, 2
-// standard error); returns _size when the host took them all, fewer when it
-// had nowhere to put the rest, and -1 for no such stream
+/**
+ * @brief Writes bytes to one of the host's streams.
+ *
+ * @param[in] _stream  1 for standard output, 2 for standard error.
+ * @param[in] _bytes   the bytes.
+ * @param[in] _size    their count.
+ * @return `_size` when the host took them all, fewer when it had nowhere to
+ *         put the rest, and -1 for no such stream.
+ */
 D_LIBC_HOST_IMPORT(d_host_write)
 int32_t
 d_host_write(
@@ -46,9 +52,16 @@ d_host_write(
     uint32_t    _size
 );
 
-// copies the value of the environment variable _name into _value, at most
-// _size - 1 bytes and a NUL; returns -1 when it is unset, and otherwise its
-// whole length, which is _size or more when the copy was cut short
+/**
+ * @brief Copies the value of an environment variable: at most `_size` - 1
+ *        bytes and a NUL.
+ *
+ * @param[in]  _name   the variable's name.
+ * @param[out] _value  receives the value and its NUL.
+ * @param[in]  _size   `_value`'s size in bytes.
+ * @return -1 when the variable is unset; otherwise its whole length, which is
+ *         `_size` or more when the copy was cut short.
+ */
 D_LIBC_HOST_IMPORT(d_host_getenv)
 int32_t
 d_host_getenv(
@@ -57,18 +70,29 @@ d_host_getenv(
     uint32_t    _size
 );
 
-// a clock's nanoseconds: 0 the real time since 1970-01-01 00:00 UTC, 1 a
-// monotonic count from an unspecified start; -1 when the host has no such
-// clock
+/**
+ * @brief Reads one of the host's clocks, in nanoseconds.
+ *
+ * @param[in] _which  0 for the real time, 1 for the monotonic count.
+ * @return for 0, nanoseconds since 1970-01-01 00:00 UTC; for 1, nanoseconds
+ *         from an unspecified start; -1 when the host has no such clock.
+ */
 D_LIBC_HOST_IMPORT(d_host_clock)
 int64_t
 d_host_clock(
     int32_t _which
 );
 
-// copies up to _size bytes of the file the host holds under _name, from
-// byte _offset, into _bytes; returns the count (0 at the end), -1 when the
-// host has no such file, and -2 when it holds no files at all
+/**
+ * @brief Copies bytes of a file the host holds.
+ *
+ * @param[in]  _name    the file's name, as the host holds it.
+ * @param[in]  _offset  the byte to start from.
+ * @param[out] _bytes   receives the bytes.
+ * @param[in]  _size    the most bytes to copy.
+ * @return the count copied, 0 at the end; -1 when the host has no such file,
+ *         and -2 when it holds no files at all.
+ */
 D_LIBC_HOST_IMPORT(d_host_read)
 int32_t
 d_host_read(
@@ -78,7 +102,12 @@ d_host_read(
     uint32_t    _size
 );
 
-// says why the module stops, just before it traps
+/**
+ * @brief Says why the module stops, just before it traps.
+ *
+ * @param[in] _why   the reason, as text not ended by a NUL.
+ * @param[in] _size  its length in bytes.
+ */
 D_LIBC_HOST_IMPORT(d_host_abort)
 void
 d_host_abort(
@@ -86,9 +115,18 @@ d_host_abort(
     uint32_t    _size
 );
 
-// writes a real as printf's conversion _conv would, with _precision (-1 for
-// the default) and the flags '+' (1), ' ' (2) and '#' (4); returns the
-// length it would have written
+/**
+ * @brief Writes a real as printf's conversion `_conv` would.
+ *
+ * @param[in]  _value      the real.
+ * @param[in]  _conv       the conversion: 'e', 'E', 'f', 'F', 'g', 'G', 'a' or
+ *                         'A'.
+ * @param[in]  _precision  the precision, or -1 for the default.
+ * @param[in]  _flags      '+' as 1, ' ' as 2 and '#' as 4, or'd together.
+ * @param[out] _out        receives the text and its NUL.
+ * @param[in]  _capacity   `_out`'s size in bytes.
+ * @return the length it would have written, without the NUL.
+ */
 D_LIBC_HOST_IMPORT(gt_host_format_real)
 int
 gt_host_format_real(
@@ -100,8 +138,15 @@ gt_host_format_real(
     int    _capacity
 );
 
-// reads a real as strtod does; _consumed gets the characters read, 0 for
-// none, and _range 1 when the value overflowed or underflowed
+/**
+ * @brief Reads a real as strtod does.
+ *
+ * @param[in]  _text      the text.
+ * @param[out] _consumed  receives the count of characters read, 0 for none.
+ * @param[out] _range     receives 1 when the value overflowed or underflowed,
+ *                        0 otherwise.
+ * @return the value.
+ */
 D_LIBC_HOST_IMPORT(gt_host_strtod)
 double
 gt_host_strtod(
@@ -114,11 +159,6 @@ gt_host_strtod(
 // 2.  THE LIBRARY'S KNOBS
 //==============================================================================
 
-// D_CFG_WASM_REALS
-//   knob: where a real becomes text, and text a real: D_CFG_WASM_REALS_C
-// (the default), in this library, exactly; or D_CFG_WASM_REALS_HOST, through
-// the host's gt_host_format_real and gt_host_strtod, as modules built before
-// did. A build sets it with -D.
 // D_CFG_WASM_REALS_C
 //   constant: D_CFG_WASM_REALS's value for this library's own conversions.
 #define D_CFG_WASM_REALS_C    0
@@ -127,6 +167,11 @@ gt_host_strtod(
 //   constant: D_CFG_WASM_REALS's value for the host's conversions.
 #define D_CFG_WASM_REALS_HOST 1
 
+// D_CFG_WASM_REALS
+//   knob: where a real becomes text, and text a real: D_CFG_WASM_REALS_C
+// (the default), in this library, exactly; or D_CFG_WASM_REALS_HOST, through
+// the host's gt_host_format_real and gt_host_strtod, as modules built before
+// did. A build sets it with -D.
 #ifndef D_CFG_WASM_REALS
     #define D_CFG_WASM_REALS D_CFG_WASM_REALS_C
 #endif  // D_CFG_WASM_REALS

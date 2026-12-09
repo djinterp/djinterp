@@ -12,7 +12,7 @@
 * path:      /src/djinterp/modules/wasm/c/libc/stdio.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
-*                                                            revised: 2026.11.18
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 #include <stdio.h>      // corresponding header
@@ -122,11 +122,32 @@ fputc(
                          1u) == 1u) ? (int)c : EOF;
 }
 
-int putc(int _c,
-         FILE* _stream) { return fputc(_c,
-                                       _stream); }
-int putchar(int _c)             { return fputc(_c,
-                                               stdout); }
+/*
+putc
+  As C's putc: fputc.
+*/
+int
+putc(
+    int   _c,
+    FILE* _stream
+)
+{
+    return fputc(_c,
+                 _stream);
+}
+
+/*
+putchar
+  As C's putchar: fputc onto stdout.
+*/
+int
+putchar(
+    int _c
+)
+{
+    return fputc(_c,
+                 stdout);
+}
 
 /*
 fputs
@@ -718,8 +739,8 @@ d_libc_convert_integer(
     }
 
     // the digits, last first, then turned
-    char tmp[24];
-    char digits[24];
+    char tmp[24];     // filled before it is read
+    char digits[24];  // filled before it is read
     int  t = 0;
     int  n = 0;
 
@@ -791,7 +812,7 @@ d_libc_convert_real(
                                 double);
     const int    flags = (_spec->plus ? 1 : 0) | (_spec->space ? 2 : 0) |
                          (_spec->alt ? 4 : 0);
-    char         small[128];
+    char         small[128];  // filled before it is read
     char*        text  = small;
     int          room  = (int)sizeof(small);
     int          made  = gt_host_format_real(v, _spec->conv, _spec->precision,
@@ -1010,7 +1031,7 @@ d_libc_put_real(
     {
         const int e = (_shape->exponent < 0) ? -_shape->exponent
                                              : _shape->exponent;
-        char      digits[12];
+        char      digits[12];  // filled before it is read
         int       n = 0;
 
         d_libc_put(_out,
@@ -1191,8 +1212,8 @@ d_libc_put_hex(
     const int                point = ( (shown > 0) ||
                                        (_spec->alt) );
     const int                e     = (exp < 0) ? -exp : exp;
-    char                     exponent[12];
-    char                     prefix[4];
+    char                     exponent[12];  // filled before it is read
+    char                     prefix[4];     // filled before it is read
     int                      n     = 0;
 
     int rest = e;
@@ -1625,7 +1646,7 @@ vfprintf(
     va_list     _args
 )
 {
-    char               chunk[256];
+    char               chunk[256];  // filled before it is read
     struct dj_libc_out out = { chunk, sizeof(chunk), 0u, _stream, 0u, 0 };
 
     if (_stream == NULL)
