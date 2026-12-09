@@ -29,10 +29,18 @@
 *     availability  is_available<Codec>, a thin re-export, so a suite can
 *                   hold a real codec's assertion to what the build compiled.
 *
-*   Every helper is built on the facade's calls that do not throw
-* (try_compress, try_decompress), so the header compiles and works whether or
-* not the unit that includes it has exceptions. Its floor is C++11; it is
-* header-only, and its one djinterp dependency is the facade it exercises.
+*   It is the C face, c/compress/test_compress.h, under C++'s types: the
+* payloads are the C face's fills written into a byte_blob, the corpus is the
+* C face's, DRoundtripReport begins with its struct
+* dj_test_compress_roundtrip, and the signature check, the verdicts,
+* decompresses_to and is_valid_stream are its inline functions, at no cost
+* (the last two now allocate nothing). What C++ adds is the codec as a type
+* and the bytes kept in a report.
+*   Every helper is built on calls that do not throw (try_compress,
+* try_decompress and the kernel's), so the header compiles and works whether
+* or not the unit that includes it has exceptions. Its floor is C++11; it is
+* header-only, and its djinterp dependencies are the facade it exercises and
+* the C face.
 *
 * HOW TO USE
 * ----------
@@ -91,6 +99,7 @@ TABLE OF CONTENTS
 #include "../../../../cpp/util/compress/compress.hpp"         // the facade
 #include "../../../../cpp/util/compress/compress_detect.hpp"  // the framing
 #include "../../../../cpp/util/compress/compress_options.hpp"  // compress_options
+#include "../../c/compress/test_compress.h"  // the C face
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t
 
@@ -144,17 +153,11 @@ make_pattern(
     std::size_t _n
 )
 {
-    byte_blob   out{};
-    std::size_t i = 0;
+    byte_blob out(_n,
+                  '\0');
 
-    out.reserve(_n);
-
-    // each byte, its place's low byte
-    for (i = 0; i < _n; ++i)
-    {
-        out.push_back(static_cast<char>(static_cast<unsigned char>(i &
-                                                                   0xFFu)));
-    }
+    d_test_compress_fill_pattern(&out[0],
+                                 _n);
 
     return out;
 }
@@ -175,23 +178,11 @@ make_text(
     std::size_t _n
 )
 {
-    static const char SEED[]      =
-        "the quick brown fox jumps over the lazy dog. ";
-    const std::size_t seed_length = (sizeof(SEED) - 1u);
-    byte_blob         out{};
+    byte_blob out(_n,
+                  '\0');
 
-    out.reserve(_n);
-
-    // the phrase tiled, the last cut to the length asked
-    while (out.size() < _n)
-    {
-        const std::size_t remaining = (_n - out.size());
-        const std::size_t take      = (remaining < seed_length) ? remaining
-                                                                : seed_length;
-
-        out.append(SEED,
-                   take);
-    }
+    d_test_compress_fill_text(&out[0],
+                              _n);
 
     return out;
 }
@@ -212,27 +203,15 @@ inline
 byte_blob
 make_incompressible(
     std::size_t      _n,
-    re_std::uint32_t _seed = 0x1234ABCDu
+    re_std::uint32_t _seed = D_TEST_COMPRESS_SEED
 )
 {
-    byte_blob        out{};
-    re_std::uint32_t state = 0;
-    std::size_t      i     = 0;
+    byte_blob out(_n,
+                  '\0');
 
-    out.reserve(_n);
-
-    // a state that is not 0 keeps the generator from sticking at 0
-    state = (_seed != 0u) ? _seed : 0x1234ABCDu;
-
-    // each byte, the state's high byte
-    for (i = 0; i < _n; ++i)
-    {
-        // the LCG of Numerical Recipes; the high byte is the least correlated
-        state = (state * 1664525u) + 1013904223u;
-        out.push_back(
-            static_cast<char>(
-                static_cast<unsigned char>((state >> 24) & 0xFFu)));
-    }
+    d_test_compress_fill_incompressible(&out[0],
+                                        _n,
+                                        _seed);
 
     return out;
 }
@@ -253,21 +232,11 @@ make_with_nuls(
     std::size_t _n
 )
 {
-    byte_blob   out{};
-    std::size_t i = 0;
+    byte_blob out(_n,
+                  '\0');
 
-    out.reserve(_n);
-
-    // every third byte a NUL; the rest walk the printable alphabet
-    for (i = 0; i < _n; ++i)
-    {
-        const char b = ((i % 3u) == 0u)
-                           ? static_cast<char>(0x00)
-                           : static_cast<char>(static_cast<unsigned char>(
-                                 'A' + (i % 26u)));
-
-        out.push_back(b);
-    }
+    d_test_compress_fill_with_nuls(&out[0],
+                                   _n);
 
     return out;
 }
@@ -286,19 +255,17 @@ inline
 std::vector<byte_blob>
 standard_corpus()
 {
-    std::vector<byte_blob> corpus{};
+    std::vector<byte_blob> corpus(D_TEST_COMPRESS_CORPUS_COUNT);
+    std::size_t            i = 0;
 
-    corpus.push_back(byte_blob());                  // empty
-    corpus.push_back(byte_blob("A"));               // one byte
-    corpus.push_back(byte_blob("hello, world"));    // short text
-    corpus.push_back(make_repeated('Z',
-                                   4096));          // a long run
-    corpus.push_back(make_pattern(1024));           // the byte cycle
-    corpus.push_back(make_text(8192));              // medium prose
-    corpus.push_back(make_incompressible(8192));    // medium entropy
-    corpus.push_back(make_with_nuls(1500));         // NULs
-    corpus.push_back(make_text(200000));            // large prose (>64K)
-    corpus.push_back(make_incompressible(160000));  // large entropy (>64K)
+    // each of the C face's inputs, filled in place
+    for (i = 0; i < corpus.size(); ++i)
+    {
+        corpus[i].assign(d_test_compress_corpus_size(i),
+                         '\0');
+        d_test_compress_corpus_fill(i,
+                                    &corpus[i][0]);
+    }
 
     return corpus;
 }
@@ -331,150 +298,6 @@ using ::djinterp::pack_crc32;
 
 // 2.2    By the codec's tag
 //------------------------------------------------------------------------------
-NS_INTERNAL
-
-    /**
-     * @brief Store writes no framing: any bytes pass.
-     *
-     * @return `true`.
-     */
-    inline
-    bool
-    signature_of(
-        codecs::store,
-        const byte_blob&
-    )
-    {
-        return true;
-    }
-
-    /**
-     * @brief Raw deflate writes no framing: any bytes pass.
-     *
-     * @return `true`.
-     */
-    inline
-    bool
-    signature_of(
-        codecs::deflate,
-        const byte_blob&
-    )
-    {
-        return true;
-    }
-
-    /**
-     * @brief Says whether `_b` starts as zlib's framing does.
-     *
-     * @param[in] _b  the bytes.
-     * @return has_zlib_magic(_b).
-     */
-    inline
-    bool
-    signature_of(
-        codecs::zlib,
-        const byte_blob& _b
-    )
-    {
-        return has_zlib_magic(_b);
-    }
-
-    /**
-     * @brief Says whether `_b` starts as gzip's framing does.
-     *
-     * @param[in] _b  the bytes.
-     * @return has_gzip_magic(_b).
-     */
-    inline
-    bool
-    signature_of(
-        codecs::gzip,
-        const byte_blob& _b
-    )
-    {
-        return has_gzip_magic(_b);
-    }
-
-    /**
-     * @brief Says whether `_b` starts as bzip2's framing does.
-     *
-     * @param[in] _b  the bytes.
-     * @return has_bzip2_magic(_b).
-     */
-    inline
-    bool
-    signature_of(
-        codecs::bzip2,
-        const byte_blob& _b
-    )
-    {
-        return has_bzip2_magic(_b);
-    }
-
-    /**
-     * @brief Says whether `_b` starts as xz's framing does.
-     *
-     * @param[in] _b  the bytes.
-     * @return has_xz_magic(_b).
-     */
-    inline
-    bool
-    signature_of(
-        codecs::xz,
-        const byte_blob& _b
-    )
-    {
-        return has_xz_magic(_b);
-    }
-
-    /**
-     * @brief Says whether `_b` starts as zstd's framing does.
-     *
-     * @param[in] _b  the bytes.
-     * @return has_zstd_magic(_b).
-     */
-    inline
-    bool
-    signature_of(
-        codecs::zstd,
-        const byte_blob& _b
-    )
-    {
-        return has_zstd_magic(_b);
-    }
-
-    /**
-     * @brief Says whether `_b` starts as an lz4 frame does.
-     *
-     * @param[in] _b  the bytes.
-     * @return has_lz4_frame_magic(_b).
-     */
-    inline
-    bool
-    signature_of(
-        codecs::lz4,
-        const byte_blob& _b
-    )
-    {
-        return has_lz4_frame_magic(_b);
-    }
-
-    /**
-     * @brief Brotli writes no fixed magic: any bytes pass.
-     *
-     * @return `true`.
-     */
-    inline
-    bool
-    signature_of(
-        codecs::brotli,
-        const byte_blob&
-    )
-    {
-        return true;
-    }
-
-NS_END  // internal
 
 /**
  * @brief Says whether `_b` starts with the framing `Codec` must write.
@@ -484,7 +307,7 @@ NS_END  // internal
  * @return `true` when it does; always `true` for the codecs with no fixed
  *         prefix (store, deflate, brotli).
  *
- * Dispatched on the tag, over internal::signature_of.
+ * The C face's d_test_compress_has_expected_signature, for the tag's codec.
  */
 template<typename Codec>
 inline
@@ -493,8 +316,9 @@ has_expected_signature(
     const byte_blob& _b
 )
 {
-    return internal::signature_of(Codec(),
-                                  _b);
+    return d_test_compress_has_expected_signature(codec_traits<Codec>::id(),
+                                                  _b.data(),
+                                                  _b.size());
 }
 
 
@@ -507,19 +331,16 @@ has_expected_signature(
 //------------------------------------------------------------------------------
 // DRoundtripReport
 //   struct: the whole record of one compress and decompress cycle, so a
-// caller can see what happened, not one bool. `available` says whether the
-// build compiled the codec; `restored_equals_input` is true only when the
-// decompression succeeded and gave the original bytes back.
-struct DRoundtripReport
+// caller can see what happened, not one bool: the C face's struct
+// dj_test_compress_roundtrip (available, compress_status, decompress_status,
+// restored_equals_input, input_size, compressed_size), with the bytes kept.
+// `available` says whether the build compiled the codec;
+// `restored_equals_input` is true only when the decompression succeeded and
+// gave the original bytes back.
+struct DRoundtripReport : dj_test_compress_roundtrip
 {
-    bool        available;              // whether the build has the codec
-    status      compress_status;        // what compressing said
-    status      decompress_status;      // what decompressing said
-    byte_blob   compressed;             // the compressed bytes
-    byte_blob   restored;               // the bytes decompressed
-    bool        restored_equals_input;  // whether they are the input
-    std::size_t input_size;             // the input's size
-    std::size_t compressed_size;        // the compressed size
+    byte_blob compressed;  // the compressed bytes
+    byte_blob restored;    // the bytes decompressed
 };
 
 // 3.2    The checks
@@ -588,10 +409,7 @@ roundtrips(
     const DRoundtripReport r = roundtrip<Codec>(_in,
                                                 _opt);
 
-    return ( (r.available) &&
-             (r.compress_status   == status_ok) &&
-             (r.decompress_status == status_ok) &&
-             (r.restored_equals_input) );
+    return d_test_compress_roundtrip_passed(&r);
 }
 
 /**
@@ -618,16 +436,7 @@ facade_roundtrip_ok(
     const DRoundtripReport r = roundtrip<Codec>(_in,
                                                 _opt);
 
-    // there: the cycle completes and gives the input back
-    if (r.available)
-    {
-        return ( (r.compress_status   == status_ok) &&
-                 (r.decompress_status == status_ok) &&
-                 (r.restored_equals_input) );
-    }
-
-    // not there: it must say so, not half succeed
-    return (r.compress_status == status_unavailable);
+    return d_test_compress_roundtrip_facade_ok(&r);
 }
 
 /**
@@ -635,12 +444,13 @@ facade_roundtrip_ok(
  *        check for a suite verifying that another module wrote a stream that
  *        unpacks to a known payload.
  *
- * @warning Allocates.
- *
  * @tparam Codec  the codec's tag.
  * @param[in] _compressed  the stream.
  * @param[in] _expected    what it should decode to.
  * @return `true` when it decodes (status_ok) to that.
+ *
+ * The C face's d_test_compress_decompresses_to: each decoded byte is held
+ * against `_expected` as it comes, so nothing is allocated.
  */
 template<typename Codec>
 inline
@@ -650,12 +460,11 @@ decompresses_to(
     const byte_blob& _expected
 )
 {
-    byte_blob    out{};
-    const status s = try_decompress<Codec>(_compressed,
-                                           out);
-
-    return ( (s == status_ok) &&
-             (out == _expected) );
+    return d_test_compress_decompresses_to(codec_traits<Codec>::id(),
+                                           _compressed.data(),
+                                           _compressed.size(),
+                                           _expected.data(),
+                                           _expected.size());
 }
 
 /**
@@ -663,11 +472,12 @@ decompresses_to(
  *        decodes to: "is this a well-formed stream?" for a writer whose
  *        payload the caller has not got.
  *
- * @warning Allocates.
- *
  * @tparam Codec  the codec's tag.
  * @param[in] _compressed  the stream.
  * @return `true` when it decodes (status_ok).
+ *
+ * The C face's d_test_compress_is_valid_stream: the decoded bytes are
+ * counted, not kept, so nothing is allocated.
  */
 template<typename Codec>
 inline
@@ -676,10 +486,9 @@ is_valid_stream(
     const byte_blob& _compressed
 )
 {
-    byte_blob out{};
-
-    return (try_decompress<Codec>(_compressed,
-                                  out) == status_ok);
+    return d_test_compress_is_valid_stream(codec_traits<Codec>::id(),
+                                           _compressed.data(),
+                                           _compressed.size());
 }
 
 
