@@ -9,11 +9,32 @@
 * compiles to nothing, unless D_CFG_NET_REQUIRE_BACKENDS asks for an #error
 * (decision 101 of the register).
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/c/ftp/ftp_fact.h"
+*     struct dj_ftp_time t;
+*     int64_t            seconds;
+*     if (d_ftp_time_parse(text, length, &t) == D_FTP_OK)
+*         d_ftp_time_to_unix(&t, &seconds);
+*   and d_ftp_parse_size for SIZE. Nothing here performs I/O or allocates:
+* parsers return spans into the caller's memory, and writers fill a
+* dj_ftp_buffer the caller set up with d_ftp_buffer_init, unchanged on failure.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header. Where D_INTERNAL_NET_HAS_INT64 is
+* 0, with no 64-bit integer type, it compiles to nothing, unless
+* D_CFG_NET_REQUIRE_BACKENDS asks for an #error (decision 101 of the register).
+*
 *
 * path:      /inc/djinterp/modules/net/c/ftp/ftp_fact.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*

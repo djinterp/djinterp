@@ -29,11 +29,29 @@
 * and env.h, for the platform; it includes both itself. It is an opt-in module
 * and may be included directly.
 *
+* HOW TO USE
+* ----------
+*   Nothing to call: include it after the framework root, or take it through a
+* net header that does, and read its flags with #if. D_ENV_SSH_AVAILABLE says
+* whether an SSH library can be used, D_ENV_SSH_BACKEND which, and the
+* D_ENV_SSH_LIBSSH2_HAS_* flags which features its release has.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   Define any flag before this header is read, with -D or in a prefix header,
+* and it is taken as given; otherwise each is detected from the libraries'
+* headers, which D_CFG_ENV_SSH_PROBE_VERSION (cfg_env_ssh.h) lets it read, and
+* from env_net.h's answers.
+*
 *
 * path:      /inc/djinterp/modules/net/env/ssh/env_ssh.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*

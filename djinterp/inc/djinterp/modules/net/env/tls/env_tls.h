@@ -29,11 +29,29 @@
 * D_ENV_NET_CAN_TCP, and cfg_env_tls.h, for the switches that decide which
 * libraries' headers it reads; it includes all three itself.
 *
+* HOW TO USE
+* ----------
+*   Nothing to call: include it after the framework root, or take it through a
+* net header that does, and read its flags with #if. D_ENV_TLS_AVAILABLE says
+* whether a TLS library is present, D_ENV_TLS_BACKEND which is preferred, and
+* each library's _AT_LEAST macro compares its version.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   Define any flag before this header is read, with -D or in a prefix header,
+* and it is taken as given; otherwise each is detected from the libraries'
+* headers, which D_CFG_ENV_TLS_PROBE_VERSION and D_CFG_ENV_TLS_PROBE_ALL
+* (cfg_env_tls.h) let it read.
+*
 *
 * path:      /inc/djinterp/modules/net/env/tls/env_tls.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.17
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*

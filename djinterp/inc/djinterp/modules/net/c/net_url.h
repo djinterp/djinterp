@@ -18,11 +18,32 @@
 *   Hosts are ASCII, as RFC 3986's registered names are; internationalized
 * domain names (IDNA) are not converted.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/c/net_url.h"
+*     struct dj_net_url      u;
+*     struct dj_net_endpoint e;
+*     d_net_url_parse(d_pack_text_from_cstr("https://example.com/a"), &u,
+*                     NULL);
+*     d_net_url_endpoint(&u, &e);
+*   The parsed URL points into the text, which must outlive it. A call that
+* writes text reports the length it needs, so a first call with no buffer can
+* size one.
+*
+* OPTIONS
+* -------
+*   Each call's: the component d_net_url_encode encodes for, and the base
+* d_net_url_resolve resolves against.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/modules/net/c/net_url.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*

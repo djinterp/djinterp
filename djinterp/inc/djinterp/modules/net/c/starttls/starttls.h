@@ -33,6 +33,32 @@
 *   Requires cfg_starttls.h. Link net_common.c, tls.c, the codec's line
 * buffer, and the engine the caller's context is made with.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/c/starttls/starttls.h"
+*     struct dj_starttls_options o =
+*         d_starttls_options_default(D_STARTTLS_ROLE_CLIENT);
+*     o.tls         = &context;  // a dj_tls_context
+*     o.server_name = "mail.example.com";
+*     d_starttls_init(&session, &o, connection);
+*     d_starttls_negotiate(&session, &negotiator, ctx, offered);
+*     ...
+*     d_starttls_destroy(&session);
+*   A protocol supplies its negotiator: the request it sends and how it reads
+* the peer's answer. d_starttls_send_line and d_starttls_recv_line carry the
+* plaintext phase and the protected one alike.
+*
+* OPTIONS
+* -------
+*   Each session's dj_starttls_options, from d_starttls_options_default: policy,
+* tls and server_name, reject_leftover, strict_crlf, buffer_bytes,
+* owns_connection, and an on_upgrade callback.
+*
+* CONFIGURATION
+* -------------
+*   cfg_starttls.h's D_CFG_STARTTLS_* knobs, the defaults
+* d_starttls_options_default returns.
+*
 *
 * path:      /inc/djinterp/modules/net/c/starttls/starttls.h
 * link(s):   TBA

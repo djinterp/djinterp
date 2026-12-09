@@ -31,11 +31,27 @@
 * libssh2 engine links against libssh2; on Windows, the random source links
 * against bcrypt.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/c/ssh/ssh.h"
+*   for every SSH header, or one header for one concern. SFTP is sftp.h's, built
+* on this.
+*
+* OPTIONS
+* -------
+*   None of its own: a session's dj_ssh_options and its dj_ssh_credentials.
+*
+* CONFIGURATION
+* -------------
+*   None of its own: cfg_ssh.h's knobs reach the session, authentication and
+* engine headers, and ssh_wire.h compiles to nothing where
+* D_INTERNAL_NET_HAS_INT64 is 0.
+*
 *
 * path:      /inc/djinterp/modules/net/c/ssh/ssh.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 #ifndef DJINTERP_C_NET_SSH_H

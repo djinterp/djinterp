@@ -7,11 +7,28 @@
 * bytes that would truncate a name or inject a command. Hosts, ports, and
 * percent-encoding are net_url.h's; the rest is FTP's own.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/c/ftp/ftp_url.h"
+*     struct dj_ftp_url u;
+*     if (d_ftp_url_parse(text, length, &u) == D_FTP_OK)
+*         port = d_ftp_url_port(&u);
+*   The parts are left encoded; d_ftp_percent_decode decodes one, refusing bytes
+* that would truncate a name or inject a command.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/modules/net/c/ftp/ftp_url.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*

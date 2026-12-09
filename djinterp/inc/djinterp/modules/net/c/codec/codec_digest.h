@@ -25,11 +25,31 @@
 * compiles to nothing, unless D_CFG_NET_REQUIRE_BACKENDS asks for an #error
 * (decision 101 of the register).
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/c/codec/codec_digest.h"
+*     uint8_t out[D_NET_DIGEST_SHA256_SIZE];
+*     d_net_digest_compute(D_NET_DIGEST_SHA256,
+*                          d_pack_bytes_from_span(data, size), out);
+*   or d_net_digest_init, _update and _final for a running digest, and
+* d_net_hmac for HMAC. Compare digests of secrets with d_net_digest_equal and
+* clear secrets with d_net_wipe.
+*
+* OPTIONS
+* -------
+*   Each call's digest function: D_NET_DIGEST_MD5, _SHA1 or _SHA256.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header. Where D_INTERNAL_NET_HAS_INT64 is
+* 0, with no 64-bit integer type, it compiles to nothing, unless
+* D_CFG_NET_REQUIRE_BACKENDS asks for an #error (decision 101 of the register).
+*
 *
 * path:      /inc/djinterp/modules/net/c/codec/codec_digest.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*

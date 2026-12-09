@@ -5,6 +5,24 @@
 *   Parses and formats the address-and-port encodings of RFC 959 and RFC 2428
 * for active and passive transfers, over IPv4 and IPv6.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/c/ftp/ftp_endpoint.h"
+*     struct dj_ftp_endpoint e;
+*     d_ftp_parse_epsv(reply.text.data, reply.text.length, &e);
+*   and d_ftp_parse_pasv, _port and _eprt for the others; the format calls write
+* the matching argument or reply. Nothing here performs I/O or allocates:
+* parsers return spans into the caller's memory, and writers fill a
+* dj_ftp_buffer the caller set up with d_ftp_buffer_init, unchanged on failure.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/modules/net/c/ftp/ftp_endpoint.h
 * link(s):   TBA

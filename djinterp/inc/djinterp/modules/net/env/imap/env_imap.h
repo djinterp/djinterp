@@ -31,11 +31,31 @@
 *   It requires env_net.h, env_tls.h, and env_curl.h, and includes them
 * itself. It is an opt-in module and may be included directly.
 *
+* HOW TO USE
+* ----------
+*   Nothing to call: include it after the framework root, or take it through a
+* net header that does, and read its flags with #if. D_ENV_IMAP_AVAILABLE says
+* whether any IMAP backend can be built, D_ENV_IMAP_CAN_NATIVE and
+* D_ENV_IMAP_CAN_NATIVE_TLS whether the native engine can, and
+* D_ENV_IMAP_BACKEND which library is preferred.
+*
+* OPTIONS
+* -------
+*   None: whether a server offers an extension, or a library's binary was built
+* with one, is a run-time question.
+*
+* CONFIGURATION
+* -------------
+*   Define any flag before this header is read, with -D or in a prefix header,
+* and it is taken as given; otherwise each is detected from env_net.h's,
+* env_tls.h's and env_curl.h's answers and the libraries' headers, which
+* D_CFG_ENV_IMAP_PROBE_VERSION (cfg_env_imap.h) lets it read.
+*
 *
 * path:      /inc/djinterp/modules/net/env/imap/env_imap.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*

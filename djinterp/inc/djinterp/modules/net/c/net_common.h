@@ -28,6 +28,33 @@
 * comes from the framework root, which includes <stdbool.h> only where C needs
 * it: in C++ that header defines a _Bool macro.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/c/net_common.h"
+*     struct dj_net_endpoint e;
+*     if (d_net_endpoint_parse(d_pack_text_from_cstr("example.com:443"),
+*                              D_NET_PROTOCOL_TCP, &e) == D_NET_OK)
+*         ...
+*     // over any transport's connection
+*     d_net_write_all(connection, data, size, &written);
+*     d_net_read_all(connection, sink, &total);
+*   A transport embeds dj_net_connection first and fills its operations;
+* everything above calls through d_net_connection_* and the stream algorithms.
+*
+* OPTIONS
+* -------
+*   None: a connection is chosen by whoever makes it, and each call takes its
+* own limits; D_NET_FRAME_MAX is the framing ceiling a call passes when it has
+* none of its own.
+*
+* CONFIGURATION
+* -------------
+*   cfg_net.h's: D_CFG_NET_HOST_MAX sizes an endpoint's host, D_CFG_NET_IO_CHUNK
+* the stream algorithms' buffer, and D_CFG_NET_FRAME_MAX the default framing
+* ceiling. D_INTERNAL_NET_HAS_INT64, which the 64-bit-floor headers read, is
+* re_std's RE_STD_HAS_INT64 unless a build pre-defines it (decision 132 of the
+* register).
+*
 *
 * path:      /inc/djinterp/modules/net/c/net_common.h
 * link(s):   TBA

@@ -13,11 +13,29 @@
 * the length the output needs even when the buffer is too small; a call with
 * no buffer at all measures. A refused input writes nothing.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/c/codec/codec_base64.h"
+*     size_t need = d_net_base64_encoded_length(size,
+*                                               D_NET_BASE64_STANDARD);
+*     d_net_base64_encode(d_pack_bytes_from_span(data, size),
+*                         D_NET_BASE64_STANDARD, text, capacity, &length);
+*   A call with no buffer measures; a refused input writes nothing.
+*
+* OPTIONS
+* -------
+*   Each call's flags choose the variant: D_NET_BASE64_STANDARD, or any of
+* D_NET_BASE64_UNPADDED, _BLANKS, _CANONICAL and _MODIFIED.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/modules/net/c/codec/codec_base64.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*

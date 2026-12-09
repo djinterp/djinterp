@@ -8,11 +8,29 @@
 * exists but cannot be read, or holds a line too long to hold, is an
 * error, never an empty result.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/c/ssh/ssh_known_hosts.h"
+*     enum dj_ssh_host_match m;
+*     d_ssh_known_hosts_check(path, "example.com", 22, blob, size, &m);
+*     d_ssh_known_hosts_add(path, "example.com", 22, blob, size, true);
+*   A session does both under its host-key policy; a program calls them itself
+* only to manage a file. Lookup fails closed.
+*
+* OPTIONS
+* -------
+*   Each call's: the file, and whether an entry it adds is hashed.
+*
+* CONFIGURATION
+* -------------
+*   None of its own: cfg_ssh.h's D_CFG_SSH_HASH_KNOWN_HOSTS sets a session's
+* default.
+*
 *
 * path:      /inc/djinterp/modules/net/c/ssh/ssh_known_hosts.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*

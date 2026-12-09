@@ -33,6 +33,24 @@
 *              d_thread_sleep (link dmutex.c), and the enumerations are
 *              scoped in structs (decision 3.4): result_type::value.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/cpp/api/claude_api.hpp"
+*     namespace batch = net::vendor::claude::batch;
+*     batch::client b(api_key);
+*     batch::outcome o = b.submit_and_wait(items);  // batch::item each
+*   or create, poll and results one step at a time; queue::run_conversation runs
+* dependent turns in order.
+*
+* OPTIONS
+* -------
+*   Each wait's poll_config: interval_ms and max_wait_ms. Each item's custom_id
+* and params, a message_request.
+*
+* CONFIGURATION
+* -------------
+*   None of its own: claude.hpp's.
+*
 *
 * path:      /inc/djinterp/modules/net/cpp/api/claude_api.hpp
 * link(s):   TBA

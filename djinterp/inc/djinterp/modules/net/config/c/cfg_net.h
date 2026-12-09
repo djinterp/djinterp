@@ -10,11 +10,31 @@
 *             D_INTERNAL_NET_FRAME_MAX
 *   requires: cfg_common.h
 *
+* HOW TO USE
+* ----------
+*   Not included by a caller: dconfig.h includes it, and so do the net headers
+* that read it, net_common.h and tls.h among them. Set a knob before the first
+* of them, with -D, in cfg_custom.h or in the including file.
+*
+* OPTIONS
+* -------
+*   None of its own: D_NET_FRAME_MAX, which D_CFG_NET_FRAME_MAX becomes, is only
+* the ceiling the C++ framing helpers take when a call gives none.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_NET_HOST_MAX: the longest host a dj_net_endpoint stores, 255 bytes by
+* default. D_CFG_NET_IO_CHUNK: the stack buffer the stream algorithms move data
+* through, 4096 bytes. D_CFG_NET_FRAME_MAX: the default ceiling on one framed
+* message's payload, 64 MiB. D_CFG_NET_REQUIRE_BACKENDS: 0, the default, lets a
+* net header whose backend or floor is absent compile to nothing; 1 makes that
+* an #error (decision 101 of the register).
+*
 *
 * path:      /inc/djinterp/modules/net/config/c/cfg_net.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*

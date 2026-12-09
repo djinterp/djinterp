@@ -10,15 +10,33 @@
 *             D_INTERNAL_FTP_INPUT_SIZE, D_INTERNAL_FTP_LINE_SIZE,
 *             D_INTERNAL_FTP_CHUNK_SIZE
 *   requires: cfg_common.h
-*   It includes no env header, so the include-order cycle that keeps
-* cfg_tcp.h out of dconfig.h does not apply: registered there, it resolves
-* cleanly. Registration is the config owner's edit.
+*   It includes no env header, so registering it in dconfig.h makes no
+* include-order cycle.
+*
+* HOW TO USE
+* ----------
+*   Not included by a caller: dconfig.h includes it, and so does ftp_client.h,
+* which republishes the sizes as D_FTP_CLIENT_*. Set a knob before the first of
+* them, with -D, in cfg_custom.h or in the including file.
+*
+* OPTIONS
+* -------
+*   None: the sizes are a dj_ftp_client's arrays, fixed when it is built.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_FTP_REPLY_SIZE: bytes kept of a reply's text, 4096 by default.
+* D_CFG_FTP_INPUT_SIZE: bytes read from the control connection ahead of the
+* reply parser, 2048. D_CFG_FTP_LINE_SIZE: the longest command line sent, 4096,
+* which bounds the paths a command can name. D_CFG_FTP_CHUNK_SIZE: bytes a
+* transfer moves per read or write, 8192, two of them on the stack. Each lies
+* between 512 and 65536, the input size's floor being 256.
 *
 *
 * path:      /inc/djinterp/modules/net/config/c/ftp/cfg_ftp.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*

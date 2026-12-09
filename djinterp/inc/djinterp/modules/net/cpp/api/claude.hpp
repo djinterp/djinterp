@@ -29,6 +29,30 @@
 *              JSON writer's integers are long, and role_type is scoped in a
 *              struct (decision 3.4): role_type::value.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/cpp/api/claude.hpp"
+*     net::vendor::claude::client c(api_key);
+*     net::vendor::claude::message_request req;
+*     req.model = net::vendor::claude::default_model;
+*     req.add_user("Hello");
+*     net::vendor::claude::message_response r = c.send(req);
+*     if (r.ok())
+*         text = r.text();
+*   stream() delivers server-sent events as they arrive; quick_message sends one
+* prompt. Transfers go through curl.hpp.
+*
+* OPTIONS
+* -------
+*   Each request's fields: model, messages, system, max_tokens, temperature,
+* top_p, top_k, stop_sequences and stream. Each client's base URL and API
+* version, set_beta, add_header, and options(), the curl::options of its
+* transfers.
+*
+* CONFIGURATION
+* -------------
+*   None of its own: curl.hpp's, from cfg_curl.h.
+*
 *
 * path:      /inc/djinterp/modules/net/cpp/api/claude.hpp
 * link(s):   TBA

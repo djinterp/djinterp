@@ -6,11 +6,25 @@
 * session; the platform's socket type, which the caller connects and a
 * session runs over; and the port SSH is served on by default.
 *
+* HOW TO USE
+* ----------
+*   Included by every SSH header, for dj_ssh_error, dj_ssh_socket and
+* D_SSH_PORT; d_ssh_error_string names an error and d_ssh_error_to_net maps it
+* onto net.h's.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/modules/net/c/ssh/ssh_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*

@@ -39,6 +39,25 @@
 *              foundation (link http/http.c and
 *              the codec's sources, under codec/). C++98 and later.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/cpp/server.hpp"
+*     net::http::server<> srv;  // over a tcp_acceptor
+*     srv.options().max_connections = 128;
+*     srv.bind(endpoint);
+*     srv.run(handler);  // response handler(const request&)
+*   For https, a server<net::tls_acceptor<> > with its certificate and key
+* loaded on acceptor().context().
+*
+* OPTIONS
+* -------
+*   Each server's server_options: keep_alive, max_header_bytes, max_body_bytes,
+* max_requests_per_connection, max_connections and server_name.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/modules/net/cpp/server.hpp
 * link(s):   TBA

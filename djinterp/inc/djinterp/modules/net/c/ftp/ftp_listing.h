@@ -10,11 +10,32 @@
 * compiles to nothing, unless D_CFG_NET_REQUIRE_BACKENDS asks for an #error
 * (decision 101 of the register).
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/c/ftp/ftp_listing.h"
+*     struct dj_ftp_entry entry;
+*     if (d_ftp_listing_parse(line, length, D_FTP_LISTING_AUTO, &now,
+*                             &entry) == D_FTP_LINE_ENTRY)
+*         ...
+*   once per line. `now` dates a Unix listing's year-less times. The entry's
+* fields are spans into the line.
+*
+* OPTIONS
+* -------
+*   Each call's dialect: D_FTP_LISTING_AUTO detects it per line, or the caller
+* names one, as from d_ftp_listing_detect.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header. Where D_INTERNAL_NET_HAS_INT64 is
+* 0, with no 64-bit integer type, it compiles to nothing, unless
+* D_CFG_NET_REQUIRE_BACKENDS asks for an #error (decision 101 of the register).
+*
 *
 * path:      /inc/djinterp/modules/net/c/ftp/ftp_listing.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*

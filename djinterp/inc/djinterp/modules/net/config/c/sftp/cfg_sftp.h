@@ -11,15 +11,33 @@
 *             D_INTERNAL_SFTP_MESSAGE_SIZE
 *             net/sftp/sftp_client.h -> D_INTERNAL_SFTP_PIPELINE
 *   requires: cfg_common.h
-*   It includes no env header, so the include-order cycle that keeps
-* cfg_tcp.h out of dconfig.h does not apply: registered there, it resolves
-* cleanly. Registration is the config owner's edit.
+*   It includes no env header, so registering it in dconfig.h makes no
+* include-order cycle.
+*
+* HOW TO USE
+* ----------
+*   Not included by a caller: dconfig.h includes it, and so does sftp_common.h,
+* which with sftp_client.h republishes the values. Set a knob before the first
+* of them, with -D, in cfg_custom.h or in the including file.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_SFTP_PACKET_MAX: the longest packet accepted or built, 256 KiB,
+* OpenSSH's own limit. D_CFG_SFTP_MESSAGE_SIZE: bytes kept of a server's status
+* message, 256. D_CFG_SFTP_CHUNK_SIZE: bytes per READ or WRITE where the server
+* states no limits, 32 KiB. D_CFG_SFTP_CHUNK_MAX: the most one moves, however
+* high the server's limits@openssh.com reply goes, 64 KiB. D_CFG_SFTP_PIPELINE:
+* the requests a transfer keeps in flight, 16.
 *
 *
 * path:      /inc/djinterp/modules/net/config/c/sftp/cfg_sftp.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*

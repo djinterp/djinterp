@@ -22,6 +22,33 @@
 * put inc/djinterp/net on its include path would let this file answer for
 * libcurl's own <curl/curl.h>.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/c/curl/curl.h"
+*     struct dj_curl_request req = { "GET", "https://example.com/" };
+*     struct dj_curl_options opt;
+*     struct dj_curl_result  res;
+*     d_curl_global_init();
+*     d_curl_options_init(&opt);
+*     d_curl_perform(&req, &opt, &sink, &res);
+*     d_curl_global_cleanup();
+*   The sink's body and header callbacks receive the response as it arrives.
+* Call d_curl_global_init once, before any thread performs a transfer. Link
+* curl.c and, where cfg_curl.h builds the binding, libcurl.
+*
+* OPTIONS
+* -------
+*   Each transfer's dj_curl_options: timeout_ms and connect_timeout_ms,
+* follow_redirects and max_redirects, verify_tls, verbose, accept_encoding,
+* user_agent, proxy and http_version. d_curl_options_init sets libcurl's
+* defaults, made explicit.
+*
+* CONFIGURATION
+* -------------
+*   cfg_curl.h's D_CFG_CURL: 0, or no libcurl, and every transfer reports
+* D_CURL_ERROR_UNSUPPORTED while the queries report nothing, so a caller decides
+* at run time.
+*
 *
 * path:      /inc/djinterp/modules/net/c/curl/curl.h
 * link(s):   TBA

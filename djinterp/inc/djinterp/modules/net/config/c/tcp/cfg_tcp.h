@@ -8,11 +8,28 @@
 *             D_INTERNAL_TCP_BACKEND, D_INTERNAL_TCP_LISTEN_BACKLOG
 *   requires: cfg_common.h; env_tcp.h, for the environment-detected default
 *
+* HOW TO USE
+* ----------
+*   Not included by a caller: dconfig.h includes it, and so does tcp.h. Set a
+* knob before the first of them, with -D, in cfg_custom.h or in the including
+* file.
+*
+* OPTIONS
+* -------
+*   The backlog is only d_tcp_options_init's default: a listener sets its own in
+* dj_tcp_options' listen_backlog.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_TCP: 1 builds the socket backend env_tcp.h selected; 0 builds stubs
+* whose operations report D_NET_ERROR_UNSUPPORTED. It defaults to 1 where a
+* backend with poll was found. D_CFG_TCP_LISTEN_BACKLOG: 128, from 1 to 65535.
+*
 *
 * path:      /inc/djinterp/modules/net/config/c/tcp/cfg_tcp.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*

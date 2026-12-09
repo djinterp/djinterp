@@ -28,6 +28,27 @@
 * io_error is io_error::value. Errors are returned, never thrown. Link
 * net_common.c, which defines what net_common.h declares.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/cpp/net_common.hpp"
+*     net::endpoint e;
+*     if (net::endpoint::parse("example.com:443", e))
+*         ...
+*     // over any connection, or any type with read and write
+*     net::write_all(connection, data, size);
+*     net::read_exactly(connection, buffer, size);
+*   A transport derives from net::connection; c_connection and
+* c_connection_adapter carry a connection across to net.h and back.
+*
+* OPTIONS
+* -------
+*   None: each call's limits, read_frame's ceiling defaulting to
+* D_NET_FRAME_MAX.
+*
+* CONFIGURATION
+* -------------
+*   None of its own: net_common.h's, from cfg_net.h.
+*
 *
 * path:      /inc/djinterp/modules/net/cpp/net_common.hpp
 * link(s):   TBA

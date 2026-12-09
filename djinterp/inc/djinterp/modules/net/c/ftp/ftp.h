@@ -13,11 +13,26 @@
 * env/net/ftp/env_ftp.h and, for FTPS, env/net/ftps/env_ftps.h; nothing under
 * net/ftp/ needs it.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/c/ftp/ftp.h"
+*   for every FTP module, or one module's header for only what a translation
+* unit uses. FTPS is ftps.h's.
+*
+* OPTIONS
+* -------
+*   None of its own: ftp_options.h's, for the client.
+*
+* CONFIGURATION
+* -------------
+*   None of its own: cfg_ftp.h's sizes reach ftp_client.h, and the 64-bit-floor
+* modules compile to nothing where D_INTERNAL_NET_HAS_INT64 is 0.
+*
 *
 * path:      /inc/djinterp/modules/net/c/ftp/ftp.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 #ifndef DJINTERP_C_NET_FTP_H

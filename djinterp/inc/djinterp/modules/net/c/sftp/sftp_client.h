@@ -21,6 +21,30 @@
 * compiles to nothing, unless D_CFG_NET_REQUIRE_BACKENDS asks for an #error
 * (decision 101 of the register).
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/c/sftp/sftp_client.h"
+*     struct dj_sftp_client c;
+*     d_sftp_client_init(&c);
+*     if (d_sftp_client_open(&c, &session) == D_SFTP_OK)
+*         d_sftp_client_get(&c, "/srv/file", sink, context);
+*     d_sftp_client_close(&c);
+*   over an authenticated dj_ssh_session, or d_sftp_client_open_connection over
+* any other net.h connection to an SFTP server. Opening allocates the receive
+* buffer; closing frees it. Every call blocks.
+*
+* OPTIONS
+* -------
+*   None: the server's limits@openssh.com reply, where it sends one, sets the
+* chunk size, and the SSH session's options govern the rest.
+*
+* CONFIGURATION
+* -------------
+*   cfg_sftp.h's: D_CFG_SFTP_PIPELINE requests in flight, and the packet and
+* chunk sizes sftp_common.h republishes. Where D_INTERNAL_NET_HAS_INT64 is 0,
+* with no 64-bit integer type, it compiles to nothing, unless
+* D_CFG_NET_REQUIRE_BACKENDS asks for an #error (decision 101 of the register).
+*
 *
 * path:      /inc/djinterp/modules/net/c/sftp/sftp_client.h
 * link(s):   TBA

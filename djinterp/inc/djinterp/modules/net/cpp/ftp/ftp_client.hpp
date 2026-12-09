@@ -21,6 +21,34 @@
 * compiles to nothing, unless D_CFG_NET_REQUIRE_BACKENDS asks for an #error
 * (decision 101 of the register).
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/cpp/ftp/ftp_client.hpp"
+*     ftp::options o;
+*     o.user("anna").password(secret);
+*     ftp::client c(o);
+*     std::string text;
+*     ftp::string_sink sink(text);
+*     if (c.connect("ftp.example.com") == ftp::error::none &&
+*         c.login() == ftp::error::none)
+*         c.retrieve("/pub/file", sink);
+*     c.quit();
+*   The client closes when destroyed. Any functor, or from C++11 any lambda,
+* serves as a sink or source.
+*
+* OPTIONS
+* -------
+*   Each client's ftp::options, whose setters chain: user, password and account,
+* security and require_security, protection and clear_control, data_mode and
+* ignore_pasv_address, verify_peer and verify_host, use_utf8, and the three
+* timeouts.
+*
+* CONFIGURATION
+* -------------
+*   cfg_ftp.h's, through ftp_client.h. Where D_INTERNAL_NET_HAS_INT64 is 0, with
+* no 64-bit integer type, it compiles to nothing, unless
+* D_CFG_NET_REQUIRE_BACKENDS asks for an #error (decision 101 of the register).
+*
 *
 * path:      /inc/djinterp/modules/net/cpp/ftp/ftp_client.hpp
 * link(s):   TBA

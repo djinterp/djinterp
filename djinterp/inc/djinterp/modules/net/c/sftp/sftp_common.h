@@ -18,6 +18,26 @@
 * compiles to nothing, unless D_CFG_NET_REQUIRE_BACKENDS asks for an #error
 * (decision 101 of the register).
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/c/sftp/sftp_common.h"
+*     d_sftp_packet_begin(&writer, D_SFTP_FXP_OPEN, id, &mark);
+*     ...  // the body, through ssh_wire.h's writer
+*     d_sftp_packet_end(&writer, mark);
+*   and d_sftp_packet_parse to read one, then the d_sftp_read_* calls for its
+* body. Nothing here performs I/O; parsers return views into the packet.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   cfg_sftp.h's D_CFG_SFTP_PACKET_MAX, _MESSAGE_SIZE, _CHUNK_SIZE and
+* _CHUNK_MAX, republished as D_SFTP_*. Where D_INTERNAL_NET_HAS_INT64 is 0, with
+* no 64-bit integer type, it compiles to nothing, unless
+* D_CFG_NET_REQUIRE_BACKENDS asks for an #error (decision 101 of the register).
+*
 *
 * path:      /inc/djinterp/modules/net/c/sftp/sftp_common.h
 * link(s):   TBA

@@ -8,11 +8,26 @@
 * "SHA256:" form. The random source supplies the salts of hashed
 * known_hosts entries.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/c/ssh/ssh_key.h"
+*     char text[64];
+*     d_ssh_fingerprint(blob, size, text, sizeof(text));  // "SHA256:..."
+*   and d_ssh_key_type for the type a blob names, d_ssh_random for salts.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/modules/net/c/ssh/ssh_key.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*

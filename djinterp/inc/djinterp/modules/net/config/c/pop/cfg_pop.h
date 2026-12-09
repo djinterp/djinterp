@@ -10,11 +10,32 @@
 *             D_INTERNAL_POP_SASL
 *   requires: cfg_common.h; env/net/pop/env_pop.h (backend defaults)
 *
+* HOW TO USE
+* ----------
+*   Not included by a caller: dconfig.h includes it, and so does pop.h. Set a
+* knob before the first of them, with -D, in cfg_custom.h or in the including
+* file.
+*
+* OPTIONS
+* -------
+*   D_CFG_POP_STRICT is only a default: each reader's and body decoder's
+* `strict` can be set once it is initialized.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_POP_LINE_MAX: a dj_pop_reader's line buffer, and so the longest status
+* or CAPA line, 1024 bytes by default. D_CFG_POP_STRICT: 0, the default, accepts
+* a bare LF as a line end, as most servers send; 1 rejects it. D_CFG_POP_APOP:
+* 1, the default, compiles in APOP. D_CFG_POP_TLS, D_CFG_POP_CURL and
+* D_CFG_POP_SASL build STLS and POP3S, the libcurl-backed module and delegated
+* AUTH; each defaults to what env_pop.h finds: D_ENV_POP_CAN_TLS,
+* D_ENV_POP_CAN_CURL and D_ENV_POP_HAS_SASL.
+*
 *
 * path:      /inc/djinterp/modules/net/config/c/pop/cfg_pop.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.25
-*                                                            revised: 2026.11.01
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*

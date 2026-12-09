@@ -43,6 +43,27 @@
 * unless D_CFG_NET_REQUIRE_BACKENDS asks for an #error (decision 101 of the
 * register).
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/cpp/reactor.hpp"
+*     net::event_server srv;
+*     net::event_server::callbacks cb;
+*     cb.on_data = on_data;  // and on_connect, on_close
+*     srv.bind(endpoint);
+*     srv.run(cb);  // stop() from another thread
+*   or a net::reactor directly: add a descriptor with its interest and callback,
+* then run or run_once. Link dmutex.c.
+*
+* OPTIONS
+* -------
+*   Each registration's interest, an event_mask.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header. Where D_ENV_NET_HAS_EPOLL is 0,
+* with no epoll, it compiles to nothing, unless D_CFG_NET_REQUIRE_BACKENDS asks
+* for an #error (decision 101 of the register).
+*
 *
 * path:      /inc/djinterp/modules/net/cpp/reactor.hpp
 * link(s):   TBA

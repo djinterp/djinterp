@@ -17,11 +17,31 @@
 *   C99 or later; declarations have C linkage. Link net_memory.c and
 * net_common.c.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/c/net_memory.h"
+*     struct dj_net_pipe pipe;
+*     char a[4096], b[4096];
+*     d_net_pipe_init(&pipe, a, sizeof(a), b, sizeof(b));
+*     client = d_net_pipe_connection(&pipe, D_NET_PIPE_A);
+*     server = d_net_pipe_connection(&pipe, D_NET_PIPE_B);
+*   or d_net_memory_init, to read scripted input and keep what is written. Link
+* net_memory.c and net_common.c.
+*
+* OPTIONS
+* -------
+*   d_net_pipe_set_chunk limits one side's reads and writes, so a test can force
+* short transfers.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/modules/net/c/net_memory.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*

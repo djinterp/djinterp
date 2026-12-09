@@ -40,6 +40,33 @@
 * compiles to nothing, unless D_CFG_NET_REQUIRE_BACKENDS asks for an #error
 * (decision 101 of the register).
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/cpp/smtp/smtp.hpp"
+*     smtp::client_options o;
+*     o.host = "smtp.example.com";
+*     smtp::client c;
+*     smtp::void_result opened = c.open(o);
+*     smtp::reply_result authed = c.authenticate(credentials);
+*     smtp::report_result sent = c.send(envelope, message);
+*     c.quit();
+*   A server takes server_options and a server_handler, then listen or
+* listen_local, and runs each session on a thread of its own.
+*
+* OPTIONS
+* -------
+*   A client's client_options: host and port, mode (security::starttls by
+* default, starttls_optional, tls or none), tls, helo_domain, the two timeouts,
+* allow_insecure_auth, dialect and local. A server's server_options, and its
+* handler's on_mail, on_rcpt, on_message, on_auth and on_deliver.
+*
+* CONFIGURATION
+* -------------
+*   None of its own: the SMTP kernel's and the TLS kernel's (cfg_tls.h). Where
+* D_INTERNAL_NET_HAS_INT64 is 0, with no 64-bit integer type, it compiles to
+* nothing, unless D_CFG_NET_REQUIRE_BACKENDS asks for an #error (decision 101 of
+* the register).
+*
 *
 * path:      /inc/djinterp/modules/net/cpp/smtp/smtp.hpp
 * link(s):   TBA

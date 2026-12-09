@@ -10,11 +10,27 @@
 *   targets:  net/curl/curl.h and curl.c -> D_INTERNAL_CURL
 *   requires: cfg_common.h (helpers); env_curl.h (library and version)
 *
+* HOW TO USE
+* ----------
+*   Not included by a caller: dconfig.h includes it. Set the knob before the
+* first of them, with -D, in cfg_custom.h or in the including file.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_CURL: 1 builds net/curl/curl.h over libcurl; 0 compiles it to stubs
+* that report D_CURL_ERROR_UNSUPPORTED. It defaults to 1 where env_curl.h finds
+* libcurl 7.21.6 or later, and to 0 where it finds none or cannot read the
+* version.
+*
 *
 * path:      /inc/djinterp/modules/net/config/c/curl/cfg_curl.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.11.01
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*

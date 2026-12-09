@@ -9,11 +9,28 @@
 *   targets:  env/net/curl/env_curl.h -> D_CFG_ENV_CURL_PROBE_VERSION
 *   requires: cfg_common.h (D_CFG_IS_BOOL)
 *
+* HOW TO USE
+* ----------
+*   Not included by a caller: dconfig.h includes it, and so does env_curl.h. Set
+* the knob before the first of them, with -D, in cfg_custom.h or in the
+* including file.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_ENV_CURL_PROBE_VERSION: 1, the default, has env_curl.h include
+* <curl/curlver.h> where it exists, for its version macros only; 0 keeps
+* detection from touching any curl header, and the version then reads 0,
+* unknown, unless pre-defined (decision 105 of the register).
+*
 *
 * path:      /inc/djinterp/modules/net/config/env/curl/cfg_env_curl.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #ifndef DJINTERP_CONFIG_ENV_NET_CURL_CFG_ENV_CURL_H
 #define DJINTERP_CONFIG_ENV_NET_CURL_CFG_ENV_CURL_H 1

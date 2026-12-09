@@ -7,11 +7,30 @@
 * included; formats replies so that no text can forge a closing line; and maps
 * reply codes onto errors.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/c/ftp/ftp_reply.h"
+*     char                       text[1024];
+*     struct dj_ftp_reply_parser p;
+*     d_ftp_reply_parser_init(&p, text, sizeof(text));
+*     st = d_ftp_reply_parser_feed(&p, data, length, &used, &reply);
+*   D_FTP_STATUS_PENDING asks for more bytes; on D_FTP_STATUS_COMPLETE, feed
+* what follows `used` again. d_ftp_reply_format writes a reply that no text can
+* close early.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/modules/net/c/ftp/ftp_reply.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*

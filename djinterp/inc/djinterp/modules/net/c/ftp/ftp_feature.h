@@ -5,11 +5,26 @@
 *   Reads a FEAT reply into capability flags, including the parameters that
 * AUTH, REST, MODE, MLST, and LANG carry.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/c/ftp/ftp_feature.h"
+*     struct dj_ftp_features f;
+*     d_ftp_features_parse(reply.text.data, reply.text.length, &f);
+*   then test its flags before using an extension.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/modules/net/c/ftp/ftp_feature.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*

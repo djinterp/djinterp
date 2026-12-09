@@ -17,6 +17,27 @@
 * connection and the acceptor move from C++11 and copy at no level. Link
 * tcp.c and net_common.c.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/cpp/tcp/tcp.hpp"
+*     net::tcp_connector  c;
+*     net::open_result    r = c.connect(endpoint);
+*     net::tcp_acceptor   a;
+*     a.bind(endpoint);
+*     a.accept(r);  // close() from another thread wakes it
+*   Each connection is a net::connection over tcp.h. Nothing throws; a failed
+* allocation is io_error::out_of_memory.
+*
+* OPTIONS
+* -------
+*   Each connector's and acceptor's socket_options: no_delay, reuse_address and
+* reuse_port, connect_timeout_ms and io_timeout_ms, and listen_backlog.
+*
+* CONFIGURATION
+* -------------
+*   cfg_tcp.h's, through tcp.h: D_CFG_TCP 0, or no socket backend, and every
+* connect and accept fails as unsupported.
+*
 *
 * path:      /inc/djinterp/modules/net/cpp/tcp/tcp.hpp
 * link(s):   TBA

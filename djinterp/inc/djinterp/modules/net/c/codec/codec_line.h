@@ -14,6 +14,26 @@
 * nothing itself: a module asks it for a line, and when none is whole, asks
 * where to read the next bytes to and reads them through its own transport.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/c/codec/codec_line.h"
+*     struct dj_pack_text cursor = text, line;
+*     while (d_net_line_next(&cursor, &line))
+*         ...
+*   or, reading through its own transport, a dj_net_line_buffer:
+* d_net_line_buffer_find for a whole line, and when it answers D_NET_LINE_MORE,
+* d_net_line_buffer_room to read into and d_net_line_buffer_commit for what
+* came.
+*
+* OPTIONS
+* -------
+*   None: whether a bare LF may end a line is the caller's protocol's rule; each
+* found line says whether CR LF ended it.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/modules/net/c/codec/codec_line.h
 * link(s):   TBA

@@ -40,6 +40,32 @@
 * compiles to nothing, unless D_CFG_NET_REQUIRE_BACKENDS asks for an #error
 * (decision 101 of the register).
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/c/imap/imap.h"
+*     struct dj_imap_options o;
+*     d_imap_options_init(&o);
+*     o.host = d_pack_text_from_cstr("imap.example.com");
+*     if (d_imap_options_validate(&o) == D_IMAP_OK)
+*         ...  // hand them to a backend
+*   A backend parses what the server sends with d_imap_lexer_init and
+* d_imap_lexer_next, or d_imap_response_parse for a whole line, and writes
+* commands through the encoders, which write to a dj_pack_sink and measure when
+* it has none.
+*
+* OPTIONS
+* -------
+*   Each connection's dj_imap_options: host and port, security
+* (D_IMAP_SECURITY_TLS, the default, STARTTLS, OPPORTUNISTIC or NONE), the
+* credentials and auth_mechanisms, flags, connect_timeout_ms and io_timeout_ms,
+* and line_limit and literal_limit.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header. Where D_INTERNAL_NET_HAS_INT64 is
+* 0, with no 64-bit integer type, it compiles to nothing, unless
+* D_CFG_NET_REQUIRE_BACKENDS asks for an #error (decision 101 of the register).
+*
 *
 * path:      /inc/djinterp/modules/net/c/imap/imap.h
 * link(s):   TBA

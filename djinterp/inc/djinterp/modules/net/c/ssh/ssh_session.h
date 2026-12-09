@@ -8,11 +8,35 @@
 * ever offered to an unverified server. ssh_auth.h then authenticates it,
 * and ssh_channel.h opens channels on it.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/c/ssh/ssh_session.h"
+*     struct dj_ssh_options o = d_ssh_options_default();
+*     o.host = "example.com";
+*     d_ssh_init(&session, &o, socket, true);
+*     if (d_ssh_connect(&session) == D_SSH_OK)  // host key verified
+*         ...  // ssh_auth.h, then ssh_channel.h
+*     d_ssh_disconnect(&session, NULL);
+*     d_ssh_destroy(&session);
+*   over a stream socket the caller connected; `true` hands it to the session to
+* close.
+*
+* OPTIONS
+* -------
+*   Each session's dj_ssh_options: engine; host and port; host_key_policy
+* (D_SSH_HOST_KEY_STRICT, ACCEPT_NEW, CALLBACK with decide and its context, or
+* INSECURE_ACCEPT_ANY for tests); known_hosts, system_known_hosts and
+* hash_known_hosts; algorithms; timeout_ms.
+*
+* CONFIGURATION
+* -------------
+*   cfg_ssh.h's: the defaults d_ssh_options_default returns.
+*
 *
 * path:      /inc/djinterp/modules/net/c/ssh/ssh_session.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*

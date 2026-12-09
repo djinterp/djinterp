@@ -8,11 +8,31 @@
 * same for every engine. The library-wide lifetime calls and the default
 * engine are here; each built-in engine has its own header.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/c/ssh/ssh_engine.h"
+*     d_ssh_library_init();     // once, before sessions on many threads
+*     ...
+*     d_ssh_library_cleanup();  // once, after the last session
+*   d_ssh_options_default names d_ssh_engine_default's engine; a program
+* supplying its own fills a dj_ssh_engine_vtable.
+*
+* OPTIONS
+* -------
+*   Each session's engine, in dj_ssh_options; d_ssh_init refuses a NULL one with
+* D_SSH_ERROR_NO_BACKEND, as where no engine is compiled.
+*
+* CONFIGURATION
+* -------------
+*   cfg_ssh.h's D_CFG_SSH_RESTRICT_ALGORITHMS, which limits the built-in engines
+* to the module's ciphers and MACs, and D_CFG_SSH_LIBSSH2, without which
+* d_ssh_engine_default returns NULL.
+*
 *
 * path:      /inc/djinterp/modules/net/c/ssh/ssh_engine.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*

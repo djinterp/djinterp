@@ -16,6 +16,25 @@
 * takes the place of EHLO and HELO, its DATA draws one final reply for each
 * recipient accepted, and DATA with no recipient accepted fails with 503.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/c/smtp/smtp_common.h"
+*     struct dj_smtp_reply r;
+*     d_smtp_reply_clear(&r);
+*     d_smtp_reply_feed(&r, line, length);  // once per line
+*   and d_smtp_capabilities_parse over an EHLO reply. Nothing here performs I/O
+* or allocates; every function works on the caller's memory.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header. Where D_INTERNAL_NET_HAS_INT64 is
+* 0, with no 64-bit integer type, it compiles to nothing, unless
+* D_CFG_NET_REQUIRE_BACKENDS asks for an #error (decision 101 of the register).
+*
 *
 * path:      /inc/djinterp/modules/net/c/smtp/smtp_common.h
 * link(s):   TBA

@@ -21,6 +21,27 @@
 * compiles to nothing, unless D_CFG_NET_REQUIRE_BACKENDS asks for an #error
 * (decision 101 of the register).
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/cpp/sftp/sftp_client.hpp"
+*     sftp::client c;
+*     std::string text;
+*     sftp::string_sink sink(text);
+*     if (c.open(session) == sftp::error::none)  // an authenticated
+*         c.get("/srv/file", sink);              // dj_ssh_session
+*   or open over any net.h connection to an SFTP server. Each call that produces
+* a value also returns it as re_std::expected.
+*
+* OPTIONS
+* -------
+*   None: the server's limits and the SSH session's options.
+*
+* CONFIGURATION
+* -------------
+*   cfg_sftp.h's, through sftp_client.h. Where D_INTERNAL_NET_HAS_INT64 is 0,
+* with no 64-bit integer type, it compiles to nothing, unless
+* D_CFG_NET_REQUIRE_BACKENDS asks for an #error (decision 101 of the register).
+*
 *
 * path:      /inc/djinterp/modules/net/cpp/sftp/sftp_client.hpp
 * link(s):   TBA

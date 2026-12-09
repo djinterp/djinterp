@@ -7,11 +7,32 @@
 * key file), keyboard-interactive, then password. A refusal leaves the
 * session verified, so another attempt can follow.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/c/ssh/ssh_auth.h"
+*     struct dj_ssh_credentials c = d_ssh_credentials_default();
+*     c.user     = "anna";
+*     c.password = secret;
+*     d_ssh_authenticate(&session, &c);
+*   after d_ssh_connect has verified the host. A refusal leaves the session
+* usable for another attempt.
+*
+* OPTIONS
+* -------
+*   Each attempt's dj_ssh_credentials: user, use_agent, private_key, public_key
+* and passphrase, password, and a keyboard-interactive prompt callback with its
+* context.
+*
+* CONFIGURATION
+* -------------
+*   cfg_ssh.h's D_CFG_SSH_AUTH_AGENT, which d_ssh_credentials_default turns into
+* use_agent.
+*
 *
 * path:      /inc/djinterp/modules/net/c/ssh/ssh_auth.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*

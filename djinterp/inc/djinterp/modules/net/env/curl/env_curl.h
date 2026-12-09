@@ -22,11 +22,29 @@
 *   It requires env_net.h, for D_ENV_NET_HAS_INCLUDE and D_ENV_NET_CAN_TCP,
 * and includes it itself. It is an opt-in module and may be included directly.
 *
+* HOW TO USE
+* ----------
+*   Nothing to call: include it after the framework root, or take it through a
+* net header that does, and read its flags with #if. D_ENV_CURL_AVAILABLE says
+* whether the binding can be built, and D_ENV_CURL_VERSION_AT_LEAST(major,
+* minor, patch) compares the headers' version.
+*
+* OPTIONS
+* -------
+*   None: what a libcurl binary supports on the wire, HTTP/2 or a TLS backend,
+* is a run-time question for curl_version_info, not this header's.
+*
+* CONFIGURATION
+* -------------
+*   Define any flag before this header is read, with -D or in a prefix header,
+* and it is taken as given; otherwise each is detected from <curl/curl.h> and,
+* where D_CFG_ENV_CURL_PROBE_VERSION is 1 (cfg_env_curl.h), <curl/curlver.h>.
+*
 *
 * path:      /inc/djinterp/modules/net/env/curl/env_curl.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.16
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*

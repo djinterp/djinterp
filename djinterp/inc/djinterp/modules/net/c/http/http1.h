@@ -17,6 +17,27 @@
 * missing or repeated Host in HTTP/1.1 are all refused, since request
 * smuggling lives in the gaps between parsers that would accept them.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/c/http/http1.h"
+*     struct dj_http1_parser  p;
+*     struct dj_http1_request req;
+*     d_http1_parser_init(&p);
+*     // each time more bytes arrive, all of them so far:
+*     e = d_http1_parse_request(&p, received, &req, &consumed);
+*   D_HTTP_ERROR_INCOMPLETE asks for more bytes; on D_HTTP_OK the head ends at
+* `consumed`, and its parts are views into `received`, which must outlive them.
+* d_http1_fields_index finds a field by name.
+*
+* OPTIONS
+* -------
+*   Each parser's start_line_max and head_max, set after d_http1_parser_init;
+* cfg_http.h's knobs are their defaults.
+*
+* CONFIGURATION
+* -------------
+*   cfg_http.h's D_CFG_HTTP_START_LINE_MAX and D_CFG_HTTP_HEAD_MAX.
+*
 *
 * path:      /inc/djinterp/modules/net/c/http/http1.h
 * link(s):   TBA

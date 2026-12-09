@@ -11,11 +11,31 @@
 * compiles to nothing, unless D_CFG_NET_REQUIRE_BACKENDS asks for an #error
 * (decision 101 of the register).
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/c/ssh/ssh_wire.h"
+*     struct dj_ssh_reader r;
+*     d_ssh_reader_init(&r, data, size);
+*     ok = d_ssh_read_string(&r, &name, &length) &&
+*          d_ssh_read_uint32(&r, &value) && d_ssh_reader_done(&r);
+*   A failure sticks, so a whole packet is checked once; writers grow as needed
+* and are freed with d_ssh_writer_free.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header. Where D_INTERNAL_NET_HAS_INT64 is
+* 0, with no 64-bit integer type, it compiles to nothing, unless
+* D_CFG_NET_REQUIRE_BACKENDS asks for an #error (decision 101 of the register).
+*
 *
 * path:      /inc/djinterp/modules/net/c/ssh/ssh_wire.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*

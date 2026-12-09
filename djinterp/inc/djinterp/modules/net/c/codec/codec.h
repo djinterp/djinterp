@@ -21,11 +21,25 @@
 * outside what a caller passes in. bool comes from the framework root, as in
 * net_common.h, so the headers serve C++ translation units too.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/c/codec/codec.h"
+*   for all of the codec, or one of its headers for one concern.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None of its own: codec_digest.h's is empty where D_INTERNAL_NET_HAS_INT64 is
+* 0.
+*
 *
 * path:      /inc/djinterp/modules/net/c/codec/codec.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 #ifndef DJINTERP_C_NET_CODEC_H

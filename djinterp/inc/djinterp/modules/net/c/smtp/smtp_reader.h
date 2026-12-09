@@ -11,11 +11,28 @@
 *   Writing needs nothing of SMTP's own: the engines write through
 * d_net_write_all and judge what it reports with d_smtp_error_from_net.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/c/smtp/smtp_reader.h"
+*     struct dj_smtp_reader r;
+*     d_smtp_reader_init(&r, connection);
+*     d_smtp_reader_line(&r, line, sizeof(line), &length);
+*   over any net.h connection. d_smtp_reader_discard drops what is buffered, as
+* after STARTTLS.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/modules/net/c/smtp/smtp_reader.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*

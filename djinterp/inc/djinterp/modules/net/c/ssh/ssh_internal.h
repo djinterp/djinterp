@@ -6,6 +6,19 @@
 * include this header, and ssh.h does not; its contents may change in
 * any revision.
 *
+* HOW TO USE
+* ----------
+*   Not for callers: only the sources under src/djinterp/modules/net/c/ssh/
+* include it, ssh.h does not, and its contents may change in any revision.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/modules/net/c/ssh/ssh_internal.h
 * link(s):   TBA

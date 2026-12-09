@@ -11,11 +11,33 @@
 * standard output and writes its data, so a protocol written for any
 * connection - SFTP among them - runs over a channel unchanged.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/c/ssh/ssh_channel.h"
+*     struct dj_ssh_channel ch;
+*     if (d_ssh_channel_open(&session, &ch) == D_SSH_OK &&
+*         d_ssh_channel_exec(&ch, "uptime") == D_SSH_OK)
+*         d_ssh_channel_read(&ch, D_SSH_STREAM_STDOUT, buffer,
+*                            sizeof(buffer), &received);
+*     d_ssh_channel_close(&ch);
+*     status = d_ssh_channel_exit_status(&ch);
+*     d_ssh_channel_free(&ch);
+*   The channel's `base` is a net.h connection, for a protocol written for any.
+*
+* OPTIONS
+* -------
+*   Each channel's: exec, a subsystem or a shell, a pseudo-terminal before it,
+* or a direct-tcpip target.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/modules/net/c/ssh/ssh_channel.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*

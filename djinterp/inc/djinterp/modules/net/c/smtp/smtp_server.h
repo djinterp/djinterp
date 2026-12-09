@@ -24,11 +24,34 @@
 * message size and recipient count are bounded; and a client that keeps
 * erring is dropped.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/c/smtp/smtp_server.h"
+*     struct dj_smtp_server_config  cfg;
+*     struct dj_smtp_server_handler h;
+*     d_smtp_server_config_init(&cfg);
+*     d_smtp_server_handler_init(&h);
+*     h.message = on_message;  h.context = state;
+*     d_smtp_server_session(connection, &cfg, &h);
+*   once per accepted connection, from greeting to QUIT. The engine owns no
+* sockets or threads; the caller accepts and decides how sessions run.
+*
+* OPTIONS
+* -------
+*   Each session's dj_smtp_server_config: domain, max_message_size and
+* max_recipients, tls, auth_mechanisms, require_tls and require_auth,
+* allow_insecure_auth, secure, and dialect (D_SMTP_DIALECT_LMTP serves LMTP);
+* and the handler's mail, rcpt, message, auth and deliver callbacks.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/modules/net/c/smtp/smtp_server.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*

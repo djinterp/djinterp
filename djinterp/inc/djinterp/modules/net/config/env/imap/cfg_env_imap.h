@@ -9,11 +9,28 @@
 *   targets:  env/net/imap/env_imap.h -> D_CFG_ENV_IMAP_PROBE_VERSION
 *   requires: cfg_common.h (D_CFG_IS_BOOL)
 *
+* HOW TO USE
+* ----------
+*   Not included by a caller: dconfig.h includes it, and so does env_imap.h. Set
+* the knob before the first of them, with -D, in cfg_custom.h or in the
+* including file.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_ENV_IMAP_PROBE_VERSION: 1, the default, has env_imap.h include the
+* version headers libetpan, GNU SASL and, for C++, VMime publish, each where it
+* exists; 0 touches none of them, the versions then read 0, unknown, unless
+* pre-defined, and VMime reports no IMAP support (decision 105 of the register).
+*
 *
 * path:      /inc/djinterp/modules/net/config/env/imap/cfg_env_imap.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #ifndef DJINTERP_CONFIG_ENV_NET_IMAP_CFG_ENV_IMAP_H
 #define DJINTERP_CONFIG_ENV_NET_IMAP_CFG_ENV_IMAP_H 1

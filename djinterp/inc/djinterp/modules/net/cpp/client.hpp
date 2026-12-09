@@ -24,6 +24,25 @@
 *   Requires:  net.hpp; C++98 and later. The retry driver sleeps through
 *              dmutex.h's d_thread_sleep: link dmutex.c.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/cpp/client.hpp"
+*     net::client<net::tcp_connector> c;
+*     net::open_result r = c.connect(endpoint);  // retried with backoff
+*   or net::connect_with_retry over any connector: a type whose
+* connect(endpoint, open_result&) fills the result in place. From C++20 the
+* connector concept checks it.
+*
+* OPTIONS
+* -------
+*   Each client's retry_policy: max_attempts, initial_delay_ms,
+* backoff_multiplier and max_delay_ms; is_retryable decides which errors are
+* tried again.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/modules/net/cpp/client.hpp
 * link(s):   TBA

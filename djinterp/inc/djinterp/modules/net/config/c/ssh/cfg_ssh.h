@@ -17,11 +17,38 @@
 *             env/net/env_net.h and env/net/ssh/env_ssh.h (the platform
 *             and libssh2 facts the engine selection reads)
 *
+* HOW TO USE
+* ----------
+*   Not included by a caller: dconfig.h includes it, and so does ssh_common.h.
+* Set a knob before the first of them, with -D, in cfg_custom.h or in the
+* including file.
+*
+* OPTIONS
+* -------
+*   Every default but the engine's is d_ssh_options_default's or
+* d_ssh_credentials_default's, and a session can change it: dj_ssh_options'
+* host_key_policy, system_known_hosts, hash_known_hosts and timeout_ms, its
+* algorithms, whose NULL lists take the build's, and dj_ssh_credentials'
+* use_agent.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_SSH_LIBSSH2: 1, the default, compiles the libssh2 engine where libssh2
+* 1.9.0 or later is found. D_CFG_SSH_HOST_KEY_POLICY: D_CFG_SSH_HOST_KEY_STRICT,
+* the default, ACCEPT_NEW, CALLBACK, or INSECURE_ACCEPT_ANY, for tests against
+* throwaway servers only. D_CFG_SSH_HASH_KNOWN_HOSTS,
+* D_CFG_SSH_SYSTEM_KNOWN_HOSTS, D_CFG_SSH_RESTRICT_ALGORITHMS and
+* D_CFG_SSH_AUTH_AGENT: 1 by default, to record new hosts hashed, read the
+* administrator's known_hosts file, offer only the module's ciphers and MACs,
+* and try the agent's keys. D_CFG_SSH_TIMEOUT_MS: the deadline for each blocking
+* operation, in milliseconds, 30000. Each knob that relaxes a default says, at
+* its definition, what it gives up.
+*
 *
 * path:      /inc/djinterp/modules/net/config/c/ssh/cfg_ssh.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.11.01
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*

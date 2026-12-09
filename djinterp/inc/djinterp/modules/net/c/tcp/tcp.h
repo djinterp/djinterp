@@ -19,11 +19,34 @@
 * on first use.
 *   C99 or later; declarations have C linkage. Link tcp.c and net_common.c.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/c/tcp/tcp.h"
+*     struct dj_tcp_connection c;
+*     d_tcp_connection_init(&c);
+*     if (d_tcp_connect(&c, &endpoint, NULL) == D_NET_OK)
+*         d_net_write_all(&c.base, data, size, &written);
+*     d_tcp_connection_close(&c);
+*   A server calls d_tcp_listener_init, d_tcp_listen and d_tcp_accept. Link
+* tcp.c and net_common.c.
+*
+* OPTIONS
+* -------
+*   Each connect's or listen's dj_tcp_options, NULL for d_tcp_options_init's
+* defaults; d_tcp_connection_set_timeout bounds a connection's reads and writes,
+* and d_tcp_accept_wait an accept.
+*
+* CONFIGURATION
+* -------------
+*   cfg_tcp.h's: D_CFG_TCP 0, or no socket backend, and the functions compile to
+* stubs that report D_NET_ERROR_UNSUPPORTED; D_CFG_TCP_LISTEN_BACKLOG is
+* d_tcp_options_init's backlog.
+*
 *
 * path:      /inc/djinterp/modules/net/c/tcp/tcp.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*

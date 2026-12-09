@@ -29,6 +29,31 @@
 * compiles to nothing, unless D_CFG_NET_REQUIRE_BACKENDS asks for an #error
 * (decision 101 of the register).
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/c/pop/pop.h"
+*     struct dj_pop_reader r;
+*     struct dj_pack_text  line;
+*     d_pop_reader_init(&r);
+*     d_pop_send_command(connection, &command);
+*     d_pop_reader_read_line(&r, connection, &line);
+*     d_pop_response_parse(line, &response);
+*   over any net.h connection the caller supplies and owns;
+* d_pop_reader_read_body and the body codecs carry multi-line replies.
+*
+* OPTIONS
+* -------
+*   Each reader's and body decoder's `strict`, which D_CFG_POP_STRICT only
+* defaults.
+*
+* CONFIGURATION
+* -------------
+*   cfg_pop.h's: D_CFG_POP_LINE_MAX sizes a reader's line, D_CFG_POP_STRICT
+* defaults its strictness, and D_CFG_POP_APOP compiles in APOP. Where
+* D_INTERNAL_NET_HAS_INT64 is 0, with no 64-bit integer type, it compiles to
+* nothing, unless D_CFG_NET_REQUIRE_BACKENDS asks for an #error (decision 101 of
+* the register).
+*
 *
 * path:      /inc/djinterp/modules/net/c/pop/pop.h
 * link(s):   TBA

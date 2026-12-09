@@ -6,11 +6,25 @@
 * AUTH TLS, or implicitly from the first byte - and the PROT levels that
 * protect the data connection.
 *
+* HOW TO USE
+* ----------
+*   Included by ftp_options.h and the client, for dj_ftp_security and
+* dj_ftp_protection; d_ftp_protection_from_code reads a PROT argument.
+*
+* OPTIONS
+* -------
+*   The values a dj_ftp_options takes: D_FTP_SECURITY_NONE, EXPLICIT or
+* IMPLICIT, and D_FTP_PROTECTION_CLEAR, SAFE, CONFIDENTIAL or PRIVATE.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/modules/net/c/ftp/ftp_security.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*

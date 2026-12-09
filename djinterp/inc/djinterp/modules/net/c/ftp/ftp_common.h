@@ -8,11 +8,27 @@
 * return spans (dj_pack_text) into caller memory, and writers fill caller
 * buffers, leaving them unchanged on failure.
 *
+* HOW TO USE
+* ----------
+*   Included by each FTP module, for the ports, dj_ftp_buffer and dj_ftp_error.
+* A writer's buffer is set up once:
+*     char storage[512];
+*     struct dj_ftp_buffer b;
+*     d_ftp_buffer_init(&b, storage, sizeof(storage));
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/modules/net/c/ftp/ftp_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*

@@ -6,11 +6,32 @@
 * and the incremental CR LF conversion an ASCII-type transfer needs between
 * local text and the network's NVT form.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/c/ftp/ftp_transfer.h"
+*     struct dj_ftp_ascii_state st;
+*     d_ftp_ascii_init(&st);
+*     d_ftp_ascii_to_network(&st, data, length, &used, &out);
+*     ...
+*     d_ftp_ascii_finish(&st, &out);
+*   for an ASCII transfer; d_ftp_type_format and its kin write and read TYPE,
+* STRU and MODE. Nothing here performs I/O or allocates: parsers return spans
+* into the caller's memory, and writers fill a dj_ftp_buffer the caller set up
+* with d_ftp_buffer_init, unchanged on failure.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/modules/net/c/ftp/ftp_transfer.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*

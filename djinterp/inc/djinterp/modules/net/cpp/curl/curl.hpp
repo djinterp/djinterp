@@ -29,6 +29,25 @@
 * guard such statics all the same, and elsewhere a C++98 program calls
 * ensure_global() before it starts threads.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/cpp/curl/curl.hpp"
+*     net::curl::scoped_global g;  // once, before the first transfer
+*     net::response r = net::curl::perform(req);
+*   or perform_stream, which hands the body to a sink as it arrives. A failure
+* is a net::transport_error, never an exception of its own.
+*
+* OPTIONS
+* -------
+*   Each transfer's curl::options: timeout_ms and connect_timeout_ms,
+* follow_redirects and max_redirects, verify_tls, verbose, accept_encoding,
+* user_agent, proxy and bypass_proxy, and http_version.
+*
+* CONFIGURATION
+* -------------
+*   cfg_curl.h's, through curl.h: D_CFG_CURL 0, or no libcurl, and every
+* transfer fails as unsupported_protocol.
+*
 *
 * path:      /inc/djinterp/modules/net/cpp/curl/curl.hpp
 * link(s):   TBA

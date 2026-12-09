@@ -6,11 +6,29 @@
 * one's argument policy; command lines formatted so that no argument can
 * inject a second command; and server-side parsing of received lines.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/c/ftp/ftp_command.h"
+*     d_ftp_command_format(D_FTP_COMMAND_RETR, "/pub/file", &buffer);
+*     d_ftp_command_parse(line, length, &received);
+*   A client formats; a server parses. An argument holding CR or LF is refused,
+* so none can inject a second command. Nothing here performs I/O or allocates:
+* parsers return spans into the caller's memory, and writers fill a
+* dj_ftp_buffer the caller set up with d_ftp_buffer_init, unchanged on failure.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/modules/net/c/ftp/ftp_command.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*

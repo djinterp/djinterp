@@ -9,11 +9,28 @@
 * (d_sftp_client_open_connection) they need nothing from here at all.
 *   Include it after the framework root.
 *
+* HOW TO USE
+* ----------
+*   Nothing to call: include it after the framework root, or take it through a
+* net header that does, and read its flags with #if. D_ENV_SFTP_CAN_CLIENT says
+* whether the SFTP client can reach a server over SSH, and D_ENV_SFTP_HAS_SSH
+* whether an SSH connection can be made. Over any other net.h connection the
+* client needs nothing from it.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   Define any flag before this header is read, with -D or in a prefix header,
+* and it is taken as given; otherwise each is detected from env_ssh.h's answers.
+*
 *
 * path:      /inc/djinterp/modules/net/env/sftp/env_sftp.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.10.14
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*

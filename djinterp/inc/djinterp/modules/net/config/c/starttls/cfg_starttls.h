@@ -13,11 +13,31 @@
 *             D_INTERNAL_STARTTLS_* values in section 3
 *   requires: cfg_common.h (knob helpers)
 *
+* HOW TO USE
+* ----------
+*   Not included by a caller: dconfig.h includes it, and so does starttls.h. Set
+* a knob before the first of them, with -D, in cfg_custom.h or in the including
+* file.
+*
+* OPTIONS
+* -------
+*   Each is d_starttls_options_default's default, and a session can change it:
+* dj_starttls_options' policy, reject_leftover, strict_crlf and buffer_bytes.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_STARTTLS_POLICY: D_CFG_STARTTLS_POLICY_REQUIRED, the default and the
+* only one that holds against an active attacker, OPPORTUNISTIC or DISABLED.
+* D_CFG_STARTTLS_REJECT_LEFTOVER: 1, the default, fails an upgrade that finds
+* plaintext waiting at the switch. D_CFG_STARTTLS_STRICT_CRLF: 1, the default,
+* rejects a line ended by a bare LF. D_CFG_STARTTLS_BUFFER_BYTES: a session's
+* receive buffer and longest line, 8192 bytes, from 512 to 1 MiB.
+*
 *
 * path:      /inc/djinterp/modules/net/config/c/starttls/cfg_starttls.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*

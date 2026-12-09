@@ -15,11 +15,29 @@
 * will hold a native implementation as well: the successor of the native
 * client this path held, which is retired to _retired/relay94_net_http.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/cpp/http/http.hpp"
+*     net::request req;
+*     req.method = net::http_method::get;
+*     req.url    = "https://example.com/";
+*     req.set_header(net::http_field::accept, "text/html");
+*   then a transport performs it: curl.hpp, or server.hpp on the other side. The
+* enumerations' operations are thin calls into http.h.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/modules/net/cpp/http/http.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*

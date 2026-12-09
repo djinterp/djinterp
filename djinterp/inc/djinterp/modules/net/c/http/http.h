@@ -16,11 +16,29 @@
 *   Transfers go through libcurl (net/curl/curl.h) for now. Someday djinterp's
 * HTTP will hold a native implementation as well, beside it.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/c/http/http.h"
+*     enum dj_http_method m;
+*     if (d_http_method_parse(name, &m) == D_HTTP_OK &&
+*         d_http_method_is_idempotent(m))
+*         ...
+*   and d_http_status_parse, d_http_status_reason and the field-syntax checks
+* the same way. Nothing allocates or blocks.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/modules/net/c/http/http.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*

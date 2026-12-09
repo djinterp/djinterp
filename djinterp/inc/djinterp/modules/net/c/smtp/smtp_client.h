@@ -31,6 +31,36 @@
 * compiles to nothing, unless D_CFG_NET_REQUIRE_BACKENDS asks for an #error
 * (decision 101 of the register).
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/c/smtp/smtp_client.h"
+*     struct dj_smtp_client_options o;
+*     d_smtp_client_options_init(&o);
+*     o.host = "smtp.example.com";
+*     o.tls  = &context;  // a client dj_tls_context
+*     d_smtp_client_init(&client);
+*     if (d_smtp_client_connect(&client, &o) == D_SMTP_OK &&
+*         d_smtp_client_authenticate(&client, &credentials) == D_SMTP_OK)
+*         d_smtp_client_send(&client, &envelope, message, length, &report);
+*     d_smtp_client_quit(&client);
+*     d_smtp_client_close(&client);
+*   d_smtp_client_attach adopts a connection the caller opened instead, and
+* leaves the greeting, EHLO and STARTTLS to the caller.
+*
+* OPTIONS
+* -------
+*   Each connect's dj_smtp_client_options: host and port, security
+* (D_SMTP_SECURITY_STARTTLS, the default, STARTTLS_OPTIONAL, TLS or NONE), tls
+* and server_name, helo_domain, connect_timeout_ms and io_timeout_ms,
+* allow_insecure_auth, dialect and local. An attached client's
+* dj_smtp_client_attach_options.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header. Where D_INTERNAL_NET_HAS_INT64 is
+* 0, with no 64-bit integer type, it compiles to nothing, unless
+* D_CFG_NET_REQUIRE_BACKENDS asks for an #error (decision 101 of the register).
+*
 *
 * path:      /inc/djinterp/modules/net/c/smtp/smtp_client.h
 * link(s):   TBA

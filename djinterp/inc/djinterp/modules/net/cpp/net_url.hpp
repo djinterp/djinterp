@@ -17,6 +17,24 @@
 * on the stack, and copied out once; only text longer than that buffer costs
 * a second call, at the exact length the first one reported.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/cpp/net_url.hpp"
+*     net::url_result r = net::url::parse("https://example.com/a?b");
+*     if (r.ok())
+*         host = r.value.host();  // a view into the url's own text
+*   and resolve, the normalizer, the encoders and the endpoint conversion, each
+* a thin call into net_url.h.
+*
+* OPTIONS
+* -------
+*   Each call's: the base resolve works against, and the part an encoder encodes
+* for.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/modules/net/cpp/net_url.hpp
 * link(s):   TBA

@@ -6,11 +6,25 @@
 * tiered C++ client over it: C++98 and up, with enum classes, deleted
 * copies, and noexcept from C++11.
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/cpp/ftp/ftp.hpp"
+*   for the C FTP modules and the C++ client; FTPS is ftps.hpp's.
+*
+* OPTIONS
+* -------
+*   None of its own: ftp::options.
+*
+* CONFIGURATION
+* -------------
+*   None of its own: cfg_ftp.h's, through ftp.h, and the client compiles to
+* nothing where D_INTERNAL_NET_HAS_INT64 is 0.
+*
 *
 * path:      /inc/djinterp/modules/net/cpp/ftp/ftp.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 #ifndef DJINTERP_NET_FTP_HPP

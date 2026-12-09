@@ -9,11 +9,28 @@
 *   targets:  env/net/ssh/env_ssh.h -> D_CFG_ENV_SSH_PROBE_VERSION
 *   requires: cfg_common.h (D_CFG_IS_BOOL)
 *
+* HOW TO USE
+* ----------
+*   Not included by a caller: dconfig.h includes it, and so does env_ssh.h. Set
+* the knob before the first of them, with -D, in cfg_custom.h or in the
+* including file.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_ENV_SSH_PROBE_VERSION: 1, the default, has env_ssh.h read the
+* libraries' versions from <libssh2.h> and <libssh/libssh_version.h>; 0 keeps
+* both out, each version then 0, unknown. On Windows, <libssh2.h> brings
+* <winsock2.h> with it (decision 105 of the register).
+*
 *
 * path:      /inc/djinterp/modules/net/config/env/ssh/cfg_env_ssh.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 #ifndef DJINTERP_CONFIG_ENV_NET_SSH_CFG_ENV_SSH_H
 #define DJINTERP_CONFIG_ENV_NET_SSH_CFG_ENV_SSH_H 1

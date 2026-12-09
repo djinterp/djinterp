@@ -34,6 +34,36 @@
 * compiles to nothing, unless D_CFG_NET_REQUIRE_BACKENDS asks for an #error
 * (decision 101 of the register).
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/c/ftp/ftp_client.h"
+*     struct dj_ftp_options o;
+*     d_ftp_options_init(&o);
+*     o.user = "anna";  o.password = secret;
+*     d_ftp_client_init(&client, &o);
+*     if (d_ftp_client_connect(&client, "ftp.example.com",
+*                              D_FTP_PORT_CONTROL) == D_FTP_OK &&
+*         d_ftp_client_login(&client) == D_FTP_OK)
+*         d_ftp_client_retrieve(&client, "/pub/file", sink, context);
+*     d_ftp_client_quit(&client);
+*     d_ftp_client_close(&client);
+*   For FTPS, give the client a security layer with d_ftp_client_set_security
+* before connecting; ftps.h makes one. The client lives in caller storage, and
+* nothing here allocates.
+*
+* OPTIONS
+* -------
+*   The dj_ftp_options it is initialized with (ftp_options.h): credentials,
+* security and data protection, data mode, representation type, verification and
+* timeouts.
+*
+* CONFIGURATION
+* -------------
+*   cfg_ftp.h's D_CFG_FTP_REPLY_SIZE, _INPUT_SIZE, _LINE_SIZE and _CHUNK_SIZE
+* size the client's buffers. Where D_INTERNAL_NET_HAS_INT64 is 0, with no 64-bit
+* integer type, it compiles to nothing, unless D_CFG_NET_REQUIRE_BACKENDS asks
+* for an #error (decision 101 of the register).
+*
 *
 * path:      /inc/djinterp/modules/net/c/ftp/ftp_client.h
 * link(s):   TBA

@@ -33,6 +33,34 @@
 * compiles to nothing, unless D_CFG_NET_REQUIRE_BACKENDS asks for an #error
 * (decision 101 of the register).
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/c/tls/tls.h"
+*     #include "djinterp/modules/net/c/tls/tls_openssl.h"
+*     struct dj_tls_config  cfg;
+*     d_tls_config_init(&cfg, D_TLS_ROLE_CLIENT);
+*     d_tls_context_init(&ctx, d_tls_engine_openssl(), &cfg);
+*     d_tls_session_init(&s, &ctx, transport,
+*                        d_pack_text_from_cstr("example.com"));
+*     d_tls_session_handshake(&s);
+*     d_net_write_all(&s.base, data, size, &written);
+*   The session is itself a net.h connection over its transport. A NULL engine
+* reports D_TLS_ERROR_UNSUPPORTED rather than failing to compile.
+*
+* OPTIONS
+* -------
+*   Each context's dj_tls_config: verification, trust, identity, pins, versions,
+* ALPN and the rest, validated by d_tls_config_plan. d_tls_config_init's
+* defaults verify the peer.
+*
+* CONFIGURATION
+* -------------
+*   cfg_tls.h's: D_CFG_TLS_IO_BUFFER, D_CFG_TLS_PINS_MAX, D_CFG_TLS_ALLOW_LEGACY
+* and D_CFG_TLS_KEYLOG bound what a configuration may ask. Where
+* D_INTERNAL_NET_HAS_INT64 is 0, with no 64-bit integer type, it compiles to
+* nothing, unless D_CFG_NET_REQUIRE_BACKENDS asks for an #error (decision 101 of
+* the register).
+*
 *
 * path:      /inc/djinterp/modules/net/c/tls/tls.h
 * link(s):   TBA

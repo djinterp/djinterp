@@ -36,6 +36,27 @@
 * compiles to nothing, unless D_CFG_NET_REQUIRE_BACKENDS asks for an #error
 * (decision 101 of the register).
 *
+* HOW TO USE
+* ----------
+*     #include "djinterp/modules/net/cpp/tls/tls.hpp"
+*     net::tls_connector<> c;  // over a tcp_connector
+*     c.set_server_name("example.com");
+*     net::open_result r = c.connect(endpoint);  // handshake included
+*   A server makes a tls_acceptor<> and loads its certificate and key on
+* context() with use_certificate_file and use_private_key_file;
+* tls_connection::adopt secures a connection opened in plaintext.
+*
+* OPTIONS
+* -------
+*   Each context's: role, set_min_version, set_verify_peer, the use_* files, and
+* the engine, the OpenSSL family's unless another is given.
+*
+* CONFIGURATION
+* -------------
+*   cfg_tls.h's, through tls.h. Where D_INTERNAL_NET_HAS_INT64 is 0, with no
+* 64-bit integer type, it compiles to nothing, unless D_CFG_NET_REQUIRE_BACKENDS
+* asks for an #error (decision 101 of the register).
+*
 *
 * path:      /inc/djinterp/modules/net/cpp/tls/tls.hpp
 * link(s):   TBA

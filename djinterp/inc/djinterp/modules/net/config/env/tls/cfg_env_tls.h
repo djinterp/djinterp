@@ -11,11 +11,30 @@
 *                                      D_CFG_ENV_TLS_PROBE_ALL
 *   requires: cfg_common.h (D_CFG_IS_BOOL)
 *
+* HOW TO USE
+* ----------
+*   Not included by a caller: dconfig.h includes it, and so does env_tls.h. Set
+* a knob before the first of them, with -D, in cfg_custom.h or in the including
+* file.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_ENV_TLS_PROBE_VERSION: 1, the default, has env_tls.h include the TLS
+* libraries' version and configuration headers; 0 touches none past the
+* __has_include checks, and every version reads as unknown unless pre-defined.
+* D_CFG_ENV_TLS_PROBE_ALL: 0, the default, probes mbedTLS, GnuTLS and wolfSSL
+* only for the library D_ENV_TLS_BACKEND selects; 1 probes every one present
+* (decision 60 of the register).
+*
 *
 * path:      /inc/djinterp/modules/net/config/env/tls/cfg_env_tls.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.06
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 #ifndef DJINTERP_CONFIG_ENV_NET_TLS_CFG_ENV_TLS_H
