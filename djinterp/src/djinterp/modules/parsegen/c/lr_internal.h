@@ -24,16 +24,18 @@
 * path:      /src/djinterp/modules/parsegen/c/lr_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 #ifndef DJINTERP_C_PARSEGEN_LR_INTERNAL_H
 #define DJINTERP_C_PARSEGEN_LR_INTERNAL_H 1
 
 // djinterp
-#include "../../../../../inc/djinterp/c/memory/arena.h"  // d_arena_allocate, which every table
-                                                         // is drawn from
-#include "../../../../../inc/djinterp/modules/parsegen/c/lr.h"
+#include "../../../../../inc/djinterp/c/memory/arena.h"  // d_arena_allocate,
+                                                         // which every table is
+                                                         // drawn from
+#include "../../../../../inc/djinterp/modules/parsegen/c/lr.h"  // the tables,
+                                                                // the options
 
 
 // dj_parsegen_lr_vec
@@ -153,10 +155,12 @@ struct dj_parsegen_lr_build
  * @param[in,out] _vec    the array.
  * @return The new entry, or NULL when the arena refused.
  */
-void* d_parsegen_lr_internal_vec_push(
+void*
+d_parsegen_lr_internal_vec_push(
     struct dj_parsegen_lr_build* _build,
     struct dj_parsegen_lr_vec*   _vec
 );
+
 /**
  * @brief Starts an empty growing array.
  *
@@ -166,12 +170,14 @@ void* d_parsegen_lr_internal_vec_push(
  * @param[in]     _capacity  the entries to reserve.
  * @return 0 on success; -1 when the arena refused.
  */
-int d_parsegen_lr_internal_vec_init(
+int
+d_parsegen_lr_internal_vec_init(
     struct dj_parsegen_lr_build* _build,
     struct dj_parsegen_lr_vec*   _vec,
     uint32_t                     _stride,
     uint32_t                     _capacity
 );
+
 /**
  * @brief Zeroed storage for an array, from the scratch arena.
  *
@@ -181,11 +187,13 @@ int d_parsegen_lr_internal_vec_init(
  * @return The storage, or NULL when the arena refused - reported, as a refused
  *         allocation is how the byte cap is reached.
  */
-void* d_parsegen_lr_internal_alloc(
+void*
+d_parsegen_lr_internal_alloc(
     struct dj_parsegen_lr_build* _build,
     uint32_t                     _count,
     uint32_t                     _stride
 );
+
 /**
  * @brief Reports a generation failure under the family's domain.
  *
@@ -194,7 +202,8 @@ void* d_parsegen_lr_internal_alloc(
  * @param[in]     _message  the text.
  * @return -1, always.
  */
-int d_parsegen_lr_internal_fail(
+int
+d_parsegen_lr_internal_fail(
     struct dj_parsegen_lr_build* _build,
     int                          _code,
     const char*                  _message
@@ -207,7 +216,8 @@ int d_parsegen_lr_internal_fail(
  * @param[in,out] _build  the generation; its grammar must be lowered.
  * @return 0 on success; -1 otherwise, reported.
  */
-int d_parsegen_lr_internal_grammar(
+int
+d_parsegen_lr_internal_grammar(
     struct dj_parsegen_lr_build* _build
 );
 
@@ -219,10 +229,12 @@ int d_parsegen_lr_internal_grammar(
  * @param[in] _item  the item.
  * @return The symbol, or D_PARSEGEN_LR_NONE when the dot is at the end.
  */
-uint32_t d_parsegen_lr_internal_next(
+uint32_t
+d_parsegen_lr_internal_next(
     const struct dj_parsegen_lr_grammar* _g,
     uint32_t                             _item
 );
+
 /**
  * @brief The closure of a state's kernel, into the generation's closure array:
  *        the kernel items first, then every item they lead to.
@@ -233,11 +245,13 @@ uint32_t d_parsegen_lr_internal_next(
  * @return 0 on success; -1 when the arena refused or the item cap was reached,
  *         reported.
  */
-int d_parsegen_lr_internal_closure(
+int
+d_parsegen_lr_internal_closure(
     struct dj_parsegen_lr_build*           _build,
     const struct dj_parsegen_lr_automaton* _automaton,
     uint32_t                               _state
 );
+
 /**
  * @brief Builds the LR(0) automaton: one initial state per start, then every
  *        state reachable from them, processed and numbered in the order they
@@ -247,10 +261,12 @@ int d_parsegen_lr_internal_closure(
  * @param[out]    _automaton  receives the automaton, finished.
  * @return 0 on success; -1 on failure, reported.
  */
-int d_parsegen_lr_internal_lr0(
+int
+d_parsegen_lr_internal_lr0(
     struct dj_parsegen_lr_build*     _build,
     struct dj_parsegen_lr_automaton* _automaton
 );
+
 /**
  * @brief Derives what an automaton's states and transitions imply: each state's
  *        accessing symbol and predecessors, the accept states, and the gotos.
@@ -260,10 +276,12 @@ int d_parsegen_lr_internal_lr0(
  *                            start states and cores are set.
  * @return 0 on success; -1 when the arena refused.
  */
-int d_parsegen_lr_internal_finish(
+int
+d_parsegen_lr_internal_finish(
     struct dj_parsegen_lr_build*     _build,
     struct dj_parsegen_lr_automaton* _automaton
 );
+
 /**
  * @brief The state a state goes to on a symbol.
  *
@@ -272,11 +290,13 @@ int d_parsegen_lr_internal_finish(
  * @param[in] _symbol     the symbol.
  * @return The target, or D_PARSEGEN_LR_NONE when there is no transition.
  */
-uint32_t d_parsegen_lr_internal_transition(
+uint32_t
+d_parsegen_lr_internal_transition(
     const struct dj_parsegen_lr_automaton* _automaton,
     uint32_t                               _state,
     uint32_t                               _symbol
 );
+
 /**
  * @brief The goto a state has on a nonterminal.
  *
@@ -285,11 +305,13 @@ uint32_t d_parsegen_lr_internal_transition(
  * @param[in] _symbol     the nonterminal.
  * @return The goto's index, or D_PARSEGEN_LR_NONE when there is none.
  */
-uint32_t d_parsegen_lr_internal_goto_of(
+uint32_t
+d_parsegen_lr_internal_goto_of(
     const struct dj_parsegen_lr_automaton* _automaton,
     uint32_t                               _state,
     uint32_t                               _symbol
 );
+
 /**
  * @brief Where an item is in a state's kernel.
  *
@@ -299,11 +321,13 @@ uint32_t d_parsegen_lr_internal_goto_of(
  * @return Its index within the kernel, or D_PARSEGEN_LR_NONE when it is not a
  *         kernel item of the state.
  */
-uint32_t d_parsegen_lr_internal_kernel_find(
+uint32_t
+d_parsegen_lr_internal_kernel_find(
     const struct dj_parsegen_lr_automaton* _automaton,
     uint32_t                               _state,
     uint32_t                               _item
 );
+
 /**
  * @brief DeRemer and Pennello's digraph: makes each node's set the union of its
  *        own and every set reachable from it.
@@ -315,27 +339,33 @@ uint32_t d_parsegen_lr_internal_kernel_find(
  * @param[in,out] _sets        one set per node, in and out.
  * @return 0 on success; -1 when the arena refused.
  */
-int d_parsegen_lr_internal_digraph(
+int
+d_parsegen_lr_internal_digraph(
     struct dj_parsegen_lr_build* _build,
     uint32_t                     _nodes,
     const uint32_t*              _edge_index,
     const uint32_t*              _edges,
     struct dj_parsegen_termset*  _sets
 );
+
 /**
  * @brief Each nonterminal's FOLLOW set over the canonical grammar: the
  *        terminals that can come straight after it in a sentential form, the
- *        end among them for every start. SLR(1) reduces on these.
+ *        end among them for every start.
+ *
+ * @note SLR(1) reduces on these.
  *
  * @param[in,out] _build   the generation; its canonical grammar is built.
  * @param[out]    _follow  receives one set per nonterminal, indexed by symbol
  *                         less the terminal count, from the scratch arena.
  * @return 0 on success; -1 when the arena refused, reported.
  */
-int d_parsegen_lr_internal_follow(
-    struct dj_parsegen_lr_build*  _build,
-    struct dj_parsegen_termset**  _follow
+int
+d_parsegen_lr_internal_follow(
+    struct dj_parsegen_lr_build* _build,
+    struct dj_parsegen_termset** _follow
 );
+
 /**
  * @brief DeRemer and Pennello's LALR(1) lookaheads over an automaton: Read
  *        through the reads relation, Follow through the includes relation, and
@@ -346,11 +376,13 @@ int d_parsegen_lr_internal_follow(
  * @param[out]    _lalr       receives the results.
  * @return 0 on success; -1 on failure, reported.
  */
-int d_parsegen_lr_internal_lalr(
+int
+d_parsegen_lr_internal_lalr(
     struct dj_parsegen_lr_build*           _build,
     const struct dj_parsegen_lr_automaton* _automaton,
     struct dj_parsegen_lr_lalr*            _lalr
 );
+
 /**
  * @brief An item's LALR(1) lookahead in a state: the union of the Follow sets
  *        of the gotos it looks back to.
@@ -361,7 +393,8 @@ int d_parsegen_lr_internal_lalr(
  * @param[out] _out    receives the set, which is cleared first.
  * @return 1 if the item is reached in the state by any walk; 0 otherwise.
  */
-int d_parsegen_lr_internal_lookahead(
+int
+d_parsegen_lr_internal_lookahead(
     const struct dj_parsegen_lr_lalr* _lalr,
     uint32_t                          _state,
     uint32_t                          _item,
@@ -379,7 +412,8 @@ int d_parsegen_lr_internal_lookahead(
  * @param[in]  _size        its size.
  * @return The characters the text needs, terminator excluded.
  */
-size_t d_parsegen_lr_internal_production_text(
+size_t
+d_parsegen_lr_internal_production_text(
     const struct dj_parsegen_tables* _tables,
     uint32_t                         _production,
     char*                            _out,
@@ -397,7 +431,8 @@ size_t d_parsegen_lr_internal_production_text(
  * @param[out]    _split  receives the split automaton, finished.
  * @return 0 on success; -1 on failure, reported.
  */
-int d_parsegen_lr_internal_ielr(
+int
+d_parsegen_lr_internal_ielr(
     struct dj_parsegen_lr_build*           _build,
     const struct dj_parsegen_lr_automaton* _lr0,
     const struct dj_parsegen_lr_lalr*      _lalr,

@@ -7,7 +7,7 @@
 * path:      /src/djinterp/modules/parsegen/c/feature.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/feature.h"  // corresponding header
 // std
@@ -19,10 +19,16 @@ d_parsegen_feature_name
   A flat table of 64 names by bit position; the unnamed positions hold the empty
 string, and the user range is USER+0 to USER+15.
 */
-const char* d_parsegen_feature_name(
+const char*
+d_parsegen_feature_name(
     unsigned _bit
 )
 {
+    if (_bit >= D_PARSEGEN_FEATURE_COUNT)
+    {
+        return "";
+    }
+
     static const char* const names[D_PARSEGEN_FEATURE_COUNT] =
     {
         "ORDERED_CHOICE",     "UNORDERED_CHOICE",  "BOUNDED_REPEAT",
@@ -42,14 +48,8 @@ const char* d_parsegen_feature_name(
         "USER+12", "USER+13", "USER+14", "USER+15"
     };
 
-    if (_bit >= D_PARSEGEN_FEATURE_COUNT)
-    {
-        return "";
-    }
-
     return names[_bit];
 }
-
 
 /*
 d_parsegen_features_render
@@ -58,7 +58,8 @@ the bits rather than in whichever stage reported the problem. Each set bit is
 written by name, or as `bitN` when its position is unnamed, joined by `|`; the
 empty set writes `none`. The count goes on once the buffer is full.
 */
-size_t d_parsegen_features_render(
+size_t
+d_parsegen_features_render(
     dj_parsegen_features _set,
     char*                _out,
     size_t               _size
@@ -67,7 +68,9 @@ size_t d_parsegen_features_render(
     // an empty set has a name of its own, so a diagnostic never prints nothing
     if (_set == D_PARSEGEN_FEATURE_NONE)
     {
-        const int written = snprintf(_out, _size, "none");
+        const int written = snprintf(_out,
+                                     _size,
+                                     "none");
 
         return (written < 0) ? 0u : (size_t)written;
     }
@@ -77,6 +80,7 @@ size_t d_parsegen_features_render(
     size_t remaining = _size;
     int    first     = 1;
 
+    // each bit the set holds, in bit order
     for (unsigned bit = 0u; bit < D_PARSEGEN_FEATURE_COUNT; bit++)
     {
         if ((_set & ((dj_parsegen_features)1 << bit)) == 0u)
@@ -86,7 +90,7 @@ size_t d_parsegen_features_render(
 
         const char* const name = d_parsegen_feature_name(bit);
 
-        char piece[40];
+        char piece[40] = {0};
 
         // an unnamed bit still prints, as its position, so a set is never
         // rendered as less than it is
@@ -109,8 +113,11 @@ size_t d_parsegen_features_render(
 
         first = 0;
 
-        const int written = snprintf(cursor, remaining, "%s", piece);
-        const size_t grew = (written < 0) ? 0u : (size_t)written;
+        const int    written = snprintf(cursor,
+                                        remaining,
+                                        "%s",
+                                        piece);
+        const size_t grew    = (written < 0) ? 0u : (size_t)written;
 
         needed += grew;
 

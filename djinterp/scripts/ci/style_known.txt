@@ -945,12 +945,6 @@ inc/djinterp/modules/parse/cpp/substrate.hpp	H	1
 inc/djinterp/modules/parse/cpp/token/token.hpp	H	1
 inc/djinterp/modules/parse/cpp/traversable.hpp	H	1
 inc/djinterp/modules/parse/env/cli/arg_parser/env_arg_parser.h	H	1
-inc/djinterp/modules/parsegen/c/analysis.h	H	1
-inc/djinterp/modules/parsegen/c/feature.h	H	1
-inc/djinterp/modules/parsegen/c/grammar.h	H	1
-inc/djinterp/modules/parsegen/c/parsegen.h	H	1
-inc/djinterp/modules/parsegen/c/registry.h	H	1
-inc/djinterp/modules/parsegen/config/c/cfg_parsegen.h	H	1
 inc/djinterp/modules/parsegen/cpp/analysis.hpp	H	1
 inc/djinterp/modules/parsegen/cpp/grammar.hpp	H	1
 inc/djinterp/modules/parsegen/cpp/parsegen.hpp	H	1

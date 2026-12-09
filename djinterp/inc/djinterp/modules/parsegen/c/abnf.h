@@ -48,11 +48,36 @@
 *   Requires: parsegen/c/grammar.h, parsegen/c/glr.h, parsegen/c/stage.h,
 * memory/arena.h.
 *
+* HOW TO USE
+* ----------
+*   Read each spec into one grammar with d_parsegen_abnf_read, then call
+* d_parsegen_abnf_finish to add the core rules the specs named and run the
+* checks. To read input by a spec, make a reader with
+* d_parsegen_abnf_reader_build and run it over bytes with d_parsegen_abnf_parse;
+* d_parsegen_abnf_match_name names a match's rule. d_parsegen_abnf_conflicts
+* reports a spec's conflicts while it is written, and d_parsegen_abnf_stage is
+* the frontend as a stage to register.
+*
+* OPTIONS
+* -------
+*   dj_parsegen_abnf_options: D_PARSEGEN_ABNF_BYTES reads numeric values as
+* bytes, D_PARSEGEN_ABNF_OPEN lets a later spec add to a rule, and
+* D_PARSEGEN_ABNF_NO_CORE leaves the core rules out; max_rules and max_name cap
+* a grammar's rules and a rule name's length, 0 for the default. A parse takes
+* D_PARSEGEN_ABNF_BEST to read an ambiguous input as its best derivation, and
+* glr.h's parse options.
+*
+* CONFIGURATION
+* -------------
+*   D_PARSEGEN_ABNF_DEFAULT_RULES and D_PARSEGEN_ABNF_DEFAULT_NAME are the caps
+* a zero selects, each overridable before this header is included. The header
+* declares only where the build has a 64-bit integer (INT64_MAX).
+*
 *
 * path:      /inc/djinterp/modules/parsegen/c/abnf.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -61,11 +86,25 @@ TABLE OF CONTENTS
 1.  THE FRONTEND
     ------------
     1.  Options
+         1.  Reading flags
+              1.  D_PARSEGEN_ABNF_BYTES
+              2.  D_PARSEGEN_ABNF_OPEN
+              3.  D_PARSEGEN_ABNF_NO_CORE
+         2.  dj_parsegen_abnf_options
+         3.  Default caps
+              1.  D_PARSEGEN_ABNF_DEFAULT_RULES
+              2.  D_PARSEGEN_ABNF_DEFAULT_NAME
     2.  Diagnostic codes
+         1.  dj_parsegen_abnf_diag
 2.  READERS
     -------
     1.  dj_parsegen_abnf_reader
+         1.  D_PARSEGEN_ABNF_BEST
+         2.  dj_parsegen_abnf_reader
     2.  dj_parsegen_abnf_match, dj_parsegen_abnf_result
+         1.  dj_parsegen_abnf_match
+         2.  dj_parsegen_abnf_status
+         3.  dj_parsegen_abnf_result
 3.  OPERATIONS
     ----------
     1.  Reading specs
@@ -84,8 +123,7 @@ TABLE OF CONTENTS
 #include "./grammar.h"            // the grammar a spec is read into
 #include "./stage.h"              // the frontend's operations table
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"
-                                  // uint32_t
+#include "../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
 
 
 // dj_arena
@@ -104,17 +142,27 @@ struct dj_arena;
 
 // 1.1    Options
 //------------------------------------------------------------------------------
+// 1.1.1
+// Reading flags
+//   flag: what an options struct's `flags` may hold.
+
+// 1.1.1.1
 // D_PARSEGEN_ABNF_BYTES
 //   flag: numeric values are bytes, at most 0xFF, rather than code points.
 #define D_PARSEGEN_ABNF_BYTES           0x0001u
+
+// 1.1.1.2
 // D_PARSEGEN_ABNF_OPEN
 //   flag: the rules a spec defines are open: a later spec may add to them
 // with `=/`. Without it, only the spec that defined a rule may.
 #define D_PARSEGEN_ABNF_OPEN            0x0002u
+
+// 1.1.1.3
 // D_PARSEGEN_ABNF_NO_CORE
 //   flag: the core rules are not predefined.
 #define D_PARSEGEN_ABNF_NO_CORE         0x0004u
 
+// 1.1.2
 // dj_parsegen_abnf_options
 //   struct: how specs are read; a zeroed struct reads code points, closed
 // rules, with the core rules and the default caps. Each cap is a parameter:
@@ -127,18 +175,29 @@ struct dj_parsegen_abnf_options
     uint32_t reserved;
 };
 
-// D_PARSEGEN_ABNF_DEFAULT_RULES, _NAME
-//   constant: the caps a zero selects.
+// 1.1.3
+// Default caps
+//   constant: the caps a zero selects, each overridable before this header is
+// included.
+
+// 1.1.3.1
+// D_PARSEGEN_ABNF_DEFAULT_RULES
+//   constant: the most rules a grammar read from specs may have.
 #ifndef D_PARSEGEN_ABNF_DEFAULT_RULES
 #   define D_PARSEGEN_ABNF_DEFAULT_RULES        65536u
-#endif
+#endif  // D_PARSEGEN_ABNF_DEFAULT_RULES
+
+// 1.1.3.2
+// D_PARSEGEN_ABNF_DEFAULT_NAME
+//   constant: the longest a rule's name may be, in bytes.
 #ifndef D_PARSEGEN_ABNF_DEFAULT_NAME
 #   define D_PARSEGEN_ABNF_DEFAULT_NAME         256u
-#endif
+#endif  // D_PARSEGEN_ABNF_DEFAULT_NAME
 
 
 // 1.2    Diagnostic codes
 //------------------------------------------------------------------------------
+// 1.2.1
 // dj_parsegen_abnf_diag
 //   enum: what the frontend and its readers report, under
 // D_PARSEGEN_DIAG_DOMAIN_FRONTEND. Append-only.
@@ -164,12 +223,14 @@ enum dj_parsegen_abnf_diag
 
 // 2.1    dj_parsegen_abnf_reader
 //------------------------------------------------------------------------------
+// 2.1.1
 // D_PARSEGEN_ABNF_BEST
-//   flag, for a parse: an input the spec allows two or more ways is read as
+//   flag: for a parse, an input the spec allows two or more ways is read as
 // its best derivation, MATCHED. Without it, two or more trees are an error,
 // AMBIGUOUS, at the span where they part.
 #define D_PARSEGEN_ABNF_BEST            0x0001u
 
+// 2.1.2
 // dj_parsegen_abnf_reader
 //   struct: a spec made runnable: its tables, and which of their symbols a
 // tree reports - a byte per symbol. Read-only once built, so any number of
@@ -183,6 +244,7 @@ struct dj_parsegen_abnf_reader
 
 // 2.2    dj_parsegen_abnf_match, dj_parsegen_abnf_result
 //------------------------------------------------------------------------------
+// 2.2.1
 // dj_parsegen_abnf_match
 //   struct: one rule matched: its symbol in the reader's tables, the bytes
 // [start, end) it matched, and the tree's links - its parent, first child
@@ -197,6 +259,7 @@ struct dj_parsegen_abnf_match
     uint32_t next;
 };
 
+// 2.2.2
 // dj_parsegen_abnf_status
 //   enum: how a reading ended.
 enum dj_parsegen_abnf_status
@@ -207,6 +270,7 @@ enum dj_parsegen_abnf_status
     D_PARSEGEN_ABNF_LIMIT     = 3
 };
 
+// 2.2.3
 // dj_parsegen_abnf_result
 //   struct: a reading. MATCHED and AMBIGUOUS have a tree, its matches in
 // order of start with the root first; AMBIGUOUS has `at` and `length`, where
@@ -216,15 +280,15 @@ enum dj_parsegen_abnf_status
 // the parse's, for a caller who wants every reading.
 struct dj_parsegen_abnf_result
 {
-    uint32_t                              status;
-    uint32_t                              match_count;
-    const struct dj_parsegen_abnf_match*  matches;
-    uint32_t                              at;
-    uint32_t                              length;
-    uint32_t                              line;
-    uint32_t                              column;
-    struct dj_parsegen_termset            expected;
-    struct dj_parsegen_forest             forest;
+    uint32_t                             status;
+    uint32_t                             match_count;
+    const struct dj_parsegen_abnf_match* matches;
+    uint32_t                             at;
+    uint32_t                             length;
+    uint32_t                             line;
+    uint32_t                             column;
+    struct dj_parsegen_termset           expected;
+    struct dj_parsegen_forest            forest;
 };
 
 
@@ -255,7 +319,9 @@ D_EXTERN_C_BEGIN
  * @return 0 on success; -1 if anything was wrong (reported) - the rules that
  *         were right are in the grammar.
  */
-D_NODISCARD int d_parsegen_abnf_read(
+D_NODISCARD
+int
+d_parsegen_abnf_read(
     struct dj_parsegen_grammar*            _grammar,
     const char*                            _text,
     size_t                                 _length,
@@ -263,6 +329,7 @@ D_NODISCARD int d_parsegen_abnf_read(
     const struct dj_parsegen_abnf_options* _options,
     struct dj_parse_diag_sink*             _diag
 );
+
 /**
  * @brief Checks a grammar once every spec is read into it: adds the core rules
  *        the specs named, then reports every rule named and never defined,
@@ -280,7 +347,9 @@ D_NODISCARD int d_parsegen_abnf_read(
  * @param[in,out] _diag     receives what is found; may be NULL.
  * @return 0 if the grammar is usable - warnings and notes aside; -1 otherwise.
  */
-D_NODISCARD int d_parsegen_abnf_finish(
+D_NODISCARD
+int
+d_parsegen_abnf_finish(
     struct dj_parsegen_grammar*            _grammar,
     const struct dj_parsegen_abnf_options* _options,
     struct dj_arena*                       _arena,
@@ -299,11 +368,13 @@ D_NODISCARD int d_parsegen_abnf_finish(
  * @return The node, or D_PARSEGEN_NO_NODE when the range is empty, holds only
  *         surrogates or goes past 0x10FFFF, or the grammar could not grow.
  */
-int32_t d_parsegen_utf8_range(
+int32_t
+d_parsegen_utf8_range(
     struct dj_parsegen_grammar* _grammar,
     uint32_t                    _first,
     uint32_t                    _last
 );
+
 /**
  * @brief A scalar value's UTF-8 bytes.
  *
@@ -311,7 +382,8 @@ int32_t d_parsegen_utf8_range(
  * @param[out] _out         receives up to four bytes.
  * @return How many bytes; 0 for a surrogate or a value past 0x10FFFF.
  */
-uint32_t d_parsegen_utf8_encode(
+uint32_t
+d_parsegen_utf8_encode(
     uint32_t       _code_point,
     unsigned char* _out
 );
@@ -342,7 +414,9 @@ uint32_t d_parsegen_utf8_encode(
  * @param[in,out] _diag         receives what went wrong; may be NULL.
  * @return 0 on success; -1 otherwise (reported).
  */
-D_NODISCARD int d_parsegen_abnf_reader_build(
+D_NODISCARD
+int
+d_parsegen_abnf_reader_build(
     const struct dj_parsegen_grammar* _spec,
     struct dj_parsegen_grammar*       _scratch,
     const char* const*                _starts,
@@ -353,6 +427,7 @@ D_NODISCARD int d_parsegen_abnf_reader_build(
     struct dj_parsegen_abnf_reader*   _reader,
     struct dj_parse_diag_sink*        _diag
 );
+
 /**
  * @brief Reads bytes with a reader: the whole input matched as one of the
  *        reader's start rules, by the generalized parser.
@@ -371,7 +446,9 @@ D_NODISCARD int d_parsegen_abnf_reader_build(
  * @return 0 with the result filled - its status says how the reading went - or
  *         -1 on a bad argument or when the arena refused.
  */
-D_NODISCARD int d_parsegen_abnf_parse(
+D_NODISCARD
+int
+d_parsegen_abnf_parse(
     const struct dj_parsegen_abnf_reader*   _reader,
     const void*                             _bytes,
     size_t                                  _length,
@@ -381,6 +458,7 @@ D_NODISCARD int d_parsegen_abnf_parse(
     struct dj_parsegen_abnf_result*         _result,
     struct dj_parse_diag_sink*              _diag
 );
+
 /**
  * @brief The name of the rule a match is of.
  *
@@ -388,10 +466,12 @@ D_NODISCARD int d_parsegen_abnf_parse(
  * @param[in] _match   the match.
  * @return The name; "" for no match. Never NULL.
  */
-const char* d_parsegen_abnf_match_name(
+const char*
+d_parsegen_abnf_match_name(
     const struct dj_parsegen_abnf_reader* _reader,
     const struct dj_parsegen_abnf_match*  _match
 );
+
 /**
  * @brief The conflict report over a spec: its IELR tables' conflicts, each with
  *        a counterexample - one derivation, or two that read the same input -
@@ -407,7 +487,9 @@ const char* d_parsegen_abnf_match_name(
  * @return The number of conflicts no declaration expects, or -1 when the spec
  *         could not be made into tables (reported).
  */
-D_NODISCARD int d_parsegen_abnf_conflicts(
+D_NODISCARD
+int
+d_parsegen_abnf_conflicts(
     const struct dj_parsegen_grammar* _spec,
     struct dj_parsegen_grammar*       _scratch,
     const char* const*                _starts,
@@ -427,7 +509,8 @@ extern const struct dj_parsegen_frontend_ops d_parsegen_abnf_ops;
  *
  * @return The stage, its context NULL for the default options.
  */
-struct dj_parsegen_stage d_parsegen_abnf_stage(void);
+struct dj_parsegen_stage
+d_parsegen_abnf_stage(void);
 
 D_EXTERN_C_END
 

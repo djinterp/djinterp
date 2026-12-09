@@ -49,11 +49,32 @@
 *
 *   Requires: parsegen/c/grammar.h, parsegen/c/stage.h.
 *
+* HOW TO USE
+* ----------
+*   Lower a resolved grammar into another with d_parsegen_lower. Read the result
+* by rule with d_parsegen_bnf_production and d_parsegen_bnf_symbols, name a
+* production as a declared conflict does with d_parsegen_bnf_production_text,
+* and write it for review with d_parsegen_bnf_render. d_parsegen_lower_stage is
+* the pass as a stage to register.
+*
+* OPTIONS
+* -------
+*   dj_parsegen_lower_options: expand, how many optional copies a bounded
+* repetition lists before it chains helpers; max_count, the largest repetition
+* bound lowered; max_rules, a cap on the lowered grammar's rules. A zero selects
+* each default, and NULL options all of them.
+*
+* CONFIGURATION
+* -------------
+*   D_PARSEGEN_LOWER_EXPAND and D_PARSEGEN_LOWER_MAX_COUNT are the defaults a
+* zero selects, each overridable before this header is included. The header
+* declares only where the build has a 64-bit integer (INT64_MAX).
+*
 *
 * path:      /inc/djinterp/modules/parsegen/c/lower.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -64,6 +85,7 @@ TABLE OF CONTENTS
     1.  Constants
          1.  D_PARSEGEN_LOWER_EXPAND
          2.  D_PARSEGEN_LOWER_NO_TERMINAL
+         3.  D_PARSEGEN_LOWER_MAX_COUNT
     2.  Options
          1.  dj_parsegen_lower_options
     3.  Diagnostic codes
@@ -82,12 +104,11 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>               // size_t
 // djinterp
-#include "../../parse/c/diagnostic.h" // the channel lowering reports through
+#include "../../parse/c/diagnostic.h"  // the channel lowering reports through
 #include "./grammar.h"            // the grammars read and written
 #include "./stage.h"              // dj_parsegen_pass_ops
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"
-                                  // uint32_t, int32_t
+#include "../../../../re_std/c/cstdint/dstdint.h"  // uint32_t, int32_t
 
 // 64-bit floor (the owner's ruling of 2026.10.03 on round 3's question 1, (a))
 #if defined(INT64_MAX)
@@ -108,7 +129,7 @@ TABLE OF CONTENTS
 // bound rather than quadratically.
 #ifndef D_PARSEGEN_LOWER_EXPAND
 #   define D_PARSEGEN_LOWER_EXPAND      8u
-#endif
+#endif  // D_PARSEGEN_LOWER_EXPAND
 
 // 1.1.2
 // D_PARSEGEN_LOWER_NO_TERMINAL
@@ -122,7 +143,7 @@ TABLE OF CONTENTS
 // outside the program.
 #ifndef D_PARSEGEN_LOWER_MAX_COUNT
 #   define D_PARSEGEN_LOWER_MAX_COUNT   4096u
-#endif
+#endif  // D_PARSEGEN_LOWER_MAX_COUNT
 
 
 // 1.2    Options
@@ -182,7 +203,9 @@ D_EXTERN_C_BEGIN
  * @return 0 on success; -1 otherwise, with every reason reported. A build with
  *         no heap cannot lower, and says so.
  */
-D_NODISCARD int d_parsegen_lower(
+D_NODISCARD
+int
+d_parsegen_lower(
     const struct dj_parsegen_grammar*       _in,
     struct dj_parsegen_grammar*             _out,
     const struct dj_parsegen_lower_options* _options,
@@ -201,11 +224,13 @@ D_NODISCARD int d_parsegen_lower(
  * @param[in] _index    which production, counting from 0.
  * @return The production's handle node, or D_PARSEGEN_NO_NODE past the last.
  */
-int32_t d_parsegen_bnf_production(
+int32_t
+d_parsegen_bnf_production(
     const struct dj_parsegen_grammar* _lowered,
     uint32_t                          _rule,
     uint32_t                          _index
 );
+
 /**
  * @brief The symbols of a production, as REF and TOKEN nodes in order.
  *
@@ -215,12 +240,14 @@ int32_t d_parsegen_bnf_production(
  * @param[in]  _capacity    how many _out holds.
  * @return How many symbols the production has, which may exceed _capacity.
  */
-uint32_t d_parsegen_bnf_symbols(
+uint32_t
+d_parsegen_bnf_symbols(
     const struct dj_parsegen_grammar* _lowered,
     int32_t                           _production,
     int32_t*                          _out,
     uint32_t                          _capacity
 );
+
 /**
  * @brief A production's canonical text, as a declared conflict names it.
  *
@@ -231,7 +258,8 @@ uint32_t d_parsegen_bnf_symbols(
  * @param[in]  _size        its size, terminator included.
  * @return The characters the text needs, terminator excluded.
  */
-size_t d_parsegen_bnf_production_text(
+size_t
+d_parsegen_bnf_production_text(
     const struct dj_parsegen_grammar* _lowered,
     uint32_t                          _rule,
     int32_t                           _production,
@@ -241,7 +269,7 @@ size_t d_parsegen_bnf_production_text(
 
 // 2.3    Rendering
 //------------------------------------------------------------------------------
-//   One production per line: its canonical text - what a declared conflict
+//   one production per line: its canonical text - what a declared conflict
 // names it by - then its handle and where it came from, for review.
 // `_source` is the grammar the lowering read, for the origin's rule
 // name; it may be NULL.
@@ -255,7 +283,8 @@ size_t d_parsegen_bnf_production_text(
  * @param[in]  _size     its size, terminator included.
  * @return The characters the rendering needs, terminator excluded.
  */
-size_t d_parsegen_bnf_render(
+size_t
+d_parsegen_bnf_render(
     const struct dj_parsegen_grammar* _lowered,
     const struct dj_parsegen_grammar* _source,
     char*                             _out,
@@ -278,7 +307,8 @@ extern const struct dj_parsegen_pass_ops d_parsegen_lower_ops;
  *
  * @return The stage, its context NULL for the default options.
  */
-struct dj_parsegen_stage d_parsegen_lower_stage(void);
+struct dj_parsegen_stage
+d_parsegen_lower_stage(void);
 
 D_EXTERN_C_END
 

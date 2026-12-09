@@ -31,11 +31,25 @@
 *              below) and parse/c/diagnostic.h (the domain base this subsystem
 *              numbers from).
 *
+* HOW TO USE
+* ----------
+*   Include it first in a parsegen header or source; it brings the framework,
+* parsegen's knobs and parse's diagnostic channel, and names the generator's
+* diagnostic domains.
+*
+* OPTIONS
+* -------
+*   None: it declares no operation.
+*
+* CONFIGURATION
+* -------------
+*   cfg_parsegen.h's knobs, which it includes.
+*
 *
 * path:      /inc/djinterp/modules/parsegen/c/parsegen.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.13
-*                                                            revised: 2026.09.19
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -55,11 +69,11 @@ TABLE OF CONTENTS
 #define DJINTERP_C_PARSEGEN_H 1
 
 // djinterp
-#include "../../../c/djinterp.h"               // framework root
-#include "../config/c/cfg_parsegen.h"                         // D_INTERNAL_PARSEGEN_* knobs
-#include "../../parse/c/diagnostic.h"       // D_PARSE_DIAG_DOMAIN_PARSEGEN,
-                                                 // the base this subsystem
-                                                 // numbers its domains from
+#include "../../../c/djinterp.h"       // framework root
+#include "../config/c/cfg_parsegen.h"  // D_INTERNAL_PARSEGEN_* knobs
+#include "../../parse/c/diagnostic.h"  // D_PARSE_DIAG_DOMAIN_PARSEGEN, the
+                                       // base this subsystem numbers its
+                                       // domains from
 
 
 //==============================================================================
@@ -82,7 +96,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 2.  DIAGNOSTIC DOMAINS
 //==============================================================================
-// Every stage that can report something claims a domain and numbers its own
+// every stage that can report something claims a domain and numbers its own
 // codes from zero within it - the same partition an op_set gives an opcode
 // space, for the same reason: two emitters can then be added independently and
 // still never collide. The values are offsets from the base parse reserves for

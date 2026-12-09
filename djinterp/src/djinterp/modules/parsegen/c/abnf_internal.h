@@ -8,14 +8,14 @@
 * path:      /src/djinterp/modules/parsegen/c/abnf_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 #ifndef DJINTERP_C_PARSEGEN_ABNF_INTERNAL_H
 #define DJINTERP_C_PARSEGEN_ABNF_INTERNAL_H 1
 
-#include "../../../../../inc/djinterp/modules/parsegen/c/abnf.h"
-
+// djinterp
+#include "../../../../../inc/djinterp/modules/parsegen/c/abnf.h"  // the ABNF front end
 
 #if defined(INT64_MAX)
 
@@ -73,7 +73,8 @@ D_EXTERN_C_BEGIN
  * @param[in,out] _diag     the sink.
  * @return 1 if it was defined; 0 if the name is no core rule; -1 on failure.
  */
-int d_parsegen_abnf_internal_core(
+int
+d_parsegen_abnf_internal_core(
     struct dj_parsegen_grammar* _grammar,
     const char*                 _name,
     struct dj_parse_diag_sink*  _diag
@@ -91,7 +92,8 @@ int d_parsegen_abnf_internal_core(
  * @param[in]     _length    its length.
  * @param[in]     _message   the message.
  */
-void d_parsegen_abnf_internal_report(
+void
+d_parsegen_abnf_internal_report(
     struct dj_parse_diag_sink* _diag,
     int                        _severity,
     int                        _code,
@@ -110,7 +112,8 @@ void d_parsegen_abnf_internal_report(
  * @param[out] _line    receives the line.
  * @param[out] _column  receives the column, in bytes.
  */
-void d_parsegen_abnf_internal_line(
+void
+d_parsegen_abnf_internal_line(
     const char* _text,
     size_t      _offset,
     uint32_t*   _line,

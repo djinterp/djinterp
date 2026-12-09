@@ -33,11 +33,31 @@
 *
 *   Requires: parsegen/c/grammar.h, parse/c/charset.h, parse/c/diagnostic.h.
 *
+* HOW TO USE
+* ----------
+*   Initialise facts over caller storage (d_parsegen_facts_init) or sized for
+* one grammar (d_parsegen_facts_init_heap), and run d_parsegen_analyze on a
+* resolved grammar. Then read what was derived: d_parsegen_node_facts_at and
+* d_parsegen_rule_facts_at in full, or d_parsegen_nullable, d_parsegen_first,
+* d_parsegen_left_recursive, d_parsegen_choice_disjoint and
+* d_parsegen_choice_head_set one fact at a time. Release heap facts with
+* d_parsegen_facts_release.
+*
+* OPTIONS
+* -------
+*   None: analysis derives every fact on every run.
+*
+* CONFIGURATION
+* -------------
+*   d_parsegen_facts_init_heap exists where a grammar may allocate:
+* D_CFG_PARSEGEN_GRAMMAR_HEAP with parse's pool heap (cfg_parsegen.h). The
+* header declares only where the build has a 64-bit integer (INT64_MAX).
+*
 *
 * path:      /inc/djinterp/modules/parsegen/c/analysis.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -47,17 +67,20 @@ TABLE OF CONTENTS
     -----
     1.  Properties
          1.  Fact flags
-              a. D_PARSEGEN_FACT_NULLABLE
-              b. D_PARSEGEN_FACT_PRODUCTIVE
-              c. D_PARSEGEN_FACT_REACHABLE
-              d. D_PARSEGEN_FACT_LEFT_RECURSIVE
-              e. D_PARSEGEN_FACT_DIRECT_LEFT
+              1.  D_PARSEGEN_FACT_NULLABLE
+              2.  D_PARSEGEN_FACT_PRODUCTIVE
+              3.  D_PARSEGEN_FACT_REACHABLE
+              4.  D_PARSEGEN_FACT_LEFT_RECURSIVE
+              5.  D_PARSEGEN_FACT_DIRECT_LEFT
     2.  Per-node facts
          1.  dj_parsegen_node_facts
     3.  Per-rule facts
          1.  dj_parsegen_rule_facts
     4.  The collection
          1.  dj_parsegen_facts
+         2.  Collection flags
+              1.  D_PARSEGEN_FACTS_OWNS_STORAGE
+              2.  D_PARSEGEN_FACTS_COMPLETE
     5.  Diagnostic codes
          1.  dj_parsegen_analysis_diag
 2.  OPERATIONS
@@ -72,8 +95,8 @@ TABLE OF CONTENTS
 #define DJINTERP_C_PARSEGEN_ANALYSIS_H 1
 
 // djinterp
-#include "../../parse/c/charset.h" // dj_parse_charset, the first-set domain
-#include "../../parse/c/diagnostic.h" // the channel analysis reports through
+#include "../../parse/c/charset.h"  // dj_parse_charset, the first-set domain
+#include "../../parse/c/diagnostic.h"  // the channel analysis reports through
 #include "./grammar.h"                 // the grammar analysis reads
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // uint16_t, int32_t, uint32_t,
@@ -95,25 +118,36 @@ TABLE OF CONTENTS
 // 1.1    Properties
 //------------------------------------------------------------------------------
 // 1.1.1
+// Fact flags
+
+// 1.1.1.1
 // D_PARSEGEN_FACT_NULLABLE
 //   constant: this expression or rule can match the empty input. A caller
 // optimising a choice must check this before skipping an alternative on its
 // first set, since a nullable alternative matches whatever comes next.
 #define D_PARSEGEN_FACT_NULLABLE        0x0001u
+
+// 1.1.1.2
 // D_PARSEGEN_FACT_PRODUCTIVE
 //   constant: this expression or rule can match SOMETHING - that is, some
 // finite input exists that it accepts. A rule that is not productive can never
 // succeed, which makes the grammar unusable rather than merely odd.
 #define D_PARSEGEN_FACT_PRODUCTIVE      0x0002u
+
+// 1.1.1.3
 // D_PARSEGEN_FACT_REACHABLE
 //   constant: rules only. Some chain of references leads here from the start
 // symbol. An unreachable rule is dead weight a pass may drop.
 #define D_PARSEGEN_FACT_REACHABLE       0x0004u
+
+// 1.1.1.4
 // D_PARSEGEN_FACT_LEFT_RECURSIVE
 //   constant: rules only. This rule can reach itself without consuming
 // anything first, so a top-down parser would recurse forever. Reported, never
 // complained about - see the banner.
 #define D_PARSEGEN_FACT_LEFT_RECURSIVE  0x0008u
+
+// 1.1.1.5
 // D_PARSEGEN_FACT_DIRECT_LEFT
 //   constant: rules only. The left recursion is immediate rather than through
 // other rules, which is the case a simple transform can remove.
@@ -130,8 +164,8 @@ TABLE OF CONTENTS
 struct dj_parsegen_node_facts
 {
     struct dj_parse_charset first;
-    uint16_t               flags;
-    uint16_t               reserved;
+    uint16_t                flags;
+    uint16_t                reserved;
 };
 
 
@@ -146,9 +180,9 @@ struct dj_parsegen_node_facts
 struct dj_parsegen_rule_facts
 {
     struct dj_parse_charset first;
-    uint16_t               flags;
-    uint16_t               reserved;
-    int32_t                left_witness;
+    uint16_t                flags;
+    uint16_t                reserved;
+    int32_t                 left_witness;
 };
 
 
@@ -169,22 +203,28 @@ struct dj_parsegen_rule_facts
 struct dj_parsegen_facts
 {
     struct dj_parsegen_node_facts* nodes;
-    uint32_t                      node_count;
+    uint32_t                       node_count;
     struct dj_parsegen_rule_facts* rules;
-    uint32_t                      rule_count;
-    uint32_t*                     work;
-    uint8_t*                      mark;
-    int32_t*                      stack;
+    uint32_t                       rule_count;
+    uint32_t*                      work;
+    uint8_t*                       mark;
+    int32_t*                       stack;
     dj_parsegen_features           implied;
-    uint32_t                      rounds;
-    uint8_t                       flags;
-    uint8_t                       reserved[3];
+    uint32_t                       rounds;
+    uint8_t                        flags;
+    uint8_t                        reserved[3];
 };
 
+// 1.4.2
+// Collection flags
+
+// 1.4.2.1
 // D_PARSEGEN_FACTS_OWNS_STORAGE
 //   constant: the arrays were allocated by the facts and are freed by
 // d_parsegen_facts_release.
 #define D_PARSEGEN_FACTS_OWNS_STORAGE   0x01u
+
+// 1.4.2.2
 // D_PARSEGEN_FACTS_COMPLETE
 //   constant: analysis ran to a fixed point over a grammar of this size.
 #define D_PARSEGEN_FACTS_COMPLETE       0x02u
@@ -236,7 +276,8 @@ D_EXTERN_C_BEGIN
  * @param[in]  _mark           scratch, 1 entry per rule; may be NULL.
  * @param[in]  _stack          scratch, 1 entry per node; may be NULL.
  */
-void d_parsegen_facts_init(
+void
+d_parsegen_facts_init(
     struct dj_parsegen_facts*      _facts,
     struct dj_parsegen_node_facts* _nodes,
     uint32_t                       _node_capacity,
@@ -255,7 +296,9 @@ void d_parsegen_facts_init(
  * @param[in]  _grammar  the grammar the facts will describe; ignored if NULL.
  * @return 0 on success; -1 on an invalid argument or a refused allocation.
  */
-D_NODISCARD int d_parsegen_facts_init_heap(
+D_NODISCARD
+int
+d_parsegen_facts_init_heap(
     struct dj_parsegen_facts*         _facts,
     const struct dj_parsegen_grammar* _grammar
 );
@@ -265,13 +308,14 @@ D_NODISCARD int d_parsegen_facts_init_heap(
  *
  * @param[in,out] _facts  the facts to release; ignored if NULL.
  */
-void d_parsegen_facts_release(
+void
+d_parsegen_facts_release(
     struct dj_parsegen_facts* _facts
 );
 
 // 2.2    Analysis
 //------------------------------------------------------------------------------
-//   Reads the grammar, fills the facts, and folds what it DERIVED into the
+//   reads the grammar, fills the facts, and folds what it DERIVED into the
 // grammar's capability set - which is why the grammar is not const. A grammar
 // that has not been analysed under-reports what it uses, and a family selected
 // against that under-report would be the wrong family.
@@ -298,7 +342,9 @@ void d_parsegen_facts_release(
  *         facts too small for the grammar, facts that did not settle, or a rule
  *         that can never match.
  */
-D_NODISCARD int d_parsegen_analyze(
+D_NODISCARD
+int
+d_parsegen_analyze(
     struct dj_parsegen_grammar* _grammar,
     struct dj_parsegen_facts*   _facts,
     struct dj_parse_diag_sink*  _diag
@@ -314,11 +360,13 @@ D_NODISCARD int d_parsegen_analyze(
  * @return A pointer to the node's facts, or NULL when the index names none.
  */
 D_INLINE
-const struct dj_parsegen_node_facts* d_parsegen_node_facts_at(
+const struct dj_parsegen_node_facts*
+d_parsegen_node_facts_at(
     const struct dj_parsegen_facts* _facts,
     int32_t                         _node
 )
 {
+    // a node outside the facts has none
     if ( (!_facts)                                  ||
          (!_facts->nodes)                           ||
          (_node < 0)                                ||
@@ -338,11 +386,13 @@ const struct dj_parsegen_node_facts* d_parsegen_node_facts_at(
  * @return A pointer to the rule's facts, or NULL when the index names none.
  */
 D_INLINE
-const struct dj_parsegen_rule_facts* d_parsegen_rule_facts_at(
+const struct dj_parsegen_rule_facts*
+d_parsegen_rule_facts_at(
     const struct dj_parsegen_facts* _facts,
     int32_t                         _rule
 )
 {
+    // a rule outside the facts has none
     if ( (!_facts)                                  ||
          (!_facts->rules)                           ||
          (_rule < 0)                                ||
@@ -363,14 +413,17 @@ const struct dj_parsegen_rule_facts* d_parsegen_rule_facts_at(
  *         index names no node.
  */
 D_INLINE
-int d_parsegen_nullable(
+int
+d_parsegen_nullable(
     const struct dj_parsegen_facts* _facts,
     int32_t                         _node
 )
 {
     const struct dj_parsegen_node_facts* const node =
-        d_parsegen_node_facts_at(_facts, _node);
+        d_parsegen_node_facts_at(_facts,
+                                 _node);
 
+    // a node with no facts is not known to be nullable
     if (!node)
     {
         return 0;
@@ -391,13 +444,15 @@ int d_parsegen_nullable(
  * @return A pointer to the set, or NULL when the index names no node.
  */
 D_INLINE
-const struct dj_parse_charset* d_parsegen_first(
+const struct dj_parse_charset*
+d_parsegen_first(
     const struct dj_parsegen_facts* _facts,
     int32_t                         _node
 )
 {
     const struct dj_parsegen_node_facts* const node =
-        d_parsegen_node_facts_at(_facts, _node);
+        d_parsegen_node_facts_at(_facts,
+                                 _node);
 
     if (!node)
     {
@@ -415,13 +470,15 @@ const struct dj_parse_charset* d_parsegen_first(
  * @return 1 if the rule is left-recursive; 0 otherwise.
  */
 D_INLINE
-int d_parsegen_left_recursive(
+int
+d_parsegen_left_recursive(
     const struct dj_parsegen_facts* _facts,
     int32_t                         _rule
 )
 {
     const struct dj_parsegen_rule_facts* const rule =
-        d_parsegen_rule_facts_at(_facts, _rule);
+        d_parsegen_rule_facts_at(_facts,
+                                 _rule);
 
     if (!rule)
     {
@@ -433,7 +490,7 @@ int d_parsegen_left_recursive(
 
 // 2.4    Derived questions
 //------------------------------------------------------------------------------
-//   The questions a pass or a code generator actually asks. Naming them here
+//   the questions a pass or a code generator actually asks. Naming them here
 // rather than leaving each caller to re-derive them from first sets is what
 // keeps one subtle rule - that a nullable alternative can never be dispatched
 // past - in one place instead of in every optimiser that forgets it.
@@ -455,12 +512,15 @@ int d_parsegen_left_recursive(
  * @return 1 if every alternative begins with a distinct symbol set and none is
  *         nullable; 0 otherwise, including when the node is not a choice.
  */
-D_NODISCARD int d_parsegen_choice_disjoint(
+D_NODISCARD
+int
+d_parsegen_choice_disjoint(
     const struct dj_parsegen_grammar* _grammar,
     const struct dj_parsegen_facts*   _facts,
     int32_t                           _choice,
     int32_t*                          _conflict
 );
+
 /**
  * @brief The symbols any alternative of a choice can begin with.
  *
@@ -474,7 +534,9 @@ D_NODISCARD int d_parsegen_choice_disjoint(
  * @param[out] _out      receives the union of the alternatives' first sets.
  * @return 0 on success; -1 on an invalid argument.
  */
-D_NODISCARD int d_parsegen_choice_head_set(
+D_NODISCARD
+int
+d_parsegen_choice_head_set(
     const struct dj_parsegen_grammar* _grammar,
     const struct dj_parsegen_facts*   _facts,
     int32_t                           _choice,

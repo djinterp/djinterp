@@ -30,7 +30,7 @@
 * path:      /src/djinterp/modules/parsegen/c/lr_ielr.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/lr.h"  // corresponding header
 // std
@@ -81,7 +81,6 @@ struct dj_parsegen_internal_ielr
     int                                           capped;
 };
 
-
 /**
  * @brief How many kernel items a state has.
  *
@@ -89,8 +88,8 @@ struct dj_parsegen_internal_ielr
  * @param[in] _state      the state.
  * @return The count.
  */
-static
-uint32_t d_parsegen_ielr_internal_kernel_size(
+static uint32_t
+d_parsegen_ielr_internal_kernel_size(
     const struct dj_parsegen_lr_automaton* _automaton,
     uint32_t                               _state
 )
@@ -101,7 +100,6 @@ uint32_t d_parsegen_ielr_internal_kernel_size(
     return index[_state + 1u] - index[_state];
 }
 
-
 /**
  * @brief A state's kernel item, by its index within the kernel.
  *
@@ -110,18 +108,86 @@ uint32_t d_parsegen_ielr_internal_kernel_size(
  * @param[in] _index      the index.
  * @return The item.
  */
-static
-uint32_t d_parsegen_ielr_internal_kernel_item(
+static uint32_t
+d_parsegen_ielr_internal_kernel_item(
     const struct dj_parsegen_lr_automaton* _automaton,
     uint32_t                               _state,
     uint32_t                               _index
 )
 {
-    return ((const uint32_t*)_automaton->kernel.data)
-           [((const uint32_t*)_automaton->kernel_index.data)[_state] +
-            _index];
+    const uint32_t* const kernel = (const uint32_t*)_automaton->kernel.data;
+    const uint32_t* const index  =
+        (const uint32_t*)_automaton->kernel_index.data;
+
+    return kernel[index[_state] + _index];
 }
 
+/**
+ * @brief Turns the internal includes into CSR form over the gotos: a counting
+ *        sort, so the pairs of one goto stay in the order they were made.
+ *
+ * @param[in,out] _build  the generation.
+ * @param[in]     _pairs  the pairs, packed from << 32 | to.
+ * @param[in]     _gotos  how many gotos.
+ * @param[out]    _index  receives the index, _gotos + 1 entries.
+ * @param[out]    _edges  receives the targets.
+ * @return 0 on success; -1 when the arena refused.
+ */
+static int
+d_parsegen_ielr_internal_edges_csr(
+    struct dj_parsegen_lr_build*     _build,
+    const struct dj_parsegen_lr_vec* _pairs,
+    uint32_t                         _gotos,
+    uint32_t**                       _index,
+    uint32_t**                       _edges
+)
+{
+    *_index = (uint32_t*)d_parsegen_lr_internal_alloc(_build,
+                                                      _gotos + 1u,
+                                                      4u);
+    *_edges = (uint32_t*)d_parsegen_lr_internal_alloc(_build,
+                                                      _pairs->count,
+                                                      4u);
+
+    if ( (!*_index) ||
+         (!*_edges) )
+    {
+        return -1;
+    }
+
+    const uint64_t* const list = (const uint64_t*)_pairs->data;
+
+    // the pairs counted per goto
+    for (uint32_t at = 0u; at < _pairs->count; at++)
+    {
+        (*_index)[(uint32_t)(list[at] >> 32) + 1u]++;
+    }
+
+    // the counts turned into each goto's first edge
+    for (uint32_t go = 0u; go < _gotos; go++)
+    {
+        (*_index)[go + 1u] += (*_index)[go];
+    }
+
+    uint32_t* const fill = (uint32_t*)d_parsegen_lr_internal_alloc(_build,
+                                                                    _gotos,
+                                                                    4u);
+
+    if (!fill)
+    {
+        return -1;
+    }
+
+    // each pair into its goto's slots
+    for (uint32_t at = 0u; at < _pairs->count; at++)
+    {
+        const uint32_t from = (uint32_t)(list[at] >> 32);
+
+        (*_edges)[(*_index)[from] + fill[from]++] = (uint32_t)list[at];
+    }
+
+    return 0;
+}
 
 /**
  * @brief The gotos of each state that a goto internally includes: (p, A)
@@ -133,36 +199,44 @@ uint32_t d_parsegen_ielr_internal_kernel_item(
  * @param[out]    _edges  receives the targets.
  * @return 0 on success; -1 when the arena refused.
  */
-static
-int d_parsegen_ielr_internal_internal_edges(
+static int
+d_parsegen_ielr_internal_internal_edges(
     struct dj_parsegen_internal_ielr* _ielr,
     uint32_t**                        _index,
     uint32_t**                        _edges
 )
 {
-    struct dj_parsegen_lr_build* const         build = _ielr->build;
-    const struct dj_parsegen_lr_grammar* const g     = &build->g;
-    const struct dj_parsegen_lr_automaton* const a   = _ielr->lr0;
-    struct dj_parsegen_lr_vec                  pairs;
+    struct dj_parsegen_lr_build* const           build   = _ielr->build;
+    const struct dj_parsegen_lr_grammar* const   g       = &build->g;
+    const struct dj_parsegen_lr_automaton* const a       = _ielr->lr0;
+    const uint32_t* const                        symbols =
+        (const uint32_t*)a->trans_symbol.data;
+    struct dj_parsegen_lr_vec                    pairs   = {0};
 
-    if (d_parsegen_lr_internal_vec_init(build, &pairs, 8u, 256u) != 0)
+    if (d_parsegen_lr_internal_vec_init(build,
+                                        &pairs,
+                                        8u,
+                                        256u) != 0)
     {
         return -1;
     }
 
+    // each goto (p, B), and each production B -> A g of its nonterminal
     for (uint32_t to = 0u; to < a->gotos; to++)
     {
         const uint32_t p   = a->goto_state[to];
-        const uint32_t lhs = ((const uint32_t*)a->trans_symbol.data)
-                             [a->goto_trans[to]];
+        const uint32_t lhs = symbols[a->goto_trans[to]];
 
+        // each production of the goto's nonterminal
         for (uint32_t prod = g->first_production[lhs - g->terminals];
              prod < g->first_production[lhs - g->terminals + 1u];
              prod++)
         {
             const uint32_t item = g->item_base[prod];
-            const uint32_t x    = d_parsegen_lr_internal_next(g, item);
+            const uint32_t x    = d_parsegen_lr_internal_next(g,
+                                                              item);
 
+            // only a nonterminal first, with the rest nullable, includes
             if ( (x == D_PARSEGEN_LR_NONE)            ||
                  (x < g->terminals)                   ||
                  (!g->item_rest_nullable[item + 1u])  )
@@ -171,8 +245,11 @@ int d_parsegen_ielr_internal_internal_edges(
             }
 
             uint64_t* const pair = (uint64_t*)
-                d_parsegen_lr_internal_vec_push(build, &pairs);
-            const uint32_t  from = d_parsegen_lr_internal_goto_of(a, p, x);
+                d_parsegen_lr_internal_vec_push(build,
+                                                &pairs);
+            const uint32_t  from = d_parsegen_lr_internal_goto_of(a,
+                                                                  p,
+                                                                  x);
 
             if ( (!pair) ||
                  (from == D_PARSEGEN_LR_NONE) )
@@ -184,48 +261,12 @@ int d_parsegen_ielr_internal_internal_edges(
         }
     }
 
-    // the CSR conversion sorts; pairs of one goto stay together
-    *_index = (uint32_t*)d_parsegen_lr_internal_alloc(build, a->gotos + 1u,
-                                                      4u);
-    *_edges = (uint32_t*)d_parsegen_lr_internal_alloc(build, pairs.count,
-                                                      4u);
-
-    if ( (!*_index) ||
-         (!*_edges) )
-    {
-        return -1;
-    }
-
-    const uint64_t* const list = (const uint64_t*)pairs.data;
-
-    for (uint32_t at = 0u; at < pairs.count; at++)
-    {
-        (*_index)[(uint32_t)(list[at] >> 32) + 1u]++;
-    }
-
-    for (uint32_t go = 0u; go < a->gotos; go++)
-    {
-        (*_index)[go + 1u] += (*_index)[go];
-    }
-
-    uint32_t* const fill = (uint32_t*)d_parsegen_lr_internal_alloc(
-                               build, a->gotos, 4u);
-
-    if (!fill)
-    {
-        return -1;
-    }
-
-    for (uint32_t at = 0u; at < pairs.count; at++)
-    {
-        const uint32_t from = (uint32_t)(list[at] >> 32);
-
-        (*_edges)[(*_index)[from] + fill[from]++] = (uint32_t)list[at];
-    }
-
-    return 0;
+    return d_parsegen_ielr_internal_edges_csr(build,
+                                              &pairs,
+                                              a->gotos,
+                                              _index,
+                                              _edges);
 }
-
 
 /**
  * @brief Computes each goto's always-follows and follow kernel items.
@@ -233,22 +274,26 @@ int d_parsegen_ielr_internal_internal_edges(
  * @param[in,out] _ielr  the working state.
  * @return 0 on success; -1 when the arena refused.
  */
-static
-int d_parsegen_ielr_internal_phase1(
+static int
+d_parsegen_ielr_internal_phase1(
     struct dj_parsegen_internal_ielr* _ielr
 )
 {
-    struct dj_parsegen_lr_build* const           build = _ielr->build;
-    const struct dj_parsegen_lr_grammar* const   g     = &build->g;
-    const struct dj_parsegen_lr_automaton* const a     = _ielr->lr0;
-    uint32_t* index = NULL;
-    uint32_t* edges = NULL;
+    struct dj_parsegen_lr_build* const           build   = _ielr->build;
+    const struct dj_parsegen_lr_grammar* const   g       = &build->g;
+    const struct dj_parsegen_lr_automaton* const a       = _ielr->lr0;
+    const uint32_t* const                        symbols =
+        (const uint32_t*)a->trans_symbol.data;
+    uint32_t*                                    index   = NULL;
+    uint32_t*                                    edges   = NULL;
 
     _ielr->always = (struct dj_parsegen_termset*)d_parsegen_lr_internal_alloc(
-                        build, a->gotos,
+                        build,
+                        a->gotos,
                         (uint32_t)sizeof(struct dj_parsegen_termset));
     _ielr->fki    = (struct dj_parsegen_termset*)d_parsegen_lr_internal_alloc(
-                        build, a->gotos,
+                        build,
+                        a->gotos,
                         (uint32_t)sizeof(struct dj_parsegen_termset));
 
     if ( (!_ielr->always) ||
@@ -257,16 +302,19 @@ int d_parsegen_ielr_internal_phase1(
         return -1;
     }
 
+    // per goto: what it always reads, and which kernel items it hands on
     for (uint32_t go = 0u; go < a->gotos; go++)
     {
         const uint32_t p    = a->goto_state[go];
-        const uint32_t sym  = ((const uint32_t*)a->trans_symbol.data)
-                              [a->goto_trans[go]];
-        const uint32_t size = d_parsegen_ielr_internal_kernel_size(a, p);
+        const uint32_t sym  = symbols[a->goto_trans[go]];
+        const uint32_t size = d_parsegen_ielr_internal_kernel_size(a,
+                                                                   p);
 
-        if ( (d_parsegen_termset_alloc(&_ielr->always[go], build->scratch,
+        if ( (d_parsegen_termset_alloc(&_ielr->always[go],
+                                       build->scratch,
                                        g->terminals) != 0)             ||
-             (d_parsegen_termset_alloc(&_ielr->fki[go], build->scratch,
+             (d_parsegen_termset_alloc(&_ielr->fki[go],
+                                       build->scratch,
                                        size) != 0)                     )
         {
             return -1;
@@ -279,26 +327,36 @@ int d_parsegen_ielr_internal_phase1(
         for (uint32_t k = 0u; k < size; k++)
         {
             const uint32_t item =
-                d_parsegen_ielr_internal_kernel_item(a, p, k);
+                d_parsegen_ielr_internal_kernel_item(a,
+                                                     p,
+                                                     k);
 
-            if ( (d_parsegen_lr_internal_next(g, item) == sym)   &&
-                 (g->item_rest_nullable[item + 1u])              )
+            if ( (d_parsegen_lr_internal_next(g,
+                                              item) == sym) &&
+                 (g->item_rest_nullable[item + 1u])         )
             {
-                (void)d_parsegen_termset_add(&_ielr->fki[go], k);
+                (void)d_parsegen_termset_add(&_ielr->fki[go],
+                                             k);
             }
         }
     }
 
-    return ( (d_parsegen_ielr_internal_internal_edges(_ielr, &index,
-                                                      &edges) == 0)    &&
-             (d_parsegen_lr_internal_digraph(build, a->gotos, index,
-                                             edges, _ielr->always) == 0) &&
-             (d_parsegen_lr_internal_digraph(build, a->gotos, index,
-                                             edges, _ielr->fki) == 0) )
+    return ( (d_parsegen_ielr_internal_internal_edges(_ielr,
+                                                      &index,
+                                                      &edges) == 0) &&
+             (d_parsegen_lr_internal_digraph(build,
+                                             a->gotos,
+                                             index,
+                                             edges,
+                                             _ielr->always) == 0)   &&
+             (d_parsegen_lr_internal_digraph(build,
+                                             a->gotos,
+                                             index,
+                                             edges,
+                                             _ielr->fki) == 0) )
            ? 0
            : -1;
 }
-
 
 /**
  * @brief A fresh annotation for a state, with room for its contributions.
@@ -309,8 +367,8 @@ int d_parsegen_ielr_internal_phase1(
  * @param[in]     _count  how many contributions.
  * @return The annotation, or NULL when the arena refused.
  */
-static
-struct dj_parsegen_internal_ielr_annotation* d_parsegen_ielr_internal_new(
+static struct dj_parsegen_internal_ielr_annotation*
+d_parsegen_ielr_internal_new(
     struct dj_parsegen_internal_ielr* _ielr,
     uint32_t                          _state,
     uint32_t                          _token,
@@ -319,14 +377,17 @@ struct dj_parsegen_internal_ielr_annotation* d_parsegen_ielr_internal_new(
 {
     struct dj_parsegen_lr_build* const build = _ielr->build;
     const uint32_t size =
-        d_parsegen_ielr_internal_kernel_size(_ielr->lr0, _state);
+        d_parsegen_ielr_internal_kernel_size(_ielr->lr0,
+                                             _state);
     struct dj_parsegen_internal_ielr_annotation* const annotation =
         (struct dj_parsegen_internal_ielr_annotation*)
         d_parsegen_lr_internal_alloc(
-            build, 1u,
+            build,
+            1u,
             (uint32_t)sizeof(struct dj_parsegen_internal_ielr_annotation));
 
     if (!annotation)
+    // the annotation's lists, one an action
     {
         return NULL;
     }
@@ -335,7 +396,8 @@ struct dj_parsegen_internal_ielr_annotation* d_parsegen_ielr_internal_new(
     annotation->count = _count;
     annotation->list  = (struct dj_parsegen_internal_ielr_contribution*)
                         d_parsegen_lr_internal_alloc(
-                            build, _count,
+                            build,
+                            _count,
                             (uint32_t)sizeof(
                                 struct dj_parsegen_internal_ielr_contribution));
 
@@ -344,10 +406,12 @@ struct dj_parsegen_internal_ielr_annotation* d_parsegen_ielr_internal_new(
         return NULL;
     }
 
+    // each action's set of kernel items
     for (uint32_t at = 0u; at < _count; at++)
     {
         if (d_parsegen_termset_alloc(&annotation->list[at].items,
-                                     build->scratch, size) != 0)
+                                     build->scratch,
+                                     size) != 0)
         {
             return NULL;
         }
@@ -356,7 +420,6 @@ struct dj_parsegen_internal_ielr_annotation* d_parsegen_ielr_internal_new(
     return annotation;
 }
 
-
 /**
  * @brief Whether any contribution of an annotation depends on lookaheads: one
  *        that is not always active and has kernel items that could make it so.
@@ -364,11 +427,12 @@ struct dj_parsegen_internal_ielr_annotation* d_parsegen_ielr_internal_new(
  * @param[in] _annotation  the annotation.
  * @return 1 if it does; 0 otherwise.
  */
-static
-int d_parsegen_ielr_internal_useful(
+static int
+d_parsegen_ielr_internal_useful(
     const struct dj_parsegen_internal_ielr_annotation* _annotation
 )
 {
+    // an annotation is useful while an action has items to depend on
     for (uint32_t at = 0u; at < _annotation->count; at++)
     {
         if ( (!_annotation->list[at].always)                            &&
@@ -381,7 +445,6 @@ int d_parsegen_ielr_internal_useful(
     return 0;
 }
 
-
 /**
  * @brief Whether two annotations of one state say the same thing.
  *
@@ -389,18 +452,20 @@ int d_parsegen_ielr_internal_useful(
  * @param[in] _right  the other.
  * @return 1 if they do; 0 otherwise.
  */
-static
-int d_parsegen_ielr_internal_same(
+static int
+d_parsegen_ielr_internal_same(
     const struct dj_parsegen_internal_ielr_annotation* _left,
     const struct dj_parsegen_internal_ielr_annotation* _right
 )
 {
+    // annotations of different tokens or counts differ
     if ( (_left->token != _right->token) ||
          (_left->count != _right->count) )
     {
         return 0;
     }
 
+    // and so do any two lists that differ
     for (uint32_t at = 0u; at < _left->count; at++)
     {
         if ( (_left->list[at].always != _right->list[at].always)         ||
@@ -414,7 +479,6 @@ int d_parsegen_ielr_internal_same(
     return 1;
 }
 
-
 /**
  * @brief Attaches an annotation to a state, unless the state already has it, or
  *        has as many as the cap allows.
@@ -424,19 +488,21 @@ int d_parsegen_ielr_internal_same(
  * @param[in,out] _annotation  the annotation.
  * @return 1 if it was attached, and so must travel on; 0 otherwise.
  */
-static
-int d_parsegen_ielr_internal_attach(
+static int
+d_parsegen_ielr_internal_attach(
     struct dj_parsegen_internal_ielr*            _ielr,
     uint32_t                                     _state,
     struct dj_parsegen_internal_ielr_annotation* _annotation
 )
 {
+    // an annotation the state already has is not attached again
     for (const struct dj_parsegen_internal_ielr_annotation* at =
              _ielr->head[_state];
          at != NULL;
          at = at->next)
     {
-        if (d_parsegen_ielr_internal_same(at, _annotation))
+        if (d_parsegen_ielr_internal_same(at,
+                                          _annotation))
         {
             return 0;
         }
@@ -450,13 +516,12 @@ int d_parsegen_ielr_internal_attach(
         return 0;
     }
 
-    _annotation->next    = _ielr->head[_state];
-    _ielr->head[_state]  = _annotation;
+    _annotation->next   = _ielr->head[_state];
+    _ielr->head[_state] = _annotation;
     _ielr->annotations[_state]++;
 
     return 1;
 }
-
 
 // dj_parsegen_internal_ielr_work
 //   struct: an annotation that must still travel to its state's
@@ -468,7 +533,6 @@ struct dj_parsegen_internal_ielr_work
     uint32_t                                     reserved;
 };
 
-
 /**
  * @brief Whether a kernel item of a state has a terminal in its LALR(1)
  *        lookahead.
@@ -479,8 +543,8 @@ struct dj_parsegen_internal_ielr_work
  * @param[in]     _token  the terminal.
  * @return 1 if it has; 0 otherwise.
  */
-static
-int d_parsegen_ielr_internal_has(
+static int
+d_parsegen_ielr_internal_has(
     struct dj_parsegen_internal_ielr* _ielr,
     uint32_t                          _state,
     uint32_t                          _index,
@@ -488,14 +552,16 @@ int d_parsegen_ielr_internal_has(
 )
 {
     (void)d_parsegen_lr_internal_lookahead(
-              _ielr->lalr, _state,
-              d_parsegen_ielr_internal_kernel_item(_ielr->lr0, _state,
-                                                   _index),
-              &_ielr->scratch);
+        _ielr->lalr,
+        _state,
+        d_parsegen_ielr_internal_kernel_item(_ielr->lr0,
+                                             _state,
+                                             _index),
+        &_ielr->scratch);
 
-    return d_parsegen_termset_test(&_ielr->scratch, _token);
+    return d_parsegen_termset_test(&_ielr->scratch,
+                                   _token);
 }
-
 
 /**
  * @brief Adds to a contribution what a nonterminal's goto from a state hands
@@ -508,8 +574,8 @@ int d_parsegen_ielr_internal_has(
  * @param[in]     _token         the terminal.
  * @param[in,out] _contribution  the contribution to add to.
  */
-static
-void d_parsegen_ielr_internal_through(
+static void
+d_parsegen_ielr_internal_through(
     struct dj_parsegen_internal_ielr*              _ielr,
     uint32_t                                       _state,
     uint32_t                                       _symbol,
@@ -518,33 +584,44 @@ void d_parsegen_ielr_internal_through(
 )
 {
     const uint32_t go =
-        d_parsegen_lr_internal_goto_of(_ielr->lr0, _state, _symbol);
+        d_parsegen_lr_internal_goto_of(_ielr->lr0,
+                                       _state,
+                                       _symbol);
 
+    // no goto on the symbol hands nothing on
     if (go == D_PARSEGEN_LR_NONE)
     {
         return;
     }
 
-    if (d_parsegen_termset_test(&_ielr->always[go], _token))
+    // a token the goto always reads makes the action always
+    if (d_parsegen_termset_test(&_ielr->always[go],
+                                _token))
     {
         _contribution->always = 1u;
 
         return;
     }
 
-    for (uint32_t k = d_parsegen_termset_next(&_ielr->fki[go], 0u);
+    // else each kernel item the goto hands on that has the token
+    for (uint32_t k = d_parsegen_termset_next(&_ielr->fki[go],
+                                              0u);
          k != D_PARSEGEN_TERMSET_NONE;
-         k = d_parsegen_termset_next(&_ielr->fki[go], k + 1u))
+         k = d_parsegen_termset_next(&_ielr->fki[go],
+                                     k + 1u))
     {
-        if (d_parsegen_ielr_internal_has(_ielr, _state, k, _token))
+        if (d_parsegen_ielr_internal_has(_ielr,
+                                         _state,
+                                         k,
+                                         _token))
         {
-            (void)d_parsegen_termset_add(&_contribution->items, k);
+            (void)d_parsegen_termset_add(&_contribution->items,
+                                         k);
         }
     }
 
     return;
 }
-
 
 /**
  * @brief Queues an annotation to travel to its state's predecessors.
@@ -555,8 +632,8 @@ void d_parsegen_ielr_internal_through(
  * @param[in]     _state       its state.
  * @return 0 on success; -1 when the arena refused.
  */
-static
-int d_parsegen_ielr_internal_push(
+static int
+d_parsegen_ielr_internal_push(
     struct dj_parsegen_internal_ielr*            _ielr,
     struct dj_parsegen_lr_vec*                   _work,
     struct dj_parsegen_internal_ielr_annotation* _annotation,
@@ -565,7 +642,8 @@ int d_parsegen_ielr_internal_push(
 {
     struct dj_parsegen_internal_ielr_work* const entry =
         (struct dj_parsegen_internal_ielr_work*)
-        d_parsegen_lr_internal_vec_push(_ielr->build, _work);
+        d_parsegen_lr_internal_vec_push(_ielr->build,
+                                        _work);
 
     if (!entry)
     {
@@ -577,7 +655,6 @@ int d_parsegen_ielr_internal_push(
 
     return 0;
 }
-
 
 /**
  * @brief Annotates one inadequacy of a state: its shift and accept, always, and
@@ -593,8 +670,8 @@ int d_parsegen_ielr_internal_push(
  * @param[in]     _actions  how many actions the token has.
  * @return 0 on success; -1 when the arena refused.
  */
-static
-int d_parsegen_ielr_internal_inadequacy(
+static int
+d_parsegen_ielr_internal_inadequacy(
     struct dj_parsegen_internal_ielr* _ielr,
     struct dj_parsegen_lr_vec*        _work,
     uint32_t                          _state,
@@ -607,7 +684,10 @@ int d_parsegen_ielr_internal_inadequacy(
 {
     struct dj_parsegen_lr_grammar* const g = &_ielr->build->g;
     struct dj_parsegen_internal_ielr_annotation* const annotation =
-        d_parsegen_ielr_internal_new(_ielr, _state, _token, _actions);
+        d_parsegen_ielr_internal_new(_ielr,
+                                     _state,
+                                     _token,
+                                     _actions);
     uint32_t used = 0u;
 
     if (!annotation)
@@ -616,33 +696,41 @@ int d_parsegen_ielr_internal_inadequacy(
     }
 
     // a shift or an accept never depends on lookaheads
-    if (d_parsegen_lr_internal_transition(_ielr->lr0, _state, _token) !=
+    if (d_parsegen_lr_internal_transition(_ielr->lr0,
+                                          _state,
+                                          _token) !=
         D_PARSEGEN_LR_NONE)
     {
         annotation->list[used++].always = 1u;
     }
 
+    // the end of input accepts in a start's accepting state
     for (uint32_t k = 0u; k < g->start_count; k++)
     {
-        if ( (_ielr->lr0->accept_state[k] == _state)   &&
-             (_token == D_PARSEGEN_LR_END)              )
+        if ( (_ielr->lr0->accept_state[k] == _state) &&
+             (_token == D_PARSEGEN_LR_END)           )
         {
             annotation->list[used++].always = 1u;
             break;
         }
     }
 
+    // each reduction whose lookaheads hold the token contributes
     for (uint32_t r = 0u; r < _count; r++)
     {
-        if (!d_parsegen_termset_test(&_las[r], _token))
+        if (!d_parsegen_termset_test(&_las[r],
+                                     _token))
         {
             continue;
         }
 
         const uint32_t kernel =
-            d_parsegen_lr_internal_kernel_find(_ielr->lr0, _state,
+            d_parsegen_lr_internal_kernel_find(_ielr->lr0,
+                                               _state,
                                                _reduce[r]);
 
+        // a kernel item contributes itself, an item of the closure through its
+        // goto
         if (kernel != D_PARSEGEN_LR_NONE)
         {
             (void)d_parsegen_termset_add(&annotation->list[used].items,
@@ -651,8 +739,11 @@ int d_parsegen_ielr_internal_inadequacy(
         else
         {
             d_parsegen_ielr_internal_through(
-                _ielr, _state, g->lhs[g->item_production[_reduce[r]]],
-                _token, &annotation->list[used]);
+                _ielr,
+                _state,
+                g->lhs[g->item_production[_reduce[r]]],
+                _token,
+                &annotation->list[used]);
         }
 
         used++;
@@ -660,15 +751,20 @@ int d_parsegen_ielr_internal_inadequacy(
 
     annotation->count = used;
 
+    // an annotation no action depends on, or one already there, goes no further
     if ( (!d_parsegen_ielr_internal_useful(annotation))               ||
-         (!d_parsegen_ielr_internal_attach(_ielr, _state, annotation)) )
+         (!d_parsegen_ielr_internal_attach(_ielr,
+                                           _state,
+                                           annotation)) )
     {
         return 0;
     }
 
-    return d_parsegen_ielr_internal_push(_ielr, _work, annotation, _state);
+    return d_parsegen_ielr_internal_push(_ielr,
+                                         _work,
+                                         annotation,
+                                         _state);
 }
-
 
 /**
  * @brief Finds a state's LALR(1) inadequacies and annotates each one.
@@ -678,8 +774,8 @@ int d_parsegen_ielr_internal_inadequacy(
  * @param[in]     _state  the LR(0) state.
  * @return 0 on success; -1 when the arena refused, or the item cap was reached.
  */
-static
-int d_parsegen_ielr_internal_state(
+static int
+d_parsegen_ielr_internal_state(
     struct dj_parsegen_internal_ielr* _ielr,
     struct dj_parsegen_lr_vec*        _work,
     uint32_t                          _state
@@ -689,22 +785,29 @@ int d_parsegen_ielr_internal_state(
     struct dj_parsegen_lr_grammar* const g     = &build->g;
     uint32_t                             count = 0u;
 
-    if (d_parsegen_lr_internal_closure(build, _ielr->lr0, _state) != 0)
+    if (d_parsegen_lr_internal_closure(build,
+                                       _ielr->lr0,
+                                       _state) != 0)
     {
         return -1;
     }
 
-    uint32_t* const reduce = (uint32_t*)d_parsegen_lr_internal_alloc(
-                                 build, build->closure.count, 4u);
-    struct dj_parsegen_termset* const las = (struct dj_parsegen_termset*)
-        d_parsegen_lr_internal_alloc(
-            build, build->closure.count,
+    uint32_t* const                   reduce =
+        (uint32_t*)d_parsegen_lr_internal_alloc(build,
+                                                build->closure.count,
+                                                4u);
+    struct dj_parsegen_termset* const las    =
+        (struct dj_parsegen_termset*)d_parsegen_lr_internal_alloc(
+            build,
+            build->closure.count,
             (uint32_t)sizeof(struct dj_parsegen_termset));
-    struct dj_parsegen_termset every;
+    struct dj_parsegen_termset        every  = {0};
 
-    if ( (!reduce) || (!las)                                            ||
-         (d_parsegen_termset_alloc(&every, build->scratch,
-                                   g->terminals) != 0)                  )
+    if ( (!reduce) ||
+         (!las)    ||
+         (d_parsegen_termset_alloc(&every,
+                                   build->scratch,
+                                   g->terminals) != 0) )
     {
         return -1;
     }
@@ -714,42 +817,59 @@ int d_parsegen_ielr_internal_state(
     {
         const uint32_t item = ((const uint32_t*)build->closure.data)[at];
 
-        if ( (d_parsegen_lr_internal_next(g, item) != D_PARSEGEN_LR_NONE) ||
-             (g->item_production[item] < g->start_count)                  ||
-             (d_parsegen_termset_alloc(&las[count], build->scratch,
-                                       g->terminals) != 0)                )
+        if ( (d_parsegen_lr_internal_next(g,
+                                          item) != D_PARSEGEN_LR_NONE) ||
+             (g->item_production[item] < g->start_count)               ||
+             (d_parsegen_termset_alloc(&las[count],
+                                       build->scratch,
+                                       g->terminals) != 0)             )
         {
             continue;
         }
 
-        (void)d_parsegen_lr_internal_lookahead(_ielr->lalr, _state, item,
+        (void)d_parsegen_lr_internal_lookahead(_ielr->lalr,
+                                               _state,
+                                               item,
                                                &las[count]);
-        (void)d_parsegen_termset_unite(&every, &las[count]);
+        (void)d_parsegen_termset_unite(&every,
+                                       &las[count]);
         reduce[count++] = item;
     }
 
-    for (uint32_t t = d_parsegen_termset_next(&every, 0u);
+    // each token two or more actions have is an inadequacy
+    for (uint32_t t = d_parsegen_termset_next(&every,
+                                              0u);
          t != D_PARSEGEN_TERMSET_NONE;
-         t = d_parsegen_termset_next(&every, t + 1u))
+         t = d_parsegen_termset_next(&every,
+                                     t + 1u))
     {
-        uint32_t actions = (d_parsegen_lr_internal_transition(
-                                _ielr->lr0, _state, t) !=
+        uint32_t actions = (d_parsegen_lr_internal_transition(_ielr->lr0,
+                                                              _state,
+                                                              t) !=
                             D_PARSEGEN_LR_NONE) ? 1u : 0u;
 
+        // a start's accepting state accepts at the end of input
         for (uint32_t k = 0u; k < g->start_count; k++)
         {
             actions += ( (_ielr->lr0->accept_state[k] == _state) &&
                          (t == D_PARSEGEN_LR_END) ) ? 1u : 0u;
         }
 
+        // each reduction whose lookaheads hold the token
         for (uint32_t r = 0u; r < count; r++)
         {
-            actions += (uint32_t)d_parsegen_termset_test(&las[r], t);
+            actions += (uint32_t)d_parsegen_termset_test(&las[r],
+                                                         t);
         }
 
         if ( (actions >= 2u)                                            &&
-             (d_parsegen_ielr_internal_inadequacy(_ielr, _work, _state, t,
-                                                  reduce, las, count,
+             (d_parsegen_ielr_internal_inadequacy(_ielr,
+                                                  _work,
+                                                  _state,
+                                                  t,
+                                                  reduce,
+                                                  las,
+                                                  count,
                                                   actions) != 0)        )
         {
             return -1;
@@ -758,7 +878,6 @@ int d_parsegen_ielr_internal_state(
 
     return 0;
 }
-
 
 /**
  * @brief Re-expresses an annotation of a state over one predecessor's kernel
@@ -770,8 +889,8 @@ int d_parsegen_ielr_internal_state(
  * @param[in]     _pred        the predecessor.
  * @return The predecessor's annotation, or NULL when the arena refused.
  */
-static
-struct dj_parsegen_internal_ielr_annotation* d_parsegen_ielr_internal_carry(
+static struct dj_parsegen_internal_ielr_annotation*
+d_parsegen_ielr_internal_carry(
     struct dj_parsegen_internal_ielr*                  _ielr,
     const struct dj_parsegen_internal_ielr_annotation* _annotation,
     uint32_t                                           _state,
@@ -780,7 +899,9 @@ struct dj_parsegen_internal_ielr_annotation* d_parsegen_ielr_internal_carry(
 {
     const struct dj_parsegen_lr_grammar* const g = &_ielr->build->g;
     struct dj_parsegen_internal_ielr_annotation* const carried =
-        d_parsegen_ielr_internal_new(_ielr, _pred, _annotation->token,
+        d_parsegen_ielr_internal_new(_ielr,
+                                     _pred,
+                                     _annotation->token,
                                      _annotation->count);
 
     if (!carried)
@@ -788,6 +909,7 @@ struct dj_parsegen_internal_ielr_annotation* d_parsegen_ielr_internal_carry(
         return NULL;
     }
 
+    // each action's items, carried back to the predecessor
     for (uint32_t c = 0u; c < _annotation->count; c++)
     {
         const struct dj_parsegen_termset* const items =
@@ -797,28 +919,38 @@ struct dj_parsegen_internal_ielr_annotation* d_parsegen_ielr_internal_carry(
 
         // [B -> b X . d] here was [B -> b . X d] there: a kernel item when b
         // is not empty, and otherwise what the goto on B hands on
-        for (uint32_t k = d_parsegen_termset_next(items, 0u);
-             (k != D_PARSEGEN_TERMSET_NONE) && (!carried->list[c].always);
-             k = d_parsegen_termset_next(items, k + 1u))
+        for (uint32_t k = d_parsegen_termset_next(items,
+                                                  0u);
+             ( (k != D_PARSEGEN_TERMSET_NONE) &&
+               (!carried->list[c].always) );
+             k = d_parsegen_termset_next(items,
+                                         k + 1u))
         {
             const uint32_t item =
-                d_parsegen_ielr_internal_kernel_item(_ielr->lr0, _state, k);
+                d_parsegen_ielr_internal_kernel_item(_ielr->lr0,
+                                                     _state,
+                                                     k);
             const uint32_t back =
-                d_parsegen_lr_internal_kernel_find(_ielr->lr0, _pred,
+                d_parsegen_lr_internal_kernel_find(_ielr->lr0,
+                                                   _pred,
                                                    item - 1u);
 
             if (back != D_PARSEGEN_LR_NONE)
             {
-                (void)d_parsegen_termset_add(&carried->list[c].items, back);
+                (void)d_parsegen_termset_add(&carried->list[c].items,
+                                             back);
 
                 continue;
             }
 
-            d_parsegen_ielr_internal_through(
-                _ielr, _pred, g->lhs[g->item_production[item]],
-                _annotation->token, &carried->list[c]);
+            d_parsegen_ielr_internal_through(_ielr,
+                                             _pred,
+                                             g->lhs[g->item_production[item]],
+                                             _annotation->token,
+                                             &carried->list[c]);
         }
 
+        // an action that always holds needs no items
         if (carried->list[c].always)
         {
             d_parsegen_termset_clear(&carried->list[c].items);
@@ -828,7 +960,6 @@ struct dj_parsegen_internal_ielr_annotation* d_parsegen_ielr_internal_carry(
     return carried;
 }
 
-
 /**
  * @brief Annotates every LALR(1) inadequacy, and carries each annotation back
  *        through the states before it for as long as it still depends on their
@@ -837,42 +968,50 @@ struct dj_parsegen_internal_ielr_annotation* d_parsegen_ielr_internal_carry(
  * @param[in,out] _ielr  the working state.
  * @return 0 on success; -1 when the arena refused.
  */
-static
-int d_parsegen_ielr_internal_phase2(
+static int
+d_parsegen_ielr_internal_phase2(
     struct dj_parsegen_internal_ielr* _ielr
 )
 {
-    const struct dj_parsegen_lr_automaton* const a = _ielr->lr0;
-    struct dj_parsegen_lr_vec                    work;
+    const struct dj_parsegen_lr_automaton* const a    = _ielr->lr0;
+    struct dj_parsegen_lr_vec                    work = {0};
 
     if (d_parsegen_lr_internal_vec_init(
-            _ielr->build, &work,
+            _ielr->build,
+            &work,
             (uint32_t)sizeof(struct dj_parsegen_internal_ielr_work),
             256u) != 0)
     {
         return -1;
     }
 
+    // every state's inadequacies, annotated
     for (uint32_t state = 0u; state < a->states; state++)
     {
-        if (d_parsegen_ielr_internal_state(_ielr, &work, state) != 0)
+        if (d_parsegen_ielr_internal_state(_ielr,
+                                           &work,
+                                           state) != 0)
         {
             return -1;
         }
     }
 
+    // each annotation carried back to every predecessor, until none is useful
     for (uint32_t at = 0u; at < work.count; at++)
     {
         const struct dj_parsegen_internal_ielr_work entry =
             ((const struct dj_parsegen_internal_ielr_work*)work.data)[at];
 
+        // each predecessor of the annotated state
         for (uint32_t p = a->pred_index[entry.state];
              p < a->pred_index[entry.state + 1u];
              p++)
         {
             struct dj_parsegen_internal_ielr_annotation* const carried =
-                d_parsegen_ielr_internal_carry(_ielr, entry.annotation,
-                                               entry.state, a->pred[p]);
+                d_parsegen_ielr_internal_carry(_ielr,
+                                               entry.annotation,
+                                               entry.state,
+                                               a->pred[p]);
 
             if (!carried)
             {
@@ -880,9 +1019,12 @@ int d_parsegen_ielr_internal_phase2(
             }
 
             if ( (d_parsegen_ielr_internal_useful(carried))              &&
-                 (d_parsegen_ielr_internal_attach(_ielr, a->pred[p],
+                 (d_parsegen_ielr_internal_attach(_ielr,
+                                                  a->pred[p],
                                                   carried))              &&
-                 (d_parsegen_ielr_internal_push(_ielr, &work, carried,
+                 (d_parsegen_ielr_internal_push(_ielr,
+                                                &work,
+                                                carried,
                                                 a->pred[p]) != 0)        )
             {
                 return -1;
@@ -893,7 +1035,6 @@ int d_parsegen_ielr_internal_phase2(
     return 0;
 }
 
-
 /**
  * @brief An isocore's kernel lookaheads.
  *
@@ -901,15 +1042,14 @@ int d_parsegen_ielr_internal_phase2(
  * @param[in] _iso   the isocore.
  * @return Its array of kernel lookahead sets.
  */
-static
-struct dj_parsegen_termset* d_parsegen_ielr_internal_la(
+static struct dj_parsegen_termset*
+d_parsegen_ielr_internal_la(
     const struct dj_parsegen_internal_ielr* _ielr,
     uint32_t                                _iso
 )
 {
     return ((struct dj_parsegen_termset* const*)_ielr->iso_la.data)[_iso];
 }
-
 
 /**
  * @brief Queues an isocore for processing, unless it is queued already.
@@ -918,21 +1058,23 @@ struct dj_parsegen_termset* d_parsegen_ielr_internal_la(
  * @param[in]     _iso   the isocore.
  * @return 0 on success; -1 when the arena refused.
  */
-static
-int d_parsegen_ielr_internal_enqueue(
+static int
+d_parsegen_ielr_internal_enqueue(
     struct dj_parsegen_internal_ielr* _ielr,
     uint32_t                          _iso
 )
 {
     uint8_t* const queued = (uint8_t*)_ielr->iso_queued.data;
 
+    // an isocore already queued stays where it is
     if (queued[_iso])
     {
         return 0;
     }
 
     uint32_t* const slot = (uint32_t*)
-        d_parsegen_lr_internal_vec_push(_ielr->build, &_ielr->queue);
+        d_parsegen_lr_internal_vec_push(_ielr->build,
+                                        &_ielr->queue);
 
     if (!slot)
     {
@@ -945,7 +1087,6 @@ int d_parsegen_ielr_internal_enqueue(
     return 0;
 }
 
-
 /**
  * @brief Makes a new isocore of a core, with given kernel lookaheads, and
  *        queues it.
@@ -955,8 +1096,8 @@ int d_parsegen_ielr_internal_enqueue(
  * @param[in]     _from  its kernel lookaheads, copied.
  * @return The isocore, or D_PARSEGEN_LR_NONE on failure, reported.
  */
-static
-uint32_t d_parsegen_ielr_internal_make(
+static uint32_t
+d_parsegen_ielr_internal_make(
     struct dj_parsegen_internal_ielr* _ielr,
     uint32_t                          _core,
     const struct dj_parsegen_termset* _from
@@ -964,31 +1105,46 @@ uint32_t d_parsegen_ielr_internal_make(
 {
     struct dj_parsegen_lr_build* const           build = _ielr->build;
     const struct dj_parsegen_lr_automaton* const a     = _ielr->lr0;
-    const uint32_t size = d_parsegen_ielr_internal_kernel_size(a, _core);
-    const uint32_t* const index = (const uint32_t*)a->trans_index.data;
-    const uint32_t iso  = _ielr->iso_core.count;
+    const uint32_t                               size  =
+        d_parsegen_ielr_internal_kernel_size(a,
+                                             _core);
+    const uint32_t* const                        index =
+        (const uint32_t*)a->trans_index.data;
+    const uint32_t                               iso   = _ielr->iso_core.count;
 
+    // a new isocore past the cap is refused
     if (iso >= build->max_states)
     {
         (void)d_parsegen_lr_internal_fail(
-                  build, (int)D_PARSEGEN_DIAG_FAMILY_LIMIT,
-                  "generation reached its cap on states");
+            build,
+            (int)D_PARSEGEN_DIAG_FAMILY_LIMIT,
+            "generation reached its cap on states");
 
         return D_PARSEGEN_LR_NONE;
     }
 
-    uint32_t* const core = (uint32_t*)
-        d_parsegen_lr_internal_vec_push(build, &_ielr->iso_core);
-    struct dj_parsegen_termset** const la = (struct dj_parsegen_termset**)
-        d_parsegen_lr_internal_vec_push(build, &_ielr->iso_la);
-    uint32_t** const trans = (uint32_t**)
-        d_parsegen_lr_internal_vec_push(build, &_ielr->iso_trans);
-    uint32_t* const next = (uint32_t*)
-        d_parsegen_lr_internal_vec_push(build, &_ielr->iso_next);
-    uint8_t* const  flag = (uint8_t*)
-        d_parsegen_lr_internal_vec_push(build, &_ielr->iso_queued);
+    uint32_t* const                    core  =
+        (uint32_t*)d_parsegen_lr_internal_vec_push(build,
+                                                   &_ielr->iso_core);
+    struct dj_parsegen_termset** const la    =
+        (struct dj_parsegen_termset**)d_parsegen_lr_internal_vec_push(
+            build,
+            &_ielr->iso_la);
+    uint32_t** const                   trans =
+        (uint32_t**)d_parsegen_lr_internal_vec_push(build,
+                                                    &_ielr->iso_trans);
+    uint32_t* const                    next  =
+        (uint32_t*)d_parsegen_lr_internal_vec_push(build,
+                                                   &_ielr->iso_next);
+    uint8_t* const                     flag  =
+        (uint8_t*)d_parsegen_lr_internal_vec_push(build,
+                                                  &_ielr->iso_queued);
 
-    if ( (!core) || (!la) || (!trans) || (!next) || (!flag) )
+    if ( (!core)  ||
+         (!la)    ||
+         (!trans) ||
+         (!next)  ||
+         (!flag) )
     {
         return D_PARSEGEN_LR_NONE;
     }
@@ -996,9 +1152,13 @@ uint32_t d_parsegen_ielr_internal_make(
     *core  = _core;
     *next  = D_PARSEGEN_LR_NONE;
     *la    = (struct dj_parsegen_termset*)d_parsegen_lr_internal_alloc(
-                 build, size, (uint32_t)sizeof(struct dj_parsegen_termset));
+                 build,
+                 size,
+                 (uint32_t)sizeof(struct dj_parsegen_termset));
     *trans = (uint32_t*)d_parsegen_lr_internal_alloc(
-                 build, index[_core + 1u] - index[_core], 4u);
+                 build,
+                 index[_core + 1u] - index[_core],
+                 4u);
 
     if ( (!*la) ||
          (!*trans) )
@@ -1006,15 +1166,18 @@ uint32_t d_parsegen_ielr_internal_make(
         return D_PARSEGEN_LR_NONE;
     }
 
+    // its lookaheads, copied from the candidate's
     for (uint32_t k = 0u; k < size; k++)
     {
-        if (d_parsegen_termset_alloc(&(*la)[k], build->scratch,
+        if (d_parsegen_termset_alloc(&(*la)[k],
+                                     build->scratch,
                                      build->g.terminals) != 0)
         {
             return D_PARSEGEN_LR_NONE;
         }
 
-        (void)d_parsegen_termset_copy(&(*la)[k], &_from[k]);
+        (void)d_parsegen_termset_copy(&(*la)[k],
+                                      &_from[k]);
     }
 
     // isocores of one core are tried in the order they were made
@@ -1027,6 +1190,7 @@ uint32_t d_parsegen_ielr_internal_make(
         uint32_t* const links = (uint32_t*)_ielr->iso_next.data;
         uint32_t        last  = _ielr->first_iso[_core];
 
+        // the last isocore of the core, to chain the new one after
         while (links[last] != D_PARSEGEN_LR_NONE)
         {
             last = links[last];
@@ -1035,11 +1199,11 @@ uint32_t d_parsegen_ielr_internal_make(
         links[last] = iso;
     }
 
-    return (d_parsegen_ielr_internal_enqueue(_ielr, iso) == 0)
+    return (d_parsegen_ielr_internal_enqueue(_ielr,
+                                             iso) == 0)
            ? iso
            : D_PARSEGEN_LR_NONE;
 }
-
 
 /**
  * @brief Whether kernel lookaheads may merge into an isocore: every annotation
@@ -1051,29 +1215,34 @@ uint32_t d_parsegen_ielr_internal_make(
  * @param[in] _candidate  the lookaheads that would merge.
  * @return 1 if they may; 0 otherwise.
  */
-static
-int d_parsegen_ielr_internal_compatible(
+static int
+d_parsegen_ielr_internal_compatible(
     const struct dj_parsegen_internal_ielr* _ielr,
     uint32_t                                _core,
     const struct dj_parsegen_termset*       _have,
     const struct dj_parsegen_termset*       _candidate
 )
 {
+    // every annotation of the core
     for (const struct dj_parsegen_internal_ielr_annotation* annotation =
              _ielr->head[_core];
          annotation != NULL;
          annotation = annotation->next)
     {
+        // each action: whether it holds under the one set and under the other
         for (uint32_t c = 0u; c < annotation->count; c++)
         {
-            const struct dj_parsegen_termset* const items =
+            const struct dj_parsegen_termset* const items     =
                 &annotation->list[c].items;
-            int have      = (int)annotation->list[c].always;
-            int candidate = have;
+            int                                     have      =
+                (int)annotation->list[c].always;
+            int                                     candidate = have;
 
-            for (uint32_t k = d_parsegen_termset_next(items, 0u);
+            for (uint32_t k = d_parsegen_termset_next(items,
+                                                      0u);
                  k != D_PARSEGEN_TERMSET_NONE;
-                 k = d_parsegen_termset_next(items, k + 1u))
+                 k = d_parsegen_termset_next(items,
+                                             k + 1u))
             {
                 have      |= d_parsegen_termset_test(&_have[k],
                                                      annotation->token);
@@ -1081,6 +1250,8 @@ int d_parsegen_ielr_internal_compatible(
                                                      annotation->token);
             }
 
+            // an action that holds under one and not the other makes them
+            // incompatible
             if (have != candidate)
             {
                 return 0;
@@ -1091,7 +1262,6 @@ int d_parsegen_ielr_internal_compatible(
     return 1;
 }
 
-
 /**
  * @brief The kernel lookaheads a transition from an isocore gives its target
  *        core.
@@ -1101,52 +1271,69 @@ int d_parsegen_ielr_internal_compatible(
  * @param[in]     _target  the target core.
  * @param[out]    _out     receives one set per kernel item of the target.
  */
-static
-void d_parsegen_ielr_internal_candidate(
+static void
+d_parsegen_ielr_internal_candidate(
     struct dj_parsegen_internal_ielr* _ielr,
     uint32_t                          _iso,
     uint32_t                          _target,
     struct dj_parsegen_termset*       _out
 )
 {
-    const struct dj_parsegen_lr_grammar* const   g = &_ielr->build->g;
-    const struct dj_parsegen_lr_automaton* const a = _ielr->lr0;
-    const uint32_t core = ((const uint32_t*)_ielr->iso_core.data)[_iso];
-    const struct dj_parsegen_termset* const la =
-        d_parsegen_ielr_internal_la(_ielr, _iso);
-    const uint32_t size = d_parsegen_ielr_internal_kernel_size(a, _target);
+    const struct dj_parsegen_lr_grammar* const   g    = &_ielr->build->g;
+    const struct dj_parsegen_lr_automaton* const a    = _ielr->lr0;
+    const uint32_t                               core =
+        ((const uint32_t*)_ielr->iso_core.data)[_iso];
+    const struct dj_parsegen_termset* const      la   =
+        d_parsegen_ielr_internal_la(_ielr,
+                                    _iso);
+    const uint32_t                               size =
+        d_parsegen_ielr_internal_kernel_size(a,
+                                             _target);
 
+    // each kernel item of the target
     for (uint32_t k = 0u; k < size; k++)
     {
         const uint32_t item =
-            d_parsegen_ielr_internal_kernel_item(a, _target, k);
+            d_parsegen_ielr_internal_kernel_item(a,
+                                                 _target,
+                                                 k);
         const uint32_t back =
-            d_parsegen_lr_internal_kernel_find(a, core, item - 1u);
+            d_parsegen_lr_internal_kernel_find(a,
+                                               core,
+                                               item - 1u);
 
+        // an item carried from the core takes its lookahead
         if (back != D_PARSEGEN_LR_NONE)
         {
-            (void)d_parsegen_termset_copy(&_out[k], &la[back]);
+            (void)d_parsegen_termset_copy(&_out[k],
+                                          &la[back]);
 
             continue;
         }
 
         // [B -> . X d] was in the core's closure: what B's goto hands on
-        const uint32_t go = d_parsegen_lr_internal_goto_of(
-                                a, core, g->lhs[g->item_production[item]]);
+        const uint32_t go =
+            d_parsegen_lr_internal_goto_of(a,
+                                           core,
+                                           g->lhs[g->item_production[item]]);
 
-        (void)d_parsegen_termset_copy(&_out[k], &_ielr->always[go]);
+        (void)d_parsegen_termset_copy(&_out[k],
+                                      &_ielr->always[go]);
 
-        for (uint32_t j = d_parsegen_termset_next(&_ielr->fki[go], 0u);
+        // and what the kernel items it hands on have
+        for (uint32_t j = d_parsegen_termset_next(&_ielr->fki[go],
+                                                  0u);
              j != D_PARSEGEN_TERMSET_NONE;
-             j = d_parsegen_termset_next(&_ielr->fki[go], j + 1u))
+             j = d_parsegen_termset_next(&_ielr->fki[go],
+                                         j + 1u))
         {
-            (void)d_parsegen_termset_unite(&_out[k], &la[j]);
+            (void)d_parsegen_termset_unite(&_out[k],
+                                           &la[j]);
         }
     }
 
     return;
 }
-
 
 /**
  * @brief Recomputes an isocore's transitions from its current lookaheads,
@@ -1159,8 +1346,8 @@ void d_parsegen_ielr_internal_candidate(
  *                            kernel.
  * @return 0 on success; -1 on failure, reported.
  */
-static
-int d_parsegen_ielr_internal_process(
+static int
+d_parsegen_ielr_internal_process(
     struct dj_parsegen_internal_ielr* _ielr,
     uint32_t                          _iso,
     struct dj_parsegen_termset*       _candidate
@@ -1170,29 +1357,42 @@ int d_parsegen_ielr_internal_process(
     const uint32_t core = ((const uint32_t*)_ielr->iso_core.data)[_iso];
     const uint32_t* const index = (const uint32_t*)a->trans_index.data;
 
+    // each transition of the isocore's core
     for (uint32_t tr = index[core]; tr < index[core + 1u]; tr++)
     {
         const uint32_t target = ((const uint32_t*)a->trans_target.data)[tr];
         const uint32_t size   =
-            d_parsegen_ielr_internal_kernel_size(a, target);
+            d_parsegen_ielr_internal_kernel_size(a,
+                                                 target);
         uint32_t       found  = _ielr->first_iso[target];
 
-        d_parsegen_ielr_internal_candidate(_ielr, _iso, target, _candidate);
+        d_parsegen_ielr_internal_candidate(_ielr,
+                                           _iso,
+                                           target,
+                                           _candidate);
 
+        // the target's isocores, in the order they were made, until one is
+        // compatible
         for (; found != D_PARSEGEN_LR_NONE;
              found = ((const uint32_t*)_ielr->iso_next.data)[found])
         {
             if (d_parsegen_ielr_internal_compatible(
-                    _ielr, target, d_parsegen_ielr_internal_la(_ielr, found),
+                    _ielr,
+                    target,
+                    d_parsegen_ielr_internal_la(_ielr,
+                                                found),
                     _candidate))
             {
                 break;
             }
         }
 
+        // none compatible: a new isocore
         if (found == D_PARSEGEN_LR_NONE)
         {
-            found = d_parsegen_ielr_internal_make(_ielr, target, _candidate);
+            found = d_parsegen_ielr_internal_make(_ielr,
+                                                  target,
+                                                  _candidate);
 
             if (found == D_PARSEGEN_LR_NONE)
             {
@@ -1202,17 +1402,20 @@ int d_parsegen_ielr_internal_process(
         else
         {
             struct dj_parsegen_termset* const la =
-                d_parsegen_ielr_internal_la(_ielr, found);
+                d_parsegen_ielr_internal_la(_ielr,
+                                            found);
             int changed = 0;
 
             for (uint32_t k = 0u; k < size; k++)
             {
-                changed |= d_parsegen_termset_unite(&la[k], &_candidate[k]);
+                changed |= d_parsegen_termset_unite(&la[k],
+                                                    &_candidate[k]);
             }
 
             // grown lookaheads change what its own transitions hand on
-            if ( changed &&
-                 (d_parsegen_ielr_internal_enqueue(_ielr, found) != 0) )
+            if ( (changed) &&
+                 (d_parsegen_ielr_internal_enqueue(_ielr,
+                                                   found) != 0) )
             {
                 return -1;
             }
@@ -1225,7 +1428,6 @@ int d_parsegen_ielr_internal_process(
     return 0;
 }
 
-
 /**
  * @brief Splits states: from one isocore per start, processes isocores in queue
  *        order until no lookahead grows.
@@ -1233,34 +1435,40 @@ int d_parsegen_ielr_internal_process(
  * @param[in,out] _ielr  the working state.
  * @return 0 on success; -1 on failure, reported.
  */
-static
-int d_parsegen_ielr_internal_phase3(
+static int
+d_parsegen_ielr_internal_phase3(
     struct dj_parsegen_internal_ielr* _ielr
 )
 {
-    struct dj_parsegen_lr_build* const           build = _ielr->build;
-    const struct dj_parsegen_lr_automaton* const a     = _ielr->lr0;
+    struct dj_parsegen_lr_build* const           build  = _ielr->build;
+    const struct dj_parsegen_lr_automaton* const a      = _ielr->lr0;
     uint32_t                                     widest = 1u;
 
+    // the widest kernel, for the candidate's sets
     for (uint32_t state = 0u; state < a->states; state++)
     {
-        const uint32_t size = d_parsegen_ielr_internal_kernel_size(a, state);
+        const uint32_t size = d_parsegen_ielr_internal_kernel_size(a,
+                                                                   state);
 
         widest = (size > widest) ? size : widest;
     }
 
     struct dj_parsegen_termset* const candidate =
         (struct dj_parsegen_termset*)d_parsegen_lr_internal_alloc(
-            build, widest, (uint32_t)sizeof(struct dj_parsegen_termset));
+            build,
+            widest,
+            (uint32_t)sizeof(struct dj_parsegen_termset));
 
     if (!candidate)
     {
         return -1;
     }
 
+    // a set per kernel item of the widest
     for (uint32_t k = 0u; k < widest; k++)
     {
-        if (d_parsegen_termset_alloc(&candidate[k], build->scratch,
+        if (d_parsegen_termset_alloc(&candidate[k],
+                                     build->scratch,
                                      build->g.terminals) != 0)
         {
             return -1;
@@ -1271,22 +1479,27 @@ int d_parsegen_ielr_internal_phase3(
     for (uint32_t k = 0u; k < build->g.start_count; k++)
     {
         d_parsegen_termset_clear(&candidate[0]);
-        (void)d_parsegen_termset_add(&candidate[0], D_PARSEGEN_LR_END);
+        (void)d_parsegen_termset_add(&candidate[0],
+                                     D_PARSEGEN_LR_END);
 
-        if (d_parsegen_ielr_internal_make(_ielr, a->start_state[k],
+        if (d_parsegen_ielr_internal_make(_ielr,
+                                          a->start_state[k],
                                           candidate) != k)
         {
             return -1;
         }
     }
 
+    // the queue until it empties: each isocore's transitions, processed
     for (uint32_t head = 0u; head < _ielr->queue.count; head++)
     {
         const uint32_t iso = ((const uint32_t*)_ielr->queue.data)[head];
 
         ((uint8_t*)_ielr->iso_queued.data)[iso] = 0u;
 
-        if (d_parsegen_ielr_internal_process(_ielr, iso, candidate) != 0)
+        if (d_parsegen_ielr_internal_process(_ielr,
+                                             iso,
+                                             candidate) != 0)
         {
             return -1;
         }
@@ -1295,16 +1508,14 @@ int d_parsegen_ielr_internal_phase3(
     return 0;
 }
 
-
-static
-int d_parsegen_ielr_internal_assemble(
+static int
+d_parsegen_ielr_internal_assemble(
     struct dj_parsegen_internal_ielr* _ielr,
     const uint32_t*                   _number,
     const uint32_t*                   _order,
     uint32_t                          _count,
     struct dj_parsegen_lr_automaton*  _split
 );
-
 
 /**
  * @brief Builds the split automaton from the isocores a breadth-first walk from
@@ -1314,41 +1525,53 @@ int d_parsegen_ielr_internal_assemble(
  * @param[out]    _split  receives the automaton, finished.
  * @return 0 on success; -1 when the arena refused.
  */
-static
-int d_parsegen_ielr_internal_phase4(
+static int
+d_parsegen_ielr_internal_phase4(
     struct dj_parsegen_internal_ielr* _ielr,
     struct dj_parsegen_lr_automaton*  _split
 )
 {
-    struct dj_parsegen_lr_build* const           build = _ielr->build;
-    const struct dj_parsegen_lr_automaton* const a     = _ielr->lr0;
-    const uint32_t  isos    = _ielr->iso_core.count;
-    const uint32_t* cores   = (const uint32_t*)_ielr->iso_core.data;
-    uint32_t* const number  = (uint32_t*)d_parsegen_lr_internal_alloc(
-                                  build, isos, 4u);
-    uint32_t* const order   = (uint32_t*)d_parsegen_lr_internal_alloc(
-                                  build, isos, 4u);
-    uint32_t        count   = 0u;
+    struct dj_parsegen_lr_build* const           build  = _ielr->build;
+    const struct dj_parsegen_lr_automaton* const a      = _ielr->lr0;
+    const uint32_t                               isos   = _ielr->iso_core.count;
+    const uint32_t*                              cores  =
+        (const uint32_t*)_ielr->iso_core.data;
+    uint32_t* const                              number =
+        (uint32_t*)d_parsegen_lr_internal_alloc(build,
+                                                isos,
+                                                4u);
+    uint32_t* const                              order  =
+        (uint32_t*)d_parsegen_lr_internal_alloc(build,
+                                                isos,
+                                                4u);
+    uint32_t                                     count  = 0u;
 
-    memset(_split, 0, sizeof(*_split));
+    memset(_split,
+           0,
+           sizeof(*_split));
 
-    if ( (!number) || (!order) )
+    if ( (!number) ||
+         (!order) )
     {
         return -1;
     }
 
-    memset(number, 0xFF, (size_t)isos * 4u);
+    memset(number,
+           0xFF,
+           (size_t)isos * 4u);
 
+    // the start isocores first
     for (uint32_t k = 0u; k < build->g.start_count; k++)
     {
         number[k]      = count;
         order[count++] = k;
     }
 
+    // breadth first from the starts: each isocore reached is numbered
     for (uint32_t at = 0u; at < count; at++)
     {
-        const uint32_t iso  = order[at];
-        const uint32_t core = cores[iso];
+        const uint32_t        iso   = order[at];
+        const uint32_t        core  = cores[iso];
         const uint32_t* const index = (const uint32_t*)a->trans_index.data;
 
         for (uint32_t tr = 0u; tr < index[core + 1u] - index[core]; tr++)
@@ -1356,6 +1579,7 @@ int d_parsegen_ielr_internal_phase4(
             const uint32_t to =
                 ((uint32_t* const*)_ielr->iso_trans.data)[iso][tr];
 
+            // an isocore not yet numbered takes the next number
             if (number[to] == D_PARSEGEN_LR_NONE)
             {
                 number[to]     = count;
@@ -1364,10 +1588,78 @@ int d_parsegen_ielr_internal_phase4(
         }
     }
 
-    return d_parsegen_ielr_internal_assemble(_ielr, number, order, count,
+    return d_parsegen_ielr_internal_assemble(_ielr,
+                                             number,
+                                             order,
+                                             count,
                                              _split);
 }
 
+/**
+ * @brief Gives the split automaton its vectors and arrays, each vector of
+ *        offsets begun with its 0.
+ *
+ * @param[in,out] _ielr   the working state.
+ * @param[in]     _count  how many states it will have.
+ * @param[out]    _split  receives the vectors and arrays.
+ * @return 0 on success; -1 when the arena refused.
+ */
+static int
+d_parsegen_ielr_internal_split_arrays(
+    struct dj_parsegen_internal_ielr* _ielr,
+    uint32_t                          _count,
+    struct dj_parsegen_lr_automaton*  _split
+)
+{
+    struct dj_parsegen_lr_build* const           build = _ielr->build;
+    const struct dj_parsegen_lr_automaton* const a     = _ielr->lr0;
+
+    if ( (d_parsegen_lr_internal_vec_init(build,
+                                          &_split->kernel_index,
+                                          4u,
+                                          _count + 1u) != 0)           ||
+         (d_parsegen_lr_internal_vec_init(build,
+                                          &_split->kernel,
+                                          4u,
+                                          a->kernel.count) != 0)       ||
+         (d_parsegen_lr_internal_vec_init(build,
+                                          &_split->trans_index,
+                                          4u,
+                                          _count + 1u) != 0)           ||
+         (d_parsegen_lr_internal_vec_init(build,
+                                          &_split->trans_symbol,
+                                          4u,
+                                          a->trans_symbol.count) != 0) ||
+         (d_parsegen_lr_internal_vec_init(build,
+                                          &_split->trans_target,
+                                          4u,
+                                          a->trans_symbol.count) != 0) ||
+         (!d_parsegen_lr_internal_vec_push(build,
+                                           &_split->kernel_index))     ||
+         (!d_parsegen_lr_internal_vec_push(build,
+                                           &_split->trans_index))      )
+    {
+        return -1;
+    }
+
+    _split->states      = _count;
+    _split->core        =
+        (uint32_t*)d_parsegen_lr_internal_alloc(build,
+                                                _count,
+                                                4u);
+    _split->start_state =
+        (uint32_t*)d_parsegen_lr_internal_alloc(build,
+                                                build->g.start_count,
+                                                4u);
+
+    if ( (!_split->core) ||
+         (!_split->start_state) )
+    {
+        return -1;
+    }
+
+    return 0;
+}
 
 /**
  * @brief Writes the split automaton: each reached isocore, in walk order, with
@@ -1380,8 +1672,8 @@ int d_parsegen_ielr_internal_phase4(
  * @param[out]    _split   receives the automaton, finished.
  * @return 0 on success; -1 when the arena refused.
  */
-static
-int d_parsegen_ielr_internal_assemble(
+static int
+d_parsegen_ielr_internal_assemble(
     struct dj_parsegen_internal_ielr* _ielr,
     const uint32_t*                   _number,
     const uint32_t*                   _order,
@@ -1389,40 +1681,25 @@ int d_parsegen_ielr_internal_assemble(
     struct dj_parsegen_lr_automaton*  _split
 )
 {
-    struct dj_parsegen_lr_build* const           build = _ielr->build;
-    const struct dj_parsegen_lr_automaton* const a     = _ielr->lr0;
-    const uint32_t* const cores  = (const uint32_t*)_ielr->iso_core.data;
-    const uint32_t* const kindex = (const uint32_t*)a->kernel_index.data;
-    const uint32_t* const tindex = (const uint32_t*)a->trans_index.data;
+    struct dj_parsegen_lr_build* const           build  = _ielr->build;
+    const struct dj_parsegen_lr_automaton* const a      = _ielr->lr0;
+    const uint32_t* const                        cores  =
+        (const uint32_t*)_ielr->iso_core.data;
+    const uint32_t* const                        kindex =
+        (const uint32_t*)a->kernel_index.data;
+    const uint32_t* const                        tindex =
+        (const uint32_t*)a->trans_index.data;
+    uint32_t* const* const                       trans  =
+        (uint32_t* const*)_ielr->iso_trans.data;
 
-    if ( (d_parsegen_lr_internal_vec_init(build, &_split->kernel_index, 4u,
-                                          _count + 1u) != 0)           ||
-         (d_parsegen_lr_internal_vec_init(build, &_split->kernel, 4u,
-                                          a->kernel.count) != 0)       ||
-         (d_parsegen_lr_internal_vec_init(build, &_split->trans_index, 4u,
-                                          _count + 1u) != 0)           ||
-         (d_parsegen_lr_internal_vec_init(build, &_split->trans_symbol, 4u,
-                                          a->trans_symbol.count) != 0) ||
-         (d_parsegen_lr_internal_vec_init(build, &_split->trans_target, 4u,
-                                          a->trans_symbol.count) != 0) ||
-         (!d_parsegen_lr_internal_vec_push(build, &_split->kernel_index)) ||
-         (!d_parsegen_lr_internal_vec_push(build, &_split->trans_index))  )
+    if (d_parsegen_ielr_internal_split_arrays(_ielr,
+                                              _count,
+                                              _split) != 0)
     {
         return -1;
     }
 
-    _split->states      = _count;
-    _split->core        = (uint32_t*)d_parsegen_lr_internal_alloc(
-                              build, _count, 4u);
-    _split->start_state = (uint32_t*)d_parsegen_lr_internal_alloc(
-                              build, build->g.start_count, 4u);
-
-    if ( (!_split->core) ||
-         (!_split->start_state) )
-    {
-        return -1;
-    }
-
+    // each isocore's state: its core's kernel, its lookaheads, its transitions
     for (uint32_t state = 0u; state < _count; state++)
     {
         const uint32_t iso  = _order[state];
@@ -1430,10 +1707,12 @@ int d_parsegen_ielr_internal_assemble(
 
         _split->core[state] = core;
 
+        // the core's kernel items
         for (uint32_t at = kindex[core]; at < kindex[core + 1u]; at++)
         {
             uint32_t* const item = (uint32_t*)
-                d_parsegen_lr_internal_vec_push(build, &_split->kernel);
+                d_parsegen_lr_internal_vec_push(build,
+                                                &_split->kernel);
 
             if (!item)
             {
@@ -1443,29 +1722,35 @@ int d_parsegen_ielr_internal_assemble(
             *item = ((const uint32_t*)a->kernel.data)[at];
         }
 
+        // each transition, to the isocore it was resolved to
         for (uint32_t tr = tindex[core]; tr < tindex[core + 1u]; tr++)
         {
             uint32_t* const sym = (uint32_t*)
-                d_parsegen_lr_internal_vec_push(build, &_split->trans_symbol);
+                d_parsegen_lr_internal_vec_push(build,
+                                                &_split->trans_symbol);
             uint32_t* const tgt = (uint32_t*)
-                d_parsegen_lr_internal_vec_push(build, &_split->trans_target);
+                d_parsegen_lr_internal_vec_push(build,
+                                                &_split->trans_target);
 
-            if ( (!sym) || (!tgt) )
+            if ( (!sym) ||
+                 (!tgt) )
             {
                 return -1;
             }
 
             *sym = ((const uint32_t*)a->trans_symbol.data)[tr];
-            *tgt = _number[((uint32_t* const*)_ielr->iso_trans.data)
-                           [iso][tr - tindex[core]]];
+            *tgt = _number[trans[iso][tr - tindex[core]]];
         }
 
         uint32_t* const kend = (uint32_t*)
-            d_parsegen_lr_internal_vec_push(build, &_split->kernel_index);
+            d_parsegen_lr_internal_vec_push(build,
+                                            &_split->kernel_index);
         uint32_t* const tend = (uint32_t*)
-            d_parsegen_lr_internal_vec_push(build, &_split->trans_index);
+            d_parsegen_lr_internal_vec_push(build,
+                                            &_split->trans_index);
 
-        if ( (!kend) || (!tend) )
+        if ( (!kend) ||
+             (!tend) )
         {
             return -1;
         }
@@ -1474,14 +1759,15 @@ int d_parsegen_ielr_internal_assemble(
         *tend = _split->trans_symbol.count;
     }
 
+    // the start states
     for (uint32_t k = 0u; k < build->g.start_count; k++)
     {
         _split->start_state[k] = _number[k];
     }
 
-    return d_parsegen_lr_internal_finish(build, _split);
+    return d_parsegen_lr_internal_finish(build,
+                                         _split);
 }
-
 
 /*
 d_parsegen_lr_internal_ielr
@@ -1492,59 +1778,83 @@ an annotation's contributions differ, and the split automaton renumbered in
 breadth-first order. The caps on states and annotations are checked as they are
 made.
 */
-int d_parsegen_lr_internal_ielr(
+int
+d_parsegen_lr_internal_ielr(
     struct dj_parsegen_lr_build*           _build,
     const struct dj_parsegen_lr_automaton* _lr0,
     const struct dj_parsegen_lr_lalr*      _lalr,
     struct dj_parsegen_lr_automaton*       _split
 )
 {
-    struct dj_parsegen_internal_ielr ielr;
+    struct dj_parsegen_internal_ielr ielr = {0};
 
-    memset(&ielr, 0, sizeof(ielr));
+    memset(&ielr,
+           0,
+           sizeof(ielr));
 
     ielr.build       = _build;
     ielr.lr0         = _lr0;
     ielr.lalr        = _lalr;
     ielr.head        = (struct dj_parsegen_internal_ielr_annotation**)
-                       d_parsegen_lr_internal_alloc(
-                           _build, _lr0->states, (uint32_t)sizeof(void*));
-    ielr.annotations = (uint32_t*)d_parsegen_lr_internal_alloc(
-                           _build, _lr0->states, 4u);
-    ielr.first_iso   = (uint32_t*)d_parsegen_lr_internal_alloc(
-                           _build, _lr0->states, 4u);
+                       d_parsegen_lr_internal_alloc(_build,
+                                                    _lr0->states,
+                                                    (uint32_t)sizeof(void*));
+    ielr.annotations = (uint32_t*)d_parsegen_lr_internal_alloc(_build,
+                                                               _lr0->states,
+                                                               4u);
+    ielr.first_iso   = (uint32_t*)d_parsegen_lr_internal_alloc(_build,
+                                                               _lr0->states,
+                                                               4u);
 
-    if ( (!ielr.head) || (!ielr.annotations) || (!ielr.first_iso)      ||
-         (d_parsegen_termset_alloc(&ielr.scratch, _build->scratch,
-                                   _build->g.terminals) != 0)           ||
-         (d_parsegen_lr_internal_vec_init(_build, &ielr.iso_core, 4u,
-                                          _lr0->states) != 0)           ||
-         (d_parsegen_lr_internal_vec_init(_build, &ielr.iso_la,
+    if ( (!ielr.head)                                         ||
+         (!ielr.annotations)                                  ||
+         (!ielr.first_iso)                                    ||
+         (d_parsegen_termset_alloc(&ielr.scratch,
+                                   _build->scratch,
+                                   _build->g.terminals) != 0) ||
+         (d_parsegen_lr_internal_vec_init(_build,
+                                          &ielr.iso_core,
+                                          4u,
+                                          _lr0->states) != 0) ||
+         (d_parsegen_lr_internal_vec_init(_build,
+                                          &ielr.iso_la,
                                           (uint32_t)sizeof(void*),
-                                          _lr0->states) != 0)           ||
-         (d_parsegen_lr_internal_vec_init(_build, &ielr.iso_trans,
+                                          _lr0->states) != 0) ||
+         (d_parsegen_lr_internal_vec_init(_build,
+                                          &ielr.iso_trans,
                                           (uint32_t)sizeof(void*),
-                                          _lr0->states) != 0)           ||
-         (d_parsegen_lr_internal_vec_init(_build, &ielr.iso_next, 4u,
-                                          _lr0->states) != 0)           ||
-         (d_parsegen_lr_internal_vec_init(_build, &ielr.iso_queued, 1u,
-                                          _lr0->states) != 0)           ||
-         (d_parsegen_lr_internal_vec_init(_build, &ielr.queue, 4u,
-                                          _lr0->states) != 0)           )
+                                          _lr0->states) != 0) ||
+         (d_parsegen_lr_internal_vec_init(_build,
+                                          &ielr.iso_next,
+                                          4u,
+                                          _lr0->states) != 0) ||
+         (d_parsegen_lr_internal_vec_init(_build,
+                                          &ielr.iso_queued,
+                                          1u,
+                                          _lr0->states) != 0) ||
+         (d_parsegen_lr_internal_vec_init(_build,
+                                          &ielr.queue,
+                                          4u,
+                                          _lr0->states) != 0) )
     {
         return -1;
     }
 
-    memset(ielr.first_iso, 0xFF, (size_t)_lr0->states * 4u);
+    memset(ielr.first_iso,
+           0xFF,
+           (size_t)_lr0->states * 4u);
 
-    if ( (d_parsegen_ielr_internal_phase1(&ielr) != 0)          ||
-         (d_parsegen_ielr_internal_phase2(&ielr) != 0)          ||
-         (d_parsegen_ielr_internal_phase3(&ielr) != 0)          ||
-         (d_parsegen_ielr_internal_phase4(&ielr, _split) != 0)  )
+    // the four phases in order
+    if ( (d_parsegen_ielr_internal_phase1(&ielr) != 0)  ||
+         (d_parsegen_ielr_internal_phase2(&ielr) != 0)  ||
+         (d_parsegen_ielr_internal_phase3(&ielr) != 0)  ||
+         (d_parsegen_ielr_internal_phase4(&ielr,
+                                          _split) != 0) )
     {
         return -1;
     }
 
+    // a state left merged at the cap is warned of
     if (ielr.capped)
     {
         (void)d_parse_diag_emit(

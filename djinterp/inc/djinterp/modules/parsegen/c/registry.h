@@ -29,11 +29,31 @@
 *
 *   Requires: parsegen/c/parsegen.h, parsegen/c/feature.h, parse/c/diagnostic.h.
 *
+* HOW TO USE
+* ----------
+*   Initialise a registry over a caller table (d_parsegen_registry_init) or one
+* it grows (d_parsegen_registry_init_heap), and register each stage with
+* d_parsegen_registry_add. Choose one by name with d_parsegen_registry_find, or
+* by what a grammar uses with d_parsegen_registry_select, which reports through
+* the sink why nothing fits; d_parsegen_stage_accepts asks one stage. Release a
+* heap registry with d_parsegen_registry_release.
+*
+* OPTIONS
+* -------
+*   None: a stage declares what it needs, rejects and provides, and selection
+* reads only that.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_PARSEGEN_REGISTRY_HEAP, with parse's heap, compiles the heap registry
+* (cfg_parsegen.h). The header declares only where the build has a 64-bit
+* integer (INT64_MAX).
+*
 *
 * path:      /inc/djinterp/modules/parsegen/c/registry.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -46,8 +66,8 @@ TABLE OF CONTENTS
     2.  The stage
          1.  dj_parsegen_stage
          2.  Stage flags
-              a. D_PARSEGEN_STAGE_DEFAULT
-              b. D_PARSEGEN_STAGE_EXPERIMENTAL
+              1.  D_PARSEGEN_STAGE_DEFAULT
+              2.  D_PARSEGEN_STAGE_EXPERIMENTAL
     3.  Acceptance
          1.  d_parsegen_stage_accepts
 2.  THE REGISTRY
@@ -55,7 +75,7 @@ TABLE OF CONTENTS
     1.  The table
          1.  dj_parsegen_registry
          2.  Registry flags
-              a. D_PARSEGEN_REGISTRY_OWNS_STAGES
+              1.  D_PARSEGEN_REGISTRY_OWNS_STAGES
     2.  Diagnostic codes
          1.  dj_parsegen_registry_diag
 3.  OPERATIONS
@@ -72,7 +92,7 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>                    // size_t, NULL
 // djinterp
-#include "../../parse/c/diagnostic.h" // the channel a failed query explains
+#include "../../parse/c/diagnostic.h"  // the channel a failed query explains
                                        // itself through
 #include "./feature.h"                 // dj_parsegen_features, and the
                                        // subsystem umbrella
@@ -127,24 +147,29 @@ enum dj_parsegen_stage_kind
 // must not.
 struct dj_parsegen_stage
 {
-    const char*         name;
-    const char*         summary;
-    uint32_t            kind;
+    const char*          name;
+    const char*          summary;
+    uint32_t             kind;
     dj_parsegen_features provides;
     dj_parsegen_features needs;
     dj_parsegen_features rejects;
-    const void*         table;
-    void*               ctx;
-    uint16_t            family;
-    uint16_t            flags;
+    const void*          table;
+    void*                ctx;
+    uint16_t             family;
+    uint16_t             flags;
 };
 
 // 1.2.2
+// Stage flags
+
+// 1.2.2.1
 // D_PARSEGEN_STAGE_DEFAULT
 //   constant: prefer this stage when several of its kind accept. Selection is
 // otherwise registration order, which makes a build's choice depend on link
 // order - this is how a build says which one it meant.
 #define D_PARSEGEN_STAGE_DEFAULT        0x0001u
+
+// 1.2.2.2
 // D_PARSEGEN_STAGE_EXPERIMENTAL
 //   constant: never selected automatically; usable only when named. A stage
 // can then be registered and exercised without becoming anyone's default.
@@ -153,6 +178,7 @@ struct dj_parsegen_stage
 
 // 1.3    Acceptance
 //------------------------------------------------------------------------------
+// 1.3.1
 /**
  * @brief Whether a stage can handle a grammar with a given capability profile.
  *
@@ -164,18 +190,22 @@ struct dj_parsegen_stage
  * @return 1 if the stage can handle it; 0 otherwise.
  */
 D_INLINE
-int d_parsegen_stage_accepts(
+int
+d_parsegen_stage_accepts(
     const struct dj_parsegen_stage* _stage,
     dj_parsegen_features            _features
 )
 {
+    // no stage accepts nothing
     if (!_stage)
     {
         return 0;
     }
 
-    return ( (!d_parsegen_features_any(_features, _stage->rejects)) &&
-             (d_parsegen_features_has(_features, _stage->needs)) )
+    return ( (!d_parsegen_features_any(_features,
+                                       _stage->rejects)) &&
+             (d_parsegen_features_has(_features,
+                                      _stage->needs)) )
            ? 1
            : 0;
 }
@@ -197,13 +227,16 @@ int d_parsegen_stage_accepts(
 struct dj_parsegen_registry
 {
     struct dj_parsegen_stage* stages;
-    uint32_t                 count;
-    uint32_t                 capacity;
-    uint8_t                  flags;
-    uint8_t                  reserved[3];
+    uint32_t                  count;
+    uint32_t                  capacity;
+    uint8_t                   flags;
+    uint8_t                   reserved[3];
 };
 
 // 2.1.2
+// Registry flags
+
+// 2.1.2.1
 // D_PARSEGEN_REGISTRY_OWNS_STAGES
 //   constant: the table was allocated by the registry and is freed by
 // d_parsegen_registry_release.
@@ -248,7 +281,8 @@ D_EXTERN_C_BEGIN
  *                        registry.
  * @param[in]  _capacity  how many stages _stages holds.
  */
-void d_parsegen_registry_init(
+void
+d_parsegen_registry_init(
     struct dj_parsegen_registry* _registry,
     struct dj_parsegen_stage*    _stages,
     uint32_t                     _capacity
@@ -263,7 +297,9 @@ void d_parsegen_registry_init(
  *                        defers the first allocation to the first registration.
  * @return 0 on success; -1 if _registry is NULL or the allocation was refused.
  */
-D_NODISCARD int d_parsegen_registry_init_heap(
+D_NODISCARD
+int
+d_parsegen_registry_init_heap(
     struct dj_parsegen_registry* _registry,
     uint32_t                     _capacity
 );
@@ -277,7 +313,8 @@ D_NODISCARD int d_parsegen_registry_init_heap(
  *
  * @param[in,out] _registry  the registry to release; ignored if NULL.
  */
-void d_parsegen_registry_release(
+void
+d_parsegen_registry_release(
     struct dj_parsegen_registry* _registry
 );
 
@@ -298,7 +335,9 @@ void d_parsegen_registry_release(
  * @return 0 on success; -1 on an invalid argument or when the table cannot
  *         grow.
  */
-D_NODISCARD int d_parsegen_registry_add(
+D_NODISCARD
+int
+d_parsegen_registry_add(
     struct dj_parsegen_registry*    _registry,
     const struct dj_parsegen_stage* _stage
 );
@@ -313,7 +352,8 @@ D_NODISCARD int d_parsegen_registry_add(
  * @return A pointer to the stage, or NULL when the index names none.
  */
 D_INLINE
-const struct dj_parsegen_stage* d_parsegen_registry_at(
+const struct dj_parsegen_stage*
+d_parsegen_registry_at(
     const struct dj_parsegen_registry* _registry,
     uint32_t                           _index
 )
@@ -336,10 +376,12 @@ const struct dj_parsegen_stage* d_parsegen_registry_at(
  * @param[in] _kind      the stage kind to count.
  * @return The count, which is 0 for a missing registry.
  */
-uint32_t d_parsegen_registry_count_of(
+uint32_t
+d_parsegen_registry_count_of(
     const struct dj_parsegen_registry* _registry,
     uint32_t                           _kind
 );
+
 /**
  * @brief Writes the names of every stage of one kind, separated by ", ".
  *
@@ -354,7 +396,8 @@ uint32_t d_parsegen_registry_count_of(
  * @return The number of characters the full listing would occupy, excluding the
  *         terminator.
  */
-size_t d_parsegen_registry_render(
+size_t
+d_parsegen_registry_render(
     const struct dj_parsegen_registry* _registry,
     uint32_t                           _kind,
     char*                              _out,
@@ -380,12 +423,14 @@ size_t d_parsegen_registry_render(
  * @param[in,out] _diag      the sink to explain a failure through; may be NULL.
  * @return The stage, or NULL when none matches.
  */
-const struct dj_parsegen_stage* d_parsegen_registry_find(
+const struct dj_parsegen_stage*
+d_parsegen_registry_find(
     const struct dj_parsegen_registry* _registry,
     uint32_t                           _kind,
     const char*                        _name,
     struct dj_parse_diag_sink*         _diag
 );
+
 /**
  * @brief The stage of one kind best suited to a capability profile.
  *
@@ -404,7 +449,8 @@ const struct dj_parsegen_stage* d_parsegen_registry_find(
  * @param[in,out] _diag      the sink to explain a failure through; may be NULL.
  * @return The selected stage, or NULL when none accepts.
  */
-const struct dj_parsegen_stage* d_parsegen_registry_select(
+const struct dj_parsegen_stage*
+d_parsegen_registry_select(
     const struct dj_parsegen_registry* _registry,
     uint32_t                           _kind,
     dj_parsegen_features               _features,

@@ -30,11 +30,29 @@
 *
 *   Requires: parsegen/c/registry.h, parsegen/c/grammar.h, memory/arena.h.
 *
+* HOW TO USE
+* ----------
+*   Point a stage's table at the operations table of its kind, and register it.
+* Run a stage through its invoker: d_parsegen_frontend_read,
+* d_parsegen_pass_apply, d_parsegen_family_plan or d_parsegen_backend_emit, each
+* of which checks the stage's kind and table before it calls.
+*
+* OPTIONS
+* -------
+*   A stage's own, as it defines them: a family's go through
+* d_parsegen_family_plan's options pointer, and a pass carries its own as its
+* table's context.
+*
+* CONFIGURATION
+* -------------
+*   None of its own. The header declares only where the build has a 64-bit
+* integer (INT64_MAX).
+*
 *
 * path:      /inc/djinterp/modules/parsegen/c/stage.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -61,12 +79,11 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>               // size_t
 // djinterp
-#include "../../parse/c/diagnostic.h" // the channel every stage reports through
+#include "../../parse/c/diagnostic.h"  // the channel every stage reports through
 #include "./grammar.h"            // what frontends make and passes rewrite
 #include "./registry.h"           // dj_parsegen_stage, which points here
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"
-                                  // uint32_t
+#include "../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
 
 // dj_arena
 //   struct: memory/arena.h's arena, which this header names only by pointer;
@@ -167,7 +184,7 @@ D_EXTERN_C_BEGIN
 
 // 2.1    Invocation
 //------------------------------------------------------------------------------
-//   Each checks the stage's kind and table and then calls it with the stage's
+//   each checks the stage's kind and table and then calls it with the stage's
 // own context. A missing table, an entry the table's size does not reach, or
 // a stage of another kind is reported, and the call returns -1.
 /**
@@ -183,7 +200,9 @@ D_EXTERN_C_BEGIN
  * @return What the frontend returns: 0 on success, -1 otherwise; -1 also when
  *         the stage cannot be called.
  */
-D_NODISCARD int d_parsegen_frontend_read(
+D_NODISCARD
+int
+d_parsegen_frontend_read(
     const struct dj_parsegen_stage* _stage,
     const char*                     _text,
     size_t                          _length,
@@ -191,6 +210,7 @@ D_NODISCARD int d_parsegen_frontend_read(
     struct dj_parsegen_grammar*     _grammar,
     struct dj_parse_diag_sink*      _diag
 );
+
 /**
  * @brief Rewrites a grammar through a pass stage.
  *
@@ -201,12 +221,15 @@ D_NODISCARD int d_parsegen_frontend_read(
  * @param[in,out] _diag   the sink; may be NULL.
  * @return What the pass returns; -1 also when the stage cannot be called.
  */
-D_NODISCARD int d_parsegen_pass_apply(
+D_NODISCARD
+int
+d_parsegen_pass_apply(
     const struct dj_parsegen_stage*   _stage,
     const struct dj_parsegen_grammar* _in,
     struct dj_parsegen_grammar*       _out,
     struct dj_parse_diag_sink*        _diag
 );
+
 /**
  * @brief Plans a grammar through a family stage.
  *
@@ -218,7 +241,9 @@ D_NODISCARD int d_parsegen_pass_apply(
  * @param[in,out] _diag     the sink; may be NULL.
  * @return What the family returns; -1 also when the stage cannot be called.
  */
-D_NODISCARD int d_parsegen_family_plan(
+D_NODISCARD
+int
+d_parsegen_family_plan(
     const struct dj_parsegen_stage*   _stage,
     const struct dj_parsegen_grammar* _grammar,
     const void*                       _options,
@@ -226,6 +251,7 @@ D_NODISCARD int d_parsegen_family_plan(
     const void**                      _plan,
     struct dj_parse_diag_sink*        _diag
 );
+
 /**
  * @brief Emits a plan through a backend stage.
  *
@@ -237,7 +263,9 @@ D_NODISCARD int d_parsegen_family_plan(
  * @param[in,out] _diag   the sink; may be NULL.
  * @return What the backend returns; -1 also when the stage cannot be called.
  */
-D_NODISCARD int d_parsegen_backend_emit(
+D_NODISCARD
+int
+d_parsegen_backend_emit(
     const struct dj_parsegen_stage* _stage,
     const void*                     _plan,
     struct dj_arena*                _arena,

@@ -8,14 +8,14 @@
 * path:      /src/djinterp/modules/parsegen/c/forest_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 #ifndef DJINTERP_C_PARSEGEN_FOREST_INTERNAL_H
 #define DJINTERP_C_PARSEGEN_FOREST_INTERNAL_H 1
 
-#include "../../../../../inc/djinterp/modules/parsegen/c/glr.h"
-
+// djinterp
+#include "../../../../../inc/djinterp/modules/parsegen/c/glr.h"  // the forest, the GLR parse
 
 #if defined(INT64_MAX)
 
@@ -34,7 +34,8 @@ D_EXTERN_C_BEGIN
  *                         ancestor left out.
  * @return 0 on success; -1 when the arena refused.
  */
-int d_parsegen_forest_internal_order(
+int
+d_parsegen_forest_internal_order(
     const struct dj_parsegen_forest* _forest,
     struct dj_arena*                 _arena,
     uint32_t**                       _order,
