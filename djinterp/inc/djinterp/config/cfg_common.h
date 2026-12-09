@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/config/cfg_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.18
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -181,16 +181,32 @@ TABLE OF CONTENTS
 //   internal: the literal 1's landing pads: 1 for the literal 1, 0 for the
 // other valid spellings, 0 and the empty value. Every other paste lands on
 // nothing.
+// D_INTERNAL_CFG_LIT1_1
+//   internal: the literal 1's landing pad for 1: 1.
 #define D_INTERNAL_CFG_LIT1_1             1
+
+// D_INTERNAL_CFG_LIT1_0
+//   internal: the literal 1's landing pad for 0: 0.
 #define D_INTERNAL_CFG_LIT1_0             0
+
+// D_INTERNAL_CFG_LIT1_
+//   internal: the literal 1's landing pad for the empty value: 0.
 #define D_INTERNAL_CFG_LIT1_              0
 
 // D_INTERNAL_CFG_LIT0_<V>
 //   internal: the literal 0's landing pads: 1 for the literal 0 and for the
 // empty value, which spells it, 0 for the literal 1. Every other paste lands
 // on nothing.
+// D_INTERNAL_CFG_LIT0_0
+//   internal: the literal 0's landing pad for 0: 1.
 #define D_INTERNAL_CFG_LIT0_0             1
+
+// D_INTERNAL_CFG_LIT0_
+//   internal: the literal 0's landing pad for the empty value: 1.
 #define D_INTERNAL_CFG_LIT0_              1
+
+// D_INTERNAL_CFG_LIT0_1
+//   internal: the literal 0's landing pad for 1: 0.
 #define D_INTERNAL_CFG_LIT0_1             0
 
 // D_CFG_IS_LITERAL_1
@@ -230,25 +246,84 @@ TABLE OF CONTENTS
 // and 64 - every value an enumerated knob in the tree takes. A family that
 // needs another value adds its pad here. The empty value lands too, reading as
 // 0, as it does for a boolean knob.
+// D_INTERNAL_CFG_INT_
+//   internal: the integer landing pad for the empty value, which reads as 0: 1.
 #define D_INTERNAL_CFG_INT_               1
+
+// D_INTERNAL_CFG_INT_0
+//   internal: the integer landing pad for 0: 1.
 #define D_INTERNAL_CFG_INT_0              1
+
+// D_INTERNAL_CFG_INT_1
+//   internal: the integer landing pad for 1: 1.
 #define D_INTERNAL_CFG_INT_1              1
+
+// D_INTERNAL_CFG_INT_2
+//   internal: the integer landing pad for 2: 1.
 #define D_INTERNAL_CFG_INT_2              1
+
+// D_INTERNAL_CFG_INT_3
+//   internal: the integer landing pad for 3: 1.
 #define D_INTERNAL_CFG_INT_3              1
+
+// D_INTERNAL_CFG_INT_4
+//   internal: the integer landing pad for 4: 1.
 #define D_INTERNAL_CFG_INT_4              1
+
+// D_INTERNAL_CFG_INT_5
+//   internal: the integer landing pad for 5: 1.
 #define D_INTERNAL_CFG_INT_5              1
+
+// D_INTERNAL_CFG_INT_6
+//   internal: the integer landing pad for 6: 1.
 #define D_INTERNAL_CFG_INT_6              1
+
+// D_INTERNAL_CFG_INT_7
+//   internal: the integer landing pad for 7: 1.
 #define D_INTERNAL_CFG_INT_7              1
+
+// D_INTERNAL_CFG_INT_8
+//   internal: the integer landing pad for 8: 1.
 #define D_INTERNAL_CFG_INT_8              1
+
+// D_INTERNAL_CFG_INT_9
+//   internal: the integer landing pad for 9: 1.
 #define D_INTERNAL_CFG_INT_9              1
+
+// D_INTERNAL_CFG_INT_10
+//   internal: the integer landing pad for 10: 1.
 #define D_INTERNAL_CFG_INT_10             1
+
+// D_INTERNAL_CFG_INT_11
+//   internal: the integer landing pad for 11: 1.
 #define D_INTERNAL_CFG_INT_11             1
+
+// D_INTERNAL_CFG_INT_12
+//   internal: the integer landing pad for 12: 1.
 #define D_INTERNAL_CFG_INT_12             1
+
+// D_INTERNAL_CFG_INT_13
+//   internal: the integer landing pad for 13: 1.
 #define D_INTERNAL_CFG_INT_13             1
+
+// D_INTERNAL_CFG_INT_14
+//   internal: the integer landing pad for 14: 1.
 #define D_INTERNAL_CFG_INT_14             1
+
+// D_INTERNAL_CFG_INT_15
+//   internal: the integer landing pad for 15: 1.
 #define D_INTERNAL_CFG_INT_15             1
+
+// D_INTERNAL_CFG_INT_16
+//   internal: the integer landing pad for 16: 1.
 #define D_INTERNAL_CFG_INT_16             1
+
+// D_INTERNAL_CFG_INT_32
+//   internal: the integer landing pad for 32: 1.
 #define D_INTERNAL_CFG_INT_32             1
+
+// D_INTERNAL_CFG_INT_64
+//   internal: the integer landing pad for 64: 1.
 #define D_INTERNAL_CFG_INT_64             1
 
 // D_INTERNAL_CFG_INT_PADDED
@@ -294,6 +369,9 @@ TABLE OF CONTENTS
 #  define D_CFG_CUSTOM_HEADER D_CFG_USER_HEADER
 #endif
 
+// D_CFG_CUSTOM_HEADER
+//   brief: where neither the user nor D_CFG_USER_HEADER has set it,
+// cfg_custom.h, else cfg_user.h, if __has_include finds one.
 #ifndef D_CFG_CUSTOM_HEADER
 #  if defined(__has_include)
 #    if __has_include("cfg_custom.h")
@@ -372,7 +450,6 @@ TABLE OF CONTENTS
 // D_CFG_TESTING_HEADER
 //   brief: the testing preset to apply, as a quoted name; "cfg_testing.h"
 // unless pre-defined to point at another. Read only in testing mode.
-
 // D_INTERNAL_CFG_APPLYING_TESTING_PRESET
 //   internal: 1 while the preset is being included from here, and undefined
 // everywhere else.
