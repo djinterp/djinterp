@@ -16,14 +16,24 @@
 // std
 #include <stdlib.h>  // free
 #include <string.h>  // memcmp, memset, strcmp, strlen
+// djinterp
+#include "../../../../inc/djinterp/c/text/text_region.h"  // d_text_region_write
+#include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_EXPECT
 
 
-/*
-d_tests_text_region_gives
-  Writes a region of `_name` over `_text`, both read by strlen, and says
-whether it is `_expected`, with its length and terminator.
-*/
-static bool
+/**
+ * @brief Writes a region over a text and says whether it is as expected.
+ *
+ * @param[in] _name      the region's name.
+ * @param[in] _text      the text.
+ * @param[in] _expected  the region expected.
+ * @return true when it is.
+ *
+ * Both are read by strlen; the length and the terminator are checked with the
+ * bytes.
+ */
+static
+bool
 d_tests_text_region_gives(
     const char* _name,
     const char* _text,
@@ -31,12 +41,16 @@ d_tests_text_region_gives(
 )
 {
     size_t      length = 99u;
-    char* const out    = d_text_region_write(_name, strlen(_name),
-                                             _text, strlen(_text),
+    char* const out    = d_text_region_write(_name,
+                                             strlen(_name),
+                                             _text,
+                                             strlen(_text),
                                              &length);
-    const bool  same   = ( (out != NULL)                         &&
-                           (length == strlen(_expected))         &&
-                           (memcmp(out, _expected, length) == 0) &&
+    const bool  same   = ( (out != NULL)                 &&
+                           (length == strlen(_expected)) &&
+                           (memcmp(out,
+                                   _expected,
+                                   length) == 0)         &&
                            (out[length] == '\0') );
 
     free(out);
@@ -44,19 +58,23 @@ d_tests_text_region_gives(
     return same;
 }
 
-/*
-d_tests_text_region_name_is
-  Whether d_text_region_name_ok gives `_ok` for `_name`, read by strlen.
-*/
-static bool
+/**
+ * @brief Whether d_text_region_name_ok gives `_ok` for `_name`, read by strlen.
+ *
+ * @param[in] _name  the name.
+ * @param[in] _ok    the answer expected.
+ * @return true when it does.
+ */
+static
+bool
 d_tests_text_region_name_is(
     const char* _name,
     bool        _ok
 )
 {
-    return d_text_region_name_ok(_name, strlen(_name)) == _ok;
+    return d_text_region_name_ok(_name,
+                                 strlen(_name)) == _ok;
 }
-
 
 /*
 d_tests_text_region_names
@@ -69,14 +87,22 @@ d_tests_text_region_names
 bool
 d_tests_text_region_names(void)
 {
-    D_TEST_EXPECT(d_tests_text_region_name_is("a", true));
-    D_TEST_EXPECT(d_tests_text_region_name_is("api", true));
-    D_TEST_EXPECT(d_tests_text_region_name_is("gen-2", true));
-    D_TEST_EXPECT(d_tests_text_region_name_is("a-b-c", true));
-    D_TEST_EXPECT(d_tests_text_region_name_is("x.y_z:w", true));
-    D_TEST_EXPECT(d_tests_text_region_name_is("-a", true));
-    D_TEST_EXPECT(d_tests_text_region_name_is("caf\xc3\xa9", true));
-    D_TEST_EXPECT(d_text_region_name_ok("api docs", 3u));
+    D_TEST_EXPECT(d_tests_text_region_name_is("a",
+                                              true));
+    D_TEST_EXPECT(d_tests_text_region_name_is("api",
+                                              true));
+    D_TEST_EXPECT(d_tests_text_region_name_is("gen-2",
+                                              true));
+    D_TEST_EXPECT(d_tests_text_region_name_is("a-b-c",
+                                              true));
+    D_TEST_EXPECT(d_tests_text_region_name_is("x.y_z:w",
+                                              true));
+    D_TEST_EXPECT(d_tests_text_region_name_is("-a",
+                                              true));
+    D_TEST_EXPECT(d_tests_text_region_name_is("caf\xc3\xa9",
+                                              true));
+    D_TEST_EXPECT(d_text_region_name_ok("api docs",
+                                        3u));
 
     return true;
 }
@@ -93,17 +119,28 @@ d_tests_text_region_refusals
 bool
 d_tests_text_region_refusals(void)
 {
-    D_TEST_EXPECT(!d_text_region_name_ok(NULL, 3u));
-    D_TEST_EXPECT(!d_text_region_name_ok("api", 0u));
-    D_TEST_EXPECT(d_tests_text_region_name_is("", false));
-    D_TEST_EXPECT(d_tests_text_region_name_is("a b", false));
-    D_TEST_EXPECT(d_tests_text_region_name_is("a\tb", false));
-    D_TEST_EXPECT(d_tests_text_region_name_is("a\rb", false));
-    D_TEST_EXPECT(d_tests_text_region_name_is("a\nb", false));
-    D_TEST_EXPECT(d_tests_text_region_name_is("a>b", false));
-    D_TEST_EXPECT(!d_text_region_name_ok("a\0b", 3u));
-    D_TEST_EXPECT(d_tests_text_region_name_is("a--b", false));
-    D_TEST_EXPECT(d_tests_text_region_name_is("a-", false));
+    D_TEST_EXPECT(!d_text_region_name_ok(NULL,
+                                         3u));
+    D_TEST_EXPECT(!d_text_region_name_ok("api",
+                                         0u));
+    D_TEST_EXPECT(d_tests_text_region_name_is("",
+                                              false));
+    D_TEST_EXPECT(d_tests_text_region_name_is("a b",
+                                              false));
+    D_TEST_EXPECT(d_tests_text_region_name_is("a\tb",
+                                              false));
+    D_TEST_EXPECT(d_tests_text_region_name_is("a\rb",
+                                              false));
+    D_TEST_EXPECT(d_tests_text_region_name_is("a\nb",
+                                              false));
+    D_TEST_EXPECT(d_tests_text_region_name_is("a>b",
+                                              false));
+    D_TEST_EXPECT(!d_text_region_name_ok("a\0b",
+                                         3u));
+    D_TEST_EXPECT(d_tests_text_region_name_is("a--b",
+                                              false));
+    D_TEST_EXPECT(d_tests_text_region_name_is("a-",
+                                              false));
 
     return true;
 }
@@ -121,15 +158,27 @@ d_tests_text_region_markers(void)
 {
     char out[64];
 
-    memset(out, 'x', sizeof(out));
-    D_TEST_EXPECT(d_text_region_begin("gen", 3u, out, sizeof(out)) ==
+    memset(out,
+           'x',
+           sizeof(out));
+    D_TEST_EXPECT(d_text_region_begin("gen",
+                                      3u,
+                                      out,
+                                      sizeof(out)) ==
                   strlen("<!-- dawk:begin gen -->\n"));
-    D_TEST_EXPECT(strcmp(out, "<!-- dawk:begin gen -->\n") == 0);
+    D_TEST_EXPECT(strcmp(out,
+                         "<!-- dawk:begin gen -->\n") == 0);
 
-    memset(out, 'x', sizeof(out));
-    D_TEST_EXPECT(d_text_region_end("gen", 3u, out, sizeof(out)) ==
+    memset(out,
+           'x',
+           sizeof(out));
+    D_TEST_EXPECT(d_text_region_end("gen",
+                                    3u,
+                                    out,
+                                    sizeof(out)) ==
                   strlen("<!-- dawk:end gen -->\n"));
-    D_TEST_EXPECT(strcmp(out, "<!-- dawk:end gen -->\n") == 0);
+    D_TEST_EXPECT(strcmp(out,
+                         "<!-- dawk:end gen -->\n") == 0);
 
     return true;
 }
@@ -149,20 +198,44 @@ d_tests_text_region_marker_room(void)
     const size_t n = strlen("<!-- dawk:begin gen -->\n");
     char         out[64];
 
-    D_TEST_EXPECT(d_text_region_begin("gen", 3u, NULL, 0u) == n);
-    D_TEST_EXPECT(d_text_region_end("gen", 3u, NULL, 0u) ==
+    D_TEST_EXPECT(d_text_region_begin("gen",
+                                      3u,
+                                      NULL,
+                                      0u) == n);
+    D_TEST_EXPECT(d_text_region_end("gen",
+                                    3u,
+                                    NULL,
+                                    0u) ==
                   strlen("<!-- dawk:end gen -->\n"));
 
-    memset(out, 'x', sizeof(out));
-    D_TEST_EXPECT(d_text_region_begin("gen", 3u, out, n) == n);
+    memset(out,
+           'x',
+           sizeof(out));
+    D_TEST_EXPECT(d_text_region_begin("gen",
+                                      3u,
+                                      out,
+                                      n) == n);
     D_TEST_EXPECT(out[0] == 'x');
-    D_TEST_EXPECT(d_text_region_begin("gen", 3u, out, n + 1u) == n);
-    D_TEST_EXPECT( (memcmp(out, "<!-- dawk:begin gen -->\n", n) == 0) &&
+    D_TEST_EXPECT(d_text_region_begin("gen",
+                                      3u,
+                                      out,
+                                      n + 1u) == n);
+    D_TEST_EXPECT( (memcmp(out,
+                           "<!-- dawk:begin gen -->\n",
+                           n) == 0) &&
                    (out[n] == '\0') );
 
-    memset(out, 'x', sizeof(out));
-    D_TEST_EXPECT(d_text_region_begin("a-", 2u, out, sizeof(out)) == 0u);
-    D_TEST_EXPECT(d_text_region_end("a b", 3u, out, sizeof(out)) == 0u);
+    memset(out,
+           'x',
+           sizeof(out));
+    D_TEST_EXPECT(d_text_region_begin("a-",
+                                      2u,
+                                      out,
+                                      sizeof(out)) == 0u);
+    D_TEST_EXPECT(d_text_region_end("a b",
+                                    3u,
+                                    out,
+                                    sizeof(out)) == 0u);
     D_TEST_EXPECT(out[0] == 'x');
 
     return true;
@@ -183,26 +256,36 @@ d_tests_text_region_write(void)
     size_t length = 99u;
     char*  out    = NULL;
 
-    D_TEST_EXPECT(d_tests_text_region_gives("gen", "a\nb",
-                                            "<!-- dawk:begin gen -->\n"
-                                            "a\nb\n"
-                                            "<!-- dawk:end gen -->\n"));
-    D_TEST_EXPECT(d_tests_text_region_gives("gen", "a\nb\n",
-                                            "<!-- dawk:begin gen -->\n"
-                                            "a\nb\n"
-                                            "<!-- dawk:end gen -->\n"));
-    D_TEST_EXPECT(d_tests_text_region_gives("gen", "a\r\n",
-                                            "<!-- dawk:begin gen -->\n"
-                                            "a\r\n"
-                                            "<!-- dawk:end gen -->\n"));
-    D_TEST_EXPECT(d_tests_text_region_gives("gen", "",
-                                            "<!-- dawk:begin gen -->\n"
-                                            "<!-- dawk:end gen -->\n"));
+    D_TEST_EXPECT(d_tests_text_region_gives(
+                      "gen",
+                      "a\nb",
+                      "<!-- dawk:begin gen -->\n" "a\nb\n"
+                      "<!-- dawk:end gen -->\n"));
+    D_TEST_EXPECT(d_tests_text_region_gives(
+                      "gen",
+                      "a\nb\n",
+                      "<!-- dawk:begin gen -->\n" "a\nb\n"
+                      "<!-- dawk:end gen -->\n"));
+    D_TEST_EXPECT(d_tests_text_region_gives(
+                      "gen",
+                      "a\r\n",
+                      "<!-- dawk:begin gen -->\n" "a\r\n"
+                      "<!-- dawk:end gen -->\n"));
+    D_TEST_EXPECT(d_tests_text_region_gives(
+                      "gen",
+                      "",
+                      "<!-- dawk:begin gen -->\n" "<!-- dawk:end gen -->\n"));
 
-    out = d_text_region_write("api docs", 3u, NULL, 0u, &length);
+    out = d_text_region_write("api docs",
+                              3u,
+                              NULL,
+                              0u,
+                              &length);
     D_TEST_EXPECT( (out != NULL) &&
-                   (strcmp(out, "<!-- dawk:begin api -->\n"
-                                "<!-- dawk:end api -->\n") == 0) &&
+                   (strcmp(
+                        out,
+                        "<!-- dawk:begin api -->\n"
+                        "<!-- dawk:end api -->\n") == 0) &&
                    (length == strlen(out)) );
     free(out);
 
@@ -222,14 +305,24 @@ d_tests_text_region_write_refused(void)
 {
     size_t length = 99u;
 
-    D_TEST_EXPECT(d_text_region_write("two words", 9u, "x", 1u,
+    D_TEST_EXPECT(d_text_region_write("two words",
+                                      9u,
+                                      "x",
+                                      1u,
                                       &length) == NULL);
     D_TEST_EXPECT(length == 0u);
     length = 99u;
-    D_TEST_EXPECT(d_text_region_write("gen", 3u, NULL, 1u,
+    D_TEST_EXPECT(d_text_region_write("gen",
+                                      3u,
+                                      NULL,
+                                      1u,
                                       &length) == NULL);
     D_TEST_EXPECT(length == 0u);
-    D_TEST_EXPECT(d_text_region_write("gen-", 4u, "x", 1u, NULL) == NULL);
+    D_TEST_EXPECT(d_text_region_write("gen-",
+                                      4u,
+                                      "x",
+                                      1u,
+                                      NULL) == NULL);
 
     return true;
 }

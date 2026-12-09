@@ -44,18 +44,57 @@ D_EXTERN_C_BEGIN
 
 // 1.1    Names
 //------------------------------------------------------------------------------
-bool d_tests_text_region_names(void);
-bool d_tests_text_region_refusals(void);
+/**
+ * @brief Tests names the rule takes.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_text_region_names(void);
+
+/**
+ * @brief Tests names the rule refuses, one for each thing it refuses.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_text_region_refusals(void);
 
 // 1.2    Markers
 //------------------------------------------------------------------------------
-bool d_tests_text_region_markers(void);
-bool d_tests_text_region_marker_room(void);
+/**
+ * @brief Tests the two markers.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_text_region_markers(void);
+
+/**
+ * @brief Tests markers and the room given for them.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_text_region_marker_room(void);
 
 // 1.3    Regions
 //------------------------------------------------------------------------------
-bool d_tests_text_region_write(void);
-bool d_tests_text_region_write_refused(void);
+/**
+ * @brief Tests whole regions.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_text_region_write(void);
+
+/**
+ * @brief Tests regions refused.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_text_region_write_refused(void);
 
 
 //==============================================================================
@@ -131,8 +170,11 @@ static const struct dj_test_module_spec d_tests_text_region_module =
         sizeof(d_tests_text_region_blocks[0])
 };
 
-// d_tests_text_region_spec
-//   function: the suite's provider.
+/**
+ * @brief The suite's provider: the module spec DTest's runner reads.
+ *
+ * @return the module spec.
+ */
 D_STATIC_INLINE
 const struct dj_test_module_spec*
 d_tests_text_region_spec(void)
