@@ -26,8 +26,8 @@ TABLE OF CONTENTS
     1.  Parameter codes
 */
 
-#ifndef DJINTERP_C_NET_FTP_FTP_SECURITY_H
-#define DJINTERP_C_NET_FTP_FTP_SECURITY_H 1
+#ifndef DJINTERP_C_NET_FTP_SECURITY_H
+#define DJINTERP_C_NET_FTP_SECURITY_H 1
 
 // std
 // djinterp
@@ -89,4 +89,4 @@ d_ftp_protection_from_code(
 D_EXTERN_C_END
 
 
-#endif  // DJINTERP_C_NET_FTP_FTP_SECURITY_H
+#endif  // DJINTERP_C_NET_FTP_SECURITY_H

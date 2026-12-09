@@ -17,9 +17,10 @@ TABLE OF CONTENTS
 =================
 1.  SECTIONS
     --------
-    1.  d_tests_ftps
-    2.  d_tests_ftps_loopback
-    3.  d_tests_ftps_interop
+    1.  Entry points
+         1.  d_tests_ftps
+         2.  d_tests_ftps_loopback
+         3.  d_tests_ftps_interop
 */
 
 #ifndef DJINTERP_NET_FTPS_FTPS_TESTS_H
@@ -38,7 +39,10 @@ D_EXTERN_C_BEGIN
 // 1.  SECTIONS
 //==============================================================================
 
-// 1.1
+
+// 1.1    Entry points
+//------------------------------------------------------------------------------
+// 1.1.1
 // d_tests_ftps
 //   function: the suite's section (ftps_tests.c). Opens module ftps; runs,
 // as block adapter, the TLS layer under the FTP client's helpers over a
@@ -49,7 +53,7 @@ d_tests_ftps(
     struct dj_test_suite* _suite
 );
 
-// 1.2
+// 1.1.2
 // d_tests_ftps_loopback
 //   function: block loopback (ftps_tests_loopback.c): the FTPS client over
 // loopback sockets, secured through the TLS kernel with the toy engine,
@@ -60,7 +64,7 @@ d_tests_ftps_loopback(
     struct dj_test_suite* _suite
 );
 
-// 1.3
+// 1.1.3
 // d_tests_ftps_interop
 //   function: block interop (ftps_tests_interop.c): the FTP client, plain,
 // and the FTPS client against a real server named by FTP_TEST_PORT and its

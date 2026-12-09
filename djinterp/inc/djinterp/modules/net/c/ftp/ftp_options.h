@@ -25,8 +25,8 @@ TABLE OF CONTENTS
     1.  Defaults
 */
 
-#ifndef DJINTERP_C_NET_FTP_FTP_OPTIONS_H
-#define DJINTERP_C_NET_FTP_FTP_OPTIONS_H 1
+#ifndef DJINTERP_C_NET_FTP_OPTIONS_H
+#define DJINTERP_C_NET_FTP_OPTIONS_H 1
 
 // djinterp
 #include "../../../../c/djinterp.h" // framework root
@@ -101,4 +101,4 @@ d_ftp_options_init(
 D_EXTERN_C_END
 
 
-#endif  // DJINTERP_C_NET_FTP_FTP_OPTIONS_H
+#endif  // DJINTERP_C_NET_FTP_OPTIONS_H

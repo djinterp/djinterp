@@ -51,8 +51,8 @@ TABLE OF CONTENTS
          3.  suppress_sigpipe
 */
 
-#ifndef DJINTERP_NET_TCP_TCP_HPP
-#define DJINTERP_NET_TCP_TCP_HPP 1
+#ifndef DJINTERP_NET_TCP_HPP
+#define DJINTERP_NET_TCP_HPP 1
 
 // std
 #include <cstddef>  // std::size_t
@@ -666,4 +666,4 @@ NS_END  // net
 NS_END  // djinterp
 
 
-#endif  // DJINTERP_NET_TCP_TCP_HPP
+#endif  // DJINTERP_NET_TCP_HPP

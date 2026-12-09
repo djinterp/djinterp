@@ -10,11 +10,11 @@
 * path:      /inc/djinterp/modules/net/c/smtp/smtp.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.13
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
-#ifndef DJINTERP_C_NET_SMTP_SMTP_H
-#define DJINTERP_C_NET_SMTP_SMTP_H 1
+#ifndef DJINTERP_C_NET_SMTP_H
+#define DJINTERP_C_NET_SMTP_H 1
 
 // djinterp
 #include "../../../../c/djinterp.h"        // framework root
@@ -25,4 +25,4 @@
 #include "./smtp_server.h"                // server sessions
 
 
-#endif  // DJINTERP_C_NET_SMTP_SMTP_H
+#endif  // DJINTERP_C_NET_SMTP_H

@@ -45,8 +45,8 @@ TABLE OF CONTENTS
     2.  Operations
 */
 
-#ifndef DJINTERP_C_NET_NET_MEMORY_H
-#define DJINTERP_C_NET_NET_MEMORY_H 1
+#ifndef DJINTERP_C_NET_MEMORY_H
+#define DJINTERP_C_NET_MEMORY_H 1
 
 // std
 #include <stddef.h>  // size_t
@@ -240,4 +240,4 @@ d_net_memory_init(
 D_EXTERN_C_END
 
 
-#endif  // DJINTERP_C_NET_NET_MEMORY_H
+#endif  // DJINTERP_C_NET_MEMORY_H

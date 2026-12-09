@@ -33,8 +33,8 @@ TABLE OF CONTENTS
     2.  Sizes
 */
 
-#ifndef DJINTERP_C_NET_FTP_FTP_FACT_H
-#define DJINTERP_C_NET_FTP_FTP_FACT_H 1
+#ifndef DJINTERP_C_NET_FTP_FACT_H
+#define DJINTERP_C_NET_FTP_FACT_H 1
 
 // std
 #include <stddef.h>  // size_t
@@ -205,4 +205,4 @@ D_EXTERN_C_END
     #error "ftp_fact.h: no 64-bit integer type (D_INTERNAL_NET_HAS_INT64)"
 #endif  // D_INTERNAL_NET_HAS_INT64
 
-#endif  // DJINTERP_C_NET_FTP_FTP_FACT_H
+#endif  // DJINTERP_C_NET_FTP_FACT_H

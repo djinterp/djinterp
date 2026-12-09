@@ -92,6 +92,7 @@ D_NAMESPACE(D_KEYWORD_CLAUDE)
 // 0.  CONSTANTS
 //==============================================================================
 
+
 // api_base_url
 //   constant: default Anthropic API origin.
 D_CONSTEXPR const char* const api_base_url    = "https://api.anthropic.com";
@@ -131,6 +132,7 @@ D_CONSTEXPR const char* const default_model   = model::opus;
 //==============================================================================
 // 1.  MINIMAL JSON WRITER + STRING READER
 //==============================================================================
+
 
 NS_INTERNAL
 
@@ -706,6 +708,7 @@ NS_END  // internal
 // 2.  MESSAGES: ROLE, MESSAGE, REQUEST, RESPONSE
 //==============================================================================
 
+
 // role_type
 //   enum: the author of a message in a conversation. (The type is named
 // role_type so that message may carry a natural `role` member without the name
@@ -1067,6 +1070,7 @@ struct message_response
 // 3.  SERVER-SENT-EVENTS PARSER
 //==============================================================================
 
+
 // sse_parser
 //   class: an incremental parser for the text/event-stream framing the
 // streaming Messages API emits. Bytes are handed in via feed() as they arrive;
@@ -1265,6 +1269,7 @@ private:
 //==============================================================================
 // 4.  CLIENT + CONVENIENCE
 //==============================================================================
+
 
 // client
 //   class: a configured entry point to the Messages API. Holds the API key and

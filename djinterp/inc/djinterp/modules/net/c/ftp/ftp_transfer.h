@@ -39,8 +39,8 @@ TABLE OF CONTENTS
     1.  Line-ending conversion
 */
 
-#ifndef DJINTERP_C_NET_FTP_FTP_TRANSFER_H
-#define DJINTERP_C_NET_FTP_FTP_TRANSFER_H 1
+#ifndef DJINTERP_C_NET_FTP_TRANSFER_H
+#define DJINTERP_C_NET_FTP_TRANSFER_H 1
 
 // std
 #include <stddef.h>  // size_t
@@ -281,4 +281,4 @@ d_ftp_ascii_finish(
 D_EXTERN_C_END
 
 
-#endif  // DJINTERP_C_NET_FTP_FTP_TRANSFER_H
+#endif  // DJINTERP_C_NET_FTP_TRANSFER_H

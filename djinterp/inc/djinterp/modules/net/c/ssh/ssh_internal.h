@@ -31,8 +31,8 @@ TABLE OF CONTENTS
     5.  Engines
 */
 
-#ifndef DJINTERP_C_NET_SSH_SSH_INTERNAL_H
-#define DJINTERP_C_NET_SSH_SSH_INTERNAL_H 1
+#ifndef DJINTERP_C_NET_SSH_INTERNAL_H
+#define DJINTERP_C_NET_SSH_INTERNAL_H 1
 
 // std
 #include <stdbool.h>  // bool
@@ -224,4 +224,4 @@ d_ssh_internal_libssh2_shutdown(void);
 D_EXTERN_C_END
 
 
-#endif  // DJINTERP_C_NET_SSH_SSH_INTERNAL_H
+#endif  // DJINTERP_C_NET_SSH_INTERNAL_H

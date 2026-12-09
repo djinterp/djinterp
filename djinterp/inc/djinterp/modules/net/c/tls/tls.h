@@ -151,8 +151,8 @@ TABLE OF CONTENTS
     5.  Sessions as connections
 */
 
-#ifndef DJINTERP_C_NET_TLS_TLS_H
-#define DJINTERP_C_NET_TLS_TLS_H 1
+#ifndef DJINTERP_C_NET_TLS_H
+#define DJINTERP_C_NET_TLS_H 1
 
 // std
 #include <stddef.h>                        // size_t
@@ -1532,7 +1532,7 @@ struct dj_tls_engine
 
 
 //==============================================================================
-// 10. CONTEXTS AND SESSIONS
+// 10.  CONTEXTS AND SESSIONS
 //==============================================================================
 // A context is a configuration made live in an engine: trust loaded, keys
 // parsed, the plan fixed. A session is one TLS connection over one
@@ -2003,4 +2003,4 @@ D_EXTERN_C_END
     #error "tls.h: no 64-bit integer type (D_INTERNAL_NET_HAS_INT64)"
 #endif  // D_INTERNAL_NET_HAS_INT64
 
-#endif  // DJINTERP_C_NET_TLS_TLS_H
+#endif  // DJINTERP_C_NET_TLS_H

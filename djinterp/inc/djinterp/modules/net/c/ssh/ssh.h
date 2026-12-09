@@ -35,11 +35,11 @@
 * path:      /inc/djinterp/modules/net/c/ssh/ssh.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
-#ifndef DJINTERP_C_NET_SSH_SSH_H
-#define DJINTERP_C_NET_SSH_SSH_H 1
+#ifndef DJINTERP_C_NET_SSH_H
+#define DJINTERP_C_NET_SSH_H 1
 
 // djinterp
 #include "./ssh_common.h"       // dj_ssh_error, dj_ssh_socket
@@ -53,4 +53,4 @@
 #include "./ssh_channel.h"      // dj_ssh_channel
 
 
-#endif  // DJINTERP_C_NET_SSH_SSH_H
+#endif  // DJINTERP_C_NET_SSH_H

@@ -36,7 +36,7 @@
 * path:      /inc/djinterp/modules/net/env/env_net.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.17
-*                                                            revised: 2026.09.26
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -112,8 +112,8 @@ TABLE OF CONTENTS
          3.  D_ENV_NET_CAN_UNIX
 */
 
-#ifndef DJINTERP_ENV_NET_ENV_NET_H
-#define DJINTERP_ENV_NET_ENV_NET_H 1
+#ifndef DJINTERP_ENV_NET_H
+#define DJINTERP_ENV_NET_H 1
 
 // djinterp
 #include "../../../env/env.h" // D_ENV_ARCH_ENDIAN, D_ENV_C_HAS_*
@@ -743,4 +743,4 @@ TABLE OF CONTENTS
 #endif  // D_ENV_NET_CAN_UNIX
 
 
-#endif  // DJINTERP_ENV_NET_ENV_NET_H
+#endif  // DJINTERP_ENV_NET_H

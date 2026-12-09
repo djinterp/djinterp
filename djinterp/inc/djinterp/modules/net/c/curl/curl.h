@@ -66,8 +66,8 @@ TABLE OF CONTENTS
     2.  Performing a transfer
 */
 
-#ifndef DJINTERP_C_NET_CURL_CURL_H
-#define DJINTERP_C_NET_CURL_CURL_H 1
+#ifndef DJINTERP_C_NET_CURL_H
+#define DJINTERP_C_NET_CURL_H 1
 
 // std
 #include <stdbool.h>  // bool
@@ -477,4 +477,4 @@ d_curl_perform(
 D_EXTERN_C_END
 
 
-#endif  // DJINTERP_C_NET_CURL_CURL_H
+#endif  // DJINTERP_C_NET_CURL_H

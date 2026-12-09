@@ -35,8 +35,8 @@ TABLE OF CONTENTS
     5.  As a connection
 */
 
-#ifndef DJINTERP_C_NET_SSH_SSH_CHANNEL_H
-#define DJINTERP_C_NET_SSH_SSH_CHANNEL_H 1
+#ifndef DJINTERP_C_NET_SSH_CHANNEL_H
+#define DJINTERP_C_NET_SSH_CHANNEL_H 1
 
 // std
 #include <stdbool.h>  // bool
@@ -328,4 +328,4 @@ d_ssh_channel_free(
 D_EXTERN_C_END
 
 
-#endif  // DJINTERP_C_NET_SSH_SSH_CHANNEL_H
+#endif  // DJINTERP_C_NET_SSH_CHANNEL_H

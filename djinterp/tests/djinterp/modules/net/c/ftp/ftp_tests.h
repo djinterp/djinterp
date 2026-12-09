@@ -17,7 +17,8 @@ TABLE OF CONTENTS
 =================
 1.  SECTIONS
     --------
-    1.  d_tests_ftp
+    1.  Entry points
+         1.  d_tests_ftp
 */
 
 #ifndef DJINTERP_NET_FTP_FTP_TESTS_H
@@ -36,7 +37,10 @@ D_EXTERN_C_BEGIN
 // 1.  SECTIONS
 //==============================================================================
 
-// 1.1
+
+// 1.1    Entry points
+//------------------------------------------------------------------------------
+// 1.1.1
 // d_tests_ftp
 //   function: the suite's section (ftp_tests.c). Opens module ftp, and runs
 // ftp.h's own functions, and the plain client and its connection helpers

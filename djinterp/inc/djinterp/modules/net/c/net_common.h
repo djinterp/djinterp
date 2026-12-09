@@ -126,8 +126,8 @@ TABLE OF CONTENTS
     2.  Trimming
 */
 
-#ifndef DJINTERP_C_NET_NET_COMMON_H
-#define DJINTERP_C_NET_NET_COMMON_H 1
+#ifndef DJINTERP_C_NET_COMMON_H
+#define DJINTERP_C_NET_COMMON_H 1
 
 // std
 #include <stddef.h>  // size_t
@@ -1474,4 +1474,4 @@ d_net_ascii_trim_space(
 D_EXTERN_C_END
 
 
-#endif  // DJINTERP_C_NET_NET_COMMON_H
+#endif  // DJINTERP_C_NET_COMMON_H

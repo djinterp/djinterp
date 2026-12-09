@@ -12,10 +12,10 @@
 * path:      /inc/djinterp/modules/net/c/net.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.04
 *******************************************************************************/
-#ifndef DJINTERP_C_NET_NET_H
-#define DJINTERP_C_NET_NET_H 1
+#ifndef DJINTERP_C_NET_H
+#define DJINTERP_C_NET_H 1
 
 // djinterp
 #include "./net_common.h"         // errors, endpoints, connections, streams
@@ -39,4 +39,4 @@
 #include "./curl/curl.h"          // libcurl's transfers
 
 
-#endif  // DJINTERP_C_NET_NET_H
+#endif  // DJINTERP_C_NET_H

@@ -62,8 +62,8 @@ TABLE OF CONTENTS
     3.  State and lifetime
 */
 
-#ifndef DJINTERP_C_NET_TCP_TCP_H
-#define DJINTERP_C_NET_TCP_TCP_H 1
+#ifndef DJINTERP_C_NET_TCP_H
+#define DJINTERP_C_NET_TCP_H 1
 
 // std
 #include <stddef.h>  // size_t
@@ -584,4 +584,4 @@ d_tcp_listener_close(
 D_EXTERN_C_END
 
 
-#endif  // DJINTERP_C_NET_TCP_TCP_H
+#endif  // DJINTERP_C_NET_TCP_H

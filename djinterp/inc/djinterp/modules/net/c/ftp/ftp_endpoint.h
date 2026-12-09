@@ -33,8 +33,8 @@ TABLE OF CONTENTS
     2.  Formatting
 */
 
-#ifndef DJINTERP_C_NET_FTP_FTP_ENDPOINT_H
-#define DJINTERP_C_NET_FTP_FTP_ENDPOINT_H 1
+#ifndef DJINTERP_C_NET_FTP_ENDPOINT_H
+#define DJINTERP_C_NET_FTP_ENDPOINT_H 1
 
 // std
 #include <stddef.h>  // size_t
@@ -237,4 +237,4 @@ d_ftp_format_epsv(
 D_EXTERN_C_END
 
 
-#endif  // DJINTERP_C_NET_FTP_FTP_ENDPOINT_H
+#endif  // DJINTERP_C_NET_FTP_ENDPOINT_H

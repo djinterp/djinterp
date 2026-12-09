@@ -67,8 +67,8 @@ TABLE OF CONTENTS
     5.  Queries
 */
 
-#ifndef DJINTERP_C_NET_SMTP_SMTP_CLIENT_H
-#define DJINTERP_C_NET_SMTP_SMTP_CLIENT_H 1
+#ifndef DJINTERP_C_NET_SMTP_CLIENT_H
+#define DJINTERP_C_NET_SMTP_CLIENT_H 1
 
 // std
 #include <stdbool.h>  // bool
@@ -662,4 +662,4 @@ D_EXTERN_C_END
     #error "smtp_client.h: no 64-bit integer type (D_INTERNAL_NET_HAS_INT64)"
 #endif  // D_INTERNAL_NET_HAS_INT64
 
-#endif  // DJINTERP_C_NET_SMTP_SMTP_CLIENT_H
+#endif  // DJINTERP_C_NET_SMTP_CLIENT_H

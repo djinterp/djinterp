@@ -86,8 +86,8 @@ TABLE OF CONTENTS
     4.  Framing
 */
 
-#ifndef DJINTERP_NET_NET_COMMON_HPP
-#define DJINTERP_NET_NET_COMMON_HPP 1
+#ifndef DJINTERP_NET_COMMON_HPP
+#define DJINTERP_NET_COMMON_HPP 1
 
 // std
 #include <cstddef>  // std::size_t
@@ -1715,4 +1715,4 @@ NS_END  // net
 NS_END  // djinterp
 
 
-#endif  // DJINTERP_NET_NET_COMMON_HPP
+#endif  // DJINTERP_NET_COMMON_HPP

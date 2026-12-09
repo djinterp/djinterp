@@ -71,8 +71,8 @@ TABLE OF CONTENTS
          1.  tls_acceptor
 */
 
-#ifndef DJINTERP_NET_TLS_TLS_HPP
-#define DJINTERP_NET_TLS_TLS_HPP 1
+#ifndef DJINTERP_NET_TLS_HPP
+#define DJINTERP_NET_TLS_HPP 1
 
 // std
 #include <cstddef>  // std::size_t
@@ -1449,4 +1449,4 @@ NS_END  // djinterp
 #endif  // D_INTERNAL_NET_HAS_INT64
 
 
-#endif  // DJINTERP_NET_TLS_TLS_HPP
+#endif  // DJINTERP_NET_TLS_HPP

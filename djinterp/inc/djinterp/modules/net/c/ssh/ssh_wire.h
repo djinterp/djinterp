@@ -33,8 +33,8 @@ TABLE OF CONTENTS
     3.  Name-lists
 */
 
-#ifndef DJINTERP_C_NET_SSH_SSH_WIRE_H
-#define DJINTERP_C_NET_SSH_SSH_WIRE_H 1
+#ifndef DJINTERP_C_NET_SSH_WIRE_H
+#define DJINTERP_C_NET_SSH_WIRE_H 1
 
 // std
 #include <stdbool.h>  // bool
@@ -335,4 +335,4 @@ D_EXTERN_C_END
     #error "ssh_wire.h: no 64-bit integer type (D_INTERNAL_NET_HAS_INT64)"
 #endif  // D_INTERNAL_NET_HAS_INT64
 
-#endif  // DJINTERP_C_NET_SSH_SSH_WIRE_H
+#endif  // DJINTERP_C_NET_SSH_WIRE_H

@@ -39,8 +39,8 @@ TABLE OF CONTENTS
     2.  Errors
 */
 
-#ifndef DJINTERP_C_NET_FTP_FTP_COMMON_H
-#define DJINTERP_C_NET_FTP_FTP_COMMON_H 1
+#ifndef DJINTERP_C_NET_FTP_COMMON_H
+#define DJINTERP_C_NET_FTP_COMMON_H 1
 
 // std
 #include <stddef.h>  // size_t
@@ -247,4 +247,4 @@ d_ftp_error_from_net(
 D_EXTERN_C_END
 
 
-#endif  // DJINTERP_C_NET_FTP_FTP_COMMON_H
+#endif  // DJINTERP_C_NET_FTP_COMMON_H

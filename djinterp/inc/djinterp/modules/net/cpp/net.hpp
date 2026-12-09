@@ -13,10 +13,10 @@
 * path:      /inc/djinterp/modules/net/cpp/net.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.04
 *******************************************************************************/
-#ifndef DJINTERP_NET_NET_HPP
-#define DJINTERP_NET_NET_HPP 1
+#ifndef DJINTERP_NET_HPP
+#define DJINTERP_NET_HPP 1
 
 // djinterp
 #include "./net_common.hpp"         // errors, endpoints, connections, streams
@@ -36,4 +36,4 @@
 #include "./api/claude.hpp"         // the Claude API
 
 
-#endif  // DJINTERP_NET_NET_HPP
+#endif  // DJINTERP_NET_HPP

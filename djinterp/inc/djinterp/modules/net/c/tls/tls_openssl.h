@@ -26,8 +26,8 @@ TABLE OF CONTENTS
     1.  OpenSSL
 */
 
-#ifndef DJINTERP_C_NET_TLS_TLS_OPENSSL_H
-#define DJINTERP_C_NET_TLS_TLS_OPENSSL_H 1
+#ifndef DJINTERP_C_NET_TLS_OPENSSL_H
+#define DJINTERP_C_NET_TLS_OPENSSL_H 1
 
 // djinterp
 #include "../../../../c/djinterp.h" // framework root
@@ -77,4 +77,4 @@ d_tls_engine_openssl(void);
 D_EXTERN_C_END
 
 
-#endif  // DJINTERP_C_NET_TLS_TLS_OPENSSL_H
+#endif  // DJINTERP_C_NET_TLS_OPENSSL_H

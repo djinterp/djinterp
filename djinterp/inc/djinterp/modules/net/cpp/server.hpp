@@ -46,6 +46,19 @@
 *                                                            revised: 2026.12.04
 *******************************************************************************/
 
+/*
+TABLE OF CONTENTS
+=================
+1.  SERVER OPTIONS
+    --------------
+2.  INTERNAL HELPERS
+    ----------------
+3.  SERVE CONNECTION
+    ----------------
+4.  SERVER
+    ------
+*/
+
 #ifndef DJINTERP_NET_SERVER_HPP
 #define DJINTERP_NET_SERVER_HPP 1
 
@@ -72,9 +85,10 @@ NS_NET
 D_NAMESPACE(http)
 
 
-///////////////////////////////////////////////////////////////////////////////
-//                          SERVER OPTIONS                                ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 1.  SERVER OPTIONS
+//==============================================================================
+
 
 // server_options
 //   struct: tunables for the HTTP server. Defaults: keep-alive on, a 64 KiB
@@ -105,9 +119,10 @@ struct server_options
 typedef re_std::function<response(const request&)> request_handler;
 
 
-///////////////////////////////////////////////////////////////////////////////
-//                        INTERNAL HELPERS                                ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 2.  INTERNAL HELPERS
+//==============================================================================
+
 
 NS_INTERNAL
 
@@ -948,9 +963,10 @@ NS_INTERNAL
 NS_END  // internal
 
 
-///////////////////////////////////////////////////////////////////////////////
-//                        SERVE CONNECTION                                ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 3.  SERVE CONNECTION
+//==============================================================================
+
 
 NS_INTERNAL
 
@@ -988,12 +1004,10 @@ serve_connection(
     return;
 }
 
-/*
-internal::serve_requests
-  One request at a time: the head, then the body it announces, the handler,
-and the response, until the client leaves, a request fails, or keep-alive
-ends.
-*/
+// internal::serve_requests
+//   function: one request at a time: the head, then the body it announces, the
+// handler, and the response, until the client leaves, a request fails, or
+// keep-alive ends.
 inline
 void
 internal::serve_requests(
@@ -1066,9 +1080,10 @@ internal::serve_requests(
 }
 
 
-///////////////////////////////////////////////////////////////////////////////
-//                             SERVER                                     ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 4.  SERVER
+//==============================================================================
+
 
 // server
 //   class: an HTTP/1.1 server over a transport acceptor - net::tcp_acceptor

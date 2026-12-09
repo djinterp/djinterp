@@ -21,8 +21,8 @@ TABLE OF CONTENTS
     1.  libssh2
 */
 
-#ifndef DJINTERP_C_NET_SSH_SSH_LIBSSH2_H
-#define DJINTERP_C_NET_SSH_SSH_LIBSSH2_H 1
+#ifndef DJINTERP_C_NET_SSH_LIBSSH2_H
+#define DJINTERP_C_NET_SSH_LIBSSH2_H 1
 
 // djinterp
 #include "../../../../c/djinterp.h" // framework root
@@ -57,4 +57,4 @@ d_ssh_engine_libssh2(void);
 D_EXTERN_C_END
 
 
-#endif  // DJINTERP_C_NET_SSH_SSH_LIBSSH2_H
+#endif  // DJINTERP_C_NET_SSH_LIBSSH2_H

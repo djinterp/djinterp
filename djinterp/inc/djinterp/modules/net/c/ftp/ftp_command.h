@@ -34,8 +34,8 @@ TABLE OF CONTENTS
     4.  Telnet
 */
 
-#ifndef DJINTERP_C_NET_FTP_FTP_COMMAND_H
-#define DJINTERP_C_NET_FTP_FTP_COMMAND_H 1
+#ifndef DJINTERP_C_NET_FTP_COMMAND_H
+#define DJINTERP_C_NET_FTP_COMMAND_H 1
 
 // std
 #include <stddef.h>  // size_t
@@ -311,4 +311,4 @@ d_ftp_telnet_strip(
 D_EXTERN_C_END
 
 
-#endif  // DJINTERP_C_NET_FTP_FTP_COMMAND_H
+#endif  // DJINTERP_C_NET_FTP_COMMAND_H

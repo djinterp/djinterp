@@ -34,8 +34,8 @@ TABLE OF CONTENTS
     3.  Single characters
 */
 
-#ifndef DJINTERP_C_NET_CODEC_CODEC_BASE64_H
-#define DJINTERP_C_NET_CODEC_CODEC_BASE64_H 1
+#ifndef DJINTERP_C_NET_CODEC_BASE64_H
+#define DJINTERP_C_NET_CODEC_BASE64_H 1
 
 // std
 #include <stddef.h>  // size_t
@@ -182,4 +182,4 @@ d_net_base64_value(
 D_EXTERN_C_END
 
 
-#endif  // DJINTERP_C_NET_CODEC_CODEC_BASE64_H
+#endif  // DJINTERP_C_NET_CODEC_BASE64_H

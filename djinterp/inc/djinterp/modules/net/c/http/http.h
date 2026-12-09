@@ -95,8 +95,8 @@ TABLE OF CONTENTS
     2.  Mapping
 */
 
-#ifndef DJINTERP_C_NET_HTTP_HTTP_H
-#define DJINTERP_C_NET_HTTP_HTTP_H 1
+#ifndef DJINTERP_C_NET_HTTP_H
+#define DJINTERP_C_NET_HTTP_H 1
 
 // std
 #include <stddef.h>  // size_t
@@ -638,4 +638,4 @@ d_http_error_to_net(
 D_EXTERN_C_END
 
 
-#endif  // DJINTERP_C_NET_HTTP_HTTP_H
+#endif  // DJINTERP_C_NET_HTTP_H

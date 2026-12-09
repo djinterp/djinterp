@@ -187,8 +187,8 @@ TABLE OF CONTENTS
     3.  Search results
 */
 
-#ifndef DJINTERP_C_NET_IMAP_IMAP_H
-#define DJINTERP_C_NET_IMAP_IMAP_H 1
+#ifndef DJINTERP_C_NET_IMAP_H
+#define DJINTERP_C_NET_IMAP_H 1
 
 // std
 #include <stdbool.h>                   // bool
@@ -1519,7 +1519,7 @@ d_imap_mailbox_is_inbox(
 
 
 //==============================================================================
-// 10. SEQUENCE SETS
+// 10.  SEQUENCE SETS
 //==============================================================================
 // Message sets such as "1:4,7,9:*", naming sequence numbers or UIDs. "*" is
 // the largest number in use, and "4:2" means the same as "2:4". The saved
@@ -1600,7 +1600,7 @@ d_imap_seqset_contains(
 
 
 //==============================================================================
-// 11. DATES
+// 11.  DATES
 //==============================================================================
 // SEARCH takes a date ("1-Feb-2026"); APPEND and INTERNALDATE carry a quoted
 // date-time with a numeric zone ("\" 1-Feb-2026 09:05:07 -0500\""). Years
@@ -1722,7 +1722,7 @@ d_imap_datetime_parse(
 
 
 //==============================================================================
-// 12. RESPONSES
+// 12.  RESPONSES
 //==============================================================================
 // A server line is tagged ("A0001 OK ..."), untagged ("* ..."), or a
 // continuation request ("+ ..."). A status response carries a condition, an
@@ -1907,7 +1907,7 @@ d_imap_response_parse(
 
 
 //==============================================================================
-// 13. LEXER
+// 13.  LEXER
 //==============================================================================
 // Splits response data into tokens: atoms, numbers, NIL, quoted strings,
 // literals, backslash flags, and punctuation. Spaces separate tokens and are
@@ -2031,7 +2031,7 @@ d_imap_lexer_rest(
 
 
 //==============================================================================
-// 14. RESPONSE DATA
+// 14.  RESPONSE DATA
 //==============================================================================
 // Parsers for the untagged data every client meets, built on the lexer. Each
 // takes the data after its keyword, as dj_imap_response.rest holds it: after
@@ -2152,4 +2152,4 @@ D_EXTERN_C_END
     #error "imap.h: no 64-bit integer type (D_INTERNAL_NET_HAS_INT64)"
 #endif  // D_INTERNAL_NET_HAS_INT64
 
-#endif  // DJINTERP_C_NET_IMAP_IMAP_H
+#endif  // DJINTERP_C_NET_IMAP_H

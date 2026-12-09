@@ -23,8 +23,8 @@ TABLE OF CONTENTS
     1.  Encoding and decoding
 */
 
-#ifndef DJINTERP_C_NET_CODEC_CODEC_HEX_H
-#define DJINTERP_C_NET_CODEC_CODEC_HEX_H 1
+#ifndef DJINTERP_C_NET_CODEC_HEX_H
+#define DJINTERP_C_NET_CODEC_HEX_H 1
 
 // std
 #include <stddef.h>  // size_t
@@ -100,4 +100,4 @@ d_net_hex_decode(
 D_EXTERN_C_END
 
 
-#endif  // DJINTERP_C_NET_CODEC_CODEC_HEX_H
+#endif  // DJINTERP_C_NET_CODEC_HEX_H

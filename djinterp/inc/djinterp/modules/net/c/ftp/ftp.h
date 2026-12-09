@@ -17,11 +17,11 @@
 * path:      /inc/djinterp/modules/net/c/ftp/ftp.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.11.20
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
-#ifndef DJINTERP_C_NET_FTP_FTP_H
-#define DJINTERP_C_NET_FTP_FTP_H 1
+#ifndef DJINTERP_C_NET_FTP_H
+#define DJINTERP_C_NET_FTP_H 1
 
 // djinterp
 #include "./ftp_common.h"    // ports, spans, buffers, errors
@@ -39,4 +39,4 @@
 #include "./ftp_client.h"    // the client, and its security layer
 
 
-#endif  // DJINTERP_C_NET_FTP_FTP_H
+#endif  // DJINTERP_C_NET_FTP_H

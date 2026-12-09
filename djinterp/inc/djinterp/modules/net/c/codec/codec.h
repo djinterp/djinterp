@@ -25,11 +25,11 @@
 * path:      /inc/djinterp/modules/net/c/codec/codec.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.10.16
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
-#ifndef DJINTERP_C_NET_CODEC_CODEC_H
-#define DJINTERP_C_NET_CODEC_CODEC_H 1
+#ifndef DJINTERP_C_NET_CODEC_H
+#define DJINTERP_C_NET_CODEC_H 1
 
 // djinterp
 #include "./codec_common.h"  // dj_net_codec_error
@@ -40,4 +40,4 @@
 #include "./codec_line.h"    // d_net_line_*
 
 
-#endif  // DJINTERP_C_NET_CODEC_CODEC_H
+#endif  // DJINTERP_C_NET_CODEC_H

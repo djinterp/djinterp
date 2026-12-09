@@ -52,8 +52,8 @@ TABLE OF CONTENTS
     2.  Running a session
 */
 
-#ifndef DJINTERP_C_NET_SMTP_SMTP_SERVER_H
-#define DJINTERP_C_NET_SMTP_SMTP_SERVER_H 1
+#ifndef DJINTERP_C_NET_SMTP_SERVER_H
+#define DJINTERP_C_NET_SMTP_SERVER_H 1
 
 // std
 #include <stdbool.h>  // bool
@@ -257,4 +257,4 @@ d_smtp_server_session(
 D_EXTERN_C_END
 
 
-#endif  // DJINTERP_C_NET_SMTP_SMTP_SERVER_H
+#endif  // DJINTERP_C_NET_SMTP_SERVER_H

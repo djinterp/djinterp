@@ -45,8 +45,8 @@ TABLE OF CONTENTS
 =================
 0.  CONSTANTS
     ---------
-1.  INTEGER JSON READER (added to claude::internal)
-    -----------------------------------------------
+1.  INTEGER JSON READER
+    -------------------
 2.  PROCESSING STATE / COUNTS / RESULT TYPE
     ---------------------------------------
 3.  STATUS
@@ -89,14 +89,17 @@ D_NAMESPACE(D_KEYWORD_CLAUDE)
 // 0.  CONSTANTS
 //==============================================================================
 
+
 // batches_path
 //   constant: the Message Batches API resource path.
 D_CONSTEXPR const char* const batches_path = "/v1/messages/batches";
 
 
 //==============================================================================
-// 1.  INTEGER JSON READER (added to claude::internal)
+// 1.  INTEGER JSON READER
 //==============================================================================
+// added to claude::internal.
+
 
 NS_INTERNAL
 
@@ -209,6 +212,7 @@ D_NAMESPACE(batch)
 //==============================================================================
 // 2.  PROCESSING STATE / COUNTS / RESULT TYPE
 //==============================================================================
+
 
 // processing_state
 //   enum: the stage a Message Batch is in. `unknown` covers an unrecognized or
@@ -370,6 +374,7 @@ result_type_from_string(
 //==============================================================================
 // 3.  STATUS
 //==============================================================================
+
 
 // status
 //   struct: the outcome of a batch lifecycle call (create / retrieve / cancel).
@@ -540,6 +545,7 @@ struct status
 // 4.  RESULT
 //==============================================================================
 
+
 // result
 //   struct: the outcome of one request within a completed batch, parsed from a
 // single line of the JSONL results file. Accessors read the line's JSON on
@@ -704,6 +710,7 @@ find_result(
 // 5.  ITEM + CREATE-BODY SERIALIZATION
 //==============================================================================
 
+
 // item
 //   struct: one request in a batch - a caller-chosen custom_id plus the
 // message parameters (a claude::message_request). custom_id must match
@@ -831,6 +838,7 @@ build_create_body(
 // 6.  POLL CONFIG + OUTCOME
 //==============================================================================
 
+
 // poll_config
 //   struct: controls the blocking poll loop. `interval_ms` is the pause
 // between status checks; `max_wait_ms` caps the total wait (0 = wait until the
@@ -868,6 +876,7 @@ struct outcome
 //==============================================================================
 // 7.  CLIENT
 //==============================================================================
+
 
 // client
 //   class: a configured entry point to the Message Batches API. Holds the API
@@ -1240,6 +1249,7 @@ D_NAMESPACE(queue)
 //==============================================================================
 // 8.  SEQUENTIAL DEPENDENT-TURN RUNNER
 //==============================================================================
+
 
 // turn_result
 //   struct: one exchanged turn in a run_conversation run - the user input that

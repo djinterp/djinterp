@@ -41,8 +41,8 @@ TABLE OF CONTENTS
     3.  Bytes
 */
 
-#ifndef DJINTERP_C_NET_CODEC_CODEC_LINE_H
-#define DJINTERP_C_NET_CODEC_CODEC_LINE_H 1
+#ifndef DJINTERP_C_NET_CODEC_LINE_H
+#define DJINTERP_C_NET_CODEC_LINE_H 1
 
 // std
 #include <stddef.h>  // size_t
@@ -301,4 +301,4 @@ d_net_line_buffer_clear(
 D_EXTERN_C_END
 
 
-#endif  // DJINTERP_C_NET_CODEC_CODEC_LINE_H
+#endif  // DJINTERP_C_NET_CODEC_LINE_H

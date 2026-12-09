@@ -70,8 +70,8 @@ TABLE OF CONTENTS
          1.  dj_smtp_data_encoder
 */
 
-#ifndef DJINTERP_C_NET_SMTP_SMTP_COMMON_H
-#define DJINTERP_C_NET_SMTP_SMTP_COMMON_H 1
+#ifndef DJINTERP_C_NET_SMTP_COMMON_H
+#define DJINTERP_C_NET_SMTP_COMMON_H 1
 
 // std
 #include <stdbool.h>  // bool
@@ -801,4 +801,4 @@ d_smtp_data_unstuff(
 D_EXTERN_C_END
 
 
-#endif  // DJINTERP_C_NET_SMTP_SMTP_COMMON_H
+#endif  // DJINTERP_C_NET_SMTP_COMMON_H

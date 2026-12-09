@@ -56,8 +56,8 @@ TABLE OF CONTENTS
          1.  client
 */
 
-#ifndef DJINTERP_NET_SFTP_SFTP_CLIENT_HPP
-#define DJINTERP_NET_SFTP_SFTP_CLIENT_HPP 1
+#ifndef DJINTERP_NET_SFTP_CLIENT_HPP
+#define DJINTERP_NET_SFTP_CLIENT_HPP 1
 
 // std
 #include <algorithm>  // std::swap (C++98)
@@ -954,4 +954,4 @@ private:
     #error "sftp_client.hpp: no 64-bit integer type (D_INTERNAL_NET_HAS_INT64)"
 #endif  // D_INTERNAL_NET_HAS_INT64
 
-#endif  // DJINTERP_NET_SFTP_SFTP_CLIENT_HPP
+#endif  // DJINTERP_NET_SFTP_CLIENT_HPP

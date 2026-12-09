@@ -79,8 +79,8 @@ TABLE OF CONTENTS
          3.  response
 */
 
-#ifndef DJINTERP_NET_HTTP_HTTP_HPP
-#define DJINTERP_NET_HTTP_HTTP_HPP 1
+#ifndef DJINTERP_NET_HTTP_HPP
+#define DJINTERP_NET_HTTP_HPP 1
 
 // std
 #include <cstddef>  // std::size_t
@@ -1366,4 +1366,4 @@ NS_END  // net
 NS_END  // djinterp
 
 
-#endif  // DJINTERP_NET_HTTP_HTTP_HPP
+#endif  // DJINTERP_NET_HTTP_HPP

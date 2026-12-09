@@ -67,6 +67,7 @@ NS_NET
 // 1.  CONNECTOR CONCEPT
 //==============================================================================
 
+
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
 // connector
 //   concept: anything that can produce a connection to an endpoint - a client
@@ -95,6 +96,7 @@ concept connector = requires(Type&           _connector,
 //==============================================================================
 // 2.  CONNECT CONVENIENCES
 //==============================================================================
+
 
 // connect
 //   function: connects to a host and port without building an endpoint by
@@ -146,6 +148,7 @@ connect(
 //==============================================================================
 // 3.  RETRY POLICY + CONNECT-WITH-RETRY
 //==============================================================================
+
 
 // is_retryable
 //   function: whether a connect failure is the kind worth retrying (a transient
@@ -334,6 +337,7 @@ connect_with_retry(
 //==============================================================================
 // 4.  CLIENT FACADE
 //==============================================================================
+
 
 // client
 //   class: a thin facade pairing a connector backend with a default retry

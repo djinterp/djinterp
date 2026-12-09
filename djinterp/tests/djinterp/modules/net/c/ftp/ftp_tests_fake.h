@@ -18,9 +18,10 @@ TABLE OF CONTENTS
 =================
 1.  THE FAKE
     --------
-    1.  dj_tests_ftp_fake
-    2.  g_ftp_fake
-    3.  d_tests_ftp_fake_on
+    1.  Its parts
+         1.  dj_tests_ftp_fake
+         2.  g_ftp_fake
+         3.  d_tests_ftp_fake_on
 */
 
 #ifndef DJINTERP_NET_FTP_FTP_TESTS_FAKE_H
@@ -42,7 +43,10 @@ D_EXTERN_C_BEGIN
 // 1.  THE FAKE
 //==============================================================================
 
-// 1.1
+
+// 1.1    Its parts
+//------------------------------------------------------------------------------
+// 1.1.1
 // dj_tests_ftp_fake
 //   struct: the script, and what the fake was sent.
 struct dj_tests_ftp_fake
@@ -56,13 +60,13 @@ struct dj_tests_ftp_fake
     bool             stalls;
 };
 
-// 1.2
+// 1.1.2
 // g_ftp_fake
 //   variable: the one script, which a test may adjust after
 // d_tests_ftp_fake_on and read back.
 extern struct dj_tests_ftp_fake g_ftp_fake;
 
-// 1.3
+// 1.1.3
 // d_tests_ftp_fake_on
 //   function: scripts the fake afresh - `_in` to read, then `_read_error`;
 // writes of at most `_limit` bytes, or failing with `_write_error` - and

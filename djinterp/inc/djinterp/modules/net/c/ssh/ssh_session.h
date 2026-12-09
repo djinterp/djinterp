@@ -38,8 +38,8 @@ TABLE OF CONTENTS
     2.  Names
 */
 
-#ifndef DJINTERP_C_NET_SSH_SSH_SESSION_H
-#define DJINTERP_C_NET_SSH_SSH_SESSION_H 1
+#ifndef DJINTERP_C_NET_SSH_SESSION_H
+#define DJINTERP_C_NET_SSH_SESSION_H 1
 
 // std
 #include <stdbool.h>  // bool
@@ -346,4 +346,4 @@ d_ssh_host_key_policy_string(
 D_EXTERN_C_END
 
 
-#endif  // DJINTERP_C_NET_SSH_SSH_SESSION_H
+#endif  // DJINTERP_C_NET_SSH_SESSION_H

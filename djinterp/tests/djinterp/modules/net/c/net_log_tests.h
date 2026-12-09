@@ -18,10 +18,8 @@
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 
 
-/*
-d_tests_net_log
-  section: every test of the suite, under its module.
-*/
+// d_tests_net_log
+//   section: every test of the suite, under its module.
 void
 d_tests_net_log(
     struct dj_test_suite* _suite

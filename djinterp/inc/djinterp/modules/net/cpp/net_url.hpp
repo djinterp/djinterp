@@ -69,8 +69,8 @@ TABLE OF CONTENTS
          3.  split_url
 */
 
-#ifndef DJINTERP_NET_NET_URL_HPP
-#define DJINTERP_NET_NET_URL_HPP 1
+#ifndef DJINTERP_NET_URL_HPP
+#define DJINTERP_NET_URL_HPP 1
 
 // std
 #include <cstddef>  // std::size_t
@@ -1449,4 +1449,4 @@ NS_END  // net
 NS_END  // djinterp
 
 
-#endif  // DJINTERP_NET_NET_URL_HPP
+#endif  // DJINTERP_NET_URL_HPP

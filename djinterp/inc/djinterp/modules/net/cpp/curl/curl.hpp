@@ -65,8 +65,8 @@ TABLE OF CONTENTS
     3.  Drivers
 */
 
-#ifndef DJINTERP_NET_CURL_CURL_HPP
-#define DJINTERP_NET_CURL_CURL_HPP 1
+#ifndef DJINTERP_NET_CURL_HPP
+#define DJINTERP_NET_CURL_HPP 1
 
 // std
 #include <cstddef>  // std::size_t
@@ -1020,4 +1020,4 @@ NS_END  // net
 NS_END  // djinterp
 
 
-#endif  // DJINTERP_NET_CURL_CURL_HPP
+#endif  // DJINTERP_NET_CURL_HPP

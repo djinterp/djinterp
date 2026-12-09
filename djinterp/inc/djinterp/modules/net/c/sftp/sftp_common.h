@@ -78,8 +78,8 @@ TABLE OF CONTENTS
     2.  Version and extensions
 */
 
-#ifndef DJINTERP_C_NET_SFTP_SFTP_COMMON_H
-#define DJINTERP_C_NET_SFTP_SFTP_COMMON_H 1
+#ifndef DJINTERP_C_NET_SFTP_COMMON_H
+#define DJINTERP_C_NET_SFTP_COMMON_H 1
 
 // std
 #include <stddef.h>  // size_t
@@ -640,4 +640,4 @@ D_EXTERN_C_END
     #error "sftp_common.h: no 64-bit integer type (D_INTERNAL_NET_HAS_INT64)"
 #endif  // D_INTERNAL_NET_HAS_INT64
 
-#endif  // DJINTERP_C_NET_SFTP_SFTP_COMMON_H
+#endif  // DJINTERP_C_NET_SFTP_COMMON_H

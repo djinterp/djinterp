@@ -11,15 +11,15 @@
 * path:      /inc/djinterp/modules/net/c/sftp/sftp.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.09.27
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
-#ifndef DJINTERP_C_NET_SFTP_SFTP_H
-#define DJINTERP_C_NET_SFTP_SFTP_H 1
+#ifndef DJINTERP_C_NET_SFTP_H
+#define DJINTERP_C_NET_SFTP_H 1
 
 // djinterp
 #include "./sftp_common.h"  // codec, attributes, errors
 #include "./sftp_client.h"  // the client
 
 
-#endif  // DJINTERP_C_NET_SFTP_SFTP_H
+#endif  // DJINTERP_C_NET_SFTP_H

@@ -89,8 +89,8 @@ TABLE OF CONTENTS
          1.  server
 */
 
-#ifndef DJINTERP_NET_SMTP_SMTP_HPP
-#define DJINTERP_NET_SMTP_SMTP_HPP 1
+#ifndef DJINTERP_NET_SMTP_HPP
+#define DJINTERP_NET_SMTP_HPP 1
 
 // std
 #include <cstddef>  // std::size_t
@@ -927,4 +927,4 @@ NS_END  // djinterp
     #error "smtp.hpp: no 64-bit integer type (D_INTERNAL_NET_HAS_INT64)"
 #endif  // D_INTERNAL_NET_HAS_INT64
 
-#endif  // DJINTERP_NET_SMTP_SMTP_HPP
+#endif  // DJINTERP_NET_SMTP_HPP
