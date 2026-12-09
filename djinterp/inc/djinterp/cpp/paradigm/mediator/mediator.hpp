@@ -46,7 +46,7 @@
 * path:      /inc/djinterp/cpp/paradigm/mediator/mediator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.12
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -1854,7 +1854,8 @@ constrained_subscribe(
  */
 template<typename Fn>
     requires std::invocable<Fn, const re_std::any&>
-inline DSubscriptionId
+inline
+DSubscriptionId
 constrained_connect(
     DSignalHub&      _hub,
     const DSignalId& _channel,
