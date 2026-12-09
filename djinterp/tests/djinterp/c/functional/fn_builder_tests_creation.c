@@ -5,10 +5,10 @@
 * path:      /tests/djinterp/c/functional/fn_builder_tests_creation.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.11.11
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // djinterp
-#include "./fn_builder_tests.h"
+#include "./fn_builder_tests.h"  // d_tests_fn_builder_new
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
 
@@ -22,20 +22,19 @@ d_tests_fn_builder_new
   - capacity is D_FN_BUILDER_INITIAL_CAPACITY
   - two separate builders are independent allocations
 */
-bool d_tests_fn_builder_new(
+bool
+d_tests_fn_builder_new(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_fn_builder* builder;
-    struct dj_fn_builder* builder2;
-    bool                 all_passed;
 
-    d_test_suite_test(_suite, "fn_builder_new");
+    d_test_suite_test(_suite,
+                      "fn_builder_new");
 
-    all_passed = true;
+    bool all_passed = true;
 
     // ---- successful creation ----
-    builder = d_fn_builder_new();
+    struct dj_fn_builder* builder = d_fn_builder_new();
 
     all_passed &= D_TEST_CHECK_MSG(_suite,
                                    "new: returns non-NULL pointer",
@@ -59,12 +58,14 @@ bool d_tests_fn_builder_new(
                                    "initial capacity should be pre-allocated");
 
     // ---- two builders are independent ----
-    builder2 = d_fn_builder_new();
+    struct dj_fn_builder* builder2 = d_fn_builder_new();
 
-    all_passed &= D_TEST_CHECK_MSG(_suite,
-                                   "new: two builders are independent allocations",
-                                   builder2 != NULL && builder2 != builder,
-                                   "each call should return a distinct pointer");
+    all_passed &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "new: two builders are independent allocations",
+                      ( (builder2 != NULL) &&
+                        (builder2 != builder) ),
+                      "each call should return a distinct pointer");
 
     all_passed &= D_TEST_CHECK_MSG(_suite,
                                    "new: step arrays are independent",
@@ -77,22 +78,22 @@ bool d_tests_fn_builder_new(
     return all_passed;
 }
 
-
 /*
 d_tests_fn_builder_creation_all
   Runs all builder creation tests.
   Tests the following:
   - d_fn_builder_new
 */
-bool d_tests_fn_builder_creation_all(
+bool
+d_tests_fn_builder_creation_all(
     struct dj_test_suite* _suite
 )
 {
-    bool all_passed;
 
-    d_test_suite_block(_suite, "fn_builder_creation_all");
+    d_test_suite_block(_suite,
+                       "fn_builder_creation_all");
 
-    all_passed = true;
+    bool all_passed = true;
 
     all_passed &= d_tests_fn_builder_new(_suite);
 

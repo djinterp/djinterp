@@ -5,18 +5,28 @@
 * path:      /tests/djinterp/c/functional/pipeline_tests_creation.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // djinterp
-#include "./pipeline_tests.h"
+#include "./pipeline_tests.h"  // d_tests_pipeline_begin
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
 
-/******************************************************************************
- * TEST HELPER: int transformer (doubles each element)
- *****************************************************************************/
+//==============================================================================
+// 1.  TEST HELPER: INT TRANSFORMER (DOUBLES EACH ELEMENT)
+//==============================================================================
+
+/**
+ * @brief Doubles an int element, as a transformer.
+ *
+ * @param[in]  _input    the element, an int.
+ * @param[out] _output   receives the doubled int.
+ * @param[in]  _context  unused.
+ * @return `true`, or `false` if _input or _output is NULL.
+ */
 static
-bool test_helper_double_int(
+bool
+test_helper_double_int(
     const void* _input,
     void*       _output,
     void*       _context
@@ -35,7 +45,6 @@ bool test_helper_double_int(
     return true;
 }
 
-
 /**
  * @brief Part 1 of d_tests_pipeline_begin.
  *
@@ -53,21 +62,21 @@ bool test_helper_double_int(
  *   - zero count: an empty pipeline, which is valid
  *   - zero element_size
  */
-static bool
+static
+bool
 d_internal_tests_pipeline_begin_part1(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_functional_pipeline pipe;
-    int                           data[] = { 10, 20, 30, 40, 50 };
-    bool                          all_passed;
+    int data[] = { 10, 20, 30, 40, 50 };
 
-    all_passed = true;
+    bool all_passed = true;
 
     // ---- valid parameters ----
-    pipe = d_functional_pipeline_begin(data,
-                                       5,
-                                       sizeof(int));
+    struct dj_functional_pipeline pipe = d_functional_pipeline_begin(
+                                             data,
+                                             5,
+                                             sizeof(int));
 
     all_passed &= D_TEST_CHECK_MSG(_suite,
                                    "begin: valid params produce error_code 0",
@@ -89,10 +98,11 @@ d_internal_tests_pipeline_begin_part1(
                                    pipe.element_size == sizeof(int),
                                    "element_size should be sizeof(int)");
 
-    all_passed &= D_TEST_CHECK_MSG(_suite,
-                                   "begin: pipeline does NOT own the data",
-                                   pipe.owns_data == false,
-                                   "owns_data should be false for begin (no copy)");
+    all_passed &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "begin: pipeline does NOT own the data",
+                      pipe.owns_data == false,
+                      "owns_data should be false for begin (no copy)");
 
     // ---- single element ----
     pipe = d_functional_pipeline_begin(data,
@@ -101,7 +111,8 @@ d_internal_tests_pipeline_begin_part1(
 
     all_passed &= D_TEST_CHECK_MSG(_suite,
                                    "begin: single element is valid",
-                                   pipe.error_code == 0 && pipe.count == 1,
+                                   ( (pipe.error_code == 0) &&
+                                     (pipe.count == 1) ),
                                    "a 1-element pipeline should succeed");
 
     // ---- NULL data ----
@@ -152,7 +163,6 @@ d_internal_tests_pipeline_begin_part1(
     return all_passed;
 }
 
-
 /**
  * @brief Part 2 of d_tests_pipeline_begin.
  *
@@ -166,20 +176,19 @@ d_internal_tests_pipeline_begin_part1(
  * Sections:
  *   - all invalid simultaneously (a count with no array and no size)
  */
-static bool
+static
+bool
 d_internal_tests_pipeline_begin_part2(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_functional_pipeline pipe;
-    bool                          all_passed;
 
-    all_passed = true;
+    bool all_passed = true;
 
     // ---- all invalid simultaneously (a count with no array and no size) ----
-    pipe = d_functional_pipeline_begin(NULL,
-                                       5,
-                                       0);
+    struct dj_functional_pipeline pipe = d_functional_pipeline_begin(NULL,
+                                                                     5,
+                                                                     0);
 
     all_passed &= D_TEST_CHECK_MSG(_suite,
                                    "begin: all params invalid returns error",
@@ -188,7 +197,6 @@ d_internal_tests_pipeline_begin_part2(
 
     return all_passed;
 }
-
 
 /*
 d_tests_pipeline_begin
@@ -203,21 +211,21 @@ d_tests_pipeline_begin
   - zero element_size returns error pipeline
   - error pipeline has NULL data, zero count, owns_data == false
 */
-bool d_tests_pipeline_begin(
+bool
+d_tests_pipeline_begin(
     struct dj_test_suite* _suite
 )
 {
-    bool all_passed;
 
-    d_test_suite_test(_suite, "pipeline_begin");
+    d_test_suite_test(_suite,
+                      "pipeline_begin");
 
-    all_passed = true;
+    bool all_passed = true;
     all_passed &= d_internal_tests_pipeline_begin_part1(_suite);
     all_passed &= d_internal_tests_pipeline_begin_part2(_suite);
 
     return all_passed;
 }
-
 
 /*
 d_tests_pipeline_begin_copy
@@ -234,35 +242,35 @@ d_tests_pipeline_begin_copy
   - error pipeline fields are properly zeroed
   - modifications to the copy do not affect the original
 */
-bool d_tests_pipeline_begin_copy(
+bool
+d_tests_pipeline_begin_copy(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_functional_pipeline pipe;
-    const int                    data[] = { 100, 200, 300 };
-    int*                         copied;
-    bool                         all_passed;
-    bool                         contents_match;
-    size_t                       i;
+    const int data[] = { 100, 200, 300 };
 
-    d_test_suite_test(_suite, "pipeline_begin_copy");
+    d_test_suite_test(_suite,
+                      "pipeline_begin_copy");
 
-    all_passed = true;
+    bool all_passed = true;
 
     // ---- valid parameters ----
-    pipe = d_functional_pipeline_begin_copy(data,
-                                            3,
-                                            sizeof(int));
+    struct dj_functional_pipeline pipe = d_functional_pipeline_begin_copy(
+                                             data,
+                                             3,
+                                             sizeof(int));
 
-    all_passed &= D_TEST_CHECK_MSG(_suite,
-                                   "begin_copy: valid params produce error_code 0",
-                                   pipe.error_code == 0,
-                                   "error_code should be 0 for valid input");
+    all_passed &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "begin_copy: valid params produce error_code 0",
+                      pipe.error_code == 0,
+                      "error_code should be 0 for valid input");
 
-    all_passed &= D_TEST_CHECK_MSG(_suite,
-                                   "begin_copy: pipeline OWNS the data",
-                                   pipe.owns_data == true,
-                                   "owns_data should be true (data was copied)");
+    all_passed &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "begin_copy: pipeline OWNS the data",
+                      pipe.owns_data == true,
+                      "owns_data should be true (data was copied)");
 
     all_passed &= D_TEST_CHECK_MSG(_suite,
                                    "begin_copy: data is non-NULL",
@@ -285,10 +293,10 @@ bool d_tests_pipeline_begin_copy(
                                    "element_size should be sizeof(int)");
 
     // verify contents match
-    copied          = (int*)pipe.data;
-    contents_match  = true;
+    int* copied         = (int*)pipe.data;
+    bool contents_match = true;
 
-    for (i = 0; i < 3; i++)
+    for (size_t i = 0; i < 3; i++)
     {
         if (copied[i] != data[i])
         {
@@ -296,18 +304,20 @@ bool d_tests_pipeline_begin_copy(
         }
     }
 
-    all_passed &= D_TEST_CHECK_MSG(_suite,
-                                   "begin_copy: copied contents match original",
-                                   contents_match,
-                                   "each element should be identical to the source");
+    all_passed &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "begin_copy: copied contents match original",
+                      contents_match,
+                      "each element should be identical to the source");
 
     // verify independence: modify copy, original unchanged
     copied[0] = 999;
 
-    all_passed &= D_TEST_CHECK_MSG(_suite,
-                                   "begin_copy: modifying copy does not affect original",
-                                   data[0] == 100,
-                                   "original data[0] should still be 100");
+    all_passed &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "begin_copy: modifying copy does not affect original",
+                      data[0] == 100,
+                      "original data[0] should still be 100");
 
     // clean up owned data
     d_functional_pipeline_free(&pipe);
@@ -317,10 +327,12 @@ bool d_tests_pipeline_begin_copy(
                                             1,
                                             sizeof(int));
 
-    all_passed &= D_TEST_CHECK_MSG(_suite,
-                                   "begin_copy: single element copy succeeds",
-                                   pipe.error_code == 0 && pipe.count == 1,
-                                   "a 1-element copied pipeline should succeed");
+    all_passed &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "begin_copy: single element copy succeeds",
+                      ( (pipe.error_code == 0) &&
+                        (pipe.count == 1) ),
+                      "a 1-element copied pipeline should succeed");
 
     d_functional_pipeline_free(&pipe);
 
@@ -334,66 +346,71 @@ bool d_tests_pipeline_begin_copy(
                                    pipe.error_code == EINVAL,
                                    "error_code should be EINVAL for NULL data");
 
-    all_passed &= D_TEST_CHECK_MSG(_suite,
-                                   "begin_copy: NULL data error fields are clean",
-                                   pipe.data == NULL && pipe.owns_data == false,
-                                   "data should be NULL and owns_data false on error");
+    all_passed &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "begin_copy: NULL data error fields are clean",
+                      ( (pipe.data == NULL) &&
+                        (pipe.owns_data == false) ),
+                      "data should be NULL and owns_data false on error");
 
     // ---- zero count: an empty pipeline, with nothing to copy ----
     pipe = d_functional_pipeline_begin_copy(data,
                                             0,
                                             sizeof(int));
 
-    all_passed &= D_TEST_CHECK_MSG(_suite,
-                                   "begin_copy: zero count is an empty pipeline",
-                                   (pipe.error_code == 0) &&
-                                   (pipe.count == 0) &&
-                                   (pipe.data == NULL),
-                                   "nothing copied, nothing owned");
+    all_passed &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "begin_copy: zero count is an empty pipeline",
+                      ( (pipe.error_code == 0) &&
+                        (pipe.count == 0) &&
+                        (pipe.data == NULL) ),
+                      "nothing copied, nothing owned");
 
     // ---- zero element_size ----
     pipe = d_functional_pipeline_begin_copy(data,
                                             3,
                                             0);
 
-    all_passed &= D_TEST_CHECK_MSG(_suite,
-                                   "begin_copy: zero element_size returns error",
-                                   pipe.error_code == EINVAL,
-                                   "error_code should be EINVAL for size 0");
+    all_passed &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "begin_copy: zero element_size returns error",
+                      pipe.error_code == EINVAL,
+                      "error_code should be EINVAL for size 0");
 
     // ---- large element type (struct) ----
     {
-        struct test_large
+        struct dj_test_large
         {
             double x;
             double y;
             double z;
         };
-        struct test_large pts[] = { {1.0, 2.0, 3.0}, {4.0, 5.0, 6.0} };
-        struct test_large* pts_copy;
+        struct dj_test_large pts[] = { {1.0, 2.0, 3.0}, {4.0, 5.0, 6.0} };
 
         pipe = d_functional_pipeline_begin_copy(pts,
                                                 2,
-                                                sizeof(struct test_large));
+                                                sizeof(struct dj_test_large));
 
-        all_passed &= D_TEST_CHECK_MSG(_suite,
-                                       "begin_copy: large struct elements succeed",
-                                       pipe.error_code == 0,
-                                       "copying structs should work");
+        all_passed &= D_TEST_CHECK_MSG(
+                          _suite,
+                          "begin_copy: large struct elements succeed",
+                          pipe.error_code == 0,
+                          "copying structs should work");
 
-        pts_copy = (struct test_large*)pipe.data;
+        struct dj_test_large* pts_copy = (struct dj_test_large*)pipe.data;
 
-        all_passed &= D_TEST_CHECK_MSG(_suite,
-                                       "begin_copy: large struct contents correct",
-                                       pts_copy[0].x == 1.0 && pts_copy[1].z == 6.0,
-                                       "struct field values should match originals");
+        all_passed &= D_TEST_CHECK_MSG(
+                          _suite,
+                          "begin_copy: large struct contents correct",
+                          ( (pts_copy[0].x == 1.0) &&
+                            (pts_copy[1].z == 6.0) ),
+                          "struct field values should match originals");
 
         d_functional_pipeline_free(&pipe);
     }
 
     return all_passed;
 }
-
 
 /*
 d_tests_pipeline_creation_all
@@ -402,15 +419,16 @@ d_tests_pipeline_creation_all
   - d_functional_pipeline_begin
   - d_functional_pipeline_begin_copy
 */
-bool d_tests_pipeline_creation_all(
+bool
+d_tests_pipeline_creation_all(
     struct dj_test_suite* _suite
 )
 {
-    bool all_passed;
 
-    d_test_suite_block(_suite, "pipeline_creation_all");
+    d_test_suite_block(_suite,
+                       "pipeline_creation_all");
 
-    all_passed = true;
+    bool all_passed = true;
 
     all_passed &= d_tests_pipeline_begin(_suite);
     all_passed &= d_tests_pipeline_begin_copy(_suite);

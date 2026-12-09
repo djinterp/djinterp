@@ -21,11 +21,27 @@
 * re-initialised as well as the chain reset. `flat_map` is the one stage that
 * can make a chain longer than its input, by up to `capacity` outputs per value.
 *
+* HOW TO USE
+* ----------
+*   Include sequence.h for whole-array operations: d_reverse and d_reverse_into,
+* d_sorted and d_is_sorted, d_zip_with, d_index_of and the rest each work on a
+* contiguous array; d_transducer_distinct and the flat_map stage plug into a
+* transducer chain.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes it. The header needs a 64-bit integer type and
+* compiles to nothing where the build has none (RE_STD_HAS_INT64).
+*
 *
 * path:      /inc/djinterp/c/functional/sequence.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.10.23
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -43,15 +59,32 @@ TABLE OF CONTENTS
 2.  ARRAY OPERATIONS
     ----------------
     1.  Reversal
+         1.  d_reverse
+         2.  d_reverse_into
     2.  Ordering
+         1.  d_sorted
+         2.  d_is_sorted
+         3.  d_precedes_from_comparator
     3.  Zipping
+         1.  d_zip
+         2.  d_zip_with
     4.  Expansion and slicing
+         1.  d_flat_map
+         2.  d_slice
     5.  Distinctness
+         1.  d_distinct_state_init
+         2.  d_distinct
     6.  Searching
+         1.  d_find_last
+         2.  d_index_of
+         3.  d_last_index_of
 3.  TRANSDUCER STAGES
     -----------------
     1.  Flat-map binding
+         1.  d_flat_map_state_init
     2.  Stage factories
+         1.  d_transducer_distinct
+         2.  d_transducer_flat_map
 4.  LAYOUT ASSERTIONS
     -----------------
     1.  Binding layouts
@@ -82,7 +115,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 1.  TYPES
 //==============================================================================
-// The expander callback and the three bindings the operations below take. None
+// the expander callback and the three bindings the operations below take. None
 // of them owns storage: a buffer a binding points at stays the caller's, and
 // must outlive the binding.
 
@@ -159,7 +192,7 @@ struct dj_comparator_binding
 //==============================================================================
 // 2.  ARRAY OPERATIONS
 //==============================================================================
-// Eager operations over contiguous arrays. None allocates. A call whose
+// eager operations over contiguous arrays. None allocates. A call whose
 // parameters are unusable writes nothing and returns `false`, 0 or NULL -
 // values an ordinary call can also return, so they do not by themselves show
 // misuse.
@@ -167,6 +200,7 @@ struct dj_comparator_binding
 
 // 2.1    Reversal
 //------------------------------------------------------------------------------
+// 2.1.1
 /**
  * @brief Reverses an array in place, a byte at a time, so no element-sized
  *        temporary is needed.
@@ -177,11 +211,14 @@ struct dj_comparator_binding
  * @return `true` if the array was reversed, a count below 2 trivially; `false`
  *         if the parameters were unusable, in which case it is untouched.
  */
-bool d_reverse(
+bool
+d_reverse(
     void*  _elements,
     size_t _count,
     size_t _element_size
 );
+
+// 2.1.2
 /**
  * @brief Writes an array's elements in reverse order into a separate
  *        destination, leaving the source untouched.
@@ -195,7 +232,8 @@ bool d_reverse(
  * @return `true` if the reversal was written; `false` if the parameters were
  *         unusable, in which case nothing was written.
  */
-bool d_reverse_into(
+bool
+d_reverse_into(
     const void* _elements,
     size_t      _count,
     size_t      _element_size,
@@ -204,6 +242,7 @@ bool d_reverse_into(
 
 // 2.2    Ordering
 //------------------------------------------------------------------------------
+// 2.2.1
 /**
  * @brief Sorts an array in place under a strict ordering, by heapsort:
  *        O(n log n) comparisons, no scratch buffer, and no recursion.
@@ -223,13 +262,16 @@ bool d_reverse_into(
  * @return `true` if the array was sorted, a count below 2 trivially; `false`
  *         if the parameters were unusable, in which case it is untouched.
  */
-bool d_sorted(
+bool
+d_sorted(
     void*               _elements,
     size_t              _count,
     size_t              _element_size,
     fn_binary_predicate _precedes,
     void*               _context
 );
+
+// 2.2.2
 /**
  * @brief Reports whether an array is in order under a strict ordering: no
  *        element strictly precedes the one before it.
@@ -243,13 +285,16 @@ bool d_sorted(
  *         array vacuously is; `false` if it is not, or if the parameters were
  *         unusable.
  */
-bool d_is_sorted(
+bool
+d_is_sorted(
     const void*         _elements,
     size_t              _count,
     size_t              _element_size,
     fn_binary_predicate _precedes,
     void*               _context
 );
+
+// 2.2.3
 /**
  * @brief Reads a three-way comparator as a strict ordering: `_left` precedes
  *        `_right` when their comparison is negative.
@@ -260,12 +305,14 @@ bool d_is_sorted(
  *
  * @param[in] _left                the left operand, forwarded to `compare`.
  * @param[in] _right               the right operand, forwarded to `compare`.
- * @param[in] _comparator_binding  a `struct dj_comparator_binding`; may be NULL.
- * @return `true` if the comparison is negative; `false` if it is not, or if the
- *         binding is NULL or has no `compare`, which leaves every pair
+ * @param[in] _comparator_binding  a `struct dj_comparator_binding`; may be
+ *                                 NULL.
+ * @return `true` if the comparison is negative; `false` if it is not, or if
+ *         the binding is NULL or has no `compare`, which leaves every pair
  *         unordered.
  */
-bool d_precedes_from_comparator(
+bool
+d_precedes_from_comparator(
     const void* _left,
     const void* _right,
     void*       _comparator_binding
@@ -273,6 +320,7 @@ bool d_precedes_from_comparator(
 
 // 2.3    Zipping
 //------------------------------------------------------------------------------
+// 2.3.1
 /**
  * @brief Pairs two arrays elementwise, writing each pair as the left element's
  *        bytes followed immediately by the right element's.
@@ -292,7 +340,8 @@ bool d_precedes_from_comparator(
  * @return the number of pairs written, the smaller of `_count` and
  *         `_capacity`; 0 if the parameters were unusable.
  */
-size_t d_zip(
+size_t
+d_zip(
     const void* _left,
     size_t      _left_size,
     const void* _right,
@@ -301,6 +350,8 @@ size_t d_zip(
     void*       _out_array,
     size_t      _capacity
 );
+
+// 2.3.2
 /**
  * @brief Combines two arrays elementwise through a zipper: `d_zip` followed by
  *        a map, without materialising the pairs.
@@ -323,7 +374,8 @@ size_t d_zip(
  * @param[in]  _context     context forwarded to `_zipper`; may be NULL.
  * @return the number of outputs written; 0 if the parameters were unusable.
  */
-size_t d_zip_with(
+size_t
+d_zip_with(
     const void* _left,
     size_t      _left_size,
     const void* _right,
@@ -338,6 +390,7 @@ size_t d_zip_with(
 
 // 2.4    Expansion and slicing
 //------------------------------------------------------------------------------
+// 2.4.1
 /**
  * @brief Expands every element into zero or more outputs, concatenated in a
  *        destination.
@@ -360,7 +413,8 @@ size_t d_zip_with(
  *         expander reports beyond what it was offered is clamped; 0 if the
  *         parameters were unusable.
  */
-size_t d_flat_map(
+size_t
+d_flat_map(
     const void* _elements,
     size_t      _count,
     size_t      _element_size,
@@ -370,6 +424,8 @@ size_t d_flat_map(
     size_t      _out_size,
     size_t      _capacity
 );
+
+// 2.4.2
 /**
  * @brief Copies the half-open index range [`_begin`, `_end`) into a
  *        destination.
@@ -390,7 +446,8 @@ size_t d_flat_map(
  * @return the number of elements written; 0 for a request that copies nothing
  *         or whose parameters were unusable.
  */
-size_t d_slice(
+size_t
+d_slice(
     const void* _elements,
     size_t      _count,
     size_t      _element_size,
@@ -402,6 +459,7 @@ size_t d_slice(
 
 // 2.5    Distinctness
 //------------------------------------------------------------------------------
+// 2.5.1
 /**
  * @brief Initialises a seen-buffer over caller-owned storage, empty and with
  *        no overflow.
@@ -421,7 +479,8 @@ size_t d_slice(
  * @return `true` if the state was initialised; `false` if the parameters were
  *         unusable, in which case `_state` is untouched.
  */
-bool d_distinct_state_init(
+bool
+d_distinct_state_init(
     struct dj_distinct_state* _state,
     void*                     _seen,
     size_t                    _capacity,
@@ -429,6 +488,8 @@ bool d_distinct_state_init(
     fn_binary_predicate       _equals,
     void*                     _context
 );
+
+// 2.5.2
 /**
  * @brief Copies the first occurrence of each distinct element into a
  *        destination, in source order.
@@ -451,7 +512,8 @@ bool d_distinct_state_init(
  * @pre `_out_array` does not overlap `_elements`.
  * @return the number of elements written; 0 if the parameters were unusable.
  */
-size_t d_distinct(
+size_t
+d_distinct(
     const void*               _elements,
     size_t                    _count,
     struct dj_distinct_state* _state,
@@ -461,6 +523,7 @@ size_t d_distinct(
 
 // 2.6    Searching
 //------------------------------------------------------------------------------
+// 2.6.1
 /**
  * @brief Finds the last element satisfying a predicate, searching from the end
  *        so the search stops at the first match met.
@@ -473,13 +536,16 @@ size_t d_distinct(
  * @return a pointer into `_elements` to the last satisfying element; NULL if
  *         there is none, or if the parameters were unusable.
  */
-void* d_find_last(
+void*
+d_find_last(
     const void*  _elements,
     size_t       _count,
     size_t       _element_size,
     fn_predicate _predicate,
     void*        _context
 );
+
+// 2.6.2
 /**
  * @brief Reports the index of the first element satisfying a predicate.
  *
@@ -496,7 +562,8 @@ void* d_find_last(
  *         the parameters were unusable, in which case `_out_index` is
  *         untouched.
  */
-bool d_index_of(
+bool
+d_index_of(
     const void*  _elements,
     size_t       _count,
     size_t       _element_size,
@@ -504,6 +571,8 @@ bool d_index_of(
     void*        _context,
     size_t*      _out_index
 );
+
+// 2.6.3
 /**
  * @brief Reports the index of the last element satisfying a predicate,
  *        searching from the end.
@@ -518,7 +587,8 @@ bool d_index_of(
  *         the parameters were unusable, in which case `_out_index` is
  *         untouched.
  */
-bool d_last_index_of(
+bool
+d_last_index_of(
     const void*  _elements,
     size_t       _count,
     size_t       _element_size,
@@ -531,12 +601,13 @@ bool d_last_index_of(
 //==============================================================================
 // 3.  TRANSDUCER STAGES
 //==============================================================================
-// Stages for transducer.h chains. Each borrows a caller-owned binding, which
+// stages for transducer.h chains. Each borrows a caller-owned binding, which
 // must outlive every drive of a chain holding the stage.
 
 
 // 3.1    Flat-map binding
 //------------------------------------------------------------------------------
+// 3.1.1
 /**
  * @brief Initialises the binding behind a flat_map stage.
  *
@@ -553,7 +624,8 @@ bool d_last_index_of(
  * @return `true` if the binding was initialised; `false` if the parameters were
  *         unusable, in which case `_state` is untouched.
  */
-bool d_flat_map_state_init(
+bool
+d_flat_map_state_init(
     struct dj_flat_map_state* _state,
     fn_expander               _expander,
     void*                     _context,
@@ -564,6 +636,7 @@ bool d_flat_map_state_init(
 
 // 3.2    Stage factories
 //------------------------------------------------------------------------------
+// 3.2.1
 /**
  * @brief Builds a stage that passes a value on only the first time it is seen.
  *
@@ -577,9 +650,12 @@ bool d_flat_map_state_init(
  * @pre `_state` outlives every drive of a chain holding the stage.
  * @return the stage, by value.
  */
-struct dj_transducer_stage d_transducer_distinct(
+struct dj_transducer_stage
+d_transducer_distinct(
     struct dj_distinct_state* _state
 );
+
+// 3.2.2
 /**
  * @brief Builds a stage that expands each value into zero or more outputs and
  *        passes them on in turn.
@@ -594,7 +670,8 @@ struct dj_transducer_stage d_transducer_distinct(
  * @pre `_state` outlives every drive of a chain holding the stage.
  * @return the stage, by value.
  */
-struct dj_transducer_stage d_transducer_flat_map(
+struct dj_transducer_stage
+d_transducer_flat_map(
     struct dj_flat_map_state* _state
 );
 
@@ -602,21 +679,23 @@ struct dj_transducer_stage d_transducer_flat_map(
 //==============================================================================
 // 4.  LAYOUT ASSERTIONS
 //==============================================================================
-// The Layout law: one declaration of each type, asserted in both of the
+// the Layout law: one declaration of each type, asserted in both of the
 // languages that compile this header.
 
 
 // 4.1    Binding layouts
 //------------------------------------------------------------------------------
-D_STATIC_ASSERT(offsetof(struct dj_flat_map_state, context) ==
+D_STATIC_ASSERT(offsetof(struct dj_flat_map_state,
+                         context) ==
                     sizeof(fn_expander),
                 "dj_flat_map_state layout drift");
-D_STATIC_ASSERT(offsetof(struct dj_distinct_state, capacity) == sizeof(void*),
+D_STATIC_ASSERT(offsetof(struct dj_distinct_state,
+                         capacity) == sizeof(void*),
                 "dj_distinct_state layout drift");
-D_STATIC_ASSERT(offsetof(struct dj_comparator_binding, context) ==
+D_STATIC_ASSERT(offsetof(struct dj_comparator_binding,
+                         context) ==
                     sizeof(fn_function_comparator),
                 "dj_comparator_binding layout drift");
-
 
 #endif  // RE_STD_HAS_INT64
 

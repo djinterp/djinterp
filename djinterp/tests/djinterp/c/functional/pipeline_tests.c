@@ -5,10 +5,10 @@
 * path:      /tests/djinterp/c/functional/pipeline_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
+#include "./pipeline_tests.h"  // corresponding header
 // djinterp
-#include "./pipeline_tests.h"
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
 
@@ -19,13 +19,13 @@ d_tests_pipeline_all
   ii.  pipeline operations (map, filter, fold, for_each, take, skip, chaining)
   iii. pipeline finalization (end, free)
 */
-bool d_tests_pipeline_all(
+bool
+d_tests_pipeline_all(
     struct dj_test_suite* _suite
 )
 {
-    bool all_passed;
 
-    all_passed = true;
+    bool all_passed = true;
 
     // i.   pipeline creation
     all_passed &= d_tests_pipeline_creation_all(_suite);

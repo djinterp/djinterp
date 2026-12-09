@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/c/functional/interpolate_tests_helpers.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #ifndef DJINTERP_TESTS_INTERPOLATE_HELPERS_
 #define DJINTERP_TESTS_INTERPOLATE_HELPERS_ 1
@@ -20,26 +20,36 @@
 #include "./interpolate_tests.h"  // the module under test
 
 
-// interp_row
+// dj_test_interp_row
 //   struct: one binding, a key and its value.
-struct interp_row
+struct dj_test_interp_row
 {
     const char* key;
     const char* value;
 };
 
-// interp_table
+// dj_test_interp_table
 //   struct: a frame's bindings, the context of `interp_lookup`.
-struct interp_table
+struct dj_test_interp_table
 {
-    const struct interp_row* rows;
-    size_t                   count;
+    const struct dj_test_interp_row* rows;
+    size_t                           count;
 };
 
-// interp_lookup
-//   helper: a resolver over an `interp_table`; a key no row holds misses.
-static inline
-bool interp_lookup(
+/**
+ * @brief A resolver over a dj_test_interp_table; a key no row holds misses.
+ *
+ * @param[in]  _key         the key; not NUL-terminated.
+ * @param[in]  _key_length  its length.
+ * @param[out] _out_value   receives the row's value.
+ * @param[out] _out_length  receives its length.
+ * @param[in]  _context     the table, a dj_test_interp_table.
+ * @return true if a row holds the key, false otherwise.
+ */
+static
+inline
+bool
+interp_lookup(
     const char*  _key,
     size_t       _key_length,
     const char** _out_value,
@@ -47,15 +57,15 @@ bool interp_lookup(
     void*        _context
 )
 {
-    const struct interp_table* table;
-    size_t                     index;
+    const struct dj_test_interp_table* table =
+        (const struct dj_test_interp_table*)_context;
 
-    table = (const struct interp_table*)_context;
-
-    for (index = 0; index < table->count; index = index + 1)
+    for (size_t index = 0; index < table->count; index = index + 1)
     {
         if ( (strlen(table->rows[index].key) == _key_length)              &&
-             (memcmp(table->rows[index].key, _key, _key_length) == 0)     )
+             (memcmp(table->rows[index].key,
+                     _key,
+                     _key_length) == 0)     )
         {
             *_out_value  = table->rows[index].value;
             *_out_length = strlen(table->rows[index].value);
@@ -67,27 +77,33 @@ bool interp_lookup(
     return false;
 }
 
-// interp_scan
-//   helper: pulls every piece from a scanner, keeping the first `_max`;
-// returns how many there were.
-static inline
-size_t interp_scan(
+/**
+ * @brief Pulls every piece from a scanner, keeping the first _max.
+ *
+ * @param[in]  _scanner  the scanner.
+ * @param[out] _pieces   receives the first _max pieces.
+ * @param[in]  _max      the room in _pieces.
+ * @return the number of pieces pulled, kept or not.
+ */
+static
+inline
+size_t
+interp_scan(
     struct dj_producer      _scanner,
     struct dj_interp_piece* _pieces,
     size_t                  _max
 )
 {
-    struct dj_interp_piece piece;
-    size_t                 count;
-
-    count = 0;
-
     if (!_scanner.next)
     {
         return 0;
     }
 
-    while (_scanner.next(_scanner.state, &piece))
+    struct dj_interp_piece piece = {0};
+    size_t                 count = 0;
+
+    while (_scanner.next(_scanner.state,
+                         &piece))
     {
         if (count < _max)
         {
@@ -100,11 +116,20 @@ size_t interp_scan(
     return count;
 }
 
-// interp_piece_is
-//   helper: whether a piece is of `_kind`, its run or name is `_text` and its
-// placeholder text is `_raw`.
-static inline
-bool interp_piece_is(
+/**
+ * @brief Whether a piece is of _kind, its run or name is _text and its
+ *        placeholder text is _raw.
+ *
+ * @param[in] _piece  the piece.
+ * @param[in] _kind   the kind wanted.
+ * @param[in] _text   the run or name wanted.
+ * @param[in] _raw    the placeholder text wanted.
+ * @return true if all three match.
+ */
+static
+inline
+bool
+interp_piece_is(
     const struct dj_interp_piece* _piece,
     enum dj_interp_piece_kind     _kind,
     const char*                   _text,
@@ -113,17 +138,30 @@ bool interp_piece_is(
 {
     return ( (_piece->kind == _kind)                                   &&
              (_piece->length == strlen(_text))                         &&
-             (memcmp(_piece->begin, _text, _piece->length) == 0)       &&
+             (memcmp(_piece->begin,
+                     _text,
+                     _piece->length) == 0)       &&
              (_piece->raw != NULL)                                     &&
              (_piece->raw_length == strlen(_raw))                      &&
-             (memcmp(_piece->raw, _raw, _piece->raw_length) == 0)      );
+             (memcmp(_piece->raw,
+                     _raw,
+                     _piece->raw_length) == 0)      );
 }
 
-// interp_render
-//   helper: brace-syntax text through a chain into `_out`, NUL-terminated;
-// returns what `d_interpolate_text` returned.
-static inline
-bool interp_render(
+/**
+ * @brief Renders brace-syntax text through a chain into _out, NUL-terminated.
+ *
+ * @param[in]  _text      the text.
+ * @param[in]  _chain     the resolver chain.
+ * @param[out] _out       receives the result.
+ * @param[in]  _capacity  the room in _out, terminator included.
+ * @param[out] _report    receives the report; not NULL.
+ * @return what d_interpolate_text returned.
+ */
+static
+inline
+bool
+interp_render(
     const char*                   _text,
     const struct dj_interp_chain* _chain,
     char*                         _out,
@@ -131,24 +169,33 @@ bool interp_render(
     struct dj_interp_report*      _report
 )
 {
-    bool done;
+    const bool done = d_interpolate_text(_text,
+                                         strlen(_text),
+                                         _chain,
+                                         _out,
+                                         _capacity - 1,
+                                         _report);
 
-    done = d_interpolate_text(_text,
-                              strlen(_text),
-                              _chain,
-                              _out,
-                              _capacity - 1,
-                              _report);
     _out[_report->written] = '\0';
 
     return done;
 }
 
-// interp_render_sigil
-//   helper: sigil-syntax text through a chain into `_out`, NUL-terminated;
-// returns what `d_interpolate` returned.
-static inline
-bool interp_render_sigil(
+/**
+ * @brief Renders sigil-syntax text through a chain into _out, NUL-terminated.
+ *
+ * @param[in]  _text      the text.
+ * @param[in]  _sigil     the sigil.
+ * @param[in]  _chain     the resolver chain.
+ * @param[out] _out       receives the result.
+ * @param[in]  _capacity  the room in _out, terminator included.
+ * @param[out] _report    receives the report; not NULL.
+ * @return what d_interpolate returned.
+ */
+static
+inline
+bool
+interp_render_sigil(
     const char*                   _text,
     char                          _sigil,
     const struct dj_interp_chain* _chain,
@@ -157,18 +204,27 @@ bool interp_render_sigil(
     struct dj_interp_report*      _report
 )
 {
-    struct dj_interp_scanner state;
-    struct dj_interp_sink    sink;
-    struct dj_producer       scanner;
-    bool                     done;
+    struct dj_interp_sink sink = {0};
 
-    (void)d_interp_sink_init(&sink, _out, _capacity - 1);
-    scanner = d_interp_sigil_scanner(&state, _text, strlen(_text), _sigil);
-    done    = d_interpolate(&scanner, _chain, &sink, _report);
+    // the sink keeps a byte for the terminator
+    (void)d_interp_sink_init(&sink,
+                             _out,
+                             _capacity - 1);
+
+    struct dj_interp_scanner state   = {0};
+    struct dj_producer       scanner = d_interp_sigil_scanner(&state,
+                                                              _text,
+                                                              strlen(_text),
+                                                              _sigil);
+
+    const bool done = d_interpolate(&scanner,
+                                    _chain,
+                                    &sink,
+                                    _report);
+
     _out[sink.written] = '\0';
 
     return done;
 }
-
 
 #endif  // DJINTERP_TESTS_INTERPOLATE_HELPERS_

@@ -11,89 +11,110 @@
 * path:      /tests/djinterp/c/functional/compose_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.09
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_COMPOSE_
 #define DJINTERP_TESTS_COMPOSE_ 1
 
 // std
-#include <stddef.h>
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // fixed-width integers
-#include <stdlib.h>
+#include <stddef.h>  // NULL, size_t (the suite's)
+#include <stdlib.h>  // NULL, size_t (the suite's)
 // djinterp
-#include "../../../../inc/djinterp/c/djinterp.h"
-#include "../../../../inc/djinterp/c/string_fn.h"
-#include "../../../../inc/djinterp/c/functional/compose.h"
+#include "../../../../inc/djinterp/c/djinterp.h"  // framework root
+#include "../../../../inc/djinterp/c/functional/compose.h"  // D_FUNCTIONAL_MAKE_COMPOSABLE (the suite's)
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+// re_std
+#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // fixed-width integers
 
 
-/******************************************************************************
- * I. TRANSFORMER COMPOSITION FUNCTION TESTS
- *****************************************************************************/
-bool d_tests_compose_new(
+//==============================================================================
+// 1.  TRANSFORMER COMPOSITION FUNCTION TESTS
+//==============================================================================
+
+bool
+d_tests_compose_new(
     struct dj_test_suite* _suite
 );
-bool d_tests_compose_apply(
+
+bool
+d_tests_compose_apply(
     struct dj_test_suite* _suite
 );
-bool d_tests_compose_free(
+
+bool
+d_tests_compose_free(
     struct dj_test_suite* _suite
 );
 
 // I.   aggregation function
-bool d_tests_compose_transformer_all(
+bool
+d_tests_compose_transformer_all(
     struct dj_test_suite* _suite
 );
 
+//==============================================================================
+// 2.  PARTIAL APPLICATION FUNCTION TESTS
+//==============================================================================
 
-/******************************************************************************
- * II. PARTIAL APPLICATION FUNCTION TESTS
- *****************************************************************************/
-bool d_tests_partial_consumer_new(
+bool
+d_tests_partial_consumer_new(
     struct dj_test_suite* _suite
 );
-bool d_tests_partial_consumer_apply(
+
+bool
+d_tests_partial_consumer_apply(
     struct dj_test_suite* _suite
 );
-bool d_tests_partial_consumer_free(
+
+bool
+d_tests_partial_consumer_free(
     struct dj_test_suite* _suite
 );
 
 // II.  aggregation function
-bool d_tests_compose_partial_all(
+bool
+d_tests_compose_partial_all(
     struct dj_test_suite* _suite
 );
 
+//==============================================================================
+// 3.  MACRO TESTS
+//==============================================================================
 
-/******************************************************************************
- * III. MACRO TESTS
- *****************************************************************************/
-bool d_tests_compose_macro_compose_fn(
+bool
+d_tests_compose_macro_compose_fn(
     struct dj_test_suite* _suite
 );
-bool d_tests_compose_macro_make_composable(
+
+bool
+d_tests_compose_macro_make_composable(
     struct dj_test_suite* _suite
 );
-bool d_tests_compose_macro_make_predicate_from(
+
+bool
+d_tests_compose_macro_make_predicate_from(
     struct dj_test_suite* _suite
 );
-bool d_tests_compose_macro_map_then_filter(
+
+bool
+d_tests_compose_macro_map_then_filter(
     struct dj_test_suite* _suite
 );
 
 // III. aggregation function
-bool d_tests_compose_macro_all(
+bool
+d_tests_compose_macro_all(
     struct dj_test_suite* _suite
 );
 
+//==============================================================================
+// 4.  MODULE-LEVEL AGGREGATION
+//==============================================================================
 
-/******************************************************************************
- * MODULE-LEVEL AGGREGATION
- *****************************************************************************/
-bool d_tests_compose_run_all(
+bool
+d_tests_compose_run_all(
     struct dj_test_suite* _suite
 );
-
 
 #endif  // DJINTERP_TESTS_COMPOSE_

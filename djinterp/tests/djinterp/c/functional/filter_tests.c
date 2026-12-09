@@ -5,10 +5,10 @@
 * path:      /tests/djinterp/c/functional/filter_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
+#include "./filter_tests.h"  // corresponding header
 // djinterp
-#include "./filter_tests.h"
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
 
@@ -17,7 +17,8 @@ d_tests_filter_op_release
   An operation's contents (its name and indices) go with
 d_filter_operation_free, which leaves the operation itself to the caller.
 */
-void d_tests_filter_op_release(
+void
+d_tests_filter_op_release(
     struct dj_filter_operation* _op
 )
 {
@@ -26,7 +27,6 @@ void d_tests_filter_op_release(
 
     return;
 }
-
 
 /*
 d_tests_filter_run_all
@@ -41,23 +41,23 @@ d_tests_filter_run_all
   - Fluent filter builder
   - Convenience macros
 */
-bool d_tests_filter_run_all(
+bool
+d_tests_filter_run_all(
     struct dj_test_suite* _suite
 )
 {
-    bool result;
 
-    result = true;
+    bool result = true;
 
     // run all test categories
-    result = d_tests_filter_operations_all(_suite)  && result;
-    result = d_tests_filter_chain_all(_suite)       && result;
-    result = d_tests_filter_combinators_all(_suite)  && result;
-    result = d_tests_filter_execution_all(_suite)   && result;
-    result = d_tests_filter_utility_all(_suite)     && result;
-    result = d_tests_filter_iterator_all(_suite)    && result;
-    result = d_tests_filter_builder_all(_suite)     && result;
-    result = d_tests_filter_macros_all(_suite)      && result;
+    result &= d_tests_filter_operations_all(_suite);
+    result &= d_tests_filter_chain_all(_suite);
+    result &= d_tests_filter_combinators_all(_suite);
+    result &= d_tests_filter_execution_all(_suite);
+    result &= d_tests_filter_utility_all(_suite);
+    result &= d_tests_filter_iterator_all(_suite);
+    result &= d_tests_filter_builder_all(_suite);
+    result &= d_tests_filter_macros_all(_suite);
 
     return result;
 }

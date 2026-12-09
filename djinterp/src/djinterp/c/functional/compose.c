@@ -10,7 +10,7 @@
 * path:      /src/djinterp/c/functional/compose.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.11.04
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/functional/compose.h"  // corresponding header
 // std
@@ -25,7 +25,8 @@ d_functional_compose_new
 intermediate value lives in a block of `_temp_size` bytes, which must hold
 whatever `_first` writes.
 */
-struct dj_composed_transformer* d_functional_compose_new(
+struct dj_composed_transformer*
+d_functional_compose_new(
     fn_transformer _first,
     void*          _context1,
     fn_transformer _second,
@@ -66,7 +67,12 @@ struct dj_composed_transformer* d_functional_compose_new(
     return composed;
 }
 
-bool d_functional_compose_apply(
+/*
+d_functional_compose_apply
+  Applies a composition to one value.
+*/
+bool
+d_functional_compose_apply(
     const struct dj_composed_transformer* _composed,
     const void*                           _input,
     void*                                 _output
@@ -95,7 +101,12 @@ bool d_functional_compose_apply(
                                 _composed->context2)) );
 }
 
-void d_functional_compose_free(
+/*
+d_functional_compose_free
+  Releases a composition and its intermediate block.
+*/
+void
+d_functional_compose_free(
     struct dj_composed_transformer* _composed
 )
 {
@@ -111,7 +122,12 @@ void d_functional_compose_free(
     return;
 }
 
-struct dj_partial_consumer* d_functional_partial_consumer_new(
+/*
+d_functional_partial_consumer_new
+  Binds a context to a consumer, so the pair can be passed as one value.
+*/
+struct dj_partial_consumer*
+d_functional_partial_consumer_new(
     fn_consumer _consumer,
     void*       _context
 )
@@ -133,7 +149,12 @@ struct dj_partial_consumer* d_functional_partial_consumer_new(
     return partial;
 }
 
-void d_functional_partial_consumer_apply(
+/*
+d_functional_partial_consumer_apply
+  Calls a bound consumer on one element, with its bound context.
+*/
+void
+d_functional_partial_consumer_apply(
     const struct dj_partial_consumer* _partial,
     void*                             _element
 )
@@ -143,13 +164,19 @@ void d_functional_partial_consumer_apply(
     if ( (_partial) &&
          (_partial->consumer) )
     {
-        _partial->consumer(_element, _partial->context);
+        _partial->consumer(_element,
+                           _partial->context);
     }
 
     return;
 }
 
-void d_functional_partial_consumer_free(
+/*
+d_functional_partial_consumer_free
+  Releases a bound consumer; its context stays the caller's.
+*/
+void
+d_functional_partial_consumer_free(
     struct dj_partial_consumer* _partial
 )
 {

@@ -6,33 +6,35 @@
 *
 * path:      /src/djinterp/c/functional/interpolate.c
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.03
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
+*                                                            revised: 2026.12.06
 *******************************************************************************/
-#include "../../../../inc/djinterp/c/functional/interpolate.h"
+#include "../../../../inc/djinterp/c/functional/interpolate.h"  // corresponding header
 
 
-/*
-d_internal_interp_is_key_byte
-  Reports whether a byte may appear in a sigil-syntax key. A key runs to the
-first byte that is not alphanumeric or underscore, which is what lets `$name.`
-end at the period without the syntax needing a closing delimiter.
-
-Parameter(s):
-  _byte: the byte to classify.
-Return:
-  A boolean value corresponding to whether the byte continues a key.
-*/
+/**
+ * @brief Reports whether a byte may appear in a sigil-syntax key. A key runs to
+ *        the first byte that is not alphanumeric or underscore, which is what
+ *        lets `$name.` end at the period without the syntax needing a closing
+ *        delimiter.
+ *
+ * @param[in] _byte  the byte to classify.
+ * @return A boolean value corresponding to whether the byte continues a key.
+ */
 static
-bool d_internal_interp_is_key_byte(
+bool
+d_internal_interp_is_key_byte(
     char _byte
 )
 {
     // classified directly rather than through <ctype.h>, whose functions are
     // locale-dependent and would make the syntax vary by environment
-    if ( ((_byte >= 'a') && (_byte <= 'z')) ||
-         ((_byte >= 'A') && (_byte <= 'Z')) ||
-         ((_byte >= '0') && (_byte <= '9')) ||
+    if ( ( (_byte >= 'a') &&
+           (_byte <= 'z') ) ||
+         ( (_byte >= 'A') &&
+           (_byte <= 'Z') ) ||
+         ( (_byte >= '0') &&
+           (_byte <= '9') ) ||
          (_byte == '_')                     )
     {
         return true;
@@ -41,18 +43,17 @@ bool d_internal_interp_is_key_byte(
     return false;
 }
 
-/*
-d_internal_interp_is_space
-  Reports whether a byte is trimmed from around a brace-syntax key: a space, a
-tab, a line feed or a carriage return, the bytes the C++ face's scanner trims.
-
-Parameter(s):
-  _byte: the byte to classify.
-Return:
-  A boolean value corresponding to whether the byte is trimmed.
-*/
+/**
+ * @brief Reports whether a byte is trimmed from around a brace-syntax key: a
+ *        space, a tab, a line feed or a carriage return, the bytes the C++
+ *        face's scanner trims.
+ *
+ * @param[in] _byte  the byte to classify.
+ * @return A boolean value corresponding to whether the byte is trimmed.
+ */
 static
-bool d_internal_interp_is_space(
+bool
+d_internal_interp_is_space(
     char _byte
 )
 {
@@ -62,19 +63,17 @@ bool d_internal_interp_is_space(
              (_byte == '\r') );
 }
 
-/*
-d_internal_interp_literal
-  Fills a piece as a literal run; its placeholder text is the run itself.
-
-Parameter(s):
-  _piece:  the piece to fill.
-  _begin:  start of the run, in the source text.
-  _length: its length in bytes.
-Return:
-  none.
-*/
+/**
+ * @brief Fills a piece as a literal run; its placeholder text is the run
+ *        itself.
+ *
+ * @param[in,out] _piece   the piece to fill.
+ * @param[in]     _begin   start of the run, in the source text.
+ * @param[in]     _length  its length in bytes.
+ */
 static
-void d_internal_interp_literal(
+void
+d_internal_interp_literal(
     struct dj_interp_piece* _piece,
     const char*             _begin,
     size_t                  _length
@@ -89,33 +88,24 @@ void d_internal_interp_literal(
     return;
 }
 
-/*
-d_internal_interp_next_brace
-  The brace scanner's pull step: yields one literal run or one key per call.
-A doubled delimiter is one literal delimiter, the name inside a placeholder is
-trimmed of spaces, and an opening delimiter never closed, or a lone closing
-one, is literal text rather than an error, so a malformed template degrades to
-its own source.
-
-Parameter(s):
-  _state: the `dj_interp_scanner` to advance.
-  _out:   destination for one `dj_interp_piece`.
-Return:
-  A boolean value corresponding to whether a piece was produced.
-*/
+/**
+ * @brief The brace scanner's pull step: yields one literal run or one key per
+ *        call. A doubled delimiter is one literal delimiter, the name inside a
+ *        placeholder is trimmed of spaces, and an opening delimiter never
+ *        closed, or a lone closing one, is literal text rather than an error,
+ *        so a malformed template degrades to its own source.
+ *
+ * @param[in,out] _state  the `dj_interp_scanner` to advance.
+ * @param[out]    _out    destination for one `dj_interp_piece`.
+ * @return A boolean value corresponding to whether a piece was produced.
+ */
 static
-bool d_internal_interp_next_brace(
+bool
+d_internal_interp_next_brace(
     void* _state,
     void* _out
 )
 {
-    struct dj_interp_scanner* state;
-    struct dj_interp_piece*   piece;
-    const char*              run;
-    const char*              close;
-    const char*              name;
-    const char*              name_end;
-
     // a NULL state or destination is a caller error
     if ( (!_state) ||
          (!_out)   )
@@ -123,8 +113,8 @@ bool d_internal_interp_next_brace(
         return false;
     }
 
-    state = (struct dj_interp_scanner*)_state;
-    piece = (struct dj_interp_piece*)_out;
+    struct dj_interp_scanner* state = (struct dj_interp_scanner*)_state;
+    struct dj_interp_piece*   piece = (struct dj_interp_piece*)_out;
 
     // exhaustion is the ordinary end of the text
     if (state->cursor >= state->end)
@@ -138,7 +128,9 @@ bool d_internal_interp_next_brace(
            (*(state->cursor) == state->close) )            &&
          (state->cursor[1] == *(state->cursor))            )
     {
-        d_internal_interp_literal(piece, state->cursor, 1);
+        d_internal_interp_literal(piece,
+                                  state->cursor,
+                                  1);
 
         state->cursor = state->cursor + 2;
 
@@ -148,7 +140,7 @@ bool d_internal_interp_next_brace(
     // a key begins here only if the delimiter is closed somewhere ahead
     if (*(state->cursor) == state->open)
     {
-        close = state->cursor + 1;
+        const char* close = state->cursor + 1;
 
         while ( (close < state->end)        &&
                 (*close != state->close)    )
@@ -158,8 +150,8 @@ bool d_internal_interp_next_brace(
 
         if (close < state->end)
         {
-            name     = state->cursor + 1;
-            name_end = close;
+            const char* name     = state->cursor + 1;
+            const char* name_end = close;
 
             // spaces around the name are not part of it
             while ( (name < name_end)                     &&
@@ -189,7 +181,7 @@ bool d_internal_interp_next_brace(
     // otherwise this is a literal run up to the next opening delimiter or
     // doubled closing one; its first byte is taken whatever it is, being an
     // opening delimiter never closed, a lone closing one, or plain text
-    run = state->cursor + 1;
+    const char* run = state->cursor + 1;
 
     while ( (run < state->end)                         &&
             (*run != state->open)                      &&
@@ -209,27 +201,21 @@ bool d_internal_interp_next_brace(
     return true;
 }
 
-/*
-d_internal_interp_next_sigil
-  The sigil scanner's pull step. A doubled sigil is one literal sigil, and a
-sigil not followed by a key byte is literal text.
-
-Parameter(s):
-  _state: the `dj_interp_scanner` to advance.
-  _out:   destination for one `dj_interp_piece`.
-Return:
-  A boolean value corresponding to whether a piece was produced.
-*/
+/**
+ * @brief The sigil scanner's pull step. A doubled sigil is one literal sigil,
+ *        and a sigil not followed by a key byte is literal text.
+ *
+ * @param[in,out] _state  the `dj_interp_scanner` to advance.
+ * @param[out]    _out    destination for one `dj_interp_piece`.
+ * @return A boolean value corresponding to whether a piece was produced.
+ */
 static
-bool d_internal_interp_next_sigil(
+bool
+d_internal_interp_next_sigil(
     void* _state,
     void* _out
 )
 {
-    struct dj_interp_scanner* state;
-    struct dj_interp_piece*   piece;
-    const char*              run;
-
     // a NULL state or destination is a caller error
     if ( (!_state) ||
          (!_out)   )
@@ -237,8 +223,8 @@ bool d_internal_interp_next_sigil(
         return false;
     }
 
-    state = (struct dj_interp_scanner*)_state;
-    piece = (struct dj_interp_piece*)_out;
+    struct dj_interp_scanner* state = (struct dj_interp_scanner*)_state;
+    struct dj_interp_piece*   piece = (struct dj_interp_piece*)_out;
 
     // exhaustion is the ordinary end of the text
     if (state->cursor >= state->end)
@@ -246,13 +232,17 @@ bool d_internal_interp_next_sigil(
         return false;
     }
 
+    const char* run = NULL;
+
     if (*(state->cursor) == state->sigil)
     {
         // a doubled sigil is one literal sigil
         if ( ((state->cursor + 1) < state->end)    &&
              (state->cursor[1] == state->sigil)     )
         {
-            d_internal_interp_literal(piece, state->cursor, 1);
+            d_internal_interp_literal(piece,
+                                      state->cursor,
+                                      1);
 
             state->cursor = state->cursor + 2;
 
@@ -304,16 +294,9 @@ bool d_internal_interp_next_sigil(
 /*
 d_interp_brace_scanner
   Builds a scanner over brace syntax, `{key}`, as a producer of pieces.
-
-Parameter(s):
-  _state:  caller-owned scan state; must outlive the producer.
-  _text:   the template text; borrowed, and must outlive the producer.
-  _length: its length in bytes.
-Return:
-  A producer of `dj_interp_piece`; the empty producer if the parameters were
-unusable.
 */
-struct dj_producer d_interp_brace_scanner(
+struct dj_producer
+d_interp_brace_scanner(
     struct dj_interp_scanner* _state,
     const char*               _text,
     size_t                    _length
@@ -340,17 +323,9 @@ struct dj_producer d_interp_brace_scanner(
 /*
 d_interp_sigil_scanner
   Builds a scanner over sigil syntax, `$key`, as a producer of pieces.
-
-Parameter(s):
-  _state:  caller-owned scan state; must outlive the producer.
-  _text:   the template text; borrowed.
-  _length: its length in bytes.
-  _sigil:  the byte introducing a key; must be non-zero.
-Return:
-  A producer of `dj_interp_piece`; the empty producer if the parameters were
-unusable.
 */
-struct dj_producer d_interp_sigil_scanner(
+struct dj_producer
+d_interp_sigil_scanner(
     struct dj_interp_scanner* _state,
     const char*               _text,
     size_t                    _length,
@@ -379,19 +354,14 @@ struct dj_producer d_interp_sigil_scanner(
 /*
 d_interp_frame_make
   Binds a resolver to its context.
-
-Parameter(s):
-  _resolve: the lookup; may be NULL, yielding a frame that always misses.
-  _context: context forwarded to `_resolve`; may be NULL.
-Return:
-  A frame by value.
 */
-struct dj_interp_frame d_interp_frame_make(
+struct dj_interp_frame
+d_interp_frame_make(
     fn_resolver _resolve,
     void*       _context
 )
 {
-    struct dj_interp_frame frame;
+    struct dj_interp_frame frame = {0};
 
     frame.resolve = _resolve;
     frame.context = _context;
@@ -402,15 +372,9 @@ struct dj_interp_frame d_interp_frame_make(
 /*
 d_interp_chain_init
   Composes an ordered set of frames.
-
-Parameter(s):
-  _chain:  the chain to initialise.
-  _frames: caller-owned frame array; may be NULL only if `_count` is 0.
-  _count:  how many frames.
-Return:
-  A boolean value corresponding to whether the chain was initialised.
 */
-bool d_interp_chain_init(
+bool
+d_interp_chain_init(
     struct dj_interp_chain*       _chain,
     const struct dj_interp_frame* _frames,
     size_t                        _count
@@ -418,7 +382,8 @@ bool d_interp_chain_init(
 {
     // a chain claiming frames must have them
     if ( (!_chain)                       ||
-         ( (!_frames) && (_count > 0) )  )
+         ( (!_frames) &&
+           (_count > 0) )  )
     {
         return false;
     }
@@ -434,19 +399,9 @@ d_interp_chain_resolve
   Tries each frame in order and stops at the first hit. This is `alt` over the
 resolution: a later frame is consulted only when every earlier one has missed,
 which is what makes an N-frame chain cost no more than the frame that answers.
-
-Parameter(s):
-  _chain:      the frames to try.
-  _key:        the placeholder key.
-  _key_length: its length in bytes.
-  _out_value:  receives the replacement on a hit.
-  _out_length: receives its length on a hit.
-Return:
-  A boolean value corresponding to either:
-  - true, if some frame answered, or
-  - false, if every frame missed. A miss is not an error.
 */
-bool d_interp_chain_resolve(
+bool
+d_interp_chain_resolve(
     const struct dj_interp_chain* _chain,
     const char*                   _key,
     size_t                        _key_length,
@@ -454,8 +409,6 @@ bool d_interp_chain_resolve(
     size_t*                       _out_length
 )
 {
-    size_t index;
-
     // an unusable request misses
     if ( (!_chain)      ||
          (!_key)        ||
@@ -466,7 +419,7 @@ bool d_interp_chain_resolve(
     }
 
     // the first frame to answer wins; the rest are never consulted
-    for (index = 0; index < _chain->count; index = index + 1)
+    for (size_t index = 0; index < _chain->count; index = index + 1)
     {
         if (!_chain->frames[index].resolve)
         {
@@ -489,15 +442,9 @@ bool d_interp_chain_resolve(
 /*
 d_interp_sink_init
   Initialises a bounded output buffer.
-
-Parameter(s):
-  _sink:     the sink to initialise.
-  _buffer:   caller-owned storage; may be NULL only if `_capacity` is 0.
-  _capacity: its size in bytes.
-Return:
-  A boolean value corresponding to whether the sink was initialised.
 */
-bool d_interp_sink_init(
+bool
+d_interp_sink_init(
     struct dj_interp_sink* _sink,
     char*                  _buffer,
     size_t                 _capacity
@@ -505,7 +452,8 @@ bool d_interp_sink_init(
 {
     // an unusable request leaves the sink untouched
     if ( (!_sink)                         ||
-         ( (!_buffer) && (_capacity > 0) ) )
+         ( (!_buffer) &&
+           (_capacity > 0) ) )
     {
         return false;
     }
@@ -522,25 +470,14 @@ bool d_interp_sink_init(
 d_interp_sink_append
   Appends bytes, taking as many as fit and counting the rest. A full sink is a
 reported condition rather than a corruption or a silent truncation.
-
-Parameter(s):
-  _sink:   the sink to append to.
-  _bytes:  the bytes to append.
-  _length: how many.
-Return:
-  A boolean value corresponding to either:
-  - true, if every byte fit, or
-  - false, if some or all overflowed.
 */
-bool d_interp_sink_append(
+bool
+d_interp_sink_append(
     struct dj_interp_sink* _sink,
     const char*            _bytes,
     size_t                 _length
 )
 {
-    size_t room;
-    size_t taken;
-
     // an unusable request appends nothing
     if ( (!_sink)  ||
          (!_bytes) )
@@ -554,13 +491,15 @@ bool d_interp_sink_append(
         return true;
     }
 
-    room  = _sink->capacity - _sink->written;
-    taken = (_length < room) ? _length : room;
+    size_t room  = _sink->capacity - _sink->written;
+    size_t taken = (_length < room) ? _length : room;
 
     // take what fits, and count what does not
     if (taken > 0)
     {
-        memcpy(_sink->buffer + _sink->written, _bytes, taken);
+        memcpy(_sink->buffer + _sink->written,
+               _bytes,
+               taken);
 
         _sink->written = _sink->written + taken;
     }
@@ -578,34 +517,21 @@ bool d_interp_sink_append(
 /*
 d_interpolate
   The engine: one left-to-right pass, pulling pieces from the scanner, putting
-each key through the chain, and appending to the sink.
-  A key that no frame answers is written back exactly as it was scanned,
-delimiters and spaces included (the piece's `raw` text), so the output remains
-a valid template. That is what makes
-PARTIAL interpolation well-defined, and it is a reported outcome rather than a
-failure.
-
-Parameter(s):
-  _scanner: the producer of pieces.
-  _chain:   the resolver frames; may be NULL, in which case every key misses.
-  _sink:    the output buffer.
-  _report:  receives what the pass observed; may be NULL.
-Return:
-  A boolean value corresponding to either:
-  - true, if the pass completed with nothing overflowing, or
-  - false, if the sink overflowed or the parameters were unusable.
+each key through the chain, and appending to the sink. A key that no frame
+answers is written back exactly as it was scanned, delimiters and spaces
+included (the piece's `raw` text), so the output remains a valid template. That
+is what makes PARTIAL interpolation well-defined, and it is a reported outcome
+rather than a failure.
 */
-bool d_interpolate(
+bool
+d_interpolate(
     struct dj_producer*           _scanner,
     const struct dj_interp_chain* _chain,
     struct dj_interp_sink*        _sink,
     struct dj_interp_report*      _report
 )
 {
-    struct dj_interp_piece  piece;
-    struct dj_interp_report report;
-    const char*            value;
-    size_t                 length;
+    struct dj_interp_report report = {0};
 
     report.pieces   = 0;
     report.resolved = 0;
@@ -625,6 +551,10 @@ bool d_interpolate(
         return false;
     }
 
+    struct dj_interp_piece piece  = {0};
+    const char*            value  = NULL;
+    size_t                 length = 0;
+
     // one pass, one piece at a time, with no intermediate structure
     for (;;)
     {
@@ -632,7 +562,8 @@ bool d_interpolate(
         piece.raw        = NULL;
         piece.raw_length = 0;
 
-        if (!_scanner->next(_scanner->state, &piece))
+        if (!_scanner->next(_scanner->state,
+                            &piece))
         {
             break;
         }
@@ -642,7 +573,9 @@ bool d_interpolate(
         // a literal run is copied through untouched
         if (piece.kind == D_INTERP_LITERAL)
         {
-            d_interp_sink_append(_sink, piece.begin, piece.length);
+            d_interp_sink_append(_sink,
+                                 piece.begin,
+                                 piece.length);
 
             continue;
         }
@@ -659,7 +592,9 @@ bool d_interpolate(
         {
             report.resolved = report.resolved + 1;
 
-            d_interp_sink_append(_sink, value, length);
+            d_interp_sink_append(_sink,
+                                 value,
+                                 length);
         }
         else
         {
@@ -668,11 +603,15 @@ bool d_interpolate(
             // the placeholder as written; without it, the name alone
             if (piece.raw)
             {
-                d_interp_sink_append(_sink, piece.raw, piece.raw_length);
+                d_interp_sink_append(_sink,
+                                     piece.raw,
+                                     piece.raw_length);
             }
             else
             {
-                d_interp_sink_append(_sink, piece.begin, piece.length);
+                d_interp_sink_append(_sink,
+                                     piece.begin,
+                                     piece.length);
             }
         }
     }
@@ -691,21 +630,11 @@ bool d_interpolate(
 
 /*
 d_interpolate_text
-  Interpolates brace-syntax text into a caller-owned buffer, which is the
-common case with the scanner and sink supplied for the caller.
-
-Parameter(s):
-  _text:     the template text.
-  _length:   its length in bytes.
-  _chain:    the resolver frames.
-  _out:      the destination buffer.
-  _capacity: its size in bytes.
-  _report:   receives what the pass observed; may be NULL.
-Return:
-  A boolean value corresponding to whether the pass completed without
-overflowing.
+  Interpolates brace-syntax text into a caller-owned buffer, which is the common
+case with the scanner and sink supplied for the caller.
 */
-bool d_interpolate_text(
+bool
+d_interpolate_text(
     const char*                   _text,
     size_t                        _length,
     const struct dj_interp_chain* _chain,
@@ -714,17 +643,24 @@ bool d_interpolate_text(
     struct dj_interp_report*      _report
 )
 {
-    struct dj_interp_scanner state;
-    struct dj_interp_sink    sink;
-    struct dj_producer       scanner;
+    struct dj_interp_sink sink = {0};
 
     // an unusable request interpolates nothing
-    if (!d_interp_sink_init(&sink, _out, _capacity))
+    if (!d_interp_sink_init(&sink,
+                            _out,
+                            _capacity))
     {
         return false;
     }
 
-    scanner = d_interp_brace_scanner(&state, _text, _length);
+    struct dj_interp_scanner state = {0};
 
-    return d_interpolate(&scanner, _chain, &sink, _report);
+    struct dj_producer scanner = d_interp_brace_scanner(&state,
+                                                        _text,
+                                                        _length);
+
+    return d_interpolate(&scanner,
+                         _chain,
+                         &sink,
+                         _report);
 }

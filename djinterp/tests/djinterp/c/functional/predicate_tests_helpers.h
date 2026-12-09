@@ -10,20 +10,26 @@
 * path:      /tests/djinterp/c/functional/predicate_tests_helpers.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.10
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_PREDICATE_STANDALONE_HELPERS_
 #define DJINTERP_TESTS_PREDICATE_STANDALONE_HELPERS_ 1
 
 // djinterp
-#include "../../../../inc/djinterp/c/djinterp.h"
+#include "../../../../inc/djinterp/c/djinterp.h"  // framework root
 
 
-// pred_always_true
-//   helper: predicate that always returns true regardless of input.
+/**
+ * @brief A predicate that holds for every element.
+ *
+ * @param[in] _element  unused.
+ * @param[in] _context  unused.
+ * @return true.
+ */
 D_STATIC
-bool pred_always_true(
+bool
+pred_always_true(
     const void* _element,
     void*       _context
 )
@@ -34,10 +40,16 @@ bool pred_always_true(
     return true;
 }
 
-// pred_always_false
-//   helper: predicate that always returns false regardless of input.
+/**
+ * @brief A predicate that holds for no element.
+ *
+ * @param[in] _element  unused.
+ * @param[in] _context  unused.
+ * @return false.
+ */
 D_STATIC
-bool pred_always_false(
+bool
+pred_always_false(
     const void* _element,
     void*       _context
 )
@@ -48,17 +60,20 @@ bool pred_always_false(
     return false;
 }
 
-// pred_is_even
-//   helper: predicate that returns true if the int element is even.
-// Returns false if _element is NULL.
+/**
+ * @brief Whether an int element is even.
+ *
+ * @param[in] _element  the int.
+ * @param[in] _context  unused.
+ * @return true if it is even; false if it is odd or _element is NULL.
+ */
 D_STATIC
-bool pred_is_even(
+bool
+pred_is_even(
     const void* _element,
     void*       _context
 )
 {
-    const int* value;
-
     (void)_context;
 
     if (!_element)
@@ -66,22 +81,25 @@ bool pred_is_even(
         return false;
     }
 
-    value = (const int*)_element;
+    const int* value = (const int*)_element;
 
     return (*value % 2 == 0);
 }
 
-// pred_is_odd
-//   helper: predicate that returns true if the int element is odd.
-// Returns false if _element is NULL.
+/**
+ * @brief Whether an int element is odd.
+ *
+ * @param[in] _element  the int.
+ * @param[in] _context  unused.
+ * @return true if it is odd; false if it is even or _element is NULL.
+ */
 D_STATIC
-bool pred_is_odd(
+bool
+pred_is_odd(
     const void* _element,
     void*       _context
 )
 {
-    const int* value;
-
     (void)_context;
 
     if (!_element)
@@ -89,22 +107,25 @@ bool pred_is_odd(
         return false;
     }
 
-    value = (const int*)_element;
+    const int* value = (const int*)_element;
 
     return (*value % 2 != 0);
 }
 
-// pred_is_positive
-//   helper: predicate that returns true if the int element is > 0.
-// Returns false if _element is NULL.
+/**
+ * @brief Whether an int element is greater than 0.
+ *
+ * @param[in] _element  the int.
+ * @param[in] _context  unused.
+ * @return true if it is positive; false otherwise or if _element is NULL.
+ */
 D_STATIC
-bool pred_is_positive(
+bool
+pred_is_positive(
     const void* _element,
     void*       _context
 )
 {
-    const int* value;
-
     (void)_context;
 
     if (!_element)
@@ -112,22 +133,25 @@ bool pred_is_positive(
         return false;
     }
 
-    value = (const int*)_element;
+    const int* value = (const int*)_element;
 
     return (*value > 0);
 }
 
-// pred_is_negative
-//   helper: predicate that returns true if the int element is < 0.
-// Returns false if _element is NULL.
+/**
+ * @brief Whether an int element is less than 0.
+ *
+ * @param[in] _element  the int.
+ * @param[in] _context  unused.
+ * @return true if it is negative; false otherwise or if _element is NULL.
+ */
 D_STATIC
-bool pred_is_negative(
+bool
+pred_is_negative(
     const void* _element,
     void*       _context
 )
 {
-    const int* value;
-
     (void)_context;
 
     if (!_element)
@@ -135,35 +159,35 @@ bool pred_is_negative(
         return false;
     }
 
-    value = (const int*)_element;
+    const int* value = (const int*)_element;
 
     return (*value < 0);
 }
 
-// pred_greater_than_threshold
-//   helper: predicate that returns true if the int element exceeds the
-// int threshold provided through _context. Returns false if either
-// _element or _context is NULL.
+/**
+ * @brief Whether an int element is greater than the int _context points to.
+ *
+ * @param[in] _element  the int.
+ * @param[in] _context  the threshold, an int.
+ * @return true if it is greater; false otherwise or if either pointer is NULL.
+ */
 D_STATIC
-bool pred_greater_than_threshold(
+bool
+pred_greater_than_threshold(
     const void* _element,
     void*       _context
 )
 {
-    const int* value;
-    const int* threshold;
-
     if ( (!_element) ||
          (!_context) )
     {
         return false;
     }
 
-    value     = (const int*)_element;
-    threshold = (const int*)_context;
+    const int* value     = (const int*)_element;
+    const int* threshold = (const int*)_context;
 
     return (*value > *threshold);
 }
 
-
-#endif  // DJINTERP_TESTS_PREDICATE_SA_HELPERS_
+#endif  // DJINTERP_TESTS_PREDICATE_STANDALONE_HELPERS_

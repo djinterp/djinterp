@@ -8,13 +8,13 @@
 * path:      /build/cmake/config/testing/djinterp/c/functional/interpolate/interpolate_tests_runner.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 // std
 #include <stdio.h>  // fprintf, printf, stderr
 // djinterp
-#include "interpolate_tests.h"  // the entry points, d_test_suite_*
+#include "./interpolate_tests.h"  // the entry points, d_test_suite_*
 
 
 /*
@@ -27,36 +27,40 @@ main(
     char* _argv[]
 )
 {
-    struct dj_test_suite_options options;
-    struct dj_test_suite*        suite;
-    int                          rc;
+    struct dj_test_suite_options options = {0};
 
     d_test_suite_options_init(&options);
-    rc = d_test_suite_options_parse(&options, _argc, _argv);
+    int rc = d_test_suite_options_parse(&options,
+                                        _argc,
+                                        _argv);
 
     if (rc != 0)
     {
         return (rc > 0) ? D_TEST_SUITE_EXIT_PASSED : D_TEST_SUITE_EXIT_ERROR;
     }
 
-    suite = d_test_suite_new();
+    struct dj_test_suite* suite = d_test_suite_new();
 
     if (!suite)
     {
-        fprintf(stderr, "fatal: could not create the test suite\n");
+        fprintf(stderr,
+                "fatal: could not create the test suite\n");
 
         return D_TEST_SUITE_EXIT_ERROR;
     }
 
-    d_test_suite_set_options(suite, &options);
+    d_test_suite_set_options(suite,
+                             &options);
     printf("== functional/interpolate.h unit tests ==\n");
 
-    (void)d_test_suite_module(suite, "interpolate");
+    (void)d_test_suite_module(suite,
+                              "interpolate");
     (void)d_test_suite_describe(suite,
                                 "functional/interpolate.h: scanners, engine");
     (void)d_tests_interpolate_run_all(suite);
 
-    rc = d_test_suite_run(suite, NULL);
+    rc = d_test_suite_run(suite,
+                          NULL);
     d_test_suite_free(suite);
 
     return rc;

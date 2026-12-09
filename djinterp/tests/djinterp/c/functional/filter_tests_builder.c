@@ -5,24 +5,31 @@
 * path:      /tests/djinterp/c/functional/filter_tests_builder.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // djinterp
-#include "./filter_tests.h"
+#include "./filter_tests.h"  // d_tests_filter_builder_create
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
 
-///////////////////////////////////////////////////////////////////////////////
-// HELPER PREDICATES
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 1.  HELPER PREDICATES
+//==============================================================================
 
+/**
+ * @brief Tests whether an int element is even, as a predicate.
+ *
+ * @param[in] _element  the element, an int; NULL is rejected.
+ * @param[in] _context  unused.
+ * @return `true` if the int is even.
+ */
 static
-bool pred_is_even(
+bool
+pred_is_even(
     const void* _element,
     void*       _context
 )
 {
-    const int* value;
 
     (void)_context;
 
@@ -31,18 +38,25 @@ bool pred_is_even(
         return false;
     }
 
-    value = (const int*)_element;
+    const int* value = (const int*)_element;
 
     return (*value % 2 == 0);
 }
 
+/**
+ * @brief Tests whether an int element is greater than 0, as a predicate.
+ *
+ * @param[in] _element  the element, an int; NULL is rejected.
+ * @param[in] _context  unused.
+ * @return `true` if the int is greater than 0.
+ */
 static
-bool pred_is_positive(
+bool
+pred_is_positive(
     const void* _element,
     void*       _context
 )
 {
-    const int* value;
 
     (void)_context;
 
@@ -51,50 +65,63 @@ bool pred_is_positive(
         return false;
     }
 
-    value = (const int*)_element;
+    const int* value = (const int*)_element;
 
     return (*value > 0);
 }
 
+/**
+ * @brief Tests whether an int element is greater than the int _context points
+ *        to, as a predicate.
+ *
+ * @param[in] _element  the element, an int; NULL is rejected.
+ * @param[in] _context  points to the int threshold; NULL rejects every element.
+ * @return `true` if the element is greater than the threshold.
+ */
 static
-bool pred_greater_than_context(
+bool
+pred_greater_than_context(
     const void* _element,
     void*       _context
 )
 {
-    const int* value;
-    const int* threshold;
-
     if ( (!_element) ||
          (!_context) )
     {
         return false;
     }
 
-    value     = (const int*)_element;
-    threshold = (const int*)_context;
+    const int* value     = (const int*)_element;
+    const int* threshold = (const int*)_context;
 
     return (*value > *threshold);
 }
 
+/**
+ * @brief Orders two ints by their difference, as a comparator.
+ *
+ * @param[in] _a        the first int.
+ * @param[in] _b        the second int.
+ * @param[in] _context  unused.
+ * @return *_a - *_b: negative, zero or positive as *_a is less than, equal to
+ *         or greater than *_b.
+ */
 static
-int cmp_int(
+int
+cmp_int(
     const void* _a,
     const void* _b,
     void*       _context
 )
 {
-    const int* a;
-    const int* b;
 
     (void)_context;
 
-    a = (const int*)_a;
-    b = (const int*)_b;
+    const int* a = (const int*)_a;
+    const int* b = (const int*)_b;
 
     return (*a - *b);
 }
-
 
 /**
  * @brief Part 1 of d_tests_filter_builder_create.
@@ -111,75 +138,76 @@ int cmp_int(
  *   - test 2: from_chain wraps existing chain
  *   - test 3: from_chain with NULL
  */
-static bool
+static
+bool
 d_internal_tests_filter_builder_create_part1(
     struct dj_test_suite* _suite
 )
 {
-    bool                      result;
-    struct dj_filter_builder* builder;
-    struct dj_filter_chain*   chain;
-
-    result = true;
+    bool result = true;
 
     // test 1: new creates builder with empty chain
-    builder = d_filter_builder_new();
+    struct dj_filter_builder* builder = d_filter_builder_new();
 
-    result = D_TEST_CHECK_MSG(_suite,
-                              "builder_new_success",
-                              builder != NULL,
-                              "d_filter_builder_new should succeed") && result;
+    result &= D_TEST_CHECK_MSG(_suite,
+                               "builder_new_success",
+                               builder != NULL,
+                               "d_filter_builder_new should succeed");
 
     if (builder)
     {
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "builder_new_has_chain",
-                                  builder->chain != NULL,
-                                  "new builder should have a chain allocated") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "builder_new_has_chain",
+                                   builder->chain != NULL,
+                                   "new builder should have a chain allocated");
 
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "builder_new_no_error_code",
-                                  builder->error_code == 0,
-                                  "new builder should have error_code=0") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "builder_new_no_error_code",
+                                   builder->error_code == 0,
+                                   "new builder should have error_code=0");
 
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "builder_new_no_error_msg",
-                                  builder->error_message == NULL,
-                                  "new builder should have NULL error_message") && result;
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "builder_new_no_error_msg",
+                      builder->error_message == NULL,
+                      "new builder should have NULL error_message");
 
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "builder_new_has_error_false",
-                                  d_filter_builder_has_error(builder) == false,
-                                  "has_error should be false on new builder") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "builder_new_has_error_false",
+                                   d_filter_builder_has_error(builder) == false,
+                                   "has_error should be false on new builder");
 
         d_filter_builder_free(builder);
     }
 
     // test 2: from_chain wraps existing chain
-    chain = d_filter_chain_new();
+    struct dj_filter_chain* chain = d_filter_chain_new();
 
     if (chain)
     {
-        d_filter_chain_add_take_first(chain, 5);
+        d_filter_chain_add_take_first(chain,
+                                      5);
 
         builder = d_filter_builder_from_chain(chain);
 
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "builder_from_chain_success",
-                                  builder != NULL,
-                                  "from_chain should succeed") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "builder_from_chain_success",
+                                   builder != NULL,
+                                   "from_chain should succeed");
 
         if (builder)
         {
-            result = D_TEST_CHECK_MSG(_suite,
-                                      "builder_from_chain_ref",
-                                      builder->chain == chain,
-                                      "builder should reference the provided chain") && result;
+            result &= D_TEST_CHECK_MSG(
+                          _suite,
+                          "builder_from_chain_ref",
+                          builder->chain == chain,
+                          "builder should reference the provided chain");
 
-            result = D_TEST_CHECK_MSG(_suite,
-                                      "builder_from_chain_no_error",
-                                      d_filter_builder_has_error(builder) == false,
-                                      "from_chain builder should have no error") && result;
+            result &= D_TEST_CHECK_MSG(
+                          _suite,
+                          "builder_from_chain_no_error",
+                          d_filter_builder_has_error(builder) == false,
+                          "from_chain builder should have no error");
 
             // free builder but not the chain it wraps
             // (implementation-dependent ownership)
@@ -194,24 +222,25 @@ d_internal_tests_filter_builder_create_part1(
     // test 3: from_chain with NULL
     builder = d_filter_builder_from_chain(NULL);
 
-    result = D_TEST_CHECK_MSG(_suite,
-                              "builder_from_chain_null",
-                              builder != NULL,
-                              "from_chain(NULL) should still create a builder") && result;
+    result &= D_TEST_CHECK_MSG(
+                  _suite,
+                  "builder_from_chain_null",
+                  builder != NULL,
+                  "from_chain(NULL) should still create a builder");
 
     if (builder)
     {
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "builder_from_chain_null_chain",
-                                  builder->chain == NULL,
-                                  "builder from NULL chain should have NULL chain") && result;
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "builder_from_chain_null_chain",
+                      builder->chain == NULL,
+                      "builder from NULL chain should have NULL chain");
 
         d_filter_builder_free(builder);
     }
 
     return result;
 }
-
 
 /**
  * @brief Part 2 of d_tests_filter_builder_create.
@@ -226,25 +255,24 @@ d_internal_tests_filter_builder_create_part1(
  * Sections:
  *   - test 4: free NULL safety
  */
-static bool
+static
+bool
 d_internal_tests_filter_builder_create_part2(
     struct dj_test_suite* _suite
 )
 {
-    bool result;
 
-    result = true;
+    bool result = true;
 
     // test 4: free NULL safety
     d_filter_builder_free(NULL);
-    result = D_TEST_CHECK_MSG(_suite,
-                              "builder_free_null",
-                              true,
-                              "free(NULL) should not crash") && result;
+    result &= D_TEST_CHECK_MSG(_suite,
+                               "builder_free_null",
+                               true,
+                               "free(NULL) should not crash");
 
     return result;
 }
-
 
 /*
 d_tests_filter_builder_create
@@ -257,21 +285,21 @@ d_tests_filter_builder_create
   - free on valid builder does not crash
   - free NULL does not crash
 */
-bool d_tests_filter_builder_create(
+bool
+d_tests_filter_builder_create(
     struct dj_test_suite* _suite
 )
 {
-    bool result;
 
-    d_test_suite_test(_suite, "filter_builder_create");
+    d_test_suite_test(_suite,
+                      "filter_builder_create");
 
-    result = true;
+    bool result = true;
     result &= d_internal_tests_filter_builder_create_part1(_suite);
     result &= d_internal_tests_filter_builder_create_part2(_suite);
 
     return result;
 }
-
 
 /*
 d_tests_filter_builder_fluent
@@ -292,22 +320,20 @@ d_tests_filter_builder_fluent
   - chaining multiple operations accumulates in chain
   - NULL builder returns NULL for each operation
 */
-bool d_tests_filter_builder_fluent(
+bool
+d_tests_filter_builder_fluent(
     struct dj_test_suite* _suite
 )
 {
-    bool                     result;
-    struct dj_filter_builder* builder;
-    struct dj_filter_builder* ret;
-    int                      threshold;
-    size_t                   indices[2] = { 0, 3 };
+    size_t indices[2] = { 0, 3 };
 
-    d_test_suite_test(_suite, "filter_builder_fluent");
+    d_test_suite_test(_suite,
+                      "filter_builder_fluent");
 
-    result      = true;
-    threshold   = 5;
+    bool result    = true;
+    int  threshold = 5;
 
-    builder = d_filter_builder_new();
+    struct dj_filter_builder* builder = d_filter_builder_new();
 
     if (!builder)
     {
@@ -315,137 +341,153 @@ bool d_tests_filter_builder_fluent(
     }
 
     // test 1: take_first returns same builder
-    ret = d_filter_builder_take_first(builder, 5);
-    result = D_TEST_CHECK_MSG(_suite,
-                              "builder_fluent_take_first",
-                              ret == builder,
-                              "take_first should return same builder") && result;
+    struct dj_filter_builder* ret = d_filter_builder_take_first(builder,
+                                                                5);
+    result &= D_TEST_CHECK_MSG(_suite,
+                               "builder_fluent_take_first",
+                               ret == builder,
+                               "take_first should return same builder");
 
     // test 2: take_last returns same builder
-    ret = d_filter_builder_take_last(builder, 3);
-    result = D_TEST_CHECK_MSG(_suite,
-                              "builder_fluent_take_last",
-                              ret == builder,
-                              "take_last should return same builder") && result;
+    ret = d_filter_builder_take_last(builder,
+                                     3);
+    result &= D_TEST_CHECK_MSG(_suite,
+                               "builder_fluent_take_last",
+                               ret == builder,
+                               "take_last should return same builder");
 
     // test 3: skip_first returns same builder
-    ret = d_filter_builder_skip_first(builder, 2);
-    result = D_TEST_CHECK_MSG(_suite,
-                              "builder_fluent_skip_first",
-                              ret == builder,
-                              "skip_first should return same builder") && result;
+    ret = d_filter_builder_skip_first(builder,
+                                      2);
+    result &= D_TEST_CHECK_MSG(_suite,
+                               "builder_fluent_skip_first",
+                               ret == builder,
+                               "skip_first should return same builder");
 
     // test 4: skip_last returns same builder
-    ret = d_filter_builder_skip_last(builder, 1);
-    result = D_TEST_CHECK_MSG(_suite,
-                              "builder_fluent_skip_last",
-                              ret == builder,
-                              "skip_last should return same builder") && result;
+    ret = d_filter_builder_skip_last(builder,
+                                     1);
+    result &= D_TEST_CHECK_MSG(_suite,
+                               "builder_fluent_skip_last",
+                               ret == builder,
+                               "skip_last should return same builder");
 
     // test 5: where returns same builder
-    ret = d_filter_builder_where(builder, pred_is_even);
-    result = D_TEST_CHECK_MSG(_suite,
-                              "builder_fluent_where",
-                              ret == builder,
-                              "where should return same builder") && result;
+    ret = d_filter_builder_where(builder,
+                                 pred_is_even);
+    result &= D_TEST_CHECK_MSG(_suite,
+                               "builder_fluent_where",
+                               ret == builder,
+                               "where should return same builder");
 
     // test 6: where_context returns same builder
     ret = d_filter_builder_where_context(builder,
-                                     pred_greater_than_context,
-                                     &threshold);
-    result = D_TEST_CHECK_MSG(_suite,
-                              "builder_fluent_where_context",
-                              ret == builder,
-                              "where_context should return same builder") && result;
+                                         pred_greater_than_context,
+                                         &threshold);
+    result &= D_TEST_CHECK_MSG(_suite,
+                               "builder_fluent_where_context",
+                               ret == builder,
+                               "where_context should return same builder");
 
     // test 7: where_not returns same builder
-    ret = d_filter_builder_where_not(builder, pred_is_positive);
-    result = D_TEST_CHECK_MSG(_suite,
-                              "builder_fluent_where_not",
-                              ret == builder,
-                              "where_not should return same builder") && result;
+    ret = d_filter_builder_where_not(builder,
+                                     pred_is_positive);
+    result &= D_TEST_CHECK_MSG(_suite,
+                               "builder_fluent_where_not",
+                               ret == builder,
+                               "where_not should return same builder");
 
     // test 8: range returns same builder
-    ret = d_filter_builder_range(builder, 1, 5);
-    result = D_TEST_CHECK_MSG(_suite,
-                              "builder_fluent_range",
-                              ret == builder,
-                              "range should return same builder") && result;
+    ret = d_filter_builder_range(builder,
+                                 1,
+                                 5);
+    result &= D_TEST_CHECK_MSG(_suite,
+                               "builder_fluent_range",
+                               ret == builder,
+                               "range should return same builder");
 
     // test 9: slice returns same builder
-    ret = d_filter_builder_slice(builder, 0, 10, 2);
-    result = D_TEST_CHECK_MSG(_suite,
-                              "builder_fluent_slice",
-                              ret == builder,
-                              "slice should return same builder") && result;
+    ret = d_filter_builder_slice(builder,
+                                 0,
+                                 10,
+                                 2);
+    result &= D_TEST_CHECK_MSG(_suite,
+                               "builder_fluent_slice",
+                               ret == builder,
+                               "slice should return same builder");
 
     // test 10: distinct returns same builder
-    ret = d_filter_builder_distinct(builder, cmp_int);
-    result = D_TEST_CHECK_MSG(_suite,
-                              "builder_fluent_distinct",
-                              ret == builder,
-                              "distinct should return same builder") && result;
+    ret = d_filter_builder_distinct(builder,
+                                    cmp_int);
+    result &= D_TEST_CHECK_MSG(_suite,
+                               "builder_fluent_distinct",
+                               ret == builder,
+                               "distinct should return same builder");
 
     // test 11: reverse returns same builder
     ret = d_filter_builder_reverse(builder);
-    result = D_TEST_CHECK_MSG(_suite,
-                              "builder_fluent_reverse",
-                              ret == builder,
-                              "reverse should return same builder") && result;
+    result &= D_TEST_CHECK_MSG(_suite,
+                               "builder_fluent_reverse",
+                               ret == builder,
+                               "reverse should return same builder");
 
     // test 12: at returns same builder
-    ret = d_filter_builder_at(builder, 2);
-    result = D_TEST_CHECK_MSG(_suite,
-                              "builder_fluent_at",
-                              ret == builder,
-                              "at should return same builder") && result;
+    ret = d_filter_builder_at(builder,
+                              2);
+    result &= D_TEST_CHECK_MSG(_suite,
+                               "builder_fluent_at",
+                               ret == builder,
+                               "at should return same builder");
 
     // test 13: at_indices returns same builder
-    ret = d_filter_builder_at_indices(builder, indices, 2);
-    result = D_TEST_CHECK_MSG(_suite,
-                              "builder_fluent_at_indices",
-                              ret == builder,
-                              "at_indices should return same builder") && result;
+    ret = d_filter_builder_at_indices(builder,
+                                      indices,
+                                      2);
+    result &= D_TEST_CHECK_MSG(_suite,
+                               "builder_fluent_at_indices",
+                               ret == builder,
+                               "at_indices should return same builder");
 
     // test 14: operations accumulated in chain
     // we added 13 operations above
-    result = D_TEST_CHECK_MSG(_suite,
-                              "builder_fluent_chain_exists",
-                              builder->chain != NULL,
-                              "builder chain should exist after operations") && result;
+    result &= D_TEST_CHECK_MSG(_suite,
+                               "builder_fluent_chain_exists",
+                               builder->chain != NULL,
+                               "builder chain should exist after operations");
 
     if (builder->chain)
     {
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "builder_fluent_chain_count",
-                                  builder->chain->count == 13,
-                                  "chain should have 13 operations") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "builder_fluent_chain_count",
+                                   builder->chain->count == 13,
+                                   "chain should have 13 operations");
     }
 
     d_filter_builder_free(builder);
 
     // test 15: NULL builder returns NULL for operations
-    ret = d_filter_builder_take_first(NULL, 5);
-    result = D_TEST_CHECK_MSG(_suite,
-                              "builder_fluent_null_take_first",
-                              ret == NULL,
-                              "take_first(NULL) should return NULL") && result;
+    ret = d_filter_builder_take_first(NULL,
+                                      5);
+    result &= D_TEST_CHECK_MSG(_suite,
+                               "builder_fluent_null_take_first",
+                               ret == NULL,
+                               "take_first(NULL) should return NULL");
 
-    ret = d_filter_builder_where(NULL, pred_is_even);
-    result = D_TEST_CHECK_MSG(_suite,
-                              "builder_fluent_null_where",
-                              ret == NULL,
-                              "where(NULL) should return NULL") && result;
+    ret = d_filter_builder_where(NULL,
+                                 pred_is_even);
+    result &= D_TEST_CHECK_MSG(_suite,
+                               "builder_fluent_null_where",
+                               ret == NULL,
+                               "where(NULL) should return NULL");
 
     ret = d_filter_builder_reverse(NULL);
-    result = D_TEST_CHECK_MSG(_suite,
-                              "builder_fluent_null_reverse",
-                              ret == NULL,
-                              "reverse(NULL) should return NULL") && result;
+    result &= D_TEST_CHECK_MSG(_suite,
+                               "builder_fluent_null_reverse",
+                               ret == NULL,
+                               "reverse(NULL) should return NULL");
 
     return result;
 }
-
 
 /*
 d_tests_filter_builder_finalize
@@ -458,55 +500,56 @@ d_tests_filter_builder_finalize
   - build on empty builder returns empty chain
   - apply on empty builder returns all elements
 */
-bool d_tests_filter_builder_finalize(
+bool
+d_tests_filter_builder_finalize(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_filter_builder* builder;
-    struct dj_filter_chain*   chain;
-    struct dj_filter_result*  res;
-    int                      input[6] = { 1,2,3,4,5,6 };
-    int*                     elems;
-    bool                     result;
+    int input[6] = { 1,2,3,4,5,6 };
 
-    d_test_suite_test(_suite, "filter_builder_finalize");
+    d_test_suite_test(_suite,
+                      "filter_builder_finalize");
 
-    result   = true;
+    bool result = true;
 
     // test 1: build returns chain with correct operations
-    builder = d_filter_builder_new();
+    struct dj_filter_builder* builder = d_filter_builder_new();
 
     if (!builder)
     {
         return false;
     }
 
-    d_filter_builder_take_first(builder, 4);
-    d_filter_builder_where(builder, pred_is_even);
+    d_filter_builder_take_first(builder,
+                                4);
+    d_filter_builder_where(builder,
+                           pred_is_even);
 
-    chain = d_filter_builder_build(builder);
+    struct dj_filter_chain* chain = d_filter_builder_build(builder);
 
-    result = D_TEST_CHECK_MSG(_suite,
-                              "builder_build_success",
-                              chain != NULL,
-                              "build should return non-NULL chain") && result;
+    result &= D_TEST_CHECK_MSG(_suite,
+                               "builder_build_success",
+                               chain != NULL,
+                               "build should return non-NULL chain");
 
     if (chain)
     {
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "builder_build_count",
-                                  chain->count == 2,
-                                  "built chain should have 2 operations") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "builder_build_count",
+                                   chain->count == 2,
+                                   "built chain should have 2 operations");
 
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "builder_build_op0",
-                                  chain->operations[0].type == D_FILTER_OP_TAKE_FIRST,
-                                  "first op should be TAKE_FIRST") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "builder_build_op0",
+                                   chain->operations[0].type ==
+                                   D_FILTER_OP_TAKE_FIRST,
+                                   "first op should be TAKE_FIRST");
 
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "builder_build_op1",
-                                  chain->operations[1].type == D_FILTER_OP_WHERE,
-                                  "second op should be WHERE") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "builder_build_op1",
+                                   chain->operations[1].type ==
+                                   D_FILTER_OP_WHERE,
+                                   "second op should be WHERE");
 
         d_filter_chain_free(chain);
     }
@@ -520,35 +563,41 @@ bool d_tests_filter_builder_finalize(
     //               -> take 2 -> {2,4}
     builder = d_filter_builder_new();
 
+    struct dj_filter_result* res = NULL;
+
     if (builder)
     {
-        d_filter_builder_skip_first(builder, 1);
-        d_filter_builder_where(builder, pred_is_even);
-        d_filter_builder_take_first(builder, 2);
+        d_filter_builder_skip_first(builder,
+                                    1);
+        d_filter_builder_where(builder,
+                               pred_is_even);
+        d_filter_builder_take_first(builder,
+                                    2);
 
         res = d_filter_builder_apply(builder,
                                      input,
                                      6,
                                      sizeof(int));
 
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "builder_apply_status",
-                                  res->status == D_FILTER_RESULT_SUCCESS,
-                                  "apply should return SUCCESS") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "builder_apply_status",
+                                   res->status == D_FILTER_RESULT_SUCCESS,
+                                   "apply should return SUCCESS");
 
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "builder_apply_count",
-                                  res->count == 2,
-                                  "apply should produce 2 elements") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "builder_apply_count",
+                                   res->count == 2,
+                                   "apply should produce 2 elements");
 
         if ( (res->elements) &&
              (res->count == 2) )
         {
-            elems  = (int*)res->elements;
-            result = D_TEST_CHECK_MSG(_suite,
-                                      "builder_apply_values",
-                                      (elems[0] == 2) && (elems[1] == 4),
-                                      "apply should return {2, 4}") && result;
+            int* elems = (int*)res->elements;
+            result &= D_TEST_CHECK_MSG(_suite,
+                                       "builder_apply_values",
+                                       ( (elems[0] == 2) &&
+                                         (elems[1] == 4) ),
+                                       "apply should return {2, 4}");
         }
 
         d_filter_result_free(res);
@@ -563,17 +612,19 @@ bool d_tests_filter_builder_finalize(
     {
         chain = d_filter_builder_build(builder);
 
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "builder_build_empty",
-                                  chain != NULL,
-                                  "build on empty builder should return chain") && result;
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "builder_build_empty",
+                      chain != NULL,
+                      "build on empty builder should return chain");
 
         if (chain)
         {
-            result = D_TEST_CHECK_MSG(_suite,
-                                      "builder_build_empty_count",
-                                      chain->count == 0,
-                                      "empty builder should produce chain with 0 ops") && result;
+            result &= D_TEST_CHECK_MSG(
+                          _suite,
+                          "builder_build_empty_count",
+                          chain->count == 0,
+                          "empty builder should produce chain with 0 ops");
 
             d_filter_chain_free(chain);
         }
@@ -591,10 +642,11 @@ bool d_tests_filter_builder_finalize(
                                      6,
                                      sizeof(int));
 
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "builder_apply_empty_count",
-                                  res->count == 6,
-                                  "apply on empty builder should return all 6") && result;
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "builder_apply_empty_count",
+                      res->count == 6,
+                      "apply on empty builder should return all 6");
 
         d_filter_result_free(res);
     free(res);
@@ -603,10 +655,10 @@ bool d_tests_filter_builder_finalize(
 
     // test 5: build on NULL builder returns NULL
     chain = d_filter_builder_build(NULL);
-    result = D_TEST_CHECK_MSG(_suite,
-                              "builder_build_null",
-                              chain == NULL,
-                              "build(NULL) should return NULL") && result;
+    result &= D_TEST_CHECK_MSG(_suite,
+                               "builder_build_null",
+                               chain == NULL,
+                               "build(NULL) should return NULL");
 
     // test 6: apply on NULL builder returns error
     res = d_filter_builder_apply(NULL,
@@ -614,17 +666,17 @@ bool d_tests_filter_builder_finalize(
                                  6,
                                  sizeof(int));
 
-    result = D_TEST_CHECK_MSG(_suite,
-                              "builder_apply_null",
-                              (res->status == D_FILTER_RESULT_ERROR) || (res->status == D_FILTER_RESULT_INVALID),
-                              "apply(NULL) should return error/invalid") && result;
+    result &= D_TEST_CHECK_MSG(_suite,
+                               "builder_apply_null",
+                               ( (res->status == D_FILTER_RESULT_ERROR) ||
+                                 (res->status == D_FILTER_RESULT_INVALID) ),
+                               "apply(NULL) should return error/invalid");
 
     d_filter_result_free(res);
     free(res);
 
     return result;
 }
-
 
 /**
  * @brief Part 1 of d_tests_filter_builder_errors.
@@ -642,50 +694,47 @@ bool d_tests_filter_builder_finalize(
  *   - attempt to exceed max chain length
  *   - if max chain length is enforced, the builder should be in error
  */
-static bool
+static
+bool
 d_internal_tests_filter_builder_errors_part1(
     struct dj_test_suite* _suite
 )
 {
-    bool                      result;
-    struct dj_filter_builder* builder;
-    size_t                    count_before;
-    size_t                    count_after;
-    size_t                    i;
-
-    result = true;
+    bool result = true;
 
     // test 1: fresh builder has no error
-    builder = d_filter_builder_new();
+    struct dj_filter_builder* builder = d_filter_builder_new();
 
     if (!builder)
     {
         return false;
     }
 
-    result = D_TEST_CHECK_MSG(_suite,
-                              "builder_error_fresh_none",
-                              d_filter_builder_has_error(builder) == false,
-                              "fresh builder should have no error") && result;
+    result &= D_TEST_CHECK_MSG(_suite,
+                               "builder_error_fresh_none",
+                               d_filter_builder_has_error(builder) == false,
+                               "fresh builder should have no error");
 
-    result = D_TEST_CHECK_MSG(_suite,
-                              "builder_error_fresh_code",
-                              d_filter_builder_get_error_code(builder) == 0,
-                              "fresh builder error_code should be 0") && result;
+    result &= D_TEST_CHECK_MSG(_suite,
+                               "builder_error_fresh_code",
+                               d_filter_builder_get_error_code(builder) == 0,
+                               "fresh builder error_code should be 0");
 
-    result = D_TEST_CHECK_MSG(_suite,
-                              "builder_error_fresh_msg",
-                              d_filter_builder_get_error_message(builder) == NULL,
-                              "fresh builder error_message should be NULL") && result;
+    result &= D_TEST_CHECK_MSG(_suite,
+                               "builder_error_fresh_msg",
+                               d_filter_builder_get_error_message(
+                                   builder) == NULL,
+                               "fresh builder error_message should be NULL");
 
     // test 2: fill to max chain length to trigger error
     // D_FILTER_MAX_CHAIN_LENGTH is 32; adding more should trigger error
-    for (i = 0; i < D_FILTER_MAX_CHAIN_LENGTH; i++)
+    for (size_t i = 0; i < D_FILTER_MAX_CHAIN_LENGTH; i++)
     {
-        d_filter_builder_take_first(builder, 100);
+        d_filter_builder_take_first(builder,
+                                    100);
     }
 
-    count_before = 0;
+    size_t count_before = 0;
 
     if (builder->chain)
     {
@@ -693,9 +742,10 @@ d_internal_tests_filter_builder_errors_part1(
     }
 
     // attempt to exceed max chain length
-    d_filter_builder_take_first(builder, 1);
+    d_filter_builder_take_first(builder,
+                                1);
 
-    count_after = 0;
+    size_t count_after = 0;
 
     if (builder->chain)
     {
@@ -706,33 +756,35 @@ d_internal_tests_filter_builder_errors_part1(
     // or the count should not have changed
     if (d_filter_builder_has_error(builder))
     {
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "builder_error_overflow_code",
-                                  d_filter_builder_get_error_code(builder) != 0,
-                                  "overflow should set non-zero error code") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "builder_error_overflow_code",
+                                   d_filter_builder_get_error_code(
+                                       builder) != 0,
+                                   "overflow should set non-zero error code");
 
         // test 3: operations after error are no-ops
         d_filter_builder_reverse(builder);
 
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "builder_error_noop",
-                                  builder->chain == NULL || builder->chain->count == count_after,
-                                  "operations after error should be no-ops") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "builder_error_noop",
+                                   ( (builder->chain == NULL) ||
+                                     (builder->chain->count == count_after) ),
+                                   "operations after error should be no-ops");
     }
     else
     {
         // some implementations may allow dynamic growth
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "builder_error_no_overflow",
-                                  count_after >= count_before,
-                                  "builder may allow dynamic growth beyond max") && result;
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "builder_error_no_overflow",
+                      count_after >= count_before,
+                      "builder may allow dynamic growth beyond max");
     }
 
     d_filter_builder_free(builder);
 
     return result;
 }
-
 
 /**
  * @brief Part 2 of d_tests_filter_builder_errors.
@@ -747,34 +799,33 @@ d_internal_tests_filter_builder_errors_part1(
  * Sections:
  *   - test 4: NULL builder error queries
  */
-static bool
+static
+bool
 d_internal_tests_filter_builder_errors_part2(
     struct dj_test_suite* _suite
 )
 {
-    bool result;
 
-    result = true;
+    bool result = true;
 
     // test 4: NULL builder error queries
-    result = D_TEST_CHECK_MSG(_suite,
-                              "builder_error_null_has_error",
-                              d_filter_builder_has_error(NULL) == true,
-                              "has_error(NULL) should return true") && result;
+    result &= D_TEST_CHECK_MSG(_suite,
+                               "builder_error_null_has_error",
+                               d_filter_builder_has_error(NULL) == true,
+                               "has_error(NULL) should return true");
 
-    result = D_TEST_CHECK_MSG(_suite,
-                              "builder_error_null_code",
-                              d_filter_builder_get_error_code(NULL) != 0,
-                              "get_error_code(NULL) should return non-zero") && result;
+    result &= D_TEST_CHECK_MSG(_suite,
+                               "builder_error_null_code",
+                               d_filter_builder_get_error_code(NULL) != 0,
+                               "get_error_code(NULL) should return non-zero");
 
-    result = D_TEST_CHECK_MSG(_suite,
-                              "builder_error_null_msg",
-                              d_filter_builder_get_error_message(NULL) == NULL,
-                              "get_error_message(NULL) should return NULL") && result;
+    result &= D_TEST_CHECK_MSG(_suite,
+                               "builder_error_null_msg",
+                               d_filter_builder_get_error_message(NULL) == NULL,
+                               "get_error_message(NULL) should return NULL");
 
     return result;
 }
-
 
 /*
 d_tests_filter_builder_errors
@@ -791,40 +842,41 @@ d_tests_filter_builder_errors
   - NULL builder: get_error_code returns non-zero
   - NULL builder: get_error_message returns NULL
 */
-bool d_tests_filter_builder_errors(
+bool
+d_tests_filter_builder_errors(
     struct dj_test_suite* _suite
 )
 {
-    bool result;
 
-    d_test_suite_test(_suite, "filter_builder_errors");
+    d_test_suite_test(_suite,
+                      "filter_builder_errors");
 
-    result = true;
+    bool result = true;
     result &= d_internal_tests_filter_builder_errors_part1(_suite);
     result &= d_internal_tests_filter_builder_errors_part2(_suite);
 
     return result;
 }
 
-
 /*
 d_tests_filter_builder_all
   Aggregation function that runs all fluent filter builder tests.
 */
-bool d_tests_filter_builder_all(
+bool
+d_tests_filter_builder_all(
     struct dj_test_suite* _suite
 )
 {
-    bool result;
 
-    d_test_suite_block(_suite, "filter_builder_all");
+    d_test_suite_block(_suite,
+                       "filter_builder_all");
 
-    result = true;
+    bool result = true;
 
-    result = d_tests_filter_builder_create(_suite)    && result;
-    result = d_tests_filter_builder_fluent(_suite)    && result;
-    result = d_tests_filter_builder_finalize(_suite)  && result;
-    result = d_tests_filter_builder_errors(_suite)    && result;
+    result &= d_tests_filter_builder_create(_suite);
+    result &= d_tests_filter_builder_fluent(_suite);
+    result &= d_tests_filter_builder_finalize(_suite);
+    result &= d_tests_filter_builder_errors(_suite);
 
     return result;
 }

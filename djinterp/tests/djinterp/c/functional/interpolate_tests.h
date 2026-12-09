@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/c/functional/interpolate_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #ifndef DJINTERP_TESTS_INTERPOLATE_
 #define DJINTERP_TESTS_INTERPOLATE_ 1
@@ -23,59 +23,78 @@
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 
 
-/******************************************************************************
- * I. SCANNER TESTS
- *****************************************************************************/
-bool d_tests_interp_brace_scanner(
+//==============================================================================
+// 1.  SCANNER TESTS
+//==============================================================================
+
+bool
+d_tests_interp_brace_scanner(
     struct dj_test_suite* _suite
 );
-bool d_tests_interp_brace_escapes(
+
+bool
+d_tests_interp_brace_escapes(
     struct dj_test_suite* _suite
 );
-bool d_tests_interp_sigil_scanner(
+
+bool
+d_tests_interp_sigil_scanner(
     struct dj_test_suite* _suite
 );
 
 // I.   aggregation function
-bool d_tests_interp_scanner_all(
+bool
+d_tests_interp_scanner_all(
     struct dj_test_suite* _suite
 );
 
+//==============================================================================
+// 2.  ENGINE TESTS
+//==============================================================================
 
-/******************************************************************************
- * II. ENGINE TESTS
- *****************************************************************************/
-bool d_tests_interp_engine_substitution(
+bool
+d_tests_interp_engine_substitution(
     struct dj_test_suite* _suite
 );
-bool d_tests_interp_engine_escapes(
+
+bool
+d_tests_interp_engine_escapes(
     struct dj_test_suite* _suite
 );
-bool d_tests_interp_engine_chain(
+
+bool
+d_tests_interp_engine_chain(
     struct dj_test_suite* _suite
 );
-bool d_tests_interp_engine_sink(
+
+bool
+d_tests_interp_engine_sink(
     struct dj_test_suite* _suite
 );
-bool d_tests_interp_engine_own_scanners(
+
+bool
+d_tests_interp_engine_own_scanners(
     struct dj_test_suite* _suite
 );
-bool d_tests_interp_engine_unusable(
+
+bool
+d_tests_interp_engine_unusable(
     struct dj_test_suite* _suite
 );
 
 // II.  aggregation function
-bool d_tests_interp_engine_all(
+bool
+d_tests_interp_engine_all(
     struct dj_test_suite* _suite
 );
 
+//==============================================================================
+// 3.  MODULE-LEVEL AGGREGATION
+//==============================================================================
 
-/******************************************************************************
- * MODULE-LEVEL AGGREGATION
- *****************************************************************************/
-bool d_tests_interpolate_run_all(
+bool
+d_tests_interpolate_run_all(
     struct dj_test_suite* _suite
 );
-
 
 #endif  // DJINTERP_TESTS_INTERPOLATE_

@@ -14,7 +14,7 @@
 * path:      /src/djinterp/c/functional/pipeline.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.11.05
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/functional/pipeline.h"  // corresponding header
 // std
@@ -23,19 +23,23 @@
 #include <stddef.h>   // size_t, NULL
 #include <stdlib.h>   // malloc, free
 #include <string.h>   // memcpy, memmove, memset
-// re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // SIZE_MAX
 // djinterp
 #include "../../../../inc/djinterp/c/dckdint.h"  // d_ckd_mul
+// re_std
+#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // SIZE_MAX
 
 
-/*
-d_internal_pipeline_failed
-  Records the first failure; the pipeline keeps whatever data it had, so
-free still releases it.
-*/
+/**
+ * @brief Records the first failure; the pipeline keeps whatever data it had, so
+ *        free still releases it.
+ *
+ * @param[in] _pipe   the pipeline.
+ * @param[in] _error  the error code to record.
+ * @return the pipeline, its error_code the first failure recorded.
+ */
 static
-struct dj_functional_pipeline d_internal_pipeline_failed(
+struct dj_functional_pipeline
+d_internal_pipeline_failed(
     struct dj_functional_pipeline _pipe,
     int                           _error
 )
@@ -48,12 +52,18 @@ struct dj_functional_pipeline d_internal_pipeline_failed(
     return _pipe;
 }
 
-/*
-d_internal_pipeline_bytes
-  The bytes `_count` elements take, or SIZE_MAX when that would overflow.
-*/
+/**
+ * @brief The bytes `_count` elements take, or SIZE_MAX when that would
+ *        overflow.
+ *
+ * @param[in] _count         the number of elements.
+ * @param[in] _element_size  the size of each element, in bytes.
+ * @return the bytes, or SIZE_MAX when the product overflows; no allocation of
+ *         SIZE_MAX bytes can succeed, so the two need not be told apart.
+ */
 static
-size_t d_internal_pipeline_bytes(
+size_t
+d_internal_pipeline_bytes(
     size_t _count,
     size_t _element_size
 )
@@ -62,7 +72,9 @@ size_t d_internal_pipeline_bytes(
 
     //   SIZE_MAX stands for a size that does not fit; no allocation of
     // SIZE_MAX bytes can succeed, so the two need not be told apart
-    if (d_ckd_mul(&bytes, _count, _element_size))
+    if (d_ckd_mul(&bytes,
+                  _count,
+                  _element_size))
     {
         return SIZE_MAX;
     }
@@ -70,13 +82,20 @@ size_t d_internal_pipeline_bytes(
     return bytes;
 }
 
-/*
-d_internal_pipeline_adopt
-  Replaces the pipeline's data with a new owned block, releasing the old one
-if the pipeline owned it.
-*/
+/**
+ * @brief Replaces the pipeline's data with a new owned block, releasing the old
+ *        one if the pipeline owned it.
+ *
+ * @param[in]     _pipe          the pipeline.
+ * @param[in,out] _data          the new block, which the pipeline now owns.
+ * @param[in]     _count         the number of elements in it.
+ * @param[in]     _element_size  the size of each element, in bytes.
+ * @return the pipeline over the new block; its old block is released if it
+ *         owned one.
+ */
 static
-struct dj_functional_pipeline d_internal_pipeline_adopt(
+struct dj_functional_pipeline
+d_internal_pipeline_adopt(
     struct dj_functional_pipeline _pipe,
     void*                         _data,
     size_t                        _count,
@@ -96,13 +115,19 @@ struct dj_functional_pipeline d_internal_pipeline_adopt(
     return _pipe;
 }
 
-struct dj_functional_pipeline d_functional_pipeline_begin(
+/*
+d_functional_pipeline_begin
+  Starts a pipeline over a caller's array, as a view: the pipeline reads the
+array but does not own it.
+*/
+struct dj_functional_pipeline
+d_functional_pipeline_begin(
     void*  _data,
     size_t _count,
     size_t _element_size
 )
 {
-    struct dj_functional_pipeline pipe;
+    struct dj_functional_pipeline pipe = {0};
 
     pipe.data         = _data;
     pipe.element_size = _element_size;
@@ -112,7 +137,8 @@ struct dj_functional_pipeline d_functional_pipeline_begin(
 
     // elements need an array, and a size
     if ( (_count > 0u) &&
-         ( (!_data) || (_element_size == 0u) ) )
+         ( (!_data) ||
+           (_element_size == 0u) ) )
     {
         pipe.count      = 0u;
         pipe.error_code = EINVAL;
@@ -121,14 +147,21 @@ struct dj_functional_pipeline d_functional_pipeline_begin(
     return pipe;
 }
 
-struct dj_functional_pipeline d_functional_pipeline_begin_copy(
+/*
+d_functional_pipeline_begin_copy
+  Starts a pipeline over its own copy of a caller's array.
+*/
+struct dj_functional_pipeline
+d_functional_pipeline_begin_copy(
     const void* _data,
     size_t      _count,
     size_t      _element_size
 )
 {
     struct dj_functional_pipeline pipe =
-        d_functional_pipeline_begin((void*)_data, _count, _element_size);
+        d_functional_pipeline_begin((void*)_data,
+                                    _count,
+                                    _element_size);
 
     // nothing to copy
     if ( (pipe.error_code != 0) ||
@@ -139,18 +172,22 @@ struct dj_functional_pipeline d_functional_pipeline_begin_copy(
         return pipe;
     }
 
-    const size_t bytes = d_internal_pipeline_bytes(_count, _element_size);
-    void* const  copy  = (bytes == SIZE_MAX) ? NULL : malloc(bytes);
+    const size_t bytes = d_internal_pipeline_bytes(_count,
+                                                   _element_size);
+    void* const  copy = (bytes == SIZE_MAX) ? NULL : malloc(bytes);
 
     if (!copy)
     {
         pipe.data  = NULL;
         pipe.count = 0u;
 
-        return d_internal_pipeline_failed(pipe, ENOMEM);
+        return d_internal_pipeline_failed(pipe,
+                                          ENOMEM);
     }
 
-    memcpy(copy, _data, bytes);
+    memcpy(copy,
+           _data,
+           bytes);
     pipe.data      = copy;
     pipe.owns_data = true;
 
@@ -162,7 +199,8 @@ d_functional_pipeline_map
   Writes every result to a new owned block of the same element size, so a
 transformer never reads and writes one element in place.
 */
-struct dj_functional_pipeline d_functional_pipeline_map(
+struct dj_functional_pipeline
+d_functional_pipeline_map(
     struct dj_functional_pipeline _pipe,
     fn_transformer                _transform,
     void*                         _context
@@ -176,7 +214,8 @@ struct dj_functional_pipeline d_functional_pipeline_map(
 
     if (!_transform)
     {
-        return d_internal_pipeline_failed(_pipe, EINVAL);
+        return d_internal_pipeline_failed(_pipe,
+                                          EINVAL);
     }
 
     if (_pipe.count == 0u)
@@ -190,7 +229,8 @@ struct dj_functional_pipeline d_functional_pipeline_map(
 
     if (!out)
     {
-        return d_internal_pipeline_failed(_pipe, ENOMEM);
+        return d_internal_pipeline_failed(_pipe,
+                                          ENOMEM);
     }
 
     // transform each element into its slot
@@ -204,7 +244,8 @@ struct dj_functional_pipeline d_functional_pipeline_map(
         {
             free(out);
 
-            return d_internal_pipeline_failed(_pipe, EINVAL);
+            return d_internal_pipeline_failed(_pipe,
+                                              EINVAL);
         }
     }
 
@@ -219,7 +260,8 @@ d_functional_pipeline_filter
   An owned block is compacted in place; a view is copied first, since the
 caller's array is not the pipeline's to rearrange.
 */
-struct dj_functional_pipeline d_functional_pipeline_filter(
+struct dj_functional_pipeline
+d_functional_pipeline_filter(
     struct dj_functional_pipeline _pipe,
     fn_predicate                  _test,
     void*                         _context
@@ -233,7 +275,8 @@ struct dj_functional_pipeline d_functional_pipeline_filter(
 
     if (!_test)
     {
-        return d_internal_pipeline_failed(_pipe, EINVAL);
+        return d_internal_pipeline_failed(_pipe,
+                                          EINVAL);
     }
 
     if (_pipe.count == 0u)
@@ -253,7 +296,8 @@ struct dj_functional_pipeline d_functional_pipeline_filter(
 
         if (!target)
         {
-            return d_internal_pipeline_failed(_pipe, ENOMEM);
+            return d_internal_pipeline_failed(_pipe,
+                                              ENOMEM);
         }
     }
 
@@ -265,7 +309,8 @@ struct dj_functional_pipeline d_functional_pipeline_filter(
         const unsigned char* const element =
             (const unsigned char*)_pipe.data + (i * _pipe.element_size);
 
-        if (_test(element, _context))
+        if (_test(element,
+                  _context))
         {
             memmove(target + (kept * _pipe.element_size),
                     element,
@@ -282,7 +327,10 @@ struct dj_functional_pipeline d_functional_pipeline_filter(
         return _pipe;
     }
 
-    return d_internal_pipeline_adopt(_pipe, target, kept, _pipe.element_size);
+    return d_internal_pipeline_adopt(_pipe,
+                                     target,
+                                     kept,
+                                     _pipe.element_size);
 }
 
 /*
@@ -290,7 +338,8 @@ d_functional_pipeline_fold
   Reduces the pipeline to one owned element of `_accumulator_size` bytes,
 starting from `*_initial` (zero when `_initial` is NULL), combining in order.
 */
-struct dj_functional_pipeline d_functional_pipeline_fold(
+struct dj_functional_pipeline
+d_functional_pipeline_fold(
     struct dj_functional_pipeline _pipe,
     void*                         _initial,
     size_t                        _accumulator_size,
@@ -307,24 +356,30 @@ struct dj_functional_pipeline d_functional_pipeline_fold(
     if ( (!_combine) ||
          (_accumulator_size == 0u) )
     {
-        return d_internal_pipeline_failed(_pipe, EINVAL);
+        return d_internal_pipeline_failed(_pipe,
+                                          EINVAL);
     }
 
     unsigned char* const accumulator = malloc(_accumulator_size);
 
     if (!accumulator)
     {
-        return d_internal_pipeline_failed(_pipe, ENOMEM);
+        return d_internal_pipeline_failed(_pipe,
+                                          ENOMEM);
     }
 
     // start from the initial value, or from zero
     if (_initial)
     {
-        memcpy(accumulator, _initial, _accumulator_size);
+        memcpy(accumulator,
+               _initial,
+               _accumulator_size);
     }
     else
     {
-        memset(accumulator, 0, _accumulator_size);
+        memset(accumulator,
+               0,
+               _accumulator_size);
     }
 
     // combine every element, first to last
@@ -337,15 +392,24 @@ struct dj_functional_pipeline d_functional_pipeline_fold(
         {
             free(accumulator);
 
-            return d_internal_pipeline_failed(_pipe, EINVAL);
+            return d_internal_pipeline_failed(_pipe,
+                                              EINVAL);
         }
     }
 
-    return d_internal_pipeline_adopt(_pipe, accumulator, 1u,
+    return d_internal_pipeline_adopt(_pipe,
+                                     accumulator,
+                                     1u,
                                      _accumulator_size);
 }
 
-struct dj_functional_pipeline d_functional_pipeline_for_each(
+/*
+d_functional_pipeline_for_each
+  Calls a consumer on every element, in order, and passes the pipeline on
+unchanged.
+*/
+struct dj_functional_pipeline
+d_functional_pipeline_for_each(
     struct dj_functional_pipeline _pipe,
     fn_consumer                   _apply,
     void*                         _context
@@ -359,7 +423,8 @@ struct dj_functional_pipeline d_functional_pipeline_for_each(
 
     if (!_apply)
     {
-        return d_internal_pipeline_failed(_pipe, EINVAL);
+        return d_internal_pipeline_failed(_pipe,
+                                          EINVAL);
     }
 
     // apply to each element, in place
@@ -377,7 +442,8 @@ d_functional_pipeline_skip
   A view moves its start; an owned block keeps its start, which free needs,
 and moves the kept elements down instead.
 */
-struct dj_functional_pipeline d_functional_pipeline_skip(
+struct dj_functional_pipeline
+d_functional_pipeline_skip(
     struct dj_functional_pipeline _pipe,
     size_t                        _n
 )
@@ -412,7 +478,12 @@ struct dj_functional_pipeline d_functional_pipeline_skip(
     return _pipe;
 }
 
-struct dj_functional_pipeline d_functional_pipeline_take(
+/*
+d_functional_pipeline_take
+  Keeps the first _n elements, or all of them when there are fewer.
+*/
+struct dj_functional_pipeline
+d_functional_pipeline_take(
     struct dj_functional_pipeline _pipe,
     size_t                        _n
 )
@@ -439,7 +510,8 @@ must not also be freed. A failed pipeline, or an empty result, yields NULL
 and a count of 0 - check error_code first to tell them apart. A failed
 pipeline's own block is released here.
 */
-void* d_functional_pipeline_end(
+void*
+d_functional_pipeline_end(
     struct dj_functional_pipeline _pipe,
     size_t*                       _out_count
 )
@@ -476,7 +548,9 @@ void* d_functional_pipeline_end(
             return NULL;
         }
 
-        memcpy(result, _pipe.data, bytes);
+        memcpy(result,
+               _pipe.data,
+               bytes);
     }
 
     if (_out_count)
@@ -487,7 +561,12 @@ void* d_functional_pipeline_end(
     return result;
 }
 
-void d_functional_pipeline_free(
+/*
+d_functional_pipeline_free
+  Releases a pipeline that was not ended: its block, if it owns one.
+*/
+void
+d_functional_pipeline_free(
     struct dj_functional_pipeline* _pipe
 )
 {
@@ -502,7 +581,9 @@ void d_functional_pipeline_free(
         free(_pipe->data);
     }
 
-    memset(_pipe, 0, sizeof(*_pipe));
+    memset(_pipe,
+           0,
+           sizeof(*_pipe));
 
     return;
 }

@@ -10,7 +10,7 @@
 * path:      /src/djinterp/c/functional/predicate.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.09.30
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/functional/predicate.h"  // corresponding header
 // std
@@ -19,7 +19,12 @@
 #include <stdlib.h>   // malloc
 
 
-struct dj_predicate_and* d_predicate_and_new(
+/*
+d_predicate_and_new
+  Makes a combinator that accepts a value both predicates accept.
+*/
+struct dj_predicate_and*
+d_predicate_and_new(
     fn_predicate _predicate1,
     void*        _context1,
     fn_predicate _predicate2,
@@ -46,17 +51,29 @@ struct dj_predicate_and* d_predicate_and_new(
     return combo;
 }
 
-bool d_predicate_and_eval(
+/*
+d_predicate_and_eval
+  Tests a value with an AND combinator.
+*/
+bool
+d_predicate_and_eval(
     const struct dj_predicate_and* _combo,
     const void*                    _element
 )
 {
     return ( (_combo != NULL)                                      &&
-             (_combo->predicate1(_element, _combo->context1))      &&
-             (_combo->predicate2(_element, _combo->context2)) );
+             (_combo->predicate1(_element,
+                                 _combo->context1))      &&
+             (_combo->predicate2(_element,
+                                 _combo->context2)) );
 }
 
-struct dj_predicate_or* d_predicate_or_new(
+/*
+d_predicate_or_new
+  Makes a combinator that accepts a value either predicate accepts.
+*/
+struct dj_predicate_or*
+d_predicate_or_new(
     fn_predicate _predicate1,
     void*        _context1,
     fn_predicate _predicate2,
@@ -83,17 +100,29 @@ struct dj_predicate_or* d_predicate_or_new(
     return combo;
 }
 
-bool d_predicate_or_eval(
+/*
+d_predicate_or_eval
+  Tests a value with an OR combinator.
+*/
+bool
+d_predicate_or_eval(
     const struct dj_predicate_or* _combo,
     const void*                   _element
 )
 {
     return ( (_combo != NULL) &&
-             ( (_combo->predicate1(_element, _combo->context1)) ||
-               (_combo->predicate2(_element, _combo->context2)) ) );
+             ( (_combo->predicate1(_element,
+                                   _combo->context1)) ||
+               (_combo->predicate2(_element,
+                                   _combo->context2)) ) );
 }
 
-struct dj_predicate_xor* d_predicate_xor_new(
+/*
+d_predicate_xor_new
+  Makes a combinator that accepts a value exactly one predicate accepts.
+*/
+struct dj_predicate_xor*
+d_predicate_xor_new(
     fn_predicate _predicate1,
     void*        _context1,
     fn_predicate _predicate2,
@@ -124,7 +153,8 @@ struct dj_predicate_xor* d_predicate_xor_new(
 d_predicate_xor_eval
   Exclusive or has nothing to short-circuit: both operands always run.
 */
-bool d_predicate_xor_eval(
+bool
+d_predicate_xor_eval(
     const struct dj_predicate_xor* _combo,
     const void*                    _element
 )
@@ -135,13 +165,20 @@ bool d_predicate_xor_eval(
         return false;
     }
 
-    const bool first  = _combo->predicate1(_element, _combo->context1);
-    const bool second = _combo->predicate2(_element, _combo->context2);
+    const bool first  = _combo->predicate1(_element,
+                                           _combo->context1);
+    const bool second = _combo->predicate2(_element,
+                                           _combo->context2);
 
     return (first != second);
 }
 
-struct dj_predicate_not* d_predicate_not_new(
+/*
+d_predicate_not_new
+  Makes a combinator that accepts a value the predicate rejects.
+*/
+struct dj_predicate_not*
+d_predicate_not_new(
     fn_predicate _predicate,
     void*        _context
 )
@@ -163,11 +200,17 @@ struct dj_predicate_not* d_predicate_not_new(
     return combo;
 }
 
-bool d_predicate_not_eval(
+/*
+d_predicate_not_eval
+  Tests a value with a NOT combinator.
+*/
+bool
+d_predicate_not_eval(
     const struct dj_predicate_not* _combo,
     const void*                    _element
 )
 {
     return ( (_combo != NULL) &&
-             (!_combo->predicate(_element, _combo->context)) );
+             (!_combo->predicate(_element,
+                                 _combo->context)) );
 }

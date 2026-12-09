@@ -5,23 +5,28 @@
 * path:      /tests/djinterp/c/functional/fn_builder_tests_operations.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.11.11
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // djinterp
-#include "./fn_builder_tests.h"
+#include "./fn_builder_tests.h"  // d_tests_fn_builder_map
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
 
-/******************************************************************************
- * TEST HELPERS: callbacks for fluent operation tests
- *****************************************************************************/
+//==============================================================================
+// 1.  TEST HELPERS: CALLBACKS FOR FLUENT OPERATION TESTS
+//==============================================================================
 
-/*
-test_helper_double_int
-  Transformer: multiplies each int by 2.
-*/
+/**
+ * @brief Multiplies each int by 2, as a transformer.
+ *
+ * @param[in]  _input    the element read.
+ * @param[out] _output   receives the result.
+ * @param[in]  _context  unused.
+ * @return `true`.
+ */
 static
-bool test_helper_double_int(
+bool
+test_helper_double_int(
     const void* _input,
     void*       _output,
     void*       _context
@@ -34,13 +39,17 @@ bool test_helper_double_int(
     return true;
 }
 
-
-/*
-test_helper_add_ten
-  Transformer: adds 10 to each int.
-*/
+/**
+ * @brief Adds 10 to each int, as a transformer.
+ *
+ * @param[in]  _input    the element read.
+ * @param[out] _output   receives the result.
+ * @param[in]  _context  unused.
+ * @return `true`.
+ */
 static
-bool test_helper_add_ten(
+bool
+test_helper_add_ten(
     const void* _input,
     void*       _output,
     void*       _context
@@ -53,13 +62,17 @@ bool test_helper_add_ten(
     return true;
 }
 
-
-/*
-test_helper_negate
-  Transformer: negates each int.
-*/
+/**
+ * @brief Negates each int, as a transformer.
+ *
+ * @param[in]  _input    the element read.
+ * @param[out] _output   receives the result.
+ * @param[in]  _context  unused.
+ * @return `true`.
+ */
 static
-bool test_helper_negate(
+bool
+test_helper_negate(
     const void* _input,
     void*       _output,
     void*       _context
@@ -72,13 +85,16 @@ bool test_helper_negate(
     return true;
 }
 
-
-/*
-test_helper_is_even
-  Predicate: returns true if the int is even.
-*/
+/**
+ * @brief Returns true if the int is even, as a predicate.
+ *
+ * @param[in] _element  the element tested.
+ * @param[in] _context  unused.
+ * @return `true` if the int is even.
+ */
 static
-bool test_helper_is_even(
+bool
+test_helper_is_even(
     const void* _element,
     void*       _context
 )
@@ -88,13 +104,16 @@ bool test_helper_is_even(
     return (*(const int*)_element) % 2 == 0;
 }
 
-
-/*
-test_helper_is_positive
-  Predicate: returns true if the int is > 0.
-*/
+/**
+ * @brief Returns true if the int is > 0, as a predicate.
+ *
+ * @param[in] _element  the element tested.
+ * @param[in] _context  unused.
+ * @return `true` if the int is > 0.
+ */
 static
-bool test_helper_is_positive(
+bool
+test_helper_is_positive(
     const void* _element,
     void*       _context
 )
@@ -104,23 +123,23 @@ bool test_helper_is_positive(
     return (*(const int*)_element) > 0;
 }
 
-
-/*
-test_helper_count_steps
-  The number of the builder's steps of one kind.
-*/
+/**
+ * @brief The number of the builder's steps of one kind.
+ *
+ * @param[in] _builder  the builder.
+ * @param[in] _kind     the kind of step counted.
+ * @return the number of steps of that kind.
+ */
 static
-size_t test_helper_count_steps(
+size_t
+test_helper_count_steps(
     const struct dj_fn_builder*  _builder,
     enum dj_fn_builder_step_kind _kind
 )
 {
-    size_t n;
-    size_t s;
+    size_t n = 0;
 
-    n = 0;
-
-    for (s = 0; s < _builder->count; s++)
+    for (size_t s = 0; s < _builder->count; s++)
     {
         if (_builder->steps[s].kind == _kind)
         {
@@ -131,27 +150,37 @@ size_t test_helper_count_steps(
     return n;
 }
 
-
-/*
-test_helper_transforms / test_helper_predicates
-  The builder's transformer steps, and its predicate steps.
-*/
+/**
+ * @brief The builder's transformer steps, and its predicate steps.
+ *
+ * @param[in] _builder  the builder.
+ * @return the number of transformer steps.
+ */
 static
-size_t test_helper_transforms(
+size_t
+test_helper_transforms(
     const struct dj_fn_builder* _builder
 )
 {
-    return test_helper_count_steps(_builder, D_FN_BUILDER_STEP_TRANSFORM);
+    return test_helper_count_steps(_builder,
+                                   D_FN_BUILDER_STEP_TRANSFORM);
 }
 
+/**
+ * @brief The number of the builder's predicate steps.
+ *
+ * @param[in] _builder  the builder.
+ * @return the number of predicate steps.
+ */
 static
-size_t test_helper_predicates(
+size_t
+test_helper_predicates(
     const struct dj_fn_builder* _builder
 )
 {
-    return test_helper_count_steps(_builder, D_FN_BUILDER_STEP_PREDICATE);
+    return test_helper_count_steps(_builder,
+                                   D_FN_BUILDER_STEP_PREDICATE);
 }
-
 
 /*
 d_tests_fn_builder_map
@@ -165,22 +194,20 @@ d_tests_fn_builder_map
   - both NULL returns NULL
   - NULL parameters do not modify a valid builder's state
 */
-bool d_tests_fn_builder_map(
+bool
+d_tests_fn_builder_map(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_fn_builder* builder;
-    struct dj_fn_builder* result;
-    bool                 all_passed;
+    d_test_suite_test(_suite,
+                      "fn_builder_map");
 
-    d_test_suite_test(_suite, "fn_builder_map");
-
-    all_passed = true;
-    builder    = d_fn_builder_new();
+    bool                  all_passed = true;
+    struct dj_fn_builder* builder    = d_fn_builder_new();
 
     // ---- append one transformer ----
-    result = d_fn_builder_map(builder,
-                              test_helper_double_int);
+    struct dj_fn_builder* result = d_fn_builder_map(builder,
+                                                    test_helper_double_int);
 
     all_passed &= D_TEST_CHECK_MSG(_suite,
                                    "map: returns builder pointer for chaining",
@@ -222,7 +249,8 @@ bool d_tests_fn_builder_map(
                                    "cannot add to a NULL builder");
 
     // ---- NULL transform ----
-    result = d_fn_builder_map(builder, NULL);
+    result = d_fn_builder_map(builder,
+                              NULL);
 
     //   a missing transformer adds nothing and returns the builder: NULL is
     // kept for a builder that is missing or cannot grow
@@ -232,13 +260,15 @@ bool d_tests_fn_builder_map(
                                    "the builder is returned unchanged");
 
     // verify builder was not modified by the NULL call
-    all_passed &= D_TEST_CHECK_MSG(_suite,
-                                   "map: NULL transform does not modify builder",
-                                   test_helper_transforms(builder) == 3,
-                                   "the chain should keep its 3 transformers");
+    all_passed &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "map: NULL transform does not modify builder",
+                      test_helper_transforms(builder) == 3,
+                      "the chain should keep its 3 transformers");
 
     // ---- both NULL ----
-    result = d_fn_builder_map(NULL, NULL);
+    result = d_fn_builder_map(NULL,
+                              NULL);
 
     all_passed &= D_TEST_CHECK_MSG(_suite,
                                    "map: both NULL returns NULL",
@@ -249,7 +279,6 @@ bool d_tests_fn_builder_map(
 
     return all_passed;
 }
-
 
 /*
 d_tests_fn_builder_filter
@@ -264,27 +293,26 @@ d_tests_fn_builder_filter
   - NULL parameters do not modify a valid builder's state
   - adding predicates adds no transformer step
 */
-bool d_tests_fn_builder_filter(
+bool
+d_tests_fn_builder_filter(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_fn_builder* builder;
-    struct dj_fn_builder* result;
-    bool                 all_passed;
+    d_test_suite_test(_suite,
+                      "fn_builder_filter");
 
-    d_test_suite_test(_suite, "fn_builder_filter");
-
-    all_passed = true;
-    builder    = d_fn_builder_new();
+    bool                  all_passed = true;
+    struct dj_fn_builder* builder    = d_fn_builder_new();
 
     // ---- append one predicate ----
-    result = d_fn_builder_filter(builder,
-                                 test_helper_is_even);
+    struct dj_fn_builder* result = d_fn_builder_filter(builder,
+                                                       test_helper_is_even);
 
-    all_passed &= D_TEST_CHECK_MSG(_suite,
-                                   "filter: returns builder pointer for chaining",
-                                   result == builder,
-                                   "return should be the same builder");
+    all_passed &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "filter: returns builder pointer for chaining",
+                      result == builder,
+                      "return should be the same builder");
 
     all_passed &= D_TEST_CHECK_MSG(_suite,
                                    "filter: one predicate after first add",
@@ -302,10 +330,11 @@ bool d_tests_fn_builder_filter(
                                    "two predicates should be registered");
 
     // ---- predicates add no transformer ----
-    all_passed &= D_TEST_CHECK_MSG(_suite,
-                                   "filter: no transformer added",
-                                   test_helper_transforms(builder) == 0,
-                                   "adding predicates should not affect transforms");
+    all_passed &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "filter: no transformer added",
+                      test_helper_transforms(builder) == 0,
+                      "adding predicates should not affect transforms");
 
     // ---- NULL builder ----
     result = d_fn_builder_filter(NULL,
@@ -317,7 +346,8 @@ bool d_tests_fn_builder_filter(
                                    "cannot add to a NULL builder");
 
     // ---- NULL predicate ----
-    result = d_fn_builder_filter(builder, NULL);
+    result = d_fn_builder_filter(builder,
+                                 NULL);
 
     all_passed &= D_TEST_CHECK_MSG(_suite,
                                    "filter: NULL predicate adds nothing",
@@ -325,13 +355,15 @@ bool d_tests_fn_builder_filter(
                                    "the builder is returned unchanged");
 
     // verify builder was not modified
-    all_passed &= D_TEST_CHECK_MSG(_suite,
-                                   "filter: NULL predicate does not modify builder",
-                                   test_helper_predicates(builder) == 2,
-                                   "the chain should keep its 2 predicates");
+    all_passed &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "filter: NULL predicate does not modify builder",
+                      test_helper_predicates(builder) == 2,
+                      "the chain should keep its 2 predicates");
 
     // ---- both NULL ----
-    result = d_fn_builder_filter(NULL, NULL);
+    result = d_fn_builder_filter(NULL,
+                                 NULL);
 
     all_passed &= D_TEST_CHECK_MSG(_suite,
                                    "filter: both NULL returns NULL",
@@ -343,7 +375,6 @@ bool d_tests_fn_builder_filter(
     return all_passed;
 }
 
-
 /*
 d_tests_fn_builder_and_then
   Tests d_fn_builder_and_then (alias for map).
@@ -354,37 +385,40 @@ d_tests_fn_builder_and_then
   - and_then with NULL transform returns NULL
   - and_then and map append to the one chain
 */
-bool d_tests_fn_builder_and_then(
+bool
+d_tests_fn_builder_and_then(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_fn_builder* builder;
-    struct dj_fn_builder* result;
-    bool                 all_passed;
+    d_test_suite_test(_suite,
+                      "fn_builder_and_then");
 
-    d_test_suite_test(_suite, "fn_builder_and_then");
-
-    all_passed = true;
-    builder    = d_fn_builder_new();
+    bool                  all_passed = true;
+    struct dj_fn_builder* builder    = d_fn_builder_new();
 
     // ---- and_then appends a transformer ----
-    result = d_fn_builder_and_then(builder,
-                                   test_helper_double_int);
+    struct dj_fn_builder* result = d_fn_builder_and_then(
+                                       builder,
+                                       test_helper_double_int);
 
-    all_passed &= D_TEST_CHECK_MSG(_suite,
-                                   "and_then: appends transformer, returns builder",
-                                   (result == builder) &&
-                                   (test_helper_transforms(builder) == 1),
-                                   "alias should behave identically to map");
+    all_passed &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "and_then: appends transformer, returns builder",
+                      ( (result == builder) &&
+                        (test_helper_transforms(builder) == 1) ),
+                      "alias should behave identically to map");
 
     // ---- mixed: map then and_then share the same array ----
-    d_fn_builder_map(builder, test_helper_add_ten);
-    d_fn_builder_and_then(builder, test_helper_negate);
+    d_fn_builder_map(builder,
+                     test_helper_add_ten);
+    d_fn_builder_and_then(builder,
+                          test_helper_negate);
 
-    all_passed &= D_TEST_CHECK_MSG(_suite,
-                                   "and_then: appends to the chain map appends to",
-                                   test_helper_transforms(builder) == 3,
-                                   "mixed map/and_then should accumulate in one chain");
+    all_passed &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "and_then: appends to the chain map appends to",
+                      test_helper_transforms(builder) == 3,
+                      "mixed map/and_then should accumulate in one chain");
 
     // ---- NULL builder ----
     result = d_fn_builder_and_then(NULL,
@@ -396,7 +430,8 @@ bool d_tests_fn_builder_and_then(
                                    "should delegate NULL check to map");
 
     // ---- NULL transform ----
-    result = d_fn_builder_and_then(builder, NULL);
+    result = d_fn_builder_and_then(builder,
+                                   NULL);
 
     all_passed &= D_TEST_CHECK_MSG(_suite,
                                    "and_then: NULL transform adds nothing",
@@ -408,7 +443,6 @@ bool d_tests_fn_builder_and_then(
     return all_passed;
 }
 
-
 /*
 d_tests_fn_builder_where
   Tests d_fn_builder_where (alias for filter).
@@ -419,22 +453,20 @@ d_tests_fn_builder_where
   - where with NULL predicate returns NULL
   - where and filter append to the one chain
 */
-bool d_tests_fn_builder_where(
+bool
+d_tests_fn_builder_where(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_fn_builder* builder;
-    struct dj_fn_builder* result;
-    bool                 all_passed;
+    d_test_suite_test(_suite,
+                      "fn_builder_where");
 
-    d_test_suite_test(_suite, "fn_builder_where");
-
-    all_passed = true;
-    builder    = d_fn_builder_new();
+    bool                  all_passed = true;
+    struct dj_fn_builder* builder    = d_fn_builder_new();
 
     // ---- where appends a predicate ----
-    result = d_fn_builder_where(builder,
-                                test_helper_is_even);
+    struct dj_fn_builder* result = d_fn_builder_where(builder,
+                                                      test_helper_is_even);
 
     all_passed &= D_TEST_CHECK_MSG(_suite,
                                    "where: appends predicate, returns builder",
@@ -443,13 +475,16 @@ bool d_tests_fn_builder_where(
                                    "alias should behave identically to filter");
 
     // ---- mixed: filter then where share the same array ----
-    d_fn_builder_filter(builder, test_helper_is_positive);
-    d_fn_builder_where(builder, test_helper_is_even);
+    d_fn_builder_filter(builder,
+                        test_helper_is_positive);
+    d_fn_builder_where(builder,
+                       test_helper_is_even);
 
-    all_passed &= D_TEST_CHECK_MSG(_suite,
-                                   "where: appends to the chain filter appends to",
-                                   test_helper_predicates(builder) == 3,
-                                   "mixed filter/where should accumulate in one chain");
+    all_passed &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "where: appends to the chain filter appends to",
+                      test_helper_predicates(builder) == 3,
+                      "mixed filter/where should accumulate in one chain");
 
     // ---- NULL builder ----
     result = d_fn_builder_where(NULL,
@@ -461,7 +496,8 @@ bool d_tests_fn_builder_where(
                                    "should delegate NULL check to filter");
 
     // ---- NULL predicate ----
-    result = d_fn_builder_where(builder, NULL);
+    result = d_fn_builder_where(builder,
+                                NULL);
 
     all_passed &= D_TEST_CHECK_MSG(_suite,
                                    "where: NULL predicate adds nothing",
@@ -473,7 +509,6 @@ bool d_tests_fn_builder_where(
     return all_passed;
 }
 
-
 /*
 d_tests_fn_builder_chaining
   Tests fluent chaining of multiple map/filter/and_then/where calls.
@@ -484,29 +519,28 @@ d_tests_fn_builder_chaining
   - chain breaks on NULL return (NULL transform mid-chain)
   - chaining using return value directly works
 */
-bool d_tests_fn_builder_chaining(
+bool
+d_tests_fn_builder_chaining(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_fn_builder* builder;
-    struct dj_fn_builder* result;
-    bool                 all_passed;
+    d_test_suite_test(_suite,
+                      "fn_builder_chaining");
 
-    d_test_suite_test(_suite, "fn_builder_chaining");
-
-    all_passed = true;
+    bool all_passed = true;
 
     // ---- chain: map -> filter ----
-    builder = d_fn_builder_new();
-    result  = d_fn_builder_map(builder,
-                               test_helper_double_int);
+    struct dj_fn_builder* builder = d_fn_builder_new();
+    struct dj_fn_builder* result = d_fn_builder_map(builder,
+                                                    test_helper_double_int);
     result  = d_fn_builder_filter(result,
                                   test_helper_is_even);
 
-    all_passed &= D_TEST_CHECK_MSG(_suite,
-                                   "chain: map -> filter returns same builder",
-                                   result == builder,
-                                   "chaining should pass through the same pointer");
+    all_passed &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "chain: map -> filter returns same builder",
+                      result == builder,
+                      "chaining should pass through the same pointer");
 
     all_passed &= D_TEST_CHECK_MSG(_suite,
                                    "chain: map -> filter counts correct",
@@ -527,10 +561,12 @@ bool d_tests_fn_builder_chaining(
     result  = d_fn_builder_where(result,
                                  test_helper_is_positive);
 
-    all_passed &= D_TEST_CHECK_MSG(_suite,
-                                   "chain: map -> and_then -> filter -> where returns builder",
-                                   result == builder,
-                                   "four-stage chain should yield same pointer");
+    all_passed &=
+        D_TEST_CHECK_MSG(
+            _suite,
+            "chain: map -> and_then -> filter -> where returns builder",
+            result == builder,
+            "four-stage chain should yield same pointer");
 
     all_passed &= D_TEST_CHECK_MSG(_suite,
                                    "chain: four-stage counts correct",
@@ -539,26 +575,27 @@ bool d_tests_fn_builder_chaining(
                                    "2 transforms and 2 predicates");
 
     // the steps are recorded in call order, each with its function
-    all_passed &= D_TEST_CHECK_MSG(_suite,
-                                   "chain: steps recorded in call order",
-                                   (builder->count == 4) &&
-                                   (builder->steps[0].kind ==
-                                        D_FN_BUILDER_STEP_TRANSFORM) &&
-                                   (builder->steps[0].fn.transform ==
-                                        test_helper_double_int) &&
-                                   (builder->steps[1].kind ==
-                                        D_FN_BUILDER_STEP_TRANSFORM) &&
-                                   (builder->steps[1].fn.transform ==
-                                        test_helper_add_ten) &&
-                                   (builder->steps[2].kind ==
-                                        D_FN_BUILDER_STEP_PREDICATE) &&
-                                   (builder->steps[2].fn.predicate ==
-                                        test_helper_is_even) &&
-                                   (builder->steps[3].kind ==
-                                        D_FN_BUILDER_STEP_PREDICATE) &&
-                                   (builder->steps[3].fn.predicate ==
-                                        test_helper_is_positive),
-                                   "map, and_then, filter, where in that order");
+    all_passed &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "chain: steps recorded in call order",
+                      ( (builder->count == 4) &&
+                        (builder->steps[0].kind ==
+                         D_FN_BUILDER_STEP_TRANSFORM) &&
+                        (builder->steps[0].fn.transform ==
+                         test_helper_double_int) &&
+                        (builder->steps[1].kind ==
+                         D_FN_BUILDER_STEP_TRANSFORM) &&
+                        (builder->steps[1].fn.transform ==
+                         test_helper_add_ten) &&
+                        (builder->steps[2].kind ==
+                         D_FN_BUILDER_STEP_PREDICATE) &&
+                        (builder->steps[2].fn.predicate ==
+                         test_helper_is_even) &&
+                        (builder->steps[3].kind ==
+                         D_FN_BUILDER_STEP_PREDICATE) &&
+                        (builder->steps[3].fn.predicate ==
+                         test_helper_is_positive) ),
+                      "map, and_then, filter, where in that order");
 
     d_fn_builder_free(builder);
 
@@ -568,44 +605,46 @@ bool d_tests_fn_builder_chaining(
                                test_helper_double_int);
 
     // a NULL transform mid-chain adds nothing; the chain carries on
-    result  = d_fn_builder_map(result, NULL);
+    result  = d_fn_builder_map(result,
+                               NULL);
 
-    all_passed &= D_TEST_CHECK_MSG(_suite,
-                                   "chain: NULL transform mid-chain adds nothing",
-                                   result == builder,
-                                   "the chain keeps its builder");
+    all_passed &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "chain: NULL transform mid-chain adds nothing",
+                      result == builder,
+                      "the chain keeps its builder");
 
     // builder itself should still be valid with 1 transform
-    all_passed &= D_TEST_CHECK_MSG(_suite,
-                                   "chain: builder state preserved after chain break",
-                                   test_helper_transforms(builder) == 1,
-                                   "the first successful map should persist");
+    all_passed &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "chain: builder state preserved after chain break",
+                      test_helper_transforms(builder) == 1,
+                      "the first successful map should persist");
 
     d_fn_builder_free(builder);
 
     // ---- direct return-value chaining (idiomatic usage) ----
     builder = d_fn_builder_new();
-    result  = d_fn_builder_filter(
-                  d_fn_builder_map(builder,
-                                          test_helper_double_int),
-                  test_helper_is_even);
+    result = d_fn_builder_filter(d_fn_builder_map(builder,
+                                                  test_helper_double_int),
+                                 test_helper_is_even);
 
     all_passed &= D_TEST_CHECK_MSG(_suite,
                                    "chain: nested call chaining works",
                                    result == builder,
                                    "filter(map(b, t), p) should return b");
 
-    all_passed &= D_TEST_CHECK_MSG(_suite,
-                                   "chain: nested call counts correct",
-                                   (test_helper_transforms(builder) == 1) &&
-                                   (test_helper_predicates(builder) == 1),
-                                   "1 transform and 1 predicate from nested calls");
+    all_passed &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "chain: nested call counts correct",
+                      ( (test_helper_transforms(builder) == 1) &&
+                        (test_helper_predicates(builder) == 1) ),
+                      "1 transform and 1 predicate from nested calls");
 
     d_fn_builder_free(builder);
 
     return all_passed;
 }
-
 
 /**
  * @brief Part 1 of d_tests_fn_builder_grow.
@@ -623,22 +662,21 @@ bool d_tests_fn_builder_chaining(
  *   - keep adding well beyond initial capacity
  *   - predicates alone grow the chain
  */
-static bool
+static
+bool
 d_internal_tests_fn_builder_grow_part1(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_fn_builder* builder;
-    struct dj_fn_builder* result;
-    bool                  all_passed;
-    size_t                i;
-    size_t                initial_cap;
+    size_t i = 0;
 
-    all_passed = true;
+    bool all_passed = true;
 
     // ---- fill transforms to initial capacity ----
-    builder     = d_fn_builder_new();
-    initial_cap = builder->capacity;
+    struct dj_fn_builder* builder     = d_fn_builder_new();
+    size_t                initial_cap = builder->capacity;
+
+    struct dj_fn_builder* result = NULL;
 
     for (i = 0; i < initial_cap; i++)
     {
@@ -661,10 +699,11 @@ d_internal_tests_fn_builder_grow_part1(
     result = d_fn_builder_map(builder,
                               test_helper_add_ten);
 
-    all_passed &= D_TEST_CHECK_MSG(_suite,
-                                   "grow: exceeding capacity succeeds (transforms)",
-                                   result == builder,
-                                   "grow should reallocate and return builder");
+    all_passed &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "grow: exceeding capacity succeeds (transforms)",
+                      result == builder,
+                      "grow should reallocate and return builder");
 
     all_passed &= D_TEST_CHECK_MSG(_suite,
                                    "grow: step count correct after grow",
@@ -689,10 +728,11 @@ d_internal_tests_fn_builder_grow_part1(
         }
     }
 
-    all_passed &= D_TEST_CHECK_MSG(_suite,
-                                   "grow: 20 transforms accumulated successfully",
-                                   test_helper_transforms(builder) == 20,
-                                   "multiple grow cycles should work");
+    all_passed &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "grow: 20 transforms accumulated successfully",
+                      test_helper_transforms(builder) == 20,
+                      "multiple grow cycles should work");
 
     d_fn_builder_free(builder);
 
@@ -710,16 +750,16 @@ d_internal_tests_fn_builder_grow_part1(
         }
     }
 
-    all_passed &= D_TEST_CHECK_MSG(_suite,
-                                   "grow: 12 predicates accumulated (exceeds initial cap)",
-                                   test_helper_predicates(builder) == 12,
-                                   "the chain should grow as needed");
+    all_passed &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "grow: 12 predicates accumulated (exceeds initial cap)",
+                      test_helper_predicates(builder) == 12,
+                      "the chain should grow as needed");
 
     d_fn_builder_free(builder);
 
     return all_passed;
 }
-
 
 /**
  * @brief Part 2 of d_tests_fn_builder_grow.
@@ -734,25 +774,25 @@ d_internal_tests_fn_builder_grow_part1(
  * Sections:
  *   - mixed: the chain grows, alternating
  */
-static bool
+static
+bool
 d_internal_tests_fn_builder_grow_part2(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_fn_builder* builder;
-    bool                  all_passed;
-    bool                  alternating;
-    size_t                i;
+    size_t i = 0;
 
-    all_passed = true;
+    bool all_passed = true;
 
     // ---- mixed: the chain grows, alternating ----
-    builder = d_fn_builder_new();
+    struct dj_fn_builder* builder = d_fn_builder_new();
 
     for (i = 0; i < 10; i++)
     {
-        d_fn_builder_map(builder, test_helper_double_int);
-        d_fn_builder_filter(builder, test_helper_is_even);
+        d_fn_builder_map(builder,
+                         test_helper_double_int);
+        d_fn_builder_filter(builder,
+                            test_helper_is_even);
     }
 
     all_passed &= D_TEST_CHECK_MSG(_suite,
@@ -762,9 +802,12 @@ d_internal_tests_fn_builder_grow_part2(
                                    "the one chain should hold both kinds");
 
     // the growth kept the order: transformer, predicate, transformer, ...
-    alternating = (builder->count == 20);
+    bool alternating = (builder->count == 20);
 
-    for (i = 0; (alternating) && (i < builder->count); i++)
+    for (i = 0;
+         ( (alternating) &&
+           (i < builder->count) );
+         i++)
     {
         alternating = (builder->steps[i].kind ==
                        ( (i % 2 == 0) ? D_FN_BUILDER_STEP_TRANSFORM
@@ -781,7 +824,6 @@ d_internal_tests_fn_builder_grow_part2(
     return all_passed;
 }
 
-
 /*
 d_tests_fn_builder_grow
   Tests the internal grow mechanism by exceeding the initial capacity.
@@ -792,21 +834,21 @@ d_tests_fn_builder_grow
   - predicates alone also grow the chain beyond initial capacity
   - mixed transforms and predicates grow one chain, in call order
 */
-bool d_tests_fn_builder_grow(
+bool
+d_tests_fn_builder_grow(
     struct dj_test_suite* _suite
 )
 {
-    bool all_passed;
 
-    d_test_suite_test(_suite, "fn_builder_grow");
+    d_test_suite_test(_suite,
+                      "fn_builder_grow");
 
-    all_passed = true;
+    bool all_passed = true;
     all_passed &= d_internal_tests_fn_builder_grow_part1(_suite);
     all_passed &= d_internal_tests_fn_builder_grow_part2(_suite);
 
     return all_passed;
 }
-
 
 /*
 d_tests_fn_builder_deprecated_names
@@ -815,17 +857,15 @@ d_tests_fn_builder_deprecated_names
   - each names the same function as its d_fn_builder_* replacement
   - a chain built through them is the chain the new names build
 */
-bool d_tests_fn_builder_deprecated_names(
+bool
+d_tests_fn_builder_deprecated_names(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_fn_builder* builder;
-    struct dj_fn_builder* result;
-    bool                  all_passed;
+    d_test_suite_test(_suite,
+                      "fn_builder_deprecated_names");
 
-    d_test_suite_test(_suite, "fn_builder_deprecated_names");
-
-    all_passed = true;
+    bool all_passed = true;
 
     // ---- the same functions ----
     all_passed &= D_TEST_CHECK_MSG(_suite,
@@ -841,10 +881,12 @@ bool d_tests_fn_builder_deprecated_names(
                                    "each should name its replacement");
 
     // ---- a chain through the old names ----
-    builder = d_fn_builder_new();
-    result  = d_funtional_builder_where(
-                  d_funtional_builder_map(builder, test_helper_double_int),
-                  test_helper_is_even);
+    struct dj_fn_builder* builder = d_fn_builder_new();
+    struct dj_fn_builder* result = d_funtional_builder_where(
+                                       d_funtional_builder_map(
+                                           builder,
+                                           test_helper_double_int),
+                                       test_helper_is_even);
 
     all_passed &= D_TEST_CHECK_MSG(_suite,
                                    "deprecated: old names build the same chain",
@@ -861,7 +903,6 @@ bool d_tests_fn_builder_deprecated_names(
     return all_passed;
 }
 
-
 /*
 d_tests_fn_builder_operations_all
   Runs all fluent operation tests.
@@ -874,15 +915,16 @@ d_tests_fn_builder_operations_all
   - internal grow mechanism
   - the deprecated d_funtional_builder_* names
 */
-bool d_tests_fn_builder_operations_all(
+bool
+d_tests_fn_builder_operations_all(
     struct dj_test_suite* _suite
 )
 {
-    bool all_passed;
 
-    d_test_suite_block(_suite, "fn_builder_operations_all");
+    d_test_suite_block(_suite,
+                       "fn_builder_operations_all");
 
-    all_passed = true;
+    bool all_passed = true;
 
     all_passed &= d_tests_fn_builder_map(_suite);
     all_passed &= d_tests_fn_builder_filter(_suite);

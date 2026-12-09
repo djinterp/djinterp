@@ -5,11 +5,11 @@
 * path:      /tests/djinterp/c/functional/compose_tests_transformer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // djinterp
-#include "./compose_tests.h"
-#include "./compose_tests_helpers.h"
+#include "./compose_tests.h"  // d_tests_compose_new, d_tests_compose_apply
+#include "./compose_tests_helpers.h"  // transform_add_10, transform_double
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
 
@@ -28,31 +28,29 @@ d_tests_compose_new
   - large temp_size allocation
   - mixed context handling (one NULL, one non-NULL)
 */
-bool d_tests_compose_new(
+bool
+d_tests_compose_new(
     struct dj_test_suite* _suite
 )
 {
-    bool                           result;
-    struct dj_composed_transformer* composed;
-    int                            context1;
-    int                            context2;
+    d_test_suite_test(_suite,
+                      "compose_new");
 
-    d_test_suite_test(_suite, "compose_new");
-
-    result   = true;
-    context1 = 5;
-    context2 = 3;
+    bool result   = true;
+    int  context1 = 5;
+    int  context2 = 3;
 
     // test 1: NULL first transformer should return NULL
-    composed = d_functional_compose_new(NULL,
-                                        NULL,
-                                        transform_add_10,
-                                        NULL,
-                                        sizeof(int));
-    result   = D_TEST_CHECK_MSG(_suite,
+    struct dj_composed_transformer* composed = d_functional_compose_new(
+                                                   NULL,
+                                                   NULL,
+                                                   transform_add_10,
+                                                   NULL,
+                                                   sizeof(int));
+    result  &= D_TEST_CHECK_MSG(_suite,
                                 "compose_new_null_first",
                                 composed == NULL,
-                                "NULL first transformer should return NULL") && result;
+                                "NULL first transformer should return NULL");
 
     // test 2: NULL second transformer should return NULL
     composed = d_functional_compose_new(transform_double,
@@ -60,10 +58,10 @@ bool d_tests_compose_new(
                                         NULL,
                                         NULL,
                                         sizeof(int));
-    result   = D_TEST_CHECK_MSG(_suite,
+    result  &= D_TEST_CHECK_MSG(_suite,
                                 "compose_new_null_second",
                                 composed == NULL,
-                                "NULL second transformer should return NULL") && result;
+                                "NULL second transformer should return NULL");
 
     // test 3: both NULL transformers should return NULL
     composed = d_functional_compose_new(NULL,
@@ -71,10 +69,10 @@ bool d_tests_compose_new(
                                         NULL,
                                         NULL,
                                         sizeof(int));
-    result   = D_TEST_CHECK_MSG(_suite,
+    result  &= D_TEST_CHECK_MSG(_suite,
                                 "compose_new_both_null",
                                 composed == NULL,
-                                "Both NULL transformers should return NULL") && result;
+                                "Both NULL transformers should return NULL");
 
     // test 4: zero temp_size should return NULL
     composed = d_functional_compose_new(transform_double,
@@ -82,10 +80,10 @@ bool d_tests_compose_new(
                                         transform_add_10,
                                         NULL,
                                         0);
-    result   = D_TEST_CHECK_MSG(_suite,
+    result  &= D_TEST_CHECK_MSG(_suite,
                                 "compose_new_zero_temp_size",
                                 composed == NULL,
-                                "Zero temp_size should return NULL") && result;
+                                "Zero temp_size should return NULL");
 
     // test 5: successful creation with no contexts
     composed = d_functional_compose_new(transform_double,
@@ -93,37 +91,40 @@ bool d_tests_compose_new(
                                         transform_add_10,
                                         NULL,
                                         sizeof(int));
-    result   = D_TEST_CHECK_MSG(_suite,
-                                "compose_new_success_no_context",
-                                composed != NULL,
-                                "d_functional_compose_new should succeed with NULL contexts") && result;
+    result &= D_TEST_CHECK_MSG(
+                  _suite,
+                  "compose_new_success_no_context",
+                  composed != NULL,
+                  "d_functional_compose_new should succeed with NULL contexts");
 
     if (composed)
     {
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "compose_new_first_set",
-                                  composed->first == transform_double,
-                                  "first transformer should be set correctly") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "compose_new_first_set",
+                                   composed->first == transform_double,
+                                   "first transformer should be set correctly");
 
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "compose_new_second_set",
-                                  composed->second == transform_add_10,
-                                  "second transformer should be set correctly") && result;
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "compose_new_second_set",
+                      composed->second == transform_add_10,
+                      "second transformer should be set correctly");
 
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "compose_new_contexts_null",
-                                  composed->context1 == NULL && composed->context2 == NULL,
-                                  "contexts should be NULL") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "compose_new_contexts_null",
+                                   ( (composed->context1 == NULL) &&
+                                     (composed->context2 == NULL) ),
+                                   "contexts should be NULL");
 
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "compose_new_temp_size_set",
-                                  composed->temp_size == sizeof(int),
-                                  "temp_size should be sizeof(int)") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "compose_new_temp_size_set",
+                                   composed->temp_size == sizeof(int),
+                                   "temp_size should be sizeof(int)");
 
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "compose_new_temp_buf_allocated",
-                                  composed->temp_buf != NULL,
-                                  "temp_buf should be allocated") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "compose_new_temp_buf_allocated",
+                                   composed->temp_buf != NULL,
+                                   "temp_buf should be allocated");
 
         d_functional_compose_free(composed);
     }
@@ -134,27 +135,31 @@ bool d_tests_compose_new(
                                         transform_add_context,
                                         &context2,
                                         sizeof(int));
-    result   = D_TEST_CHECK_MSG(_suite,
-                                "compose_new_success_with_context",
-                                composed != NULL,
-                                "d_functional_compose_new should succeed with contexts") && result;
+    result &= D_TEST_CHECK_MSG(
+                  _suite,
+                  "compose_new_success_with_context",
+                  composed != NULL,
+                  "d_functional_compose_new should succeed with contexts");
 
     if (composed)
     {
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "compose_new_context_first_set",
-                                  composed->first == transform_multiply_by_context,
-                                  "first transformer should be set correctly") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "compose_new_context_first_set",
+                                   composed->first ==
+                                   transform_multiply_by_context,
+                                   "first transformer should be set correctly");
 
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "compose_new_context1_set",
-                                  composed->context1 == &context1,
-                                  "context1 should point to context1 variable") && result;
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "compose_new_context1_set",
+                      composed->context1 == &context1,
+                      "context1 should point to context1 variable");
 
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "compose_new_context2_set",
-                                  composed->context2 == &context2,
-                                  "context2 should point to context2 variable") && result;
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "compose_new_context2_set",
+                      composed->context2 == &context2,
+                      "context2 should point to context2 variable");
 
         d_functional_compose_free(composed);
     }
@@ -165,22 +170,25 @@ bool d_tests_compose_new(
                                         transform_add_10,
                                         NULL,
                                         1024);
-    result   = D_TEST_CHECK_MSG(_suite,
-                                "compose_new_large_temp_size",
-                                composed != NULL,
-                                "d_functional_compose_new with large temp_size should succeed") && result;
+    result &=
+        D_TEST_CHECK_MSG(
+            _suite,
+            "compose_new_large_temp_size",
+            composed != NULL,
+            "d_functional_compose_new with large temp_size should succeed");
 
     if (composed)
     {
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "compose_new_large_temp_size_set",
-                                  composed->temp_size == 1024,
-                                  "temp_size should be 1024") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "compose_new_large_temp_size_set",
+                                   composed->temp_size == 1024,
+                                   "temp_size should be 1024");
 
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "compose_new_large_temp_buf_allocated",
-                                  composed->temp_buf != NULL,
-                                  "temp_buf should be allocated for large size") && result;
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "compose_new_large_temp_buf_allocated",
+                      composed->temp_buf != NULL,
+                      "temp_buf should be allocated for large size");
 
         d_functional_compose_free(composed);
     }
@@ -191,29 +199,30 @@ bool d_tests_compose_new(
                                         transform_add_context,
                                         &context2,
                                         sizeof(int));
-    result   = D_TEST_CHECK_MSG(_suite,
-                                "compose_new_mixed_context",
-                                composed != NULL,
-                                "d_functional_compose_new with mixed contexts should succeed") && result;
+    result &=
+        D_TEST_CHECK_MSG(
+            _suite,
+            "compose_new_mixed_context",
+            composed != NULL,
+            "d_functional_compose_new with mixed contexts should succeed");
 
     if (composed)
     {
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "compose_new_mixed_context1_null",
-                                  composed->context1 == NULL,
-                                  "context1 should be NULL") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "compose_new_mixed_context1_null",
+                                   composed->context1 == NULL,
+                                   "context1 should be NULL");
 
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "compose_new_mixed_context2_set",
-                                  composed->context2 == &context2,
-                                  "context2 should be set") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "compose_new_mixed_context2_set",
+                                   composed->context2 == &context2,
+                                   "context2 should be set");
 
         d_functional_compose_free(composed);
     }
 
     return result;
 }
-
 
 /*
 d_tests_compose_apply
@@ -237,44 +246,44 @@ d_tests_compose_apply
   - negative input value
   - identity composition
 */
-bool d_tests_compose_apply(
+bool
+d_tests_compose_apply(
     struct dj_test_suite* _suite
 )
 {
-    bool                           result;
-    struct dj_composed_transformer* composed;
-    int                            input;
-    int                            output;
-    int                            context1;
-    int                            context2;
+    d_test_suite_test(_suite,
+                      "compose_apply");
 
-    d_test_suite_test(_suite, "compose_apply");
-
-    result   = true;
-    context1 = 3;
-    context2 = 7;
+    bool result   = true;
+    int  context1 = 3;
+    int  context2 = 7;
 
     // test 1: NULL composed should return false
-    input  = 5;
-    output = 0;
-    result = D_TEST_CHECK_MSG(_suite,
-                              "compose_apply_null_composed",
-                              d_functional_compose_apply(NULL, &input, &output) == false,
-                              "NULL composed should return false") && result;
+    int input  = 5;
+    int output = 0;
+    result &= D_TEST_CHECK_MSG(_suite,
+                               "compose_apply_null_composed",
+                               d_functional_compose_apply(NULL,
+                                                          &input,
+                                                          &output) == false,
+                               "NULL composed should return false");
 
     // test 2: NULL input should return false
-    composed = d_functional_compose_new(transform_double,
-                                        NULL,
-                                        transform_add_10,
-                                        NULL,
-                                        sizeof(int));
+    struct dj_composed_transformer* composed = d_functional_compose_new(
+                                                   transform_double,
+                                                   NULL,
+                                                   transform_add_10,
+                                                   NULL,
+                                                   sizeof(int));
 
     if (composed)
     {
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "compose_apply_null_input",
-                                  d_functional_compose_apply(composed, NULL, &output) == false,
-                                  "NULL input should return false") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "compose_apply_null_input",
+                                   d_functional_compose_apply(composed,
+                                                              NULL,
+                                                              &output) == false,
+                                   "NULL input should return false");
 
         d_functional_compose_free(composed);
     }
@@ -288,10 +297,12 @@ bool d_tests_compose_apply(
 
     if (composed)
     {
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "compose_apply_null_output",
-                                  d_functional_compose_apply(composed, &input, NULL) == false,
-                                  "NULL output should return false") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "compose_apply_null_output",
+                                   d_functional_compose_apply(composed,
+                                                              &input,
+                                                              NULL) == false,
+                                   "NULL output should return false");
 
         d_functional_compose_free(composed);
     }
@@ -309,10 +320,12 @@ bool d_tests_compose_apply(
         composed->first = NULL;
         input            = 5;
         output           = 999;
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "compose_apply_null_first_in_struct",
-                                  d_functional_compose_apply(composed, &input, &output) == false,
-                                  "NULL first in struct should return false") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "compose_apply_null_first_in_struct",
+                                   d_functional_compose_apply(composed,
+                                                              &input,
+                                                              &output) == false,
+                                   "NULL first in struct should return false");
 
         d_functional_compose_free(composed);
     }
@@ -330,10 +343,12 @@ bool d_tests_compose_apply(
         composed->second = NULL;
         input             = 5;
         output            = 999;
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "compose_apply_null_second_in_struct",
-                                  d_functional_compose_apply(composed, &input, &output) == false,
-                                  "NULL second in struct should return false") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "compose_apply_null_second_in_struct",
+                                   d_functional_compose_apply(composed,
+                                                              &input,
+                                                              &output) == false,
+                                   "NULL second in struct should return false");
 
         d_functional_compose_free(composed);
     }
@@ -348,15 +363,17 @@ bool d_tests_compose_apply(
     if (composed)
     {
         // save and corrupt temp_buf, restore for proper free
-        void* saved_buf    = composed->temp_buf;
+        void* saved_buf = composed->temp_buf;
         composed->temp_buf = NULL;
         input              = 5;
         output             = 999;
 
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "compose_apply_null_temp_buf",
-                                  d_functional_compose_apply(composed, &input, &output) == false,
-                                  "NULL temp_buf should return false") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "compose_apply_null_temp_buf",
+                                   d_functional_compose_apply(composed,
+                                                              &input,
+                                                              &output) == false,
+                                   "NULL temp_buf should return false");
 
         // restore for clean free
         composed->temp_buf = saved_buf;
@@ -375,15 +392,17 @@ bool d_tests_compose_apply(
     {
         input  = 5;
         output = 0;
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "compose_apply_double_add10_success",
-                                  d_functional_compose_apply(composed, &input, &output) == true,
-                                  "Composition should succeed") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "compose_apply_double_add10_success",
+                                   d_functional_compose_apply(composed,
+                                                              &input,
+                                                              &output) == true,
+                                   "Composition should succeed");
 
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "compose_apply_double_add10_result",
-                                  output == 20,
-                                  "5 doubled then +10 should equal 20") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "compose_apply_double_add10_result",
+                                   output == 20,
+                                   "5 doubled then +10 should equal 20");
 
         d_functional_compose_free(composed);
     }
@@ -400,15 +419,17 @@ bool d_tests_compose_apply(
     {
         input  = 5;
         output = 0;
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "compose_apply_add10_double_success",
-                                  d_functional_compose_apply(composed, &input, &output) == true,
-                                  "Reverse composition should succeed") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "compose_apply_add10_double_success",
+                                   d_functional_compose_apply(composed,
+                                                              &input,
+                                                              &output) == true,
+                                   "Reverse composition should succeed");
 
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "compose_apply_add10_double_result",
-                                  output == 30,
-                                  "5 +10 then doubled should equal 30") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "compose_apply_add10_double_result",
+                                   output == 30,
+                                   "5 +10 then doubled should equal 30");
 
         d_functional_compose_free(composed);
     }
@@ -425,15 +446,17 @@ bool d_tests_compose_apply(
     {
         input  = 4;
         output = 0;
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "compose_apply_context1_success",
-                                  d_functional_compose_apply(composed, &input, &output) == true,
-                                  "Composition with context1 should succeed") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "compose_apply_context1_success",
+                                   d_functional_compose_apply(composed,
+                                                              &input,
+                                                              &output) == true,
+                                   "Composition with context1 should succeed");
 
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "compose_apply_context1_result",
-                                  output == 22,
-                                  "4 * 3 + 10 should equal 22") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "compose_apply_context1_result",
+                                   output == 22,
+                                   "4 * 3 + 10 should equal 22");
 
         d_functional_compose_free(composed);
     }
@@ -450,15 +473,17 @@ bool d_tests_compose_apply(
     {
         input  = 5;
         output = 0;
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "compose_apply_context2_success",
-                                  d_functional_compose_apply(composed, &input, &output) == true,
-                                  "Composition with context2 should succeed") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "compose_apply_context2_success",
+                                   d_functional_compose_apply(composed,
+                                                              &input,
+                                                              &output) == true,
+                                   "Composition with context2 should succeed");
 
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "compose_apply_context2_result",
-                                  output == 17,
-                                  "(5 * 2) + 7 should equal 17") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "compose_apply_context2_result",
+                                   output == 17,
+                                   "(5 * 2) + 7 should equal 17");
 
         d_functional_compose_free(composed);
     }
@@ -475,15 +500,18 @@ bool d_tests_compose_apply(
     {
         input  = 2;
         output = 0;
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "compose_apply_both_contexts_success",
-                                  d_functional_compose_apply(composed, &input, &output) == true,
-                                  "Composition with both contexts should succeed") && result;
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "compose_apply_both_contexts_success",
+                      d_functional_compose_apply(composed,
+                                                 &input,
+                                                 &output) == true,
+                      "Composition with both contexts should succeed");
 
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "compose_apply_both_contexts_result",
-                                  output == 13,
-                                  "(2 * 3) + 7 should equal 13") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "compose_apply_both_contexts_result",
+                                   output == 13,
+                                   "(2 * 3) + 7 should equal 13");
 
         d_functional_compose_free(composed);
     }
@@ -499,10 +527,13 @@ bool d_tests_compose_apply(
     {
         input  = 5;
         output = 999;
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "compose_apply_first_fails",
-                                  d_functional_compose_apply(composed, &input, &output) == false,
-                                  "First transformer failure should return false") && result;
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "compose_apply_first_fails",
+                      d_functional_compose_apply(composed,
+                                                 &input,
+                                                 &output) == false,
+                      "First transformer failure should return false");
 
         d_functional_compose_free(composed);
     }
@@ -518,10 +549,13 @@ bool d_tests_compose_apply(
     {
         input  = 5;
         output = 999;
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "compose_apply_second_fails",
-                                  d_functional_compose_apply(composed, &input, &output) == false,
-                                  "Second transformer failure should return false") && result;
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "compose_apply_second_fails",
+                      d_functional_compose_apply(composed,
+                                                 &input,
+                                                 &output) == false,
+                      "Second transformer failure should return false");
 
         d_functional_compose_free(composed);
     }
@@ -538,41 +572,48 @@ bool d_tests_compose_apply(
         // first application: 3 -> 6 -> 16
         input  = 3;
         output = 0;
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "compose_apply_reuse_first",
-                                  d_functional_compose_apply(composed, &input, &output) == true,
-                                  "First application should succeed") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "compose_apply_reuse_first",
+                                   d_functional_compose_apply(composed,
+                                                              &input,
+                                                              &output) == true,
+                                   "First application should succeed");
 
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "compose_apply_reuse_first_result",
-                                  output == 16,
-                                  "3 doubled +10 should equal 16") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "compose_apply_reuse_first_result",
+                                   output == 16,
+                                   "3 doubled +10 should equal 16");
 
         // second application: 7 -> 14 -> 24
         input  = 7;
         output = 0;
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "compose_apply_reuse_second",
-                                  d_functional_compose_apply(composed, &input, &output) == true,
-                                  "Second application should succeed") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "compose_apply_reuse_second",
+                                   d_functional_compose_apply(composed,
+                                                              &input,
+                                                              &output) == true,
+                                   "Second application should succeed");
 
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "compose_apply_reuse_second_result",
-                                  output == 24,
-                                  "7 doubled +10 should equal 24") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "compose_apply_reuse_second_result",
+                                   output == 24,
+                                   "7 doubled +10 should equal 24");
 
         // third application: 0 -> 0 -> 10 (verifies temp buffer is clean)
         input  = 0;
         output = 999;
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "compose_apply_reuse_third",
-                                  d_functional_compose_apply(composed, &input, &output) == true,
-                                  "Third application with 0 should succeed") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "compose_apply_reuse_third",
+                                   d_functional_compose_apply(composed,
+                                                              &input,
+                                                              &output) == true,
+                                   "Third application with 0 should succeed");
 
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "compose_apply_reuse_third_result",
-                                  output == 10,
-                                  "0 doubled +10 should equal 10 (no temp buffer leakage)") && result;
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "compose_apply_reuse_third_result",
+                      output == 10,
+                      "0 doubled +10 should equal 10 (no temp buffer leakage)");
 
         d_functional_compose_free(composed);
     }
@@ -589,15 +630,17 @@ bool d_tests_compose_apply(
     {
         input  = 0;
         output = 999;
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "compose_apply_zero_boundary_success",
-                                  d_functional_compose_apply(composed, &input, &output) == true,
-                                  "Zero input should succeed") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "compose_apply_zero_boundary_success",
+                                   d_functional_compose_apply(composed,
+                                                              &input,
+                                                              &output) == true,
+                                   "Zero input should succeed");
 
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "compose_apply_zero_boundary_result",
-                                  output == 10,
-                                  "0 doubled +10 should equal 10") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "compose_apply_zero_boundary_result",
+                                   output == 10,
+                                   "0 doubled +10 should equal 10");
 
         d_functional_compose_free(composed);
     }
@@ -614,15 +657,17 @@ bool d_tests_compose_apply(
     {
         input  = -3;
         output = 999;
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "compose_apply_negative_success",
-                                  d_functional_compose_apply(composed, &input, &output) == true,
-                                  "Negative input should succeed") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "compose_apply_negative_success",
+                                   d_functional_compose_apply(composed,
+                                                              &input,
+                                                              &output) == true,
+                                   "Negative input should succeed");
 
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "compose_apply_negative_result",
-                                  output == 4,
-                                  "-3 doubled +10 should equal 4") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "compose_apply_negative_result",
+                                   output == 4,
+                                   "-3 doubled +10 should equal 4");
 
         d_functional_compose_free(composed);
     }
@@ -638,15 +683,17 @@ bool d_tests_compose_apply(
     {
         input  = 42;
         output = 0;
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "compose_apply_identity_success",
-                                  d_functional_compose_apply(composed, &input, &output) == true,
-                                  "Identity composition should succeed") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "compose_apply_identity_success",
+                                   d_functional_compose_apply(composed,
+                                                              &input,
+                                                              &output) == true,
+                                   "Identity composition should succeed");
 
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "compose_apply_identity_result",
-                                  output == 42,
-                                  "identity(identity(42)) should equal 42") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "compose_apply_identity_result",
+                                   output == 42,
+                                   "identity(identity(42)) should equal 42");
 
         d_functional_compose_free(composed);
     }
@@ -654,28 +701,33 @@ bool d_tests_compose_apply(
     // test 18: three-stage composition via nesting
     // input: 3 -> square -> 9 -> double -> 18
     {
-        struct dj_composed_transformer* inner;
 
-        inner = d_functional_compose_new(transform_square,
-                                         NULL,
-                                         transform_double,
-                                         NULL,
-                                         sizeof(int));
+        struct dj_composed_transformer* inner = d_functional_compose_new(
+                                                    transform_square,
+                                                    NULL,
+                                                    transform_double,
+                                                    NULL,
+                                                    sizeof(int));
 
         if (inner)
         {
             // verify inner works: 3 -> 9 -> 18
             input  = 3;
             output = 0;
-            result = D_TEST_CHECK_MSG(_suite,
-                                      "compose_apply_nested_inner_success",
-                                      d_functional_compose_apply(inner, &input, &output) == true,
-                                      "Inner composition (square then double) should succeed") && result;
+            result &=
+                D_TEST_CHECK_MSG(
+                    _suite,
+                    "compose_apply_nested_inner_success",
+                    d_functional_compose_apply(inner,
+                                               &input,
+                                               &output) == true,
+                    "Inner composition (square then double) should succeed");
 
-            result = D_TEST_CHECK_MSG(_suite,
-                                      "compose_apply_nested_inner_result",
-                                      output == 18,
-                                      "3 squared then doubled should equal 18") && result;
+            result &= D_TEST_CHECK_MSG(
+                          _suite,
+                          "compose_apply_nested_inner_result",
+                          output == 18,
+                          "3 squared then doubled should equal 18");
 
             d_functional_compose_free(inner);
         }
@@ -683,7 +735,6 @@ bool d_tests_compose_apply(
 
     return result;
 }
-
 
 /*
 d_tests_compose_free
@@ -694,38 +745,38 @@ d_tests_compose_free
   - free with contexts (contexts should remain valid)
   - free after use (contexts should remain valid)
 */
-bool d_tests_compose_free(
+bool
+d_tests_compose_free(
     struct dj_test_suite* _suite
 )
 {
-    bool                           result;
-    struct dj_composed_transformer* composed;
+    d_test_suite_test(_suite,
+                      "compose_free");
 
-    d_test_suite_test(_suite, "compose_free");
-
-    result = true;
+    bool result = true;
 
     // test 1: NULL pointer should not crash
     d_functional_compose_free(NULL);
-    result = D_TEST_CHECK_MSG(_suite,
-                              "compose_free_null",
-                              true,
-                              "Freeing NULL should not crash") && result;
+    result &= D_TEST_CHECK_MSG(_suite,
+                               "compose_free_null",
+                               true,
+                               "Freeing NULL should not crash");
 
     // test 2: normal free after creation
-    composed = d_functional_compose_new(transform_double,
-                                        NULL,
-                                        transform_add_10,
-                                        NULL,
-                                        sizeof(int));
+    struct dj_composed_transformer* composed = d_functional_compose_new(
+                                                   transform_double,
+                                                   NULL,
+                                                   transform_add_10,
+                                                   NULL,
+                                                   sizeof(int));
 
     if (composed)
     {
         d_functional_compose_free(composed);
-        result = D_TEST_CHECK_MSG(_suite,
-                                  "compose_free_normal",
-                                  true,
-                                  "Normal free should succeed") && result;
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "compose_free_normal",
+                                   true,
+                                   "Normal free should succeed");
     }
 
     // test 3: free with contexts (contexts should not be freed)
@@ -742,16 +793,17 @@ bool d_tests_compose_free(
         if (composed)
         {
             d_functional_compose_free(composed);
-            result = D_TEST_CHECK_MSG(_suite,
-                                      "compose_free_with_contexts",
-                                      true,
-                                      "Free with contexts should succeed") && result;
+            result &= D_TEST_CHECK_MSG(_suite,
+                                       "compose_free_with_contexts",
+                                       true,
+                                       "Free with contexts should succeed");
 
             // contexts should still be valid
-            result = D_TEST_CHECK_MSG(_suite,
-                                      "compose_free_contexts_intact",
-                                      ctx1 == 5 && ctx2 == 10,
-                                      "Contexts should not be freed/modified") && result;
+            result &= D_TEST_CHECK_MSG(_suite,
+                                       "compose_free_contexts_intact",
+                                       ( (ctx1 == 5) &&
+                                         (ctx2 == 10) ),
+                                       "Contexts should not be freed/modified");
         }
     }
 
@@ -759,8 +811,6 @@ bool d_tests_compose_free(
     {
         int ctx1 = 3;
         int ctx2 = 7;
-        int input;
-        int output;
 
         composed = d_functional_compose_new(transform_multiply_by_context,
                                             &ctx1,
@@ -768,49 +818,57 @@ bool d_tests_compose_free(
                                             &ctx2,
                                             sizeof(int));
 
+        int input  = 0;
+        int output = 0;
+
         if (composed)
         {
             // use before freeing
             input  = 4;
             output = 0;
-            d_functional_compose_apply(composed, &input, &output);
+            d_functional_compose_apply(composed,
+                                       &input,
+                                       &output);
 
-            result = D_TEST_CHECK_MSG(_suite,
-                                      "compose_free_after_use_result",
-                                      output == 19,
-                                      "(4 * 3) + 7 should equal 19 before free") && result;
+            result &= D_TEST_CHECK_MSG(
+                          _suite,
+                          "compose_free_after_use_result",
+                          output == 19,
+                          "(4 * 3) + 7 should equal 19 before free");
 
             d_functional_compose_free(composed);
 
             // contexts should still be valid after free
-            result = D_TEST_CHECK_MSG(_suite,
-                                      "compose_free_after_use_contexts_intact",
-                                      ctx1 == 3 && ctx2 == 7,
-                                      "Contexts should remain valid after use and free") && result;
+            result &= D_TEST_CHECK_MSG(
+                          _suite,
+                          "compose_free_after_use_contexts_intact",
+                          ( (ctx1 == 3) &&
+                            (ctx2 == 7) ),
+                          "Contexts should remain valid after use and free");
         }
     }
 
     return result;
 }
 
-
 /*
 d_tests_compose_transformer_all
   Aggregation function that runs all transformer composition tests.
 */
-bool d_tests_compose_transformer_all(
+bool
+d_tests_compose_transformer_all(
     struct dj_test_suite* _suite
 )
 {
-    bool result;
 
-    d_test_suite_block(_suite, "compose_transformer_all");
+    d_test_suite_block(_suite,
+                       "compose_transformer_all");
 
-    result = true;
+    bool result = true;
 
-    result = d_tests_compose_new(_suite)   && result;
-    result = d_tests_compose_apply(_suite)  && result;
-    result = d_tests_compose_free(_suite)   && result;
+    result &= d_tests_compose_new(_suite);
+    result &= d_tests_compose_apply(_suite);
+    result &= d_tests_compose_free(_suite);
 
     return result;
 }
