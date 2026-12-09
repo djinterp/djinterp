@@ -130,7 +130,7 @@ toy_peek(
         return 0;
     }
 
-    size_t len = ((size_t)_s->in[3] << 8) | _s->in[4];
+    const size_t len = ((size_t)_s->in[3] << 8) | _s->in[4];
     if (_s->in_len < 5 + len)
     {
         return 0;
@@ -153,7 +153,7 @@ toy_pop(
     struct dj_tests_ftps_toy_session* _s
 )
 {
-    size_t len = 5 + (((size_t)_s->in[3] << 8) | _s->in[4]);
+    const size_t len = 5 + (((size_t)_s->in[3] << 8) | _s->in[4]);
     memmove(_s->in,
             _s->in + len,
             _s->in_len - len);
@@ -299,7 +299,7 @@ toy_drain(
 )
 {
     struct dj_tests_ftps_toy_session* s = _v;
-    size_t                           n = s->out_len < _cap ? s->out_len : _cap;
+    const size_t                      n = s->out_len < _cap ? s->out_len : _cap;
     memcpy(_b,
            s->out,
            n);
@@ -410,8 +410,8 @@ toy_handshake(
         return D_TLS_ERROR_HANDSHAKE;
     }
 
-    uint32_t offered = be32(p + 2);
-    int      known   = 0;
+    const uint32_t offered = be32(p + 2);
+    int            known   = 0;
     toy_pop(s);
     for (size_t i = 0; i < s->ctx->issued_n; i++)
     {
@@ -535,7 +535,7 @@ toy_write(
 )
 {
     struct dj_tests_ftps_toy_session* s = _v;
-    size_t                           k = _n > 16384 ? 16384 : _n;
+    const size_t                      k = _n > 16384 ? 16384 : _n;
     if (!toy_queue(s,
                    23,
                    _d,
@@ -809,7 +809,7 @@ sc_line(
     {
         while (_c->start < _c->end)
         {
-            char ch = _c->buf[_c->start++];
+            const char ch = _c->buf[_c->start++];
             if (ch == '\n')
             {
                 if ( (len)                    &&
@@ -1187,10 +1187,10 @@ srv_main(
                           "PASS ",
                           5))
         {
-            int ok = ( (!strcmp(arg1,
-                                "secret"))     ||
-                       (!strcmp(arg1,
-                                "anonymous@")) );
+            const int ok = ( (!strcmp(arg1,
+                                      "secret"))     ||
+                             (!strcmp(arg1,
+                                      "anonymous@")) );
             s->logins += ok;
             sc_say(&ctl,
                    ok ? "230 Logged in\r\n" : "530 Login incorrect\r\n");
@@ -1331,11 +1331,11 @@ srv_main(
         {
             sc_say(&ctl,
                    "150 Opening data connection\r\n");
-            int r = srv_data(s,
-                             &d,
-                             &pl,
-                             &target,
-                             prot);
+            const int r = srv_data(s,
+                                   &d,
+                                   &pl,
+                                   &target,
+                                   prot);
             if (r == 2)
             {
                 sc_say(&ctl,
@@ -1446,9 +1446,9 @@ d_tests_ftps_server_start(
     c.certificate_pem.length = strlen(CERT_PEM);
     c.private_key_pem.data   = KEY_PEM;
     c.private_key_pem.length = strlen(KEY_PEM);
-    enum dj_tls_error st = d_tls_context_init(&_s->tls,
-                                              &TOY,
-                                              &c);
+    const enum dj_tls_error st = d_tls_context_init(&_s->tls,
+                                                    &TOY,
+                                                    &c);
     if (st != D_TLS_OK)
     {
         printf("server context: %s\n",

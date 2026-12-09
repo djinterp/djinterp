@@ -816,10 +816,11 @@ d_ssh_internal_hosts_field(
         return D_SSH_OK;
     }
 
-    uint8_t          salt[D_NET_DIGEST_SHA1_SIZE] = { 0 };
-    uint8_t          mac[D_NET_DIGEST_SHA1_SIZE]  = { 0 };
-    enum dj_ssh_error status                      = d_ssh_random(salt,
-                                                                 sizeof(salt));
+    uint8_t                 salt[D_NET_DIGEST_SHA1_SIZE] = { 0 };
+    uint8_t                 mac[D_NET_DIGEST_SHA1_SIZE]  = { 0 };
+    const enum dj_ssh_error status                       = d_ssh_random(
+        salt,
+        sizeof(salt));
 
     if (status != D_SSH_OK)
     {

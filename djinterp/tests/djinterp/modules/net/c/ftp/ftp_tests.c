@@ -211,7 +211,7 @@ t_replies(void)
                              &r) == D_FTP_STATUS_COMPLETE) &&
                        (r.code == 150)                     &&
                        (used == 13) );
-    size_t off = used;
+    const size_t off = used;
     D_TESTS_FTP_CHECK( (feed(&p,
                              two + off,
                              strlen(two) - off,
@@ -997,15 +997,15 @@ t_paths_time_4(void)
     D_TESTS_FTP_CHECK(d_ftp_features_parse(feat,
                                            strlen(feat),
                                            &f) == D_FTP_OK);
-    uint32_t want = D_FTP_FEATURE_EPSV        |
-                    D_FTP_FEATURE_MDTM        |
-                    D_FTP_FEATURE_MLST        |
-                    D_FTP_FEATURE_REST_STREAM |
-                    D_FTP_FEATURE_AUTH_TLS    |
-                    D_FTP_FEATURE_AUTH_SSL    |
-                    D_FTP_FEATURE_UTF8        |
-                    D_FTP_FEATURE_LANG        |
-                    D_FTP_FEATURE_MODE_Z;
+    const uint32_t want = D_FTP_FEATURE_EPSV        |
+                          D_FTP_FEATURE_MDTM        |
+                          D_FTP_FEATURE_MLST        |
+                          D_FTP_FEATURE_REST_STREAM |
+                          D_FTP_FEATURE_AUTH_TLS    |
+                          D_FTP_FEATURE_AUTH_SSL    |
+                          D_FTP_FEATURE_UTF8        |
+                          D_FTP_FEATURE_LANG        |
+                          D_FTP_FEATURE_MODE_Z;
     D_TESTS_FTP_CHECK( (f.flags == want)                             &&
                        (d_tests_ftp_span_is(f.mlst_facts,
                                             "type*;size*;modify*;")) &&
@@ -2013,10 +2013,10 @@ static
 void
 t_timeouts(void)
 {
-    int                l = socket(AF_INET,
-                                  SOCK_STREAM,
-                                  0);
-    struct sockaddr_in a = { 0 };
+    const int          l  = socket(AF_INET,
+                                   SOCK_STREAM,
+                                   0);
+    struct sockaddr_in a  = { 0 };
     socklen_t          al = sizeof a;
     memset(&a,
            0,
@@ -2042,14 +2042,14 @@ t_timeouts(void)
     struct timespec t1 = { 0 };
     clock_gettime(CLOCK_MONOTONIC,
                   &t0);
-    enum dj_ftp_error e =
+    const enum dj_ftp_error e =
         d_ftp_client_connect(&c,
                              "127.0.0.1",
                              ntohs(a.sin_port));
     clock_gettime(CLOCK_MONOTONIC,
                   &t1);
-    long ms = (long)(t1.tv_sec - t0.tv_sec) * 1000L +
-              (t1.tv_nsec - t0.tv_nsec) / 1000000L;
+    const long ms = (long)(t1.tv_sec - t0.tv_sec) * 1000L +
+                    (t1.tv_nsec - t0.tv_nsec) / 1000000L;
     D_TESTS_FTP_CHECK(e == D_FTP_ERROR_TIMED_OUT);
     D_TESTS_FTP_CHECK( (ms >= 250) &&
                        (ms < 5000) );

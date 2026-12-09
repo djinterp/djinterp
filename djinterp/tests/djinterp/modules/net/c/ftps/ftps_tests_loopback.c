@@ -166,9 +166,9 @@ setup(
     struct dj_tls_config c = { 0 };
     d_ftps_client_tls_config(_o,
                              &c);
-    enum dj_tls_error st = d_tls_context_init(&g_ctx,
-                                              &TOY,
-                                              &c);
+    const enum dj_tls_error st = d_tls_context_init(&g_ctx,
+                                                    &TOY,
+                                                    &c);
     if (st != D_TLS_OK)
     {
         (void)d_test_suite_note(g_suite,

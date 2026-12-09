@@ -215,7 +215,7 @@ d_imap_internal_parse_decimal(
 
     for (size_t i = 0; i < _text.length; ++i)
     {
-        unsigned char c = (unsigned char)_text.data[i];
+        const unsigned char c = (unsigned char)_text.data[i];
 
         if (!d_imap_internal_is_digit(c))
         {
@@ -293,10 +293,10 @@ d_imap_internal_append_decimal(
     size_t   _width
 )
 {
-    char   digits[20];  // filled before it is read
-    size_t count = d_imap_internal_format_decimal(digits,
-                                                  _value,
-                                                  _width);
+    char         digits[20];  // filled before it is read
+    const size_t count = d_imap_internal_format_decimal(digits,
+                                                        _value,
+                                                        _width);
 
     memcpy(_buffer + *_used,
            digits,
@@ -464,10 +464,10 @@ d_imap_internal_writer_decimal(
     uint64_t                        _value
 )
 {
-    char   digits[20];  // filled before it is read
-    size_t count = d_imap_internal_format_decimal(digits,
-                                                  _value,
-                                                  1);
+    char         digits[20];  // filled before it is read
+    const size_t count = d_imap_internal_format_decimal(digits,
+                                                        _value,
+                                                        1);
 
     d_imap_internal_writer_write(_writer,
                                  digits,
@@ -606,10 +606,11 @@ d_imap_internal_utf8_is_valid(
 
     while (position < _text.length)
     {
-        uint32_t code_point = 0;
-        size_t   used       = d_imap_internal_utf8_next(data + position,
-                                                        _text.length - position,
-                                                        &code_point);
+        uint32_t     code_point = 0;
+        const size_t used       = d_imap_internal_utf8_next(
+            data + position,
+            _text.length - position,
+            &code_point);
 
         if (used == 0)
         {
@@ -1627,8 +1628,8 @@ d_imap_internal_auth_has_credentials(
     enum dj_imap_auth_mechanism   _mechanism
 )
 {
-    bool user  = (_options->username.length != 0);
-    bool token = (_options->token.length != 0);
+    const bool user  = (_options->username.length != 0);
+    const bool token = (_options->token.length != 0);
 
     if ( (_mechanism == D_IMAP_AUTH_GSSAPI) ||
          (_mechanism == D_IMAP_AUTH_EXTERNAL) ||
@@ -1712,7 +1713,7 @@ d_imap_auth_select(
 
     for (size_t i = 0; i < D_IMAP_AUTH_COUNT; ++i)
     {
-        enum dj_imap_auth_mechanism mechanism =
+        const enum dj_imap_auth_mechanism mechanism =
             d_imap_internal_auth_preference[i];
 
         if ( ((candidates & D_IMAP_AUTH_BIT(mechanism)) == 0u) ||
@@ -1780,7 +1781,7 @@ d_imap_internal_host_is_valid(
 
     for (size_t i = 0; i < _host.length; ++i)
     {
-        unsigned char c = (unsigned char)_host.data[i];
+        const unsigned char c = (unsigned char)_host.data[i];
 
         if ( (c <= 0x20) ||
              (c == 0x7F) )
@@ -2637,13 +2638,14 @@ d_imap_internal_classify(
     uint32_t            _flags
 )
 {
-    struct dj_imap_internal_string_class result = { true, true, false };
-    bool eight_bit = false;
-    bool wildcards = ((_flags & D_IMAP_STRING_LIST_WILDCARDS) != 0u);
+    struct dj_imap_internal_string_class result    = { true, true, false };
+    bool                                 eight_bit = false;
+    const bool                           wildcards =
+        ((_flags & D_IMAP_STRING_LIST_WILDCARDS) != 0u);
 
     for (size_t i = 0; i < _value.length; ++i)
     {
-        unsigned char c = (unsigned char)_value.data[i];
+        const unsigned char c = (unsigned char)_value.data[i];
 
         if (c >= 0x80)
         {
@@ -3083,7 +3085,8 @@ d_imap_internal_mutf7_close(
 
     if (_encoder->count > 0)
     {
-        uint32_t sextet = (_encoder->bits << (6 - _encoder->count)) & 0x3Fu;
+        const uint32_t sextet =
+            (_encoder->bits << (6 - _encoder->count)) & 0x3Fu;
 
         d_imap_internal_writer_put(&_encoder->writer,
                                    d_net_base64_digit(sextet,
@@ -3181,7 +3184,7 @@ d_imap_internal_mutf7_encode(
         }
         else
         {
-            uint32_t offset = code_point - 0x10000u;
+            const uint32_t offset = code_point - 0x10000u;
 
             d_imap_internal_mutf7_unit(&encoder,
                                        0xD800u | (offset >> 10));
@@ -3328,8 +3331,8 @@ d_imap_internal_mutf7_run(
     for (; ( (i < _text.length)     &&
              (_text.data[i] != '-') ); ++i)
     {
-        int value = d_net_base64_value(_text.data[i],
-                                       D_NET_BASE64_MODIFIED);
+        const int value = d_net_base64_value(_text.data[i],
+                                             D_NET_BASE64_MODIFIED);
 
         if (value < 0)
         {
@@ -3397,8 +3400,8 @@ d_imap_internal_mutf7_decode(
             (error == D_IMAP_OK) )
     {
         unsigned char c    = (unsigned char)_text.data[i];
-        bool          amp  = (c == '&');
-        bool          lone = ( (amp) &&
+        const bool    amp  = (c == '&');
+        const bool    lone = ( (amp) &&
                                (i + 1 < _text.length) &&
                                (_text.data[i + 1] == '-') );
 
@@ -3477,7 +3480,7 @@ d_imap_internal_name_needs_quotes(
     uint32_t            _flags
 )
 {
-    bool wildcards = ((_flags & D_IMAP_STRING_LIST_WILDCARDS) != 0u);
+    const bool wildcards = ((_flags & D_IMAP_STRING_LIST_WILDCARDS) != 0u);
 
     if ( (_name.length == 0) ||
          (d_net_ascii_ieq_cstr(_name,
@@ -3488,7 +3491,7 @@ d_imap_internal_name_needs_quotes(
 
     for (size_t i = 0; i < _name.length; ++i)
     {
-        unsigned char c = (unsigned char)_name.data[i];
+        const unsigned char c = (unsigned char)_name.data[i];
 
         if ( (c >= 0x20) &&
              (c <= 0x7E) &&
@@ -3783,7 +3786,7 @@ d_imap_seqset_parse(
     for (;;)
     {
         struct dj_imap_seq_range range = { 0 };
-        enum dj_imap_error       error = d_imap_internal_seq_range(_text,
+        const enum dj_imap_error error = d_imap_internal_seq_range(_text,
                                                                    &position,
                                                                    &range);
 
@@ -3853,12 +3856,12 @@ d_imap_seqset_contains(
 
     for (size_t i = 0; i < _count; ++i)
     {
-        uint32_t first = d_imap_internal_seq_resolve(_ranges[i].first,
-                                                     _largest);
-        uint32_t last  = d_imap_internal_seq_resolve(_ranges[i].last,
-                                                     _largest);
-        uint32_t low   = (first < last) ? first : last;
-        uint32_t high  = (first < last) ? last : first;
+        const uint32_t first = d_imap_internal_seq_resolve(_ranges[i].first,
+                                                           _largest);
+        const uint32_t last  = d_imap_internal_seq_resolve(_ranges[i].last,
+                                                           _largest);
+        const uint32_t low   = (first < last) ? first : last;
+        const uint32_t high  = (first < last) ? last : first;
 
         if ( (_value >= low) &&
              (_value <= high) )
@@ -3903,9 +3906,9 @@ d_imap_internal_month_length(
         31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31
     };
 
-    bool leap = ( ((_year % 4) == 0) &&
-                  ( ((_year % 100) != 0) ||
-                    ((_year % 400) == 0) ) );
+    const bool leap = ( ((_year % 4) == 0) &&
+                        ( ((_year % 100) != 0) ||
+                          ((_year % 400) == 0) ) );
 
     if ( (_month == 2) &&
          (leap) )
@@ -3973,12 +3976,12 @@ d_imap_internal_days_from_civil(
     int64_t _day
 )
 {
-    int64_t year  = (_month <= 2) ? (_year - 1) : _year;
-    int64_t era   = ((year >= 0) ? year : (year - 399)) / 400;
-    int64_t yoe   = year - (era * 400);
-    int64_t march = (_month > 2) ? (_month - 3) : (_month + 9);
-    int64_t doy   = (((153 * march) + 2) / 5) + _day - 1;
-    int64_t doe   = (yoe * 365) + (yoe / 4) - (yoe / 100) + doy;
+    const int64_t year  = (_month <= 2) ? (_year - 1) : _year;
+    const int64_t era   = ((year >= 0) ? year : (year - 399)) / 400;
+    const int64_t yoe   = year - (era * 400);
+    const int64_t march = (_month > 2) ? (_month - 3) : (_month + 9);
+    const int64_t doy   = (((153 * march) + 2) / 5) + _day - 1;
+    const int64_t doe   = (yoe * 365) + (yoe / 4) - (yoe / 100) + doy;
 
     return (era * 146097) + doe - 719468;
 }
@@ -3994,13 +3997,14 @@ d_imap_internal_civil_from_days(
     struct dj_imap_datetime* _datetime
 )
 {
-    int64_t z     = _days + 719468;
-    int64_t era   = ((z >= 0) ? z : (z - 146096)) / 146097;
-    int64_t doe   = z - (era * 146097);
-    int64_t yoe   = (doe - (doe / 1460) + (doe / 36524) - (doe / 146096)) / 365;
-    int64_t doy   = doe - ((365 * yoe) + (yoe / 4) - (yoe / 100));
-    int64_t march = ((5 * doy) + 2) / 153;
-    int64_t month = (march < 10) ? (march + 3) : (march - 9);
+    const int64_t z     = _days + 719468;
+    const int64_t era   = ((z >= 0) ? z : (z - 146096)) / 146097;
+    const int64_t doe   = z - (era * 146097);
+    const int64_t yoe =
+        (doe - (doe / 1460) + (doe / 36524) - (doe / 146096)) / 365;
+    const int64_t doy   = doe - ((365 * yoe) + (yoe / 4) - (yoe / 100));
+    const int64_t march = ((5 * doy) + 2) / 153;
+    int64_t       month = (march < 10) ? (march + 3) : (march - 9);
 
     _datetime->year  = (int32_t)(yoe + (era * 400) + ((month <= 2) ? 1 : 0));
     _datetime->month = (int32_t)month;
@@ -4157,8 +4161,9 @@ d_imap_internal_append_time(
     struct dj_imap_datetime _datetime
 )
 {
-    int32_t zone = (_datetime.zone < 0) ? -_datetime.zone : _datetime.zone;
-    int32_t hhmm = ((zone / 60) * 100) + (zone % 60);
+    const int32_t zone =
+        (_datetime.zone < 0) ? -_datetime.zone : _datetime.zone;
+    const int32_t hhmm = ((zone / 60) * 100) + (zone % 60);
 
     d_imap_internal_append_decimal(_line,
                                    _used,
@@ -4971,12 +4976,12 @@ d_imap_internal_parse_number_prefix(
     struct dj_imap_response* _response
 )
 {
-    size_t   start  = *_position;
-    size_t   i      = d_imap_internal_scan(_line,
-                                           start,
-                                           _end,
-                                           d_imap_internal_is_digit);
-    uint64_t number = 0;
+    const size_t start  = *_position;
+    const size_t i      = d_imap_internal_scan(_line,
+                                               start,
+                                               _end,
+                                               d_imap_internal_is_digit);
+    uint64_t     number = 0;
 
     if (i == start)
     {
@@ -5088,13 +5093,13 @@ d_imap_internal_parse_tagged(
     struct dj_imap_response* _response
 )
 {
-    size_t                tag_end     = d_imap_internal_scan(
-                                        _line,
-                                        0,
-                                        _end,
-                                        d_imap_internal_is_tag_char);
-    size_t                keyword_end = 0;
-    enum dj_imap_condition condition  = D_IMAP_CONDITION_NONE;
+    const size_t           tag_end     = d_imap_internal_scan(
+                                         _line,
+                                         0,
+                                         _end,
+                                         d_imap_internal_is_tag_char);
+    size_t                 keyword_end = 0;
+    enum dj_imap_condition condition   = D_IMAP_CONDITION_NONE;
 
     _response->kind = D_IMAP_RESPONSE_TAGGED;
 
@@ -5386,11 +5391,11 @@ d_imap_internal_lex_literal_head(
 )
 {
     struct dj_pack_text input = d_imap_internal_input(_lexer);
-    size_t             start = *_position + 1;
-    size_t             i     = d_imap_internal_scan(input,
-                                                    start,
-                                                    _lexer->length,
-                                                    d_imap_internal_is_digit);
+    const size_t        start = *_position + 1;
+    size_t              i     = d_imap_internal_scan(input,
+                                                     start,
+                                                     _lexer->length,
+                                                     d_imap_internal_is_digit);
     enum dj_imap_error  error = D_IMAP_OK;
 
     if (i >= _lexer->length)
@@ -5666,7 +5671,7 @@ d_imap_internal_lex_dispatch(
     struct dj_imap_token* _token
 )
 {
-    unsigned char c = (unsigned char)_lexer->data[_start];
+    const unsigned char c = (unsigned char)_lexer->data[_start];
 
     if ( (c == '\r') ||
          (c == '\n') )
@@ -5945,9 +5950,9 @@ d_imap_internal_list_name(
     struct dj_imap_token* _name
 )
 {
-    enum dj_imap_error error = d_imap_lexer_next(_lexer,
-                                                 D_IMAP_LEX_ASTRING,
-                                                 _name);
+    const enum dj_imap_error error = d_imap_lexer_next(_lexer,
+                                                       D_IMAP_LEX_ASTRING,
+                                                       _name);
 
     if (error == D_IMAP_ERROR_INCOMPLETE)
     {

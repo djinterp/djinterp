@@ -462,11 +462,11 @@ d_internal_smtp_on_hello(
         return d_internal_smtp_ehlo(_session);
     }
 
-    char                 storage[D_SMTP_REPLY_TEXT_MAX] = { 0 };
-    struct dj_smtp_buffer text   = { .data     = storage,
-                                    .capacity = sizeof(storage),
-                                    .length   = 0 };
-    enum dj_smtp_error    result = d_internal_smtp_join(
+    char                     storage[D_SMTP_REPLY_TEXT_MAX] = { 0 };
+    struct dj_smtp_buffer    text   = { .data     = storage,
+                                        .capacity = sizeof(storage),
+                                        .length   = 0 };
+    const enum dj_smtp_error result = d_internal_smtp_join(
         &text,
         _session->config->domain,
         " Hello ",

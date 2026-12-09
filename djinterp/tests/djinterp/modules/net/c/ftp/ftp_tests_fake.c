@@ -34,7 +34,7 @@ fake_read(
     size_t                    _n
 )
 {
-    size_t left = g_ftp_fake.in_len - g_ftp_fake.in_at;
+    const size_t left = g_ftp_fake.in_len - g_ftp_fake.in_at;
     (void)_c;
     if (left == 0)
     {

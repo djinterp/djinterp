@@ -375,9 +375,9 @@ read_exact(
     size_t got = 0;
     while (got < _n)
     {
-        ssize_t r = read(_fd,
-                         (char*)_b + got,
-                         _n - got);
+        const ssize_t r = read(_fd,
+                               (char*)_b + got,
+                               _n - got);
         if ( (r < 0)          &&
              (errno == EINTR) )
         {
@@ -410,9 +410,9 @@ write_all(
     size_t done = 0;
     while (done < _n)
     {
-        ssize_t r = write(_fd,
-                          (const char*)_b + done,
-                          _n - done);
+        const ssize_t r = write(_fd,
+                                (const char*)_b + done,
+                                _n - done);
         if ( (r < 0)          &&
              (errno == EINTR) )
         {
@@ -493,7 +493,7 @@ fs_send(
     int                        _reorderable
 )
 {
-    size_t n   = _w->size - 4;
+    const size_t n = _w->size - 4;
     _w->data[0] = (unsigned char)(n >> 24);
     _w->data[1] = (unsigned char)(n >> 16);
     _w->data[2] = (unsigned char)(n >> 8);
@@ -700,7 +700,7 @@ fs_main(
             break;
         }
 
-        size_t         n   = be32(head);
+        const size_t   n   = be32(head);
         unsigned char* pkt = malloc(n);
         if ( (!pkt)           ||
              (!read_exact(f->fd,
@@ -1406,7 +1406,7 @@ fc_read(
 )
 {
     struct dj_tests_sftp_failing* f    = (struct dj_tests_sftp_failing*)_c;
-    size_t                       left = f->size - f->at;
+    const size_t                  left = f->size - f->at;
     if (left == 0)
     {
         return d_net_io_result_make(0,
@@ -2744,20 +2744,20 @@ t_real(void)
         return;
     }
 
-    static struct dj_ssh_session s    = { 0 };
-    struct dj_ssh_options        o    = d_ssh_options_default();
-    struct dj_ssh_credentials    c    = d_ssh_credentials_default();
-    struct sockaddr_in          addr  = { 0 };
-    char                        base[256];  // filled before it is read
-    char                        p1[300];  // filled before it is read
-    char                        p2[300];  // filled before it is read
-    char                        link[300];  // filled before it is read
-    char                        out[512];  // filled before it is read
-    struct dj_sftp_attributes    a    = { 0 };
-    int                         found = 0;
-    int                         fd    = socket(AF_INET,
-                                               SOCK_STREAM,
-                                               0);
+    static struct dj_ssh_session s     = { 0 };
+    struct dj_ssh_options        o     = d_ssh_options_default();
+    struct dj_ssh_credentials    c     = d_ssh_credentials_default();
+    struct sockaddr_in           addr  = { 0 };
+    char                         base[256];  // filled before it is read
+    char                         p1[300];  // filled before it is read
+    char                         p2[300];  // filled before it is read
+    char                         link[300];  // filled before it is read
+    char                         out[512];  // filled before it is read
+    struct dj_sftp_attributes    a     = { 0 };
+    int                          found = 0;
+    const int                    fd    = socket(AF_INET,
+                                                SOCK_STREAM,
+                                                0);
     memset(&addr,
            0,
            sizeof addr);

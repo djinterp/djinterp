@@ -332,11 +332,11 @@ d_internal_pop_emit_scratch(
         return D_POP_ERROR_MALFORMED;
     }
 
-    const size_t     size    = (size_t)_written;
-    enum dj_pop_error status = d_internal_pop_out_check(_out,
-                                                        _capacity,
-                                                        size,
-                                                        _out_size);
+    const size_t            size   = (size_t)_written;
+    const enum dj_pop_error status = d_internal_pop_out_check(_out,
+                                                              _capacity,
+                                                              size,
+                                                              _out_size);
 
     // nothing to write on a measure pass or a failure
     if ( (status != D_POP_OK) ||

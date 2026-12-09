@@ -856,7 +856,8 @@ d_ssh_internal_verify(
     const char**          _detail
 )
 {
-    char                  types[D_SSH_INTERNAL_TYPES_MAX];  // filled before it is read
+    // filled before it is read, so left uninitialized (#111)
+    char                  types[D_SSH_INTERNAL_TYPES_MAX];
     enum dj_ssh_host_match match = D_SSH_HOST_UNKNOWN;
 
     *_detail = NULL;

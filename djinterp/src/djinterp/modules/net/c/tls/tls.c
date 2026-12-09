@@ -127,7 +127,7 @@ d_internal_tls_find(
     const char*         _needle
 )
 {
-    size_t length = strlen(_needle);
+    const size_t length = strlen(_needle);
 
     if (length > _text.length)
     {
@@ -457,8 +457,8 @@ d_internal_tls_alert_find(
     int32_t _alert
 )
 {
-    size_t count = sizeof(d_internal_tls_alerts) /
-                   sizeof(d_internal_tls_alerts[0]);
+    const size_t count = sizeof(d_internal_tls_alerts) /
+                         sizeof(d_internal_tls_alerts[0]);
 
     for (size_t i = 0; i < count; ++i)
     {
@@ -1016,8 +1016,8 @@ d_internal_tls_ipv4_parse(
 
     for (size_t field = 0; field < 4; ++field)
     {
-        size_t   start = pos;
-        unsigned value = 0;
+        const size_t start = pos;
+        unsigned     value = 0;
 
         // up to three digits; a fourth is caught by the separator test
         while ( (pos < _length)     &&
@@ -1625,7 +1625,7 @@ d_tls_alpn_is_valid(
 
     while (offset < _list.size)
     {
-        size_t length = data[offset];
+        const size_t length = data[offset];
 
         if ( (length == 0) ||
              (length > _list.size - offset - 1) )
@@ -1990,9 +1990,9 @@ d_internal_tls_pem_label_ok(
 {
     for (size_t i = 0; i < _label.length; ++i)
     {
-        char c         = _label.data[i];
-        bool separator = ( (c == '-') ||
-                           (c == ' ') );
+        const char c         = _label.data[i];
+        const bool separator = ( (c == '-') ||
+                                 (c == ' ') );
 
         if ( (c < 0x20) ||
              (c > 0x7E) )
@@ -2358,9 +2358,9 @@ d_tls_fingerprint_parse(
 
     for (size_t i = 0; i < D_TLS_FINGERPRINT_LENGTH; ++i)
     {
-        size_t at   = i * stride;
-        int    high = d_net_hex_value(text.data[at]);
-        int    low  = d_net_hex_value(text.data[at + 1]);
+        const size_t at   = i * stride;
+        const int    high = d_net_hex_value(text.data[at]);
+        const int    low  = d_net_hex_value(text.data[at + 1]);
 
         if ( (high < 0)                                  ||
              (low < 0)                                   ||
@@ -2501,8 +2501,8 @@ d_internal_tls_versions_ok(
     const struct dj_tls_config* _config
 )
 {
-    int minimum = (int)_config->min_version;
-    int maximum = (int)_config->max_version;
+    const int minimum = (int)_config->min_version;
+    const int maximum = (int)_config->max_version;
 
     // SSL 3.0 is refused as insecure whatever the build says (RFC 7568)
     if ( (minimum == (int)D_TLS_VERSION_SSL3) ||
@@ -2540,14 +2540,14 @@ d_internal_tls_identity_ok(
     const struct dj_tls_config* _config
 )
 {
-    bool certificate_file = (_config->certificate_file != NULL);
-    bool certificate_pem  = (_config->certificate_pem.length > 0);
-    bool key_file         = (_config->private_key_file != NULL);
-    bool key_pem          = (_config->private_key_pem.length > 0);
-    bool has_certificate  = ( (certificate_file) ||
-                              (certificate_pem) );
-    bool has_key          = ( (key_file) ||
-                              (key_pem) );
+    const bool certificate_file = (_config->certificate_file != NULL);
+    const bool certificate_pem  = (_config->certificate_pem.length > 0);
+    const bool key_file         = (_config->private_key_file != NULL);
+    const bool key_pem          = (_config->private_key_pem.length > 0);
+    const bool has_certificate  = ( (certificate_file) ||
+                                    (certificate_pem) );
+    const bool has_key          = ( (key_file) ||
+                                    (key_pem) );
 
     return ( (!(certificate_file && certificate_pem)) &&
              (!(key_file && key_pem))                 &&
@@ -2567,7 +2567,7 @@ d_tls_config_init(
     enum dj_tls_role      _role
 )
 {
-    bool client = (_role == D_TLS_ROLE_CLIENT);
+    const bool client = (_role == D_TLS_ROLE_CLIENT);
 
     if (_config == NULL)
     {
@@ -2888,10 +2888,10 @@ d_internal_tls_fit_engine(
     struct dj_tls_plan*         _plan
 )
 {
-    uint32_t features     = _engine->features;
-    bool     client_auth  = false;
-    bool     other_anchor = false;
-    bool     memory_pem   = false;
+    const uint32_t features     = _engine->features;
+    bool           client_auth  = false;
+    bool           other_anchor = false;
+    bool           memory_pem   = false;
 
     // the version window
     if ( ((features & D_TLS_ENGINE_TLS1_3) == 0) &&
@@ -3401,7 +3401,7 @@ d_internal_tls_await(
     struct dj_tls_session* _session
 )
 {
-    enum dj_tls_error status = d_internal_tls_flush(_session);
+    const enum dj_tls_error status = d_internal_tls_flush(_session);
 
     if (status != D_TLS_OK)
     {
