@@ -15,14 +15,26 @@
 // std
 #include <stdlib.h>  // free
 #include <string.h>  // strlen, memcmp
+// djinterp
+#include "../../../../inc/djinterp/c/text/text_edit.h"           // dj_text_edit
+#include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_REQUIRE
 
 
-/*
-d_tests_text_edit_gives
-  Applies _edit to _text and says whether the result is _expected, with its
-length; hook and user as d_text_edit_apply takes them.
-*/
-static bool
+/**
+ * @brief Applies an edit to a text and says whether the result is as expected.
+ *
+ * @param[in,out] _edit      the edit.
+ * @param[in]     _text      the text, terminated.
+ * @param[in]     _between   the hook; NULL for none.
+ * @param[in,out] _user      the hook's user data.
+ * @param[in]     _expected  the result expected.
+ * @return true when it is.
+ *
+ * The result's length is checked with its bytes. The hook and its user are
+ * passed on as d_text_edit_apply takes them.
+ */
+static
+bool
 d_tests_text_edit_gives(
     struct dj_text_edit*    _edit,
     const char*             _text,
@@ -32,11 +44,17 @@ d_tests_text_edit_gives(
 )
 {
     size_t      length = 99u;
-    char* const out    = d_text_edit_apply(_edit, _text, strlen(_text),
-                                           _between, _user, &length);
-    const bool  same   = ( (out != NULL)                         &&
-                           (length == strlen(_expected))         &&
-                           (memcmp(out, _expected, length) == 0) &&
+    char* const out    = d_text_edit_apply(_edit,
+                                           _text,
+                                           strlen(_text),
+                                           _between,
+                                           _user,
+                                           &length);
+    const bool  same   = ( (out != NULL)                 &&
+                           (length == strlen(_expected)) &&
+                           (memcmp(out,
+                                   _expected,
+                                   length) == 0)         &&
                            (out[length] == '\0') );
 
     free(out);
@@ -44,28 +62,39 @@ d_tests_text_edit_gives(
     return same;
 }
 
-/*
-d_tests_text_edit_space
-  A hook: a space between two letters or digits, so that two words do not
-run together; nothing elsewhere. Counts its calls in _user.
-*/
-static char
+/**
+ * @brief A hook that puts a space between two letters or digits, so that two
+ *        words do not run together.
+ *
+ * @param[in,out] _user    an int, counting the calls.
+ * @param[in]     _before  the character before the join.
+ * @param[in]     _after   the character after it.
+ * @return ' ' between two letters or digits; '\0' elsewhere.
+ *
+ * Anywhere else it puts nothing. It counts its calls in _user.
+ */
+static
+char
 d_tests_text_edit_space(
     void* _user,
     char  _before,
     char  _after
 )
 {
-    const bool word_before = ( ((_before >= 'a') && (_before <= 'z')) ||
-                               ((_before >= '0') && (_before <= '9')) );
-    const bool word_after  = ( ((_after >= 'a') && (_after <= 'z')) ||
-                               ((_after >= '0') && (_after <= '9')) );
+    const bool word_before = ( ( (_before >= 'a') &&
+                                 (_before <= 'z') ) ||
+                               ( (_before >= '0') &&
+                                 (_before <= '9') ) );
+    const bool word_after  = ( ( (_after >= 'a') &&
+                                 (_after <= 'z') ) ||
+                               ( (_after >= '0') &&
+                                 (_after <= '9') ) );
 
     ++*(int*)_user;
 
-    return ( (word_before) && (word_after) ) ? ' ' : '\0';
+    return ( (word_before) &&
+             (word_after) ) ? ' ' : '\0';
 }
-
 
 /*
 d_tests_text_edit_new
@@ -87,7 +116,11 @@ d_tests_text_edit_new(void)
 
     edit = d_text_edit_new();
     D_TEST_REQUIRE(edit != NULL);
-    D_TEST_EXPECT(d_text_edit_add(edit, 0u, 1u, "x", 1u) ==
+    D_TEST_EXPECT(d_text_edit_add(edit,
+                                  0u,
+                                  1u,
+                                  "x",
+                                  1u) ==
                   D_TEXT_EDIT_ADDED);
     d_text_edit_free(edit);
 
@@ -107,17 +140,32 @@ d_tests_text_edit_clear(void)
     struct dj_text_edit* edit = d_text_edit_new();
 
     D_TEST_REQUIRE(edit != NULL);
-    D_TEST_EXPECT(d_text_edit_add(edit, 0u, 3u, "X", 1u) ==
+    D_TEST_EXPECT(d_text_edit_add(edit,
+                                  0u,
+                                  3u,
+                                  "X",
+                                  1u) ==
                   D_TEXT_EDIT_ADDED);
-    D_TEST_EXPECT(d_text_edit_add(edit, 4u, 5u, "Y", 1u) ==
+    D_TEST_EXPECT(d_text_edit_add(edit,
+                                  4u,
+                                  5u,
+                                  "Y",
+                                  1u) ==
                   D_TEXT_EDIT_ADDED);
     D_TEST_EXPECT(d_text_edit_count(edit) == 2u);
     d_text_edit_clear(edit);
     d_text_edit_clear(NULL);
     D_TEST_EXPECT(d_text_edit_count(edit) == 0u);
-    D_TEST_EXPECT(d_text_edit_add(edit, 1u, 2u, "Z", 1u) ==
+    D_TEST_EXPECT(d_text_edit_add(edit,
+                                  1u,
+                                  2u,
+                                  "Z",
+                                  1u) ==
                   D_TEXT_EDIT_ADDED);
-    D_TEST_EXPECT(d_tests_text_edit_gives(edit, "abc def", NULL, NULL,
+    D_TEST_EXPECT(d_tests_text_edit_gives(edit,
+                                          "abc def",
+                                          NULL,
+                                          NULL,
                                           "aZc def"));
     d_text_edit_free(edit);
 
@@ -138,25 +186,57 @@ d_tests_text_edit_overlaps(void)
     struct dj_text_edit* edit = d_text_edit_new();
 
     D_TEST_REQUIRE(edit != NULL);
-    D_TEST_REQUIRE(d_text_edit_add(edit, 2u, 6u, "R", 1u) ==
+    D_TEST_REQUIRE(d_text_edit_add(edit,
+                                   2u,
+                                   6u,
+                                   "R",
+                                   1u) ==
                    D_TEXT_EDIT_ADDED);
-    D_TEST_EXPECT(d_text_edit_add(edit, 0u, 3u, "a", 1u) ==
+    D_TEST_EXPECT(d_text_edit_add(edit,
+                                  0u,
+                                  3u,
+                                  "a",
+                                  1u) ==
                   D_TEXT_EDIT_OVERLAPS);
-    D_TEST_EXPECT(d_text_edit_add(edit, 5u, 8u, "b", 1u) ==
+    D_TEST_EXPECT(d_text_edit_add(edit,
+                                  5u,
+                                  8u,
+                                  "b",
+                                  1u) ==
                   D_TEXT_EDIT_OVERLAPS);
-    D_TEST_EXPECT(d_text_edit_add(edit, 3u, 4u, "c", 1u) ==
+    D_TEST_EXPECT(d_text_edit_add(edit,
+                                  3u,
+                                  4u,
+                                  "c",
+                                  1u) ==
                   D_TEXT_EDIT_OVERLAPS);
-    D_TEST_EXPECT(d_text_edit_add(edit, 1u, 7u, "d", 1u) ==
+    D_TEST_EXPECT(d_text_edit_add(edit,
+                                  1u,
+                                  7u,
+                                  "d",
+                                  1u) ==
                   D_TEXT_EDIT_OVERLAPS);
-    D_TEST_EXPECT(d_text_edit_add(edit, 4u, 4u, "e", 1u) ==
+    D_TEST_EXPECT(d_text_edit_add(edit,
+                                  4u,
+                                  4u,
+                                  "e",
+                                  1u) ==
                   D_TEXT_EDIT_OVERLAPS);
     D_TEST_EXPECT(d_text_edit_count(edit) == 1u);
 
     // an insertion made first, then a replacement around it
     d_text_edit_clear(edit);
-    D_TEST_REQUIRE(d_text_edit_add(edit, 4u, 4u, "i", 1u) ==
+    D_TEST_REQUIRE(d_text_edit_add(edit,
+                                   4u,
+                                   4u,
+                                   "i",
+                                   1u) ==
                    D_TEXT_EDIT_ADDED);
-    D_TEST_EXPECT(d_text_edit_add(edit, 2u, 6u, "R", 1u) ==
+    D_TEST_EXPECT(d_text_edit_add(edit,
+                                  2u,
+                                  6u,
+                                  "R",
+                                  1u) ==
                   D_TEXT_EDIT_OVERLAPS);
     D_TEST_EXPECT(d_text_edit_count(edit) == 1u);
     d_text_edit_free(edit);
@@ -178,18 +258,41 @@ d_tests_text_edit_touching(void)
     struct dj_text_edit* edit = d_text_edit_new();
 
     D_TEST_REQUIRE(edit != NULL);
-    D_TEST_EXPECT(d_text_edit_add(edit, 2u, 4u, "AB", 2u) ==
+    D_TEST_EXPECT(d_text_edit_add(edit,
+                                  2u,
+                                  4u,
+                                  "AB",
+                                  2u) ==
                   D_TEXT_EDIT_ADDED);
-    D_TEST_EXPECT(d_text_edit_add(edit, 4u, 6u, "CD", 2u) ==
+    D_TEST_EXPECT(d_text_edit_add(edit,
+                                  4u,
+                                  6u,
+                                  "CD",
+                                  2u) ==
                   D_TEXT_EDIT_ADDED);
-    D_TEST_EXPECT(d_text_edit_add(edit, 2u, 2u, "<", 1u) ==
+    D_TEST_EXPECT(d_text_edit_add(edit,
+                                  2u,
+                                  2u,
+                                  "<",
+                                  1u) ==
                   D_TEXT_EDIT_ADDED);
-    D_TEST_EXPECT(d_text_edit_add(edit, 6u, 6u, ">", 1u) ==
+    D_TEST_EXPECT(d_text_edit_add(edit,
+                                  6u,
+                                  6u,
+                                  ">",
+                                  1u) ==
                   D_TEXT_EDIT_ADDED);
-    D_TEST_EXPECT(d_text_edit_add(edit, 6u, 6u, ">", 1u) ==
+    D_TEST_EXPECT(d_text_edit_add(edit,
+                                  6u,
+                                  6u,
+                                  ">",
+                                  1u) ==
                   D_TEXT_EDIT_ADDED);
     D_TEST_EXPECT(d_text_edit_count(edit) == 5u);
-    D_TEST_EXPECT(d_tests_text_edit_gives(edit, "01abcd89", NULL, NULL,
+    D_TEST_EXPECT(d_tests_text_edit_gives(edit,
+                                          "01abcd89",
+                                          NULL,
+                                          NULL,
                                           "01<ABCD>>89"));
     d_text_edit_free(edit);
 
@@ -213,28 +316,60 @@ d_tests_text_edit_bad_arguments(void)
     struct dj_text_edit* edit = d_text_edit_new();
 
     D_TEST_REQUIRE(edit != NULL);
-    D_TEST_EXPECT(d_text_edit_add(NULL, 0u, 1u, "x", 1u) ==
+    D_TEST_EXPECT(d_text_edit_add(NULL,
+                                  0u,
+                                  1u,
+                                  "x",
+                                  1u) ==
                   D_TEXT_EDIT_INVALID);
-    D_TEST_EXPECT(d_text_edit_add(edit, 3u, 2u, "x", 1u) ==
+    D_TEST_EXPECT(d_text_edit_add(edit,
+                                  3u,
+                                  2u,
+                                  "x",
+                                  1u) ==
                   D_TEXT_EDIT_INVALID);
-    D_TEST_EXPECT(d_text_edit_add(edit, 0u, 1u, NULL, 1u) ==
+    D_TEST_EXPECT(d_text_edit_add(edit,
+                                  0u,
+                                  1u,
+                                  NULL,
+                                  1u) ==
                   D_TEXT_EDIT_INVALID);
-    D_TEST_EXPECT(d_text_edit_add(edit, 2u, 2u, "", 0u) ==
+    D_TEST_EXPECT(d_text_edit_add(edit,
+                                  2u,
+                                  2u,
+                                  "",
+                                  0u) ==
                   D_TEXT_EDIT_INVALID);
-    D_TEST_EXPECT(d_text_edit_add(edit, 2u, 2u, NULL, 0u) ==
+    D_TEST_EXPECT(d_text_edit_add(edit,
+                                  2u,
+                                  2u,
+                                  NULL,
+                                  0u) ==
                   D_TEXT_EDIT_INVALID);
     D_TEST_EXPECT(d_text_edit_count(edit) == 0u);
     D_TEST_EXPECT( (D_TEXT_EDIT_ADDED == 0)     &&
                    (D_TEXT_EDIT_OVERLAPS == 1)  &&
                    (D_TEXT_EDIT_NO_MEMORY == 2) &&
                    (D_TEXT_EDIT_INVALID == 3) );
-    D_TEST_EXPECT(d_text_edit_add(edit, 0u, 1u, NULL, 0u) ==
+    D_TEST_EXPECT(d_text_edit_add(edit,
+                                  0u,
+                                  1u,
+                                  NULL,
+                                  0u) ==
                   D_TEXT_EDIT_ADDED);
-    D_TEST_EXPECT(d_tests_text_edit_gives(edit, "xyz", NULL, NULL, "yz"));
+    D_TEST_EXPECT(d_tests_text_edit_gives(edit,
+                                          "xyz",
+                                          NULL,
+                                          NULL,
+                                          "yz"));
 
     // where the deletion just kept starts, an empty insertion is still no
     // change, not an overlap
-    D_TEST_EXPECT(d_text_edit_add(edit, 0u, 0u, "", 0u) ==
+    D_TEST_EXPECT(d_text_edit_add(edit,
+                                  0u,
+                                  0u,
+                                  "",
+                                  0u) ==
                   D_TEXT_EDIT_INVALID);
     D_TEST_EXPECT(d_text_edit_count(edit) == 1u);
     d_text_edit_free(edit);
@@ -258,11 +393,28 @@ d_tests_text_edit_apply_none(void)
     char*                out;
 
     D_TEST_REQUIRE(edit != NULL);
-    D_TEST_EXPECT(d_tests_text_edit_gives(edit, "same", NULL, NULL, "same"));
-    D_TEST_EXPECT(d_tests_text_edit_gives(NULL, "same", NULL, NULL, "same"));
-    D_TEST_EXPECT(d_tests_text_edit_gives(edit, "", NULL, NULL, ""));
+    D_TEST_EXPECT(d_tests_text_edit_gives(edit,
+                                          "same",
+                                          NULL,
+                                          NULL,
+                                          "same"));
+    D_TEST_EXPECT(d_tests_text_edit_gives(NULL,
+                                          "same",
+                                          NULL,
+                                          NULL,
+                                          "same"));
+    D_TEST_EXPECT(d_tests_text_edit_gives(edit,
+                                          "",
+                                          NULL,
+                                          NULL,
+                                          ""));
 
-    out = d_text_edit_apply(edit, NULL, 3u, NULL, NULL, &length);
+    out = d_text_edit_apply(edit,
+                            NULL,
+                            3u,
+                            NULL,
+                            NULL,
+                            &length);
     D_TEST_EXPECT(out == NULL);
     D_TEST_EXPECT(length == 0u);
     free(out);
@@ -286,13 +438,28 @@ d_tests_text_edit_apply_kinds(void)
     struct dj_text_edit* edit = d_text_edit_new();
 
     D_TEST_REQUIRE(edit != NULL);
-    D_TEST_REQUIRE(d_text_edit_add(edit, 4u, 9u, "slow", 4u) ==
+    D_TEST_REQUIRE(d_text_edit_add(edit,
+                                   4u,
+                                   9u,
+                                   "slow",
+                                   4u) ==
                    D_TEXT_EDIT_ADDED);
-    D_TEST_REQUIRE(d_text_edit_add(edit, 10u, 10u, "red ", 4u) ==
+    D_TEST_REQUIRE(d_text_edit_add(edit,
+                                   10u,
+                                   10u,
+                                   "red ",
+                                   4u) ==
                    D_TEXT_EDIT_ADDED);
-    D_TEST_REQUIRE(d_text_edit_add(edit, 0u, 4u, "", 0u) ==
+    D_TEST_REQUIRE(d_text_edit_add(edit,
+                                   0u,
+                                   4u,
+                                   "",
+                                   0u) ==
                    D_TEXT_EDIT_ADDED);
-    D_TEST_EXPECT(d_tests_text_edit_gives(edit, "the quick fox", NULL, NULL,
+    D_TEST_EXPECT(d_tests_text_edit_gives(edit,
+                                          "the quick fox",
+                                          NULL,
+                                          NULL,
                                           "slow red fox"));
     d_text_edit_free(edit);
 
@@ -313,17 +480,40 @@ d_tests_text_edit_apply_order(void)
     struct dj_text_edit* edit = d_text_edit_new();
 
     D_TEST_REQUIRE(edit != NULL);
-    D_TEST_REQUIRE(d_text_edit_add(edit, 6u, 7u, "Z", 1u) ==
+    D_TEST_REQUIRE(d_text_edit_add(edit,
+                                   6u,
+                                   7u,
+                                   "Z",
+                                   1u) ==
                    D_TEXT_EDIT_ADDED);
-    D_TEST_REQUIRE(d_text_edit_add(edit, 3u, 4u, "R", 1u) ==
+    D_TEST_REQUIRE(d_text_edit_add(edit,
+                                   3u,
+                                   4u,
+                                   "R",
+                                   1u) ==
                    D_TEXT_EDIT_ADDED);
-    D_TEST_REQUIRE(d_text_edit_add(edit, 3u, 3u, "1", 1u) ==
+    D_TEST_REQUIRE(d_text_edit_add(edit,
+                                   3u,
+                                   3u,
+                                   "1",
+                                   1u) ==
                    D_TEXT_EDIT_ADDED);
-    D_TEST_REQUIRE(d_text_edit_add(edit, 0u, 0u, "[", 1u) ==
+    D_TEST_REQUIRE(d_text_edit_add(edit,
+                                   0u,
+                                   0u,
+                                   "[",
+                                   1u) ==
                    D_TEXT_EDIT_ADDED);
-    D_TEST_REQUIRE(d_text_edit_add(edit, 3u, 3u, "2", 1u) ==
+    D_TEST_REQUIRE(d_text_edit_add(edit,
+                                   3u,
+                                   3u,
+                                   "2",
+                                   1u) ==
                    D_TEXT_EDIT_ADDED);
-    D_TEST_EXPECT(d_tests_text_edit_gives(edit, "abcdefg", NULL, NULL,
+    D_TEST_EXPECT(d_tests_text_edit_gives(edit,
+                                          "abcdefg",
+                                          NULL,
+                                          NULL,
                                           "[abc12RefZ"));
     d_text_edit_free(edit);
 
@@ -349,32 +539,54 @@ d_tests_text_edit_apply_between(void)
     D_TEST_REQUIRE(edit != NULL);
 
     // "a1" + "b" + "(c)": a space after 1, nothing before "("
-    D_TEST_REQUIRE(d_text_edit_add(edit, 2u, 2u, "b", 1u) ==
+    D_TEST_REQUIRE(d_text_edit_add(edit,
+                                   2u,
+                                   2u,
+                                   "b",
+                                   1u) ==
                    D_TEXT_EDIT_ADDED);
-    D_TEST_EXPECT(d_tests_text_edit_gives(edit, "a1(c)",
-                                          d_tests_text_edit_space, &calls,
+    D_TEST_EXPECT(d_tests_text_edit_gives(edit,
+                                          "a1(c)",
+                                          d_tests_text_edit_space,
+                                          &calls,
                                           "a1 b(c)"));
     D_TEST_EXPECT(calls == 2);
 
     // at the text's start and end the hook is not asked
     d_text_edit_clear(edit);
     calls = 0;
-    D_TEST_REQUIRE(d_text_edit_add(edit, 0u, 0u, "x", 1u) ==
+    D_TEST_REQUIRE(d_text_edit_add(edit,
+                                   0u,
+                                   0u,
+                                   "x",
+                                   1u) ==
                    D_TEXT_EDIT_ADDED);
-    D_TEST_REQUIRE(d_text_edit_add(edit, 2u, 2u, "y", 1u) ==
+    D_TEST_REQUIRE(d_text_edit_add(edit,
+                                   2u,
+                                   2u,
+                                   "y",
+                                   1u) ==
                    D_TEXT_EDIT_ADDED);
-    D_TEST_EXPECT(d_tests_text_edit_gives(edit, "ab",
-                                          d_tests_text_edit_space, &calls,
+    D_TEST_EXPECT(d_tests_text_edit_gives(edit,
+                                          "ab",
+                                          d_tests_text_edit_space,
+                                          &calls,
                                           "x ab y"));
     D_TEST_EXPECT(calls == 2);
 
     // a deletion puts in no text, so there is no meeting to ask about
     d_text_edit_clear(edit);
     calls = 0;
-    D_TEST_REQUIRE(d_text_edit_add(edit, 1u, 2u, "", 0u) ==
+    D_TEST_REQUIRE(d_text_edit_add(edit,
+                                   1u,
+                                   2u,
+                                   "",
+                                   0u) ==
                    D_TEXT_EDIT_ADDED);
-    D_TEST_EXPECT(d_tests_text_edit_gives(edit, "a b",
-                                          d_tests_text_edit_space, &calls,
+    D_TEST_EXPECT(d_tests_text_edit_gives(edit,
+                                          "a b",
+                                          d_tests_text_edit_space,
+                                          &calls,
                                           "ab"));
     D_TEST_EXPECT(calls == 0);
     d_text_edit_free(edit);
@@ -397,24 +609,50 @@ d_tests_text_edit_apply_past_end(void)
     char*                out;
 
     D_TEST_REQUIRE(edit != NULL);
-    D_TEST_REQUIRE(d_text_edit_add(edit, 2u, 9u, "x", 1u) ==
+    D_TEST_REQUIRE(d_text_edit_add(edit,
+                                   2u,
+                                   9u,
+                                   "x",
+                                   1u) ==
                    D_TEXT_EDIT_ADDED);
-    out = d_text_edit_apply(edit, "abc", 3u, NULL, NULL, &length);
+    out = d_text_edit_apply(edit,
+                            "abc",
+                            3u,
+                            NULL,
+                            NULL,
+                            &length);
     D_TEST_EXPECT(out == NULL);
     D_TEST_EXPECT(length == 0u);
     free(out);
 
     d_text_edit_clear(edit);
-    D_TEST_REQUIRE(d_text_edit_add(edit, 4u, 4u, "x", 1u) ==
+    D_TEST_REQUIRE(d_text_edit_add(edit,
+                                   4u,
+                                   4u,
+                                   "x",
+                                   1u) ==
                    D_TEXT_EDIT_ADDED);
-    out = d_text_edit_apply(edit, "abc", 3u, NULL, NULL, &length);
+    out = d_text_edit_apply(edit,
+                            "abc",
+                            3u,
+                            NULL,
+                            NULL,
+                            &length);
     D_TEST_EXPECT(out == NULL);
     free(out);
 
     d_text_edit_clear(edit);
-    D_TEST_REQUIRE(d_text_edit_add(edit, 3u, 3u, "d", 1u) ==
+    D_TEST_REQUIRE(d_text_edit_add(edit,
+                                   3u,
+                                   3u,
+                                   "d",
+                                   1u) ==
                    D_TEXT_EDIT_ADDED);
-    D_TEST_EXPECT(d_tests_text_edit_gives(edit, "abc", NULL, NULL, "abcd"));
+    D_TEST_EXPECT(d_tests_text_edit_gives(edit,
+                                          "abc",
+                                          NULL,
+                                          NULL,
+                                          "abcd"));
     d_text_edit_free(edit);
 
     return true;
@@ -434,12 +672,22 @@ d_tests_text_edit_apply_again(void)
     char                 buffer[4] = "new";
 
     D_TEST_REQUIRE(edit != NULL);
-    D_TEST_REQUIRE(d_text_edit_add(edit, 0u, 3u, buffer, 3u) ==
+    D_TEST_REQUIRE(d_text_edit_add(edit,
+                                   0u,
+                                   3u,
+                                   buffer,
+                                   3u) ==
                    D_TEXT_EDIT_ADDED);
     buffer[0] = 'X';
-    D_TEST_EXPECT(d_tests_text_edit_gives(edit, "old text", NULL, NULL,
+    D_TEST_EXPECT(d_tests_text_edit_gives(edit,
+                                          "old text",
+                                          NULL,
+                                          NULL,
                                           "new text"));
-    D_TEST_EXPECT(d_tests_text_edit_gives(edit, "old text", NULL, NULL,
+    D_TEST_EXPECT(d_tests_text_edit_gives(edit,
+                                          "old text",
+                                          NULL,
+                                          NULL,
                                           "new text"));
     D_TEST_EXPECT(d_text_edit_count(edit) == 1u);
     d_text_edit_free(edit);

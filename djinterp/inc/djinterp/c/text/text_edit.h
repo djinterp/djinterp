@@ -1,16 +1,16 @@
 /*******************************************************************************
 * djinterp [c][text]                                                 text_edit.h
 *
-*   Text edit: changes to a text, kept apart from it until they are applied.
-*   A change replaces the bytes from one offset to another of the text as it
-* was read with a new text; an insertion is a change of no bytes. Changes are
-* made in any order against the text as read, so every offset a caller holds
-* stays good while it makes them. Two that would overlap are refused, as
-* neither could then be kept whole. Applying them writes a new text in which
-* every byte no change touched is the old text's own.
+* Text edit: changes to a text, kept apart from it until they are applied.
+*   A change replaces the bytes from one offset to another of the text as it was
+* read with a new text; an insertion is a change of no bytes. Changes are made
+* in any order against the text as read, so every offset a caller holds stays
+* good while it makes them. Two that would overlap are refused, as neither could
+* then be kept whole. Applying them writes a new text in which every byte no
+* change touched is the old text's own.
 *   A caller that edits a format - a CMake file, a Visual Studio project -
-* decides what makes a change sound in it; this only keeps the changes apart
-* and applies them.
+* decides what makes a change sound in it; this only keeps the changes apart and
+* applies them.
 *
 *   Moved from dawk's dsplice (tools/dawk), whose hosts edit CMake, Visual
 * Studio and Ninja files with it, on 2026.11.18. Reading and writing a whole
@@ -18,11 +18,27 @@
 * text to put in, and d_text_edit_apply refuses a change that lies past the
 * text.
 *
+* HOW TO USE
+* ----------
+*   Make an edit with d_text_edit_new and make changes with d_text_edit_add,
+* each against the text as read; a result other than D_TEXT_EDIT_ADDED says why
+* a change was refused. d_text_edit_apply writes the new text into an
+* allocation, which the caller frees, and d_text_edit_free frees the edit.
+*
+* OPTIONS
+* -------
+*   d_text_edit_apply's hook, which may put a byte between a change's text and
+* the text beside it, and the user data it is handed.
+*
+* CONFIGURATION
+* -------------
+*   None.
+*
 *
 * path:      /inc/djinterp/c/text/text_edit.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.11.18
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 /*
 TABLE OF CONTENTS
@@ -97,26 +113,39 @@ typedef char (*dj_text_edit_fn_between)(void* _user,
  *
  * @return the set, or NULL if it could not be allocated.
  */
-struct dj_text_edit* d_text_edit_new(void);
+struct dj_text_edit*
+d_text_edit_new(void);
+
 /**
  * @brief Forgets every change, and frees the set; NULL is allowed.
  *
  * @param[in] _edit  the set.
  */
-void d_text_edit_free(struct dj_text_edit* _edit);
+void
+d_text_edit_free(
+    struct dj_text_edit* _edit
+);
+
 /**
  * @brief Forgets every change, keeping the set for more; NULL is allowed.
  *
  * @param[in,out] _edit  the set.
  */
-void d_text_edit_clear(struct dj_text_edit* _edit);
+void
+d_text_edit_clear(
+    struct dj_text_edit* _edit
+);
+
 /**
  * @brief Gives how many changes are waiting.
  *
  * @param[in] _edit  the set; may be NULL.
  * @return the count; 0 for NULL.
  */
-size_t d_text_edit_count(const struct dj_text_edit* _edit);
+size_t
+d_text_edit_count(
+    const struct dj_text_edit* _edit
+);
 
 // 2.2    Changes
 //------------------------------------------------------------------------------
@@ -141,11 +170,14 @@ size_t d_text_edit_count(const struct dj_text_edit* _edit);
  *         D_TEXT_EDIT_NO_MEMORY when it could not be kept. Nothing is
  *         recorded unless it is added.
  */
-enum dj_text_edit_result d_text_edit_add(struct dj_text_edit* _edit,
-                                         size_t               _start,
-                                         size_t               _end,
-                                         const char*          _text,
-                                         size_t               _length);
+enum dj_text_edit_result
+d_text_edit_add(
+    struct dj_text_edit* _edit,
+    size_t               _start,
+    size_t               _end,
+    const char*          _text,
+    size_t               _length
+);
 
 // 2.3    Applying
 //------------------------------------------------------------------------------
@@ -167,12 +199,15 @@ enum dj_text_edit_result d_text_edit_add(struct dj_text_edit* _edit,
  * @return the new text, terminated, for the caller to free; NULL when a
  *         change lies past the text's end, or memory runs out.
  */
-char* d_text_edit_apply(struct dj_text_edit*    _edit,
-                        const char*             _text,
-                        size_t                  _length,
-                        dj_text_edit_fn_between _between,
-                        void*                   _user,
-                        size_t*                 _out_length);
+char*
+d_text_edit_apply(
+    struct dj_text_edit*    _edit,
+    const char*             _text,
+    size_t                  _length,
+    dj_text_edit_fn_between _between,
+    void*                   _user,
+    size_t*                 _out_length
+);
 
 
 D_EXTERN_C_END

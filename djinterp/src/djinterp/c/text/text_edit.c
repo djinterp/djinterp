@@ -1,18 +1,18 @@
 /*******************************************************************************
 * djinterp [c][text]                                                 text_edit.c
 *
-*   Text edit: the changes in an array, each with its own copy of its text and
-* the order it was made in. Applying sorts them by where they start, measures
-* the new text, then copies the old text between them.
+* Text edit: the changes in an array, each with its own copy of its text and the
+* order it was made in.
+*   Applying sorts them by where they start, measures the new text, then copies
+* the old text between them.
 *
 *
 * path:      /src/djinterp/c/text/text_edit.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.11.18
+*                                                            revised: 2026.12.05
 *******************************************************************************/
-#include "../../../../inc/djinterp/c/text/text_edit.h"  // corresponding
-                                                        // header
+#include "../../../../inc/djinterp/c/text/text_edit.h"  // corresponding header
 // std
 #include <stdlib.h>  // malloc, realloc, free, qsort
 #include <string.h>  // memcpy, memset
@@ -42,13 +42,17 @@ struct dj_text_edit
     size_t                               made;
 };
 
-
-/*
-d_internal_text_edit_compare
-  The order changes are applied in: by where they start; at one place, an
-insertion before a replacement; and otherwise in the order they were made.
-*/
-static int
+/**
+ * @brief The order changes are applied in: by where they start; at one place,
+ *        an insertion before a replacement; and otherwise in the order they
+ *        were made.
+ *
+ * @param[in] _left   one change.
+ * @param[in] _right  the other.
+ * @return negative, zero or positive, as qsort takes it.
+ */
+static
+int
 d_internal_text_edit_compare(
     const void* _left,
     const void* _right
@@ -78,7 +82,6 @@ d_internal_text_edit_compare(
          :                                 0;
 }
 
-
 /*
 d_text_edit_new
   No changes yet.
@@ -92,7 +95,9 @@ d_text_edit_new(void)
     // a set that cannot be made is NULL
     if (edit)
     {
-        memset(edit, 0, sizeof(*edit));
+        memset(edit,
+               0,
+               sizeof(*edit));
     }
 
     return edit;
@@ -160,6 +165,96 @@ d_text_edit_count(
     return (_edit) ? _edit->count : 0u;
 }
 
+/**
+ * @brief Whether a change would overlap one already made.
+ *
+ * @param[in] _edit   the edit.
+ * @param[in] _start  where the change starts.
+ * @param[in] _end    where it ends; _start for an insertion.
+ * @return true when it overlaps one, else false.
+ *
+ * Two replacements overlap where their ranges meet; an insertion overlaps a
+ * replacement it falls strictly inside, and a replacement an insertion
+ * strictly inside it. Insertions at one place do not overlap.
+ */
+static
+bool
+d_internal_text_edit_overlaps(
+    const struct dj_text_edit* _edit,
+    size_t                     _start,
+    size_t                     _end
+)
+{
+    const bool replaces = (_end > _start);
+    size_t     at;
+
+    for (at = 0u; at < _edit->count; ++at)
+    {
+        const struct dj_internal_text_edit_change* const made =
+            &_edit->items[at];
+        const bool made_replaces = (made->end > made->start);
+
+        if ( ( (replaces)           &&
+               (made_replaces)      &&
+               (_start < made->end) &&
+               (made->start < _end) ) ||
+             ( (!replaces)            &&
+               (made_replaces)        &&
+               (_start > made->start) &&
+               (_start < made->end) ) ||
+             ( (replaces)             &&
+               (!made_replaces)       &&
+               (made->start > _start) &&
+               (made->start < _end) ) )
+        {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+/**
+ * @brief Doubles an edit's change array, from 8.
+ *
+ * @param[in,out] _edit  the edit.
+ * @return true, or false without memory, the array as it was.
+ */
+static
+bool
+d_internal_text_edit_grow(
+    struct dj_text_edit* _edit
+)
+{
+    size_t                               wanted = 8u;
+    size_t                               bytes;
+    struct dj_internal_text_edit_change* grown;
+
+    if ( ( (_edit->capacity != 0u) &&
+           (d_ckd_mul(&wanted,
+                      _edit->capacity,
+                      2u)) ) ||
+         (d_ckd_mul(&bytes,
+                    wanted,
+                    sizeof(*grown))) )
+    {
+        return false;
+    }
+
+    grown = (struct dj_internal_text_edit_change*)realloc(_edit->items,
+                                                          bytes);
+
+    if (!grown)
+    {
+        return false;
+    }
+
+    _edit->items    = grown;
+    _edit->capacity = wanted;
+
+    return true;
+}
+
 /*
 d_text_edit_add
   Records a change, unless it overlaps one already made.  A change no caller
@@ -175,67 +270,39 @@ d_text_edit_add(
     size_t               _length
 )
 {
-    const bool                           replaces = (_end > _start);
     struct dj_internal_text_edit_change* change;
     char*                                copy;
     size_t                               bytes;
-    size_t                               at;
 
     // parameter validation first: an insertion of no bytes changes nothing
-    if ( (!_edit)                               ||
-         (_end < _start)                        ||
-         ( (!_text) && (_length > 0u) )         ||
-         ( (_end == _start) && (_length == 0u) ) )
+    if ( (!_edit)           ||
+         (_end < _start)    ||
+         ( (!_text) &&
+           (_length > 0u) ) ||
+         ( (_end == _start) &&
+           (_length == 0u) ) )
     {
         return D_TEXT_EDIT_INVALID;
     }
 
-    for (at = 0u; at < _edit->count; ++at)
+    // a change over another is refused, as neither could be kept whole
+    if (d_internal_text_edit_overlaps(_edit,
+                                      _start,
+                                      _end))
     {
-        const struct dj_internal_text_edit_change* const made =
-            &_edit->items[at];
-        const bool made_replaces = (made->end > made->start);
-        const bool overlap       =
-            ( (replaces) && (made_replaces) &&
-              (_start < made->end) && (made->start < _end) )   ||
-            ( (!replaces) && (made_replaces) &&
-              (_start > made->start) && (_start < made->end) ) ||
-            ( (replaces) && (!made_replaces) &&
-              (made->start > _start) && (made->start < _end) );
-
-        // a change over another is refused, as neither could be kept whole
-        if (overlap)
-        {
-            return D_TEXT_EDIT_OVERLAPS;
-        }
+        return D_TEXT_EDIT_OVERLAPS;
     }
 
     // room for one more
-    if (_edit->count == _edit->capacity)
+    if ( (_edit->count == _edit->capacity) &&
+         (!d_internal_text_edit_grow(_edit)) )
     {
-        size_t                               wanted = 8u;
-        struct dj_internal_text_edit_change* grown;
-
-        if ( ( (_edit->capacity != 0u) &&
-               (d_ckd_mul(&wanted, _edit->capacity, 2u)) ) ||
-             (d_ckd_mul(&bytes, wanted, sizeof(*grown))) )
-        {
-            return D_TEXT_EDIT_NO_MEMORY;
-        }
-
-        grown = (struct dj_internal_text_edit_change*)realloc(_edit->items,
-                                                              bytes);
-
-        if (!grown)
-        {
-            return D_TEXT_EDIT_NO_MEMORY;
-        }
-
-        _edit->items    = grown;
-        _edit->capacity = wanted;
+        return D_TEXT_EDIT_NO_MEMORY;
     }
 
-    if (d_ckd_add(&bytes, _length, 1u))
+    if (d_ckd_add(&bytes,
+                  _length,
+                  1u))
     {
         return D_TEXT_EDIT_NO_MEMORY;
     }
@@ -250,7 +317,9 @@ d_text_edit_add(
     // the text is copied, as the caller's need not outlive the call
     if (_length > 0u)
     {
-        memcpy(copy, _text, _length);
+        memcpy(copy,
+               _text,
+               _length);
     }
 
     copy[_length] = '\0';
@@ -265,14 +334,22 @@ d_text_edit_add(
     return D_TEXT_EDIT_ADDED;
 }
 
-/*
-d_internal_text_edit_measure
-  The new text's size, before a byte is written: the old length, plus what
-the changes put in, plus room for a byte between at each meeting, and the
-terminator. False when a change lies past the text's end, or the size will
-not fit.
-*/
-static bool
+/**
+ * @brief The new text's size, before a byte is written: the old length, plus
+ *        what the changes put in, plus room for a byte between at each meeting,
+ *        and the terminator.
+ *
+ * @param[in]  _edit       the edit.
+ * @param[in]  _count      how many changes it holds.
+ * @param[in]  _length     the old text's length.
+ * @param[out] _out_total  receives the size.
+ * @return true, or false when a change lies past the text's end or the size
+ *         overflows.
+ *
+ * False when a change lies past the text's end, or the size will not fit.
+ */
+static
+bool
 d_internal_text_edit_measure(
     const struct dj_text_edit* _edit,
     size_t                     _count,
@@ -294,14 +371,20 @@ d_internal_text_edit_measure(
             return false;
         }
 
-        if ( (d_ckd_add(&total, total, change->length)) ||
-             (d_ckd_add(&total, total, 2u)) )
+        if ( (d_ckd_add(&total,
+                        total,
+                        change->length)) ||
+             (d_ckd_add(&total,
+                        total,
+                        2u)) )
         {
             return false;
         }
     }
 
-    if (d_ckd_add(&total, total, 1u))
+    if (d_ckd_add(&total,
+                  total,
+                  1u))
     {
         return false;
     }
@@ -311,12 +394,20 @@ d_internal_text_edit_measure(
     return true;
 }
 
-/*
-d_internal_text_edit_between
-  Where a change's text meets the text beside it, asks the hook for a byte
-to put between, and puts it.
-*/
-static void
+/**
+ * @brief Where a change's text meets the text beside it, asks the hook for a
+ *        byte to put between, and puts it.
+ *
+ * @param[in]     _between  the hook; NULL puts nothing.
+ * @param[in]     _user     handed to the hook.
+ * @param[in]     _before   the byte before the meeting.
+ * @param[in]     _after    the byte after it.
+ * @param[out]    _out      the new text.
+ * @param[in,out] _used     the bytes of it written; moved on by one when a byte
+ *                          is put.
+ */
+static
+void
 d_internal_text_edit_between(
     dj_text_edit_fn_between _between,
     void*                   _user,
@@ -326,11 +417,88 @@ d_internal_text_edit_between(
     size_t*                 _used
 )
 {
-    const char between = _between(_user, _before, _after);
+    const char between = _between(_user,
+                                  _before,
+                                  _after);
 
     if (between != '\0')
     {
         _out[(*_used)++] = between;
+    }
+
+    return;
+}
+
+/**
+ * @brief Writes one change: the text before it that no change took, then
+ *        its own text, with the hook's byte at each side where it meets
+ *        the text beside it.
+ *
+ * @param[in]     _change   the change.
+ * @param[in]     _text     the old text.
+ * @param[in]     _length   its length.
+ * @param[in]     _between  the hook; NULL puts nothing.
+ * @param[in]     _user     handed to the hook.
+ * @param[out]    _out      the new text.
+ * @param[in,out] _used     the bytes of it written; moved on.
+ * @param[in,out] _from     where the old text is copied from next; moved
+ *                          past what the change replaces.
+ */
+static
+void
+d_internal_text_edit_put(
+    const struct dj_internal_text_edit_change* _change,
+    const char*                                _text,
+    size_t                                     _length,
+    dj_text_edit_fn_between                    _between,
+    void*                                      _user,
+    char*                                      _out,
+    size_t*                                    _used,
+    size_t*                                    _from
+)
+{
+    if (_change->start > *_from)
+    {
+        memcpy(&_out[*_used],
+               &_text[*_from],
+               _change->start - *_from);
+        *_used += _change->start - *_from;
+    }
+
+    // where the change's text meets what comes before it
+    if ( (_between)             &&
+         (_change->length > 0u) &&
+         (*_used > 0u) )
+    {
+        d_internal_text_edit_between(_between,
+                                     _user,
+                                     _out[*_used - 1u],
+                                     _change->text[0],
+                                     _out,
+                                     _used);
+    }
+
+    if (_change->length > 0u)
+    {
+        memcpy(&_out[*_used],
+               _change->text,
+               _change->length);
+        *_used += _change->length;
+    }
+
+    *_from = (_change->end > *_from) ? _change->end : *_from;
+
+    // and where it meets what comes after it
+    if ( (_between)             &&
+         (_change->length > 0u) &&
+         (*_from < _length) )
+    {
+        d_internal_text_edit_between(_between,
+                                     _user,
+                                     _change->text[_change->length - 1u],
+                                     _text[*_from],
+                                     _out,
+                                     _used);
     }
 
     return;
@@ -365,8 +533,12 @@ d_text_edit_apply(
     }
 
     // parameter validation first
-    if ( ( (!_text) && (_length > 0u) ) ||
-         (!d_internal_text_edit_measure(_edit, count, _length, &total)) )
+    if ( ( (!_text) &&
+           (_length > 0u) ) ||
+         (!d_internal_text_edit_measure(_edit,
+                                        count,
+                                        _length,
+                                        &total)) )
     {
         return NULL;
     }
@@ -390,42 +562,21 @@ d_text_edit_apply(
 
     for (at = 0u; at < count; ++at)
     {
-        const struct dj_internal_text_edit_change* const change =
-            &_edit->items[at];
-
-        if (change->start > from)
-        {
-            memcpy(&out[used], &_text[from], change->start - from);
-            used += change->start - from;
-        }
-
-        // where the change's text meets what comes before it
-        if ( (_between) && (change->length > 0u) && (used > 0u) )
-        {
-            d_internal_text_edit_between(_between, _user, out[used - 1u],
-                                         change->text[0], out, &used);
-        }
-
-        if (change->length > 0u)
-        {
-            memcpy(&out[used], change->text, change->length);
-            used += change->length;
-        }
-
-        from = (change->end > from) ? change->end : from;
-
-        // and where it meets what comes after it
-        if ( (_between) && (change->length > 0u) && (from < _length) )
-        {
-            d_internal_text_edit_between(_between, _user,
-                                         change->text[change->length - 1u],
-                                         _text[from], out, &used);
-        }
+        d_internal_text_edit_put(&_edit->items[at],
+                                 _text,
+                                 _length,
+                                 _between,
+                                 _user,
+                                 out,
+                                 &used,
+                                 &from);
     }
 
     if (_length > from)
     {
-        memcpy(&out[used], &_text[from], _length - from);
+        memcpy(&out[used],
+               &_text[from],
+               _length - from);
         used += _length - from;
     }
 
