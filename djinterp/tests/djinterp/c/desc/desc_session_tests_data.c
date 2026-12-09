@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/c/desc/desc_session_tests_data.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.25
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std
@@ -42,7 +42,7 @@ d_tests_desc_agree_by_hand(
 
     for (unsigned d = 0; d < D_DESC_DIMENSIONS; ++d)
     {
-        m = d_desc_dimension(&d_desc_en,
+        m = d_desc_dimension(&dj_desc_en,
                              d);
 
         if ( ((_a & m) != 0u) &&
@@ -101,12 +101,12 @@ d_tests_desc_layout(
     // the dimensions English's forms do not tell apart, it has not; case it
     // has, for its pronouns (I, me)
     D_TEST_CHECK(_suite,
-                 (d_desc_dimension(&d_desc_en,
+                 (d_desc_dimension(&dj_desc_en,
                                    D_DESC_DIMENSION_MOOD) ==
                   0u) &&
-                 (d_desc_dimension(&d_desc_en,
+                 (d_desc_dimension(&dj_desc_en,
                                    D_DESC_DIMENSION_GENDER) == 0u) &&
-                 (d_desc_dimension(&d_desc_en,
+                 (d_desc_dimension(&dj_desc_en,
                                    D_DESC_DIMENSION_CASE) ==
                   D_DESC_FEATURE_CASE));
 
@@ -116,7 +116,7 @@ d_tests_desc_layout(
     {
         for (dj_desc_features b = 0; b <= D_DESC_EN_FIELDS; ++b)
         {
-            if (d_desc_features_agree(&d_desc_en,
+            if (d_desc_features_agree(&dj_desc_en,
                                       a,
                                       b) !=
                 d_tests_desc_agree_by_hand(a,
@@ -129,7 +129,7 @@ d_tests_desc_layout(
 
             for (unsigned d = 0; d < D_DESC_DIMENSIONS; ++d)
             {
-                m = d_desc_dimension(&d_desc_en,
+                m = d_desc_dimension(&dj_desc_en,
                                      d);
 
                 if ((a & m) == 0u)
@@ -138,7 +138,7 @@ d_tests_desc_layout(
                 }
             }
 
-            if (d_desc_features_merge(&d_desc_en,
+            if (d_desc_features_merge(&dj_desc_en,
                                       a,
                                       b) != want)
             {
@@ -173,7 +173,7 @@ d_tests_desc_feature_names(
                             "features by English's own names");
 
     D_TEST_CHECK(_suite,
-                 (d_desc_features_read(&d_desc_en,
+                 (d_desc_features_read(&dj_desc_en,
                                        "pres.3.sg",
                                        9,
                                        &features) == 0) &&
@@ -184,26 +184,26 @@ d_tests_desc_feature_names(
     // another language's names are not English's: it has two cases, not
     // Latin's seven, and no gender or mood
     D_TEST_CHECK(_suite,
-                 (d_desc_features_read(&d_desc_en,
+                 (d_desc_features_read(&dj_desc_en,
                                        "acc",
                                        3,
                                        NULL) ==
                   0) &&
-                 (d_desc_features_read(&d_desc_en,
+                 (d_desc_features_read(&dj_desc_en,
                                        "dat",
                                        3,
                                        NULL) ==
                   -1) &&
-                 (d_desc_features_read(&d_desc_en,
+                 (d_desc_features_read(&dj_desc_en,
                                        "m",
                                        1,
                                        NULL) == -1) &&
-                 (d_desc_features_read(&d_desc_en,
+                 (d_desc_features_read(&dj_desc_en,
                                        "imp",
                                        3,
                                        NULL) == -1));
 
-    (void)d_desc_features_write(&d_desc_en,
+    (void)d_desc_features_write(&dj_desc_en,
                                 D_DESC_FEATURE_PL | D_DESC_FEATURE_THIRD,
                                 text,
                                 sizeof(text));
@@ -362,7 +362,7 @@ d_tests_desc_rules(
         entry.category = (uint16_t)d_tests_desc_forms[i].category;
         entry.flags    = (uint16_t)d_tests_desc_forms[i].flags;
         entry.forms[D_DESC_WORD_FORM_PAST] = d_tests_desc_forms[i].past;
-        (void)d_desc_inflect(&d_desc_en,
+        (void)d_desc_inflect(&dj_desc_en,
                              &entry,
                              d_tests_desc_forms[i].form,
                              text,
@@ -383,7 +383,7 @@ d_tests_desc_rules(
 
     for (size_t i = 0; d_tests_desc_lemmas[i].word != NULL; ++i)
     {
-        (void)d_desc_lemma(&d_desc_en,
+        (void)d_desc_lemma(&dj_desc_en,
                            d_tests_desc_lemmas[i].word,
                            strlen(d_tests_desc_lemmas[i].word),
                            d_tests_desc_lemmas[i].category,
@@ -408,9 +408,9 @@ d_tests_desc_rules(
 
     // English's rules are its language's tables, and no hook of its
     D_TEST_CHECK(_suite,
-                 (d_desc_en.inflect == NULL) &&
-                 (d_desc_en.lemma == NULL) &&
-                 (d_desc_en.morphology != NULL));
+                 (dj_desc_en.inflect == NULL) &&
+                 (dj_desc_en.lemma == NULL) &&
+                 (dj_desc_en.morphology != NULL));
 
     // the same engine, a toy's tables: a class of UTF-8 letters
     memset(&entry,
@@ -473,7 +473,7 @@ d_tests_desc_rules(
     entry.category = D_DESC_CATEGORY_VERB;
     entry.flags    = D_DESC_FLAG_DOUBLE;
     entry.lemma    = "caf\xC3\xA9";
-    (void)d_desc_inflect(&d_desc_en,
+    (void)d_desc_inflect(&dj_desc_en,
                          &entry,
                          D_DESC_WORD_FORM_ING,
                          text,
@@ -542,8 +542,8 @@ d_tests_desc_sources(
     source.context     = &live;
     source.entry       = d_tests_desc_live_entry;
 
-    struct dj_desc* session = d_desc_new(&d_desc_en);
-    struct dj_desc_lexicon* lexicon = d_desc_lexicon_new(&d_desc_en,
+    struct dj_desc* session = d_desc_new(&dj_desc_en);
+    struct dj_desc_lexicon* lexicon = d_desc_lexicon_new(&dj_desc_en,
                                                          "live");
 
     if ( (session == NULL) ||
@@ -560,7 +560,7 @@ d_tests_desc_sources(
 
     D_TEST_CHECK(_suite,
                  d_desc_lexicon_load_lines(lexicon,
-                                           d_desc_en.lexicon,
+                                           dj_desc_en.lexicon,
                                            NULL,
                                            0) == 0);
     d_desc_lexicon_source(lexicon,
@@ -634,22 +634,22 @@ d_tests_desc_pack(
                             "English, whole, as the data made it");
 
     D_TEST_CHECK(_suite,
-                 (strcmp(d_desc_en.tag,
+                 (strcmp(dj_desc_en.tag,
                          "en") == 0) &&
-                 (d_desc_en.layout != NULL) &&
-                 (d_desc_en.layout->octets == D_DESC_EN_OCTETS) &&
-                 (d_desc_en.context == NULL));
+                 (dj_desc_en.layout != NULL) &&
+                 (dj_desc_en.layout->octets == D_DESC_EN_OCTETS) &&
+                 (dj_desc_en.context == NULL));
 
     for (size_t i = 0; i < D_DESC_MESSAGES; ++i)
     {
         whole = whole &&
-                (d_desc_en.messages[i] != NULL);
+                (dj_desc_en.messages[i] != NULL);
     }
 
-    for (size_t i = 0; d_desc_en.number_words[i] != NULL; ++i)
+    for (size_t i = 0; dj_desc_en.number_words[i] != NULL; ++i)
     {
         hundred = hundred ||
-                  (strcmp(d_desc_en.number_words[i],
+                  (strcmp(dj_desc_en.number_words[i],
                           "hundred") == 0);
     }
 
@@ -659,12 +659,12 @@ d_tests_desc_pack(
     D_TEST_CHECK_TEXT(
         _suite,
         "the unknown word",
-        d_test_text_cstr(d_desc_en.messages[D_DESC_MESSAGE_UNKNOWN_WORD]),
+        d_test_text_cstr(dj_desc_en.messages[D_DESC_MESSAGE_UNKNOWN_WORD]),
         d_test_text_cstr("I don't know the word '%s'."));
     D_TEST_CHECK(_suite,
-                 (d_desc_en.number_read != NULL) &&
-                 (d_desc_en.number_write != NULL) &&
-                 (d_desc_en.article != NULL));
+                 (dj_desc_en.number_read != NULL) &&
+                 (dj_desc_en.number_write != NULL) &&
+                 (dj_desc_en.article != NULL));
 
     return;
 }
@@ -716,7 +716,7 @@ d_tests_desc_choice(
                             "a form chosen among those a word has; a "
                             "meaning read two ways, once");
 
-    session = d_desc_new(&d_desc_en);
+    session = d_desc_new(&dj_desc_en);
     D_TEST_CHECK(_suite,
                  session != NULL);
 

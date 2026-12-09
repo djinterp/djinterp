@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/c/desc/probe/abnf_readers.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.30
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 // std
 #include <stdio.h>  // fprintf, stderr, stdin
@@ -91,7 +91,7 @@ main(
                         stdin);
     text[size] = '\0';
     why[0] = '\0';
-    struct dj_desc* session = d_desc_new(&d_desc_en);
+    struct dj_desc* session = d_desc_new(&dj_desc_en);
 
     if (session == NULL)
     {
@@ -121,7 +121,7 @@ main(
     else if (strcmp(argv[1],
                     "lex") == 0)
     {
-        struct dj_desc_lexicon* words = d_desc_lexicon_new(&d_desc_en,
+        struct dj_desc_lexicon* words = d_desc_lexicon_new(&dj_desc_en,
                                                            "probe");
         line  = (words == NULL) ? -1 : d_desc_lexicon_load(words,
                                                            text,

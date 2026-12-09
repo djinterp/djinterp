@@ -20,7 +20,7 @@
 * path:      /tests/djinterp/c/desc/desc_session_tests_glr.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.06
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std
@@ -986,7 +986,7 @@ d_tests_desc_glr_read_as(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_desc*                 session = d_desc_new(&d_desc_en);
+    struct dj_desc*                 session = d_desc_new(&dj_desc_en);
     struct dj_desc_receiver         taker = { 0 };
     struct dj_tests_desc_glr_look   look = { 0 };
     char                            lines[512] = { 0 };
@@ -1081,7 +1081,7 @@ d_tests_desc_glr(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_desc_language   small = d_desc_en;
+    struct dj_desc_language   small = dj_desc_en;
 
     small.grammar = d_tests_desc_glr_grammar;
     d_tests_desc_glr_reader(_suite,

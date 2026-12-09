@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/c/desc/desc_session_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std
@@ -91,7 +91,7 @@ d_tests_desc_numbers(
     (void)d_test_suite_test(_suite,
                             "an exact number, read and written back");
 
-    struct dj_desc* session = d_desc_new(&d_desc_en);
+    struct dj_desc* session = d_desc_new(&dj_desc_en);
     D_TEST_CHECK(_suite,
                  session != NULL);
 
@@ -158,7 +158,7 @@ d_tests_desc_numbers(
     value.exponent = -3;
     value.ordinal  = 0;
     value.form     = 0;
-    (void)d_desc_en.number_write(&d_desc_en,
+    (void)dj_desc_en.number_write(&dj_desc_en,
                                  &value,
                                  D_DESC_EN_HYPHENS,
                                  0u,
@@ -292,7 +292,7 @@ d_tests_desc_characters(
     size_t                  i;
     int                     all = 1;
 
-    session = d_desc_new(&d_desc_en);
+    session = d_desc_new(&dj_desc_en);
     D_TEST_CHECK(_suite,
                  session != NULL);
 
@@ -411,13 +411,13 @@ d_tests_desc_lexicons(
     const struct dj_desc_entry* entry;
     char                      form[64];
 
-    core   = d_desc_lexicon_new(&d_desc_en,
+    core   = d_desc_lexicon_new(&dj_desc_en,
                                 "core");
-    solids = d_desc_lexicon_new(&d_desc_en,
+    solids = d_desc_lexicon_new(&dj_desc_en,
                                 "math.solids");
-    both   = d_desc_lexicon_new(&d_desc_en,
+    both   = d_desc_lexicon_new(&dj_desc_en,
                                 "both");
-    back   = d_desc_lexicon_new(&d_desc_en,
+    back   = d_desc_lexicon_new(&dj_desc_en,
                                 "back");
 
     (void)d_test_suite_test(_suite,
@@ -677,7 +677,7 @@ d_tests_desc_grammar(
     char                      why[256];
     size_t                    i;
 
-    session = d_desc_new(&d_desc_en);
+    session = d_desc_new(&dj_desc_en);
 
     (void)d_test_suite_test(_suite,
                             "the English core grammar loads");
@@ -730,7 +730,7 @@ d_tests_desc_grammar(
                                                             "zork zap")),
                       d_test_text_cstr("(statement (say \"a # b\"))"));
 
-    words = d_desc_lexicon_new(&d_desc_en,
+    words = d_desc_lexicon_new(&dj_desc_en,
                                "stack");
     (void)d_desc_lexicon_load(words,
                               d_tests_desc_stack_words,
@@ -812,8 +812,8 @@ d_tests_desc_refusals(
     char                      why[256] = { 0 };
     char                      line[1200] = { 0 };
 
-    struct dj_desc* session = d_desc_new(&d_desc_en);
-    struct dj_desc_lexicon* words = d_desc_lexicon_new(&d_desc_en,
+    struct dj_desc* session = d_desc_new(&dj_desc_en);
+    struct dj_desc_lexicon* words = d_desc_lexicon_new(&dj_desc_en,
                                                        "probe");
 
     if ( (session == NULL) ||
@@ -1536,7 +1536,7 @@ d_tests_desc_tie_session(
     const struct dj_desc_lexicon* _words
 )
 {
-    struct dj_desc* session = d_desc_new(&d_desc_en);
+    struct dj_desc* session = d_desc_new(&dj_desc_en);
 
     if ( (session != NULL) &&
          ( (d_desc_use(session,
@@ -1641,7 +1641,7 @@ d_tests_desc_ties(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_desc_lexicon*   words = d_desc_lexicon_new(&d_desc_en,
+    struct dj_desc_lexicon*   words = d_desc_lexicon_new(&dj_desc_en,
                                                          "stack");
 
     d_tests_desc_tie_text(_suite);
@@ -1661,7 +1661,7 @@ d_tests_desc_ties(
     }
 
     // the reading tests before the constructions made to tie are added
-    struct dj_desc* session = d_desc_new(&d_desc_en);
+    struct dj_desc* session = d_desc_new(&dj_desc_en);
     D_TEST_CHECK(_suite,
                  (session != NULL) &&
                  (d_desc_use(session,

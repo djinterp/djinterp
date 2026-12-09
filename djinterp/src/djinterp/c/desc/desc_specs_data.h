@@ -32,10 +32,10 @@ struct dj_internal_desc_spec
     const char* const*   lines;
 };
 
-// d_internal_desc_specs
+// dj_internal_desc_specs
 //   constant: every spec a pack is read by, the pack's first, ended by a NULL
 // format.
-extern const struct dj_internal_desc_spec d_internal_desc_specs[];
+extern const struct dj_internal_desc_spec dj_internal_desc_specs[];
 
 
 #endif  // DJINTERP_C_DESC_DESC_SPECS_DATA_H

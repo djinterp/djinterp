@@ -16,7 +16,7 @@
 * path:      /src/djinterp/c/desc/desc_grammar.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 #include "./desc_internal.h"  // corresponding header
 // std
@@ -440,13 +440,13 @@ d_internal_desc_lit(
     return;
 }
 
-// d_internal_desc_takes
+// dj_internal_desc_takes
 //   constant: each word slot's name and what it takes, NULL after the last.
 static const struct
 {
     const char* name;  // the slot's name in a pattern
     uint16_t    take;  // D_DESC_TAKE_*
-} d_internal_desc_takes[] =
+} dj_internal_desc_takes[] =
 {
     { "noun", D_DESC_TAKE_NOUN },         { "name", D_DESC_TAKE_NAME },
     { "adj", D_DESC_TAKE_ADJ },           { "verb", D_DESC_TAKE_VERB },
@@ -535,16 +535,16 @@ d_internal_desc_spec_head(
     }
 
     for (k = 0;
-         (d_internal_desc_takes[k].name != NULL) &&
-         ( (strlen(d_internal_desc_takes[k].name) != _n) ||
-           (memcmp(d_internal_desc_takes[k].name,
+         (dj_internal_desc_takes[k].name != NULL) &&
+         ( (strlen(dj_internal_desc_takes[k].name) != _n) ||
+           (memcmp(dj_internal_desc_takes[k].name,
                    _text,
                    _n) != 0) );
          ++k)
     {
     }
 
-    _e->take = d_internal_desc_takes[k].take;
+    _e->take = dj_internal_desc_takes[k].take;
 
     if (_e->take == 0u)
     {
@@ -2300,8 +2300,8 @@ d_desc_terminal_name(
 
     for (k = 0;
          (_e->type == D_DESC_ELEM_SLOT) &&
-         (d_internal_desc_takes[k].name != NULL) &&
-         (d_internal_desc_takes[k].take != _e->take);
+         (dj_internal_desc_takes[k].name != NULL) &&
+         (dj_internal_desc_takes[k].take != _e->take);
          ++k)
     {
     }
@@ -2312,8 +2312,8 @@ d_desc_terminal_name(
                         (_e->type == D_DESC_ELEM_LEMMA)
                             ? d_desc_symbol_text(_session,
                                                  _e->symbol)
-                            : (d_internal_desc_takes[k].name != NULL)
-                                  ? d_internal_desc_takes[k].name : "?");
+                            : (dj_internal_desc_takes[k].name != NULL)
+                                  ? dj_internal_desc_takes[k].name : "?");
     d_internal_desc_put(_out,
                         _capacity,
                         &length,

@@ -33,7 +33,7 @@
 * path:      /inc/djinterp/cpp/desc/desc_en.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
@@ -80,7 +80,7 @@ NS_DESC
 inline const ::dj_desc_language&
 english() D_NOEXCEPT
 {
-    return ::d_desc_en;
+    return ::dj_desc_en;
 }
 
 // 1.2    DEnglish
@@ -93,7 +93,7 @@ class DEnglish : public DLanguage
 
 public:
     DEnglish()
-        : DLanguage(::d_desc_en)
+        : DLanguage(::dj_desc_en)
     {}
 };
 

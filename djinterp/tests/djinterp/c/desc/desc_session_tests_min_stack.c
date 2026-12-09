@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/c/desc/desc_session_tests_min_stack.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std
@@ -355,7 +355,7 @@ d_tests_desc_cut(
                             "a reply cut short is cut between "
                             "characters");
 
-    session = d_desc_new(&d_desc_en);
+    session = d_desc_new(&dj_desc_en);
     stack   = d_min_stack_desc_new(session);
 
     if ( (stack != NULL) &&
@@ -550,7 +550,7 @@ d_tests_desc_name_kept(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_desc*              session = d_desc_new(&d_desc_en);
+    struct dj_desc*              session = d_desc_new(&dj_desc_en);
     struct dj_min_stack_desc*    stack   = d_min_stack_desc_new(session);
     struct dj_desc_style         style = { 0 };
     struct dj_tests_desc_heard   heard = { 0 };
@@ -640,14 +640,14 @@ d_tests_desc_min_stack(
     (void)d_test_suite_test(_suite,
                             "a conversation, in the default style");
     d_tests_desc_converse(_suite,
-                          &d_desc_en,
+                          &dj_desc_en,
                           d_tests_desc_talk,
                           0);
 
     (void)d_test_suite_test(_suite,
                             "a conversation, echoed");
     d_tests_desc_converse(_suite,
-                          &d_desc_en,
+                          &dj_desc_en,
                           d_tests_desc_echoed,
                           1);
 
@@ -656,14 +656,14 @@ d_tests_desc_min_stack(
                             "where they have none it holds, asked about "
                             "and counted");
     d_tests_desc_converse(_suite,
-                          &d_desc_en,
+                          &dj_desc_en,
                           d_tests_desc_sums,
                           0);
 
     (void)d_test_suite_test(_suite,
                             "the stack named, its name a live word");
     d_tests_desc_converse(_suite,
-                          &d_desc_en,
+                          &dj_desc_en,
                           d_tests_desc_named,
                           0);
     d_tests_desc_name_kept(_suite);
@@ -673,12 +673,12 @@ d_tests_desc_min_stack(
                             "what it does not handle, refused and "
                             "never done (T7)");
     d_tests_desc_converse(_suite,
-                          &d_desc_en,
+                          &dj_desc_en,
                           d_tests_desc_probes,
                           0);
 
     d_tests_desc_read_back(_suite,
-                           &d_desc_en,
+                           &dj_desc_en,
                            d_tests_desc_said);
 
 

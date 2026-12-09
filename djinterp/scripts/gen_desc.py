@@ -67,7 +67,7 @@ MODULES = [
     {
         "domain":   "container.stack",
         "c":        "src/djinterp/c/container/stack/min_stack_desc_data",
-        "prefix":   "d_internal_min_stack",
+        "prefix":   "dj_internal_min_stack",
         "says":     "D_INTERNAL_MIN_STACK_SAY",
         "first":    "en",
         "hpp":      "inc/djinterp/cpp/container/stack/"
@@ -894,7 +894,7 @@ STEP_KINDS = ["KEEP", "NONE", "DROP", "ADD", "DOUBLE", "LISTED", "AS"]
 def write_pack_c(t, lang, dims, placed, words, rules, lists, messages, lex,
                  gram):
     out_path = "src/djinterp/c/desc/desc_%s_data.c" % t
-    p = "d_internal_desc_" + t
+    p = "dj_internal_desc_" + t
     knob = "D_CFG_DESC_" + lang["name"].upper()
     res = RES + "/" + t
     files = ["language.def", "morphology.rules"] + \
@@ -904,12 +904,12 @@ def write_pack_c(t, lang, dims, placed, words, rules, lists, messages, lex,
         "desc's %s, whole: its profile, its feature layout, its "
         "forms and the rules that make them, the tables its functions read, "
         "its messages, and its core lexicon and grammar, as lines; and the "
-        "language itself, d_desc_%s, which names the functions that hold what "
+        "language itself, dj_desc_%s, which names the functions that hold what "
         "tables cannot (desc_%s.c)." % (lang["name"], t, t),
         generated(res + "/ (" + ", ".join(files) + ")")]),
         '#include "./desc_%s_data.h"  // corresponding header' % t,
         '#include "../../../../inc/djinterp/c/desc/desc_%s.h"  '
-        "// d_desc_%s, its functions" % (t, t),
+        "// dj_desc_%s, its functions" % (t, t),
         "",
         "",
         "#if " + knob,
@@ -985,7 +985,7 @@ def write_pack_c(t, lang, dims, placed, words, rules, lists, messages, lex,
                        for f in prof["number-flags"]) or "0u"
     hook = lambda k: lang["hooks"].get(k, "NULL")
     lines += ["", "", "//" + "=" * 78, "// 6.  THE PACK", "//" + "=" * 78, "",
-              "const struct dj_desc_language d_desc_%s =" % t, "{",
+              "const struct dj_desc_language dj_desc_%s =" % t, "{",
               "    %s," % c_string(t),
               "    %s," % c_string(lang["name"]),
               "    {",
@@ -1027,7 +1027,7 @@ def write_pack_h(t, lang, lists):
     """the tables a language's functions read, declared: desc_<tag>.c
     includes it."""
     out_path = "src/djinterp/c/desc/desc_%s_data.h" % t
-    p = "d_internal_desc_" + t
+    p = "dj_internal_desc_" + t
     guard = "DJINTERP_C_DESC_DESC_%s_DATA_H" % t.upper()
     lines = [banner(out_path, [
         "the tables desc's %s functions read (desc_%s.c), as "
@@ -1273,11 +1273,11 @@ def write_specs():
         "    const char*          format;",
         "    const char*          start;",
         "    const char* const*   lines;", "};", "",
-        "// d_internal_desc_specs",
+        "// dj_internal_desc_specs",
         "//   constant: every spec a pack is read by, the pack's first, ended "
         "by a NULL",
         "// format.",
-        "extern const struct dj_internal_desc_spec d_internal_desc_specs[];",
+        "extern const struct dj_internal_desc_spec dj_internal_desc_specs[];",
         "", "", "#endif  // " + guard, ""]
     c = [banner(c_path, [
         "The ABNF specs a session holds a pack to, as lines.",
@@ -1289,13 +1289,13 @@ def write_specs():
         while lines and not lines[-1].strip():
             lines.pop()
         c += ["// %s" % name,
-              "static const char* const d_internal_desc_spec_%s[] =" % fmt,
+              "static const char* const dj_internal_desc_spec_%s[] =" % fmt,
               "{"]
         c += ["    %s," % c_string(l) for l in lines]
         c += ["    NULL", "};", ""]
-    c += ["const struct dj_internal_desc_spec d_internal_desc_specs[] =", "{"]
+    c += ["const struct dj_internal_desc_spec dj_internal_desc_specs[] =", "{"]
     for fmt, start, name in PACK_SPECS:
-        c.append("    { %s, %s, d_internal_desc_spec_%s }," % (
+        c.append("    { %s, %s, dj_internal_desc_spec_%s }," % (
             c_string(fmt), c_string(start), fmt))
     c += ["    { NULL, NULL, NULL }", "};", ""]
     return [(h_path, "\n".join(h)), (c_path, "\n".join(c))]

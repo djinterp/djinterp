@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/c/desc/probe/desc_pack.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.07
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 // std
 #include <stdio.h>   // printf, fopen, fread, fwrite
@@ -362,7 +362,7 @@ one(
         return 2;
     }
 
-    struct dj_desc* session = d_desc_new(&d_desc_en);
+    struct dj_desc* session = d_desc_new(&dj_desc_en);
     int status = (session != NULL)
                      ? d_desc_pack_load(session,
                                         text,

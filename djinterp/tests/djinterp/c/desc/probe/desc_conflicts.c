@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/c/desc/probe/desc_conflicts.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.06
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 // std
 #include <stdio.h>   // printf, fprintf, fopen
@@ -108,7 +108,7 @@ check(
     const char* _bnf
 )
 {
-    struct dj_desc*             session = d_desc_new(&d_desc_en);
+    struct dj_desc*             session = d_desc_new(&dj_desc_en);
     struct dj_min_stack_desc*   stack   = NULL;
     struct dj_desc_lr*          lr      = NULL;
     struct dj_desc_lr_counts    counts = { 0 };

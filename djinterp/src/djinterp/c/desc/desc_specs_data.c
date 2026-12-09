@@ -16,7 +16,7 @@
 #include "./desc_specs_data.h"  // corresponding header
 
 // desc_pack.abnf
-static const char* const d_internal_desc_spec_pack[] =
+static const char* const dj_internal_desc_spec_pack[] =
 {
     "",
     "pack-source  = pack-file",
@@ -60,7 +60,7 @@ static const char* const d_internal_desc_spec_pack[] =
 };
 
 // desc_lex.abnf
-static const char* const d_internal_desc_spec_lex[] =
+static const char* const dj_internal_desc_spec_lex[] =
 {
     "",
     "",
@@ -138,7 +138,7 @@ static const char* const d_internal_desc_spec_lex[] =
 };
 
 // desc_gram.abnf
-static const char* const d_internal_desc_spec_gram[] =
+static const char* const dj_internal_desc_spec_gram[] =
 {
     "",
     "",
@@ -270,7 +270,7 @@ static const char* const d_internal_desc_spec_gram[] =
 };
 
 // desc_msg.abnf
-static const char* const d_internal_desc_spec_msg[] =
+static const char* const dj_internal_desc_spec_msg[] =
 {
     "",
     "msg-file     = *( skip-line / msg-line )",
@@ -300,7 +300,7 @@ static const char* const d_internal_desc_spec_msg[] =
 };
 
 // desc_corpus.abnf
-static const char* const d_internal_desc_spec_corpus[] =
+static const char* const dj_internal_desc_spec_corpus[] =
 {
     "",
     "corpus-file  = *( corpus-skip / corpus-line )",
@@ -322,12 +322,12 @@ static const char* const d_internal_desc_spec_corpus[] =
     NULL
 };
 
-const struct dj_internal_desc_spec d_internal_desc_specs[] =
+const struct dj_internal_desc_spec dj_internal_desc_specs[] =
 {
-    { "pack", "pack-file", d_internal_desc_spec_pack },
-    { "lex", "lex-file", d_internal_desc_spec_lex },
-    { "gram", "gram-file", d_internal_desc_spec_gram },
-    { "msg", "msg-file", d_internal_desc_spec_msg },
-    { "corpus", "corpus-file", d_internal_desc_spec_corpus },
+    { "pack", "pack-file", dj_internal_desc_spec_pack },
+    { "lex", "lex-file", dj_internal_desc_spec_lex },
+    { "gram", "gram-file", dj_internal_desc_spec_gram },
+    { "msg", "msg-file", dj_internal_desc_spec_msg },
+    { "corpus", "corpus-file", dj_internal_desc_spec_corpus },
     { NULL, NULL, NULL }
 };

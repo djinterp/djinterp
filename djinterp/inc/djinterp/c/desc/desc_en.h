@@ -1,8 +1,8 @@
 /*******************************************************************************
 * djinterp [c][desc]                                                   desc_en.h
 *
-*   desc's English: the language d_desc_en, and its number words for a caller to
-* use alone. The language is data (res/desc/en/, made C in desc_en_data.c by
+*   desc's English: the language dj_desc_en, and its number words for a caller
+* to use alone. The language is data (res/desc/en/, made C in desc_en_data.c by
 * scripts/gen_desc.py): its rules make a noun's plural ("box", "boxes"; "party",
 * "parties"; "leaf", "leaves") and a verb's forms ("stop", "stopped",
 * "stopping"), its irregular forms coming from the core lexicon, and guess an
@@ -18,7 +18,7 @@
 *
 * HOW TO USE
 * ----------
-*   d_desc_new(&d_desc_en) makes an English session. d_desc_en_cardinal
+*   d_desc_new(&dj_desc_en) makes an English session. d_desc_en_cardinal
 * and d_desc_en_ordinal write a number in words; d_desc_en_article gives a
 * word's article. The language's hooks (section 3) are its data's to name; a
 * caller uses the functions above.
@@ -35,7 +35,7 @@
 * path:      /inc/djinterp/c/desc/desc_en.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
@@ -91,9 +91,9 @@ D_EXTERN_C_BEGIN
 
 // 1.2    English
 //------------------------------------------------------------------------------
-// d_desc_en
+// dj_desc_en
 //   constant: English: its profile, tables, hooks and data.
-extern const struct dj_desc_language d_desc_en;
+extern const struct dj_desc_language dj_desc_en;
 
 
 //==============================================================================

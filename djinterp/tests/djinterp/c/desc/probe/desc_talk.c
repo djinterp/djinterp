@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/c/desc/probe/desc_talk.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.25
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 // std
 #include <stdio.h>  // fprintf, fgets, stderr, stdin
@@ -43,7 +43,7 @@ main(
     char** argv
 )
 {
-    const struct dj_desc_language*   language = &d_desc_en;
+    const struct dj_desc_language*   language = &dj_desc_en;
     struct dj_min_stack_desc*        stack = NULL;
     struct dj_desc_style             style = { 0 };
     char                             line[512] = { 0 };

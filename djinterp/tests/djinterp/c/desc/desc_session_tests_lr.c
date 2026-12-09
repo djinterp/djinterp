@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/c/desc/desc_session_tests_lr.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.06
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std
@@ -400,7 +400,7 @@ d_tests_desc_lr_core(
 )
 {
     const struct dj_desc_lr_finding*   f = NULL;
-    struct dj_desc*                    session = d_desc_new(&d_desc_en);
+    struct dj_desc*                    session = d_desc_new(&dj_desc_en);
     struct dj_desc_lr*                 lr = NULL;
     size_t                             declared = 0;
 
@@ -470,7 +470,7 @@ d_tests_desc_lr(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_desc_language   small = d_desc_en;
+    struct dj_desc_language   small = dj_desc_en;
 
     small.grammar = d_tests_desc_lr_grammar;
     d_tests_desc_lr_undeclared(_suite,

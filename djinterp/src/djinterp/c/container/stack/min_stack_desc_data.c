@@ -18,7 +18,7 @@
 
 
 #if D_CFG_DESC_ENGLISH
-static const char* const d_internal_min_stack_en_pack[] =
+static const char* const dj_internal_min_stack_en_pack[] =
 {
     "# min_stack's pack in English, which min_stack_desc.c loads: what it is, and",
     "# its parts, each a file beside this one, which scripts/gen_desc.py puts in",
@@ -130,15 +130,15 @@ static const char* const d_internal_min_stack_en_pack[] =
 };
 #endif  // D_CFG_DESC_ENGLISH
 
-const struct dj_internal_min_stack_tongue d_internal_min_stack_tongues[] =
+const struct dj_internal_min_stack_tongue dj_internal_min_stack_tongues[] =
 {
 #if D_CFG_DESC_ENGLISH
-    { "en", d_internal_min_stack_en_pack },
+    { "en", dj_internal_min_stack_en_pack },
 #endif  // D_CFG_DESC_ENGLISH
     { NULL, NULL }
 };
 
-const char* const d_internal_min_stack_keys[D_INTERNAL_MIN_STACK_SAYS] =
+const char* const dj_internal_min_stack_keys[D_INTERNAL_MIN_STACK_SAYS] =
 {
     "push-what", "numbers-only", "not-exact", "no-value", "too-big",
     "onto-only", "from-top", "pop-numbers", "pop-whole", "nothing", "at-most",

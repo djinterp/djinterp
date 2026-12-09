@@ -12,7 +12,7 @@
 * path:      /src/djinterp/c/desc/desc_pack.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.07
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 #include "./desc_internal.h"                               // the engine
 #include "../../../../inc/djinterp/c/desc/desc_pack.h"     // its API
@@ -115,16 +115,16 @@
 // (desc_session.h).
 #define D_INTERNAL_DESC_IR             0ul
 
-// d_internal_desc_part_names
+// dj_internal_desc_part_names
 //   constant: each part's name in a pack's text.
-static const char* const d_internal_desc_part_names[D_INTERNAL_DESC_PARTS] =
+static const char* const dj_internal_desc_part_names[D_INTERNAL_DESC_PARTS] =
 {
     "lexicon", "grammar", "messages", "corpus"
 };
 
-// d_internal_desc_part_formats
-//   constant: each part's format: its spec's, in d_internal_desc_specs.
-static const char* const d_internal_desc_part_formats[D_INTERNAL_DESC_PARTS] =
+// dj_internal_desc_part_formats
+//   constant: each part's format: its spec's, in dj_internal_desc_specs.
+static const char* const dj_internal_desc_part_formats[D_INTERNAL_DESC_PARTS] =
 {
     "lex", "gram", "msg", "corpus"
 };
@@ -266,7 +266,7 @@ d_desc_pack_limits_default(
 //==============================================================================
 
 // D_INTERNAL_DESC_SPECS
-//   constant: the formats a pack is read by, as d_internal_desc_specs lists
+//   constant: the formats a pack is read by, as dj_internal_desc_specs lists
 // them.
 #define D_INTERNAL_DESC_SPECS 5u
 
@@ -296,10 +296,10 @@ d_internal_desc_spec_index(
 {
     for (int i = 0;
          (i < (int)D_INTERNAL_DESC_SPECS) &&
-         (d_internal_desc_specs[i].format != NULL);
+         (dj_internal_desc_specs[i].format != NULL);
          ++i)
     {
-        if (strcmp(d_internal_desc_specs[i].format,
+        if (strcmp(dj_internal_desc_specs[i].format,
                    _format) == 0)
         {
             return i;
@@ -326,12 +326,12 @@ d_internal_desc_spec_make(
     int                   _index
 )
 {
-    const struct dj_internal_desc_spec*   spec = &d_internal_desc_specs[_index];
-    struct dj_parsegen_grammar            grammar = { 0 };
-    struct dj_parsegen_grammar            lowered = { 0 };
-    struct dj_parse_diag_sink             sink = { 0 };
-    size_t                                size = 0;
-    int                                   status = -1;
+    const struct dj_internal_desc_spec* spec = &dj_internal_desc_specs[_index];
+    struct dj_parsegen_grammar          grammar = { 0 };
+    struct dj_parsegen_grammar          lowered = { 0 };
+    struct dj_parse_diag_sink           sink = { 0 };
+    size_t                              size = 0;
+    int                                 status = -1;
 
     char* text = d_desc_join_lines(spec->lines,
                                    &size);
@@ -738,7 +738,7 @@ d_internal_desc_part_index(
 {
     for (int i = 0; i < (int)D_INTERNAL_DESC_PARTS; ++i)
     {
-        if (strcmp(d_internal_desc_part_names[i],
+        if (strcmp(dj_internal_desc_part_names[i],
                    _name) == 0)
         {
             return i;
@@ -1736,14 +1736,14 @@ d_internal_desc_pack_text(
                                               "named, not held: a pack is "
                                               "loaded with its parts in it "
                                               "(scripts/gen_desc.py)%s",
-                                              d_internal_desc_part_names[i],
+                                              dj_internal_desc_part_names[i],
                                               NULL);
         }
         else if ( p->held &&
                   !(_flags & D_DESC_PACK_TRUSTED) )
         {
             status = d_internal_desc_spec_read(_session,
-                                               d_internal_desc_part_formats[i],
+                                               dj_internal_desc_part_formats[i],
                                                _pack->text + p->at,
                                                p->size,
                                                p->line,

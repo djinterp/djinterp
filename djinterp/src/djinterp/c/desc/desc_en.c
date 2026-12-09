@@ -13,7 +13,7 @@
 * path:      /src/djinterp/c/desc/desc_en.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 #include "./desc_internal.h"                          // the engine's parts
 #include "../../../../inc/djinterp/c/desc/desc_en.h"  // corresponding header
@@ -36,59 +36,59 @@
 // D_INTERNAL_DESC_EN_UNIT_WORD
 //   macro: a unit's word, zero to nineteen, by its value.
 #define D_INTERNAL_DESC_EN_UNIT_WORD(_i)                                    \
-    (d_internal_desc_en_numbers_units[(_i)])
+    (dj_internal_desc_en_numbers_units[(_i)])
 
 // D_INTERNAL_DESC_EN_UNIT_ORDINAL
 //   macro: a unit's ordinal word, zeroth to nineteenth, by its value.
 #define D_INTERNAL_DESC_EN_UNIT_ORDINAL(_i)                                 \
-    (d_internal_desc_en_numbers_unit_ordinals[(_i)])
+    (dj_internal_desc_en_numbers_unit_ordinals[(_i)])
 
 // D_INTERNAL_DESC_EN_TENS_WORD
 //   macro: a ten's word, twenty to ninety, by its digit, 2 to 9.
 #define D_INTERNAL_DESC_EN_TENS_WORD(_i)                                    \
-    (d_internal_desc_en_numbers_tens[(_i) - 2u])
+    (dj_internal_desc_en_numbers_tens[(_i) - 2u])
 
 // D_INTERNAL_DESC_EN_TENS_ORDINAL
 //   macro: a ten's ordinal word, twentieth to ninetieth, by its digit.
 #define D_INTERNAL_DESC_EN_TENS_ORDINAL(_i)                                 \
-    (d_internal_desc_en_numbers_tens_ordinals[(_i) - 2u])
+    (dj_internal_desc_en_numbers_tens_ordinals[(_i) - 2u])
 
 // D_INTERNAL_DESC_EN_SCALE_WORD
 //   macro: a scale's word by its power of a thousand, 1 (thousand) to 6.
 #define D_INTERNAL_DESC_EN_SCALE_WORD(_i)                                   \
-    (d_internal_desc_en_numbers_scales[(_i) - 1u])
+    (dj_internal_desc_en_numbers_scales[(_i) - 1u])
 
 // D_INTERNAL_DESC_EN_SCALE_ORDINAL
 //   macro: a scale's ordinal word by its power of a thousand.
 #define D_INTERNAL_DESC_EN_SCALE_ORDINAL(_i)                                \
-    (d_internal_desc_en_numbers_scale_ordinals[(_i) - 1u])
+    (dj_internal_desc_en_numbers_scale_ordinals[(_i) - 1u])
 
 // D_INTERNAL_DESC_EN_HUNDRED_WORD
 //   macro: the word "hundred".
 #define D_INTERNAL_DESC_EN_HUNDRED_WORD                                     \
-    (d_internal_desc_en_numbers_hundred[0])
+    (dj_internal_desc_en_numbers_hundred[0])
 
 // D_INTERNAL_DESC_EN_HUNDREDTH_WORD
 //   macro: its ordinal, "hundredth".
 #define D_INTERNAL_DESC_EN_HUNDREDTH_WORD                                   \
-    (d_internal_desc_en_numbers_hundred[1])
+    (dj_internal_desc_en_numbers_hundred[1])
 
 // D_INTERNAL_DESC_EN_NEGATIVE
 //   macro: the word written before a number below 0, the first of those
 // read there.
-#define D_INTERNAL_DESC_EN_NEGATIVE   (d_internal_desc_en_numbers_negative[0])
+#define D_INTERNAL_DESC_EN_NEGATIVE   (dj_internal_desc_en_numbers_negative[0])
 
 // D_INTERNAL_DESC_EN_POINT
 //   macro: the word between a decimal's whole part and its digits.
-#define D_INTERNAL_DESC_EN_POINT      (d_internal_desc_en_numbers_point[0])
+#define D_INTERNAL_DESC_EN_POINT      (dj_internal_desc_en_numbers_point[0])
 
 // D_INTERNAL_DESC_EN_AND_WORD
 //   macro: the word after a hundred or a scale: "one hundred and five".
-#define D_INTERNAL_DESC_EN_AND_WORD   (d_internal_desc_en_numbers_and[0])
+#define D_INTERNAL_DESC_EN_AND_WORD   (dj_internal_desc_en_numbers_and[0])
 
 // D_INTERNAL_DESC_EN_ONE
 //   macro: the word read as one before a hundred or a scale: "a thousand".
-#define D_INTERNAL_DESC_EN_ONE        (d_internal_desc_en_numbers_one[0])
+#define D_INTERNAL_DESC_EN_ONE        (dj_internal_desc_en_numbers_one[0])
 
 // dj_internal_desc_en_out
 //   struct: an answer being written, counted as snprintf counts it.
@@ -268,7 +268,7 @@ d_internal_desc_en_number_article(
 
     if (d_internal_desc_en_numbered(
             value,
-            d_internal_desc_en_articles_digits_an_groups))
+            dj_internal_desc_en_articles_digits_an_groups))
     {
         return "an";
     }
@@ -280,7 +280,7 @@ d_internal_desc_en_number_article(
 
     return d_internal_desc_en_numbered(
                value,
-               d_internal_desc_en_articles_digits_an_leads) ? "an" : "a";
+               dj_internal_desc_en_articles_digits_an_leads) ? "an" : "a";
 }
 
 /*
@@ -342,15 +342,20 @@ d_desc_en_article(
          ( (_size >= 2u) &&
            (_word[1] == '-') ) )
     {
-        return d_internal_desc_en_listed(first,
-                                         1u,
-                                         d_internal_desc_en_articles_spelled_an,
-                                         0) ? "an" : "a";
+        if (d_internal_desc_en_listed(first,
+                                      1u,
+                                      dj_internal_desc_en_articles_spelled_an,
+                                      0))
+        {
+            return "an";
+        }
+
+        return "a";
     }
 
     if (d_internal_desc_en_listed(_word,
                                   _size,
-                                  d_internal_desc_en_articles_an_prefixes,
+                                  dj_internal_desc_en_articles_an_prefixes,
                                   1))
     {
         return "an";
@@ -358,7 +363,7 @@ d_desc_en_article(
 
     if (d_internal_desc_en_listed(_word,
                                   _size,
-                                  d_internal_desc_en_articles_a_prefixes,
+                                  dj_internal_desc_en_articles_a_prefixes,
                                   1))
     {
         return "a";
@@ -366,7 +371,7 @@ d_desc_en_article(
 
     return d_internal_desc_en_listed(first,
                                      1u,
-                                     d_internal_desc_en_articles_vowels,
+                                     dj_internal_desc_en_articles_vowels,
                                      0) ? "an" : "a";
 }
 
@@ -1276,7 +1281,7 @@ d_internal_desc_en_number_read(
     negative = (_count != 0u) &&
                d_internal_desc_en_one_of(_words[0],
                                          _sizes[0],
-                                         d_internal_desc_en_numbers_negative);
+                                         dj_internal_desc_en_numbers_negative);
     size_t i = (size_t)negative;
 
     for (; i < _count; ++i)

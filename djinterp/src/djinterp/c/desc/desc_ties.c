@@ -17,7 +17,7 @@
 * path:      /src/djinterp/c/desc/desc_ties.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.05
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 #include "./desc_internal.h"  // corresponding header
 // std
@@ -28,9 +28,9 @@
 // 1.  THE RULES' NAMES
 //==============================================================================
 
-// d_internal_desc_tie_names
+// dj_internal_desc_tie_names
 //   constant: each rule's name, by its number.
-static const char* const d_internal_desc_tie_names[D_DESC_TIE_RULE_COUNT] =
+static const char* const dj_internal_desc_tie_names[D_DESC_TIE_RULE_COUNT] =
 {
     "",      "near",  "far",  "fewer", "more",    "shallow", "deep",
     "order", "rank",  "known", "heard", "machine", "first"
@@ -38,7 +38,7 @@ static const char* const d_internal_desc_tie_names[D_DESC_TIE_RULE_COUNT] =
 
 /*
 d_desc_tie_name
-  The rule's name in d_internal_desc_tie_names; "" past the last, and for
+  The rule's name in dj_internal_desc_tie_names; "" past the last, and for
 D_DESC_TIE_END.
 */
 const char*
@@ -46,7 +46,7 @@ d_desc_tie_name(
     unsigned _rule
 )
 {
-    return (_rule < D_DESC_TIE_RULE_COUNT) ? d_internal_desc_tie_names[_rule]
+    return (_rule < D_DESC_TIE_RULE_COUNT) ? dj_internal_desc_tie_names[_rule]
                                            : "";
 }
 
@@ -104,7 +104,7 @@ d_desc_tie_find(
 
     for (unsigned rule = 1u; rule < D_DESC_TIE_RULE_COUNT; ++rule)
     {
-        const char* known = d_internal_desc_tie_names[rule];
+        const char* known = dj_internal_desc_tie_names[rule];
 
         for (i = 0;
              (i < _size) &&

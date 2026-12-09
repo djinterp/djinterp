@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/c/desc/example/tally.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.30
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 // std
 #include <stdio.h>  // fprintf, snprintf, fgets, stderr
@@ -298,8 +298,8 @@ main(void)
     char                      line[256] = { 0 };
 
     // a session in English, and the tally's words above its core's
-    struct dj_desc* session = d_desc_new(&d_desc_en);
-    struct dj_desc_lexicon* words = d_desc_lexicon_new(&d_desc_en,
+    struct dj_desc* session = d_desc_new(&dj_desc_en);
+    struct dj_desc_lexicon* words = d_desc_lexicon_new(&dj_desc_en,
                                                        "tally");
 
     if ( (session == NULL) ||

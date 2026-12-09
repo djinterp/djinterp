@@ -29,7 +29,7 @@
 * path:      /src/djinterp/c/desc/desc_glr.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.06
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 #include "./desc_internal.h"                                  // the engine
 #include "../../../../inc/djinterp/c/desc/desc_lr.h"          // the tables
@@ -136,10 +136,10 @@
 //   constant: no index: no start, no family known yet, no symbol after a dot.
 #define D_INTERNAL_DESC_GLR_NONE      0xFFFFFFFFu
 
-// d_internal_desc_glr_fits
+// dj_internal_desc_glr_fits
 //   typedef: refused at compile time where a piece's address does not fit the
 // parser's 64-bit value of a node.
-typedef char d_internal_desc_glr_fits[(sizeof(void*) <= 8u) ? 1 : -1];
+typedef char dj_internal_desc_glr_fits[(sizeof(void*) <= 8u) ? 1 : -1];
 
 // dj_internal_desc_glr_production
 //   struct: a production's part: what it does, and for a choice its

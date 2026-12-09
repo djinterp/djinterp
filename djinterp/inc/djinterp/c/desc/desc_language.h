@@ -19,8 +19,8 @@
 *
 * HOW TO USE
 * ----------
-*   A session is made with its language: d_desc_new(&d_desc_en). A lexicon is
-* made for one: d_desc_lexicon_new(&d_desc_en, "football"). A language is
+*   A session is made with its language: d_desc_new(&dj_desc_en). A lexicon is
+* made for one: d_desc_lexicon_new(&dj_desc_en, "football"). A language is
 * written as data and generated; its hooks are written as C.
 *
 * OPTIONS
@@ -35,7 +35,7 @@
 * path:      /inc/djinterp/c/desc/desc_language.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*

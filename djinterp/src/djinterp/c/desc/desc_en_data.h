@@ -18,26 +18,26 @@
 #define DJINTERP_C_DESC_DESC_EN_DATA_H 1
 
 // articles.def
-extern const char* const d_internal_desc_en_articles_an_prefixes[];
-extern const char* const d_internal_desc_en_articles_a_prefixes[];
-extern const char* const d_internal_desc_en_articles_spelled_an[];
-extern const char* const d_internal_desc_en_articles_digits_an_groups[];
-extern const char* const d_internal_desc_en_articles_digits_an_leads[];
-extern const char* const d_internal_desc_en_articles_vowels[];
+extern const char* const dj_internal_desc_en_articles_an_prefixes[];
+extern const char* const dj_internal_desc_en_articles_a_prefixes[];
+extern const char* const dj_internal_desc_en_articles_spelled_an[];
+extern const char* const dj_internal_desc_en_articles_digits_an_groups[];
+extern const char* const dj_internal_desc_en_articles_digits_an_leads[];
+extern const char* const dj_internal_desc_en_articles_vowels[];
 
 // numbers.def
-extern const char* const d_internal_desc_en_numbers_units[];
-extern const char* const d_internal_desc_en_numbers_unit_ordinals[];
-extern const char* const d_internal_desc_en_numbers_tens[];
-extern const char* const d_internal_desc_en_numbers_tens_ordinals[];
-extern const char* const d_internal_desc_en_numbers_hundred[];
-extern const char* const d_internal_desc_en_numbers_scales[];
-extern const char* const d_internal_desc_en_numbers_scale_ordinals[];
-extern const char* const d_internal_desc_en_numbers_negative[];
-extern const char* const d_internal_desc_en_numbers_point[];
-extern const char* const d_internal_desc_en_numbers_and[];
-extern const char* const d_internal_desc_en_numbers_one[];
-extern const char* const d_internal_desc_en_numbers_suggest[];
+extern const char* const dj_internal_desc_en_numbers_units[];
+extern const char* const dj_internal_desc_en_numbers_unit_ordinals[];
+extern const char* const dj_internal_desc_en_numbers_tens[];
+extern const char* const dj_internal_desc_en_numbers_tens_ordinals[];
+extern const char* const dj_internal_desc_en_numbers_hundred[];
+extern const char* const dj_internal_desc_en_numbers_scales[];
+extern const char* const dj_internal_desc_en_numbers_scale_ordinals[];
+extern const char* const dj_internal_desc_en_numbers_negative[];
+extern const char* const dj_internal_desc_en_numbers_point[];
+extern const char* const dj_internal_desc_en_numbers_and[];
+extern const char* const dj_internal_desc_en_numbers_one[];
+extern const char* const dj_internal_desc_en_numbers_suggest[];
 
 
 #endif  // DJINTERP_C_DESC_DESC_EN_DATA_H

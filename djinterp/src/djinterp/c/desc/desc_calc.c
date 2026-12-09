@@ -25,7 +25,7 @@
 * path:      /src/djinterp/c/desc/desc_calc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.07
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 #include "./desc_internal.h"                            // the engine
 #include "../../../../inc/djinterp/c/desc/desc_calc.h"  // the API
@@ -62,10 +62,10 @@
 // them (desc_text.c).
 #define D_INTERNAL_DESC_CALC_LIMIT    INT64_C(1000000000000000000)
 
-// d_internal_desc_calc_ops
+// dj_internal_desc_calc_ops
 //   constant: every operator a sum has, by its sense in the lexicon; expr's
 // id for one is its index plus 1.
-static const struct dj_desc_calc_op d_internal_desc_calc_ops[] =
+static const struct dj_desc_calc_op dj_internal_desc_calc_ops[] =
 {
     // sense        head   open          form                 right arity
     //                                                           precedence
@@ -86,9 +86,9 @@ static const struct dj_desc_calc_op d_internal_desc_calc_ops[] =
 };
 
 // D_INTERNAL_DESC_CALC_OPS
-//   constant: how many rows d_internal_desc_calc_ops has.
+//   constant: how many rows dj_internal_desc_calc_ops has.
 #define D_INTERNAL_DESC_CALC_OPS                                              \
-    (sizeof(d_internal_desc_calc_ops) / sizeof(d_internal_desc_calc_ops[0]))
+    (sizeof(dj_internal_desc_calc_ops) / sizeof(dj_internal_desc_calc_ops[0]))
 
 /*
 d_desc_calc_op
@@ -105,10 +105,10 @@ d_desc_calc_op(
          (i < D_INTERNAL_DESC_CALC_OPS);
          ++i)
     {
-        if (strcmp(d_internal_desc_calc_ops[i].sense,
+        if (strcmp(dj_internal_desc_calc_ops[i].sense,
                    _sense) == 0)
         {
-            return &d_internal_desc_calc_ops[i];
+            return &dj_internal_desc_calc_ops[i];
         }
     }
 
@@ -131,12 +131,12 @@ d_desc_calc_head(
          (i < D_INTERNAL_DESC_CALC_OPS);
          ++i)
     {
-        if ( (d_internal_desc_calc_ops[i].head != NULL) &&
-             (d_internal_desc_calc_ops[i].form != D_DESC_CALC_OPEN) &&
-             (strcmp(d_internal_desc_calc_ops[i].head,
+        if ( (dj_internal_desc_calc_ops[i].head != NULL) &&
+             (dj_internal_desc_calc_ops[i].form != D_DESC_CALC_OPEN) &&
+             (strcmp(dj_internal_desc_calc_ops[i].head,
                      _head) == 0) )
         {
-            return &d_internal_desc_calc_ops[i];
+            return &dj_internal_desc_calc_ops[i];
         }
     }
 
@@ -147,7 +147,7 @@ d_desc_calc_head(
  * @brief A row's index: expr's id for it is one more, and its words' class
  *        D_INTERNAL_DESC_CALC_OP more.
  *
- * @param[in] _op  the row, one of d_internal_desc_calc_ops.
+ * @param[in] _op  the row, one of dj_internal_desc_calc_ops.
  * @return its index.
  */
 static uint32_t
@@ -155,7 +155,7 @@ d_internal_desc_calc_index(
     const struct dj_desc_calc_op* _op
 )
 {
-    return (uint32_t)(_op - d_internal_desc_calc_ops);
+    return (uint32_t)(_op - dj_internal_desc_calc_ops);
 }
 
 /*
@@ -410,7 +410,7 @@ d_internal_desc_calc_made(
          ++i)
     {
         ok = d_internal_desc_calc_define(&calc->signature,
-                                         &d_internal_desc_calc_ops[i],
+                                         &dj_internal_desc_calc_ops[i],
                                          and_);
     }
 
@@ -904,7 +904,7 @@ d_internal_desc_calc_tree(
         return NULL;
     }
 
-    const struct dj_desc_calc_op* op = &d_internal_desc_calc_ops[n->op - 1u];
+    const struct dj_desc_calc_op* op = &dj_internal_desc_calc_ops[n->op - 1u];
     items = (const struct dj_desc_term**)d_desc_arena_get(
         _session->scratch,
         sizeof(*items) * (n->count + 1u));

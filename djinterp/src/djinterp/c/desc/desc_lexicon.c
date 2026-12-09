@@ -10,7 +10,7 @@
 * path:      /src/djinterp/c/desc/desc_lexicon.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 #include "./desc_internal.h"  // corresponding header
 // std
@@ -23,9 +23,9 @@
 // 1.  CATEGORIES AND FORMS
 //==============================================================================
 
-// d_internal_desc_categories
+// dj_internal_desc_categories
 //   constant: each category's .lex name, by its number; 0 has none.
-static const char* const d_internal_desc_categories[D_DESC_CATEGORIES] =
+static const char* const dj_internal_desc_categories[D_DESC_CATEGORIES] =
 {
     "", "noun", "name", "pronoun", "verb", "aux", "adj", "adv", "det",
     "prep", "conj", "wh", "filler", "unit", "particle", "modal", "op"
@@ -33,7 +33,7 @@ static const char* const d_internal_desc_categories[D_DESC_CATEGORIES] =
 
 /*
 d_desc_category_name
-  The category's .lex name in d_internal_desc_categories; "" past the last, and
+  The category's .lex name in dj_internal_desc_categories; "" past the last, and
 for 0.
 */
 const char*
@@ -42,7 +42,7 @@ d_desc_category_name(
 )
 {
     return (_category < D_DESC_CATEGORIES)
-               ? d_internal_desc_categories[_category] : "";
+               ? dj_internal_desc_categories[_category] : "";
 }
 
 /*
@@ -58,8 +58,8 @@ d_desc_category_find(
 {
     for (unsigned c = 1; c < D_DESC_CATEGORIES; ++c)
     {
-        if ( (strlen(d_internal_desc_categories[c]) == _size) &&
-             (memcmp(d_internal_desc_categories[c],
+        if ( (strlen(dj_internal_desc_categories[c]) == _size) &&
+             (memcmp(dj_internal_desc_categories[c],
                      _name,
                      _size) == 0) )
         {
@@ -1212,9 +1212,9 @@ struct dj_internal_desc_field
     size_t      size;  // its size in bytes
 };
 
-// d_internal_desc_flag_names
+// dj_internal_desc_flag_names
 //   constant: each flag's .lex name, by its bit: D_DESC_FLAG_AN is bit 0.
-static const char* const d_internal_desc_flag_names[] =
+static const char* const dj_internal_desc_flag_names[] =
 {
     "an", "a", "invariant", "plural-only", "mass", "the", "double",
     "function", "spelled", "aspirate", NULL
@@ -1443,10 +1443,10 @@ d_internal_desc_flagged(
 {
     dj_desc_features   features = 0u;
 
-    for (size_t k = 0; d_internal_desc_flag_names[k] != NULL; ++k)
+    for (size_t k = 0; dj_internal_desc_flag_names[k] != NULL; ++k)
     {
-        if ( (strlen(d_internal_desc_flag_names[k]) == _field->size) &&
-             (memcmp(d_internal_desc_flag_names[k],
+        if ( (strlen(dj_internal_desc_flag_names[k]) == _field->size) &&
+             (memcmp(dj_internal_desc_flag_names[k],
                      _field->text,
                      _field->size) == 0) )
         {
@@ -2589,7 +2589,7 @@ d_internal_desc_entry_head(
                               _at,
                               _e->lemma);
 
-    for (unsigned k = 0; d_internal_desc_flag_names[k] != NULL; ++k)
+    for (unsigned k = 0; dj_internal_desc_flag_names[k] != NULL; ++k)
     {
         if (_e->flags & (1u << k))
         {
@@ -2600,7 +2600,7 @@ d_internal_desc_entry_head(
             d_internal_desc_append_text(_out,
                                         _capacity,
                                         _at,
-                                        d_internal_desc_flag_names[k]);
+                                        dj_internal_desc_flag_names[k]);
         }
     }
 

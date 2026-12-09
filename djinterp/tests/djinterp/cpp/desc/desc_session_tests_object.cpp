@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/desc/desc_session_tests_object.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.25
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 #include "./desc_session_tests.hpp"  // corresponding header
 // std
@@ -206,8 +206,8 @@ d_tests_desc_object_root(
     // a language object's pack is its own, the same data as its base's
     D_TEST_CHECK(_suite,
                  (english.core().context == &english) &&
-                 (english.core().layout == ::d_desc_en.layout) &&
-                 (&english.base() == &::d_desc_en));
+                 (english.core().layout == ::dj_desc_en.layout) &&
+                 (&english.base() == &::dj_desc_en));
 
     return;
 }
@@ -334,12 +334,12 @@ d_tests_desc_object_features(
                  !third_sg.agrees(plural) &&
                  third_sg.agrees(present) &&
                  (third_sg.agrees(present) ==
-                  (::d_desc_features_agree(&::d_desc_en,
+                  (::d_desc_features_agree(&::dj_desc_en,
                                            third_sg.word(),
                                            present.word()) != 0)));
     D_TEST_CHECK(_suite,
                  third_sg.merged(present).word() ==
-                 ::d_desc_features_merge(&::d_desc_en,
+                 ::d_desc_features_merge(&::dj_desc_en,
                                          third_sg.word(),
                                          present.word()));
     D_TEST_CHECK(_suite,
@@ -529,7 +529,7 @@ d_tests_desc_object_naming(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_desc*             c_session = ::d_desc_new(&::d_desc_en);
+    struct dj_desc*             c_session = ::d_desc_new(&::dj_desc_en);
     struct dj_min_stack_desc*   c_stack   = ::d_min_stack_desc_new(
                                                 c_session);
     struct dj_desc_style        c_style = {};

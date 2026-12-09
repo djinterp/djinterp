@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/c/desc/desc_session_tests_pack.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.08
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std
@@ -167,7 +167,7 @@ d_tests_desc_pack_load(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_desc*              session = d_desc_new(&d_desc_en);
+    struct dj_desc*              session = d_desc_new(&dj_desc_en);
     struct dj_desc_pack*         pack    = NULL;
     struct dj_desc_pack*         again   = NULL;
     const struct dj_desc_pack*   held[2] = { 0 };
@@ -315,8 +315,8 @@ d_tests_desc_pack_order(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_desc*        one = d_desc_new(&d_desc_en);
-    struct dj_desc*        two = d_desc_new(&d_desc_en);
+    struct dj_desc*        one = d_desc_new(&dj_desc_en);
+    struct dj_desc*        two = d_desc_new(&dj_desc_en);
     struct dj_desc_pack*   pack = NULL;
     char                   why[512] = { 0 };
     char                   a[256] = { 0 };
@@ -442,7 +442,7 @@ d_tests_desc_pack_refused(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_desc*        session = d_desc_new(&d_desc_en);
+    struct dj_desc*        session = d_desc_new(&dj_desc_en);
     struct dj_desc_pack*   pack = NULL;
     struct dj_desc_pack*   lamp    = NULL;
     char                   why[1024] = { 0 };
@@ -532,7 +532,7 @@ d_tests_desc_pack_limits(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_desc*              session = d_desc_new(&d_desc_en);
+    struct dj_desc*              session = d_desc_new(&dj_desc_en);
     struct dj_desc_pack_limits   limits = { 0 };
     struct dj_desc_pack*         pack = NULL;
     char                         why[512] = { 0 };
@@ -646,9 +646,9 @@ d_tests_desc_pack_stamp(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_desc*        one = d_desc_new(&d_desc_en);
-    struct dj_desc*        two = d_desc_new(&d_desc_en);
-    struct dj_desc*        three = d_desc_new(&d_desc_en);
+    struct dj_desc*        one = d_desc_new(&dj_desc_en);
+    struct dj_desc*        two = d_desc_new(&dj_desc_en);
+    struct dj_desc*        three = d_desc_new(&dj_desc_en);
     struct dj_desc_pack*   pack = NULL;
     struct dj_desc_pack*   other = NULL;
     char                   stamped[1024] = { 0 };
@@ -736,8 +736,8 @@ d_tests_desc_pack_check(
         "== corpus\n"
         "dim the lamp\n"
         "dim the lamp => dim a lamp\n";
-    struct dj_desc*        session = d_desc_new(&d_desc_en);
-    struct dj_desc*        other   = d_desc_new(&d_desc_en);
+    struct dj_desc*        session = d_desc_new(&dj_desc_en);
+    struct dj_desc*        other   = d_desc_new(&dj_desc_en);
     struct dj_desc_pack*   pack;
     char                   why[512];
 
@@ -851,7 +851,7 @@ d_tests_desc_pack_senses(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_desc*              session = d_desc_new(&d_desc_en);
+    struct dj_desc*              session = d_desc_new(&dj_desc_en);
     struct dj_desc_pack*         git     = NULL;
     struct dj_desc_pack*         sled    = NULL;
     struct dj_desc_receiver      receiver = { 0 };

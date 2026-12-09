@@ -13,7 +13,7 @@
 * path:      /src/djinterp/c/container/stack/min_stack_desc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/stack/min_stack_desc.h"  // corresponding header
 // std
@@ -169,7 +169,7 @@ d_internal_min_stack_tongue(
     const struct dj_internal_min_stack_tongue* t = NULL;
     size_t                                     primary = 0u;
 
-    for (t = d_internal_min_stack_tongues; t->tag != NULL; ++t)
+    for (t = dj_internal_min_stack_tongues; t->tag != NULL; ++t)
     {
         if (strcmp(t->tag,
                    _tag) == 0)
@@ -185,7 +185,7 @@ d_internal_min_stack_tongue(
     {
     }
 
-    for (t = d_internal_min_stack_tongues; t->tag != NULL; ++t)
+    for (t = dj_internal_min_stack_tongues; t->tag != NULL; ++t)
     {
         if ( (strlen(t->tag) == primary) &&
              (strncmp(t->tag,
@@ -290,7 +290,7 @@ d_internal_min_stack_load(
          ++i)
     {
         _s->says[i] = d_desc_pack_say(_s->pack,
-                                      d_internal_min_stack_keys[i]);
+                                      dj_internal_min_stack_keys[i]);
         status      = (_s->says[i] != NULL) ? D_DESC_OK : D_DESC_BAD_TEXT;
     }
 
@@ -1627,16 +1627,16 @@ d_internal_min_stack_holds(
                                      NULL);
 }
 
-// d_internal_min_stack_counts
+// dj_internal_min_stack_counts
 //   constant: what a thing popped may say besides its noun: how many.
-static const char* const d_internal_min_stack_counts[] =
+static const char* const dj_internal_min_stack_counts[] =
 {
     "num", "plural", "det", NULL
 };
 
-// d_internal_min_stack_one
+// dj_internal_min_stack_one
 //   constant: the determiners a thing popped may take: a or an.
-static const char* const d_internal_min_stack_one[] = { "a", "an", NULL };
+static const char* const dj_internal_min_stack_one[] = { "a", "an", NULL };
 
 /**
  * @brief M2 for pop: its parts but the thing, now, and from or off the stack or
@@ -1743,8 +1743,8 @@ d_internal_min_stack_pop_many(
          (d_internal_min_stack_other(session,
                                      _what,
                                      2,
-                                     d_internal_min_stack_counts,
-                                     d_internal_min_stack_one) != NULL) )
+                                     dj_internal_min_stack_counts,
+                                     dj_internal_min_stack_one) != NULL) )
     {
         return d_internal_min_stack_no(_s,
                                        _reply,

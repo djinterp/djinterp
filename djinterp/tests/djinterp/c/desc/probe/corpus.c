@@ -33,7 +33,7 @@
 * path:      /tests/djinterp/c/desc/probe/corpus.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.25
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 // std
 #include <ctype.h>   // isspace, tolower
@@ -482,7 +482,7 @@ main(
     char** argv
 )
 {
-    struct dj_desc*           s      = d_desc_new(&d_desc_en);
+    struct dj_desc*           s      = d_desc_new(&dj_desc_en);
     struct dj_min_stack_desc* stack  = NULL;
     int                       terms  = 0;
     int                       check  = 0;

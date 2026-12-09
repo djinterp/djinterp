@@ -9,7 +9,7 @@
 * path:      /src/djinterp/c/desc/desc_options.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 #include "../../../../inc/djinterp/c/desc/desc_options.h"  // corresponding header
@@ -230,29 +230,29 @@ struct dj_internal_desc_djin
     const char*                          scopes[D_CFG_DESC_SCOPES];
 };
 
-// d_internal_desc_djin
+// dj_internal_desc_djin
 //   variable: the djin "desc", its variables declared by its initialiser -
 // what d_option_env_declare_all would leave - so it is ready before the
 // program runs. It has no scopes until a type is declared.
-static struct dj_internal_desc_djin d_internal_desc_djin =
+static struct dj_internal_desc_djin dj_internal_desc_djin =
 {
     .frame =
     {
         .set =
         {
-            .options        = d_internal_desc_djin.storage.option_block,
+            .options        = dj_internal_desc_djin.storage.option_block,
             .values         = (unsigned char*)
-                                  d_internal_desc_djin.storage.value_block,
+                                  dj_internal_desc_djin.storage.value_block,
             .count          = 0u,
             .capacity       = (uint32_t)D_CFG_DESC_BINDINGS,
             .value_used     = 0u,
             .value_capacity = (uint32_t)(sizeof(uint64_t) *
                                          D_CFG_DESC_BINDINGS)
         },
-        .vars          = d_internal_desc_djin.storage.var_block,
-        .scopes        = (const char* const*)d_internal_desc_djin.scopes,
+        .vars          = dj_internal_desc_djin.storage.var_block,
+        .scopes        = (const char* const*)dj_internal_desc_djin.scopes,
         .name          = "desc",
-        .text          = d_internal_desc_djin.storage.text_block,
+        .text          = dj_internal_desc_djin.storage.text_block,
         .text_capacity = (uint32_t)D_CFG_DESC_TIE_TEXT,
         .var_count     = (uint32_t)D_DESC_VARS,
         .var_capacity  = (uint32_t)D_DESC_VARS,
@@ -286,7 +286,7 @@ nothing is made here.
 struct dj_option_env*
 d_desc_djin(void)
 {
-    return &d_internal_desc_djin.frame;
+    return &dj_internal_desc_djin.frame;
 }
 
 /*
@@ -301,7 +301,7 @@ d_desc_register(
     return d_option_env_registry_add((_registry != NULL)
                                          ? _registry
                                          : d_option_env_registry(),
-                                     &d_internal_desc_djin.frame);
+                                     &dj_internal_desc_djin.frame);
 }
 
 /**
@@ -351,7 +351,7 @@ d_desc_declare(
     const struct dj_desc_type* _type
 )
 {
-    struct dj_internal_desc_djin* djin  = &d_internal_desc_djin;
+    struct dj_internal_desc_djin* djin  = &dj_internal_desc_djin;
     uint32_t                      count = djin->frame.scope_count;
 
     if ( (_type == NULL) ||
@@ -401,7 +401,7 @@ d_internal_desc_option(
     uint32_t                   _knob
 )
 {
-    const struct dj_option_env* frame = &d_internal_desc_djin.frame;
+    const struct dj_option_env* frame = &dj_internal_desc_djin.frame;
     uint32_t                    scope = D_OPTION_ENV_GLOBAL;
     struct dj_option_result     found = { 0 };
 
@@ -554,7 +554,7 @@ d_desc_option_layers
 uint32_t
 d_desc_option_layers(void)
 {
-    const struct dj_option_env* frame = &d_internal_desc_djin.frame;
+    const struct dj_option_env* frame = &dj_internal_desc_djin.frame;
 
     return (uint32_t)d_option_env_int(frame,
                                       D_OPTION_ENV_GLOBAL,
@@ -583,7 +583,7 @@ d_desc_option_tie_rules
 const char*
 d_desc_option_tie_rules(void)
 {
-    const struct dj_option_env* frame = &d_internal_desc_djin.frame;
+    const struct dj_option_env* frame = &dj_internal_desc_djin.frame;
 
     const char* text = d_option_env_text(frame,
                                          D_OPTION_ENV_GLOBAL,

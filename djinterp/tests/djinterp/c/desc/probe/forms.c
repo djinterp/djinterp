@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/c/desc/probe/forms.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.26
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 // std
 #include <stdio.h>   // printf, fprintf, snprintf, stderr
@@ -116,7 +116,7 @@ d_probe_forms(
 {
     size_t k = 0u;
 
-    for (const struct dj_desc_form_spec* spec = d_desc_en.forms;
+    for (const struct dj_desc_form_spec* spec = dj_desc_en.forms;
          spec->category != 0u;
          ++spec)
     {
@@ -177,7 +177,7 @@ d_probe_dump(
         // its features, when it has any, in English's names
         if (e->features != 0u)
         {
-            (void)d_desc_features_write(&d_desc_en,
+            (void)d_desc_features_write(&dj_desc_en,
                                         e->features,
                                         features,
                                         sizeof(features));
@@ -215,7 +215,7 @@ d_probe_stack_pack(
     size_t* _size
 )
 {
-    const char* const* lines = d_internal_min_stack_tongues[0].pack;
+    const char* const* lines = dj_internal_min_stack_tongues[0].pack;
     size_t             size  = 0u;
 
     for (size_t i = 0u; lines[i] != NULL; ++i)
@@ -257,15 +257,15 @@ main(void)
 {
     char                    why[256] = { 0 };
     size_t                  size     = 0u;
-    struct dj_desc_lexicon* core     = d_desc_lexicon_new(&d_desc_en,
+    struct dj_desc_lexicon* core     = d_desc_lexicon_new(&dj_desc_en,
                                                           "core");
-    struct dj_desc*         session  = d_desc_new(&d_desc_en);
+    struct dj_desc*         session  = d_desc_new(&dj_desc_en);
     struct dj_desc_pack*    pack     = NULL;
     char*                   text     = d_probe_stack_pack(&size);
 
     // the core's words, from English's own lines
     int status = d_desc_lexicon_load_lines(core,
-                                           d_desc_en.lexicon,
+                                           dj_desc_en.lexicon,
                                            why,
                                            sizeof(why));
 

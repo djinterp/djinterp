@@ -57,13 +57,13 @@ struct dj_internal_min_stack_tongue
     const char* const* pack;
 };
 
-// d_internal_min_stack_tongues
+// dj_internal_min_stack_tongues
 //   constant: every built language's, ended by a NULL tag.
-extern const struct dj_internal_min_stack_tongue d_internal_min_stack_tongues[];
+extern const struct dj_internal_min_stack_tongue dj_internal_min_stack_tongues[];
 
-// d_internal_min_stack_keys
+// dj_internal_min_stack_keys
 //   constant: each sentence's key in the pack's messages, by its constant.
-extern const char* const d_internal_min_stack_keys[D_INTERNAL_MIN_STACK_SAYS];
+extern const char* const dj_internal_min_stack_keys[D_INTERNAL_MIN_STACK_SAYS];
 
 
 #endif  // DJINTERP_C_CONTAINER_STACK_MIN_STACK_DESC_DATA_H

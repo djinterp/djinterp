@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/c/desc/desc_session_tests_calc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.07
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std
@@ -143,7 +143,7 @@ d_tests_desc_calc_read(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_desc*             session = d_desc_new(&d_desc_en);
+    struct dj_desc*             session = d_desc_new(&dj_desc_en);
     struct dj_min_stack_desc*   stack   = d_min_stack_desc_new(session);
     struct dj_desc_report       report = { 0 };
     char                        parser[2048] = { 0 };
@@ -282,7 +282,7 @@ d_tests_desc_calc_value(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_desc*              session = d_desc_new(&d_desc_en);
+    struct dj_desc*              session = d_desc_new(&dj_desc_en);
     const struct dj_desc_term*   term = NULL;
     struct dj_desc_number        value = { 0 };
 
@@ -395,7 +395,7 @@ d_tests_desc_calc_say(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_desc*              session = d_desc_new(&d_desc_en);
+    struct dj_desc*              session = d_desc_new(&dj_desc_en);
     struct dj_min_stack_desc*    stack   = d_min_stack_desc_new(session);
     struct dj_desc_style         style = { 0 };
     struct dj_desc_report        report = { 0 };
@@ -590,7 +590,7 @@ d_tests_desc_calc_trip(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_desc*                    session = d_desc_new(&d_desc_en);
+    struct dj_desc*                    session = d_desc_new(&dj_desc_en);
     struct dj_min_stack_desc*          stack   = d_min_stack_desc_new(session);
     struct dj_tests_desc_calc_random   random = { 0 };
     struct dj_desc_style               style = { 0 };

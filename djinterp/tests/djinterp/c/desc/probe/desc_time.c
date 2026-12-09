@@ -22,7 +22,7 @@
 * path:      /tests/djinterp/c/desc/probe/desc_time.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.06
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 // std
 #include <stdio.h>   // printf, snprintf, fgets, fopen, fscanf
@@ -183,7 +183,7 @@ main(
     char** argv
 )
 {
-    struct dj_desc*           s         = d_desc_new(&d_desc_en);
+    struct dj_desc*           s         = d_desc_new(&dj_desc_en);
     struct dj_min_stack_desc* stack     = NULL;
     const char*               path      = NULL;
     double                    mean      = 0.0;

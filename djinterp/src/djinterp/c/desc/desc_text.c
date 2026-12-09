@@ -19,7 +19,7 @@
 * path:      /src/djinterp/c/desc/desc_text.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 #include "./desc_internal.h"  // corresponding header
 // std
@@ -94,11 +94,11 @@ d_desc_arena_text(
 // 2.  LETTERS, DISTANCE AND HASHING
 //==============================================================================
 
-// d_internal_desc_not_letters
+// dj_internal_desc_not_letters
 //   constant: what is not a letter beyond ASCII, ranges of code points:
 // controls, spaces, marks and signs. Every other code point is one, a
 // combining accent included, so that an "e" and its U+0301 are one "é".
-static const uint32_t d_internal_desc_not_letters[][2] =
+static const uint32_t dj_internal_desc_not_letters[][2] =
 {
     { 0x0080u, 0x00A9u },    // controls, the no-break space, ¡ to ©
     { 0x00ABu, 0x00B4u },    // « to ´ (ª is a letter)
@@ -202,7 +202,7 @@ d_desc_char_before(
 /*
 d_desc_letter_at
   The length of the letter at _text[_at]: 1 for an ASCII letter or '_', its
-sequence's for one beyond ASCII that d_internal_desc_not_letters does not list;
+sequence's for one beyond ASCII that dj_internal_desc_not_letters does not list;
 0 for a digit, a space, a mark, a sign, and for bytes that are not UTF-8.
 */
 size_t
@@ -232,11 +232,11 @@ d_desc_letter_at(
                  (c == '_') ) ? 1u : 0u;
     }
 
-    for (size_t i = 0; i < sizeof(d_internal_desc_not_letters) /
-                    sizeof(d_internal_desc_not_letters[0]); ++i)
+    for (size_t i = 0; i < sizeof(dj_internal_desc_not_letters) /
+                    sizeof(dj_internal_desc_not_letters[0]); ++i)
     {
-        if ( (c >= d_internal_desc_not_letters[i][0]) &&
-             (c <= d_internal_desc_not_letters[i][1]) )
+        if ( (c >= dj_internal_desc_not_letters[i][0]) &&
+             (c <= dj_internal_desc_not_letters[i][1]) )
         {
             return 0u;
         }
