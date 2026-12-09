@@ -31,7 +31,7 @@
 * path:      /inc/djinterp/modules/render/cpp/mesh.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.18
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 #ifndef DJINTERP_RENDER_MESH_HPP
@@ -82,12 +82,22 @@ struct mesh
 
     // ---- construction -------------------------------------------------------
 
+    /**
+     * @brief An empty mesh: no positions, normals or faces.
+     */
     mesh() noexcept
         : m_positions(),
           m_normals(),
           m_indices()
     {}
 
+    /**
+     * @brief A mesh of the given positions and faces, without normals until
+     *        compute_normals() runs.
+     *
+     * @param[in] _positions  the vertices' positions.
+     * @param[in] _indices    the faces, three indices into `_positions` each.
+     */
     mesh(
         const std::vector<vec3_type>&  _positions,
         const std::vector<index_type>& _indices
