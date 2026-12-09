@@ -11,8 +11,7 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
 *                                                            revised: 2026.11.17
 *******************************************************************************/
-#include "../../../../inc/djinterp/c/util/sink_common.h"  // the header
-
+#include "../../../../inc/djinterp/c/util/sink_common.h"  // corresponding header
 
 // std
 #include <string.h>  // memcpy, memcmp, strlen
@@ -93,17 +92,21 @@ d_pack_text_equal(
     {
         return 0;
     }
+
     if (_a.length == 0u)
     {
         return 1;
     }
+
     if ( (_a.data == NULL) ||
          (_b.data == NULL) )
     {
         return 0;
     }
 
-    return (memcmp(_a.data, _b.data, _a.length) == 0) ? 1 : 0;
+    return (memcmp(_a.data,
+                   _b.data,
+                   _a.length) == 0) ? 1 : 0;
 }
 
 /*
@@ -118,8 +121,6 @@ d_pack_text_is_empty(
     return ( (_text.data == NULL) ||
              (_text.length == 0u) ) ? 1 : 0;
 }
-
-
 
 //==============================================================================
 // 2.  SINKS
@@ -152,7 +153,9 @@ d_sink_emit(
         return 1;
     }
 
-    return (_sink.write(_sink.context, _data, _size) == _size) ? 1 : 0;
+    return (_sink.write(_sink.context,
+                        _data,
+                        _size) == _size) ? 1 : 0;
 }
 
 /**
@@ -163,7 +166,8 @@ d_sink_emit(
  * @param[in] _size     the byte count to add.
  * @return _size always - a counting sink never refuses.
  */
-static size_t
+static
+size_t
 d_internal_count_write(
     void*       _context,
     const void* _data,
@@ -202,7 +206,8 @@ d_internal_count_write(
  * first `written` bytes and never a later piece after a gap.  `needed` stops
  * at SIZE_MAX rather than wrapping.
  */
-static size_t
+static
+size_t
 d_internal_buffer_write(
     void*       _context,
     const void* _data,
@@ -221,13 +226,15 @@ d_internal_buffer_write(
                                                     : (size_t)-1;
 
     // written never exceeds capacity, so the room left cannot wrap
-    if ( (!b->overflow)       &&
-         (b->buffer != NULL)  &&
+    if ( (!b->overflow)      &&
+         (b->buffer != NULL) &&
          (_size <= (b->capacity - b->written)) )
     {
         if (_size != 0u)
         {
-            memcpy(b->buffer + b->written, _data, _size);
+            memcpy(b->buffer + b->written,
+                   _data,
+                   _size);
         }
 
         b->written += _size;

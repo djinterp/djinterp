@@ -1,44 +1,60 @@
 /*******************************************************************************
 * djinterp [c][utility]                                            sink_common.h
 *
-*   A context-carrying byte consumer, and the two spans that go with it.
-* Compiled by BOTH C and C++.
+* A context-carrying byte consumer, and the two spans that go with it.
+*   Compiled by both C and C++.
 *
-*   WHY THIS IS ITS OWN HEADER:
-*   These types were born inside compress_common.h, because compression is
-* where the need first appeared.  They are not compression concepts.  A sink is
-* "somewhere bytes go"; a span is "borrowed bytes"; both are wanted by anything
-* that PRODUCES output without owning a buffer - the archive writers, the test
-* framework's parity emitter, and eventually the document renderers.
+*   Why this is its own header. These types were born inside compress_common.h,
+* because compression is where the need first appeared. They are not compression
+* concepts. A sink is "somewhere bytes go"; a span is "borrowed bytes"; both are
+* wanted by anything that produces output without owning a buffer - the archive
+* writers, the test framework's parity emitter, and eventually the document
+* renderers.
 *
 *   Leaving them in compress_common.h would have forced the test framework to
 * include the compression facade to emit a line of text, which is the kind of
-* dependency that reads as an accident and then calcifies.  So they moved here,
+* dependency that reads as an accident and then calcifies. So they moved here,
 * and compress_common.h includes this.
 *
-*   WHAT A SINK IS FOR:
-*   Tier 0 has no growable byte buffer - dj_string lives above it - and
-* putting an allocator in tier 0 would make every module inherit one.  A sink
-* inverts the problem: the producer streams, and the CONSUMER decides where the
-* bytes live.  A counting sink measures, a bounded sink fills a caller array,
-* and a C++ adapter appends to a std::string.  Nothing in a producer changes
-* when a new destination appears.
-*   ostream.h builds on it: every sink is a stream's transport, and every
-* stream lowers back to a sink, so a producer that takes a sink reaches the
-* console, a file or a dj_string - the last written in place, through the
-* string's own capacity.
+*   What a sink is for. Tier 0 has no growable byte buffer - dj_string lives
+* above it - and putting an allocator in tier 0 would make every module inherit
+* one. A sink inverts the problem: the producer streams, and the consumer
+* decides where the bytes live. A counting sink measures, a bounded sink fills a
+* caller array, and a C++ adapter appends to a std::string. Nothing in a
+* producer changes when a new destination appears.
+*   ostream.h builds on it: every sink is a stream's transport, and every stream
+* lowers back to a sink, so a producer that takes a sink reaches the console, a
+* file or a dj_string - the last written in place, through the string's own
+* capacity.
 *
-*   WHY NOT fn_write:
-*   djinterp.h's fn_write is `size_t (*)(char* const, size_t)` - no context
-* pointer, so it cannot drive a growable buffer or a file handle without global
-* mutable state.  struct dj_pack_sink carries a context and is otherwise the
-* same idea.
+*   Why not fn_write. djinterp.h's fn_write is `size_t (*)(char* const,
+* size_t)`, with no context pointer, so it cannot drive a growable buffer or a
+* file handle without global mutable state. struct dj_pack_sink carries a
+* context and is otherwise the same idea.
+*
+* HOW TO USE
+* ----------
+*   A producer that writes output it does not own takes a struct dj_pack_sink
+* and writes through d_sink_emit. A caller measures with a counter
+* (d_pack_counting_sink_init, then d_pack_sink_from_counter), fills its own
+* array (d_pack_buffer_sink_init, then d_pack_sink_from_buffer), or passes a
+* stream lowered to a sink (d_ostream_as_sink). Borrowed bytes travel as a
+* dj_pack_text or dj_pack_bytes span, made with d_pack_text_from_cstr,
+* d_pack_text_from_span and d_pack_bytes_from_span.
+*
+* OPTIONS
+* -------
+*   None at run time: what a sink does is its write function and its context.
+*
+* CONFIGURATION
+* -------------
+*   None.
 *
 *
 * path:      /inc/djinterp/c/util/sink_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.11.17
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -115,28 +131,91 @@ struct dj_pack_bytes
 // 1.1.3
 // D_PACK_TEXT_NONE, D_PACK_BYTES_NONE
 //   macro: the empty spans, as brace initialisers.
+
+// D_PACK_TEXT_NONE
+//   macro: the empty text span, as a brace initialiser.
 #define D_PACK_TEXT_NONE    { (const char*)0, (size_t)0 }
+
+// D_PACK_BYTES_NONE
+//   macro: the empty byte span, as a brace initialiser.
 #define D_PACK_BYTES_NONE   { (const void*)0, (size_t)0 }
 
 D_STATIC_ASSERT(sizeof(struct dj_pack_text) == sizeof(struct dj_pack_bytes),
                 "dj_pack_text / dj_pack_bytes: spans must share a shape");
-D_STATIC_ASSERT(offsetof(struct dj_pack_text, data) == 0,
+
+D_STATIC_ASSERT(offsetof(struct dj_pack_text,
+                         data) == 0,
                 "dj_pack_text: field drift at data");
-D_STATIC_ASSERT(offsetof(struct dj_pack_bytes, data) == 0,
+
+D_STATIC_ASSERT(offsetof(struct dj_pack_bytes,
+                         data) == 0,
                 "dj_pack_bytes: field drift at data");
 
 // 1.2    Making and comparing spans
 //------------------------------------------------------------------------------
 // none allocates or fails: a null pointer is the empty span, and two empty
 // spans are equal whatever their pointers
-struct dj_pack_text  d_pack_text_from_cstr(const char* _cstr);
-struct dj_pack_text  d_pack_text_from_span(const char* _data,
-                                           size_t      _length);
-struct dj_pack_bytes d_pack_bytes_from_span(const void* _data,
-                                            size_t      _size);
-int                  d_pack_text_equal(struct dj_pack_text _a,
-                                       struct dj_pack_text _b);
-int                  d_pack_text_is_empty(struct dj_pack_text _text);
+/**
+ * @brief A text span over a NUL-terminated string.
+ *
+ * @param[in] _cstr  the string; NULL gives the empty span.
+ * @return the span, its length strlen(_cstr).
+ */
+struct dj_pack_text
+d_pack_text_from_cstr(
+    const char* _cstr
+);
+
+/**
+ * @brief A text span over counted bytes.
+ *
+ * @param[in] _data    the bytes; NULL gives the empty span.
+ * @param[in] _length  how many.
+ * @return the span.
+ */
+struct dj_pack_text
+d_pack_text_from_span(
+    const char* _data,
+    size_t      _length
+);
+
+/**
+ * @brief A byte span over counted bytes.
+ *
+ * @param[in] _data  the bytes; NULL gives the empty span.
+ * @param[in] _size  how many.
+ * @return the span.
+ */
+struct dj_pack_bytes
+d_pack_bytes_from_span(
+    const void* _data,
+    size_t      _size
+);
+
+/**
+ * @brief Whether two text spans hold the same bytes.
+ *
+ * @param[in] _a  one span.
+ * @param[in] _b  the other.
+ * @return 1 if they do, else 0; two empty spans are equal whatever their
+ *         pointers.
+ */
+int
+d_pack_text_equal(
+    struct dj_pack_text _a,
+    struct dj_pack_text _b
+);
+
+/**
+ * @brief Whether a text span holds no bytes.
+ *
+ * @param[in] _text  the span.
+ * @return 1 if it is empty, else 0.
+ */
+int
+d_pack_text_is_empty(
+    struct dj_pack_text _text
+);
 
 
 //==============================================================================
@@ -205,16 +284,53 @@ struct dj_pack_buffer_sink
 //------------------------------------------------------------------------------
 // a sink over a counter or a buffer borrows it, which must outlive the sink;
 // the initialisers zero the counts and set no other state
-struct dj_pack_sink d_pack_sink_from_counter(
-                        struct dj_pack_counting_sink* _counter);
-struct dj_pack_sink d_pack_sink_from_buffer(
-                        struct dj_pack_buffer_sink* _buffer);
-void                d_pack_counting_sink_init(
-                        struct dj_pack_counting_sink* _counter);
-void                d_pack_buffer_sink_init(
-                        struct dj_pack_buffer_sink* _sink,
-                        void*                       _buffer,
-                        size_t                      _capacity);
+/**
+ * @brief A sink that counts what it is given and keeps none of it.
+ *
+ * @param[in,out] _counter  the counter, which must outlive the sink.
+ * @return the sink.
+ */
+struct dj_pack_sink
+d_pack_sink_from_counter(
+    struct dj_pack_counting_sink* _counter
+);
+
+/**
+ * @brief A sink that copies what it is given into a buffer, and counts what did
+ *        not fit.
+ *
+ * @param[out] _buffer  the buffer's record, which must outlive the sink.
+ * @return the sink.
+ */
+struct dj_pack_sink
+d_pack_sink_from_buffer(
+    struct dj_pack_buffer_sink* _buffer
+);
+
+/**
+ * @brief Zeroes a counter's count, and sets no other state.
+ *
+ * @param[in,out] _counter  the counter.
+ */
+void
+d_pack_counting_sink_init(
+    struct dj_pack_counting_sink* _counter
+);
+
+/**
+ * @brief Points a buffer's record at its storage and zeroes its counts.
+ *
+ * @param[in,out] _sink      the buffer's record.
+ * @param[in]     _buffer    the storage.
+ * @param[in]     _capacity  its size in bytes.
+ */
+void
+d_pack_buffer_sink_init(
+    struct dj_pack_buffer_sink* _sink,
+    void*                       _buffer,
+    size_t                      _capacity
+);
+
 /**
  * @brief Writes every byte to a sink, or reports that it did not take them.
  *
@@ -225,9 +341,12 @@ void                d_pack_buffer_sink_init(
  *         or a sink with no write function, whatever the size. A zero-size
  *         write to a sink with one succeeds without calling it.
  */
-int                 d_sink_emit(struct dj_pack_sink _sink,
-                                const void*         _data,
-                                size_t              _size);
+int
+d_sink_emit(
+    struct dj_pack_sink _sink,
+    const void*         _data,
+    size_t              _size
+);
 
 
 D_EXTERN_C_END
