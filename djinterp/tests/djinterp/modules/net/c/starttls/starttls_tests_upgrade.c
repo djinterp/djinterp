@@ -966,12 +966,12 @@ d_tests_starttls_leftover_dropped(
     struct dj_test_suite* _suite
 )
 {
-    const char* const TEST      = "leftover dropped";
-    const char* const INJECTED  = "250 injected\r\n";
+    const char* const TEST        = "leftover dropped";
+    const char* const INJECTED    = "250 injected\r\n";
     static char       flood[1001] = { 0 };
-    int               creates   = 0;
-    size_t            dropped[4];
-    bool              result    = true;
+    int               creates     = 0;
+    size_t            dropped[4]  = {0};
+    bool              result      = true;
 
     memset(flood,
            'j',

@@ -135,12 +135,12 @@ static
 void
 t_adapter_tls(void)
 {
-    struct dj_ftp_options o = { 0 };
-    struct dj_tls_config  c = { 0 };
+    struct dj_ftp_options o   = { 0 };
+    struct dj_tls_config  c   = { 0 };
     struct dj_tls_context ctx = { 0 };
     char                 buf[8];  // filled before it is read
-    size_t               n = 0;
-    enum dj_ftp_io        st = D_FTP_IO_OK;
+    size_t               n    = 0;
+    enum dj_ftp_io        st  = D_FTP_IO_OK;
     d_ftp_options_init(&o);
     o.verify_peer = false;
     o.verify_host = false;

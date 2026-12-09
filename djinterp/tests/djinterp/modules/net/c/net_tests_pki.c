@@ -141,8 +141,8 @@ d_tests_net_pki_extend(
     const struct dj_tests_net_pki_extension* _extensions
 )
 {
-    X509V3_CTX context;
-    bool       added = true;
+    X509V3_CTX context = {0};
+    bool       added   = true;
 
     memset(&context,
            0,
@@ -571,7 +571,7 @@ d_tests_net_pki_directory(
     size_t _capacity
 )
 {
-    char base[256];
+    char base[256] = {0};
 
     // the directory temporary files go in
     if (d_dir_temp(base,

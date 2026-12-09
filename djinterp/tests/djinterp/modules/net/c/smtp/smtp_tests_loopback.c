@@ -18,12 +18,6 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
 *                                                            revised: 2026.12.04
 *******************************************************************************/
-// enable POSIX.1-2008 under a strict C compiler; a feature-test
-// macro must precede every include, so it sits ahead of the suite's header
-#ifndef _POSIX_C_SOURCE
-    #define _POSIX_C_SOURCE 200809L
-#endif  // _POSIX_C_SOURCE
-
 #include "./smtp_tests.h"  // the suite
 // std
 #include <stdbool.h>  // bool
@@ -351,11 +345,11 @@ d_tests_smtp_loopback(
     struct dj_test_suite* _suite
 )
 {
-    const char* const            TEST    = "loopback (plaintext)";
+    const char* const            TEST     = "loopback (plaintext)";
     struct dj_tests_smtp_server   server  = { .implicit = NULL };
     struct dj_smtp_client_options options = { .host = NULL };
     struct dj_smtp_client         client  = { .utf8 = false };
-    dj_thread_t                  thread;
+    dj_thread_t                  thread   = {0};
 
     if (!d_tcp_available())
     {
@@ -473,8 +467,8 @@ d_tests_smtp_tls_round(
 {
     const bool                   implicit = (_security ==
                                              D_SMTP_SECURITY_TLS);
-    struct dj_smtp_client_options options  = { .host = NULL };
-    dj_thread_t                  thread;
+    struct dj_smtp_client_options options = { .host = NULL };
+    dj_thread_t                  thread   = {0};
 
     memset(&_server->inbox,
            0,
@@ -985,7 +979,7 @@ d_tests_smtp_policy_round(
     struct dj_tests_smtp_server   server  = { .implicit = NULL };
     struct dj_smtp_client_options options = { .host = NULL };
     struct dj_smtp_client         client  = { .utf8 = false };
-    dj_thread_t                  thread;
+    dj_thread_t                  thread   = {0};
 
     d_smtp_server_config_init(&server.config);
     server.config.allow_insecure_auth = true;
@@ -1034,7 +1028,7 @@ d_tests_smtp_refused_greeting(
     struct dj_tests_smtp_server   server  = { .implicit = NULL };
     struct dj_smtp_client_options options = { .host = NULL };
     struct dj_smtp_client         client  = { .utf8 = false };
-    dj_thread_t                  thread;
+    dj_thread_t                  thread   = {0};
 
     d_smtp_server_config_init(&server.config);
     server.refusal = "554 5.3.2 Not now\r\n";
@@ -1220,7 +1214,7 @@ d_tests_smtp_insecure_round(
     struct dj_tests_smtp_server   server  = { .implicit = NULL };
     struct dj_smtp_client_options options = { .host = NULL };
     struct dj_smtp_client         client  = { .utf8 = false };
-    dj_thread_t                  thread;
+    dj_thread_t                  thread   = {0};
 
     d_smtp_server_config_init(&server.config);
     server.config.allow_insecure_auth = true;
@@ -1544,7 +1538,7 @@ d_tests_smtp_identity_said(void)
     struct dj_tests_smtp_server   server  = { .implicit = NULL };
     struct dj_smtp_client_options options = { .host = NULL };
     struct dj_smtp_client         client  = { .utf8 = false };
-    dj_thread_t                  thread;
+    dj_thread_t                  thread   = {0};
 
     d_tests_smtp_fqdn(fqdn,
                       sizeof(fqdn));

@@ -77,11 +77,11 @@ NS_INTERNAL
                         'b');
         }
 
-        char      length[32];
-        const int digits = std::sprintf(length,
-                                        "%lu",
-                                        static_cast<unsigned long>(
-                                            body.size()));
+        char      length[32] = {};
+        const int digits     = std::sprintf(length,
+                                            "%lu",
+                                            static_cast<unsigned long>(
+                                                body.size()));
 
         return "HTTP/1.1 " + status + "\r\n"                          +
                "Content-Type: text/plain\r\n" + extra                 +
@@ -132,7 +132,7 @@ NS_INTERNAL
             }
 
             std::string head;
-            char        chunk[512];
+            char        chunk[512] = {};
 
             // the request's head, up to its blank line
             while (head.find("\r\n\r\n") == std::string::npos)
@@ -208,12 +208,12 @@ NS_INTERNAL
         const char*        _path
     )
     {
-        char      port[16];
-        const int digits = std::sprintf(port,
-                                        "%u",
-                                        static_cast<unsigned int>(
-                                            _server.acceptor
-                                                .local_endpoint().port));
+        char      port[16] = {};
+        const int digits   = std::sprintf(port,
+                                          "%u",
+                                          static_cast<unsigned int>(
+                                              _server.acceptor
+                                                  .local_endpoint().port));
 
         return "http://127.0.0.1:" +
                std::string(port,

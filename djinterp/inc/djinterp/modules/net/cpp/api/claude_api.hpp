@@ -1015,10 +1015,10 @@ public:
         int _limit = 20
     ) const
     {
-        char        digits[24];
-        const int   length = std::sprintf(digits,
-                                          "%d",
-                                          _limit);
+        char        digits[24] = {};
+        const int   length     = std::sprintf(digits,
+                                              "%d",
+                                              _limit);
         const std::string url =
             batches_url() + "?limit=" +
             std::string(digits,
@@ -1111,7 +1111,7 @@ public:
             }
 
             // the polling interval, slept through dmutex.h at every level
-            struct timespec span;
+            struct timespec span = {};
 
             span.tv_sec  = static_cast<time_t>(_config.interval_ms / 1000L);
             span.tv_nsec = (_config.interval_ms % 1000L) * 1000000L;

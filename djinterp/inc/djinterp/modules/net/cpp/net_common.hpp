@@ -814,7 +814,7 @@ public:
     // swap - exchanges the connections and the errors
     void swap(
         open_result& _other
-    )
+    ) D_NOEXCEPT
     {
         connection* const      conn   = m_conn;
         const io_error::value  failed = error;
@@ -1113,7 +1113,7 @@ NS_INTERNAL
                                   bool>::value &&
               std::is_void<decltype(static_cast<void>(
                                std::declval<Candidate&>().close()))>::value )> m_check(
-            int
+            int _overload
         );
 
         template<typename Candidate>

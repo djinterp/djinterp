@@ -830,8 +830,8 @@ static
 dj_ssh_socket
 d_tests_ssh_toy_socket_open(void)
 {
-    WSADATA data;
-    SOCKET  made;
+    WSADATA data = {0};
+    SOCKET  made = {0};
 
     // Winsock 2.2, before the first socket
     if (!d_tests_ssh_toy_winsock_started)

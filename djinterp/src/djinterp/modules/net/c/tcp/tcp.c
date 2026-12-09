@@ -14,20 +14,6 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
 *                                                            revised: 2026.12.04
 *******************************************************************************/
-// enable POSIX.1-2008 (getaddrinfo, poll, inet_ntop, gethostname) under a
-// strict C compiler, and Windows Vista's API (WSAPoll, InitOnceExecuteOnce)
-// under Winsock; a feature-test macro must precede every include, so these
-// sit ahead of the corresponding header
-#if defined(_WIN32) || defined(_WIN64)
-    #ifndef _WIN32_WINNT
-        #define _WIN32_WINNT 0x0600
-    #endif  // _WIN32_WINNT
-#else
-    #ifndef _POSIX_C_SOURCE
-        #define _POSIX_C_SOURCE 200809L
-    #endif  // _POSIX_C_SOURCE
-#endif
-
 #include "../../../../../../inc/djinterp/modules/net/c/tcp/tcp.h"  // corresponding header
 // std
 #include <errno.h>   // errno, EINTR, EAGAIN, and the codes mapped below
@@ -1048,7 +1034,7 @@ d_tcp_winsock_start(
     PVOID*     _context
 )
 {
-    WSADATA data;
+    WSADATA data = {0};
 
     (void)_once;
     (void)_parameter;
@@ -1391,8 +1377,8 @@ d_tcp_os_await_connect(
         .tv_sec  = (long)(_wait_ms / 1000),
         .tv_usec = (long)((_wait_ms % 1000) * 1000)
     };
-    fd_set         writable;
-    fd_set         failed;
+    fd_set         writable = {0};
+    fd_set         failed   = {0};
 
     FD_ZERO(&writable);
     FD_ZERO(&failed);

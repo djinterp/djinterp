@@ -12,13 +12,6 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
 *                                                            revised: 2026.12.04
 *******************************************************************************/
-// POSIX.1-2008 for dmutex.h's threads under a strict C compiler; the
-// feature-test macro must precede every include, so it sits ahead of the
-// suite's header
-#ifndef _POSIX_C_SOURCE
-    #define _POSIX_C_SOURCE 200809L
-#endif  // _POSIX_C_SOURCE
-
 #include "./lmtp_tests.h"  // the suite
 // std
 #include <stdbool.h>  // bool
@@ -270,15 +263,15 @@ d_tests_lmtp_loopback_tcp(
 )
 {
     const char* const               TEST        = "LMTP loopback (TCP)";
-    struct dj_tests_lmtp_server     server;
+    struct dj_tests_lmtp_server     server      = {0};
     struct dj_net_endpoint          endpoint    = { .port = 0 };
-    struct dj_smtp_client_options   options;
-    struct dj_lmtp_client           client;
+    struct dj_smtp_client_options   options     = {0};
+    struct dj_lmtp_client           client      = {0};
     struct dj_smtp_recipient_status rcpt[4]     = { { .code = 0u } };
     struct dj_smtp_recipient_status delivery[4] = { { .code = 0u } };
     struct dj_smtp_send_report      report      = { .recipients = rcpt,
                                                    .deliveries = delivery };
-    dj_thread_t                     thread;
+    dj_thread_t                     thread      = {0};
 
     if (!d_tcp_available())
     {
@@ -371,16 +364,16 @@ d_tests_lmtp_loopback_unix(
 {
 #if (D_ENV_TCP_HAS_UNIX == 1)
     const char* const               TEST        = "LMTP loopback (unix)";
-    struct dj_tests_lmtp_server     server;
+    struct dj_tests_lmtp_server     server      = {0};
     struct dj_net_endpoint          endpoint    = { .port = 0 };
-    struct dj_smtp_client_options   options;
-    struct dj_lmtp_client           client;
+    struct dj_smtp_client_options   options     = {0};
+    struct dj_lmtp_client           client      = {0};
     struct dj_smtp_recipient_status rcpt[4]     = { { .code = 0u } };
     struct dj_smtp_recipient_status delivery[4] = { { .code = 0u } };
     struct dj_smtp_send_report      report      = { .recipients = rcpt,
                                                    .deliveries = delivery };
-    char                            path[128]   = { 0 };
-    dj_thread_t                     thread;
+    char                            path[128] = { 0 };
+    dj_thread_t                     thread    = {0};
 
     if ( (!d_tcp_available()) ||
          (!d_tests_lmtp_socket_path(path,
@@ -476,11 +469,11 @@ d_tests_lmtp_loopback_smtp_server(
 )
 {
     const char* const             TEST     = "LMTP client, SMTP server";
-    struct dj_tests_lmtp_server   server;
+    struct dj_tests_lmtp_server   server   = {0};
     struct dj_net_endpoint        endpoint = { .port = 0 };
-    struct dj_smtp_client_options options;
-    struct dj_lmtp_client         client;
-    dj_thread_t                   thread;
+    struct dj_smtp_client_options options  = {0};
+    struct dj_lmtp_client         client   = {0};
+    dj_thread_t                   thread   = {0};
 
     if (!d_tcp_available())
     {

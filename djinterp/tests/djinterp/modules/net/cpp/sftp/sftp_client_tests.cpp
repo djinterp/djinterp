@@ -77,7 +77,7 @@ spawn(
     child& _child
 )
 {
-    int pair[2];
+    int pair[2] = {};
     if (::socketpair(AF_UNIX,
                      SOCK_STREAM,
                      0,
@@ -133,23 +133,30 @@ public:
     explicit
     failing(
         net::io_error::value _error
-    ) : m_error(_error), m_closes(0)
+    )
+        : m_error(_error),
+          m_closes(0)
     {}
 
     net::io_result read(
-        void*,
-        std::size_t
+        void*       _buffer,
+        std::size_t _capacity
     ) D_OVERRIDE
     {
+        (void)_buffer;
+        (void)_capacity;
+
         return net::io_result(0u,
                               m_error);
     }
 
     net::io_result write(
-        const void*,
+        const void* _data,
         std::size_t _size
     ) D_OVERRIDE
     {
+        (void)_data;
+
         return net::io_result(_size,
                               net::io_error::none);
     }
@@ -162,6 +169,8 @@ public:
     void close() D_OVERRIDE
     {
         m_closes++;
+
+        return;
     }
 
     int closes() const
@@ -222,7 +231,9 @@ struct compare
     compare(
         const std::string& _expected
     )
-        : expected(&_expected), at(0u), same(true)
+        : expected(&_expected),
+          at(0u),
+          same(true)
     {}
 
     sftp::error::value operator()(
@@ -252,7 +263,9 @@ struct finder
     finder(
         const char* _wanted
     )
-        : wanted(_wanted), found(false), entries(0)
+        : wanted(_wanted),
+          found(false),
+          entries(0)
     {}
 
     sftp::error::value operator()(
@@ -336,8 +349,8 @@ t_session(
                      NULL,
                      h) ==
         sftp::error::none);
-    char        buffer[32];
-    std::size_t got = 0u;
+    char        buffer[32] = {};
+    std::size_t got        = 0u;
     D_TESTS_SFTP_CLIENT_CHECK( (_c.read(h,
                                         7u,
                                         buffer,
@@ -509,7 +522,7 @@ tests_sftp_client_server(void)
     char        pattern[] = "/tmp/sftp_cpp_XXXXXX";
     const char* made      = ::mkdtemp(pattern);
     D_TESTS_SFTP_CLIENT_CHECK(made != NULL);
-    char              resolved[4096];
+    char              resolved[4096] = {};
     const std::string dir =
         (made && ::realpath(made,
                             resolved)) ? resolved : "";

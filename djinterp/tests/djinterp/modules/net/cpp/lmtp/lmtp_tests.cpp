@@ -726,7 +726,7 @@ tests_lmtp_held()
                                          smtp::server_handler());
     const smtp::port_result  bound = smtp_server.listen("127.0.0.1",
                                                         0u);
-    dj_thread_t               thread;
+    dj_thread_t               thread = dj_thread_t();
     const bool               looping = ( (bound.has_value()) &&
                                          (::d_thread_create(
                                               &thread,

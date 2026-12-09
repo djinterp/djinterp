@@ -82,7 +82,9 @@ struct tally
     std::size_t   size;
     unsigned long sum;
 
-    tally() : size(0u), sum(0u)
+    tally()
+        : size(0u),
+          sum(0u)
     {}
 
     ftp::error::value operator()(
@@ -105,10 +107,13 @@ struct tally
 struct refuser
 {
     ftp::error::value operator()(
-        const char*,
-        std::size_t
+        const char* _data,
+        std::size_t _size
     ) const
     {
+        (void)_data;
+        (void)_size;
+
         return ftp::error::local_error;
     }
 };
@@ -139,7 +144,7 @@ start(
     struct dj_tests_ftps_server& _server
 )
 {
-    struct dj_tests_ftps_server_config config;
+    struct dj_tests_ftps_server_config config = {};
     std::memset(&config,
                 0,
                 sizeof config);
@@ -157,7 +162,7 @@ static
 bool
 tests_ftp_client_plain(void)
 {
-    struct dj_tests_ftps_server s;
+    struct dj_tests_ftps_server s = {};
     D_TESTS_FTP_CLIENT_CHECK(start(s));
     {
         ftp::client c(login_options());
@@ -253,16 +258,16 @@ tests_ftp_client_secure(void)
         .protection(ftp::protection::private_)
         .require_security(true);
 
-    dj_tls_config config;
+    dj_tls_config config = dj_tls_config();
     ftps::client::tls_config(o,
                              config);
-    dj_tls_context context;
+    dj_tls_context context = dj_tls_context();
     D_TESTS_FTP_CLIENT_CHECK(d_tls_context_init(&context,
                                                 &TOY,
                                                 &config) ==
                              D_TLS_OK);
 
-    struct dj_tests_ftps_server s;
+    struct dj_tests_ftps_server s = {};
     D_TESTS_FTP_CLIENT_CHECK(start(s));
     {
         ftps::client c(o,
@@ -300,7 +305,7 @@ tests_ftp_client_active(void)
     ftp::options o = login_options();
     o.data_mode(ftp::data_mode::active_auto);
 
-    struct dj_tests_ftps_server s;
+    struct dj_tests_ftps_server s = {};
     D_TESTS_FTP_CLIENT_CHECK(start(s));
     {
         ftp::client c(o);
@@ -356,7 +361,7 @@ tests_ftp_client_errors(void)
         D_TESTS_FTP_CLIENT_CHECK(seen == 1);
     }
 
-    struct dj_tests_ftps_server s;
+    struct dj_tests_ftps_server s = {};
     D_TESTS_FTP_CLIENT_CHECK(start(s));
     {
         ftp::options o = login_options();
@@ -421,7 +426,7 @@ tests_ftp_client_lambdas(void)
     static_assert(std::is_enum<ftp::error::value>::value,
                   "an error is a plain enumeration scoped in a struct");
 
-    struct dj_tests_ftps_server s;
+    struct dj_tests_ftps_server s = {};
     D_TESTS_FTP_CLIENT_CHECK(start(s));
     {
         ftp::client c(login_options());

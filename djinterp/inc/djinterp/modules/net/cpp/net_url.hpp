@@ -308,7 +308,7 @@ NS_INTERNAL
         std::size_t length = 0u;
 
         // most URLs fit here, costing one copy and no second call
-        char local[256];
+        char local[256] = {};
 
         dj_net_url_error found = _produce(local,
                                           sizeof(local),
@@ -549,7 +549,7 @@ public:
      */
     void swap(
         url& _other
-    )
+    ) D_NOEXCEPT
     {
         const char* const mine   = m_text.data();
         const char* const theirs = _other.m_text.data();

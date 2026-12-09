@@ -15,13 +15,6 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
 *                                                            revised: 2026.12.04
 *******************************************************************************/
-// enable POSIX.1-2008 (pthreads, socketpair) under a strict C compiler; a
-// feature-test macro must precede every include, so it sits ahead of the
-// suite's header
-#ifndef _POSIX_C_SOURCE
-    #define _POSIX_C_SOURCE 200809L
-#endif  // _POSIX_C_SOURCE
-
 #include "./starttls_tests.h"  // the suite
 // std
 #include <ctype.h>   // tolower
@@ -473,7 +466,7 @@ d_tests_starttls_meet(
 )
 {
     int       sockets[2] = { -1, -1 };
-    pthread_t thread;
+    pthread_t thread     = {0};
 
     _client->upgrade = D_TESTS_STARTTLS_UNREACHED;
     _client->reply   = D_TESTS_STARTTLS_UNREACHED;
@@ -1071,7 +1064,7 @@ d_tests_starttls_attack(
 {
     const char* const attack     = "STARTTLS\r\nMAIL FROM:<evil>\r\n";
     int               sockets[2] = { -1, -1 };
-    pthread_t         thread;
+    pthread_t         thread     = {0};
     bool              played     = false;
 
     if (!d_tests_starttls_socket_pair(sockets))

@@ -206,12 +206,12 @@ d_fuzz_http1_check(
 )
 {
     struct dj_http1_field   items[16];  // filled before it is read
-    struct dj_http1_request out = { .fields = { items,
+    struct dj_http1_request out   = { .fields = { items,
                                                   16u,
                                                   0u } };
     struct dj_http1_parser parser = { .line = 0u };
-    size_t                whole  = 0u;
-    size_t                fed    = 0u;
+    size_t                whole   = 0u;
+    size_t                fed     = 0u;
 
     d_fuzz_http1_parser(_setup,
                         &parser);

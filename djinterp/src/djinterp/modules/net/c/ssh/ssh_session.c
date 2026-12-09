@@ -493,7 +493,7 @@ d_ssh_internal_scan_host(
     // filled before it is read, so left uninitialized (#111)
     // filled before it is read, so left uninitialized (#111)
     char                       name[D_SSH_INTERNAL_HOST_MAX];
-    struct dj_ssh_internal_scan scan;
+    struct dj_ssh_internal_scan scan = {0};
     enum dj_ssh_error           status =
         d_ssh_internal_host_string(_session->host,
                                    _session->port,
@@ -856,7 +856,7 @@ d_ssh_internal_verify(
     const char**          _detail
 )
 {
-    char                  types[D_SSH_INTERNAL_TYPES_MAX];  // filled, then read
+    char                  types[D_SSH_INTERNAL_TYPES_MAX];  // filled before it is read
     enum dj_ssh_host_match match = D_SSH_HOST_UNKNOWN;
 
     *_detail = NULL;

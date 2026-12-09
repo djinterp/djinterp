@@ -799,6 +799,16 @@ fs_main(
                 struct dj_tests_sftp_file* to   = fs_find(f,
                                                           s2,
                                                           l2);
+
+                // a rename over another file replaces it
+                if ( (from)       &&
+                     (to)         &&
+                     (to != from) )
+                {
+                    free(to->data);
+                    to->used = 0;
+                }
+
                 if (!from)
                 {
                     fs_status(f,
@@ -810,13 +820,6 @@ fs_main(
                 }
                 else
                 {
-                    if ( (to)         &&
-                         (to != from) )
-                    {
-                        free(to->data);
-                        to->used = 0;
-                    }
-
                     memset(from->name,
                            0,
                            128);
@@ -1970,10 +1973,10 @@ fake_transfer_round(
     uint32_t _short_read
 )
 {
-    struct dj_sftp_attributes   a   = { 0 };
-    struct dj_tests_sftp_source s   = { g_blob, sizeof g_blob, 0, 0 };
+    struct dj_sftp_attributes   a  = { 0 };
+    struct dj_tests_sftp_source s  = { g_blob, sizeof g_blob, 0, 0 };
     char                       path[64];  // filled before it is read
-    struct dj_sftp_handle       h   = { 0 };
+    struct dj_sftp_handle       h  = { 0 };
     size_t                     got = 0;
     unsigned char              small[100];  // filled before it is read
     if (!fake_start(3,
@@ -2741,16 +2744,16 @@ t_real(void)
         return;
     }
 
-    static struct dj_ssh_session s     = { 0 };
-    struct dj_ssh_options        o     = d_ssh_options_default();
-    struct dj_ssh_credentials    c     = d_ssh_credentials_default();
+    static struct dj_ssh_session s    = { 0 };
+    struct dj_ssh_options        o    = d_ssh_options_default();
+    struct dj_ssh_credentials    c    = d_ssh_credentials_default();
     struct sockaddr_in          addr  = { 0 };
     char                        base[256];  // filled before it is read
     char                        p1[300];  // filled before it is read
     char                        p2[300];  // filled before it is read
     char                        link[300];  // filled before it is read
     char                        out[512];  // filled before it is read
-    struct dj_sftp_attributes    a     = { 0 };
+    struct dj_sftp_attributes    a    = { 0 };
     int                         found = 0;
     int                         fd    = socket(AF_INET,
                                                SOCK_STREAM,
@@ -2931,7 +2934,7 @@ t_real(void)
                                           &a) ==
                        D_SFTP_ERROR_NO_SUCH_FILE);
     {
-        struct dj_sftp_handle h   = { 0 };
+        struct dj_sftp_handle h  = { 0 };
         size_t               got = 0;
         unsigned char        b[64];  // filled before it is read
         D_TESTS_SFTP_CHECK(

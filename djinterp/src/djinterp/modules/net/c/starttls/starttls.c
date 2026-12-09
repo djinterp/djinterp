@@ -1251,7 +1251,7 @@ d_starttls_send_linef(
         return ready;
     }
 
-    char    stack[D_INTERNAL_STARTTLS_LINE_STACK];  // filled before read
+    char    stack[D_INTERNAL_STARTTLS_LINE_STACK];  // filled before it is read
     va_list arguments;  // va_start() sets it
     va_list again;
 

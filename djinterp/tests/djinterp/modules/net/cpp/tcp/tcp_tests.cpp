@@ -118,7 +118,7 @@ NS_INTERNAL
         long _milliseconds
     )
     {
-        struct timespec span;
+        struct timespec span = {};
 
         span.tv_sec  = _milliseconds / 1000;
         span.tv_nsec = (_milliseconds % 1000) * 1000000L;
@@ -449,10 +449,10 @@ tests_tcp_streams()
 
     internal::writer work   = { pair.client.get(),
                                 &sent };
-    dj_thread_t       thread;
-    const bool       began  = (::d_thread_create(&thread,
-                                                 &internal::writer_main,
-                                                 &work) == 0);
+    dj_thread_t       thread = dj_thread_t();
+    const bool       began   = (::d_thread_create(&thread,
+                                                  &internal::writer_main,
+                                                  &work) == 0);
     const bool       bulk   = ( (began)               &&
                                 (net::read_exactly(*pair.server.get(),
                                                    internal::bytes_of(arrived),
@@ -661,8 +661,8 @@ tests_tcp_accept_wake()
     internal::waiter  work   = { &acceptor,
                                  net::io_error::unknown };
     net::open_result  late;
-    dj_thread_t        thread;
-    bool              result = true;
+    dj_thread_t        thread = dj_thread_t();
+    bool              result  = true;
 
     const bool bound = (acceptor.bind(internal::loopback()) ==
                         net::io_error::none);
@@ -701,7 +701,7 @@ tests_tcp_unix
 bool
 tests_tcp_unix()
 {
-    char                pid[32];
+    char                pid[32] = {};
     const int           written = std::sprintf(pid,
                                                "%ld",
                                                static_cast<long>(::getpid()));
@@ -709,8 +709,8 @@ tests_tcp_unix()
                                 std::string(pid,
                                             static_cast<std::size_t>(written)) +
                                 ".sock";
-    const net::endpoint where = net::endpoint::local(path);
-    struct stat         status;
+    const net::endpoint where  = net::endpoint::local(path);
+    struct stat         status = {};
     net::tcp_acceptor   acceptor;
     net::tcp_connector  connector;
     bool                result = true;

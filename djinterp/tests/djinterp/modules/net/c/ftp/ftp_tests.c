@@ -14,12 +14,6 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
 *                                                            revised: 2026.12.04
 *******************************************************************************/
-// enable POSIX.1-2008 (clock_gettime, CLOCK_MONOTONIC) under a strict C
-// compiler; a feature-test macro must precede every include
-#ifndef _POSIX_C_SOURCE
-    #define _POSIX_C_SOURCE 200809L
-#endif  // _POSIX_C_SOURCE
-
 #include "./ftp_tests.h"  // the suite
 // std
 #include <stdbool.h>  // bool, true, false
@@ -160,8 +154,8 @@ void
 t_replies(void)
 {
     char                      st[256];  // filled before it is read
-    struct dj_ftp_reply_parser p = { 0 };
-    struct dj_ftp_reply        r = { 0 };
+    struct dj_ftp_reply_parser p   = { 0 };
+    struct dj_ftp_reply        r   = { 0 };
     size_t                    used = 0;
     d_ftp_reply_parser_init(&p,
                             st,
@@ -1813,7 +1807,7 @@ t_adapter_plain_2(void)
                                              D_NET_ERROR_CONNECTION_ABORTED };
     struct dj_ftp_connection*      k      = &g_cl.control;
     char                          buf[64];  // filled before it is read
-    size_t                        n = 99;
+    size_t                        n       = 99;
 
     // reads: the bytes, the end of the stream, a failure with its error kept
     d_tests_ftp_fake_on(k,

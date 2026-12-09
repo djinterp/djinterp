@@ -141,9 +141,9 @@ d_tests_curl_get(
     struct dj_tests_curl_take* _take
 )
 {
-    struct dj_curl_request request;
-    struct dj_curl_options options;
-    struct dj_curl_sink    sink;
+    struct dj_curl_request request = {0};
+    struct dj_curl_options options = {0};
+    struct dj_curl_sink    sink    = {0};
 
     memset(&request,
            0,
@@ -240,7 +240,7 @@ d_tests_curl_options_default(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_curl_options options;
+    struct dj_curl_options options = {0};
 
     memset(&options,
            0xA5,
@@ -265,11 +265,11 @@ d_tests_curl_version_refused(
     struct dj_test_suite* _suite
 )
 {
-    const char* const     TEST    = "d_curl_perform";
-    struct dj_curl_request request;
-    struct dj_curl_options options;
-    struct dj_curl_result  result;
-    bool                  passed  = true;
+    const char* const     TEST     = "d_curl_perform";
+    struct dj_curl_request request = {0};
+    struct dj_curl_options options = {0};
+    struct dj_curl_result  result  = {0};
+    bool                  passed   = true;
 
     memset(&request,
            0,
@@ -316,9 +316,9 @@ d_tests_curl_without_http2(
     struct dj_test_suite* _suite
 )
 {
-    const char* const        TEST = "d_curl_perform";
-    struct dj_curl_result     result;
-    struct dj_tests_curl_take take;
+    const char* const        TEST    = "d_curl_perform";
+    struct dj_curl_result     result = {0};
+    struct dj_tests_curl_take take   = {0};
 
     // a libcurl that speaks HTTP/2: the other tests' case
     if (d_curl_supports(D_CURL_FEATURE_HTTP2))
@@ -365,10 +365,10 @@ d_tests_curl_prior_knowledge(
     struct dj_test_suite* _suite
 )
 {
-    const char* const         TEST = "HTTP_2_PRIOR_KNOWLEDGE";
-    struct dj_tests_curl_peer peer;
-    struct dj_curl_result     result;
-    struct dj_tests_curl_take take;
+    const char* const         TEST   = "HTTP_2_PRIOR_KNOWLEDGE";
+    struct dj_tests_curl_peer peer   = {0};
+    struct dj_curl_result     result = {0};
+    struct dj_tests_curl_take take   = {0};
     bool                      passed = true;
 
     // where libcurl can't speak HTTP/2
@@ -427,10 +427,10 @@ d_tests_curl_upgrade(
     struct dj_test_suite* _suite
 )
 {
-    const char* const         TEST = "HTTP_2, upgraded";
-    struct dj_tests_curl_peer peer;
-    struct dj_curl_result     result;
-    struct dj_tests_curl_take take;
+    const char* const         TEST   = "HTTP_2, upgraded";
+    struct dj_tests_curl_peer peer   = {0};
+    struct dj_curl_result     result = {0};
+    struct dj_tests_curl_take take   = {0};
     bool                      passed = true;
 
     // where libcurl can't speak HTTP/2
@@ -484,10 +484,10 @@ d_tests_curl_upgrade_declined(
     struct dj_test_suite* _suite
 )
 {
-    const char* const         TEST = "HTTP_2, declined";
-    struct dj_tests_curl_peer peer;
-    struct dj_curl_result     result;
-    struct dj_tests_curl_take take;
+    const char* const         TEST   = "HTTP_2, declined";
+    struct dj_tests_curl_peer peer   = {0};
+    struct dj_curl_result     result = {0};
+    struct dj_tests_curl_take take   = {0};
     bool                      passed = true;
 
     // where libcurl can't speak HTTP/2
@@ -536,10 +536,10 @@ d_tests_curl_http1_only(
     struct dj_test_suite* _suite
 )
 {
-    const char* const         TEST = "HTTP_1_1";
-    struct dj_tests_curl_peer peer;
-    struct dj_curl_result     result;
-    struct dj_tests_curl_take take;
+    const char* const         TEST   = "HTTP_1_1";
+    struct dj_tests_curl_peer peer   = {0};
+    struct dj_curl_result     result = {0};
+    struct dj_tests_curl_take take   = {0};
     bool                      passed = true;
 
     // without libcurl there is no transfer to look at
@@ -591,10 +591,10 @@ d_tests_curl_http1_0(
     struct dj_test_suite* _suite
 )
 {
-    const char* const         TEST = "HTTP_1_0";
-    struct dj_tests_curl_peer peer;
-    struct dj_curl_result     result;
-    struct dj_tests_curl_take take;
+    const char* const         TEST   = "HTTP_1_0";
+    struct dj_tests_curl_peer peer   = {0};
+    struct dj_curl_result     result = {0};
+    struct dj_tests_curl_take take   = {0};
     bool                      passed = true;
 
     // without libcurl there is no transfer to look at
@@ -643,10 +643,10 @@ d_tests_curl_tls_only_in_clear(
     struct dj_test_suite* _suite
 )
 {
-    const char* const         TEST = "HTTP_2_TLS, in the clear";
-    struct dj_tests_curl_peer peer;
-    struct dj_curl_result     result;
-    struct dj_tests_curl_take take;
+    const char* const         TEST   = "HTTP_2_TLS, in the clear";
+    struct dj_tests_curl_peer peer   = {0};
+    struct dj_curl_result     result = {0};
+    struct dj_tests_curl_take take   = {0};
     bool                      passed = true;
 
     // where libcurl can't speak HTTP/2
@@ -692,10 +692,10 @@ d_tests_curl_default_in_clear(
     struct dj_test_suite* _suite
 )
 {
-    const char* const         TEST = "DEFAULT, in the clear";
-    struct dj_tests_curl_peer peer;
-    struct dj_curl_result     result;
-    struct dj_tests_curl_take take;
+    const char* const         TEST   = "DEFAULT, in the clear";
+    struct dj_tests_curl_peer peer   = {0};
+    struct dj_curl_result     result = {0};
+    struct dj_tests_curl_take take   = {0};
     bool                      passed = true;
 
     // without libcurl there is no transfer to look at
@@ -744,10 +744,10 @@ d_tests_curl_prior_knowledge_refused(
     struct dj_test_suite* _suite
 )
 {
-    const char* const         TEST = "HTTP_2_PRIOR_KNOWLEDGE, refused";
-    struct dj_tests_curl_peer peer;
-    struct dj_curl_result     result;
-    struct dj_tests_curl_take take;
+    const char* const         TEST   = "HTTP_2_PRIOR_KNOWLEDGE, refused";
+    struct dj_tests_curl_peer peer   = {0};
+    struct dj_curl_result     result = {0};
+    struct dj_tests_curl_take take   = {0};
     bool                      passed = true;
 
     // where libcurl can't speak HTTP/2
@@ -796,11 +796,11 @@ d_tests_curl_without_http3(
     struct dj_test_suite* _suite
 )
 {
-    const char* const        TEST = "d_curl_perform";
-    const char* const        URL  = "https://127.0.0.1:9/hello";
-    struct dj_curl_result     result;
-    struct dj_tests_curl_take take;
-    bool                     passed = true;
+    const char* const        TEST    = "d_curl_perform";
+    const char* const        URL     = "https://127.0.0.1:9/hello";
+    struct dj_curl_result     result = {0};
+    struct dj_tests_curl_take take   = {0};
+    bool                     passed  = true;
 
     // a libcurl that speaks HTTP/3: the other test's case
     if (d_curl_supports(D_CURL_FEATURE_HTTP3))
@@ -855,14 +855,14 @@ d_tests_curl_http3_server(
     struct dj_test_suite* _suite
 )
 {
-    const char* const        TEST = "HTTP_3, to a named server";
-    char                     url[512];
-    char                     verify[8];
-    struct dj_curl_request    request;
-    struct dj_curl_options    options;
-    struct dj_curl_result     only;
-    struct dj_curl_result     either;
-    bool                     passed = true;
+    const char* const        TEST      = "HTTP_3, to a named server";
+    char                     url[512]  = {0};
+    char                     verify[8] = {0};
+    struct dj_curl_request    request  = {0};
+    struct dj_curl_options    options  = {0};
+    struct dj_curl_result     only     = {0};
+    struct dj_curl_result     either   = {0};
+    bool                     passed    = true;
 
     // a libcurl with HTTP/3, and a server to ask
     if (!d_curl_supports(D_CURL_FEATURE_HTTP3))
@@ -936,10 +936,10 @@ d_tests_curl_http3_in_clear(
     struct dj_test_suite* _suite
 )
 {
-    const char* const         TEST = "HTTP_3, in the clear";
-    struct dj_tests_curl_peer peer;
-    struct dj_curl_result     result;
-    struct dj_tests_curl_take take;
+    const char* const         TEST   = "HTTP_3, in the clear";
+    struct dj_tests_curl_peer peer   = {0};
+    struct dj_curl_result     result = {0};
+    struct dj_tests_curl_take take   = {0};
     bool                      passed = true;
 
     // where libcurl can't speak HTTP/3

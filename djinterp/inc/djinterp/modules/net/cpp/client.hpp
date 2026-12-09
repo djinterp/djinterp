@@ -219,7 +219,7 @@ NS_INTERNAL
         long _milliseconds
     )
     {
-        struct timespec span;
+        struct timespec span = {};
 
         span.tv_sec  = static_cast<time_t>(_milliseconds / 1000L);
         span.tv_nsec = (_milliseconds % 1000L) * 1000000L;

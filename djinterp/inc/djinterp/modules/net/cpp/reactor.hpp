@@ -342,7 +342,7 @@ public:
         }
 
         // register the wake eventfd directly (kept out of the entry map)
-        struct epoll_event ev;
+        struct epoll_event ev = {};
 
         std::memset(&ev,
                     0,
@@ -408,7 +408,7 @@ public:
             return io_error::invalid_argument;
         }
 
-        struct epoll_event ev;
+        struct epoll_event ev = {};
 
         std::memset(&ev,
                     0,
@@ -456,7 +456,7 @@ public:
             return io_error::none;
         }
 
-        struct epoll_event ev;
+        struct epoll_event ev = {};
 
         std::memset(&ev,
                     0,
@@ -611,8 +611,7 @@ private:
             : cb(),
               interest(event_mask::none),
               dead(false)
-        {
-        }
+        {}
     };
 
     // stopping, set_flags

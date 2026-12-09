@@ -11,12 +11,6 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
 *                                                            revised: 2026.12.04
 *******************************************************************************/
-// enable POSIX.1-2008 (alarm) under a strict C compiler; a feature-test
-// macro must precede every include, so it sits ahead of the suite's header
-#ifndef _POSIX_C_SOURCE
-    #define _POSIX_C_SOURCE 200809L
-#endif  // _POSIX_C_SOURCE
-
 #include "./starttls_tests.h"  // the suite
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 // posix

@@ -542,7 +542,7 @@ d_imap_internal_utf8_next(
     const size_t                           rows =
         D_ARRAY_STATIC_SIZE(d_imap_internal_utf8_rows);
     const struct dj_imap_internal_utf8_row* row  = NULL;
-    uint32_t                               value;
+    uint32_t                               value = 0;
 
     // US-ASCII stands for itself
     if (_data[0] < 0x80)
@@ -606,10 +606,10 @@ d_imap_internal_utf8_is_valid(
 
     while (position < _text.length)
     {
-        uint32_t code_point;
-        size_t   used = d_imap_internal_utf8_next(data + position,
-                                                  _text.length - position,
-                                                  &code_point);
+        uint32_t code_point = 0;
+        size_t   used       = d_imap_internal_utf8_next(data + position,
+                                                        _text.length - position,
+                                                        &code_point);
 
         if (used == 0)
         {
@@ -635,7 +635,7 @@ d_imap_internal_writer_utf8(
 )
 {
     char   octets[4];  // filled before it is read
-    size_t count;
+    size_t count = 0;
 
     if (_code_point < 0x80u)
     {
@@ -1034,7 +1034,7 @@ d_imap_command_from_name(
     struct dj_pack_text _name
 )
 {
-    size_t index;
+    size_t index = 0;
 
     if (!d_imap_internal_text_is_valid(_name))
     {
@@ -1162,8 +1162,8 @@ d_imap_tagger_next(
     struct dj_imap_tag*    _tag
 )
 {
-    uint32_t counter;
-    size_t   used;
+    uint32_t counter = 0;
+    size_t   used    = 0;
 
     if ( (!_tagger) ||
          (!_tag) ||
@@ -1330,7 +1330,7 @@ d_imap_auth_from_name(
     enum dj_imap_auth_mechanism* _mechanism
 )
 {
-    size_t index;
+    size_t index = 0;
 
     if ( (!_mechanism) ||
          (!d_imap_internal_text_is_valid(_name)) )
@@ -1433,7 +1433,7 @@ d_imap_capability_from_name(
     enum dj_imap_capability* _capability
 )
 {
-    size_t index;
+    size_t index = 0;
 
     if ( (!_capability) ||
          (!d_imap_internal_text_is_valid(_name)) )
@@ -1690,9 +1690,9 @@ d_imap_auth_select(
     enum dj_imap_auth_mechanism*  _mechanism
 )
 {
-    uint32_t candidates;
-    uint32_t needs_tls;
-    bool     blocked = false;
+    uint32_t candidates = 0;
+    uint32_t needs_tls  = 0;
+    bool     blocked    = false;
 
     if ( (!_options) ||
          (!_mechanism) )
@@ -1990,7 +1990,7 @@ d_imap_flag_from_name(
     enum dj_imap_flag*  _flag
 )
 {
-    size_t index;
+    size_t index = 0;
 
     if ( (!_flag) ||
          (!d_imap_internal_text_is_valid(_name)) ||
@@ -2017,7 +2017,7 @@ d_imap_mailbox_attribute_from_name(
     enum dj_imap_mailbox_attribute* _attribute
 )
 {
-    size_t index;
+    size_t index = 0;
 
     if ( (!_attribute) ||
          (!d_imap_internal_text_is_valid(_name)) ||
@@ -2044,7 +2044,7 @@ d_imap_status_item_from_name(
     enum dj_imap_status_item* _item
 )
 {
-    size_t index;
+    size_t index = 0;
 
     if ( (!_item) ||
          (!d_imap_internal_text_is_valid(_name)) ||
@@ -2079,7 +2079,7 @@ d_imap_internal_lex_name_list(
 )
 {
     struct dj_imap_token token = { 0 };
-    size_t              index;
+    size_t              index  = 0;
 
     if ( (d_imap_lexer_next(_lexer,
                             0,
@@ -2721,7 +2721,7 @@ d_imap_internal_write_quoted(
     enum dj_imap_error error = d_imap_internal_emit(_sink,
                                                     "\"",
                                                     1);
-    size_t            start = 0;
+    size_t            start  = 0;
 
     for (size_t i = 0; i < _value.length; ++i)
     {
@@ -3050,7 +3050,7 @@ d_imap_internal_mutf7_unit(
     // write every whole sextet, most significant first
     while (_encoder->count >= 6)
     {
-        uint32_t sextet;
+        uint32_t sextet = 0;
 
         _encoder->count -= 6;
         sextet           = (_encoder->bits >> _encoder->count) & 0x3Fu;
@@ -4023,10 +4023,10 @@ d_imap_datetime_from_unix(
     struct dj_imap_datetime* _datetime
 )
 {
-    struct dj_imap_datetime result = { 0 };
-    int64_t                local;
-    int64_t                days;
-    int64_t                second_of_day;
+    struct dj_imap_datetime result       = { 0 };
+    int64_t                local         = 0;
+    int64_t                days          = 0;
+    int64_t                second_of_day = 0;
 
     if (!_datetime)
     {
@@ -4080,7 +4080,7 @@ d_imap_datetime_to_unix(
     int64_t*               _seconds
 )
 {
-    int64_t days;
+    int64_t days = 0;
 
     if (!_seconds)
     {
@@ -4654,7 +4654,7 @@ d_imap_condition_from_name(
     struct dj_pack_text _name
 )
 {
-    size_t index;
+    size_t index = 0;
 
     if ( (!d_imap_internal_text_is_valid(_name)) ||
          (!d_imap_internal_table_find(d_imap_internal_condition_names,
@@ -4693,7 +4693,7 @@ d_imap_code_from_name(
     struct dj_pack_text _name
 )
 {
-    size_t index;
+    size_t index = 0;
 
     if ( (!d_imap_internal_text_is_valid(_name)) ||
          (_name.length == 0) )
@@ -4971,12 +4971,12 @@ d_imap_internal_parse_number_prefix(
     struct dj_imap_response* _response
 )
 {
-    size_t   start = *_position;
-    size_t   i     = d_imap_internal_scan(_line,
-                                          start,
-                                          _end,
-                                          d_imap_internal_is_digit);
-    uint64_t number;
+    size_t   start  = *_position;
+    size_t   i      = d_imap_internal_scan(_line,
+                                           start,
+                                           _end,
+                                           d_imap_internal_is_digit);
+    uint64_t number = 0;
 
     if (i == start)
     {
@@ -5019,10 +5019,10 @@ d_imap_internal_parse_untagged(
     struct dj_imap_response* _response
 )
 {
-    size_t                i = 2;
-    size_t                keyword_end;
-    enum dj_imap_condition condition = D_IMAP_CONDITION_NONE;
-    enum dj_imap_error     error = D_IMAP_OK;
+    size_t                i           = 2;
+    size_t                keyword_end = 0;
+    enum dj_imap_condition condition  = D_IMAP_CONDITION_NONE;
+    enum dj_imap_error     error      = D_IMAP_OK;
 
     _response->kind = D_IMAP_RESPONSE_UNTAGGED;
 
@@ -5088,13 +5088,13 @@ d_imap_internal_parse_tagged(
     struct dj_imap_response* _response
 )
 {
-    size_t                tag_end = d_imap_internal_scan(
+    size_t                tag_end     = d_imap_internal_scan(
                                         _line,
                                         0,
                                         _end,
                                         d_imap_internal_is_tag_char);
-    size_t                keyword_end;
-    enum dj_imap_condition condition = D_IMAP_CONDITION_NONE;
+    size_t                keyword_end = 0;
+    enum dj_imap_condition condition  = D_IMAP_CONDITION_NONE;
 
     _response->kind = D_IMAP_RESPONSE_TAGGED;
 
@@ -5144,10 +5144,10 @@ d_imap_response_parse(
     struct dj_imap_response* _response
 )
 {
-    static const struct dj_imap_response empty = { 0 };
+    static const struct dj_imap_response empty  = { 0 };
     struct dj_imap_response              result = empty;
-    size_t                              end;
-    enum dj_imap_error                   error = D_IMAP_OK;
+    size_t                              end     = 0;
+    enum dj_imap_error                   error  = D_IMAP_OK;
 
     if ( (!_response) ||
          (!d_imap_internal_text_is_valid(_line)) )
@@ -5456,10 +5456,10 @@ d_imap_internal_lex_literal(
     struct dj_imap_token* _token
 )
 {
-    size_t            body  = _start;
-    uint64_t          count = 0;
-    size_t            available;
-    enum dj_imap_error error = D_IMAP_OK;
+    size_t            body      = _start;
+    uint64_t          count     = 0;
+    size_t            available = 0;
+    enum dj_imap_error error    = D_IMAP_OK;
 
     if (_lexer->data[_start] == '~')
     {
@@ -5508,7 +5508,7 @@ d_imap_internal_lex_flag(
     struct dj_imap_token* _token
 )
 {
-    size_t end;
+    size_t end = 0;
 
     if (_start + 1 >= _lexer->length)
     {
@@ -5720,7 +5720,7 @@ d_imap_lexer_next(
     struct dj_imap_token* _token
 )
 {
-    size_t                 start;
+    size_t                 start = 0;
     enum dj_imap_token_kind kind = D_IMAP_TOKEN_END;
 
     if ( (!_lexer) ||

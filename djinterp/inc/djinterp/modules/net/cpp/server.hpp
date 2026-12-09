@@ -96,8 +96,7 @@ struct server_options
           max_requests_per_connection(100),
           max_connections(64u),
           server_name("djinterp-http/1.0")
-    {
-    }
+    {}
 };
 
 // request_handler
@@ -225,10 +224,10 @@ NS_INTERNAL
         unsigned long _number
     )
     {
-        char      digits[32];
-        const int length = std::sprintf(digits,
-                                        "%lu",
-                                        _number);
+        char      digits[32] = {};
+        const int length     = std::sprintf(digits,
+                                            "%lu",
+                                            _number);
 
         return std::string(digits,
                            static_cast<std::size_t>(length));
@@ -373,9 +372,10 @@ NS_INTERNAL
                 return net::io_error::closed;
             }
 
-            char                 chunk[16384];
-            const net::io_result got = m_connection.read(chunk,
-                                                         sizeof(chunk));
+            char                 chunk[16384] = {};
+            const net::io_result got          = m_connection.read(
+                chunk,
+                sizeof(chunk));
 
             // a failed read
             if (got.error != net::io_error::none)

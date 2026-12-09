@@ -75,10 +75,10 @@ NS_INTERNAL
               key(),
               written(false)
         {
-            char      pid[32];
-            const int length = std::sprintf(pid,
-                                            "%ld",
-                                            static_cast<long>(::getpid()));
+            char      pid[32] = {};
+            const int length  = std::sprintf(pid,
+                                             "%ld",
+                                             static_cast<long>(::getpid()));
             const std::string stem("/tmp/djinterp_tls_cpp_" +
                                    std::string(pid,
                                                static_cast<std::size_t>(
@@ -177,7 +177,7 @@ NS_INTERNAL
     {
         server* const    work = static_cast<server*>(_server);
         net::open_result accepted;
-        char             buffer[64];
+        char             buffer[64] = {};
 
         work->outcome = work->acceptor.accept(accepted);
 
@@ -672,7 +672,7 @@ NS_INTERNAL
         upgrader* const  work   = static_cast<upgrader*>(_upgrader);
         net::open_result plain;
         net::open_result secure;
-        char             buffer[64];
+        char             buffer[64] = {};
 
         work->outcome = work->acceptor.accept(plain);
 

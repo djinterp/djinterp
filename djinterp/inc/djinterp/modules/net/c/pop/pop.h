@@ -144,7 +144,7 @@ TABLE OF CONTENTS
 // once per translation unit, so that net's gated headers agree.
 #if (D_INTERNAL_NET_HAS_INT64 == 1)
 
-//   Every declaration below carries C linkage, so the one compiled pop.c
+//   every declaration below carries C linkage, so the one compiled pop.c
 // serves both the C modules and any C++ face built over this kernel. Say so
 // plainly rather than failing as a cascade of syntax errors further down.
 #if !defined(D_EXTERN_C_BEGIN)

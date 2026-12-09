@@ -229,7 +229,7 @@ NS_INTERNAL
     )
     {
         reply got;
-        char  chunk[2048];
+        char  chunk[2048] = {};
 
         // the head, to its blank line
         while (_held.find("\r\n\r\n") == std::string::npos)
@@ -703,10 +703,10 @@ tests_server_https()
     }
 
     internal::secure live;
-    char             pid[32];
-    const int        length = std::sprintf(pid,
-                                           "%ld",
-                                           static_cast<long>(::getpid()));
+    char             pid[32] = {};
+    const int        length  = std::sprintf(pid,
+                                            "%ld",
+                                            static_cast<long>(::getpid()));
     const std::string stem  = "/tmp/djinterp_server_https_" +
                               std::string(pid,
                                           static_cast<std::size_t>(length));

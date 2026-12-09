@@ -128,6 +128,8 @@ public:
     {
         ::d_ftps_client_tls_config(&_options.c_options(),
                                    &_config);
+
+        return;
     }
 
     // tls_status - the kernel's status for the last ERROR_TLS

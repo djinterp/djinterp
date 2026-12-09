@@ -53,10 +53,10 @@ NS_INTERNAL
         unsigned long _number
     )
     {
-        char      digits[32];
-        const int length = std::sprintf(digits,
-                                        "%lu",
-                                        _number);
+        char      digits[32] = {};
+        const int length     = std::sprintf(digits,
+                                            "%lu",
+                                            _number);
 
         return std::string(digits,
                            static_cast<std::size_t>(length));
@@ -233,8 +233,8 @@ NS_INTERNAL
     )
     {
         std::string request;
-        char        chunk[1024];
-        std::size_t needed = std::string::npos;
+        char        chunk[1024] = {};
+        std::size_t needed      = std::string::npos;
 
         // until the head, and then the body it announces, are in
         while (request.size() < needed)

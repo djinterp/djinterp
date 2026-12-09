@@ -111,7 +111,7 @@ d_tests_lmtp_live_round(
         .recipients      = _live->recipients,
         .recipient_count = _live->count
     };
-    struct dj_lmtp_client           client;
+    struct dj_lmtp_client           client = {0};
     static const char               MESSAGE[]   =
         "From: djinterp-tests@example.org\r\n"
         "Subject: djinterp's LMTP test\r\n\r\n"
@@ -200,13 +200,13 @@ d_tests_lmtp_live(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_tests_lmtp_live     live;
-    struct dj_smtp_client_options options;
-    char                          path[256]   = { 0 };
-    char                          host[256]   = { 0 };
-    char                          port[16]    = { 0 };
-    bool                          ran         = false;
-    bool                          result      = true;
+    struct dj_tests_lmtp_live     live      = {0};
+    struct dj_smtp_client_options options   = {0};
+    char                          path[256] = { 0 };
+    char                          host[256] = { 0 };
+    char                          port[16]  = { 0 };
+    bool                          ran       = false;
+    bool                          result    = true;
 
     if (!d_tests_lmtp_live_names(&live))
     {

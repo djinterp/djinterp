@@ -22,15 +22,6 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
 *                                                            revised: 2026.12.04
 *******************************************************************************/
-// POSIX.1-2008 under a strict C compiler, for the threads dmutex.h declares;
-// a feature-test macro must precede every include, so it sits ahead of the
-// suite's header. Windows needs none.
-#if !defined(_WIN32) && !defined(_WIN64)
-    #ifndef _POSIX_C_SOURCE
-        #define _POSIX_C_SOURCE 200809L
-    #endif  // _POSIX_C_SOURCE
-#endif
-
 #include "./curl_tests.h"  // the suite
 // std
 #include <stdio.h>   // snprintf
@@ -173,7 +164,7 @@ d_tests_curl_frame(
     size_t                     _size
 )
 {
-    unsigned char head[9];
+    unsigned char head[9] = {0};
 
     head[0] = (unsigned char)((_size >> 16) & 0xFFu);
     head[1] = (unsigned char)((_size >> 8) & 0xFFu);
@@ -279,7 +270,7 @@ d_tests_curl_serve_h2(
             ((unsigned long)head[6] << 16)          |
             ((unsigned long)head[7] << 8)           |
             (unsigned long)head[8];
-        unsigned char              ping[8];
+        unsigned char              ping[8] = {0};
 
         // the payload, which only PING's echo needs
         if (!d_tests_curl_fill(_conn,
@@ -444,7 +435,7 @@ d_tests_curl_serve_h1(
     const unsigned char* const line  = (const unsigned char*)memchr(at,
                                                                     '\r',
                                                                     _head);
-    char                       answer[160];
+    char                       answer[160] = {0};
 
     // the request line's version: its last eight bytes
     if ( (space != NULL) &&
@@ -580,7 +571,7 @@ d_tests_curl_peer_main(
     struct dj_tests_curl_peer* const peer =
         (struct dj_tests_curl_peer*)_argument;
     static struct dj_tests_curl_conn conn;
-    unsigned char                    rest[256];
+    unsigned char                    rest[256] = {0};
 
     memset(&conn,
            0,
@@ -638,9 +629,9 @@ d_tests_curl_peer_start(
     static const char          loopback[] = "127.0.0.1";
     const struct dj_pack_text  host       = { loopback,
                                               sizeof(loopback) - 1u };
-    struct dj_net_endpoint     where;
-    struct dj_net_endpoint     bound;
-    struct dj_tcp_options      options;
+    struct dj_net_endpoint     where   = {0};
+    struct dj_net_endpoint     bound   = {0};
+    struct dj_tcp_options      options = {0};
 
     memset(_peer,
            0,

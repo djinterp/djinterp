@@ -16,12 +16,6 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
 *                                                            revised: 2026.12.04
 *******************************************************************************/
-// enable POSIX.1-2008 (nanosleep) under a strict C
-// compiler; a feature-test macro must precede every include
-#ifndef _POSIX_C_SOURCE
-    #define _POSIX_C_SOURCE 200809L
-#endif  // _POSIX_C_SOURCE
-
 #include "./ftps_tests_support.h"  // corresponding header
 // std
 #include <stdbool.h>  // bool, true, false
@@ -332,9 +326,9 @@ toy_handshake(
 )
 {
     struct dj_tests_ftps_toy_session* s = _v;
-    unsigned char                    t = 0;
-    const unsigned char*             p = NULL;
-    size_t                           n;
+    unsigned char                    t  = 0;
+    const unsigned char*             p  = NULL;
+    size_t                           n  = 0;
     if (s->state == 2)
     {
         return D_TLS_OK;
@@ -463,9 +457,9 @@ toy_read(
 )
 {
     struct dj_tests_ftps_toy_session* s = _v;
-    unsigned char                    t = 0;
-    const unsigned char*             p = NULL;
-    size_t                           n;
+    unsigned char                    t  = 0;
+    const unsigned char*             p  = NULL;
+    size_t                           n  = 0;
     *_out = 0;
     for (;;)
     {
@@ -1083,7 +1077,7 @@ srv_receive_file(
 )
 {
     char             b[1024];  // filled before it is read
-    size_t           n  = 0;
+    size_t           n   = 0;
     enum dj_tls_error st = D_TLS_OK;
     _s->stored_len = 0;
     while ((st = sc_read(_d,
@@ -1144,9 +1138,9 @@ srv_main(
     struct dj_tcp_listener          pl     = { 0 };
     struct dj_ftp_endpoint          target = { .family = D_FTP_FAMILY_NONE };
     char                           line[1024];  // filled before it is read
-    char                           out[256];    // filled before it is read
-    char                           prot   = 'C';
-    uint16_t                       port   = 0;
+    char                           out[256];  // filled before it is read
+    char                           prot    = 'C';
+    uint16_t                       port    = 0;
     memset(&ctl,
            0,
            sizeof ctl);
@@ -1452,9 +1446,9 @@ d_tests_ftps_server_start(
     c.certificate_pem.length = strlen(CERT_PEM);
     c.private_key_pem.data   = KEY_PEM;
     c.private_key_pem.length = strlen(KEY_PEM);
-    enum dj_tls_error st      = d_tls_context_init(&_s->tls,
-                                                   &TOY,
-                                                   &c);
+    enum dj_tls_error st = d_tls_context_init(&_s->tls,
+                                              &TOY,
+                                              &c);
     if (st != D_TLS_OK)
     {
         printf("server context: %s\n",

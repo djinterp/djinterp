@@ -272,10 +272,10 @@ NS_INTERNAL
             long _n
         )
         {
-            char      digits[32];
-            const int length = std::sprintf(digits,
-                                            "%ld",
-                                            _n);
+            char      digits[32] = {};
+            const int length     = std::sprintf(digits,
+                                                "%ld",
+                                                _n);
 
             value_raw(std::string(digits,
                                   static_cast<std::size_t>(length)));
@@ -289,10 +289,10 @@ NS_INTERNAL
             double _d
         )
         {
-            char      digits[512];
-            const int length = std::sprintf(digits,
-                                            "%f",
-                                            _d);
+            char      digits[512] = {};
+            const int length      = std::sprintf(digits,
+                                                 "%f",
+                                                 _d);
 
             value_raw(std::string(digits,
                                   static_cast<std::size_t>(length)));

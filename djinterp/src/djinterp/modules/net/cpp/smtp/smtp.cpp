@@ -242,10 +242,10 @@ NS_INTERNAL
         unsigned int _number
     )
     {
-        char      digits[24];
-        const int length = std::sprintf(digits,
-                                        "%u",
-                                        _number);
+        char      digits[24] = {};
+        const int length     = std::sprintf(digits,
+                                            "%u",
+                                            _number);
 
         return std::string(digits,
                            static_cast<std::size_t>(length));
@@ -955,7 +955,7 @@ NS_INTERNAL
         _state->active += 1u;
         (void)::d_mutex_unlock(&_state->mutex);
 
-        dj_thread_t thread;
+        dj_thread_t thread = dj_thread_t();
 
         // the session's thread; one that cannot start serves nobody
         if (::d_thread_create(&thread,

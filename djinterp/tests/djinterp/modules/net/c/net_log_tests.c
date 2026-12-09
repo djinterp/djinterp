@@ -89,8 +89,8 @@ d_tests_net_log_templates(
     const struct dj_log_module* _module
 )
 {
-    const struct dj_log_code*       bad = NULL;
-    struct dj_ostream_template_error error;
+    const struct dj_log_code*       bad    = NULL;
+    struct dj_ostream_template_error error = {0};
 
     D_TESTS_NET_LOG_CHECK(d_log_module_check(_module,
                                              &bad,

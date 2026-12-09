@@ -16,15 +16,6 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
 *                                                            revised: 2026.12.04
 *******************************************************************************/
-// POSIX.1-2008 (clock_gettime, nanosleep, gethostname) under a strict C
-// compiler; a feature-test macro must precede every include, so it sits
-// ahead of the suite's header. Winsock needs none.
-#if !defined(_WIN32) && !defined(_WIN64)
-    #ifndef _POSIX_C_SOURCE
-        #define _POSIX_C_SOURCE 200809L
-    #endif  // _POSIX_C_SOURCE
-#endif
-
 #include "./tcp_tests.h"  // corresponding header
 // std
 #include <stdio.h>  // snprintf

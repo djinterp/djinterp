@@ -13,15 +13,6 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
 *                                                            revised: 2026.12.04
 *******************************************************************************/
-// POSIX.1-2008 under a strict C compiler, for the threads dmutex.h declares;
-// a feature-test macro must precede every include, so it sits ahead of the
-// suite's header. Windows needs none.
-#if !defined(_WIN32) && !defined(_WIN64)
-    #ifndef _POSIX_C_SOURCE
-        #define _POSIX_C_SOURCE 200809L
-    #endif  // _POSIX_C_SOURCE
-#endif
-
 #include "./tcp_tests.h"  // the suite
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 // std
@@ -189,12 +180,12 @@ d_tests_tcp_accept_wake(
     struct dj_test_suite* _suite
 )
 {
-    const char* const         TEST     = "a close wakes a blocked accept";
+    const char* const         TEST      = "a close wakes a blocked accept";
     struct dj_tcp_listener     listener = { .socket = D_TCP_SOCKET_INVALID };
     struct dj_net_endpoint     where    = { .port = 0u };
     struct dj_tests_tcp_waiter waiter   = { .listener = &listener };
-    dj_thread_t               thread;
-    bool                      result   = true;
+    dj_thread_t               thread    = {0};
+    bool                      result    = true;
 
     d_tcp_listener_init(&listener);
     waiter.outcome = D_NET_ERROR_UNKNOWN;
@@ -247,13 +238,13 @@ d_tests_tcp_bulk(
     struct dj_test_suite* _suite
 )
 {
-    const char* const       TEST   = "bulk transfers";
+    const char* const       TEST    = "bulk transfers";
     struct dj_tests_tcp_pair pair   = { .client = { .socket = -1 } };
     struct dj_tests_tcp_peer writer = { .bytes = g_sent };
-    size_t                  read   = 0u;
-    size_t                  extra  = 0u;
-    dj_thread_t             thread;
-    bool                    result = true;
+    size_t                  read    = 0u;
+    size_t                  extra   = 0u;
+    dj_thread_t             thread  = {0};
+    bool                    result  = true;
 
     d_tests_tcp_pattern(g_sent,
                         BULK_SIZE);
@@ -354,11 +345,11 @@ d_tests_tcp_frames(
     struct dj_test_suite* _suite
 )
 {
-    const char* const       TEST   = "frames over TCP";
+    const char* const       TEST    = "frames over TCP";
     struct dj_tests_tcp_pair pair   = { .client = { .socket = -1 } };
     struct dj_tests_tcp_peer framer = { .bytes = g_sent };
-    dj_thread_t             thread;
-    bool                    result = true;
+    dj_thread_t             thread  = {0};
+    bool                    result  = true;
 
     d_tests_tcp_pattern(g_sent,
                         BULK_SIZE);
@@ -402,14 +393,14 @@ d_tests_tcp_pump(
     struct dj_test_suite* _suite
 )
 {
-    const char* const       TEST   = "pumping between sockets";
-    struct dj_tests_tcp_pair in     = { .client = { .socket = -1 } };
-    struct dj_tests_tcp_pair out    = { .client = { .socket = -1 } };
-    struct dj_tests_tcp_peer writer = { .bytes = g_sent };
-    struct dj_tests_tcp_peer reader = { .bytes = g_received };
-    size_t                  total  = 0u;
-    dj_thread_t             threads[2];
-    bool                    result = true;
+    const char* const       TEST       = "pumping between sockets";
+    struct dj_tests_tcp_pair in        = { .client = { .socket = -1 } };
+    struct dj_tests_tcp_pair out       = { .client = { .socket = -1 } };
+    struct dj_tests_tcp_peer writer    = { .bytes = g_sent };
+    struct dj_tests_tcp_peer reader    = { .bytes = g_received };
+    size_t                  total      = 0u;
+    dj_thread_t             threads[2] = {0};
+    bool                    result     = true;
 
     d_tests_tcp_pattern(g_sent,
                         PUMP_SIZE);

@@ -332,7 +332,7 @@ d_internal_pop_emit_scratch(
         return D_POP_ERROR_MALFORMED;
     }
 
-    const size_t     size   = (size_t)_written;
+    const size_t     size    = (size_t)_written;
     enum dj_pop_error status = d_internal_pop_out_check(_out,
                                                         _capacity,
                                                         size,
@@ -1357,7 +1357,7 @@ d_pop_command_format(
     }
 
     struct dj_pack_text keyword = { NULL, 0 };
-    size_t             size    = 0;
+    size_t             size     = 0;
     enum dj_pop_error   status  = d_internal_pop_command_measure(_command,
                                                                  &keyword,
                                                                  &size);
@@ -1653,7 +1653,7 @@ d_pop_response_format(
         return D_POP_ERROR_INVALID_ARGUMENT;
     }
 
-    const char*        token  = NULL;
+    const char*        token   = NULL;
     struct dj_pack_text code   = { NULL, 0 };
     enum dj_pop_error   status = d_internal_pop_response_parts(_response,
                                                                &token,

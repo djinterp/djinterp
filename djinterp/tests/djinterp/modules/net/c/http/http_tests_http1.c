@@ -198,7 +198,7 @@ d_tests_http1_right(
         struct dj_http1_field     items[8];  // filled before it is read
         struct dj_http1_request   request  = { 0 };
         struct dj_http1_response  response = { 0 };
-        size_t                   used     = 0u;
+        size_t                   used      = 0u;
         const struct dj_pack_text text     = d_tests_http1_text(_cases[i].text);
 
         const enum dj_http_error found = (_requests)
@@ -281,7 +281,7 @@ d_tests_http1_forms_hold(void)
 {
     struct dj_http1_field   items[8];  // filled before it is read
     struct dj_http1_request request = { 0 };
-    size_t                 used    = 0u;
+    size_t                 used     = 0u;
 
     const bool connect   = ( (d_tests_http1_request(
                                   d_tests_http1_text(REQUESTS[4].text),
@@ -316,13 +316,13 @@ d_tests_http1_parts(
     struct dj_test_suite* _suite
 )
 {
-    const char* const       text     = "GET /a?b HTTP/1.1\r\nHost: h\r\n"
+    const char* const       text      = "GET /a?b HTTP/1.1\r\nHost: h\r\n"
                                        "X-Y:  z  \r\n\r\nGET /next";
     struct dj_http1_field    items[8];  // filled before it is read
     struct dj_http1_request  request  = { 0 };
     struct dj_http1_response response = { 0 };
-    size_t                  used     = 0u;
-    bool                    result   = true;
+    size_t                  used      = 0u;
+    bool                    result    = true;
 
     const bool request_ok = ( (d_tests_http1_request(
                                    d_tests_http1_text(text),
@@ -383,8 +383,8 @@ d_tests_http1_fed(
     struct dj_http1_field     items[8];  // filled before it is read
     struct dj_http1_request   request  = { 0 };
     struct dj_http1_response  response = { 0 };
-    size_t                   whole    = 0u;
-    size_t                   used     = 0u;
+    size_t                   whole     = 0u;
+    size_t                   used      = 0u;
     enum dj_http_error        found    = D_HTTP_ERROR_INCOMPLETE;
 
     const enum dj_http_error expected = (_requests)
@@ -510,7 +510,7 @@ d_tests_http1_limited(
     struct dj_http1_request request = { .fields = { items,
                                                    _case->capacity,
                                                    0u } };
-    size_t                 used    = 0u;
+    size_t                 used     = 0u;
 
     d_http1_parser_init(&parser);
     parser.start_line_max = _case->start_line_max;
@@ -539,8 +539,8 @@ d_tests_http1_limited_fed(
     struct dj_http1_request   request = { .fields = { items,
                                                      _case->capacity,
                                                      0u } };
-    size_t            used  = 0u;
-    enum dj_http_error found = D_HTTP_ERROR_INCOMPLETE;
+    size_t            used            = 0u;
+    enum dj_http_error found          = D_HTTP_ERROR_INCOMPLETE;
 
     d_http1_parser_init(&parser);
     parser.start_line_max = _case->start_line_max;
@@ -609,8 +609,8 @@ d_tests_http1_lookup(
     struct dj_http1_field   items[8];  // filled before it is read
     struct dj_http1_request request = { 0 };
     struct dj_http1_parser  parser  = { .line = 0u };
-    size_t                 used    = 0u;
-    bool                   result  = true;
+    size_t                 used     = 0u;
+    bool                   result   = true;
 
     (void)d_tests_http1_request(
         d_tests_http1_text("GET / HTTP/1.1\r\nHost: h\r\nAccept: a\r\n"

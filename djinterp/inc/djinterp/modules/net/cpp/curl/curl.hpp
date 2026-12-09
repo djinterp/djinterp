@@ -598,9 +598,6 @@ NS_INTERNAL
         )
             : sink(_sink),
               headers(_headers)
-#if (D_ENV_CPP98_HAS_EXCEPTION == 1)
-              , error()
-#endif  // D_ENV_CPP98_HAS_EXCEPTION
         {}
 
         const body_sink* sink;

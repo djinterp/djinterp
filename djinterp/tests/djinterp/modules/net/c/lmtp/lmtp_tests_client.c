@@ -26,9 +26,9 @@ static const char* const RECIPIENTS[] = { "bob@example.com",
                                           "nobody@example.com",
                                           "full@example.com" };
 
-// GREETING
+// D_TESTS_LMTP_GREETING
 //   constant: an LMTP server's greeting and its LHLO reply, with PIPELINING.
-#define GREETING                                                               \
+#define D_TESTS_LMTP_GREETING                                                  \
     "220 lmtp.example LMTP ready\r\n"                                          \
     "250-lmtp.example\r\n250-PIPELINING\r\n250-ENHANCEDSTATUSCODES\r\n"        \
     "250 8BITMIME\r\n"
@@ -73,9 +73,9 @@ d_tests_lmtp_client_pipelined(
     struct dj_smtp_recipient_status delivery[3]   = { { .code = 0u } };
     struct dj_smtp_send_report      report        = { .recipients = rcpt,
                                                      .deliveries = delivery };
-    struct dj_lmtp_client           client;
-    struct dj_tests_net_peer*       peer          = d_tests_lmtp_peer(
-        GREETING
+    struct dj_lmtp_client           client = {0};
+    struct dj_tests_net_peer*       peer   = d_tests_lmtp_peer(
+        D_TESTS_LMTP_GREETING
         "250 2.1.0 OK\r\n250 2.1.5 OK\r\n550 5.1.1 No such user\r\n"
         "250 2.1.5 OK\r\n354 OK\r\n"
         "250 2.0.0 <bob@example.com> Saved\r\n"
@@ -169,12 +169,12 @@ d_tests_lmtp_client_refused(
     const char* const               TEST        = "dj_lmtp_client (refused)";
     static const char* const        PAIR[]      = { "bob@example.com",
                                                     "carol@example.com" };
-    struct dj_smtp_envelope         two         = d_tests_lmtp_envelope(1u);
-    struct dj_smtp_recipient_status pair[2]     = { { .code = 0u } };
-    struct dj_smtp_send_report      report      = { .deliveries = pair };
-    struct dj_lmtp_client           client;
-    struct dj_tests_net_peer*       peer        = d_tests_lmtp_peer(
-        GREETING
+    struct dj_smtp_envelope         two     = d_tests_lmtp_envelope(1u);
+    struct dj_smtp_recipient_status pair[2] = { { .code = 0u } };
+    struct dj_smtp_send_report      report  = { .deliveries = pair };
+    struct dj_lmtp_client           client  = {0};
+    struct dj_tests_net_peer*       peer    = d_tests_lmtp_peer(
+        D_TESTS_LMTP_GREETING
         "250 2.1.0 OK\r\n250 2.1.5 OK\r\n250 2.1.5 OK\r\n354 OK\r\n"
         "452 4.2.2 Mailbox full\r\n550 5.7.1 Refused\r\n"
         "221 2.0.0 Bye\r\n");
@@ -240,9 +240,9 @@ d_tests_lmtp_client_hang_up(
     struct dj_smtp_envelope         envelope    = d_tests_lmtp_envelope(1u);
     struct dj_smtp_recipient_status delivery[2] = { { .code = 0u } };
     struct dj_smtp_send_report      report      = { .deliveries = delivery };
-    struct dj_lmtp_client           client;
+    struct dj_lmtp_client           client      = {0};
     struct dj_tests_net_peer*       peer        = d_tests_lmtp_peer(
-        GREETING
+        D_TESTS_LMTP_GREETING
         "250 2.1.0 OK\r\n250 2.1.5 OK\r\n250 2.1.5 OK\r\n354 OK\r\n"
         "250 2.0.0 <bob@example.com> Saved\r\n");
     enum dj_smtp_error              sent        = D_SMTP_OK;
@@ -298,8 +298,8 @@ d_tests_lmtp_client_no_helo(
 )
 {
     const char* const         TEST   = "dj_lmtp_client (no HELO)";
-    struct dj_lmtp_client     client;
-    struct dj_smtp_client     smtp;
+    struct dj_lmtp_client     client = {0};
+    struct dj_smtp_client     smtp   = {0};
     struct dj_tests_net_peer* lmtp   = d_tests_lmtp_peer(
         "220 lmtp.example LMTP ready\r\n500 5.5.1 Unknown command\r\n");
     struct dj_tests_net_peer* esmtp  = d_tests_lmtp_peer(
@@ -377,7 +377,7 @@ d_tests_lmtp_client_serial(
     struct dj_smtp_envelope         envelope    = d_tests_lmtp_envelope(1u);
     struct dj_smtp_recipient_status delivery[2] = { { .code = 0u } };
     struct dj_smtp_send_report      report      = { .deliveries = delivery };
-    struct dj_lmtp_client           client;
+    struct dj_lmtp_client           client      = {0};
     struct dj_tests_net_peer*       peer        = d_tests_lmtp_peer(
         "220 lmtp.example LMTP ready\r\n250 lmtp.example\r\n"
         "250 2.1.0 OK\r\n250 2.1.5 OK\r\n250 2.1.5 OK\r\n354 OK\r\n"
@@ -445,9 +445,9 @@ d_tests_lmtp_client_data(
     const char* const               TEST       = "dj_lmtp_client (data)";
     const struct dj_smtp_envelope   envelope   = d_tests_lmtp_envelope(1u);
     struct dj_smtp_recipient_status replies[3] = { { .code = 0u } };
-    struct dj_lmtp_client           client;
+    struct dj_lmtp_client           client     = {0};
     struct dj_tests_net_peer*       peer       = d_tests_lmtp_peer(
-        GREETING
+        D_TESTS_LMTP_GREETING
         "250 2.1.0 OK\r\n250 2.1.5 OK\r\n550 5.1.1 No\r\n250 2.1.5 OK\r\n"
         "354 OK\r\n250 2.0.0 a\r\n550 5.2.1 b\r\n"
         "250 2.1.0 OK\r\n250 2.1.5 OK\r\n250 2.1.5 OK\r\n354 OK\r\n"
@@ -533,9 +533,9 @@ d_tests_lmtp_client_guards(
 {
     const char* const             TEST     = "dj_lmtp_client (guards)";
     const struct dj_smtp_envelope envelope = d_tests_lmtp_envelope(1u);
-    struct dj_smtp_client_options options;
-    struct dj_lmtp_client         client;
-    struct dj_smtp_client         smtp;
+    struct dj_smtp_client_options options  = {0};
+    struct dj_lmtp_client         client   = {0};
+    struct dj_smtp_client         smtp     = {0};
     size_t                        count    = 9u;
     bool                          result   = true;
 
@@ -646,7 +646,7 @@ d_tests_lmtp_smtp_deliveries(
     const struct dj_smtp_envelope   envelope    = d_tests_lmtp_envelope(3u);
     struct dj_smtp_recipient_status delivery[3] = { { .code = 0u } };
     struct dj_smtp_send_report      report      = { .deliveries = delivery };
-    struct dj_smtp_client           client;
+    struct dj_smtp_client           client      = {0};
     struct dj_tests_net_peer*       peer        = d_tests_lmtp_peer(
         "220 mail.example ESMTP\r\n"
         "250-mail.example\r\n250-PIPELINING\r\n250 ENHANCEDSTATUSCODES\r\n"

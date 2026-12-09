@@ -700,7 +700,7 @@ d_ssh_known_hosts_check(
     // filled before it is read, so left uninitialized (#111)
     // filled before it is read, so left uninitialized (#111)
     char                       name[D_SSH_INTERNAL_HOST_MAX];
-    struct dj_ssh_internal_scan scan;
+    struct dj_ssh_internal_scan scan = {0};
     enum dj_ssh_error           status =
         d_ssh_internal_host_string(_host,
                                    _port,
@@ -818,8 +818,8 @@ d_ssh_internal_hosts_field(
 
     uint8_t          salt[D_NET_DIGEST_SHA1_SIZE] = { 0 };
     uint8_t          mac[D_NET_DIGEST_SHA1_SIZE]  = { 0 };
-    enum dj_ssh_error status                       = d_ssh_random(salt,
-                                                                  sizeof(salt));
+    enum dj_ssh_error status                      = d_ssh_random(salt,
+                                                                 sizeof(salt));
 
     if (status != D_SSH_OK)
     {
