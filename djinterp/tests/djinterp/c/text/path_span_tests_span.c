@@ -15,33 +15,45 @@
 
 // std
 #include <string.h>  // strcmp, strlen, strncmp
+// djinterp
+#include "../../../../inc/djinterp/c/text/path_span.h"  // dj_path_grammar
+#include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // d_test_suite_check_text_at
 
 
 // D_TESTS_PATH_SPAN_ROOM
 //   constant: a rendering's buffer, larger than any path here.
 #define D_TESTS_PATH_SPAN_ROOM 256u
 
-
-/*
-d_tests_path_span_is_drive
-  Whether _c is an ASCII letter, as a drive is named.
-*/
-static bool
+/**
+ * @brief Whether _c is an ASCII letter, as a drive is named.
+ *
+ * @param[in] _c  the character.
+ * @return true for a letter.
+ */
+static
+bool
 d_tests_path_span_is_drive(
     char _c
 )
 {
     const char lower = (char)(_c | 0x20);
 
-    return ( (lower >= 'a') && (lower <= 'z') );
+    return ( (lower >= 'a') &&
+             (lower <= 'z') );
 }
 
-/*
-d_tests_path_span_file_anchor
-  A Windows filesystem's anchor: a drive and a separator ("C:\"), or the
-leading separators.
-*/
-static size_t
+/**
+ * @brief Finds a Windows filesystem path's anchor.
+ *
+ * @param[in] _text     the path's text.
+ * @param[in] _length   its length.
+ * @param[in] _grammar  the grammar; unused.
+ * @return the anchor's length; 0 for none.
+ *
+ * A drive and a separator ("C:\"), or else the leading separators.
+ */
+static
+size_t
 d_tests_path_span_file_anchor(
     const char*                   _text,
     size_t                        _length,
@@ -52,16 +64,18 @@ d_tests_path_span_file_anchor(
 
     (void)_grammar;
 
-    if ( (_length >= 3u)                                  &&
-         (d_tests_path_span_is_drive(_text[0]))           &&
-         (_text[1] == ':')                                &&
-         ( (_text[2] == '/') || (_text[2] == '\\') ) )
+    if ( (_length >= 3u)                        &&
+         (d_tests_path_span_is_drive(_text[0])) &&
+         (_text[1] == ':')                      &&
+         ( (_text[2] == '/') ||
+           (_text[2] == '\\') ) )
     {
         return 3u;
     }
 
     while ( (anchor < _length) &&
-            ( (_text[anchor] == '/') || (_text[anchor] == '\\') ) )
+            ( (_text[anchor] == '/') ||
+              (_text[anchor] == '\\') ) )
     {
         ++anchor;
     }
@@ -69,12 +83,19 @@ d_tests_path_span_file_anchor(
     return anchor;
 }
 
-/*
-d_tests_path_span_url_anchor
-  A URL's anchor: a scheme, "://" and the authority up to the path's first
-"/"; or a leading "/" alone.
-*/
-static size_t
+/**
+ * @brief Finds a URL's anchor.
+ *
+ * @param[in] _text     the path's text.
+ * @param[in] _length   its length.
+ * @param[in] _grammar  the grammar; unused.
+ * @return the anchor's length; 0 for none.
+ *
+ * A scheme, "://" and the authority up to the path's first '/'; or else a
+ * leading '/' alone.
+ */
+static
+size_t
 d_tests_path_span_url_anchor(
     const char*                   _text,
     size_t                        _length,
@@ -88,26 +109,30 @@ d_tests_path_span_url_anchor(
     // the scheme runs to "://", unless a "/" comes first
     while ( (i + 2u < _length) &&
             (_text[i] != '/')  &&
-            !( (_text[i] == ':')      &&
-               (_text[i + 1u] == '/') &&
-               (_text[i + 2u] == '/') ) )
+            (!( (_text[i] == ':')      &&
+                (_text[i + 1u] == '/') &&
+                (_text[i + 2u] == '/') )) )
     {
         ++i;
     }
 
-    if ( (i + 2u < _length)      &&
-         (_text[i] == ':')       &&
-         (_text[i + 1u] == '/')  &&
+    if ( (i + 2u < _length)     &&
+         (_text[i] == ':')      &&
+         (_text[i + 1u] == '/') &&
          (_text[i + 2u] == '/') )
     {
-        for (i += 3u; (i < _length) && (_text[i] != '/'); ++i)
+        for (i += 3u;
+             ( (i < _length) &&
+               (_text[i] != '/') );
+             ++i)
         {
         }
 
         return i;
     }
 
-    return ( (_length > 0u) && (_text[0] == '/') ) ? 1u : 0u;
+    return ( (_length > 0u) &&
+             (_text[0] == '/') ) ? 1u : 0u;
 }
 
 // the four grammars, as a caller would write them
@@ -122,31 +147,43 @@ static const struct dj_path_grammar d_tests_path_span_url_grammar =
 static const struct dj_path_grammar d_tests_path_span_tree_grammar =
     { ".", '.', NULL, NULL, 0u };
 
-/*
-d_tests_path_span_of
-  The span of _text, read to its terminator through _grammar.
-*/
-static struct dj_path_span
+/**
+ * @brief Reads a terminated text as a path in a grammar.
+ *
+ * @param[in] _text     the text, terminated.
+ * @param[in] _grammar  the grammar.
+ * @return the path.
+ */
+static
+struct dj_path_span
 d_tests_path_span_of(
     const char*                   _text,
     const struct dj_path_grammar* _grammar
 )
 {
-    return d_path_span_of(_text, D_PATH_SPAN_TERMINATED, _grammar);
+    return d_path_span_of(_text,
+                          D_PATH_SPAN_TERMINATED,
+                          _grammar);
 }
 
-/*
-d_tests_path_span_renders
-  Records whether _span renders as _expected, with that length returned.
-*/
-static bool
+/**
+ * @brief Records whether a path renders as a text, with that length returned.
+ *
+ * @param[in] _span      the path.
+ * @param[in] _expected  the text expected.
+ * @return true when it does.
+ */
+static
+bool
 d_tests_path_span_renders(
     const struct dj_path_span* _span,
     const char*                _expected
 )
 {
     char         text[D_TESTS_PATH_SPAN_ROOM];
-    const size_t length = d_path_span_render(_span, text, sizeof(text));
+    const size_t length = d_path_span_render(_span,
+                                             text,
+                                             sizeof(text));
 
     return d_test_suite_check_text_at(
                NULL,
@@ -158,12 +195,17 @@ d_tests_path_span_renders(
                __LINE__);
 }
 
-/*
-d_tests_path_span_joins
-  Records whether _base joined with _reference renders as _expected, with
-that length returned.
-*/
-static bool
+/**
+ * @brief Records whether one path joined with another renders as a text, with
+ *        that length returned.
+ *
+ * @param[in] _base       the path joined to.
+ * @param[in] _reference  the path joined.
+ * @param[in] _expected   the text expected.
+ * @return true when it does.
+ */
+static
+bool
 d_tests_path_span_joins(
     const struct dj_path_span* _base,
     const struct dj_path_span* _reference,
@@ -186,20 +228,25 @@ d_tests_path_span_joins(
                __LINE__);
 }
 
-/*
-d_tests_path_span_label_is
-  Whether _label is the text _expected.
-*/
-static bool
+/**
+ * @brief Whether _label is the text _expected.
+ *
+ * @param[in] _label     the label.
+ * @param[in] _expected  the text expected.
+ * @return true when it is.
+ */
+static
+bool
 d_tests_path_span_label_is(
     struct dj_path_label _label,
     const char*          _expected
 )
 {
     return ( (_label.length == strlen(_expected)) &&
-             (strncmp(_label.text, _expected, _label.length) == 0) );
+             (strncmp(_label.text,
+                      _expected,
+                      _label.length) == 0) );
 }
-
 
 /*
 d_tests_path_span_read
@@ -219,16 +266,28 @@ d_tests_path_span_read(void)
     size_t               cursor = 0u;
     bool                 ok     = true;
 
-    ok = D_TEST_EXPECT(d_path_span_is_anchored(&p)) && ok;
-    ok = D_TEST_EXPECT(d_tests_path_span_label_is(d_path_span_anchor(&p),
-                                                  "/")) && ok;
-    ok = D_TEST_EXPECT(d_path_span_level(&p) == 6u) && ok;
-    ok = D_TEST_EXPECT(d_path_span_next(&p, &cursor, &label) &&
-                       d_tests_path_span_label_is(label, "usr")) && ok;
-    ok = D_TEST_EXPECT(d_path_span_next(&p, &cursor, &label) &&
-                       d_tests_path_span_label_is(label, "local")) && ok;
-    ok = D_TEST_EXPECT(d_tests_path_span_label_is(d_path_span_last(&p),
-                                                  "bin")) && ok;
+    ok = ( (D_TEST_EXPECT(d_path_span_is_anchored(&p))) &&
+           (ok) );
+    ok = ( (D_TEST_EXPECT(d_tests_path_span_label_is(d_path_span_anchor(&p),
+                                                     "/"))) &&
+           (ok) );
+    ok = ( (D_TEST_EXPECT(d_path_span_level(&p) == 6u)) &&
+           (ok) );
+    ok = ( (D_TEST_EXPECT( (d_path_span_next(&p,
+                                             &cursor,
+                                             &label)) &&
+                           (d_tests_path_span_label_is(label,
+                                                       "usr")) )) &&
+           (ok) );
+    ok = ( (D_TEST_EXPECT( (d_path_span_next(&p,
+                                             &cursor,
+                                             &label)) &&
+                           (d_tests_path_span_label_is(label,
+                                                       "local")) )) &&
+           (ok) );
+    ok = ( (D_TEST_EXPECT(d_tests_path_span_label_is(d_path_span_last(&p),
+                                                     "bin"))) &&
+           (ok) );
 
     return ok;
 }
@@ -250,18 +309,33 @@ d_tests_path_span_fold(void)
     struct dj_path_span q = d_path_span_parent(&p);
     bool                ok = true;
 
-    ok = d_tests_path_span_renders(&p, "/usr/local/bin") && ok;
-    ok = d_tests_path_span_renders(&q, "/usr/local") && ok;
+    ok = ( (d_tests_path_span_renders(&p,
+                                      "/usr/local/bin")) &&
+           (ok) );
+    ok = ( (d_tests_path_span_renders(&q,
+                                      "/usr/local")) &&
+           (ok) );
 
-    q  = d_path_span_of("/a/b/c", 4u, &d_tests_path_span_posix);
-    ok = D_TEST_EXPECT(d_path_span_level(&q) == 2u) && ok;
-    ok = d_tests_path_span_renders(&q, "/a/b") && ok;
+    q  = d_path_span_of("/a/b/c",
+                        4u,
+                        &d_tests_path_span_posix);
+    ok = ( (D_TEST_EXPECT(d_path_span_level(&q) == 2u)) &&
+           (ok) );
+    ok = ( (d_tests_path_span_renders(&q,
+                                      "/a/b")) &&
+           (ok) );
 
-    q  = d_tests_path_span_of("a/../../b", &d_tests_path_span_posix);
-    ok = d_tests_path_span_renders(&q, "../b") && ok;
+    q  = d_tests_path_span_of("a/../../b",
+                              &d_tests_path_span_posix);
+    ok = ( (d_tests_path_span_renders(&q,
+                                      "../b")) &&
+           (ok) );
 
-    q  = d_tests_path_span_of("/a/../../b", &d_tests_path_span_posix);
-    ok = d_tests_path_span_renders(&q, "/b") && ok;
+    q  = d_tests_path_span_of("/a/../../b",
+                              &d_tests_path_span_posix);
+    ok = ( (d_tests_path_span_renders(&q,
+                                      "/b")) &&
+           (ok) );
 
     return ok;
 }
@@ -285,15 +359,24 @@ d_tests_path_span_order(void)
                                                  &d_tests_path_span_posix);
     bool                ok = true;
 
-    ok = D_TEST_EXPECT(d_path_span_meet(&p, &q) == 2u) && ok;
-    ok = D_TEST_EXPECT(d_path_span_meet(&q, &r) == D_PATH_SPAN_NO_MEET) &&
-         ok;
+    ok = ( (D_TEST_EXPECT(d_path_span_meet(&p,
+                                           &q) == 2u)) &&
+           (ok) );
+    ok = ( (D_TEST_EXPECT(d_path_span_meet(&q,
+                                           &r) == D_PATH_SPAN_NO_MEET)) &&
+           (ok) );
 
-    r  = d_tests_path_span_of("/usr/local", &d_tests_path_span_posix);
-    ok = D_TEST_EXPECT(d_path_span_starts_with(&q, &r)) && ok;
+    r  = d_tests_path_span_of("/usr/local",
+                              &d_tests_path_span_posix);
+    ok = ( (D_TEST_EXPECT(d_path_span_starts_with(&q,
+                                                  &r))) &&
+           (ok) );
 
-    r  = d_tests_path_span_of("/usr/loc", &d_tests_path_span_posix);
-    ok = D_TEST_EXPECT(!d_path_span_starts_with(&q, &r)) && ok;
+    r  = d_tests_path_span_of("/usr/loc",
+                              &d_tests_path_span_posix);
+    ok = ( (D_TEST_EXPECT(!d_path_span_starts_with(&q,
+                                                   &r))) &&
+           (ok) );
 
     return ok;
 }
@@ -315,14 +398,26 @@ d_tests_path_span_join(void)
                                                     &d_tests_path_span_posix);
     bool                ok   = true;
 
-    ok = d_tests_path_span_joins(&base, &ref, "/a/c") && ok;
+    ok = ( (d_tests_path_span_joins(&base,
+                                    &ref,
+                                    "/a/c")) &&
+           (ok) );
 
-    ref = d_tests_path_span_of("/x", &d_tests_path_span_posix);
-    ok  = d_tests_path_span_joins(&base, &ref, "/x") && ok;
+    ref = d_tests_path_span_of("/x",
+                               &d_tests_path_span_posix);
+    ok  = ( (d_tests_path_span_joins(&base,
+                                     &ref,
+                                     "/x")) &&
+            (ok) );
 
-    base = d_tests_path_span_of("a", &d_tests_path_span_posix);
-    ref  = d_tests_path_span_of("b", &d_tests_path_span_posix);
-    ok   = d_tests_path_span_joins(&base, &ref, "a/b") && ok;
+    base = d_tests_path_span_of("a",
+                                &d_tests_path_span_posix);
+    ref  = d_tests_path_span_of("b",
+                                &d_tests_path_span_posix);
+    ok   = ( (d_tests_path_span_joins(&base,
+                                      &ref,
+                                      "a/b")) &&
+             (ok) );
 
     return ok;
 }
@@ -342,10 +437,17 @@ d_tests_path_span_render(void)
     char                eight[8];
     bool                ok = true;
 
-    ok = D_TEST_EXPECT(d_path_span_render(&p, eight, sizeof(eight)) ==
-                       14u) && ok;
-    ok = D_TEST_EXPECT(strcmp(eight, "/usr/lo") == 0) && ok;
-    ok = D_TEST_EXPECT(d_path_span_render(&p, NULL, 0u) == 14u) && ok;
+    ok = ( (D_TEST_EXPECT(d_path_span_render(&p,
+                                             eight,
+                                             sizeof(eight)) == 14u)) &&
+           (ok) );
+    ok = ( (D_TEST_EXPECT(strcmp(eight,
+                                 "/usr/lo") == 0)) &&
+           (ok) );
+    ok = ( (D_TEST_EXPECT(d_path_span_render(&p,
+                                             NULL,
+                                             0u) == 14u)) &&
+           (ok) );
 
     return ok;
 }
@@ -370,11 +472,17 @@ d_tests_path_span_windows(void)
                                 &d_tests_path_span_windows_grammar);
     bool                ok = true;
 
-    ok = D_TEST_EXPECT(d_tests_path_span_label_is(d_path_span_anchor(&q),
-                                                  "C:\\")) && ok;
-    ok = D_TEST_EXPECT(d_path_span_level(&q) == 3u) && ok;
-    ok = D_TEST_EXPECT(d_path_span_meet(&q, &r) == 2u) && ok;
-    ok = d_tests_path_span_renders(&r, "c:/users\\me\\y") && ok;
+    ok = ( (D_TEST_EXPECT(d_tests_path_span_label_is(d_path_span_anchor(&q),
+                                                     "C:\\"))) &&
+           (ok) );
+    ok = ( (D_TEST_EXPECT(d_path_span_level(&q) == 3u)) &&
+           (ok) );
+    ok = ( (D_TEST_EXPECT(d_path_span_meet(&q,
+                                           &r) == 2u)) &&
+           (ok) );
+    ok = ( (d_tests_path_span_renders(&r,
+                                      "c:/users\\me\\y")) &&
+           (ok) );
 
     return ok;
 }
@@ -395,24 +503,36 @@ d_tests_path_span_url(void)
                                 "https://example.com/a/b/../c?q=1#f",
                                 &d_tests_path_span_url_grammar);
     struct dj_path_span r = d_tests_path_span_of(
-                                "../d", &d_tests_path_span_url_grammar);
+                                "../d",
+                                &d_tests_path_span_url_grammar);
     bool                ok = true;
 
-    ok = D_TEST_EXPECT(d_tests_path_span_label_is(d_path_span_anchor(&q),
-                                                  "https://example.com")) &&
-         ok;
-    ok = D_TEST_EXPECT(d_path_span_level(&q) == 4u) && ok;
-    ok = D_TEST_EXPECT(d_tests_path_span_label_is(d_path_span_last(&q),
-                                                  "c")) && ok;
-    ok = D_TEST_EXPECT(d_tests_path_span_label_is(d_path_span_rest(&q),
-                                                  "?q=1#f")) && ok;
-    ok = d_tests_path_span_renders(&q, "https://example.com/a/c") && ok;
-    ok = d_tests_path_span_joins(&q, &r, "https://example.com/a/d") && ok;
+    ok = ( (D_TEST_EXPECT(d_tests_path_span_label_is(d_path_span_anchor(&q),
+                                                     "https://example.com"))) &&
+           (ok) );
+    ok = ( (D_TEST_EXPECT(d_path_span_level(&q) == 4u)) &&
+           (ok) );
+    ok = ( (D_TEST_EXPECT(d_tests_path_span_label_is(d_path_span_last(&q),
+                                                     "c"))) &&
+           (ok) );
+    ok = ( (D_TEST_EXPECT(d_tests_path_span_label_is(d_path_span_rest(&q),
+                                                     "?q=1#f"))) &&
+           (ok) );
+    ok = ( (d_tests_path_span_renders(&q,
+                                      "https://example.com/a/c")) &&
+           (ok) );
+    ok = ( (d_tests_path_span_joins(&q,
+                                    &r,
+                                    "https://example.com/a/d")) &&
+           (ok) );
 
     r  = d_tests_path_span_of("https://example.com",
                               &d_tests_path_span_url_grammar);
-    ok = D_TEST_EXPECT(d_path_span_level(&r) == 0u) && ok;
-    ok = D_TEST_EXPECT(d_path_span_starts_with(&q, &r)) && ok;
+    ok = ( (D_TEST_EXPECT(d_path_span_level(&r) == 0u)) &&
+           (ok) );
+    ok = ( (D_TEST_EXPECT(d_path_span_starts_with(&q,
+                                                  &r))) &&
+           (ok) );
 
     return ok;
 }
@@ -429,23 +549,33 @@ bool
 d_tests_path_span_tree(void)
 {
     struct dj_path_span q = d_tests_path_span_of(
-                                "0.3.1", &d_tests_path_span_tree_grammar);
+                                "0.3.1",
+                                &d_tests_path_span_tree_grammar);
     struct dj_path_span r = d_tests_path_span_of(
-                                "0.3.2", &d_tests_path_span_tree_grammar);
+                                "0.3.2",
+                                &d_tests_path_span_tree_grammar);
     struct dj_path_span parent;
     bool                ok = true;
 
-    ok = D_TEST_EXPECT(d_path_span_level(&q) == 3u) && ok;
-    ok = D_TEST_EXPECT(d_tests_path_span_label_is(d_path_span_last(&q),
-                                                  "1")) && ok;
-    ok = D_TEST_EXPECT(d_path_span_meet(&q, &r) == 2u) && ok;
+    ok = ( (D_TEST_EXPECT(d_path_span_level(&q) == 3u)) &&
+           (ok) );
+    ok = ( (D_TEST_EXPECT(d_tests_path_span_label_is(d_path_span_last(&q),
+                                                     "1"))) &&
+           (ok) );
+    ok = ( (D_TEST_EXPECT(d_path_span_meet(&q,
+                                           &r) == 2u)) &&
+           (ok) );
 
     parent = d_path_span_parent(&q);
-    ok     = d_tests_path_span_renders(&parent, "0.3") && ok;
+    ok     = ( (d_tests_path_span_renders(&parent,
+                                          "0.3")) &&
+               (ok) );
 
-    r  = d_tests_path_span_of(".0.3", &d_tests_path_span_tree_grammar);
-    ok = D_TEST_EXPECT(d_path_span_meet(&q, &r) == D_PATH_SPAN_NO_MEET) &&
-         ok;
+    r  = d_tests_path_span_of(".0.3",
+                              &d_tests_path_span_tree_grammar);
+    ok = ( (D_TEST_EXPECT(d_path_span_meet(&q,
+                                           &r) == D_PATH_SPAN_NO_MEET)) &&
+           (ok) );
 
     return ok;
 }
@@ -460,18 +590,27 @@ d_tests_path_span_empty
 bool
 d_tests_path_span_empty(void)
 {
-    struct dj_path_span e = d_path_span_of(NULL, 0u,
+    struct dj_path_span e = d_path_span_of(NULL,
+                                           0u,
                                            &d_tests_path_span_posix);
     char                text[8] = { 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x' };
     bool                ok      = true;
 
-    ok = D_TEST_EXPECT(d_path_span_level(&e) == 0u) && ok;
-    ok = D_TEST_EXPECT(!d_path_span_is_anchored(&e)) && ok;
-    ok = d_tests_path_span_renders(&e, "") && ok;
-    ok = D_TEST_EXPECT(d_path_span_level(NULL) == 0u) && ok;
-    ok = D_TEST_EXPECT(d_path_span_render(NULL, text, sizeof(text)) == 0u) &&
-         ok;
-    ok = D_TEST_EXPECT(text[0] == '\0') && ok;
+    ok = ( (D_TEST_EXPECT(d_path_span_level(&e) == 0u)) &&
+           (ok) );
+    ok = ( (D_TEST_EXPECT(!d_path_span_is_anchored(&e))) &&
+           (ok) );
+    ok = ( (d_tests_path_span_renders(&e,
+                                      "")) &&
+           (ok) );
+    ok = ( (D_TEST_EXPECT(d_path_span_level(NULL) == 0u)) &&
+           (ok) );
+    ok = ( (D_TEST_EXPECT(d_path_span_render(NULL,
+                                             text,
+                                             sizeof(text)) == 0u)) &&
+           (ok) );
+    ok = ( (D_TEST_EXPECT(text[0] == '\0')) &&
+           (ok) );
 
     return ok;
 }

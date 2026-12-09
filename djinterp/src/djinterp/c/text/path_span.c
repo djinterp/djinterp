@@ -21,8 +21,17 @@
 // D_INTERNAL_PATH_LABEL, D_INTERNAL_PATH_SELF, D_INTERNAL_PATH_UP
 //   constant: what a label is under D_PATH_GRAMMAR_DOT_LABELS: a label, ".",
 // or "..".
+
+// D_INTERNAL_PATH_LABEL
+//   constant: a label.
 #define D_INTERNAL_PATH_LABEL 0
+
+// D_INTERNAL_PATH_SELF
+//   constant: ".", the label itself.
 #define D_INTERNAL_PATH_SELF  1
+
+// D_INTERNAL_PATH_UP
+//   constant: "..", the label above.
 #define D_INTERNAL_PATH_UP    2
 
 // dj_internal_path_chain
@@ -50,14 +59,16 @@ struct dj_internal_path_at
  * @return true when `_c` is in `_set`, never for the NUL that ends it.
  */
 static
-bool d_internal_path_in(
+bool
+d_internal_path_in(
     char        _c,
     const char* _set
 )
 {
-    return ( (_set != NULL)  &&
-             (_c != '\0')    &&
-             (strchr(_set, _c) != NULL) );
+    return ( (_set != NULL) &&
+             (_c != '\0')   &&
+             (strchr(_set,
+                     _c) != NULL) );
 }
 
 /**
@@ -67,13 +78,13 @@ bool d_internal_path_in(
  * @return its lower case, or `_c` for anything but an ASCII capital.
  */
 static
-char d_internal_path_fold(
+char
+d_internal_path_fold(
     char _c
 )
 {
     return ( (_c >= 'A') &&
-             (_c <= 'Z') ) ? (char)(_c - 'A' + 'a')
-                           : _c;
+             (_c <= 'Z') ) ? (char)(_c - 'A' + 'a') : _c;
 }
 
 /**
@@ -87,7 +98,8 @@ char d_internal_path_fold(
  * @return true when they read alike.
  */
 static
-bool d_internal_path_same(
+bool
+d_internal_path_same(
     const char*                   _a,
     const char*                   _b,
     size_t                        _length,
@@ -106,8 +118,10 @@ bool d_internal_path_same(
         const char b = (fold) ? d_internal_path_fold(_b[i]) : _b[i];
 
         if ( (a != b) &&
-             ( (!d_internal_path_in(a, separators)) ||
-               (!d_internal_path_in(b, separators)) ) )
+             ( (!d_internal_path_in(a,
+                                    separators)) ||
+               (!d_internal_path_in(b,
+                                    separators)) ) )
         {
             return false;
         }
@@ -124,7 +138,8 @@ bool d_internal_path_same(
  * @return true when their anchors read alike by `_a`'s grammar.
  */
 static
-bool d_internal_path_same_anchor(
+bool
+d_internal_path_same_anchor(
     const struct dj_path_span* _a,
     const struct dj_path_span* _b
 )
@@ -136,7 +151,15 @@ bool d_internal_path_same_anchor(
                                    _a->grammar)) );
 }
 
-struct dj_path_span d_path_span_of(
+/*
+d_path_span_of
+  The extent first, the text's length when the caller gives
+D_PATH_SPAN_TERMINATED; the path proper runs to the first terminator within it.
+The anchor is the grammar's own function's answer where it has one, and
+otherwise the run of separators the text begins with.
+*/
+struct dj_path_span
+d_path_span_of(
     const char*                   _text,
     size_t                        _length,
     const struct dj_path_grammar* _grammar
@@ -157,7 +180,8 @@ struct dj_path_span d_path_span_of(
 
     // the path proper runs to the first terminator
     while ( (length < extent) &&
-            (!d_internal_path_in(_text[length], _grammar->terminators)) )
+            (!d_internal_path_in(_text[length],
+                                 _grammar->terminators)) )
     {
         ++length;
     }
@@ -174,7 +198,8 @@ struct dj_path_span d_path_span_of(
     else
     {
         while ( (anchor < length) &&
-                (d_internal_path_in(_text[anchor], _grammar->separators)) )
+                (d_internal_path_in(_text[anchor],
+                                    _grammar->separators)) )
         {
             ++anchor;
         }
@@ -195,7 +220,8 @@ d_path_span_next
 end starts from there, and the separators before a label are skipped, so a
 run of them frames one boundary and no empty label is ever handed out.
 */
-bool d_path_span_next(
+bool
+d_path_span_next(
     const struct dj_path_span* _span,
     size_t*                    _cursor,
     struct dj_path_label*      _label
@@ -215,7 +241,8 @@ bool d_path_span_next(
 
     // the separators before the label
     while ( (at < _span->length) &&
-            (d_internal_path_in(_span->text[at], separators)) )
+            (d_internal_path_in(_span->text[at],
+                                separators)) )
     {
         ++at;
     }
@@ -232,7 +259,8 @@ bool d_path_span_next(
 
     // the label runs to the next separator, or the end of the path proper
     while ( (at < _span->length) &&
-            (!d_internal_path_in(_span->text[at], separators)) )
+            (!d_internal_path_in(_span->text[at],
+                                 separators)) )
     {
         ++at;
     }
@@ -249,7 +277,12 @@ bool d_path_span_next(
     return true;
 }
 
-size_t d_path_span_level(
+/*
+d_path_span_level
+  Steps through the labels with d_path_span_next, counting.
+*/
+size_t
+d_path_span_level(
     const struct dj_path_span* _span
 )
 {
@@ -267,7 +300,12 @@ size_t d_path_span_level(
     return level;
 }
 
-bool d_path_span_is_anchored(
+/*
+d_path_span_is_anchored
+  Whether the anchor's run is longer than nothing.
+*/
+bool
+d_path_span_is_anchored(
     const struct dj_path_span* _span
 )
 {
@@ -275,7 +313,12 @@ bool d_path_span_is_anchored(
              (_span->anchor > 0) );
 }
 
-struct dj_path_label d_path_span_anchor(
+/*
+d_path_span_anchor
+  The run at the start of the text that the anchor takes.
+*/
+struct dj_path_label
+d_path_span_anchor(
     const struct dj_path_span* _span
 )
 {
@@ -292,7 +335,12 @@ struct dj_path_label d_path_span_anchor(
     return anchor;
 }
 
-struct dj_path_label d_path_span_last(
+/*
+d_path_span_last
+  Steps through the labels with d_path_span_next, keeping the last.
+*/
+struct dj_path_label
+d_path_span_last(
     const struct dj_path_span* _span
 )
 {
@@ -311,7 +359,12 @@ struct dj_path_label d_path_span_last(
     return last;
 }
 
-struct dj_path_label d_path_span_rest(
+/*
+d_path_span_rest
+  The run between the path proper's end and the text's extent.
+*/
+struct dj_path_label
+d_path_span_rest(
     const struct dj_path_span* _span
 )
 {
@@ -333,7 +386,8 @@ d_path_span_parent
   The parent is the text up to where the last label starts: the separators
 before it stay, and are read as the boundary they are.
 */
-struct dj_path_span d_path_span_parent(
+struct dj_path_span
+d_path_span_parent(
     const struct dj_path_span* _span
 )
 {
@@ -355,7 +409,12 @@ struct dj_path_span d_path_span_parent(
     return parent;
 }
 
-bool d_path_label_equal(
+/*
+d_path_label_equal
+  Lengths first, then d_internal_path_same over the bytes.
+*/
+bool
+d_path_label_equal(
     struct dj_path_label          _a,
     struct dj_path_label          _b,
     const struct dj_path_grammar* _grammar
@@ -369,7 +428,13 @@ bool d_path_label_equal(
                                      _grammar)) ) );
 }
 
-size_t d_path_span_meet(
+/*
+d_path_span_meet
+  Paths under different anchors do not meet. Otherwise both are stepped through
+label by label, while their labels are equal in the first path's grammar.
+*/
+size_t
+d_path_span_meet(
     const struct dj_path_span* _a,
     const struct dj_path_span* _b
 )
@@ -379,7 +444,8 @@ size_t d_path_span_meet(
          (!_b)       ||
          (!_a->text) ||
          (!_b->text) ||
-         (!d_internal_path_same_anchor(_a, _b)) )
+         (!d_internal_path_same_anchor(_a,
+                                       _b)) )
     {
         return D_PATH_SPAN_NO_MEET;
     }
@@ -391,9 +457,15 @@ size_t d_path_span_meet(
     size_t              level    = 0;
 
     // the labels both have, in order
-    while ( (d_path_span_next(_a, &cursor_a, &a)) &&
-            (d_path_span_next(_b, &cursor_b, &b)) &&
-            (d_path_label_equal(a, b, _a->grammar)) )
+    while ( (d_path_span_next(_a,
+                              &cursor_a,
+                              &a)) &&
+            (d_path_span_next(_b,
+                              &cursor_b,
+                              &b)) &&
+            (d_path_label_equal(a,
+                                b,
+                                _a->grammar)) )
     {
         ++level;
     }
@@ -401,7 +473,12 @@ size_t d_path_span_meet(
     return level;
 }
 
-bool d_path_span_starts_with(
+/*
+d_path_span_starts_with
+  d_path_span_meet of the two, which must reach _prefix's level.
+*/
+bool
+d_path_span_starts_with(
     const struct dj_path_span* _span,
     const struct dj_path_span* _prefix
 )
@@ -422,7 +499,8 @@ bool d_path_span_starts_with(
  * @return true for a label, false past the last.
  */
 static
-bool d_internal_path_chain_next(
+bool
+d_internal_path_chain_next(
     const struct dj_internal_path_chain* _chain,
     struct dj_internal_path_at*          _at,
     struct dj_path_label*                _label
@@ -454,7 +532,8 @@ bool d_internal_path_chain_next(
  * @return D_INTERNAL_PATH_LABEL, D_INTERNAL_PATH_SELF or D_INTERNAL_PATH_UP.
  */
 static
-int d_internal_path_kind(
+int
+d_internal_path_kind(
     struct dj_path_label _label,
     bool                 _dots
 )
@@ -488,7 +567,8 @@ int d_internal_path_kind(
  *         a ".." closes - close the one it opens.
  */
 static
-bool d_internal_path_folded(
+bool
+d_internal_path_folded(
     const struct dj_internal_path_chain* _chain,
     struct dj_internal_path_at           _after,
     bool                                 _dots
@@ -533,7 +613,8 @@ bool d_internal_path_folded(
  * @param[in]     _length  its length.
  */
 static
-void d_internal_path_put(
+void
+d_internal_path_put(
     char*       _buf,
     size_t      _size,
     size_t*     _out,
@@ -555,16 +636,25 @@ void d_internal_path_put(
     return;
 }
 
-/*
-d_internal_path_render
-  One pass over the chain's labels. A label stays unless a ".." after it
-folds it (d_internal_path_folded), which costs a scan of what follows: a path
-has few labels, and the alternative is a stack the caller would pay for. The
-".." that folds a label counts the labels still open before it, and one with
-none stays in a relative path and goes from an anchored one.
-*/
+/**
+ * @brief Renders a chain of paths as one path.
+ *
+ * @param[in]  _chain   the paths, in order.
+ * @param[in]  _anchor  the path whose anchor and grammar the result takes.
+ * @param[out] _buf     receives the text and a terminator; may be NULL where
+ *                      _size is 0.
+ * @param[in]  _size    capacity of _buf, in bytes.
+ * @return the bytes the whole rendering takes, its terminator aside.
+ *
+ * One pass over the chain's labels. A label stays unless a ".." after it folds
+ * it (d_internal_path_folded), which costs a scan of what follows: a path has
+ * few labels, and the alternative is a stack the caller would pay for. The ".."
+ * that folds a label counts the labels still open before it, and one with none
+ * stays in a relative path and goes from an anchored one.
+ */
 static
-size_t d_internal_path_render(
+size_t
+d_internal_path_render(
     const struct dj_internal_path_chain* _chain,
     const struct dj_path_span*           _anchor,
     char*                                _buf,
@@ -580,10 +670,10 @@ size_t d_internal_path_render(
                                                       ? _anchor->text[
                                                             _anchor->anchor - 1]
                                                       : '\0';
-    const bool                         frame    = ( (anchored) &&
-                                                    (!d_internal_path_in(
-                                                        edge,
-                                                        grammar->separators)) );
+    const bool                         frame    =
+        ( (anchored) &&
+          (!d_internal_path_in(edge,
+                               grammar->separators)) );
     struct dj_internal_path_at          at       = { 0, 0 };
     struct dj_path_label                label    = { NULL, 0 };
     size_t                             out      = 0;
@@ -650,7 +740,13 @@ size_t d_internal_path_render(
     return out;
 }
 
-size_t d_path_span_render(
+/*
+d_path_span_render
+  d_internal_path_render over a chain of one path; an empty span writes only a
+terminator.
+*/
+size_t
+d_path_span_render(
     const struct dj_path_span* _span,
     char*                      _buf,
     size_t                     _size
@@ -678,7 +774,14 @@ size_t d_path_span_render(
                                   _size);
 }
 
-size_t d_path_span_render_join(
+/*
+d_path_span_render_join
+  An anchored _more is rendered alone, as is either path when the other is
+empty. Otherwise the two are one chain to d_internal_path_render, _base's anchor
+first, so a ".." in _more folds _base's labels as it would its own.
+*/
+size_t
+d_path_span_render_join(
     const struct dj_path_span* _base,
     const struct dj_path_span* _more,
     char*                      _buf,
@@ -692,7 +795,8 @@ size_t d_path_span_render_join(
          (!_more->text) ||
          (d_path_span_is_anchored(_more)) )
     {
-        return d_path_span_render(((_more) && (_more->text)) ? _more : _base,
+        return d_path_span_render(( (_more) &&
+                                    (_more->text) ) ? _more : _base,
                                   _buf,
                                   _size);
     }

@@ -41,21 +41,81 @@ D_EXTERN_C_BEGIN
 
 // 1.1    A POSIX path
 //------------------------------------------------------------------------------
-bool d_tests_path_span_read(void);
-bool d_tests_path_span_fold(void);
-bool d_tests_path_span_order(void);
-bool d_tests_path_span_join(void);
-bool d_tests_path_span_render(void);
+/**
+ * @brief Tests reading a POSIX path.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_path_span_read(void);
+
+/**
+ * @brief Tests folding dot labels.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_path_span_fold(void);
+
+/**
+ * @brief Tests order.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_path_span_order(void);
+
+/**
+ * @brief Tests joins.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_path_span_join(void);
+
+/**
+ * @brief Tests rendering into a buffer, as snprintf does.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_path_span_render(void);
 
 // 1.2    Other grammars
 //------------------------------------------------------------------------------
-bool d_tests_path_span_windows(void);
-bool d_tests_path_span_url(void);
-bool d_tests_path_span_tree(void);
+/**
+ * @brief Tests a Windows filesystem's grammar.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_path_span_windows(void);
+
+/**
+ * @brief Tests a URL's grammar.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_path_span_url(void);
+
+/**
+ * @brief Tests an n-ary tree's grammar, its labels child indices.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_path_span_tree(void);
 
 // 1.3    Nothing
 //------------------------------------------------------------------------------
-bool d_tests_path_span_empty(void);
+/**
+ * @brief Tests nothing.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_path_span_empty(void);
 
 
 //==============================================================================
@@ -133,8 +193,11 @@ static const struct dj_test_module_spec d_tests_path_span_module =
     sizeof(d_tests_path_span_blocks) / sizeof(d_tests_path_span_blocks[0])
 };
 
-// d_tests_path_span_spec
-//   function: the suite's provider.
+/**
+ * @brief The suite's provider: the module spec DTest's runner reads.
+ *
+ * @return the module spec.
+ */
 D_STATIC_INLINE
 const struct dj_test_module_spec*
 d_tests_path_span_spec(void)
