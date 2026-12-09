@@ -5,9 +5,8 @@
 *   About a thousand named emoji in groups by subject, each a string literal of
 * escaped bytes with its code point beside it, so that a source using them stays
 * ASCII. The keycaps are built by D_EMOJI_KEYCAP from unicode.h's selector and
-* keycap mark, in parentheses, so that, unlike the rest, they do not concatenate
-* with other string literals. emoji_flags.h, which this header includes, holds
-* the flags.
+* keycap mark, and concatenate as the rest do. emoji_flags.h, which this header
+* includes, holds the flags.
 *   d_text_emoji_utf8_encode writes any code point's UTF-8 into the caller's
 * buffer. Where the compiler offers thread-local storage, d_text_emoji_utf8 and
 * d_text_emoji_utf8_seq, and the D_EMOJI_UTF8 and D_EMOJI_SEQ macros over them,
@@ -4463,9 +4462,9 @@ TABLE OF CONTENTS
 
 // D_EMOJI_KEYCAP
 //   macro: the keycap of a base, one of D_U0023 to D_U0039: the base, then
-// VS16 and the combining enclosing keycap.
+// VS16 and the combining enclosing keycap, three literals side by side.
 #define D_EMOJI_KEYCAP(base)                    \
-    (base D_EMOJI_VS16 D_EMOJI_KEYCAP_SUFFIX)
+    base D_EMOJI_VS16 D_EMOJI_KEYCAP_SUFFIX
 
 // keycap emojis (semantic use of builder)
 

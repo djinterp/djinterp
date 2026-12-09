@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/c/text/symbol/emoji/emoji_tests_utf8.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #include "./emoji_tests.h"  // corresponding header
 
@@ -269,4 +269,36 @@ d_tests_emoji_capacity(void)
 #else
     D_TEST_SKIP(D_TESTS_EMOJI_NO_TLS);
 #endif  // D_THREAD_LOCAL_AVAILABLE
+}
+
+/*
+d_tests_emoji_concatenate
+  D_EMOJI_FLAG and D_EMOJI_KEYCAP, as string literals.
+  Tests the following:
+  - a flag concatenates with a literal on each side: "<" D_EMOJI_FLAG_FRANCE
+    ">" is its two regional indicators, four bytes each, between the two
+  - a keycap does too: "<" D_EMOJI_KEYCAP_1 ">" is "1", VS16 and U+20E3
+    between the two
+*/
+bool
+d_tests_emoji_concatenate(void)
+{
+    static const char flag[]   = "<" D_EMOJI_FLAG_FRANCE ">";
+    static const char keycap[] = "<" D_EMOJI_KEYCAP_1 ">";
+    bool              ok       = true;
+
+    ok = ( (D_TEST_EXPECT(sizeof(flag) == 11u)) &&
+           (ok) );
+    ok = ( (D_TEST_EXPECT(memcmp(flag,
+                                 "\x3C\xF0\x9F\x87\xAB\xF0\x9F\x87\xB7\x3E",
+                                 11u) == 0)) &&
+           (ok) );
+    ok = ( (D_TEST_EXPECT(sizeof(keycap) == 10u)) &&
+           (ok) );
+    ok = ( (D_TEST_EXPECT(memcmp(keycap,
+                                 "\x3C\x31\xEF\xB8\x8F\xE2\x83\xA3\x3E",
+                                 10u) == 0)) &&
+           (ok) );
+
+    return ok;
 }

@@ -9,10 +9,9 @@
 *
 * HOW TO USE
 * ----------
-*   Pass a flag wherever a string is wanted, as printf("%s\n",
-* D_EMOJI_FLAG_FRANCE). D_EMOJI_FLAG puts its pair in parentheses, so a flag
-* does not concatenate with other string literals. Build a flag the table lacks
-* with D_EMOJI_FLAG(D_UNICODE_RI_F, D_UNICODE_RI_R).
+*   Concatenate a flag with other string literals, as printf("France "
+* D_EMOJI_FLAG_FRANCE "\n"), or pass it wherever a string is wanted. Build a
+* flag the table lacks with D_EMOJI_FLAG(D_UNICODE_RI_F, D_UNICODE_RI_R).
 *
 * OPTIONS
 * -------
@@ -77,9 +76,10 @@ TABLE OF CONTENTS
 
 // D_EMOJI_FLAG
 //   macro: the flag of two regional indicator letters, D_UNICODE_RI_A to
-// D_UNICODE_RI_Z.
+// D_UNICODE_RI_Z: the two literals side by side, so the flag concatenates
+// with other string literals as every symbol does.
 #define D_EMOJI_FLAG(L1, L2)  \
-    (L1 L2)
+    L1 L2
 
 
 //==============================================================================
