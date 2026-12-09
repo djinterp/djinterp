@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                                             test_sync.hpp
+* djinterp [cpp][test.sync]                                        test_sync.hpp
 *
 * Primitives that coordinate the threads of DTest's multithreaded harness.
 *   Barriers, latches, gates and meeting points that hold test threads to

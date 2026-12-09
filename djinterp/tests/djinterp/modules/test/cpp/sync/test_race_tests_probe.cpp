@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                                 test_race_tests_probe.cpp
+* djinterp [cpp][test.sync]                            test_race_tests_probe.cpp
 *
 *   Section TU: DRaceProbeReport and DRaceProbe.
 *

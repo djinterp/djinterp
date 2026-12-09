@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                                           test_layout.hpp
+* djinterp [cpp][test.output]                                    test_layout.hpp
 *
 * A finished report as a layout term, rendered by the interpreter.
 *   The structural half of the report's layout-driven render: it folds a

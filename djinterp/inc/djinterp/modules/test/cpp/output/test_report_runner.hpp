@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                                    test_report_runner.hpp
+* djinterp [cpp][test.output]                             test_report_runner.hpp
 *
 * The report's front end for a runner.
 *   A DReportBuilder gathers a run into a DTestReport (test_report.hpp) while

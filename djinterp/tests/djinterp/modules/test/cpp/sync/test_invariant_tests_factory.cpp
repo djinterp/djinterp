@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                          test_invariant_tests_factory.cpp
+* djinterp [cpp][test.sync]                     test_invariant_tests_factory.cpp
 *
 *   Section TU: make_invariant_monitor.
 *

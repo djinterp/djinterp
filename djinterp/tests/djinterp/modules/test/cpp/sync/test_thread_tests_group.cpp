@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                               test_thread_tests_group.cpp
+* djinterp [cpp][test.sync]                          test_thread_tests_group.cpp
 *
 *   Section TU: DTestThreadGroup - membership, bulk start/join, aggregate
 * verdict queries, and iteration.

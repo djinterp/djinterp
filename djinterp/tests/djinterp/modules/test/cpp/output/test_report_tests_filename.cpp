@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                            test_report_tests_filename.cpp
+* djinterp [cpp][test.output]                     test_report_tests_filename.cpp
 *
 *   Section VII of the DTestReport suite: file-name expansion.
 *

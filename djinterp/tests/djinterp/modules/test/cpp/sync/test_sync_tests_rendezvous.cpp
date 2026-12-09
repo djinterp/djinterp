@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                            test_sync_tests_rendezvous.cpp
+* djinterp [cpp][test.sync]                       test_sync_tests_rendezvous.cpp
 *
 *   Section TU: DTestRendezvous<T> - two-thread meeting point with payload
 * exchange.

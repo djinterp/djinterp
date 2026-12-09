@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                                         test_deadlock.hpp
+* djinterp [cpp][test.sync]                                    test_deadlock.hpp
 *
 * Finding deadlocks, and watchdogs for timeouts, for DTest's threads.
 *   It gives two mechanisms that complement each other. A deadlock watchdog:

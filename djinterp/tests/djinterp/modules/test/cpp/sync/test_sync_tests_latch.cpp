@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                                 test_sync_tests_latch.cpp
+* djinterp [cpp][test.sync]                            test_sync_tests_latch.cpp
 *
 *   Section TU: DTestLatch - one-shot countdown latch.  Countdown/arrival
 * accounting is asserted single-threaded; release is asserted with real

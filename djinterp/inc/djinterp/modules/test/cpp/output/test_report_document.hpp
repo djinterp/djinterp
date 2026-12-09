@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                                  test_report_document.hpp
+* djinterp [cpp][test.output]                           test_report_document.hpp
 *
 * The report's page design, as a document template.
 *   The report's page design written as a document template rather than a

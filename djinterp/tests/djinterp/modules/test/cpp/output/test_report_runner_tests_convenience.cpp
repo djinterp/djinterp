@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                  test_report_runner_tests_convenience.cpp
+* djinterp [cpp][test.output]           test_report_runner_tests_convenience.cpp
 *
 *
 * path:      /tests/djinterp/modules/test/cpp/output/test_report_runner_tests_convenience.cpp

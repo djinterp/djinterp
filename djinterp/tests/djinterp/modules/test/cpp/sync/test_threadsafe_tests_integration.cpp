@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                     test_threadsafe_tests_integration.cpp
+* djinterp [cpp][test.sync]                test_threadsafe_tests_integration.cpp
 *
 *   Section TU: short end-to-end flows spanning several submodules at once.
 *

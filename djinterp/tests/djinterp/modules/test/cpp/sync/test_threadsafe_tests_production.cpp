@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                      test_threadsafe_tests_production.cpp
+* djinterp [cpp][test.sync]                 test_threadsafe_tests_production.cpp
 *
 *   Section TU: the production threadsafe types the harness is built on arrive
 * with the umbrella.

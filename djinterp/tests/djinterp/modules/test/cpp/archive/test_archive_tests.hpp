@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                                    test_archive_tests.hpp
+* djinterp [cpp][test.archive]                            test_archive_tests.hpp
 *
 *   Suite header for test_archive.hpp - the shared verification surface for
 * the archive facade.  Declares every test body, supplies the fixtures the

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                              test_report_tests_module.cpp
+* djinterp [cpp][test.output]                       test_report_tests_module.cpp
 *
 *   Section IV of the DTestReport suite: the module.
 *

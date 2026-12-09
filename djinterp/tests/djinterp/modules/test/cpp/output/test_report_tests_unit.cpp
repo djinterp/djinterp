@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                                test_report_tests_unit.cpp
+* djinterp [cpp][test.output]                         test_report_tests_unit.cpp
 *
 *   Section III of the DTestReport suite: the unit.
 *

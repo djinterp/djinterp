@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                           test_compress_options_tests.hpp
+* djinterp [cpp][test.compress]                  test_compress_options_tests.hpp
 *
 *   Suite header for test_compress_options.hpp - the comparison, pristine and
 * diff surface for the compression option vocabulary.  Declares every test

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                                             test_race.hpp
+* djinterp [cpp][test.sync]                                        test_race.hpp
 *
 * Probing for races, and recording linearization, for DTest's threads.
 *   A data race cannot be detected reliably without a tool at run time such

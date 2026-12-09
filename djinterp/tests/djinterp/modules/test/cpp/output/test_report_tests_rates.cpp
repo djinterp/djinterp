@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                               test_report_tests_rates.cpp
+* djinterp [cpp][test.output]                        test_report_tests_rates.cpp
 *
 *   Section VI of the DTestReport suite: the pass-rate helpers.
 *

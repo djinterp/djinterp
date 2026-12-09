@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                                       test_threadsafe.hpp
+* djinterp [cpp][test.sync]                                  test_threadsafe.hpp
 *
 * DTest's suite for testing threads and threadsafe behaviour, in one include.
 *   It includes each part of the multithreaded test harness:

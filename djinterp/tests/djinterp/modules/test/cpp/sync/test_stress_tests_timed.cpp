@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                               test_stress_tests_timed.cpp
+* djinterp [cpp][test.sync]                          test_stress_tests_timed.cpp
 *
 *   Section TU: DTimedStress - duration-bounded execution.  A timed run has no
 * exact op count by construction, so the assertions here are on the

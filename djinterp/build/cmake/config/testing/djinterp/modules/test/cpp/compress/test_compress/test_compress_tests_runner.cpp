@@ -1,5 +1,5 @@
-/******************************************************************************
-* djinterp [tests]                               test_compress_tests_runner.cpp
+/*******************************************************************************
+* djinterp [tests]                                test_compress_tests_runner.cpp
 *
 *   The runner for the test_compress.hpp suite: a thin main() that selects the
 * suite header's provider face, builds a DTestOptionSet, and hands the spec to
@@ -11,11 +11,12 @@
 * assertion is written to hold whichever codecs this build compiled; see the
 * BUILD-AGNOSTIC note in the suite header.
 *
-* path:      /build/cmake/config/testing/djinterp/modules/test/cpp/test_compress/test_compress_tests_runner.cpp
-*                test_compress/test_compress_tests_runner.cpp
+*
+* path:      /build/cmake/config/testing/djinterp/modules/test/cpp/compress/test_compress/test_compress_tests_runner.cpp
 * link(s):   TBA
-* author(s): DTest contributors                            created: 2026.07.23
-******************************************************************************/
+* author(s): DTest contributors                              created: 2026.07.23
+*                                                            revised: 2026.12.11
+*******************************************************************************/
 
 #define DTEST_SPEC_MODE   // the suite exposes its spec provider, not fixtures
 

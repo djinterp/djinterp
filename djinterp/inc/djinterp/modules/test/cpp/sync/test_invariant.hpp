@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                                        test_invariant.hpp
+* djinterp [cpp][test.sync]                                   test_invariant.hpp
 *
 * Watching invariants under concurrency, for DTest's threads.
 *   An invariant is a predicate that should hold at every instant of a

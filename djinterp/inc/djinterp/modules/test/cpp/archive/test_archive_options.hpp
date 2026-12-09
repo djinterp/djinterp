@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                                  test_archive_options.hpp
+* djinterp [cpp][test.archive]                          test_archive_options.hpp
 *
 * The archive options' comparisons, under DTest's namespace.
 *   The comparison, pristine and diff surfaces this header once defined live on

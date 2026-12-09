@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                                           test_stress.hpp
+* djinterp [cpp][test.sync]                                      test_stress.hpp
 *
 * DTest's harness for stress: many operations, on many threads.
 *   It drives a set of operations many times across many threads, with a
