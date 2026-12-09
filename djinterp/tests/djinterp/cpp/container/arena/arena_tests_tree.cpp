@@ -3,7 +3,7 @@
 *
 * tree/arena_tree.hpp: root tracking, the allocate-and-link helpers, single
 * and subtree removal (on a parented and an unparented policy), clear, swap,
-* equality and equivalence, and the four aliases.
+* equality and equivalence, the four aliases, and the binary tree.
 *
 *
 * path:      /tests/djinterp/cpp/container/arena/arena_tests_tree.cpp
@@ -399,6 +399,75 @@ tests_arena_tree_equivalence()
                            v));
     D_AN_CHECK(equivalent(static_cast<const arena_type&>(t),
                           static_cast<const arena_type&>(v)));
+
+    return true;
+}
+
+/*
+tests_arena_tree_binary
+  a binary tree links, removes and frees through left and right
+  Tests the following:
+  - a root, with children linked by set_left and set_right (add_child does
+    not compile for a binary tree, naming the two)
+  - remove takes one node and makes its left and right roots of their own
+  - remove_subtree frees a node with everything under it, left and right,
+    and clears its parent's side; on the root it empties the tree
+*/
+bool
+tests_arena_tree_binary()
+{
+    DArenaBinaryTree<int> t;
+
+    const DNodeId r  = t.create_root(1);
+    const DNodeId l  = t.allocate(2);
+    const DNodeId g  = t.allocate(3);
+    const DNodeId ll = t.allocate(4);
+    const DNodeId lr = t.allocate(5);
+
+    D_AN_CHECK(DArenaBinaryTree<int>::is_binary);
+    D_AN_CHECK(!DArenaNaryTree<int>::is_binary);
+
+    t.set_left(r,
+               l);
+    t.set_right(r,
+                g);
+    t.set_left(l,
+               ll);
+    t.set_right(l,
+                lr);
+
+    D_AN_CHECK(t.size()      == 5);
+    D_AN_CHECK(t[l].parent() == r);
+
+    t.remove(l);
+
+    D_AN_CHECK(t.size()       == 4);
+    D_AN_CHECK(t[r].left()    == null_node);
+    D_AN_CHECK(t[ll].parent() == null_node);
+    D_AN_CHECK(t[lr].parent() == null_node);
+    D_AN_CHECK(t.has_root());
+
+    // r: left n (n: left ll, right lr), right g
+    const DNodeId n = t.allocate(6);
+
+    t.set_left(r,
+               n);
+    t.set_left(n,
+               ll);
+    t.set_right(n,
+                lr);
+    t.remove_subtree(n);
+
+    D_AN_CHECK(t.size()     == 2);
+    D_AN_CHECK(t[r].left()  == null_node);
+    D_AN_CHECK(t[r].right() == g);
+    D_AN_CHECK(!t.valid(ll));
+    D_AN_CHECK(!t.valid(lr));
+
+    t.remove_subtree(r);
+
+    D_AN_CHECK(t.empty());
+    D_AN_CHECK(!t.has_root());
 
     return true;
 }

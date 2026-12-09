@@ -4,7 +4,7 @@
 * arena.hpp's section 4: DNodeArena's construction, allocation and free list,
 * its topology (append, prepend, insert, detach with and without a parent
 * link, move), collection, depth, traversal, identity, clear, swap, equality
-* and equivalence.
+* and equivalence, the payloads' lifetime, and the binary links.
 *
 *
 * path:      /tests/djinterp/cpp/container/arena/arena_tests_arena.cpp
@@ -17,14 +17,62 @@
 // std
 #include <cstddef>           // std::size_t
 #include <initializer_list>  // std::initializer_list
+#include <memory>            // std::shared_ptr
 #include <utility>           // std::pair
 #include <vector>            // std::vector
 // djinterp
 #include <djinterp/cpp/container/arena/arena.hpp>  // under test
+#include <djinterp/env/cpp/env_cpp98.h>            // D_ENV_CPP98_HAS_EXCEPTION
 
 
 NS_DJINTERP
 NS_TESTING
+
+// DAnThrowsOnCopy
+//   struct: a payload whose copy throws, for a failed allocate; its move
+// does not, so one can still be moved in.
+struct DAnThrowsOnCopy
+{
+    /**
+     * @brief Makes a payload holding a value.
+     *
+     * @param[in] _value  the value.
+     */
+    explicit
+    DAnThrowsOnCopy(
+        int _value
+    )
+        : m_value(_value)
+    {}
+
+    /**
+     * @brief Throws the value, where exceptions are on.
+     *
+     * @param[in] _other  the payload.
+     */
+    DAnThrowsOnCopy(
+        const DAnThrowsOnCopy& _other
+    )
+        : m_value(_other.m_value)
+    {
+#if (D_ENV_CPP98_HAS_EXCEPTION == 1)
+        throw _other.m_value;
+#endif  // D_ENV_CPP98_HAS_EXCEPTION
+    }
+
+    /**
+     * @brief Moves a payload; never throws.
+     *
+     * @param[in] _other  the payload.
+     */
+    DAnThrowsOnCopy(
+        DAnThrowsOnCopy&& _other
+    ) D_NOEXCEPT
+        : m_value(_other.m_value)
+    {}
+
+    int m_value;  // the value
+};
 
 /**
  * @brief The children of a node, in order.
@@ -162,9 +210,9 @@ tests_arena_allocation()
     const DNodeId v = a.allocate(50,
                                  50);
 
-    D_AN_CHECK(a.stable_id(v)     == 50);
-    D_AN_CHECK(a.next_stable_id() == 101);
-    D_AN_CHECK(a.node_at(v).data  == 50);
+    D_AN_CHECK(a.stable_id(v)      == 50);
+    D_AN_CHECK(a.next_stable_id()  == 101);
+    D_AN_CHECK(a.node_at(v).data() == 50);
 
     return true;
 }
@@ -927,6 +975,177 @@ tests_arena_equivalence()
 
     D_AN_CHECK(!equivalent(g,
                            h));
+
+    return true;
+}
+
+/*
+tests_arena_payload_lifetime
+  allocate makes the payload, deallocate destroys it at once
+  Tests the following:
+  - deallocate releases what a payload owns then, not when its slot is
+    reused: a std::shared_ptr's count drops at once
+  - an arena of payloads with no default constructor counts exactly its
+    live nodes, through reuse, copy and clear
+  - when a payload's construction throws, allocate leaves the arena as it
+    was, and the slot it took is the next one given
+*/
+bool
+tests_arena_payload_lifetime()
+{
+    const int before = DAnCounted::live();
+
+    // a shared pointer: its count shows the release
+    {
+        DNodeArena<std::shared_ptr<int>, DLcrsLinkPolicy> s;
+
+        const std::shared_ptr<int> held(new int(9));
+        const DNodeId              x = s.allocate(held);
+
+        D_AN_CHECK(held.use_count() == 2);
+
+        s.deallocate(x);
+
+        D_AN_CHECK(held.use_count() == 1);
+        D_AN_CHECK(!s[x].has_payload());
+    }
+
+    // counted payloads: the count follows the live nodes
+    {
+        DNodeArena<DAnCounted, DLcrsLinkPolicy> a;
+
+        const DNodeId x = a.allocate(DAnCounted(1));
+        const DNodeId y = a.allocate(DAnCounted(2));
+
+        a.allocate(DAnCounted(3));
+
+        D_AN_CHECK(DAnCounted::live() == before + 3);
+
+        a.deallocate(y);
+
+        D_AN_CHECK(DAnCounted::live() == before + 2);
+        D_AN_CHECK(a.allocate(DAnCounted(4)) == y);
+        D_AN_CHECK(a.data(y).m_value  == 4);
+        D_AN_CHECK(DAnCounted::live() == before + 3);
+
+        // a copy holds its own payloads, and gives them back
+        {
+            const DNodeArena<DAnCounted, DLcrsLinkPolicy> b(a);
+
+            D_AN_CHECK(DAnCounted::live() == before + 6);
+            D_AN_CHECK(b == a);
+        }
+
+        D_AN_CHECK(DAnCounted::live() == before + 3);
+
+        a.deallocate(x);
+        a.clear();
+
+        D_AN_CHECK(DAnCounted::live() == before);
+    }
+
+#if (D_ENV_CPP98_HAS_EXCEPTION == 1)
+    // a payload whose copy throws: the arena is as it was
+    {
+        DNodeArena<DAnThrowsOnCopy, DLcrsLinkPolicy> t;
+
+        const DAnThrowsOnCopy value(7);
+        bool                  thrown = false;
+
+        try
+        {
+            t.allocate(value);
+        }
+        catch (int)
+        {
+            thrown = true;
+        }
+
+        D_AN_CHECK(thrown);
+        D_AN_CHECK(t.size()           == 0);
+        D_AN_CHECK(t.next_stable_id() == 1);
+        D_AN_CHECK(t.arena_size()     == 1);
+        D_AN_CHECK(!t.valid(0));
+        D_AN_CHECK(t.allocate(DAnThrowsOnCopy(8)) == 0);
+        D_AN_CHECK(t.size() == 1);
+    }
+#endif  // D_ENV_CPP98_HAS_EXCEPTION
+
+    D_AN_CHECK(DAnCounted::live() == before);
+
+    return true;
+}
+
+/*
+tests_arena_binary_links
+  set_left, set_right and detach under the binary policies
+  Tests the following:
+  - set_left and set_right link a node on their side and set its parent
+  - setting a side that holds a node detaches the old one, which becomes a
+    root; null_node as the child only detaches
+  - detach clears whichever side of the parent holds the node, with a
+    parent link and, by a scan, without one
+*/
+bool
+tests_arena_binary_links()
+{
+    DNodeArena<int, DParentedBinaryLinkPolicy> p;
+
+    const DNodeId r = p.allocate(1);
+    const DNodeId l = p.allocate(2);
+    const DNodeId g = p.allocate(3);
+    const DNodeId m = p.allocate(4);
+
+    p.set_left(r,
+               l);
+    p.set_right(r,
+                g);
+
+    D_AN_CHECK(p[r].left()   == l);
+    D_AN_CHECK(p[r].right()  == g);
+    D_AN_CHECK(p[l].parent() == r);
+    D_AN_CHECK(p[g].parent() == r);
+    D_AN_CHECK(p[r].has_children());
+
+    p.set_left(r,
+               m);
+
+    D_AN_CHECK(p[r].left()   == m);
+    D_AN_CHECK(p[m].parent() == r);
+    D_AN_CHECK(p[l].parent() == null_node);
+
+    p.set_left(r,
+               null_node);
+
+    D_AN_CHECK(p[r].left()   == null_node);
+    D_AN_CHECK(p[m].parent() == null_node);
+
+    p.detach(g);
+
+    D_AN_CHECK(p[r].right()  == null_node);
+    D_AN_CHECK(p[g].parent() == null_node);
+    D_AN_CHECK(p[r].is_leaf());
+
+    // no parent link: detach finds the parent by a scan
+    DNodeArena<int, DBinaryLinkPolicy> b;
+
+    const DNodeId br = b.allocate(1);
+    const DNodeId bl = b.allocate(2);
+    const DNodeId bg = b.allocate(3);
+
+    b.set_left(br,
+               bl);
+    b.set_right(br,
+                bg);
+    b.detach(bg);
+
+    D_AN_CHECK(b[br].left()  == bl);
+    D_AN_CHECK(b[br].right() == null_node);
+
+    b.detach(bl);
+
+    D_AN_CHECK(b[br].is_leaf());
+    D_AN_CHECK(b.size() == 3);
 
     return true;
 }
