@@ -841,6 +841,11 @@ declarations when doing so aids scanning</li>
 <code>goto</code> cleanup label, any resource released at that label may
 be declared and initialized before the first <code>goto</code>, so that
 every jump crosses a fully initialized declaration.</p>
+<p><strong>Exception:</strong> a buffer that a call fills before
+anything reads it may be declared without a value, with a comment beside
+or above it saying so: <code>// filled before it is read</code>. A
+<code>static</code> local counts as initialized, being zero by the
+language.</p>
 <h3 id="control-flow-and-spacing">Control Flow and Spacing</h3>
 <h4 id="if-statements-and-loops">if-statements and loops</h4>
 <ul>
@@ -898,7 +903,9 @@ protocols name (<code>value_type</code>, <code>iterator</code>, any
 <code>make_*</code>, <code>*_traits</code>, a struct whose body is only
 a <code>type</code>, a <code>value</code> and static assertions) and
 their <code>_t</code> and <code>_v</code> helpers, concepts, member type
-aliases, types local to a function, and all of <code>re_std</code>,
+aliases, types local to a function, tag types, as the standard's
+(<code>bfs_order_tag</code>, as <code>std::input_iterator_tag</code>),
+and all of <code>re_std</code>,
 which mirrors the standard library. C types keep their
 <code>dj_</code></li>
 <li><strong>Functions</strong>: <code>snake_case</code></li>
@@ -1141,7 +1148,9 @@ headers still without them.</li>
 <p>Capitals: in a banner, only the three dashed headings are uppercase.
 The uppercase rule for numbered sections (see <strong>Header Structure,
 Numbering, and Tables of Contents</strong>) is for the header's
-body.</p>
+body. A paragraph's lead-in sentence written in
+capitals and ending in a period is prose, not a heading, and may
+stand.</p>
 <p>Fields:</p>
 <ul>
 <li>All five fields are mandatory: <code>path:</code>,
@@ -1387,8 +1396,8 @@ declaration and definition alike:</p>
 <p>At namespace scope, free functions and function templates take the
 shape C's take, the definition minus its body:</p>
 <pre class="text"><code>template&lt;...&gt;                  the template head first, on its own line(s)
-static inline                  specifiers, attributes and a library&#39;s
-                               export macro, each on its own line
+static                         specifiers, attributes and a library&#39;s
+inline                         export macro, each on its own line
 int                            the return type alone on its line
 d_snprintf(                    the name and ( on the next
     char*       _buffer,       one parameter per line, four spaces in,

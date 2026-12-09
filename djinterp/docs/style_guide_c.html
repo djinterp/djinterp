@@ -479,6 +479,9 @@ one line whenever doing so is readable. Additional comment lines may be
 used when they improve readability. When a summary continues onto
 another line, align the continuation with the first summary when
 practical.</p>
+<p>An <code>#include</code> whose path leaves no room for its comment
+within 80 characters may pass 80, a source's include of its own header
+above all: a path cannot be divided.</p>
 <p>Align trailing include comments vertically within an include group
 whenever practical. There should be at least two spaces between the end
 of the include directive and the beginning of its trailing
@@ -558,6 +561,14 @@ for readability</li>
 operators</li>
 <li>Always parenthesize multi-condition boolean expressions</li>
 </ul>
+<p>A call whose one argument is a multi-condition expression uses the
+call's own parentheses as the expression's top-level pair, as an
+<code>if</code> does: <code>D_ASSERT( (a) &amp;&amp;</code> on one line,
+<code>(b) )</code> aligned below it.</p>
+<p>A test's running result keeps the testing guide's form,
+<code>ok = check &amp;&amp; ok;</code>: the check comes first, so that it
+always runs, and the line joins one check to the result so far; it is
+not a multi-condition expression to break up.</p>
 <h3 id="function-calls-and-returns">Function Calls and Returns</h3>
 <p>Function calls and return statements should be broken across multiple
 lines when:</p>
@@ -578,14 +589,22 @@ natural, readable break is available</li>
 <li>Align parameters with the first parameter after the opening
 parenthesis</li>
 </ul>
+<p>Where the arguments, aligned after the parenthesis, would pass 80
+characters, and the call cannot move below its <code>=</code> to align
+within 80, the call breaks after its parenthesis: each argument on a line
+of its own, four columns past the start of the call's expression, or
+past the line's indentation where that too would pass 80.</p>
+<p>A table whose rows are one macro's calls, an X-macro's list above all,
+stays one row a line, each row's arguments on it: the rows are data, and
+read as a table.</p>
 <h3 id="variable-declarations-and-initialization">Variable Declarations
 and Initialization</h3>
 <p>Validate parameters first. Then declare each variable at its point of
 first use and give it a value in the same statement.</p>
 <p><strong>Format:</strong></p>
-<div class="sourceCode" id="cb7"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> some_struct<span class="op">*</span></span>
+<div class="sourceCode" id="cb7"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> dj_some_struct<span class="op">*</span></span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>d_some_struct_new_copy<span class="op">(</span></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="kw">struct</span> some_struct<span class="op">*</span> _other</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="kw">struct</span> dj_some_struct<span class="op">*</span> _other</span>
 <span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="op">)</span></span>
 <span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="op">{</span></span>
 <span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    <span class="co">// parameter validation first</span></span>
@@ -597,7 +616,7 @@ first use and give it a value in the same statement.</p>
 <span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="dt">size_t</span> count    <span class="op">=</span> _other<span class="op">-&gt;</span>count<span class="op">;</span></span>
 <span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="dt">size_t</span> capacity <span class="op">=</span> _other<span class="op">-&gt;</span>capacity<span class="op">;</span></span>
 <span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> some_struct<span class="op">*</span> result <span class="op">=</span> malloc<span class="op">(</span><span class="kw">sizeof</span><span class="op">(*</span>result<span class="op">));</span></span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> dj_some_struct<span class="op">*</span> result <span class="op">=</span> malloc<span class="op">(</span><span class="kw">sizeof</span><span class="op">(*</span>result<span class="op">));</span></span>
 <span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>    <span class="co">// check if memory allocation was successful</span></span>
 <span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(!</span>result<span class="op">)</span></span>
@@ -627,6 +646,11 @@ declarations when doing so aids scanning</li>
 <code>goto</code> cleanup label, any resource released at that label may
 be declared and initialized before the first <code>goto</code>, so that
 every jump crosses a fully initialized declaration.</p>
+<p><strong>Exception:</strong> a buffer that a call fills before
+anything reads it may be declared without a value, with a comment beside
+or above it saying so: <code>// filled before it is read</code>. A
+<code>static</code> local counts as initialized, being zero by the
+language.</p>
 <h3 id="control-flow-and-spacing">Control Flow and Spacing</h3>
 <h4 id="if-statements-and-loops">if-statements and loops</h4>
 <ul>
@@ -635,6 +659,8 @@ explaining their purpose.</li>
 <li><code>if</code>-statements should be followed by an empty line,
 unless the next line contains another closing bracket for an outer
 <code>if</code>-statement or <code>for</code>-loop.</li>
+<li>A <code>for</code> header too long for one line puts each of its
+three clauses on a line of its own.</li>
 </ul>
 <p><strong>Example:</strong></p>
 <div class="sourceCode" id="cb8"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co">// check if memory allocation was successful</span></span>
@@ -654,7 +680,7 @@ statement at the end</li>
 <p><strong>Example:</strong></p>
 <div class="sourceCode" id="cb9"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span></span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>d_some_struct_free<span class="op">(</span></span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> some_struct<span class="op">*</span> _some_struct</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> dj_some_struct<span class="op">*</span> _some_struct</span>
 <span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="op">)</span></span>
 <span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="op">{</span></span>
 <span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>_some_struct<span class="op">)</span></span>
@@ -671,19 +697,34 @@ statement at the end</li>
 <span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <h2 id="naming-conventions">Naming Conventions</h2>
 <h3 id="prefixes">Prefixes</h3>
+<p>Every name with the project's prefix takes <code>dj_</code>, but a
+macro's and a function's:</p>
 <ul>
 <li><strong>Struct/union/enum types</strong>: prefixed with
-<code>d_</code></li>
+<code>dj_</code></li>
+<li><strong>Typedefs, variables and members</strong> that carry the
+project's prefix: <code>dj_</code></li>
+<li><strong>Functions</strong>: prefixed with <code>d_</code></li>
 <li><strong>Macros</strong>: prefixed with <code>D_</code>, with the
 rest in ALL CAPS</li>
+<li><strong>Enumerators</strong>: prefixed with <code>D_</code>, with
+the rest in ALL CAPS, as macros are written</li>
 <li><strong>Named constants</strong>: ALL CAPS, with no <code>D_</code>
 prefix, so a constant is distinguishable from a macro at the point of
 use</li>
 <li><strong>Function parameters</strong>: prefixed with a single leading
 underscore, e.g. <code>_param1</code></li>
 </ul>
-<p>C has no namespaces, so the <code>d_</code> prefix is the only
-collision protection available to a type name. It is not decoration.</p>
+<p>C has no namespaces, so the prefix is the only collision protection
+available to a name. It is not decoration. A type's <code>dj_</code>
+also keeps it apart from the <code>d_</code> functions that work on it:
+<code>struct dj_option_set</code> beside
+<code>d_option_set_get</code>.</p>
+<p>One exception: a macro that stands for an object which a
+token-pasting macro names takes that object's spelling, since only that
+spelling lets the paste reach it. <code>D_DESC_OF(dj_stat_t)</code>
+pastes <code>d_desc_type_dj_stat_t</code>, a macro naming the descriptor
+of the width the build chose.</p>
 <p>A <strong>named constant</strong> is a <code>const</code> object at
 file or block scope that stands in for a literal —
 <code>MAX_PATH_LENGTH</code>, <code>DEFAULT_CAPACITY</code>. The rule is
@@ -900,7 +941,9 @@ headers still without them.</li>
 <p>Capitals: in a banner, only the three dashed headings are uppercase.
 The uppercase rule for numbered sections (see <strong>Header Structure,
 Numbering, and Tables of Contents</strong>) is for the header's
-body.</p>
+body. A paragraph's lead-in sentence written in
+capitals and ending in a period is prose, not a heading, and may
+stand.</p>
 <p>Fields:</p>
 <ul>
 <li>All five fields are mandatory: <code>path:</code>,
@@ -1114,7 +1157,7 @@ Comments</strong> below.</li>
 </ul>
 <p><strong>Example:</strong></p>
 <div class="sourceCode" id="cb21"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="co">/**</span></span>
-<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="co"> * </span><span class="an">@brief</span><span class="co"> Creates a `d_ptr_array` with the initial capacity specified.</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="co"> * </span><span class="an">@brief</span><span class="co"> Creates a `dj_ptr_array` with the initial capacity specified.</span></span>
 <span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a><span class="co"> *</span></span>
 <span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a><span class="co"> * </span><span class="in">@note</span><span class="co"> An initial size of 0 is valid and creates an empty array.</span></span>
 <span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a><span class="co"> *</span></span>
@@ -1229,7 +1272,7 @@ transfers ownership, or can fail carries its own block.</p></li>
 <div class="sourceCode" id="cb26"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="co">/// d_arg_parser_init</span></span>
 <span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a><span class="co">///   function: initialize a parser with default settings.</span></span>
 <span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a><span class="co">/// Returns 0 on success, non-zero on failure.</span></span>
-<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span>                  d_arg_parser_init<span class="op">(</span><span class="kw">struct</span> d_arg_parser<span class="op">*</span> _parser<span class="op">);</span></span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span>                  d_arg_parser_init<span class="op">(</span><span class="kw">struct</span> dj_arg_parser<span class="op">*</span> _parser<span class="op">);</span></span>
 <span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span>                  d_some_other_function<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span><span class="op">*</span> _name<span class="op">,</span></span>
 <span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a>                                           <span class="dt">size_t</span>      _length<span class="op">);</span></span></code></pre></div>
 <p>This is wrong because:</p>
@@ -1371,35 +1414,36 @@ then the mechanism, as prose after them.</p>
 <span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a><span class="co"> * Compared with the ASCII range directly, so the result does not follow the</span></span>
 <span id="cb29-8"><a href="#cb29-8" aria-hidden="true" tabindex="-1"></a><span class="co"> * C locale the way tolower does.</span></span>
 <span id="cb29-9"><a href="#cb29-9" aria-hidden="true" tabindex="-1"></a><span class="co"> */</span></span>
-<span id="cb29-10"><a href="#cb29-10" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">int</span></span>
-<span id="cb29-11"><a href="#cb29-11" aria-hidden="true" tabindex="-1"></a>d_internal_ascii_tolower<span class="op">(</span></span>
-<span id="cb29-12"><a href="#cb29-12" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> _c</span>
-<span id="cb29-13"><a href="#cb29-13" aria-hidden="true" tabindex="-1"></a><span class="op">)</span></span>
-<span id="cb29-14"><a href="#cb29-14" aria-hidden="true" tabindex="-1"></a><span class="op">{</span></span>
-<span id="cb29-15"><a href="#cb29-15" aria-hidden="true" tabindex="-1"></a>    <span class="op">...</span></span>
-<span id="cb29-16"><a href="#cb29-16" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<span id="cb29-10"><a href="#cb29-10" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span></span>
+<span id="cb29-11"><a href="#cb29-11" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span></span>
+<span id="cb29-12"><a href="#cb29-12" aria-hidden="true" tabindex="-1"></a>d_internal_ascii_tolower<span class="op">(</span></span>
+<span id="cb29-13"><a href="#cb29-13" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> _c</span>
+<span id="cb29-14"><a href="#cb29-14" aria-hidden="true" tabindex="-1"></a><span class="op">)</span></span>
+<span id="cb29-15"><a href="#cb29-15" aria-hidden="true" tabindex="-1"></a><span class="op">{</span></span>
+<span id="cb29-16"><a href="#cb29-16" aria-hidden="true" tabindex="-1"></a>    <span class="op">...</span></span>
+<span id="cb29-17"><a href="#cb29-17" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <p><strong>Not every declaration needs a block.</strong> A group comment
 carries the shared contract for a run of related declarations, which
 keeps the declarations of a group together:</p>
 <div class="sourceCode" id="cb30"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="co">// basic accessors -- all O(1), none allocate, all require a non-NULL _string</span></span>
 <span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a><span class="dt">size_t</span></span>
 <span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>d_string_length<span class="op">(</span></span>
-<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="kw">struct</span> d_string<span class="op">*</span> _string</span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="kw">struct</span> dj_string<span class="op">*</span> _string</span>
 <span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a><span class="op">);</span></span>
 <span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb30-7"><a href="#cb30-7" aria-hidden="true" tabindex="-1"></a><span class="dt">size_t</span></span>
 <span id="cb30-8"><a href="#cb30-8" aria-hidden="true" tabindex="-1"></a>d_string_size<span class="op">(</span></span>
-<span id="cb30-9"><a href="#cb30-9" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="kw">struct</span> d_string<span class="op">*</span> _string</span>
+<span id="cb30-9"><a href="#cb30-9" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="kw">struct</span> dj_string<span class="op">*</span> _string</span>
 <span id="cb30-10"><a href="#cb30-10" aria-hidden="true" tabindex="-1"></a><span class="op">);</span></span>
 <span id="cb30-11"><a href="#cb30-11" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb30-12"><a href="#cb30-12" aria-hidden="true" tabindex="-1"></a><span class="dt">const</span> <span class="dt">char</span><span class="op">*</span></span>
 <span id="cb30-13"><a href="#cb30-13" aria-hidden="true" tabindex="-1"></a>d_string_cstr<span class="op">(</span></span>
-<span id="cb30-14"><a href="#cb30-14" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="kw">struct</span> d_string<span class="op">*</span> _string</span>
+<span id="cb30-14"><a href="#cb30-14" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="kw">struct</span> dj_string<span class="op">*</span> _string</span>
 <span id="cb30-15"><a href="#cb30-15" aria-hidden="true" tabindex="-1"></a><span class="op">);</span></span>
 <span id="cb30-16"><a href="#cb30-16" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb30-17"><a href="#cb30-17" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span></span>
 <span id="cb30-18"><a href="#cb30-18" aria-hidden="true" tabindex="-1"></a>d_string_is_empty<span class="op">(</span></span>
-<span id="cb30-19"><a href="#cb30-19" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="kw">struct</span> d_string<span class="op">*</span> _string</span>
+<span id="cb30-19"><a href="#cb30-19" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="kw">struct</span> dj_string<span class="op">*</span> _string</span>
 <span id="cb30-20"><a href="#cb30-20" aria-hidden="true" tabindex="-1"></a><span class="op">);</span></span></code></pre></div>
 <p>A function carries its own block when it <strong>allocates,
 invalidates, transfers ownership, or can fail</strong>. Those four are
@@ -1416,14 +1460,14 @@ of the function</li>
 <p><strong>Example:</strong></p>
 <p>Declaration, in the header:</p>
 <div class="sourceCode" id="cb31"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="co">/**</span></span>
-<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a><span class="co"> * </span><span class="an">@brief</span><span class="co"> Frees a `d_some_struct` and all associated memory.</span></span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a><span class="co"> * </span><span class="an">@brief</span><span class="co"> Frees a `dj_some_struct` and all associated memory.</span></span>
 <span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a><span class="co"> *</span></span>
 <span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a><span class="co"> * </span><span class="an">@param[in]</span><span class="co"> </span><span class="cv">_some_struct</span><span class="co">  the struct to free; may be `NULL`.</span></span>
 <span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a><span class="co"> * </span><span class="an">@post</span><span class="co"> Every pointer previously obtained from `_some_struct` is invalid.</span></span>
 <span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a><span class="co"> */</span></span>
 <span id="cb31-7"><a href="#cb31-7" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span></span>
 <span id="cb31-8"><a href="#cb31-8" aria-hidden="true" tabindex="-1"></a>d_some_struct_free<span class="op">(</span></span>
-<span id="cb31-9"><a href="#cb31-9" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> some_struct<span class="op">*</span> _some_struct</span>
+<span id="cb31-9"><a href="#cb31-9" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> dj_some_struct<span class="op">*</span> _some_struct</span>
 <span id="cb31-10"><a href="#cb31-10" aria-hidden="true" tabindex="-1"></a><span class="op">);</span></span></code></pre></div>
 <p>Definition, in the source - no <code>@return</code> for a
 <code>void</code> function:</p>
@@ -1434,7 +1478,7 @@ of the function</li>
 <span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a><span class="co">*/</span></span>
 <span id="cb32-6"><a href="#cb32-6" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span></span>
 <span id="cb32-7"><a href="#cb32-7" aria-hidden="true" tabindex="-1"></a>d_some_struct_free<span class="op">(</span></span>
-<span id="cb32-8"><a href="#cb32-8" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> some_struct<span class="op">*</span> _some_struct</span>
+<span id="cb32-8"><a href="#cb32-8" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> dj_some_struct<span class="op">*</span> _some_struct</span>
 <span id="cb32-9"><a href="#cb32-9" aria-hidden="true" tabindex="-1"></a><span class="op">)</span></span>
 <span id="cb32-10"><a href="#cb32-10" aria-hidden="true" tabindex="-1"></a><span class="op">{</span></span>
 <span id="cb32-11"><a href="#cb32-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>_some_struct<span class="op">)</span></span>
@@ -1525,14 +1569,14 @@ iterative macros, see below):</li>
 <span id="cb35-34"><a href="#cb35-34" aria-hidden="true" tabindex="-1"></a><span class="pp">                               call_params</span><span class="op">)</span><span class="pp">                       </span><span class="op">\</span></span>
 <span id="cb35-35"><a href="#cb35-35" aria-hidden="true" tabindex="-1"></a><span class="pp">    ret_type                                                      </span><span class="op">\</span></span>
 <span id="cb35-36"><a href="#cb35-36" aria-hidden="true" tabindex="-1"></a><span class="pp">    d_some_struct_hypothetical_example_fn</span><span class="op">(</span><span class="pp">                        </span><span class="op">\</span></span>
-<span id="cb35-37"><a href="#cb35-37" aria-hidden="true" tabindex="-1"></a><span class="pp">        </span><span class="kw">struct</span><span class="pp"> d_some_struct</span><span class="op">*</span><span class="pp"> param1</span><span class="op">,</span><span class="pp">                             </span><span class="op">\</span></span>
+<span id="cb35-37"><a href="#cb35-37" aria-hidden="true" tabindex="-1"></a><span class="pp">        </span><span class="kw">struct</span><span class="pp"> dj_some_struct</span><span class="op">*</span><span class="pp"> param1</span><span class="op">,</span><span class="pp">                            </span><span class="op">\</span></span>
 <span id="cb35-38"><a href="#cb35-38" aria-hidden="true" tabindex="-1"></a><span class="pp">        param2                                                    </span><span class="op">\</span></span>
 <span id="cb35-39"><a href="#cb35-39" aria-hidden="true" tabindex="-1"></a><span class="pp">    </span><span class="op">)</span><span class="pp">                                                             </span><span class="op">\</span></span>
 <span id="cb35-40"><a href="#cb35-40" aria-hidden="true" tabindex="-1"></a><span class="pp">    </span><span class="op">{</span><span class="pp">                                                             </span><span class="op">\</span></span>
 <span id="cb35-41"><a href="#cb35-41" aria-hidden="true" tabindex="-1"></a><span class="pp">        </span><span class="cf">if</span><span class="pp"> </span><span class="op">(</span><span class="pp">param1</span><span class="op">)</span><span class="pp">                                               </span><span class="op">\</span></span>
 <span id="cb35-42"><a href="#cb35-42" aria-hidden="true" tabindex="-1"></a><span class="pp">        </span><span class="op">{</span><span class="pp">                                                         </span><span class="op">\</span></span>
 <span id="cb35-43"><a href="#cb35-43" aria-hidden="true" tabindex="-1"></a><span class="pp">            </span><span class="cf">return</span><span class="pp"> other_fn_name</span><span class="op">(</span><span class="pp">                                 </span><span class="op">\</span></span>
-<span id="cb35-44"><a href="#cb35-44" aria-hidden="true" tabindex="-1"></a><span class="pp">                </span><span class="op">(</span><span class="kw">struct</span><span class="pp"> d_some_struct</span><span class="op">*)</span><span class="pp">param1</span><span class="op">,</span><span class="pp">                    </span><span class="op">\</span></span>
+<span id="cb35-44"><a href="#cb35-44" aria-hidden="true" tabindex="-1"></a><span class="pp">                </span><span class="op">(</span><span class="kw">struct</span><span class="pp"> dj_some_struct</span><span class="op">*)</span><span class="pp">param1</span><span class="op">,</span><span class="pp">                   </span><span class="op">\</span></span>
 <span id="cb35-45"><a href="#cb35-45" aria-hidden="true" tabindex="-1"></a><span class="pp">                param1</span><span class="op">-&gt;</span><span class="pp">count</span><span class="op">,</span><span class="pp">                                    </span><span class="op">\</span></span>
 <span id="cb35-46"><a href="#cb35-46" aria-hidden="true" tabindex="-1"></a><span class="pp">                call_params</span><span class="op">);</span><span class="pp">                                     </span><span class="op">\</span></span>
 <span id="cb35-47"><a href="#cb35-47" aria-hidden="true" tabindex="-1"></a><span class="pp">        </span><span class="op">}</span><span class="pp">                                                         </span><span class="op">\</span></span>
@@ -1880,7 +1924,7 @@ group's comment, and nothing goes beside a declaration.</li>
 <span id="cb38-50"><a href="#cb38-50" aria-hidden="true" tabindex="-1"></a><span class="co">// 1.1.1</span></span>
 <span id="cb38-51"><a href="#cb38-51" aria-hidden="true" tabindex="-1"></a><span class="co">// d_some_type</span></span>
 <span id="cb38-52"><a href="#cb38-52" aria-hidden="true" tabindex="-1"></a><span class="co">//   type: brief description of the type.</span></span>
-<span id="cb38-53"><a href="#cb38-53" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> d_some_type</span>
+<span id="cb38-53"><a href="#cb38-53" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> dj_some_type</span>
 <span id="cb38-54"><a href="#cb38-54" aria-hidden="true" tabindex="-1"></a><span class="op">{</span></span>
 <span id="cb38-55"><a href="#cb38-55" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span>    member1<span class="op">;</span>     <span class="co">// description</span></span>
 <span id="cb38-56"><a href="#cb38-56" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span><span class="op">*</span>  member2<span class="op">;</span>     <span class="co">// description</span></span>
@@ -1972,7 +2016,7 @@ pay for it and rebuilds them all when it changes.</p>
 <span id="cb39-26"><a href="#cb39-26" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span></span>
 <span id="cb39-27"><a href="#cb39-27" aria-hidden="true" tabindex="-1"></a>d_some_function<span class="op">(</span></span>
 <span id="cb39-28"><a href="#cb39-28" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span>                        _param1<span class="op">,</span></span>
-<span id="cb39-29"><a href="#cb39-29" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> d_some_struct_type<span class="op">*</span> _param2<span class="op">,</span></span>
+<span id="cb39-29"><a href="#cb39-29" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> dj_some_struct_type<span class="op">*</span> _param2<span class="op">,</span></span>
 <span id="cb39-30"><a href="#cb39-30" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="dt">char</span><span class="op">*</span>                _param3</span>
 <span id="cb39-31"><a href="#cb39-31" aria-hidden="true" tabindex="-1"></a><span class="op">)</span></span>
 <span id="cb39-32"><a href="#cb39-32" aria-hidden="true" tabindex="-1"></a><span class="op">{</span></span>
