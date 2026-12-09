@@ -1,91 +1,133 @@
 /*******************************************************************************
 * djinterp [cpp][option]                                     option_override.hpp
 *
-*   Option-aware override engine plus option-specific policies built on top
-* of the abstract override foundation.
-*   The engine `option_set_override` walks two flat option tuples (A: base,
-* B: delta) and emits a new option_set under a user-chosen policy:
-*
-*     - for each option in A:
-*         if its key is in B  -> apply policy::on_both<A_opt, B_opt>
-*         else                -> apply policy::on_base_only<A_opt>
-*     - for each option in B whose key is NOT in A:
-*         apply policy::on_delta_only<B_opt>
-*
-*   A policy may return `dropped` to filter a position out of
-* the result; otherwise it returns an option<>-shaped type that is
+*   The option-aware override engine, and the option-specific policies
+* built on the abstract override foundation. The engine,
+* option_set_override, walks two flat option tuples, A the base and B the
+* delta, and emits a new option_set under a policy the caller names: for
+* each option in A, policy::on_both<A_opt, B_opt> where its key is in B,
+* else policy::on_base_only<A_opt>; then for each option in B whose key is
+* not in A, policy::on_delta_only<B_opt>. A policy may return `dropped` to
+* filter a position out; otherwise it returns an option<>-shaped type,
 * appended to the accumulator.
 *
-*   on_delta_only is invoked through a LAZY SFINAE wrapper: it is only
-* instantiated for keys that genuinely appear in B but not in A.  This is
-* what allows `DStrictSubset` to hard-error on extension without
-* the concept probe firing the assert prematurely.
-*   Option-aware merge metafns shipped here:
-*     merge_args_union<B,D>    - concatenated args (D first, then B);
-*                                  first-match find_arg semantics give
-*                                  "delta wins" without explicit dedupe.
-*   Lifted policies for direct use:
-*     DOverrideReplace      = DKeepDelta
-*     DOverrideSubset       = DDropExtras
-*     DOverrideStrict       = DStrictSubset
-*     DArgUnionDelta       = DWithOnBoth<DKeepDelta, merge_args_union>
+*   on_delta_only is reached through a lazy SFINAE wrapper, instantiated
+* only for keys that really are in B and not in A: what lets DStrictSubset
+* fail hard on an extension without the concept probe firing its assertion
+* early.
+*
+*   It gives one option-aware merge metafunction, merge_args_union<B, D>,
+* the args concatenated, D's first, so that a first-match find_arg makes
+* the delta win without a separate dedupe; and four policies for direct
+* use: DOverrideReplace, DKeepDelta; DOverrideSubset, DDropExtras;
+* DOverrideStrict, DStrictSubset; and DArgUnionDelta, DWithOnBoth<DKeepDelta,
+* merge_args_union>.
+*
+* HOW TO USE
+* ----------
+*   option_set_override_t<Base, Delta, DOverrideReplace> names the merged
+* set; option_compose.hpp's idioms reach it for most callers.
+*
+* OPTIONS
+* -------
+*   None: nothing here is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None of its own. From C++17; below it, the header is empty.
 *
 *
 * path:      /inc/djinterp/cpp/option/option_override.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.25
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    option (re)construction helpers
-      -------------------------------
-
-II.   option-aware merge metafns
-      --------------------------
-
-III.  lazy on_delta_only SFINAE
-      -------------------------
-
-IV.   option_set_override engine
-      --------------------------
-
-V.    ready-made policies (lifted + named)
-      ------------------------------------
+1.  REBUILDING AN OPTION
+    --------------------
+    1.  Rebuilding an option
+         1.  option_args_as_tuple
+         2.  option_args_as_tuple<...>
+              1.  option_args_as_tuple_t
+         3.  rebuild_option_from_tuple
+         4.  rebuild_option_from_tuple<...>
+         5.  rebuild_option_from_tuple<...>
+         6.  replace_or_append_arg
+         7.  option_swap_arg
+         8.  option_swap_arg<...>
+         9.  option_swap_arg<...>
+2.  MERGING ARGUMENTS
+    -----------------
+    1.  Merging arguments
+         1.  merge_args_union
+         2.  merge_args_union<...>
+         3.  merge_args_union<...>
+         4.  merge_args_union<...>
+         5.  merge_args_union<...>
+3.  LAZY DELTA SELECTION
+    --------------------
+    1.  Lazy delta selection
+         1.  lazy_delta_only
+         2.  lazy_delta_only<...>
+         3.  append_if_kept
+         4.  append_if_kept<...>
+4.  THE OVERRIDE ENGINE
+    -------------------
+    1.  The override engine
+         1.  ov_pick
+         2.  ov_pick<...>
+         3.  override_walk_a
+         4.  override_walk_a<...>
+         5.  override_walk_b_extras
+         6.  override_walk_b_extras<...>
+         7.  tuple_to_option_set
+         8.  tuple_to_option_set<...>
+         9.  option_set_override
+         10. option_set_override<...>
+              1.  option_set_override_t
+5.  READY-MADE POLICIES
+    -------------------
+    1.  Ready-made policies
+         1.  DArgUnionDelta
 */
 
 #ifndef DJINTERP_OPTION_OVERRIDE_HPP
 #define DJINTERP_OPTION_OVERRIDE_HPP 1
 
 // djinterp
-#include "../../env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER: this header's floor
+#include "../../env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER, the floor
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <tuple>
-#include <type_traits>
-#include <utility>
+#include <cstddef>      // kept for includers
+#include <tuple>        // std::tuple_cat, std::tuple
+#include <type_traits>  // std::conditional_t
+#include <utility>      // std::declval
 // djinterp
-#include "../djinterp.hpp"
-#include "../meta/override.hpp"
-#include "./option.hpp"                 // option<>, is_option_v
-#include "./option_set.hpp"             // option_set<> + queries (contains, find)
+#include "../djinterp.hpp"       // framework root
+#include "../meta/override.hpp"  // the override paradigm
+#include "./option.hpp"          // option<>, is_option_v
+#include "./option_set.hpp"      // option_set<>, its queries
 
 
 NS_DJINTERP
 
-// ===========================================================================
-// I.   option (re)construction helpers
-// ===========================================================================
+//==============================================================================
+// 1.  REBUILDING AN OPTION
+//==============================================================================
+
 
 NS_INTERNAL
 
+// 1.1    Rebuilding an option
+//------------------------------------------------------------------------------
+    // 1.1.1
     // option_args_as_tuple
-    //   helper: yields std::tuple<args...> of an option (empty
+    //   trait: yields std::tuple<args...> of an option (empty
     // tuple for a unary option).
     template<typename Opt>
     struct option_args_as_tuple
@@ -93,6 +135,9 @@ NS_INTERNAL
         using type = std::tuple<>;
     };
 
+    // 1.1.2
+    // option_args_as_tuple<...>
+    //   trait: an option with args: its args as a std::tuple.
     template<auto        Key,
              typename    First,
              typename... Rest>
@@ -101,24 +146,34 @@ NS_INTERNAL
         using type = std::tuple<First, Rest...>;
     };
 
+    // 1.1.2.1
+    // option_args_as_tuple_t
+    //   type: option_args_as_tuple's result.
     template<typename Opt>
     using option_args_as_tuple_t =
         typename option_args_as_tuple<Opt>::type;
 
 
+    // 1.1.3
     // rebuild_option_from_tuple
-    //   helper: rebuilds option<Key, args...> from a std::tuple
+    //   trait: rebuilds option<Key, args...> from a std::tuple
     // of arg types.  Inverse of option_args_as_tuple for a known key.
     template<auto     Key,
              typename Tup>
     struct rebuild_option_from_tuple;
 
+    // 1.1.4
+    // rebuild_option_from_tuple<...>
+    //   trait: no args: the unary option<Key>.
     template<auto Key>
     struct rebuild_option_from_tuple<Key, std::tuple<>>
     {
         using type = option<Key>;
     };
 
+    // 1.1.5
+    // rebuild_option_from_tuple<...>
+    //   trait: args: option<Key, Args...>.
     template<auto        Key,
              typename... Args>
     struct rebuild_option_from_tuple<Key, std::tuple<Args...>>
@@ -127,23 +182,25 @@ NS_INTERNAL
     };
 
 
+    // 1.1.6
     // replace_or_append_arg
-    //   helper: walk In..., emit Out... where each arg satisfying
+    //   trait: walk In..., emit Out... where each arg satisfying
     // Predicate is replaced by New.  If no arg matched at the end,
     // append New.  (Formerly used by the removed merge_actual_only;
     //  currently unused � see the section II note.)
-    template<template<typename> class Predicate,
-             typename                  New,
-             typename                  Out,
-             bool                      Replaced,
-             typename...               In>
+    template<template<typename> typename Predicate,
+             typename                    New,
+             typename                    Out,
+             bool                        Replaced,
+             typename...                 In>
     struct replace_or_append_arg;
 
-    // base case: no more input.  Append New if we didn't replace.
-    template<template<typename> class Predicate,
-             typename                  New,
-             typename...               Out,
-             bool                      Replaced>
+    // replace_or_append_arg<Predicate, New, std::tuple<Out...>, Replaced>
+    //   trait: no more input: New appended where nothing was replaced.
+    template<template<typename> typename Predicate,
+             typename                    New,
+             typename...                 Out,
+             bool                        Replaced>
     struct replace_or_append_arg<Predicate, New,
                                  std::tuple<Out...>, Replaced>
     {
@@ -153,13 +210,14 @@ NS_INTERNAL
             std::tuple<Out..., New>>;
     };
 
-    // recursive case.
-    template<template<typename> class Predicate,
-             typename                  New,
-             typename...               Out,
-             bool                      Replaced,
-             typename                  Head,
-             typename...               Tail>
+    // replace_or_append_arg<..., Head, Tail...>
+    //   trait: the head replaced where it matches, then the rest.
+    template<template<typename> typename Predicate,
+             typename                    New,
+             typename...                 Out,
+             bool                        Replaced,
+             typename                    Head,
+             typename...                 Tail>
     struct replace_or_append_arg<Predicate, New,
                                  std::tuple<Out...>, Replaced,
                                  Head, Tail...>
@@ -173,23 +231,29 @@ NS_INTERNAL
         using type = typename replace_or_append_arg<
             Predicate, New,
             std::tuple<Out..., head_emit>,
-            (Replaced || head_matches),
+            ( (Replaced) ||
+              (head_matches) ),
             Tail...>::type;
     };
 
 
+    // 1.1.7
     // option_swap_arg
-    //   helper: produce a new option<Key, ...> with the same args as
+    //   trait: produce a new option<Key, ...> with the same args as
     // Opt except that any arg matching Predicate is replaced by
     // NewArg.  If no arg matched, NewArg is appended.
     template<typename                  Opt,
-             template<typename> class  Predicate,
+             template<typename> typename  Predicate,
              typename                  NewArg>
     struct option_swap_arg;
 
+    // 1.1.8
+    // option_swap_arg<...>
+    //   trait: an option with args: the matching arg replaced, or NewArg
+    // appended.
     template<auto                      Key,
              typename...               Args,
-             template<typename> class  Predicate,
+             template<typename> typename  Predicate,
              typename                  NewArg>
     struct option_swap_arg<option<Key, Args...>, Predicate, NewArg>
     {
@@ -204,8 +268,11 @@ NS_INTERNAL
             Key, new_args_tuple>::type;
     };
 
+    // 1.1.9
+    // option_swap_arg<...>
+    //   trait: a unary option: NewArg its one arg.
     template<auto                      Key,
-             template<typename> class  Predicate,
+             template<typename> typename  Predicate,
              typename                  NewArg>
     struct option_swap_arg<option<Key>, Predicate, NewArg>
     {
@@ -215,9 +282,10 @@ NS_INTERNAL
 NS_END  // internal
 
 
-// ===========================================================================
-// II.  option-aware merge metafns
-// ===========================================================================
+//==============================================================================
+// 2.  MERGING ARGUMENTS
+//==============================================================================
+
 
 // NOTE: `merge_actual_only` was removed here.  It belonged to the
 // obsolete `actual<>` value-merge feature: it depended on the
@@ -231,8 +299,11 @@ NS_END  // internal
 // but are now unused; remove them too if a full cleanup is desired.
 
 
+// 2.1    Merging arguments
+//------------------------------------------------------------------------------
+// 2.1.1
 // merge_args_union
-//   metafn: concatenated args with D's first, B's second.  Because
+//   trait: concatenated args with D's first, B's second.  Because
 // option_find_arg / find_arg return the FIRST match, putting D's
 // args first means D wins for any role queried by predicate (actual,
 // default_, verifier, description, opposes, ...) without requiring
@@ -254,28 +325,40 @@ struct merge_args_union
     using type = dropped;
 };
 
-template<auto Key,
-         typename... BArgs,
-         typename... DArgs>
-struct merge_args_union<option<Key, BArgs...>, option<Key, DArgs...>>
+// 2.1.2
+// merge_args_union<...>
+//   trait: both with args: the delta's first, then the base's.
+template<auto        Key,
+         typename... BaseArgs,
+         typename... DeltaArgs>
+struct merge_args_union<option<Key, BaseArgs...>, option<Key, DeltaArgs...>>
 {
-    using type = option<Key, DArgs..., BArgs...>;
+    using type = option<Key, DeltaArgs..., BaseArgs...>;
 };
 
-template<auto Key,
-         typename... DArgs>
-struct merge_args_union<option<Key>, option<Key, DArgs...>>
+// 2.1.3
+// merge_args_union<...>
+//   trait: only the delta with args: the delta's.
+template<auto        Key,
+         typename... DeltaArgs>
+struct merge_args_union<option<Key>, option<Key, DeltaArgs...>>
 {
-    using type = option<Key, DArgs...>;
+    using type = option<Key, DeltaArgs...>;
 };
 
-template<auto Key,
-         typename... BArgs>
-struct merge_args_union<option<Key, BArgs...>, option<Key>>
+// 2.1.4
+// merge_args_union<...>
+//   trait: only the base with args: the base's.
+template<auto        Key,
+         typename... BaseArgs>
+struct merge_args_union<option<Key, BaseArgs...>, option<Key>>
 {
-    using type = option<Key, BArgs...>;
+    using type = option<Key, BaseArgs...>;
 };
 
+// 2.1.5
+// merge_args_union<...>
+//   trait: neither with args: the unary option.
 template<auto Key>
 struct merge_args_union<option<Key>, option<Key>>
 {
@@ -283,14 +366,18 @@ struct merge_args_union<option<Key>, option<Key>>
 };
 
 
-// ===========================================================================
-// III. lazy on_delta_only SFINAE
-// ===========================================================================
+//==============================================================================
+// 3.  LAZY DELTA SELECTION
+//==============================================================================
+
 
 NS_INTERNAL
 
+// 3.1    Lazy delta selection
+//------------------------------------------------------------------------------
+    // 3.1.1
     // lazy_delta_only
-    //   helper: lazy access to a policy's on_delta_only<D> alias.
+    //   trait: lazy access to a policy's on_delta_only<D> alias.
     // When Drop is true, the policy alias is NEVER instantiated -
     // this is what protects DStrictSubset's static_assert from firing
     // for keys that already exist in base.  When Drop is false (the
@@ -304,6 +391,10 @@ NS_INTERNAL
         using type = typename Policy::template on_delta_only<D>;
     };
 
+    // 3.1.2
+    // lazy_delta_only<...>
+    //   trait: a key only the delta has: the policy's on_delta_only<D>,
+    // instantiated only here.
     template<typename Policy,
              typename D>
     struct lazy_delta_only<true, Policy, D>
@@ -312,18 +403,22 @@ NS_INTERNAL
     };
 
 
+    // 3.1.3
     // append_if_kept
-    //   helper: appends Type to a std::tuple<...> unless Type is the
+    //   trait: appends Type to a std::tuple<...> unless Type is the
     // dropped sentinel.
     template<typename Tup,
              typename Type>
     struct append_if_kept
     {
         using type = decltype(
-            std::tuple_cat(std::declval<Tup>(),
-                           std::declval<std::tuple<Type>>()));
+                         std::tuple_cat(std::declval<Tup>(),
+                                        std::declval<std::tuple<Type>>()));
     };
 
+    // 3.1.4
+    // append_if_kept<...>
+    //   trait: a dropped position: the tuple as it was.
     template<typename Tup>
     struct append_if_kept<Tup, dropped>
     {
@@ -333,14 +428,18 @@ NS_INTERNAL
 NS_END  // internal
 
 
-// ===========================================================================
-// IV.  option_set_override engine
-// ===========================================================================
+//==============================================================================
+// 4.  THE OVERRIDE ENGINE
+//==============================================================================
+
 
 NS_INTERNAL
 
+// 4.1    The override engine
+//------------------------------------------------------------------------------
+    // 4.1.1
     // ov_pick
-    //   helper: the base-vs-both branch of override_walk_a, at namespace scope
+    //   trait: the base-vs-both branch of override_walk_a, at namespace scope
     // so it is portable (an equivalent member specialization is a non-standard
     // extension GCC rejects).  Laziness is preserved exactly: on_both and
     // option_set_find_t are named ONLY in the InB == true specialization, so a
@@ -355,6 +454,9 @@ NS_INTERNAL
         using type = typename Policy::template on_base_only<Head>;
     };
 
+    // 4.1.2
+    // ov_pick<...>
+    //   trait: a key the delta shares: the policy's on_both.
     template<typename Policy,
              typename B,
              typename Head>
@@ -365,8 +467,9 @@ NS_INTERNAL
             option_set_find_t<B, Head::key>>;
     };
 
+    // 4.1.3
     // override_walk_a
-    //   helper: for each option in A, look it up in B and apply the
+    //   trait: for each option in A, look it up in B and apply the
     // appropriate policy hook (on_both or on_base_only).
     template<typename    Policy,
              typename    B,
@@ -377,6 +480,9 @@ NS_INTERNAL
         using type = Acc;
     };
 
+    // 4.1.4
+    // override_walk_a<...>
+    //   trait: one of the base's options picked, then the rest.
     template<typename    Policy,
              typename    B,
              typename    Acc,
@@ -400,8 +506,9 @@ NS_INTERNAL
     };
 
 
+    // 4.1.5
     // override_walk_b_extras
-    //   helper: walk B's options, emit on_delta_only for keys NOT
+    //   trait: walk B's options, emit on_delta_only for keys NOT
     // already produced from A.  Uses lazy_delta_only so a strict
     // policy's assert is only triggered when an actual extension is
     // detected.
@@ -414,6 +521,10 @@ NS_INTERNAL
         using type = Acc;
     };
 
+    // 4.1.6
+    // override_walk_b_extras<...>
+    //   trait: one of the delta's options, kept where the base lacks its
+    // key, then the rest.
     template<typename    Policy,
              typename    A,
              typename    Acc,
@@ -439,11 +550,15 @@ NS_INTERNAL
     };
 
 
+    // 4.1.7
     // tuple_to_option_set
-    //   helper: lift a std::tuple<options...> back into option_set<...>.
+    //   trait: lift a std::tuple<options...> back into option_set<...>.
     template<typename Tup>
     struct tuple_to_option_set;
 
+    // 4.1.8
+    // tuple_to_option_set<...>
+    //   trait: a std::tuple's options as an option_set.
     template<typename... Opts>
     struct tuple_to_option_set<std::tuple<Opts...>>
     {
@@ -453,6 +568,7 @@ NS_INTERNAL
 NS_END  // internal
 
 
+// 4.1.9
 // option_set_override
 //   trait: yields option_set<...> = A overridden by B under Policy.
 //   The result preserves A's ordering for keys present in A, with
@@ -460,13 +576,16 @@ NS_END  // internal
 // order.  Duplicate keys are caught by option_set's own checks at
 // final instantiation - so a policy that produces a colliding key
 // is a hard error at the right moment.
-template<typename A,
-         typename B,
+template<typename                        A,
+         typename                        B,
          D_CONCEPT_PARAM(OverridePolicy) Policy>
 struct option_set_override;
 
-template<typename... AOpts,
-         typename... BOpts,
+// 4.1.10
+// option_set_override<...>
+//   trait: two option_sets: the base walked, then the delta's extras.
+template<typename...                     AOpts,
+         typename...                     BOpts,
          D_CONCEPT_PARAM(OverridePolicy) Policy>
 struct option_set_override<option_set<AOpts...>,
                            option_set<BOpts...>,
@@ -477,7 +596,8 @@ struct option_set_override<option_set<AOpts...>,
     // instead. One assertion covers the whole family: every alias in
     // option_compose.hpp funnels through option_set_override_t into this
     // specialization, and an alias template has no body to assert in.
-    static_assert(is_override_policy<Policy>::value,
+    D_STATIC_ASSERT(
+        is_override_policy<Policy>::value,
         "option_set_override: Policy must expose nested template aliases "
         "on_base_only<B> and on_both<B, D>. See is_override_policy in "
         "core/meta/override.hpp.");
@@ -486,9 +606,13 @@ private:
     using a_flat = typename option_set<AOpts...>::flat_options_t;
     using b_flat = typename option_set<BOpts...>::flat_options_t;
 
+    // unpack_a<...>
+    //   trait: the base's flat options unpacked into the walk.
     template<typename Type>
     struct unpack_a;
 
+    // unpack_a<...>
+    //   trait: the base's flat options unpacked into the walk.
     template<typename... O>
     struct unpack_a<std::tuple<O...>>
     {
@@ -498,9 +622,13 @@ private:
 
     using after_a = typename unpack_a<a_flat>::type;
 
+    // unpack_b<...>
+    //   trait: the delta's flat options unpacked into the walk.
     template<typename Type>
     struct unpack_b;
 
+    // unpack_b<...>
+    //   trait: the delta's flat options unpacked into the walk.
     template<typename... O>
     struct unpack_b<std::tuple<O...>>
     {
@@ -515,32 +643,54 @@ public:
         typename internal::tuple_to_option_set<merged_tuple>::type;
 };
 
-template<typename       A,
-         typename       B,
+// 4.1.10.1
+// option_set_override_t
+//   type: option_set_override's result.
+template<typename                        A,
+         typename                        B,
          D_CONCEPT_PARAM(OverridePolicy) Policy>
 using option_set_override_t =
     typename option_set_override<A, B, Policy>::type;
 
 
-// ===========================================================================
-// V.   ready-made policies
-// ===========================================================================
+//==============================================================================
+// 5.  READY-MADE POLICIES
+//==============================================================================
 
-// Direct re-exports of paradigm primitives at the option-aware level.
-// Names chosen to read well at call sites in the option vocabulary.
-using DOverrideReplace = DKeepDelta;       // standard override
-using DOverrideKeep    = keep_base;        // base wins, ignore delta
-using DOverrideSubset  = DDropExtras;      // delta must overlap
-using DOverrideStrict  = DStrictSubset;    // delta extension = error
-using DOverrideFilter  = DDropUnmatchedBase;  // keep only B's keys
+
+// the paradigm's primitives, given names that read well at call sites in
+// the option vocabulary
+
+// DOverrideReplace
+//   type: the standard override, DKeepDelta: the delta wins.
+using DOverrideReplace = DKeepDelta;
+
+// DOverrideKeep
+//   type: keep_base: the base wins, the delta ignored.
+using DOverrideKeep = keep_base;
+
+// DOverrideSubset
+//   type: DDropExtras: the delta must overlap the base.
+using DOverrideSubset = DDropExtras;
+
+// DOverrideStrict
+//   type: DStrictSubset: a delta that extends the base is an error.
+using DOverrideStrict = DStrictSubset;
+
+// DOverrideFilter
+//   type: DDropUnmatchedBase: only the delta's keys are kept.
+using DOverrideFilter = DDropUnmatchedBase;
 
 // NOTE: `value_only_delta` / `value_only_strict` removed with the
 // obsolete `merge_actual_only` (see section II).  If the value-only
 // merge feature is reinstated, restore the `actual<>` vocabulary
 // first, then re-add these two aliases.
 
+// 5.1    Ready-made policies
+//------------------------------------------------------------------------------
+// 5.1.1
 // DArgUnionDelta
-//   policy: union of args (D first, B second).  All B args are
+//   type: union of args (D first, B second).  All B args are
 // preserved; D args win on any tag-role lookup via find_arg's
 // first-match semantics.
 using DArgUnionDelta =

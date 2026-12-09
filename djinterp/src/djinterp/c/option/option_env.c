@@ -33,7 +33,7 @@
 * path:      /src/djinterp/c/option/option_env.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/option/option_env.h"  // corresponding header
 // std
@@ -157,7 +157,8 @@ const struct dj_option_env_name d_option_env_true[1] =
  * @param[in] _c  the character.
  * @return the lower-case letter, or _c itself.
  */
-static char
+static
+char
 d_internal_option_env_lower(
     char _c
 )
@@ -173,7 +174,8 @@ d_internal_option_env_lower(
  * @param[in] _c  the character.
  * @return the upper-case letter, or _c itself.
  */
-static char
+static
+char
 d_internal_option_env_upper(
     char _c
 )
@@ -188,7 +190,8 @@ d_internal_option_env_upper(
  * @param[in] _c  the character.
  * @return 1 or 0.
  */
-static int
+static
+int
 d_internal_option_env_is_space(
     char _c
 )
@@ -207,7 +210,8 @@ d_internal_option_env_is_space(
  * @param[in] _c  the character.
  * @return 1 or 0.
  */
-static int
+static
+int
 d_internal_option_env_is_name_char(
     char _c
 )
@@ -228,7 +232,8 @@ d_internal_option_env_is_name_char(
  * @param[in] _text  the text; may be null.
  * @return 1 or 0.
  */
-static int
+static
+int
 d_internal_option_env_is_identifier(
     const char* _text
 )
@@ -263,7 +268,8 @@ d_internal_option_env_is_identifier(
  * @param[in] _folded  1 to ignore case.
  * @return 1 or 0.
  */
-static int
+static
+int
 d_internal_option_env_equal(
     const char* _name,
     const char* _text,
@@ -299,7 +305,8 @@ d_internal_option_env_equal(
  * @param[in,out] _text  the text; moved past leading space.
  * @param[in,out] _size  its length; shortened.
  */
-static void
+static
+void
 d_internal_option_env_trim(
     const char** _text,
     size_t*      _size
@@ -328,7 +335,8 @@ d_internal_option_env_trim(
  * @param[in] _depth  the depth.
  * @return the frame, or null for a depth below the frame's.
  */
-static const struct dj_option_env*
+static
+const struct dj_option_env*
 d_internal_option_env_at_depth(
     const struct dj_option_env* _env,
     uint32_t                    _depth
@@ -354,7 +362,8 @@ d_internal_option_env_at_depth(
  * @param[in] _var  the id.
  * @return the declaration, or null.
  */
-static const struct dj_option_env_var*
+static
+const struct dj_option_env_var*
 d_internal_option_env_decl(
     const struct dj_option_env* _env,
     uint32_t                    _var
@@ -384,7 +393,8 @@ d_internal_option_env_decl(
  * @param[in] _scope  the scope's id.
  * @return 1 or 0.
  */
-static int
+static
+int
 d_internal_option_env_scope_ok(
     const struct dj_option_env* _env,
     uint32_t                    _scope
@@ -418,7 +428,8 @@ d_internal_option_env_scope_ok(
  * @param[out] _decl   its declaration.
  * @return D_OPTION_STATUS_OK, INVALID_ARGUMENT or KEY_ABSENT.
  */
-static int32_t
+static
+int32_t
 d_internal_option_env_check(
     const struct dj_option_env*      _env,
     uint32_t                         _scope,
@@ -450,7 +461,8 @@ d_internal_option_env_check(
  * @param[in] _kind  the kind.
  * @return the size.
  */
-static uint32_t
+static
+uint32_t
 d_internal_option_env_size(
     int32_t _kind
 )
@@ -474,7 +486,8 @@ d_internal_option_env_size(
  * @param[in] _kind  the kind.
  * @return the descriptor.
  */
-static dj_type_info16
+static
+dj_type_info16
 d_internal_option_env_type(
     int32_t _kind
 )
@@ -501,7 +514,8 @@ d_internal_option_env_type(
  * @param[in] _cell  the cell.
  * @return the kind, or 0 for a variable it cannot see.
  */
-static int32_t
+static
+int32_t
 d_internal_option_env_cell_kind(
     const struct dj_option_env* _env,
     const struct dj_option*     _cell
@@ -521,7 +535,8 @@ d_internal_option_env_cell_kind(
  * @param[in] _cell  the cell.
  * @return the pointer stored in it.
  */
-static const char*
+static
+const char*
 d_internal_option_env_cell_text(
     const struct dj_option_env* _env,
     const struct dj_option*     _cell
@@ -542,7 +557,8 @@ d_internal_option_env_cell_text(
  * @param[in] _source  the source.
  * @return 1 or 0.
  */
-static int
+static
+int
 d_internal_option_env_source_ok(
     int32_t _source
 )
@@ -567,7 +583,8 @@ d_internal_option_env_source_ok(
  * moved in address order so each moves down. Two bindings may share a string;
  * both are pointed at its new place.
  */
-static void
+static
+void
 d_internal_option_env_compact_text(
     struct dj_option_env* _env,
     const char**          _track
@@ -676,7 +693,8 @@ d_internal_option_env_compact_text(
  * @param[in,out] _track  as d_internal_option_env_compact_text.
  * @return the room, or null when there is none.
  */
-static char*
+static
+char*
 d_internal_option_env_alloc(
     struct dj_option_env* _env,
     size_t                _size,
@@ -768,7 +786,8 @@ d_option_env_init(
  * @param[in] _value  the value.
  * @return 1 or 0.
  */
-static int
+static
+int
 d_internal_option_env_is_named(
     const struct dj_option_env_var* _var,
     int64_t                         _value
@@ -803,7 +822,8 @@ d_internal_option_env_is_named(
  * @param[in] _var  the declaration.
  * @return 1 or 0.
  */
-static int
+static
+int
 d_internal_option_env_well_formed(
     const struct dj_option_env_var* _var
 )
@@ -876,7 +896,8 @@ d_internal_option_env_well_formed(
  * @param[in] _var  the variable, as d_option_env_var_id gives it.
  * @return 1 or 0.
  */
-static int
+static
+int
 d_internal_option_env_visible(
     const struct dj_option_env* _env,
     uint32_t                    _var
@@ -905,7 +926,8 @@ d_internal_option_env_visible(
  * @param[in] _index  its place among _frame's scopes.
  * @return the id; D_OPTION_ENV_GLOBAL when hidden.
  */
-static uint32_t
+static
+uint32_t
 d_internal_option_env_scope_seen(
     const struct dj_option_env* _env,
     const struct dj_option_env* _frame,
@@ -933,7 +955,8 @@ d_internal_option_env_scope_seen(
  * @param[in] _prefix  the prefix.
  * @return the length; 0 when the name does not begin so.
  */
-static size_t
+static
+size_t
 d_internal_option_env_lead(
     const char* _name,
     const char* _prefix
@@ -961,7 +984,8 @@ d_internal_option_env_lead(
  * @param[in] _b  another; may be null.
  * @return 1 or 0; 0 when either is null.
  */
-static int
+static
+int
 d_internal_option_env_same(
     const char* _a,
     const char* _b
@@ -993,7 +1017,8 @@ d_internal_option_env_same(
  * @param[in] _text  the text.
  * @return 1 or 0.
  */
-static int
+static
+int
 d_internal_option_env_names_any(
     const struct dj_option_env* _env,
     const char*                 _text
@@ -1030,7 +1055,8 @@ d_internal_option_env_names_any(
  * @param[in] _decl  the other variable.
  * @return 1 or 0.
  */
-static int
+static
+int
 d_internal_option_env_joined(
     const struct dj_option_env*     _env,
     const char*                     _rest,
@@ -1078,7 +1104,8 @@ d_internal_option_env_joined(
  * @param[in] _scope  a scope the frame sees.
  * @return 1 when the scope makes a name twice; 0 otherwise.
  */
-static int
+static
+int
 d_internal_option_env_scope_clashes(
     const struct dj_option_env* _env,
     const char*                 _scope
@@ -1158,7 +1185,8 @@ d_internal_option_env_scope_clashes(
  * @param[in] _env  the frame.
  * @return 1 or 0.
  */
-static int
+static
+int
 d_internal_option_env_import_clash(
     const struct dj_option_env* _env
 )
@@ -1192,7 +1220,8 @@ d_internal_option_env_import_clash(
  * @param[in] _name  the name, NUL-terminated; may be null.
  * @return 1 or 0.
  */
-static int
+static
+int
 d_internal_option_env_declares(
     const struct dj_option_env* _env,
     const char*                 _name
@@ -1315,7 +1344,8 @@ d_option_env_declare_all(
  * @return 1 when a name or an alias of row _i is a name or an alias of a row
  *         before it, else 0.
  */
-static int
+static
+int
 d_internal_option_env_twice(
     const struct dj_option_env* _env,
     uint32_t                    _i
@@ -1879,7 +1909,8 @@ d_option_env_find_scope(
  * @param[in,out] _name  the name; moved past the qualifier.
  * @param[in,out] _size  its length; shortened.
  */
-static void
+static
+void
 d_internal_option_env_unqualify(
     const struct dj_option_env* _env,
     const char**                _name,
@@ -1966,7 +1997,8 @@ d_option_env_resolve(
  * The optimal string alignment distance, over three rows of a table rather
  * than all of it.
  */
-static uint32_t
+static
+uint32_t
 d_internal_option_env_distance(
     const char* _name,
     const char* _text,
@@ -2032,7 +2064,8 @@ d_internal_option_env_distance(
  * @param[in] _scopes  1 for the scope names, 0 for the variables'.
  * @return the nearest name within the threshold, or null.
  */
-static const char*
+static
+const char*
 d_internal_option_env_nearest(
     const struct dj_option_env* _env,
     const char*                 _text,
@@ -2156,7 +2189,8 @@ d_option_env_suggest(
  * @param[in]  _cell   the cell.
  * @param[out] _value  the value; its kind already set.
  */
-static void
+static
+void
 d_internal_option_env_read(
     const struct dj_option_env* _env,
     const struct dj_option*     _cell,
@@ -2210,7 +2244,8 @@ d_internal_option_env_read(
  * @param[in] _var    the variable.
  * @return 1 or 0.
  */
-static int
+static
+int
 d_internal_option_env_bears(
     const struct dj_option* _cell,
     uint32_t                _scope,
@@ -2235,7 +2270,8 @@ d_internal_option_env_bears(
  * @param[in] _b_depth  its frame's depth.
  * @return 1 when _a outranks _b.
  */
-static int
+static
+int
 d_internal_option_env_outranks(
     const struct dj_option* _a,
     uint32_t                _a_depth,
@@ -2271,7 +2307,8 @@ d_internal_option_env_outranks(
  * @param[out] _frame  the frame that holds it.
  * @return the cell, or null when nothing binds the variable there.
  */
-static const struct dj_option*
+static
+const struct dj_option*
 d_internal_option_env_in_force(
     const struct dj_option_env*  _env,
     uint32_t                     _scope,
@@ -2311,7 +2348,8 @@ d_internal_option_env_in_force(
  * @param[in]  _decl   the declaration.
  * @param[out] _value  the value.
  */
-static void
+static
+void
 d_internal_option_env_default(
     const struct dj_option_env_var* _decl,
     struct dj_option_env_value*     _value
@@ -2335,7 +2373,8 @@ d_internal_option_env_default(
  * @param[in]     _decl   the declaration.
  * @param[in,out] _value  the value.
  */
-static void
+static
+void
 d_internal_option_env_name_value(
     const struct dj_option_env_var* _decl,
     struct dj_option_env_value*     _value
@@ -2603,7 +2642,8 @@ d_option_env_scope_is_bound(
  * @param[in]     _cell      its cell, for its rank.
  * @param[in,out] _cells     the cells of the layers in the list.
  */
-static void
+static
+void
 d_internal_option_env_insert_layer(
     struct dj_option_env_layer*       _layers,
     size_t                            _count,
@@ -2753,7 +2793,8 @@ d_option_env_layers(
  * @param[in] _integer  the value.
  * @return D_OPTION_STATUS_OK, INVALID_ARGUMENT or POLICY_REJECTED.
  */
-static int32_t
+static
+int32_t
 d_internal_option_env_accepts(
     const struct dj_option_env_var* _decl,
     int64_t                         _integer
@@ -2858,7 +2899,8 @@ d_internal_option_env_accepts(
  * @param[out] _decl     the declaration, when there is one.
  * @return D_OPTION_STATUS_OK, or why not.
  */
-static int32_t
+static
+int32_t
 d_internal_option_env_admit(
     const struct dj_option_env*      _env,
     uint32_t                         _scope,
@@ -2918,7 +2960,8 @@ d_internal_option_env_admit(
  * @param[in]     _bytes   the value.
  * @return the variable's id, or why not.
  */
-static struct dj_option_result
+static
+struct dj_option_result
 d_internal_option_env_store(
     struct dj_option_env*           _env,
     uint32_t                        _scope,
@@ -2991,7 +3034,8 @@ d_internal_option_env_store(
  * @param[in]     _bytes   the value: an int64_t for INT.
  * @return the variable's id, or why not.
  */
-static struct dj_option_result
+static
+struct dj_option_result
 d_internal_option_env_bind(
     struct dj_option_env* _env,
     uint32_t              _scope,
@@ -3043,7 +3087,8 @@ d_internal_option_env_bind(
  * @param[in]     _integer  the value.
  * @return as d_option_env_set_int.
  */
-static struct dj_option_result
+static
+struct dj_option_result
 d_internal_option_env_bind_int(
     struct dj_option_env* _env,
     uint32_t              _scope,
@@ -3217,7 +3262,8 @@ d_option_env_set_value(
  * may be in the arena itself - another binding's text - so the compaction
  * an allocation may run follows it.
  */
-static struct dj_option_result
+static
+struct dj_option_result
 d_internal_option_env_text_copy(
     struct dj_option_env* _env,
     uint32_t              _scope,
@@ -3394,7 +3440,8 @@ d_option_env_unset_from(
  * @param[out] _value  the value.
  * @return 1, or 0 for text that is none of them.
  */
-static int
+static
+int
 d_internal_option_env_read_bool(
     const char* _text,
     size_t      _size,
@@ -3439,7 +3486,8 @@ d_internal_option_env_read_bool(
  * @param[out] _value  the value.
  * @return 1, or 0 for text that is not one, or one out of range.
  */
-static int
+static
+int
 d_internal_option_env_read_int(
     const char* _text,
     size_t      _size,
@@ -3537,7 +3585,8 @@ d_internal_option_env_read_int(
  * or to inf, infinity and nan, so a locale's own form ("1,5") is refused, and
  * then copied with the locale's decimal point in place of '.' for strtod.
  */
-static int
+static
+int
 d_internal_option_env_read_real(
     const char* _text,
     size_t      _size,
@@ -3654,7 +3703,8 @@ d_internal_option_env_read_real(
  * @param[out] _value  the value of the one it names.
  * @return 1, or 0 when it names none.
  */
-static int
+static
+int
 d_internal_option_env_names(
     const struct dj_option_env_name* _names,
     uint32_t                         _count,
@@ -3691,7 +3741,8 @@ d_internal_option_env_names(
  * @return D_OPTION_STATUS_OK, POLICY_REJECTED for an unbuilt name, or
  *         INVALID_ARGUMENT for text that is neither a name nor a number.
  */
-static int32_t
+static
+int32_t
 d_internal_option_env_read_choice(
     const struct dj_option_env_var* _decl,
     const char*                     _text,
@@ -3733,7 +3784,8 @@ d_internal_option_env_read_choice(
  * @param[out] _bits  its bits.
  * @return D_OPTION_STATUS_OK, POLICY_REJECTED or INVALID_ARGUMENT.
  */
-static int32_t
+static
+int32_t
 d_internal_option_env_read_term(
     const struct dj_option_env_var* _decl,
     const char*                     _text,
@@ -3781,7 +3833,8 @@ d_internal_option_env_read_term(
  * @return D_OPTION_STATUS_OK, or why a term was refused; whether the bits
  *         are accepted is the binding's to say.
  */
-static int32_t
+static
+int32_t
 d_internal_option_env_read_flags(
     const struct dj_option_env*     _env,
     uint32_t                        _scope,
@@ -3871,7 +3924,8 @@ d_internal_option_env_read_flags(
  * @param[out] _value  the value read, its kind the declaration's.
  * @return D_OPTION_STATUS_OK, or why the text was not read.
  */
-static int32_t
+static
+int32_t
 d_internal_option_env_parse(
     const struct dj_option_env*     _env,
     uint32_t                        _scope,
@@ -3952,7 +4006,8 @@ d_internal_option_env_parse(
  * @param[in]     _source  the source.
  * @return as d_option_env_assign_from.
  */
-static struct dj_option_result
+static
+struct dj_option_result
 d_internal_option_env_assign(
     struct dj_option_env* _env,
     uint32_t              _scope,
@@ -4073,7 +4128,8 @@ d_option_env_assign(
  * @param[out]    _out   the character it stands for.
  * @return 1, or 0 for an escape that is none.
  */
-static int
+static
+int
 d_internal_option_env_escape(
     const char* _text,
     size_t      _size,
@@ -4127,7 +4183,8 @@ d_internal_option_env_escape(
  * @param[out] _out_size  the bytes written.
  * @return 1, or 0 for an escape that is none.
  */
-static int
+static
+int
 d_internal_option_env_unescape(
     const char* _text,
     size_t      _size,
@@ -4177,7 +4234,8 @@ d_internal_option_env_unescape(
  * read into a buffer here and then read as its kind. The quoted text may
  * itself be in the arena, so the allocation follows it through a compaction.
  */
-static struct dj_option_result
+static
+struct dj_option_result
 d_internal_option_env_quoted(
     struct dj_option_env* _env,
     uint32_t              _scope,
@@ -4274,7 +4332,8 @@ d_internal_option_env_quoted(
  * @param[in]     _source  the source.
  * @return as d_option_env_put_from.
  */
-static struct dj_option_result
+static
+struct dj_option_result
 d_internal_option_env_act(
     struct dj_option_env* _env,
     const char*           _text,
@@ -4367,7 +4426,8 @@ d_internal_option_env_act(
  * @param[in]     _source  the source.
  * @return as d_option_env_put_from.
  */
-static struct dj_option_result
+static
+struct dj_option_result
 d_internal_option_env_statement(
     struct dj_option_env* _env,
     const char*           _text,
@@ -4635,7 +4695,8 @@ d_option_env_load(
  * @param[out] _key     where; D_INTERNAL_OPTION_ENV_SCRATCH bytes.
  * @return 1 when made; 0 for no name, or one too long to ask for.
  */
-static int
+static
+int
 d_internal_option_env_key(
     const char* _prefix,
     const char* _scope,
@@ -4687,7 +4748,8 @@ d_internal_option_env_key(
  * @return as fn_option_env_getenv: 1, 0 or -1; -1 too for a reader that
  *         claims a value as long as the room it was given, or longer.
  */
-static int32_t
+static
+int32_t
 d_internal_option_env_ask(
     const struct dj_option_env* _env,
     const char*                 _key,
@@ -4955,7 +5017,8 @@ d_option_env_refuses(
  * A djin's frame - one with a name and a parent - puts its name and a dot
  * before it; a root's, or a lone frame's, stands alone.
  */
-static void
+static
+void
 d_internal_option_env_setting(
     const struct dj_option_env* _env,
     const char*                 _name,
@@ -5005,7 +5068,8 @@ struct dj_internal_option_env_import
  * @param[in]     _size      its length.
  * @param[in]     _result    the failure.
  */
-static void
+static
+void
 d_internal_option_env_import_refused(
     struct dj_internal_option_env_import* _import,
     const char*                           _scope,
@@ -5072,7 +5136,8 @@ d_internal_option_env_import_refused(
  * @param[in]     _scope_id  its id; D_OPTION_ENV_GLOBAL for none.
  * @param[in]     _var       the variable.
  */
-static void
+static
+void
 d_internal_option_env_import_one(
     struct dj_internal_option_env_import* _import,
     const char*                           _scope,
@@ -5268,7 +5333,8 @@ d_option_env_import(
  * @param[in]     _text      what to append.
  * @param[in]     _size      its length.
  */
-static void
+static
+void
 d_internal_option_env_append(
     char*       _buffer,
     size_t      _capacity,
@@ -5297,7 +5363,8 @@ d_internal_option_env_append(
  * @param[in]  _value   the value.
  * @return the digits' length.
  */
-static size_t
+static
+size_t
 d_internal_option_env_decimal(
     char    _buffer[24],
     int64_t _value
@@ -5335,7 +5402,8 @@ d_internal_option_env_decimal(
  * @param[in] _left  the bits still to name.
  * @return the name's index, or -1 when no name fits.
  */
-static int32_t
+static
+int32_t
 d_internal_option_env_widest(
     const struct dj_option_env_var* _decl,
     int64_t                         _left
@@ -5381,7 +5449,8 @@ d_internal_option_env_widest(
  * @param[in]     _capacity  its size.
  * @param[in,out] _length    the text's length so far.
  */
-static void
+static
+void
 d_internal_option_env_format_flags(
     const struct dj_option_env_var* _decl,
     int64_t                         _value,
@@ -5479,7 +5548,8 @@ d_internal_option_env_format_flags(
  * @param[in,out] _length    the text's length so far.
  * @return 1, or 0 when snprintf failed.
  */
-static int
+static
+int
 d_internal_option_env_format_real(
     double  _real,
     char*   _buffer,
@@ -5559,7 +5629,8 @@ d_internal_option_env_format_real(
  * @param[in] _size  its length.
  * @return 1 or 0.
  */
-static int
+static
+int
 d_internal_option_env_needs_quotes(
     const char* _text,
     size_t      _size
@@ -5604,7 +5675,8 @@ d_internal_option_env_needs_quotes(
  * @param[in]     _text      the text.
  * @param[in]     _size      its length.
  */
-static void
+static
+void
 d_internal_option_env_append_quoted(
     char*       _buffer,
     size_t      _capacity,
@@ -5684,7 +5756,8 @@ d_internal_option_env_append_quoted(
  * @return the text's length, as snprintf counts it; (size_t)-1 when a real
  *         could not be written.
  */
-static size_t
+static
+size_t
 d_internal_option_env_format_value(
     const struct dj_option_env_var*   _decl,
     const struct dj_option_env_value* _value,
@@ -5876,7 +5949,8 @@ d_option_env_format_quoted(
  * Nothing is written for a null record, or one too small for its first
  * members.
  */
-static void
+static
+void
 d_internal_option_env_checked(
     struct dj_option_env_checked* _checked,
     const struct dj_option_env*   _env,
@@ -5917,7 +5991,8 @@ d_internal_option_env_checked(
  * integral kind's value is offered to the row's rules as an int, and a
  * bool's too, for a row that lacks its true.
  */
-static int32_t
+static
+int32_t
 d_internal_option_env_check_read(
     const struct dj_option_env*      _env,
     uint32_t                         _scope,

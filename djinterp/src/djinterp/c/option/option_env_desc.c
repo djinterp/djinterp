@@ -9,7 +9,7 @@
 * path:      /src/djinterp/c/option/option_env_desc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.17
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/option/option_env_desc.h"  // corresponding header
 
@@ -48,7 +48,8 @@ static const char* const INDEX_KEYS[D_OPTION_ENV_DESC_LAYERS_MAX] =
  * @param[in] _at     the number.
  * @return the word, or "?" for a number past the table or below it.
  */
-static const char*
+static
+const char*
 d_internal_option_env_desc_word(
     const char* const* _table,
     size_t             _count,
@@ -70,7 +71,8 @@ d_internal_option_env_desc_word(
  * @param[in] _integer  the integer.
  * @return the name, borrowed from the row; null for none.
  */
-static const char*
+static
+const char*
 d_internal_option_env_desc_name_of(
     const struct dj_option_env_var* _decl,
     int64_t                         _integer
@@ -106,7 +108,8 @@ d_internal_option_env_desc_name_of(
  * Flags become a level with a true fact for each name whose bits are all set,
  * entered only where its facts are wanted, so no empty level is written.
  */
-static int
+static
+int
 d_internal_option_env_desc_value(
     struct dj_desc_sink*              _sink,
     const char*                       _key,
@@ -192,7 +195,8 @@ d_internal_option_env_desc_value(
  * @param[in]  _decl   the row.
  * @param[out] _value  the value: its integer, real or text.
  */
-static void
+static
+void
 d_internal_option_env_desc_default(
     const struct dj_option_env_var* _decl,
     struct dj_option_env_value*     _value
@@ -221,7 +225,8 @@ d_internal_option_env_desc_default(
  * @return 1 when the sink stopped, else 0. Nothing is written for a row that
  *         refuses none.
  */
-static int
+static
+int
 d_internal_option_env_desc_refuses(
     struct dj_desc_sink*            _sink,
     const struct dj_option_env_var* _decl
@@ -273,7 +278,8 @@ d_internal_option_env_desc_refuses(
  *
  * Used for a row's names and for those it leaves unbuilt.
  */
-static int
+static
+int
 d_internal_option_env_desc_names(
     struct dj_desc_sink*             _sink,
     const char*                      _key,
@@ -322,7 +328,8 @@ d_internal_option_env_desc_names(
  * @param[in]     _decl  the row.
  * @return 1 when the sink stopped, else 0.
  */
-static int
+static
+int
 d_internal_option_env_desc_accepts(
     struct dj_desc_sink*            _sink,
     const struct dj_option_env_var* _decl
@@ -380,7 +387,8 @@ d_internal_option_env_desc_accepts(
  * whether it is the one in force; at most D_OPTION_ENV_DESC_LAYERS_MAX, the
  * default's kept last.
  */
-static int
+static
+int
 d_internal_option_env_desc_layers(
     struct dj_desc_sink*            _sink,
     const struct dj_option_env*     _env,
@@ -473,7 +481,8 @@ d_internal_option_env_desc_layers(
  * @param[in]     _value  the value in force.
  * @return 1 when the sink stopped, else 0.
  */
-static int
+static
+int
 d_internal_option_env_desc_core(
     struct dj_desc_sink*              _sink,
     const struct dj_option_env_var*   _decl,
@@ -542,7 +551,8 @@ d_internal_option_env_desc_core(
  * @param[in]     _flags  D_OPTION_ENV_DESC_*, or 0.
  * @return 1 when the sink stopped, else 0.
  */
-static int
+static
+int
 d_internal_option_env_desc_setting(
     const struct dj_option_env* _env,
     struct dj_desc_sink*        _sink,
@@ -639,7 +649,8 @@ d_internal_option_env_desc_setting(
  * @param[in]     _flags  D_OPTION_ENV_DESC_*, or 0.
  * @return 1 when the sink stopped, else 0.
  */
-static int
+static
+int
 d_internal_option_env_desc_scope(
     const struct dj_option_env* _env,
     struct dj_desc_sink*        _sink,

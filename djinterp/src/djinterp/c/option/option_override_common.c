@@ -8,7 +8,7 @@
 * path:      /src/djinterp/c/option/option_override_common.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.30
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/option/option_override_common.h"  // corresponding header
 
@@ -34,7 +34,8 @@
  * The copy's offset is zeroed: the engine assigns the real one when the cell
  * joins the output set, so a hook must not carry the source's.
  */
-static int32_t
+static
+int32_t
 elect(
     const struct dj_option* _from,
     const unsigned char*    _from_values,
@@ -69,7 +70,8 @@ elect(
  * @param[in]  _context       unused.
  * @return D_OPTION_KEEP.
  */
-static int32_t
+static
+int32_t
 take_delta(
     const struct dj_option* _base,
     const unsigned char*    _base_values,
@@ -100,7 +102,8 @@ take_delta(
  * @param[in]  _context       unused.
  * @return D_OPTION_KEEP.
  */
-static int32_t
+static
+int32_t
 take_base(
     const struct dj_option* _base,
     const unsigned char*    _base_values,
@@ -129,7 +132,8 @@ take_base(
  * @param[in]  _context    unused.
  * @return D_OPTION_KEEP.
  */
-static int32_t
+static
+int32_t
 keep_single(
     const struct dj_option* _option,
     const unsigned char*    _values,
@@ -156,7 +160,8 @@ keep_single(
  * @param[in]  _context    unused.
  * @return D_OPTION_DROP.
  */
-static int32_t
+static
+int32_t
 drop_single(
     const struct dj_option* _option,
     const unsigned char*    _values,
@@ -185,7 +190,8 @@ drop_single(
  * so a caller inspecting the range learns the merge was ill-formed rather than
  * under-provisioned: the same invariant, enforced a tier later.
  */
-static int32_t
+static
+int32_t
 reject_single(
     const struct dj_option* _option,
     const unsigned char*    _values,
@@ -403,7 +409,8 @@ d_option_set_commutes(
  * @return a success for a drop or a keep, the error's status for an error
  *         verdict, or the add's failure.
  */
-static struct dj_option_result
+static
+struct dj_option_result
 emit(
     struct dj_option_set*   _out,
     int32_t                 _verdict,
@@ -439,7 +446,8 @@ emit(
  * @return the hook's verdict; D_OPTION_DROP where the policy has no hook,
  *         as a null hook means.
  */
-static int32_t
+static
+int32_t
 on_base(
     const struct dj_option_set*    _base,
     uint32_t                       _i,

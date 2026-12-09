@@ -84,7 +84,7 @@
 * path:      /inc/djinterp/c/option/option_env.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -1890,7 +1890,7 @@ typedef void (*fn_option_env_report)(
  * @brief The stock report: one line through djinterp's stream for each
  *        value refused, the variable as read, its text and why, worded from
  *        the row: "DJINTERP_X=maybe: not a bool". Control bytes in the text
- *        are written as \xNN, so a value cannot steer a terminal.
+ *        are written as \\xNN, so a value cannot steer a terminal.
  *
  * @note What d_option_env_import uses with D_CFG_OPTION_ENV_IMPORT_REPORT 1.
  *       It is option_env_report.c, which a program that reports links with

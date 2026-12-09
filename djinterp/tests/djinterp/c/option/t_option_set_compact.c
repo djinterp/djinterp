@@ -21,7 +21,7 @@
 * path:      /tests/djinterp/c/option/t_option_set_compact.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 // std
 #include <stdbool.h>  // bool
@@ -67,7 +67,8 @@ D_OPTION_SET_DECLARE(d_tests_option_set_storage,
  * @param[in] _line        its line.
  * @return whether it held.
  */
-static bool
+static
+bool
 d_tests_option_set_check(
     int         _ok,
     const char* _expression,
@@ -95,7 +96,8 @@ d_tests_option_set_check(
  *
  * xorshift64, from a fixed seed, so a failing run repeats.
  */
-static uint64_t
+static
+uint64_t
 d_tests_option_set_next(void)
 {
     d_tests_option_set_state ^= d_tests_option_set_state << 13;
@@ -114,7 +116,8 @@ d_tests_option_set_next(void)
  * @param[in]     _size  the width, in bytes.
  * @return the cell's index, or -1 when the set refused it.
  */
-static int
+static
+int
 d_tests_option_set_add(
     struct dj_option_set* _set,
     uint64_t              _key,
@@ -160,7 +163,8 @@ d_tests_option_set_add(
  * @param[in] _size  the cell's width.
  * @return 1 when it does, else 0.
  */
-static int
+static
+int
 d_tests_option_set_holds(
     const struct dj_option_set* _set,
     uint64_t                    _key,
@@ -191,7 +195,8 @@ d_tests_option_set_holds(
  * @param[in] _set  the set.
  * @return 1 when they do, else 0.
  */
-static int
+static
+int
 d_tests_option_set_disjoint(
     const struct dj_option_set* _set
 )
@@ -236,7 +241,8 @@ d_tests_option_set_removal
   - removal by index, at both ends, and past the end
   - a unary cell is removed like any other
 */
-static void
+static
+void
 d_tests_option_set_removal(void)
 {
     struct d_tests_option_set_storage storage = D_OPTION_SET_STORAGE_INIT;
@@ -322,7 +328,8 @@ d_tests_option_set_compaction
   - offsets out of order - after canon - compact as well, and so does a
     set with nothing to give back, or nothing in it, and a unary cell
 */
-static void
+static
+void
 d_tests_option_set_compaction(void)
 {
     struct d_tests_option_set_storage storage = D_OPTION_SET_STORAGE_INIT;
@@ -429,7 +436,8 @@ d_tests_option_set_full_block
   - a value block filled to its last byte refuses a new cell as
     VALUE_CAPACITY, and takes it once removal and compaction made room
 */
-static void
+static
+void
 d_tests_option_set_full_block(void)
 {
     D_OPTION_SET_DECLARE(d_tests_small_storage,
@@ -483,7 +491,8 @@ d_tests_option_set_random
     present, and the slots are disjoint and aligned; after a compaction no
     more than seven bytes of padding per slot remain
 */
-static void
+static
+void
 d_tests_option_set_random(void)
 {
     static const uint32_t             SIZES[] = { 1u, 2u, 3u, 4u, 6u,

@@ -1,76 +1,118 @@
 /*******************************************************************************
 * djinterp [cpp][option]                                  option_set_compare.hpp
 *
-*   Compile-time comparison/evaluation traits for option_set<>.  Three
-* layers of congruity, from weakest to strongest, plus a parameterized
-* value-equality trait:
+*   Compile-time comparison traits for option_set<>: three kinds of
+* congruity, from weakest to strongest, and a value-equality trait with
+* the value's extractor a parameter. Key congruity is the same set of keys,
+* their order aside; type congruity the same option type at every key, the
+* whole type equal, args pack included; and value equality, under an
+* extractor Extract, key congruity with the extracted carriers equal at
+* every key.
 *
-*     1. KEY congruity      - same set of keys (order-insensitive).
-*     2. TYPE congruity     - same OPTION TYPE at every key (full type
-*                             equality on each, including args pack).
-*     3. VALUE equality     - parameterized over a value extractor; two
-*                             sets are value-equal under Extract iff
-*                             they are key-congruent AND the extracted
-*                             carriers compare equal at every key.
+*   The value-equality trait takes its extractor from the caller on
+* purpose: a unary extractor mapping an option to a carrier with the
+* {DValueAbsent | DValuePresent<V>} interface (section 4). No extractor
+* ships here: the earlier actual<>, default_ and effective extractors were
+* retired with the actual<> option carrier, so Extract is a required
+* template parameter, with no default.
 *
-*   The value-equality trait is intentionally extractor-parameterized -
-* the caller supplies a unary extractor that maps an option to a value
-* carrier in the {DValueAbsent | DValuePresent<V>} interface (Section IV).
-*   No extractor ships here.  The earlier actual<> / default_ / effective
-* extractors were retired along with the actual<> option carrier, so
-* Extract is a REQUIRED template parameter (there is no default).
+*   Every trait goes through option_set's normalized, flat tuple, so
+* opposing_unary_pair and any other multi-expander take part as they
+* should.
 *
-*   All traits are flat-view aware (they go through option_set's normalized
-* tuple) so opposing_unary_pair and any other multi-expander participate
-* correctly.
+* HOW TO USE
+* ----------
+*   option_set_key_congruent<A, B>::value compares the keys of two sets;
+* option_set_value_eq<A, B, Extract>::value their values.
+*
+* OPTIONS
+* -------
+*   None: nothing here is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None of its own. From C++17; below it, the header is empty.
 *
 *
 * path:      /inc/djinterp/cpp/option/option_set_compare.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.25
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  DKeyList + option_set_keys     (key extraction)
-    -----------------------------------------------
-2.  key-list operations            (subset, equal)
-    ----------------------------------------------
-3.  congruity traits               (key, type)
-    ------------------------------------------
-4.  value-carrier sentinels        (DValueAbsent, DValuePresent)
-    ------------------------------------------------------------
-5.  option_set_value_eq            (parameterized value equality)
-    -------------------------------------------------------------
+1.  KEY LISTS
+    ---------
+    1.  Key lists
+         1.  DKeyList
+         2.  option_set_keys
+         3.  option_set_keys<...>
+              1.  option_set_keys_t
+2.  KEY-LIST OPERATIONS
+    -------------------
+    1.  Key-list operations
+         1.  value_in_pack
+         2.  key_list_subset
+         3.  key_list_subset<...>
+              1.  key_list_subset_v
+         4.  key_list_equal
+              1.  key_list_equal_v
+3.  CONGRUITY
+    ---------
+    1.  Congruity
+         1.  option_set_key_congruent
+              1.  option_set_key_congruent_v
+         2.  option_set_type_congruent
+         3.  option_set_type_congruent<...>
+              1.  option_set_type_congruent_v
+4.  VALUE CARRIERS
+    --------------
+    1.  Value carriers
+         1.  DValueAbsent
+         2.  DValuePresent
+         3.  carrier_eq
+         4.  carrier_eq<...>
+         5.  carrier_eq<...>
+5.  VALUE EQUALITY
+    --------------
+    1.  Value equality
+         1.  option_set_value_eq
+         2.  option_set_value_eq<...>
+              1.  option_set_value_eq_v
 */
 
 #ifndef DJINTERP_OPTION_SET_COMPARE_HPP
 #define DJINTERP_OPTION_SET_COMPARE_HPP 1
 
 // djinterp
-#include "../../env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER: this header's floor
+#include "../../env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER, the floor
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <tuple>
-#include <type_traits>
+#include <cstddef>      // std::size_t
+#include <tuple>        // std::tuple
+#include <type_traits>  // std::is_same_v, std::integral_constant,
+                        // std::true_type
 // djinterp
-#include "../djinterp.hpp"
-#include "./option.hpp"             // option<>, is_option_v
-#include "./option_set.hpp"         // option_set<> + queries (contains, find, key_type)
+#include "../djinterp.hpp"   // framework root
+#include "./option.hpp"      // option<>, is_option_v
+#include "./option_set.hpp"  // option_set<>, its queries
 
 
 NS_DJINTERP
 
 
 //==============================================================================
-// 1.  DKeyList + option_set_keys
+// 1.  KEY LISTS
 //==============================================================================
 
+
+// 1.1    Key lists
+//------------------------------------------------------------------------------
+// 1.1.1
 // DKeyList
 //   type: heterogeneous-ready compile-time pack of NTTP keys.
 // Lives at the type level so it can be passed around like any other
@@ -81,20 +123,28 @@ struct DKeyList
     static constexpr std::size_t size = sizeof...(Keys);
 };
 
+// 1.1.2
 // option_set_keys
 //   trait: yields DKeyList<...> of all keys in the FLAT view of Set.
 template<typename Set>
 struct option_set_keys;
 
+// 1.1.3
+// option_set_keys<...>
+//   trait: an option_set: its keys as a DKeyList.
 template<typename... Options>
 struct option_set_keys<option_set<Options...>>
 {
 private:
     using flat = typename option_set<Options...>::flat_options_t;
 
+    // apply<...>
+    //   trait: the flat options unpacked.
     template<typename Type>
     struct apply;
 
+    // apply<...>
+    //   trait: the flat options unpacked.
     template<typename... Opts>
     struct apply<std::tuple<Opts...>>
     {
@@ -105,54 +155,73 @@ public:
     using type = typename apply<flat>::type;
 };
 
+// 1.1.3.1
+// option_set_keys_t
+//   type: option_set_keys's result.
 template<typename Set>
 using option_set_keys_t = typename option_set_keys<Set>::type;
 
 
 //==============================================================================
-// 2.  key-list operations
+// 2.  KEY-LIST OPERATIONS
 //==============================================================================
+
 
 NS_INTERNAL
 
+// 2.1    Key-list operations
+//------------------------------------------------------------------------------
+    // 2.1.1
     // value_in_pack
-    //   helper: true iff K equals any of Ks (NTTP-level OR).
-    template<auto K, auto... Ks>
-    struct value_in_pack
-        : std::integral_constant<bool, ((K == Ks) || ...)>
+    //   trait: true iff K equals any of Ks (NTTP-level OR).
+    template<auto    K,
+             auto... Ks>
+    struct value_in_pack : std::integral_constant<bool, ((K == Ks) || ...)>
     {};
 
 NS_END  // internal
 
+// 2.1.2
 // key_list_subset
 //   trait: true iff every key in Lhs appears in Rhs.
 template<typename Lhs,
          typename Rhs>
 struct key_list_subset;
 
-template<auto... Ls, auto... Rs>
-struct key_list_subset<DKeyList<Ls...>, DKeyList<Rs...>>
-    : std::integral_constant<bool,
+// 2.1.3
+// key_list_subset<...>
+//   trait: every key of the first list is in the second.
+template<auto... Ls,
+         auto... Rs>
+struct key_list_subset<DKeyList<Ls...>, DKeyList<Rs...>> :
+    std::integral_constant<bool,
         ( internal::value_in_pack<Ls, Rs...>::value && ... )>
 {};
 
+// 2.1.3.1
+// key_list_subset_v
+//   constant: key_list_subset's value.
 template<typename Lhs,
          typename Rhs>
 D_CONSTEXPR bool key_list_subset_v =
     key_list_subset<Lhs, Rhs>::value;
 
 
+// 2.1.4
 // key_list_equal
 //   trait: true iff Lhs and Rhs contain the same set of keys
 // (order-insensitive).
 template<typename Lhs,
          typename Rhs>
-struct key_list_equal
-    : std::integral_constant<bool,
-        ( key_list_subset<Lhs, Rhs>::value &&
-          key_list_subset<Rhs, Lhs>::value )>
+struct key_list_equal :
+    std::integral_constant<bool,
+        ( (key_list_subset<Lhs, Rhs>::value) &&
+          (key_list_subset<Rhs, Lhs>::value) )>
 {};
 
+// 2.1.4.1
+// key_list_equal_v
+//   constant: key_list_equal's value.
 template<typename Lhs,
          typename Rhs>
 D_CONSTEXPR bool key_list_equal_v =
@@ -160,27 +229,35 @@ D_CONSTEXPR bool key_list_equal_v =
 
 
 //==============================================================================
-// 3.  congruity traits
+// 3.  CONGRUITY
 //==============================================================================
 
+
+// 3.1    Congruity
+//------------------------------------------------------------------------------
+// 3.1.1
 // option_set_key_congruent
 //   trait: true iff A and B have the same key set (order-insensitive).
 template<typename A,
          typename B>
-struct option_set_key_congruent
-    : std::integral_constant<bool,
+struct option_set_key_congruent :
+    std::integral_constant<bool,
         key_list_equal<
             option_set_keys_t<A>,
             option_set_keys_t<B>
         >::value>
 {};
 
+// 3.1.1.1
+// option_set_key_congruent_v
+//   constant: option_set_key_congruent's value.
 template<typename A,
          typename B>
 D_CONSTEXPR bool option_set_key_congruent_v =
     option_set_key_congruent<A, B>::value;
 
 
+// 3.1.2
 // option_set_type_congruent
 //   trait: stronger than key-congruent.  True iff the two sets are
 // key-congruent AND each option in A is exactly the same type as
@@ -190,22 +267,28 @@ template<typename A,
          typename B>
 struct option_set_type_congruent;
 
+// 3.1.3
+// option_set_type_congruent<...>
+//   trait: an option_set: the same option type at every key.
 template<typename... AOpts,
-         typename     B>
+         typename    B>
 struct option_set_type_congruent<option_set<AOpts...>, B>
 {
 private:
     template<typename Opt>
     static constexpr bool matches_in_b =
-        ( option_set_contains_v<B, Opt::key> &&
-          std::is_same_v<Opt, option_set_find_t<B, Opt::key>> );
+        ( (option_set_contains_v<B, Opt::key>) &&
+          (std::is_same_v<Opt, option_set_find_t<B, Opt::key>>) );
 
 public:
     static constexpr bool value =
-        ( option_set_key_congruent_v<option_set<AOpts...>, B> &&
-          (matches_in_b<AOpts> && ...) );
+        ( (option_set_key_congruent_v<option_set<AOpts...>, B>) &&
+          ((matches_in_b<AOpts> && ...)) );
 };
 
+// 3.1.3.1
+// option_set_type_congruent_v
+//   constant: option_set_type_congruent's value.
 template<typename A,
          typename B>
 D_CONSTEXPR bool option_set_type_congruent_v =
@@ -213,9 +296,13 @@ D_CONSTEXPR bool option_set_type_congruent_v =
 
 
 //==============================================================================
-// 4.  value-carrier sentinels
+// 4.  VALUE CARRIERS
 //==============================================================================
 
+
+// 4.1    Value carriers
+//------------------------------------------------------------------------------
+// 4.1.1
 // DValueAbsent
 //   type: extractor result for "this option carries no value of the
 // requested kind".
@@ -224,6 +311,7 @@ struct DValueAbsent
     static constexpr bool has_value = false;
 };
 
+// 4.1.2
 // DValuePresent
 //   type: extractor result carrying the extracted NTTP.
 template<auto V>
@@ -237,30 +325,41 @@ struct DValuePresent
 
 NS_INTERNAL
 
+    // 4.1.3
     // carrier_eq
-    //   helper: structural equality for DValueAbsent / DValuePresent<V>.
+    //   trait: structural equality for DValueAbsent / DValuePresent<V>.
     template<typename L,
              typename R>
     struct carrier_eq : std::false_type
     {};
 
+    // 4.1.4
+    // carrier_eq<...>
+    //   trait: both absent: equal.
     template<>
     struct carrier_eq<DValueAbsent, DValueAbsent> : std::true_type
     {};
 
+    // 4.1.5
+    // carrier_eq<...>
+    //   trait: both present: equal where the values are.
     template<auto LV,
              auto RV>
-    struct carrier_eq<DValuePresent<LV>, DValuePresent<RV>>
-        : std::integral_constant<bool, (LV == RV)>
+    struct carrier_eq<DValuePresent<LV>, DValuePresent<RV>> :
+        std::integral_constant<bool, (LV == RV)>
     {};
 
 NS_END  // internal
 
 
 //==============================================================================
-// 5.  option_set_value_eq
+// 5.  VALUE EQUALITY
 //==============================================================================
 
+
+// 5.1    Value equality
+//------------------------------------------------------------------------------
+// 5.1.1
 // option_set_value_eq
 //   trait: parameterized over a single-arg extractor.  Two sets are
 // value-equal under Extract iff they are key-congruent and the
@@ -273,6 +372,9 @@ template<typename                 A,
          template<typename> typename Extract>
 struct option_set_value_eq;
 
+// 5.1.2
+// option_set_value_eq<...>
+//   trait: an option_set: key-congruent, and equal under Extract at every key.
 template<typename... AOpts,
          typename     B,
          template<typename> typename Extract>
@@ -290,12 +392,15 @@ private:
 
 public:
     static constexpr bool value =
-        ( option_set_key_congruent_v<option_set<AOpts...>, B> &&
+        ( (option_set_key_congruent_v<option_set<AOpts...>, B>) &&
           (at_key<AOpts> && ...) );
 };
 
 template<typename                 A,
          typename                 B,
+// 5.1.2.1
+// option_set_value_eq_v
+//   constant: option_set_value_eq's value.
          template<typename> typename Extract>
 D_CONSTEXPR bool option_set_value_eq_v =
     option_set_value_eq<A, B, Extract>::value;

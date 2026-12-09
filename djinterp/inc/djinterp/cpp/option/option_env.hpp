@@ -1,21 +1,25 @@
 /*******************************************************************************
 * djinterp [cpp][option]                                          option_env.hpp
 *
-* option_env's C++ face: a frame of run-time variables as a C++ object.
-*   option_env.h is the machine: layered frames of declared variables, each
-* bound from a source of known standing, read through the chain. This header
-* lets C++ reach it without spelling the machine's calls:
-*     DOptionEnvView    any frame, C's or C++'s, borrowed: finding, typed
-*                       reads, binding from text and from a source, the
-*                       value in force as text, did you mean;
-*     DOptionEnv<...>   a frame and its storage in one object, a root or a
-*                       child of another frame, which it lets go of when it
-*                       goes;
-*     DOptionEnvOverride  a variable forced from the OVERRIDE source for the
-*                       override's life - a test's, a scope's - and given
-*                       back, the OVERRIDE binding the frame had before
-*                       restored, when it ends.
-*   Usage:
+*   option_env's C++ face: a frame of run-time variables as a C++ object.
+* option_env.h is the machine: layered frames of declared variables, each
+* bound from a source of known standing, read through the chain. This
+* header lets C++ reach it without spelling the machine's calls.
+* DOptionEnvView is any frame, C's or C++'s, borrowed: finding, typed reads,
+* binding from text and from a source, the value in force as text, and "did
+* you mean". DOptionEnv<...> is a frame and its storage in one object, a
+* root or a child of another frame, which it lets go of when it goes.
+* DOptionEnvOverride forces a variable from the override source for its own
+* life - a test's, a scope's - and gives it back when it ends, the frame's
+* earlier override binding restored.
+*
+*   Every member reports whether it succeeded, status() saying why not; none
+* throws. A frame points into its storage, so DOptionEnv is not copied, and
+* an override is not either. C++98 and up, on the option core's 64-bit
+* floor (option_env.h).
+*
+* HOW TO USE
+* ----------
 *     djinterp::DOptionEnv<32, 8, 256> env;              // a root
 *     env.declare_all(SCHEMA, 8);
 *     env.load("width=80; color=never", D_OPTION_ENV_SOURCE_FILE);
@@ -25,16 +29,21 @@
 *         run();                                         // width reads 40
 *     }                                                  // and 80 again
 *
-*   Every member reports whether it succeeded, status() saying why not; none
-* throws. A frame points into its storage, so DOptionEnv is not copied, and an
-* override is not either. C++98 and up, on the option core's 64-bit floor
-* (option_env.h).
+* OPTIONS
+* -------
+*   The frame's variables are the program's: each declared by the caller,
+* bound from its sources, as option_env.h describes.
+*
+* CONFIGURATION
+* -------------
+*   option_env.h's (cfg_option_env.h): the frame's room, its sources and
+* its limits.
 *
 *
 * path:      /inc/djinterp/cpp/option/option_env.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.11.17
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -43,17 +52,23 @@ TABLE OF CONTENTS
 1.  A FRAME, BORROWED
     -----------------
     1.  DOptionEnvView
-         1.  Construction
-         2.  Finding
-         3.  Reading
-         4.  Binding
-         5.  State
+    2.  A frame, borrowed
+         1.  DOptionEnvView
+         2.  Construction
+         3.  Finding
+         4.  Reading
+         5.  Binding
+         6.  State
 2.  A FRAME, OWNED
     --------------
     1.  DOptionEnv
+    2.  A frame, owned
+         1.  DOptionEnv
 3.  A SCOPED OVERRIDE
     -----------------
     1.  DOptionEnvOverride
+    2.  A scoped override
+         1.  DOptionEnvOverride
 */
 
 #ifndef DJINTERP_OPTION_ENV_HPP
@@ -64,9 +79,9 @@ TABLE OF CONTENTS
 #include <cstring>  // std::strlen, std::memset
 #include <string>   // std::string
 // djinterp
-#include "../djinterp.hpp"                    // framework root
-#include "../../c/option/option_common.h"     // d_option_result_status
-#include "../../c/option/option_env.h"        // the machine
+#include "../djinterp.hpp"                 // framework root
+#include "../../c/option/option_common.h"  // d_option_result_status
+#include "../../c/option/option_env.h"     // the machine
 // re_std
 #include "../../../re_std/cpp/cstdint/cstdint.hpp"  // int64_t, uint32_t;
                                                     // RE_STD_HAS_INT64
@@ -84,6 +99,9 @@ NS_DJINTERP
 
 // 1.1    DOptionEnvView
 //------------------------------------------------------------------------------
+// 1.2    A frame, borrowed
+//------------------------------------------------------------------------------
+// 1.2.1
 // DOptionEnvView
 //   class: a frame the caller keeps - C's, a registry's, a printer's - as a
 // C++ object. Copied freely: it is the frame's address and the status of the
@@ -92,7 +110,7 @@ NS_DJINTERP
 class DOptionEnvView
 {
 public:
-    // 1.1.1
+    // 1.2.2
     // Construction
     /**
      * @brief A view of a frame.
@@ -105,8 +123,7 @@ public:
     )
         : m_env(_env),
           m_status(static_cast<int32_t>(D_OPTION_STATUS_OK))
-    {
-    }
+    {}
 
     /**
      * @brief The frame, for option_env.h's whole interface.
@@ -119,7 +136,7 @@ public:
         return m_env;
     }
 
-    // 1.1.2
+    // 1.2.3
     // Finding
     /**
      * @brief A variable's id from its name or alias.
@@ -132,7 +149,8 @@ public:
         const char* _name
     ) const
     {
-        return (_name != D_NULLPTR) ? find_n(_name, std::strlen(_name))
+        return (_name != D_NULLPTR) ? find_n(_name,
+                                             std::strlen(_name))
                                     : D_OPTION_ENV_NONE;
     }
 
@@ -147,7 +165,8 @@ public:
         const std::string& _name
     ) const
     {
-        return find_n(_name.data(), _name.size());
+        return find_n(_name.data(),
+                      _name.size());
     }
 
     /**
@@ -167,7 +186,9 @@ public:
         }
 
         const struct dj_option_result found =
-            d_option_env_find_scope(m_env, _name, std::strlen(_name));
+            d_option_env_find_scope(m_env,
+                                    _name,
+                                    std::strlen(_name));
 
         return found.is_ok ? found.payload.value : D_OPTION_ENV_NONE;
     }
@@ -184,11 +205,13 @@ public:
     ) const
     {
         return (_name != D_NULLPTR)
-                   ? d_option_env_suggest(m_env, _name, std::strlen(_name))
+                   ? d_option_env_suggest(m_env,
+                                          _name,
+                                          std::strlen(_name))
                    : D_NULLPTR;
     }
 
-    // 1.1.3
+    // 1.2.4
     // Reading
     //   The value in force, through the chain; a variable that is not one
     // reads as false, 0, 0.0 or null.
@@ -199,7 +222,9 @@ public:
         uint32_t _scope = D_OPTION_ENV_GLOBAL
     ) const
     {
-        return d_option_env_bool(m_env, _scope, _var);
+        return d_option_env_bool(m_env,
+                                 _scope,
+                                 _var);
     }
 
     D_NODISCARD
@@ -208,7 +233,9 @@ public:
         uint32_t _scope = D_OPTION_ENV_GLOBAL
     ) const
     {
-        return d_option_env_int(m_env, _scope, _var);
+        return d_option_env_int(m_env,
+                                _scope,
+                                _var);
     }
 
     D_NODISCARD
@@ -217,7 +244,9 @@ public:
         uint32_t _scope = D_OPTION_ENV_GLOBAL
     ) const
     {
-        return d_option_env_real(m_env, _scope, _var);
+        return d_option_env_real(m_env,
+                                 _scope,
+                                 _var);
     }
 
     D_NODISCARD
@@ -226,7 +255,9 @@ public:
         uint32_t _scope = D_OPTION_ENV_GLOBAL
     ) const
     {
-        return d_option_env_text(m_env, _scope, _var);
+        return d_option_env_text(m_env,
+                                 _scope,
+                                 _var);
     }
 
     /**
@@ -244,8 +275,13 @@ public:
     {
         struct dj_option_env_value out;
 
-        std::memset(&out, 0, sizeof(out));
-        (void)d_option_env_get(m_env, _scope, _var, &out);
+        std::memset(&out,
+                    0,
+                    sizeof(out));
+        (void)d_option_env_get(m_env,
+                               _scope,
+                               _var,
+                               &out);
 
         return out;
     }
@@ -264,7 +300,9 @@ public:
         uint32_t _scope = D_OPTION_ENV_GLOBAL
     ) const
     {
-        return written(_var, _scope, false);
+        return written(_var,
+                       _scope,
+                       false);
     }
 
     /**
@@ -282,7 +320,9 @@ public:
         uint32_t _scope = D_OPTION_ENV_GLOBAL
     ) const
     {
-        return written(_var, _scope, true);
+        return written(_var,
+                       _scope,
+                       true);
     }
 
     // where the value in force came from: enum dj_option_env_source, DEFAULT
@@ -293,10 +333,12 @@ public:
         uint32_t _scope = D_OPTION_ENV_GLOBAL
     ) const
     {
-        return d_option_env_source(m_env, _scope, _var);
+        return d_option_env_source(m_env,
+                                   _scope,
+                                   _var);
     }
 
-    // 1.1.4
+    // 1.2.5
     // Binding
     //   Each binds in this frame, from the program unless a source is given,
     // and returns whether it succeeded; status() then says why not.
@@ -319,7 +361,7 @@ public:
              (_value == D_NULLPTR) )
         {
             return keep(d_option_fail(
-                       static_cast<int32_t>(D_OPTION_STATUS_INVALID_ARGUMENT)));
+                static_cast<int32_t>(D_OPTION_STATUS_INVALID_ARGUMENT)));
         }
 
         return keep(d_option_env_assign_from(m_env,
@@ -342,7 +384,9 @@ public:
         int32_t     _source = D_OPTION_ENV_SOURCE_PROGRAM
     )
     {
-        return keep(d_option_env_put_from(m_env, _statement, _source));
+        return keep(d_option_env_put_from(m_env,
+                                          _statement,
+                                          _source));
     }
 
     /**
@@ -376,7 +420,8 @@ public:
         const char* _prefix
     )
     {
-        return keep(d_option_env_import(m_env, _prefix));
+        return keep(d_option_env_import(m_env,
+                                        _prefix));
     }
 
     /**
@@ -395,7 +440,9 @@ public:
         void*                _context
     )
     {
-        return keep(d_option_env_import_each(m_env, _prefix, _report,
+        return keep(d_option_env_import_each(m_env,
+                                             _prefix,
+                                             _report,
                                              _context));
     }
 
@@ -430,26 +477,40 @@ public:
              (_value == D_NULLPTR) )
         {
             return keep(d_option_fail(
-                       static_cast<int32_t>(D_OPTION_STATUS_INVALID_ARGUMENT)));
+                static_cast<int32_t>(D_OPTION_STATUS_INVALID_ARGUMENT)));
         }
 
-        length = d_option_env_check_from(m_env, _name, std::strlen(_name),
-                                         _value, std::strlen(_value),
-                                         _source, small, sizeof(small),
-                                         &result, _checked);
+        length = d_option_env_check_from(m_env,
+                                         _name,
+                                         std::strlen(_name),
+                                         _value,
+                                         std::strlen(_value),
+                                         _source,
+                                         small,
+                                         sizeof(small),
+                                         &result,
+                                         _checked);
 
         if ( (length != static_cast<std::size_t>(-1)) &&
              (length < sizeof(small)) )
         {
-            _text.assign(small, length);
+            _text.assign(small,
+                         length);
         }
         else if (length != static_cast<std::size_t>(-1))
         {
-            _text.assign(length + 1u, '\0');
-            (void)d_option_env_check_from(m_env, _name, std::strlen(_name),
-                                          _value, std::strlen(_value),
-                                          _source, &_text[0], _text.size(),
-                                          &result, D_NULLPTR);
+            _text.assign(length + 1u,
+                         '\0');
+            (void)d_option_env_check_from(m_env,
+                                          _name,
+                                          std::strlen(_name),
+                                          _value,
+                                          std::strlen(_value),
+                                          _source,
+                                          &_text[0],
+                                          _text.size(),
+                                          &result,
+                                          D_NULLPTR);
             _text.resize(length);
         }
 
@@ -468,10 +529,12 @@ public:
         uint32_t _scope = D_OPTION_ENV_GLOBAL
     )
     {
-        return keep(d_option_env_unset(m_env, _scope, _var));
+        return keep(d_option_env_unset(m_env,
+                                       _scope,
+                                       _var));
     }
 
-    // 1.1.5
+    // 1.2.6
     // State
     // the last binding's option status; the generation in force, which moves
     // with every change of the chain
@@ -524,7 +587,10 @@ private:
     ) const
     {
         char              small[64];
-        const std::size_t length = write(_var, _scope, _quoted, small,
+        const std::size_t length = write(_var,
+                                         _scope,
+                                         _quoted,
+                                         small,
                                          sizeof(small));
 
         if (length == static_cast<std::size_t>(-1))
@@ -534,12 +600,18 @@ private:
 
         if (length < sizeof(small))
         {
-            return std::string(small, length);
+            return std::string(small,
+                               length);
         }
 
-        std::string whole(length + 1u, '\0');
+        std::string whole(length + 1u,
+                          '\0');
 
-        (void)write(_var, _scope, _quoted, &whole[0], whole.size());
+        (void)write(_var,
+                    _scope,
+                    _quoted,
+                    &whole[0],
+                    whole.size());
         whole.resize(length);
 
         return whole;
@@ -564,9 +636,15 @@ private:
     ) const
     {
         return _quoted
-                   ? d_option_env_format_quoted(m_env, _scope, _var, _buffer,
+                   ? d_option_env_format_quoted(m_env,
+                                                _scope,
+                                                _var,
+                                                _buffer,
                                                 _capacity)
-                   : d_option_env_format(m_env, _scope, _var, _buffer,
+                   : d_option_env_format(m_env,
+                                         _scope,
+                                         _var,
+                                         _buffer,
                                          _capacity);
     }
 
@@ -598,8 +676,11 @@ private:
 
 // 2.1    DOptionEnv
 //------------------------------------------------------------------------------
+// 2.2    A frame, owned
+//------------------------------------------------------------------------------
+// 2.2.1
 // DOptionEnv
-//   class template: a frame and its storage - room for Bindings bindings,
+//   class: a frame and its storage - room for Bindings bindings,
 // Vars declarations and Text bytes of arena, as D_OPTION_ENV_DECLARE sizes
 // them - made at construction, a root or a child of another frame, and let
 // go of as a child when it goes. Not copied: the frame points into the
@@ -673,7 +754,9 @@ public:
     )
     {
         const struct dj_option_result declared =
-            d_option_env_declare_all(&m_frame, _schema, _count);
+            d_option_env_declare_all(&m_frame,
+                                     _schema,
+                                     _count);
 
         return keep(declared) ? declared.payload.value : D_OPTION_ENV_NONE;
     }
@@ -690,7 +773,9 @@ public:
         uint32_t           _count
     )
     {
-        return keep(d_option_env_set_scopes(&m_frame, _names, _count));
+        return keep(d_option_env_set_scopes(&m_frame,
+                                            _names,
+                                            _count));
     }
 
     /**
@@ -703,7 +788,8 @@ public:
         const char* _name
     )
     {
-        return keep(d_option_env_set_name(&m_frame, _name));
+        return keep(d_option_env_set_name(&m_frame,
+                                          _name));
     }
 
     // every binding of this frame removed
@@ -716,8 +802,9 @@ public:
 
 private:
     // non-copyable: the frame points into the storage
-    DOptionEnv(const DOptionEnv&);
-    DOptionEnv& operator=(const DOptionEnv&);
+    D_DELETED_FN(DOptionEnv(const DOptionEnv& _other))
+
+    D_DELETED_FN(DOptionEnv& operator=(const DOptionEnv& _other))
 
     /**
      * @brief Makes the frame over the storage, under a parent if one is
@@ -729,10 +816,12 @@ private:
         struct dj_option_env* _parent
     )
     {
-        if ( (keep(D_OPTION_ENV_VIEW(&m_frame, m_storage))) &&
+        if ( (keep(D_OPTION_ENV_VIEW(&m_frame,
+                                     m_storage))) &&
              (_parent != D_NULLPTR) )
         {
-            (void)keep(d_option_env_set_parent(&m_frame, _parent));
+            (void)keep(d_option_env_set_parent(&m_frame,
+                                               _parent));
         }
 
         return;
@@ -755,6 +844,9 @@ private:
 
 // 3.1    DOptionEnvOverride
 //------------------------------------------------------------------------------
+// 3.2    A scoped override
+//------------------------------------------------------------------------------
+// 3.2.1
 // DOptionEnvOverride
 //   class: a variable forced from the OVERRIDE source, by name and from text,
 // for the object's life - nothing a file, the environment or the command
@@ -824,7 +916,8 @@ public:
 
         if (m_had)
         {
-            m_before = DOptionEnvView(m_env).format(var, m_scope);
+            m_before = DOptionEnvView(m_env).format(var,
+                                                    m_scope);
         }
 
         result   = d_option_env_assign_from(m_env,
@@ -880,8 +973,10 @@ public:
 
 private:
     // non-copyable: the restoring is one object's
-    DOptionEnvOverride(const DOptionEnvOverride&);
-    DOptionEnvOverride& operator=(const DOptionEnvOverride&);
+    D_DELETED_FN(DOptionEnvOverride(const DOptionEnvOverride& _other))
+
+    D_DELETED_FN(DOptionEnvOverride& operator=(
+                     const DOptionEnvOverride& _other))
 
     struct dj_option_env* m_env;
     std::string           m_name;

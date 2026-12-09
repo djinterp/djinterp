@@ -17,7 +17,7 @@
 * path:      /tests/unintegrated/c/option/t_option_env_registry.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 // std
 #include <stdbool.h>  // bool
@@ -113,7 +113,8 @@ D_OPTION_ENV_DECLARE(dj_tests_machine_storage,
  * @param[in] _line        its line.
  * @return whether it held.
  */
-static bool
+static
+bool
 d_tests_registry_check(
     int         _ok,
     const char* _expression,
@@ -140,7 +141,8 @@ d_tests_registry_check(
  * @param[in] _name   the variable.
  * @param[in] _value  its value.
  */
-static void
+static
+void
 d_tests_registry_setenv(
     const char* _name,
     const char* _value
@@ -168,7 +170,8 @@ d_tests_registry_setenv(
  * @param[out]    _logger           the logger djin.
  * @param[in,out] _logger_storage   its storage.
  */
-static void
+static
+void
 d_tests_registry_make(
     struct dj_option_env_registry* _registry,
     struct dj_option_env*          _printer,
@@ -214,7 +217,8 @@ d_tests_registry_program
   - the program's registry is there before anything sets it up: its root
     named, its room the knobs', its list empty, its frame usable
 */
-static void
+static
+void
 d_tests_registry_program(void)
 {
     struct dj_option_env_registry* const program = d_option_env_registry();
@@ -252,7 +256,8 @@ d_tests_registry_djins
     itself, a full list; a refused djin keeps its parent
   - a removed djin is let go and the list closes up
 */
-static void
+static
+void
 d_tests_registry_djins(void)
 {
     static struct dj_option_env_registry registry;
@@ -354,7 +359,8 @@ d_tests_registry_djins(void)
  * Tests that a machine's frame beneath a djin reads the djin's bindings
  * through its own.
  */
-static void
+static
+void
 d_tests_registry_machine(
     struct dj_tests_machine_storage* _machine_storage,
     struct dj_option_env*            _printer,
@@ -405,7 +411,8 @@ d_tests_registry_names
   - a machine's frame beneath a djin reads the djin's settings and binds
     its own
 */
-static void
+static
+void
 d_tests_registry_names(void)
 {
     static struct dj_option_env_registry registry;
@@ -561,7 +568,8 @@ d_tests_registry_environment
   - the root's variables under the prefix; a djin's under the prefix and its
     name; a root variable set for one djin alone under that djin's prefix
 */
-static void
+static
+void
 d_tests_registry_environment(void)
 {
     static struct dj_option_env_registry registry;
@@ -631,7 +639,8 @@ d_tests_registry_environment(void)
  *
  * Tests that each is refused and at stays where it was.
  */
-static void
+static
+void
 d_tests_registry_bad_options(
     struct dj_option_env_registry* _registry,
     char**                         _argv,
@@ -706,7 +715,8 @@ d_tests_registry_bad_options(
  * Tests that each is -1, INVALID_ARGUMENT, and binds nothing: the title stays
  * its default (option_env's decision 37).
  */
-static void
+static
+void
 d_tests_registry_bare_forms(
     struct dj_option_env_registry* _registry,
     struct dj_option_env*          _printer,
@@ -757,7 +767,8 @@ d_tests_registry_command_line
   - an operand, "--", and a bare "-" are not settings; an unknown name, a
     flag of a kind that is not a bool, and "--set" with no value are -1
 */
-static void
+static
+void
 d_tests_registry_command_line(void)
 {
     static struct dj_option_env_registry registry;
@@ -867,7 +878,8 @@ d_tests_registry_suggestions
     a scope in a djin, the root's variable
   - nothing near is 0, and a small buffer is cut and terminated
 */
-static void
+static
+void
 d_tests_registry_suggestions(void)
 {
     static struct dj_option_env_registry registry;
@@ -971,7 +983,8 @@ struct dj_tests_heard
  * @param[out] _context  the names heard.
  * @param[in]  _report   the failure.
  */
-static void
+static
+void
 d_tests_registry_heard(
     void*                              _context,
     const struct dj_option_env_report* _report
@@ -1001,7 +1014,8 @@ d_tests_registry_import_each
   - every failure in the root and in each djin is reported under its full
     environment name, and the rest still bind
 */
-static void
+static
+void
 d_tests_registry_import_each(void)
 {
     static struct dj_option_env_registry registry;
@@ -1074,7 +1088,8 @@ struct dj_tests_registry_env
  * @param[out] _length   the value's length.
  * @return 1 when it is set, 0 when it is not, -1 when the buffer is too small.
  */
-static int32_t
+static
+int32_t
 d_tests_registry_reader(
     void*       _context,
     const char* _name,
@@ -1123,7 +1138,8 @@ d_tests_registry_scoped
     from its prefix, the scope and the variable, and a failure is reported
     by its full name, "printer.compiler.key_width"
 */
-static void
+static
+void
 d_tests_registry_scoped(void)
 {
     static const char* const PAIRS[] =
@@ -1248,7 +1264,8 @@ d_tests_registry_checking
     the root takes neither as its own name nor as a scope, is FRAME at the
     root; a root scope by that name takes the name, NAME when it lacks it
 */
-static void
+static
+void
 d_tests_registry_checking(void)
 {
     static struct dj_option_env_registry registry;

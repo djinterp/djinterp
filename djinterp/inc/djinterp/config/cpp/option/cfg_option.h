@@ -3,39 +3,33 @@
 *
 * Configuration knobs for the option subframework.
 *
+*   There is no knob for the value's type, and there should not be one. It
+* is the obvious thing to ask for and the one thing this design cannot have.
+* option_common.h states the governing identity: an option is the column
+* descriptor, and the point is that ten options in one set have ten
+* different value types over one block. A build-wide D_CFG_OPTION_VALUE_TYPE
+* would collapse the set into a homogeneous map - a different container -
+* and delete the `_value_size` and `_value_align` parameters
+* d_option_set_add needs to do its job. The value's type stays per cell, in
+* `value_type`, where the design put it.
 *
-* WHAT IS AND IS NOT CONFIGURABLE HERE, AND WHY
-* =============================================
-*   THERE IS NO VALUE-TYPE KNOB, AND THERE SHOULD NOT BE ONE. It is the
-* obvious thing to ask for and it is the one thing this design cannot have.
-* option_common.h states the governing identity: an option IS the column
-* descriptor, and the point is that ten options in one set have ten different
-* value types over one block. A build-wide D_CFG_OPTION_VALUE_TYPE collapses
-* the set into a homogeneous map - a different container - and deletes the
-* `_value_size` and `_value_align` parameters d_option_set_add needs to do its
-* job. The value's TYPE stays per-cell, in `value_type`, where the design put
-* it.
+*   What is configurable is the addressing width: how wide a key the cell
+* carries, how large a value block it can point into, and how large one
+* slot may be. Those are three separate questions with three separate
+* answers, and they are the three knobs below.
 *
-*   WHAT IS CONFIGURABLE IS THE ADDRESSING WIDTH: how wide a key the cell
-* carries, how large a value block it can point into, and how large one slot
-* may be. Those are three separate questions with three separate answers, and
-* they are the three knobs below.
-*
-*
-* NARROWING THESE IS NOT FREE, IN A WAY THE FIELDS DO NOT SHOW
-* ============================================================
-*   Each knob names its own cost at its own definition. The one worth reading
-* before any of them is that dj_option's LAYOUT ASSERTIONS WEAKEN when a knob
-* moves off its default. option_common.h asserts sizeof == 24 and six exact
-* offsets today; under three knobs those become expressions, and an assertion
-* that computes both sides from the same arithmetic checks nothing.
-*
-*   The resolution is in option_common.h section VIII: the exact assertions
-* SURVIVE FOR THE DEFAULT BUILD, guarded on D_INTERNAL_OPTION_LAYOUT_IS_DEFAULT
-* below, and a narrowed build gets a derived set that checks the relations
-* still expressible - the key leads, and the struct is exactly the sum of its
-* members. That is weaker, and it is weaker only where the strong form has
-* stopped being expressible.
+*   Narrowing them is not free, in a way the fields do not show. Each knob
+* names its own cost at its own definition; the one worth reading before
+* any of them is that dj_option's layout assertions weaken when a knob moves
+* off its default. option_common.h asserts sizeof == 24 and six exact
+* offsets today; under three knobs those become expressions, and an
+* assertion that computes both sides from the same arithmetic checks
+* nothing. The resolution is in option_common.h's section VIII: the exact
+* assertions survive for the default build, guarded on
+* D_INTERNAL_OPTION_LAYOUT_IS_DEFAULT below, and a narrowed build gets a
+* derived set that checks the relations still expressible - the key leads,
+* and the struct is exactly the sum of its members. That is weaker, and
+* weaker only where the strong form has stopped being expressible.
 *
 *   targets:  c/option/option_common.h, which is to read
 *             D_CFG_OPTION_KEY_TYPE, _OFFSET_TYPE, _SIZE_TYPE and
@@ -44,11 +38,25 @@
 *   requires: cfg_common.h (user overrides); re_std's cstdint/dstdint.h
 *             (the fixed-width types the widths name)
 *
+* HOW TO USE
+* ----------
+*   A build sets a knob by defining it before the first include, or on the
+* command line; each knob left undefined takes the default shown here.
+*
+* OPTIONS
+* -------
+*   None: nothing here is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_OPTION_KEY_TYPE, D_CFG_OPTION_OFFSET_TYPE and
+* D_CFG_OPTION_SIZE_TYPE, each described where it is defined.
+*
 *
 * path:      /inc/djinterp/config/cpp/option/cfg_option.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.06
-*                                                            revised: 2026.11.01
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 #ifndef DJINTERP_CONFIG_CPP_OPTION_CFG_OPTION_H
@@ -79,7 +87,7 @@
 // answer to a question the framework has not settled.
 #ifndef D_CFG_OPTION_KEY_TYPE
 #   define D_CFG_OPTION_KEY_TYPE        uint64_t
-#endif
+#endif  // D_CFG_OPTION_KEY_TYPE
 
 // D_CFG_OPTION_OFFSET_TYPE
 //   knob: type of dj_option's value_offset, and of the set's value_used and
@@ -91,7 +99,7 @@
 // that bound comfortably, and the saving is per-cell.
 #ifndef D_CFG_OPTION_OFFSET_TYPE
 #   define D_CFG_OPTION_OFFSET_TYPE     uint32_t
-#endif
+#endif  // D_CFG_OPTION_OFFSET_TYPE
 
 // D_CFG_OPTION_SIZE_TYPE
 //   knob: type of dj_option's value_size. UNSIGNED, 1, 2 or 4 bytes. Default
@@ -109,7 +117,7 @@
 // that earns its place purely from these knobs existing.
 #ifndef D_CFG_OPTION_SIZE_TYPE
 #   define D_CFG_OPTION_SIZE_TYPE       uint32_t
-#endif
+#endif  // D_CFG_OPTION_SIZE_TYPE
 
 
 // II.    normalisation
