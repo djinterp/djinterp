@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/c/desc/desc_session_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std
@@ -22,7 +22,7 @@
 #include "../../../../inc/djinterp/c/desc/desc_session.h"          // the engine
 #include "../../../../inc/djinterp/c/desc/desc_en.h"               // English
 #include "../../../../inc/djinterp/c/text/number_to_string_en.h"  // nts_*
-#include "../../../../inc/djinterp/modules/parse/c/source/source_reader.h"
+#include "../../../../inc/djinterp/modules/parse/c/source/source_reader.h"  // decoding
 
 
 //==============================================================================
@@ -32,8 +32,8 @@
 // a reading's meaning as its s-expression, or "" when none
 static const char*
 d_tests_desc_meaning(
-    struct dj_desc*   _session,
-    const char*       _sentence
+    struct dj_desc* _session,
+    const char*     _sentence
 )
 {
     static char             text[1024];
@@ -678,10 +678,10 @@ static const char* const d_tests_desc_tie_grammar =
 // "" when it leaves a tie, or nothing reads
 static const char*
 d_tests_desc_tie_first(
-    struct dj_desc*          _session,
-    const char*              _rules,
-    const char*              _sentence,
-    struct dj_desc_report*   _report
+    struct dj_desc*        _session,
+    const char*            _rules,
+    const char*            _sentence,
+    struct dj_desc_report* _report
 )
 {
     static char text[1024];
@@ -705,8 +705,8 @@ d_tests_desc_tie_first(
 // whether a meaning is a statement
 static int
 d_tests_desc_tie_statement(
-    const struct dj_desc*        _session,
-    const struct dj_desc_term*   _meaning
+    const struct dj_desc*      _session,
+    const struct dj_desc_term* _meaning
 )
 {
     return (_meaning != NULL) && (_meaning->kind == D_DESC_TERM_LIST) &&
@@ -718,11 +718,11 @@ d_tests_desc_tie_statement(
 // a receiver that accepts all; one that refuses a statement
 static int
 d_tests_desc_tie_take(
-    void*                        _context,
-    struct dj_desc*              _session,
-    const struct dj_desc_term*   _meaning,
-    int                          _dry,
-    struct dj_desc_reply*        _reply
+    void*                      _context,
+    struct dj_desc*            _session,
+    const struct dj_desc_term* _meaning,
+    int                        _dry,
+    struct dj_desc_reply*      _reply
 )
 {
     (void)_dry;
@@ -740,11 +740,11 @@ d_tests_desc_tie_take(
 // a machine that keeps the statements, or cannot tell (context non-null)
 static int
 d_tests_desc_tie_machine(
-    void*                            _context,
-    const struct dj_desc*            _session,
-    const struct dj_desc_reading*    _tied,
-    size_t                           _count,
-    uint8_t*                         _keep
+    void*                         _context,
+    const struct dj_desc*         _session,
+    const struct dj_desc_reading* _tied,
+    size_t                        _count,
+    uint8_t*                      _keep
 )
 {
     size_t i;
@@ -1045,8 +1045,8 @@ d_tests_desc_tie_session(
 
 static void
 d_tests_desc_tie_heard(
-    struct dj_test_suite*            _suite,
-    const struct dj_desc_lexicon*    _words
+    struct dj_test_suite*         _suite,
+    const struct dj_desc_lexicon* _words
 )
 {
     struct dj_desc*         flat = d_tests_desc_tie_session(_words);

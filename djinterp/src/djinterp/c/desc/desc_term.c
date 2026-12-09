@@ -22,48 +22,65 @@
 // 1.  SYMBOLS
 //==============================================================================
 
+/*
+d_desc_symbol
+  The text is interned in the session's names, which keep their own copy. A
+table that cannot grow answers 0, the empty name, which is never a real symbol;
+so do a null session and a null text.
+*/
 uint32_t
 d_desc_symbol(
-    struct dj_desc*   _session,
-    const char*       _text,
-    size_t            _size
+    struct dj_desc* _session,
+    const char*     _text,
+    size_t          _size
 )
 {
-    uint32_t symbol;
-
-    if ( (_session == NULL) || (_text == NULL) )
+    if ( (_session == NULL) ||
+         (_text == NULL) )
     {
         return 0;
     }
 
-    symbol = d_text_intern_add(_session->names, _text, _size);
+    const uint32_t symbol = d_text_intern_add(_session->names,
+                                              _text,
+                                              _size);
 
     return (symbol == D_TEXT_INTERN_NONE) ? 0u : symbol;
 }
 
+/*
+d_desc_symbol_find
+  The session's names are searched and never grown: 0 for a text never interned.
+*/
 uint32_t
 d_desc_symbol_find(
-    const struct dj_desc*   _session,
-    const char*             _text,
-    size_t                  _size
+    const struct dj_desc* _session,
+    const char*           _text,
+    size_t                _size
 )
 {
-    uint32_t symbol;
-
-    if ( (_session == NULL) || (_text == NULL) )
+    if ( (_session == NULL) ||
+         (_text == NULL) )
     {
         return 0;
     }
 
-    symbol = d_text_intern_find(_session->names, _text, _size);
+    const uint32_t symbol = d_text_intern_find(_session->names,
+                                               _text,
+                                               _size);
 
     return (symbol == D_TEXT_INTERN_NONE) ? 0u : symbol;
 }
 
+/*
+d_desc_symbol_text
+  The symbol's text in the session's names: "" for one they do not hold, and for
+every one without a session.
+*/
 const char*
 d_desc_symbol_text(
-    const struct dj_desc*   _session,
-    uint32_t                _symbol
+    const struct dj_desc* _session,
+    uint32_t              _symbol
 )
 {
     if (_session == NULL)
@@ -71,7 +88,8 @@ d_desc_symbol_text(
         return "";
     }
 
-    return d_text_intern_text(_session->names, _symbol);
+    return d_text_intern_text(_session->names,
+                              _symbol);
 }
 
 
@@ -79,16 +97,21 @@ d_desc_symbol_text(
 // 2.  MAKING AND COPYING
 //==============================================================================
 
+/*
+d_desc_term_new
+  A term of the kind from the arena, which gives it zeroed: no flags, no symbol,
+no items.
+*/
 struct dj_desc_term*
 d_desc_term_new(
     struct dj_arena* _arena,
     unsigned         _kind
 )
 {
-    struct dj_desc_term* term;
+    struct dj_desc_term* term = NULL;
 
-    term = (struct dj_desc_term*)d_desc_arena_get(
-               _arena, sizeof(struct dj_desc_term));
+    term = (struct dj_desc_term*)d_desc_arena_get(_arena,
+                                                  sizeof(struct dj_desc_term));
 
     if (term != NULL)
     {
@@ -98,22 +121,28 @@ d_desc_term_new(
     return term;
 }
 
+/*
+d_desc_term_copy
+  The term is copied whole into the arena, and so are a list's items, and a
+word's senses in other domains, each in turn: a copy shares nothing with the
+term. A copy the arena cannot finish is `NULL`, and what it made of it stays in
+the arena.
+*/
 const struct dj_desc_term*
 d_desc_term_copy(
-    struct dj_arena*             _arena,
-    const struct dj_desc_term*   _term
+    struct dj_arena*           _arena,
+    const struct dj_desc_term* _term
 )
 {
-    struct dj_desc_term*          copy;
-    const struct dj_desc_term**   items;
-    size_t                        i;
+    const struct dj_desc_term**   items = NULL;
 
     if (_term == NULL)
     {
         return NULL;
     }
 
-    copy = d_desc_term_new(_arena, _term->kind);
+    struct dj_desc_term* copy = d_desc_term_new(_arena,
+                                                _term->kind);
 
     if (copy == NULL)
     {
@@ -128,16 +157,18 @@ d_desc_term_copy(
          (_term->count != 0u) )
     {
         items = (const struct dj_desc_term**)d_desc_arena_get(
-                    _arena, sizeof(*items) * _term->count);
+            _arena,
+            sizeof(*items) * _term->count);
 
         if (items == NULL)
         {
             return NULL;
         }
 
-        for (i = 0; i < _term->count; ++i)
+        for (size_t i = 0; i < _term->count; ++i)
         {
-            items[i] = d_desc_term_copy(_arena, _term->items[i]);
+            items[i] = d_desc_term_copy(_arena,
+                                        _term->items[i]);
 
             if (items[i] == NULL)
             {
@@ -151,43 +182,53 @@ d_desc_term_copy(
     return copy;
 }
 
+/*
+d_desc_term_symbol
+  A symbol term in the session's scratch, its name interned.
+*/
 const struct dj_desc_term*
 d_desc_term_symbol(
-    struct dj_desc*   _session,
-    const char*       _name
+    struct dj_desc* _session,
+    const char*     _name
 )
 {
-    struct dj_desc_term* term;
-
-    if ( (_session == NULL) || (_name == NULL) )
+    if ( (_session == NULL) ||
+         (_name == NULL) )
     {
         return NULL;
     }
 
-    term = d_desc_term_new(_session->scratch, D_DESC_TERM_SYMBOL);
+    struct dj_desc_term* term = d_desc_term_new(_session->scratch,
+                                                D_DESC_TERM_SYMBOL);
 
     if (term != NULL)
     {
-        term->symbol = d_desc_symbol(_session, _name, strlen(_name));
+        term->symbol = d_desc_symbol(_session,
+                                     _name,
+                                     strlen(_name));
     }
 
     return term;
 }
 
+/*
+d_desc_term_integer
+  A number term in the session's scratch: the integer as its digits, its
+exponent 0.
+*/
 const struct dj_desc_term*
 d_desc_term_integer(
-    struct dj_desc*   _session,
-    int64_t           _value
+    struct dj_desc* _session,
+    int64_t         _value
 )
 {
-    struct dj_desc_term* term;
-
     if (_session == NULL)
     {
         return NULL;
     }
 
-    term = d_desc_term_new(_session->scratch, D_DESC_TERM_NUMBER);
+    struct dj_desc_term* term = d_desc_term_new(_session->scratch,
+                                                D_DESC_TERM_NUMBER);
 
     if (term != NULL)
     {
@@ -197,20 +238,24 @@ d_desc_term_integer(
     return term;
 }
 
+/*
+d_desc_term_number
+  A number term in the session's scratch, the number copied.
+*/
 const struct dj_desc_term*
 d_desc_term_number(
-    struct dj_desc*                _session,
-    const struct dj_desc_number*   _value
+    struct dj_desc*              _session,
+    const struct dj_desc_number* _value
 )
 {
-    struct dj_desc_term* term;
-
-    if ( (_session == NULL) || (_value == NULL) )
+    if ( (_session == NULL) ||
+         (_value == NULL) )
     {
         return NULL;
     }
 
-    term = d_desc_term_new(_session->scratch, D_DESC_TERM_NUMBER);
+    struct dj_desc_term* term = d_desc_term_new(_session->scratch,
+                                                D_DESC_TERM_NUMBER);
 
     if (term != NULL)
     {
@@ -220,57 +265,72 @@ d_desc_term_number(
     return term;
 }
 
+/*
+d_desc_term_text
+  A text term in the session's scratch, its text interned as a symbol is.
+*/
 const struct dj_desc_term*
 d_desc_term_text(
-    struct dj_desc*   _session,
-    const char*       _text,
-    size_t            _size
+    struct dj_desc* _session,
+    const char*     _text,
+    size_t          _size
 )
 {
-    struct dj_desc_term* term;
-
-    if ( (_session == NULL) || (_text == NULL) )
+    if ( (_session == NULL) ||
+         (_text == NULL) )
     {
         return NULL;
     }
 
-    term = d_desc_term_new(_session->scratch, D_DESC_TERM_TEXT);
+    struct dj_desc_term* term = d_desc_term_new(_session->scratch,
+                                                D_DESC_TERM_TEXT);
 
     if (term != NULL)
     {
-        term->symbol = d_desc_symbol(_session, _text, _size);
+        term->symbol = d_desc_symbol(_session,
+                                     _text,
+                                     _size);
     }
 
     return term;
 }
 
+/*
+d_desc_term_list
+  A list term in the session's scratch. Its items are not copied, only their
+places: an array of _count + 1 is made, and a null item refuses the list. More
+than 0xFFFF items do not fit a term's count.
+*/
 const struct dj_desc_term*
 d_desc_term_list(
-    struct dj_desc*                     _session,
-    const struct dj_desc_term* const*   _items,
-    size_t                              _count
+    struct dj_desc*                   _session,
+    const struct dj_desc_term* const* _items,
+    size_t                            _count
 )
 {
-    struct dj_desc_term*          term;
-    const struct dj_desc_term**   items;
-    size_t                        i;
+    const struct dj_desc_term**   items = NULL;
 
-    if ( (_session == NULL) || ((_items == NULL) && (_count != 0u)) ||
+    if ( (_session == NULL) ||
+         ((_items == NULL) &&
+          (_count != 0u)) ||
          (_count > 0xFFFFu) )
     {
         return NULL;
     }
 
-    term  = d_desc_term_new(_session->scratch, D_DESC_TERM_LIST);
+    struct dj_desc_term* term = d_desc_term_new(_session->scratch,
+                                                D_DESC_TERM_LIST);
     items = (const struct dj_desc_term**)d_desc_arena_get(
-                _session->scratch, sizeof(*items) * (_count + 1u));
+        _session->scratch,
+        sizeof(*items) * (_count + 1u));
 
-    if ( (term == NULL) || (items == NULL) )
+    if ( (term == NULL) ||
+         (items == NULL) )
     {
         return NULL;
     }
 
-    for (i = 0; i < _count; ++i)
+    for (size_t i = 0; i < _count; ++i)
     {
         if (_items[i] == NULL)
         {
@@ -286,10 +346,14 @@ d_desc_term_list(
     return term;
 }
 
+/*
+d_desc_term_keep
+  d_desc_term_copy into the session's keep, which outlives the scratch.
+*/
 const struct dj_desc_term*
 d_desc_term_keep(
-    struct dj_desc*              _session,
-    const struct dj_desc_term*   _term
+    struct dj_desc*            _session,
+    const struct dj_desc_term* _term
 )
 {
     if (_session == NULL)
@@ -297,7 +361,8 @@ d_desc_term_keep(
         return NULL;
     }
 
-    return d_desc_term_copy(&_session->keep, _term);
+    return d_desc_term_copy(&_session->keep,
+                            _term);
 }
 
 
@@ -305,25 +370,34 @@ d_desc_term_keep(
 // 3.  READING
 //==============================================================================
 
+// dj_internal_desc_sexp
+//   struct: an s-expression being read.
 struct dj_internal_desc_sexp
 {
-    struct dj_desc*   session;
-    struct dj_arena*  arena;
-    const char*       text;
-    size_t            size;
-    size_t            at;
-    int               slots;
-    int                     depth;
+    struct dj_desc*   session;  // its symbols' names
+    struct dj_arena*  arena;    // where the terms are made
+    const char*       text;     // the text
+    size_t            size;     // its size in bytes
+    size_t            at;       // where reading stands
+    int               slots;    // 1 when $1, $2... are slots, else 0
+    int               depth;    // the lists open, 32 at most
 };
 
+/**
+ * @brief Moves past white space: spaces, tabs and line ends.
+ *
+ * @param[in,out] _s  the reading.
+ */
 static void
 d_internal_desc_sexp_space(
     struct dj_internal_desc_sexp* _s
 )
 {
     while ( (_s->at < _s->size) &&
-            ( (_s->text[_s->at] == ' ') || (_s->text[_s->at] == '\t') ||
-              (_s->text[_s->at] == '\n') || (_s->text[_s->at] == '\r') ) )
+            ( (_s->text[_s->at] == ' ') ||
+              (_s->text[_s->at] == '\t') ||
+              (_s->text[_s->at] == '\n') ||
+              (_s->text[_s->at] == '\r') ) )
     {
         ++_s->at;
     }
@@ -331,25 +405,44 @@ d_internal_desc_sexp_space(
     return;
 }
 
+/**
+ * @brief Whether a byte ends a bare word: white space, a parenthesis or a
+ *        quote.
+ *
+ * @param[in] _c  the byte.
+ * @return 1 when it does, else 0.
+ */
 static int
 d_internal_desc_sexp_stop(
     char _c
 )
 {
-    return ( (_c == ' ') || (_c == '\t') || (_c == '\n') || (_c == '\r') ||
-             (_c == '(') || (_c == ')') || (_c == '"') ) ? 1 : 0;
+    return ( (_c == ' ') ||
+             (_c == '\t') ||
+             (_c == '\n') ||
+             (_c == '\r') ||
+             (_c == '(') ||
+             (_c == ')') ||
+             (_c == '"') ) ? 1 : 0;
 }
 
+/**
+ * @brief Reads a quoted text, its opening quote where the reading stands; a
+ *        backslash keeps the byte after it.
+ *
+ * @param[in,out] _s  the reading; it ends past the closing quote.
+ * @return a text term, its text interned; `NULL` when no quote closes it or the
+ *         arena is spent.
+ */
 static const struct dj_desc_term*
 d_internal_desc_sexp_text(
     struct dj_internal_desc_sexp* _s
 )
 {
-    struct dj_desc_term*   term;
-    char*                  buffer;
     size_t                 n = 0;
 
-    buffer = (char*)d_desc_arena_get(_s->arena, _s->size + 1u);
+    char* buffer = (char*)d_desc_arena_get(_s->arena,
+                                           _s->size + 1u);
 
     if (buffer == NULL)
     {
@@ -358,9 +451,11 @@ d_internal_desc_sexp_text(
 
     ++_s->at;
 
-    while ( (_s->at < _s->size) && (_s->text[_s->at] != '"') )
+    while ( (_s->at < _s->size) &&
+            (_s->text[_s->at] != '"') )
     {
-        if ( (_s->text[_s->at] == '\\') && (_s->at + 1u < _s->size) )
+        if ( (_s->text[_s->at] == '\\') &&
+             (_s->at + 1u < _s->size) )
         {
             ++_s->at;
         }
@@ -374,27 +469,51 @@ d_internal_desc_sexp_text(
     }
 
     ++_s->at;
-    term = d_desc_term_new(_s->arena, D_DESC_TERM_TEXT);
+    struct dj_desc_term* term = d_desc_term_new(_s->arena,
+                                                D_DESC_TERM_TEXT);
 
     if (term != NULL)
     {
-        term->symbol = d_desc_symbol(_s->session, buffer, n);
+        term->symbol = d_desc_symbol(_s->session,
+                                     buffer,
+                                     n);
     }
 
     return term;
 }
 
-static const struct dj_desc_term* d_internal_desc_sexp_term(
-    struct dj_internal_desc_sexp* _s);
+/**
+ * @brief Reads one term: a list, a quoted text, a slot, a number or a symbol.
+ *
+ * @note A slot is $N, 1 to D_CFG_DESC_SLOTS, where slots are read, and $N...
+ *       splices; a number begins with a digit, or with "-" and a digit; a
+ *       symbol that ends with "*" is marked new.
+ *
+ * @param[in,out] _s  the reading; it ends after the term.
+ * @return the term, or `NULL` when none can be read there, or the arena is
+ *         spent.
+ */
+static const struct dj_desc_term*
+d_internal_desc_sexp_term(
+    struct dj_internal_desc_sexp* _s
+);
 
+/**
+ * @brief Reads a list, its "(" where the reading stands, to its ")".
+ *
+ * @note A list holds 64 terms at most, and lists nest 32 deep at most; the
+ *       items are copied into the arena when the list closes.
+ *
+ * @param[in,out] _s  the reading; it ends past the ")".
+ * @return the list term, or `NULL` when it is not one or the arena is spent.
+ */
 static const struct dj_desc_term*
 d_internal_desc_sexp_list(
     struct dj_internal_desc_sexp* _s
 )
 {
-    const struct dj_desc_term*    items[64];
-    const struct dj_desc_term**   kept;
-    struct dj_desc_term*          term;
+    const struct dj_desc_term*    items[64] = { 0 };
+    const struct dj_desc_term**   kept = NULL;
     size_t                        count = 0;
 
     if (++_s->depth > 32)
@@ -436,18 +555,23 @@ d_internal_desc_sexp_list(
     }
 
     --_s->depth;
-    term = d_desc_term_new(_s->arena, D_DESC_TERM_LIST);
+    struct dj_desc_term* term = d_desc_term_new(_s->arena,
+                                                D_DESC_TERM_LIST);
     kept = (const struct dj_desc_term**)d_desc_arena_get(
-               _s->arena, sizeof(*kept) * (count + 1u));
+        _s->arena,
+        sizeof(*kept) * (count + 1u));
 
-    if ( (term == NULL) || (kept == NULL) )
+    if ( (term == NULL) ||
+         (kept == NULL) )
     {
         return NULL;
     }
 
     if (count != 0u)
     {
-        memcpy((void*)kept, (const void*)items, sizeof(*kept) * count);
+        memcpy((void*)kept,
+               (const void*)items,
+               sizeof(*kept) * count);
     }
 
     term->count = (uint16_t)count;
@@ -456,15 +580,99 @@ d_internal_desc_sexp_list(
     return term;
 }
 
+/**
+ * @brief Reads a slot from a bare word: $N, 1 to D_CFG_DESC_SLOTS, and $N...
+ *        that splices.
+ *
+ * @param[in,out] _s      the reading: its arena.
+ * @param[in]     _start  the word's first byte, its "$".
+ * @param[in]     _end    the byte past its last.
+ * @return the slot, or `NULL` for a word that is no slot, or a spent arena.
+ */
+static const struct dj_desc_term*
+d_internal_desc_sexp_slot(
+    struct dj_internal_desc_sexp* _s,
+    size_t                        _start,
+    size_t                        _end
+)
+{
+    size_t                 at = 0u;
+    unsigned               n = 0;
+
+    struct dj_desc_term* term = d_desc_term_new(_s->arena,
+                                                D_DESC_TERM_SLOT);
+
+    if (term == NULL)
+    {
+        return NULL;
+    }
+
+    for (at = _start + 1u;
+         (at < _end) &&
+         (_s->text[at] >= '0') &&
+         (_s->text[at] <= '9');
+         ++at)
+    {
+        n = n * 10u + (unsigned)(_s->text[at] - '0');
+    }
+
+    if ( (n == 0u) ||
+         (n > D_CFG_DESC_SLOTS) )
+    {
+        return NULL;
+    }
+
+    term->symbol = n - 1u;
+
+    if ( (_end - at == 3u) &&
+         (memcmp(_s->text + at,
+                 "...",
+                 3) == 0) )
+    {
+        term->flags |= D_DESC_TERM_FLAG_SPLICE;
+    }
+    else if (at != _end)
+    {
+        return NULL;
+    }
+
+    return term;
+}
+
+/**
+ * @brief Whether a bare word is a number: it begins with a digit, or with
+ *        "-" and a digit.
+ *
+ * @param[in] _text  the word.
+ * @param[in] _size  its size in bytes, not 0.
+ * @return 1 when it is, else 0.
+ */
+static int
+d_internal_desc_sexp_numeric(
+    const char* _text,
+    size_t      _size
+)
+{
+    return ( (_text[0] >= '0') &&
+             (_text[0] <= '9') ) ||
+           ( (_text[0] == '-') &&
+             (_size > 1u) &&
+             (_text[1] >= '0') &&
+             (_text[1] <= '9') );
+}
+
+/*
+d_internal_desc_sexp_term
+  White space first, then what the next byte says: "(" a list, a quote a text,
+else a bare word read to its stop: a slot (d_internal_desc_sexp_slot), a number
+(d_internal_desc_sexp_numeric), else a symbol.
+*/
 static const struct dj_desc_term*
 d_internal_desc_sexp_term(
     struct dj_internal_desc_sexp* _s
 )
 {
-    struct dj_desc_term*   term;
-    size_t                 start;
-    size_t                 end;
-    unsigned               n;
+    struct dj_desc_term*   term = NULL;
 
     d_internal_desc_sexp_space(_s);
 
@@ -483,7 +691,7 @@ d_internal_desc_sexp_term(
         return d_internal_desc_sexp_text(_s);
     }
 
-    start = _s->at;
+    const size_t start = _s->at;
 
     while ( (_s->at < _s->size) &&
             !d_internal_desc_sexp_stop(_s->text[_s->at]) )
@@ -491,59 +699,35 @@ d_internal_desc_sexp_term(
         ++_s->at;
     }
 
-    end = _s->at;
+    size_t end = _s->at;
 
-    if ( (end == start) || (_s->text[start] == ')') )
+    if ( (end == start) ||
+         (_s->text[start] == ')') )
     {
         return NULL;
     }
 
     // $1 or $1...
-    if ( (_s->slots != 0) && (_s->text[start] == '$') )
+    if ( (_s->slots != 0) &&
+         (_s->text[start] == '$') )
     {
-        term = d_desc_term_new(_s->arena, D_DESC_TERM_SLOT);
-
-        if (term == NULL)
-        {
-            return NULL;
-        }
-
-        n = 0;
-
-        for (++start; (start < end) && (_s->text[start] >= '0') &&
-                      (_s->text[start] <= '9'); ++start)
-        {
-            n = n * 10u + (unsigned)(_s->text[start] - '0');
-        }
-
-        if ( (n == 0u) || (n > D_CFG_DESC_SLOTS) )
-        {
-            return NULL;
-        }
-
-        term->symbol = n - 1u;
-
-        if ( (end - start == 3u) && (memcmp(_s->text + start, "...", 3) == 0) )
-        {
-            term->flags |= D_DESC_TERM_FLAG_SPLICE;
-        }
-        else if (start != end)
-        {
-            return NULL;
-        }
-
-        return term;
+        return d_internal_desc_sexp_slot(_s,
+                                         start,
+                                         end);
     }
 
-    if ( ((_s->text[start] >= '0') && (_s->text[start] <= '9')) ||
-         ((_s->text[start] == '-') && (end - start > 1u) &&
-          (_s->text[start + 1] >= '0') && (_s->text[start + 1] <= '9')) )
+    if (d_internal_desc_sexp_numeric(_s->text + start,
+                                     end - start))
     {
-        term = d_desc_term_new(_s->arena, D_DESC_TERM_NUMBER);
+        term = d_desc_term_new(_s->arena,
+                               D_DESC_TERM_NUMBER);
 
         if ( (term == NULL) ||
-             (d_desc_number_digits(_s->text + start, end - start, "\x01",
-                                   ".", &term->number) != 0) )
+             (d_desc_number_digits(_s->text + start,
+                                   end - start,
+                                   "\x01",
+                                   ".",
+                                   &term->number) != 0) )
         {
             return NULL;
         }
@@ -553,36 +737,43 @@ d_internal_desc_sexp_term(
         return term;
     }
 
-    term = d_desc_term_new(_s->arena, D_DESC_TERM_SYMBOL);
+    term = d_desc_term_new(_s->arena,
+                           D_DESC_TERM_SYMBOL);
 
     if (term == NULL)
     {
         return NULL;
     }
 
-    if ( (end - start > 1u) && (_s->text[end - 1] == '*') )
+    if ( (end - start > 1u) &&
+         (_s->text[end - 1] == '*') )
     {
         term->flags |= D_DESC_TERM_FLAG_NEW;
         --end;
     }
 
-    term->symbol = d_desc_symbol(_s->session, _s->text + start,
+    term->symbol = d_desc_symbol(_s->session,
+                                 _s->text + start,
                                  end - start);
 
     return term;
 }
 
+/*
+d_desc_term_parse
+  One term, by d_internal_desc_sexp_term, then white space; anything after it
+refuses the text.
+*/
 const struct dj_desc_term*
 d_desc_term_parse(
-    struct dj_desc*   _session,
-    struct dj_arena*  _arena,
-    const char*       _text,
-    size_t            _size,
-    int               _slots
+    struct dj_desc*  _session,
+    struct dj_arena* _arena,
+    const char*      _text,
+    size_t           _size,
+    int              _slots
 )
 {
-    struct dj_internal_desc_sexp   s;
-    const struct dj_desc_term*     term;
+    struct dj_internal_desc_sexp   s = { 0 };
 
     s.session = _session;
     s.arena   = _arena;
@@ -591,25 +782,34 @@ d_desc_term_parse(
     s.at      = 0;
     s.slots   = _slots;
     s.depth   = 0;
-    term      = d_internal_desc_sexp_term(&s);
+    const struct dj_desc_term* term = d_internal_desc_sexp_term(&s);
     d_internal_desc_sexp_space(&s);
 
     return (s.at == s.size) ? term : NULL;
 }
 
+/*
+d_desc_term_read
+  d_desc_term_parse into the session's scratch, slots read.
+*/
 const struct dj_desc_term*
 d_desc_term_read(
-    struct dj_desc*   _session,
-    const char*       _text,
-    size_t            _size
+    struct dj_desc* _session,
+    const char*     _text,
+    size_t          _size
 )
 {
-    if ( (_session == NULL) || (_text == NULL) )
+    if ( (_session == NULL) ||
+         (_text == NULL) )
     {
         return NULL;
     }
 
-    return d_desc_term_parse(_session, _session->scratch, _text, _size, 1);
+    return d_desc_term_parse(_session,
+                             _session->scratch,
+                             _text,
+                             _size,
+                             1);
 }
 
 
@@ -617,6 +817,18 @@ d_desc_term_read(
 // 4.  WRITING
 //==============================================================================
 
+/**
+ * @brief Appends bytes to a buffer, counting those that do not fit.
+ *
+ * @note The count goes on past the buffer, as snprintf's does; the buffer's
+ *       last byte is kept for the NUL.
+ *
+ * @param[out]    _out       the buffer.
+ * @param[in]     _capacity  its size in bytes.
+ * @param[in,out] _at        the bytes asked for so far.
+ * @param[in]     _text      the bytes.
+ * @param[in]     _size      how many.
+ */
 static void
 d_internal_desc_out(
     char*       _out,
@@ -626,9 +838,7 @@ d_internal_desc_out(
     size_t      _size
 )
 {
-    size_t i;
-
-    for (i = 0; i < _size; ++i)
+    for (size_t i = 0; i < _size; ++i)
     {
         if (*_at + 1u < _capacity)
         {
@@ -641,23 +851,168 @@ d_internal_desc_out(
     return;
 }
 
+/**
+ * @brief Writes a text quoted, a quote or a backslash in it after a
+ *        backslash.
+ *
+ * @param[in]     _text      the text, terminated.
+ * @param[out]    _out       the buffer.
+ * @param[in]     _capacity  its size in bytes.
+ * @param[in,out] _at        the bytes asked for so far.
+ */
 static void
-d_internal_desc_term_out(
-    const struct dj_desc*        _session,
-    const struct dj_desc_term*   _term,
-    char*                        _out,
-    size_t                       _capacity,
-    size_t*                      _at
+d_internal_desc_quoted_out(
+    const char* _text,
+    char*       _out,
+    size_t      _capacity,
+    size_t*     _at
 )
 {
-    char        number[64];
-    const char* text;
-    size_t      i;
-    size_t      n;
+    d_internal_desc_out(_out,
+                        _capacity,
+                        _at,
+                        "\"",
+                        1);
+
+    for (const char* text = _text; *text != '\0'; ++text)
+    {
+        if ( (*text == '"') ||
+             (*text == '\\') )
+        {
+            d_internal_desc_out(_out,
+                                _capacity,
+                                _at,
+                                "\\",
+                                1);
+        }
+
+        d_internal_desc_out(_out,
+                            _capacity,
+                            _at,
+                            text,
+                            1);
+    }
+
+    d_internal_desc_out(_out,
+                        _capacity,
+                        _at,
+                        "\"",
+                        1);
+
+    return;
+}
+
+/**
+ * @brief Writes a symbol, and "*" after it when it is new.
+ *
+ * @param[in]     _session   the session, for the symbol's name.
+ * @param[in]     _term      the symbol.
+ * @param[out]    _out       the buffer.
+ * @param[in]     _capacity  its size in bytes.
+ * @param[in,out] _at        the bytes asked for so far.
+ */
+static void
+d_internal_desc_symbol_out(
+    const struct dj_desc*      _session,
+    const struct dj_desc_term* _term,
+    char*                      _out,
+    size_t                     _capacity,
+    size_t*                    _at
+)
+{
+    const char* text = d_desc_symbol_text(_session,
+                                          _term->symbol);
+
+    d_internal_desc_out(_out,
+                        _capacity,
+                        _at,
+                        text,
+                        strlen(text));
+
+    if (_term->flags & D_DESC_TERM_FLAG_NEW)
+    {
+        d_internal_desc_out(_out,
+                            _capacity,
+                            _at,
+                            "*",
+                            1);
+    }
+
+    return;
+}
+
+/**
+ * @brief Writes a slot: $N, and "..." when it splices.
+ *
+ * @param[in]     _term      the slot.
+ * @param[out]    _out       the buffer.
+ * @param[in]     _capacity  its size in bytes.
+ * @param[in,out] _at        the bytes asked for so far.
+ */
+static void
+d_internal_desc_slot_out(
+    const struct dj_desc_term* _term,
+    char*                      _out,
+    size_t                     _capacity,
+    size_t*                    _at
+)
+{
+    char     number[24] = { 0 };
+
+    const size_t n = (size_t)snprintf(number,
+                                      sizeof(number),
+                                      "$%u",
+                                      (unsigned)_term->symbol + 1u);
+    d_internal_desc_out(_out,
+                        _capacity,
+                        _at,
+                        number,
+                        n);
+
+    if (_term->flags & D_DESC_TERM_FLAG_SPLICE)
+    {
+        d_internal_desc_out(_out,
+                            _capacity,
+                            _at,
+                            "...",
+                            3);
+    }
+
+    return;
+}
+
+/**
+ * @brief Writes a term as an s-expression: a symbol (and "*" when new), a
+ *        number's digits, a quoted text (d_internal_desc_quoted_out), a slot
+ *        ($N, and "..." when it splices), or a list in parentheses.
+ *
+ * @note A null term is written "?".
+ *
+ * @param[in]     _session   the session, for the symbols' names.
+ * @param[in]     _term      the term, or `NULL`.
+ * @param[out]    _out       the buffer.
+ * @param[in]     _capacity  its size in bytes.
+ * @param[in,out] _at        the bytes asked for so far.
+ */
+static void
+d_internal_desc_term_out(
+    const struct dj_desc*      _session,
+    const struct dj_desc_term* _term,
+    char*                      _out,
+    size_t                     _capacity,
+    size_t*                    _at
+)
+{
+    char          number[64] = { 0 };
+    size_t        n = 0u;
 
     if (_term == NULL)
     {
-        d_internal_desc_out(_out, _capacity, _at, "?", 1);
+        d_internal_desc_out(_out,
+                            _capacity,
+                            _at,
+                            "?",
+                            1);
 
         return;
     }
@@ -665,86 +1020,98 @@ d_internal_desc_term_out(
     switch (_term->kind)
     {
         case D_DESC_TERM_SYMBOL:
-            text = d_desc_symbol_text(_session, _term->symbol);
-            d_internal_desc_out(_out, _capacity, _at, text, strlen(text));
-
-            if (_term->flags & D_DESC_TERM_FLAG_NEW)
-            {
-                d_internal_desc_out(_out, _capacity, _at, "*", 1);
-            }
-
+            d_internal_desc_symbol_out(_session,
+                                       _term,
+                                       _out,
+                                       _capacity,
+                                       _at);
             break;
 
         case D_DESC_TERM_NUMBER:
-            n = d_desc_number_write_digits(&_term->number, ",", ".", 0,
-                                              number, sizeof(number));
-            d_internal_desc_out(_out, _capacity, _at, number, n);
-
+            n = d_desc_number_write_digits(&_term->number,
+                                           ",",
+                                           ".",
+                                           0,
+                                           number,
+                                           sizeof(number));
+            d_internal_desc_out(_out,
+                                _capacity,
+                                _at,
+                                number,
+                                n);
             break;
 
         case D_DESC_TERM_TEXT:
-            text = d_desc_symbol_text(_session, _term->symbol);
-            d_internal_desc_out(_out, _capacity, _at, "\"", 1);
-
-            for (; *text != '\0'; ++text)
-            {
-                if ( (*text == '"') || (*text == '\\') )
-                {
-                    d_internal_desc_out(_out, _capacity, _at, "\\", 1);
-                }
-
-                d_internal_desc_out(_out, _capacity, _at, text, 1);
-            }
-
-            d_internal_desc_out(_out, _capacity, _at, "\"", 1);
-
+            d_internal_desc_quoted_out(d_desc_symbol_text(_session,
+                                                          _term->symbol),
+                                       _out,
+                                       _capacity,
+                                       _at);
             break;
 
         case D_DESC_TERM_SLOT:
-            n = (size_t)snprintf(number, sizeof(number), "$%u",
-                                 (unsigned)_term->symbol + 1u);
-            d_internal_desc_out(_out, _capacity, _at, number, n);
-
-            if (_term->flags & D_DESC_TERM_FLAG_SPLICE)
-            {
-                d_internal_desc_out(_out, _capacity, _at, "...", 3);
-            }
-
+            d_internal_desc_slot_out(_term,
+                                     _out,
+                                     _capacity,
+                                     _at);
             break;
 
         default:
-            d_internal_desc_out(_out, _capacity, _at, "(", 1);
+            d_internal_desc_out(_out,
+                                _capacity,
+                                _at,
+                                "(",
+                                1);
 
-            for (i = 0; i < _term->count; ++i)
+            for (size_t i = 0; i < _term->count; ++i)
             {
                 if (i != 0u)
                 {
-                    d_internal_desc_out(_out, _capacity, _at, " ", 1);
+                    d_internal_desc_out(_out,
+                                        _capacity,
+                                        _at,
+                                        " ",
+                                        1);
                 }
 
-                d_internal_desc_term_out(_session, _term->items[i], _out,
-                                         _capacity, _at);
+                d_internal_desc_term_out(_session,
+                                         _term->items[i],
+                                         _out,
+                                         _capacity,
+                                         _at);
             }
 
-            d_internal_desc_out(_out, _capacity, _at, ")", 1);
-
+            d_internal_desc_out(_out,
+                                _capacity,
+                                _at,
+                                ")",
+                                1);
             break;
     }
 
     return;
 }
 
+/*
+d_desc_term_write
+  d_internal_desc_term_out into the buffer, then its NUL: after the text, or in
+the buffer's last byte when it ran over.
+*/
 size_t
 d_desc_term_write(
-    const struct dj_desc*        _session,
-    const struct dj_desc_term*   _term,
-    char*                        _out,
-    size_t                       _capacity
+    const struct dj_desc*      _session,
+    const struct dj_desc_term* _term,
+    char*                      _out,
+    size_t                     _capacity
 )
 {
     size_t at = 0;
 
-    d_internal_desc_term_out(_session, _term, _out, _capacity, &at);
+    d_internal_desc_term_out(_session,
+                             _term,
+                             _out,
+                             _capacity,
+                             &at);
 
     if (_capacity != 0u)
     {
@@ -759,17 +1126,27 @@ d_desc_term_write(
 // 5.  COMPARING AND FINDING
 //==============================================================================
 
+/**
+ * @brief A number's digits and exponent with the zeros at its end taken into
+ *        the exponent, so 1.50 and 1.5 compare equal; zero's exponent is 0.
+ *
+ * @param[in]  _in        the number.
+ * @param[out] _digits    its digits.
+ * @param[out] _exponent  its exponent.
+ */
 static void
 d_internal_desc_normal(
-    const struct dj_desc_number*   _in,
-    int64_t*                       _digits,
-    int*                           _exponent
+    const struct dj_desc_number* _in,
+    int64_t*                     _digits,
+    int*                         _exponent
 )
 {
     *_digits   = _in->digits;
     *_exponent = _in->exponent;
 
-    while ( (*_exponent < 0) && (*_digits % 10 == 0) && (*_digits != 0) )
+    while ( (*_exponent < 0) &&
+            (*_digits % 10 == 0) &&
+            (*_digits != 0) )
     {
         *_digits /= 10;
         ++*_exponent;
@@ -783,24 +1160,31 @@ d_internal_desc_normal(
     return;
 }
 
+/*
+d_desc_term_equal
+  The same term is equal to itself, and null to nothing else. Terms of different
+kinds or flags differ. Numbers are compared by their normal forms, and as
+ordinals or not; lists item by item; symbols, texts and slots by their symbol.
+*/
 int
 d_desc_term_equal(
     const struct dj_desc_term* _a,
     const struct dj_desc_term* _b
 )
 {
-    int64_t da;
-    int64_t db;
-    int     ea;
-    int     eb;
-    size_t  i;
+    int64_t da = 0;
+    int64_t db = 0;
+    int     ea = 0;
+    int     eb = 0;
 
     if (_a == _b)
     {
         return 1;
     }
 
-    if ( (_a == NULL) || (_b == NULL) || (_a->kind != _b->kind) ||
+    if ( (_a == NULL) ||
+         (_b == NULL) ||
+         (_a->kind != _b->kind) ||
          (_a->flags != _b->flags) )
     {
         return 0;
@@ -809,10 +1193,15 @@ d_desc_term_equal(
     switch (_a->kind)
     {
         case D_DESC_TERM_NUMBER:
-            d_internal_desc_normal(&_a->number, &da, &ea);
-            d_internal_desc_normal(&_b->number, &db, &eb);
+            d_internal_desc_normal(&_a->number,
+                                   &da,
+                                   &ea);
+            d_internal_desc_normal(&_b->number,
+                                   &db,
+                                   &eb);
 
-            return ( (da == db) && (ea == eb) &&
+            return ( (da == db) &&
+                     (ea == eb) &&
                      (_a->number.ordinal == _b->number.ordinal) ) ? 1 : 0;
 
         case D_DESC_TERM_LIST:
@@ -821,9 +1210,10 @@ d_desc_term_equal(
                 return 0;
             }
 
-            for (i = 0; i < _a->count; ++i)
+            for (size_t i = 0; i < _a->count; ++i)
             {
-                if (!d_desc_term_equal(_a->items[i], _b->items[i]))
+                if (!d_desc_term_equal(_a->items[i],
+                                       _b->items[i]))
                 {
                     return 0;
                 }
@@ -836,27 +1226,38 @@ d_desc_term_equal(
     }
 }
 
+/*
+d_desc_term_integer_of
+  A number term's integer, by d_desc_number_integer.
+*/
 int
 d_desc_term_integer_of(
-    const struct dj_desc_term*   _term,
-    int64_t*                     _out
+    const struct dj_desc_term* _term,
+    int64_t*                   _out
 )
 {
-    if ( (_term == NULL) || (_out == NULL) ||
+    if ( (_term == NULL) ||
+         (_out == NULL) ||
          (_term->kind != D_DESC_TERM_NUMBER) )
     {
         return -1;
     }
 
-    return d_desc_number_integer(&_term->number, _out);
+    return d_desc_number_integer(&_term->number,
+                                 _out);
 }
 
+/*
+d_desc_term_head
+  A list's first item's symbol, when it is a symbol; 0 otherwise.
+*/
 uint32_t
 d_desc_term_head(
     const struct dj_desc_term* _term
 )
 {
-    if ( (_term == NULL) || (_term->kind != D_DESC_TERM_LIST) ||
+    if ( (_term == NULL) ||
+         (_term->kind != D_DESC_TERM_LIST) ||
          (_term->count == 0u) ||
          (_term->items[0]->kind != D_DESC_TERM_SYMBOL) )
     {
@@ -866,40 +1267,53 @@ d_desc_term_head(
     return _term->items[0]->symbol;
 }
 
+/*
+d_desc_term_is
+  The term's head symbol's text, compared with the name.
+*/
 int
 d_desc_term_is(
-    const struct dj_desc*        _session,
-    const struct dj_desc_term*   _term,
-    const char*                  _head
+    const struct dj_desc*      _session,
+    const struct dj_desc_term* _term,
+    const char*                _head
 )
 {
     uint32_t head = d_desc_term_head(_term);
 
-    if ( (head == 0u) || (_head == NULL) )
+    if ( (head == 0u) ||
+         (_head == NULL) )
     {
         return 0;
     }
 
-    return (strcmp(d_desc_symbol_text(_session, head), _head) == 0) ? 1 : 0;
+    return (strcmp(d_desc_symbol_text(_session,
+                                      head),
+                   _head) == 0) ? 1 : 0;
 }
 
+/*
+d_desc_term_part
+  The list's items after its head are searched in order; the first whose head is
+the name is the part.
+*/
 const struct dj_desc_term*
 d_desc_term_part(
-    const struct dj_desc*        _session,
-    const struct dj_desc_term*   _term,
-    const char*                  _head
+    const struct dj_desc*      _session,
+    const struct dj_desc_term* _term,
+    const char*                _head
 )
 {
-    size_t i;
-
-    if ( (_term == NULL) || (_term->kind != D_DESC_TERM_LIST) )
+    if ( (_term == NULL) ||
+         (_term->kind != D_DESC_TERM_LIST) )
     {
         return NULL;
     }
 
-    for (i = 1; i < _term->count; ++i)
+    for (size_t i = 1; i < _term->count; ++i)
     {
-        if (d_desc_term_is(_session, _term->items[i], _head))
+        if (d_desc_term_is(_session,
+                           _term->items[i],
+                           _head))
         {
             return _term->items[i];
         }
@@ -908,13 +1322,18 @@ d_desc_term_part(
     return NULL;
 }
 
+/*
+d_desc_term_item
+  A list's item at the index, its head at 0.
+*/
 const struct dj_desc_term*
 d_desc_term_item(
-    const struct dj_desc_term*   _term,
-    size_t                       _index
+    const struct dj_desc_term* _term,
+    size_t                     _index
 )
 {
-    if ( (_term == NULL) || (_term->kind != D_DESC_TERM_LIST) ||
+    if ( (_term == NULL) ||
+         (_term->kind != D_DESC_TERM_LIST) ||
          (_index >= _term->count) )
     {
         return NULL;

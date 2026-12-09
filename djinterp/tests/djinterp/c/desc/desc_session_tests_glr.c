@@ -20,7 +20,7 @@
 * path:      /tests/djinterp/c/desc/desc_session_tests_glr.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.06
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std
@@ -69,10 +69,10 @@ struct dj_tests_desc_glr_look
 
 static void
 d_tests_desc_glr_look(
-    struct dj_desc*                   _session,
-    unsigned                          _reader,
-    const char*                       _sentence,
-    struct dj_tests_desc_glr_look*    _out
+    struct dj_desc*                _session,
+    unsigned                       _reader,
+    const char*                    _sentence,
+    struct dj_tests_desc_glr_look* _out
 )
 {
     struct dj_desc_report   report;
@@ -133,8 +133,8 @@ d_tests_desc_glr_look(
 
 static void
 d_tests_desc_glr_reader(
-    struct dj_test_suite*            _suite,
-    const struct dj_desc_language*   _language
+    struct dj_test_suite*          _suite,
+    const struct dj_desc_language* _language
 )
 {
     struct dj_desc*                 session = d_desc_new(_language);
@@ -185,8 +185,8 @@ static const char* const d_tests_desc_glr_sentences[] =
 
 static void
 d_tests_desc_glr_alike(
-    struct dj_test_suite*            _suite,
-    const struct dj_desc_language*   _language
+    struct dj_test_suite*          _suite,
+    const struct dj_desc_language* _language
 )
 {
     struct dj_desc*                 session = d_desc_new(_language);
@@ -228,8 +228,8 @@ d_tests_desc_glr_alike(
 
 static void
 d_tests_desc_glr_fillers(
-    struct dj_test_suite*            _suite,
-    const struct dj_desc_language*   _language
+    struct dj_test_suite*          _suite,
+    const struct dj_desc_language* _language
 )
 {
     struct dj_desc*                 session = d_desc_new(_language);
@@ -281,8 +281,8 @@ d_tests_desc_glr_fillers(
 
 static void
 d_tests_desc_glr_new(
-    struct dj_test_suite*            _suite,
-    const struct dj_desc_language*   _language
+    struct dj_test_suite*          _suite,
+    const struct dj_desc_language* _language
 )
 {
     static const char* const go =
@@ -352,8 +352,8 @@ static const char* const d_tests_desc_glr_empties[] =
 
 static void
 d_tests_desc_glr_empty(
-    struct dj_test_suite*            _suite,
-    const struct dj_desc_language*   _language
+    struct dj_test_suite*          _suite,
+    const struct dj_desc_language* _language
 )
 {
     static const char* const empty =
@@ -408,8 +408,8 @@ d_tests_desc_glr_empty(
 
 static void
 d_tests_desc_glr_left(
-    struct dj_test_suite*            _suite,
-    const struct dj_desc_language*   _language
+    struct dj_test_suite*          _suite,
+    const struct dj_desc_language* _language
 )
 {
     static const char* const then =
@@ -484,8 +484,8 @@ d_tests_desc_glr_left(
 // whether two messages name the same forms of "be" in the present
 static int
 d_tests_desc_glr_same_forms(
-    const char*   _parser,
-    const char*   _chart
+    const char* _parser,
+    const char* _chart
 )
 {
     static const char* const forms[3] = { "'am'", "'is'", "'are'" };
@@ -507,8 +507,8 @@ d_tests_desc_glr_same_forms(
 // in the form what was read before the optional asks for (DS9 A)
 static void
 d_tests_desc_glr_why_inside(
-    struct dj_test_suite*            _suite,
-    const struct dj_desc_language*   _language
+    struct dj_test_suite*          _suite,
+    const struct dj_desc_language* _language
 )
 {
     static const char* const inside =
@@ -561,8 +561,8 @@ d_tests_desc_glr_why_inside(
 
 static void
 d_tests_desc_glr_why(
-    struct dj_test_suite*            _suite,
-    const struct dj_desc_language*   _language
+    struct dj_test_suite*          _suite,
+    const struct dj_desc_language* _language
 )
 {
     static const char* const ready =
@@ -650,11 +650,11 @@ d_tests_desc_glr_why(
 // a receiver that takes every reading and says nothing back
 static int
 d_tests_desc_glr_take(
-    void*                         _context,
-    struct dj_desc*               _session,
-    const struct dj_desc_term*    _meaning,
-    int                           _dry,
-    struct dj_desc_reply*         _reply
+    void*                      _context,
+    struct dj_desc*            _session,
+    const struct dj_desc_term* _meaning,
+    int                        _dry,
+    struct dj_desc_reply*      _reply
 )
 {
     (void)_context;
@@ -669,9 +669,9 @@ d_tests_desc_glr_take(
 // each line a conversation puts, one after another
 static int
 d_tests_desc_glr_put(
-    void*         _context,
-    const char*   _text,
-    size_t        _size
+    void*       _context,
+    const char* _text,
+    size_t      _size
 )
 {
     char*   lines = (char*)_context;

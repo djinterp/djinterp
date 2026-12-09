@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/c/desc/desc_session_tests_lr.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.06
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std
@@ -52,9 +52,9 @@ lines given (or none), built; the build, its session in *_session.
 */
 static struct dj_desc_lr*
 d_tests_desc_lr_build(
-    const struct dj_desc_language*   _language,
-    const char*                      _expect,
-    struct dj_desc**                 _session
+    const struct dj_desc_language* _language,
+    const char*                    _expect,
+    struct dj_desc**               _session
 )
 {
     struct dj_desc_lr*   lr = NULL;
@@ -77,8 +77,8 @@ d_tests_desc_lr_build(
 // the finding of a kind, the first, or NULL
 static const struct dj_desc_lr_finding*
 d_tests_desc_lr_find(
-    const struct dj_desc_lr*   _lr,
-    unsigned                   _kind
+    const struct dj_desc_lr* _lr,
+    unsigned                 _kind
 )
 {
     const struct dj_desc_lr_finding*   f = NULL;
@@ -107,8 +107,8 @@ d_tests_desc_lr_text(
 
 static void
 d_tests_desc_lr_undeclared(
-    struct dj_test_suite*            _suite,
-    const struct dj_desc_language*   _language
+    struct dj_test_suite*          _suite,
+    const struct dj_desc_language* _language
 )
 {
     const struct dj_desc_lr_finding*   f;
@@ -180,8 +180,8 @@ d_tests_desc_lr_undeclared(
 
 static void
 d_tests_desc_lr_declared(
-    struct dj_test_suite*            _suite,
-    const struct dj_desc_language*   _language
+    struct dj_test_suite*          _suite,
+    const struct dj_desc_language* _language
 )
 {
     static const char* const expect =
@@ -225,8 +225,8 @@ d_tests_desc_lr_declared(
 
 static void
 d_tests_desc_lr_lines(
-    struct dj_test_suite*            _suite,
-    const struct dj_desc_language*   _language
+    struct dj_test_suite*          _suite,
+    const struct dj_desc_language* _language
 )
 {
     static const char* const expect =

@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/c/desc/desc_session_tests_calc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.07
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std
@@ -86,10 +86,10 @@ static const struct dj_tests_desc_calc_read d_tests_desc_calc_reads[] =
 // and the reading's status
 static int
 d_tests_desc_calc_meanings(
-    struct dj_desc*   _session,
-    const char*       _said,
-    char*             _out,
-    size_t            _size
+    struct dj_desc* _session,
+    const char*     _said,
+    char*           _out,
+    size_t          _size
 )
 {
     struct dj_desc_report   report;
@@ -399,8 +399,8 @@ struct dj_tests_desc_calc_random
 
 static unsigned
 d_tests_desc_calc_next(
-    struct dj_tests_desc_calc_random*   _r,
-    unsigned                            _n
+    struct dj_tests_desc_calc_random* _r,
+    unsigned                          _n
 )
 {
     _r->state = _r->state * 1103515245u + 12345u;
@@ -416,10 +416,10 @@ then a half or negative.
 */
 static void
 d_tests_desc_calc_tree(
-    struct dj_tests_desc_calc_random*   _r,
-    char*                               _out,
-    size_t                              _size,
-    unsigned                            _depth
+    struct dj_tests_desc_calc_random* _r,
+    char*                             _out,
+    size_t                            _size,
+    unsigned                          _depth
 )
 {
     static const char* const   ops[] = { "+", "-", "*", "/", "%", "^",

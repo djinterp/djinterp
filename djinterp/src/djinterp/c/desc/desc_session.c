@@ -33,33 +33,39 @@
 
 /*
 d_desc_message
-  One of the engine's sentences, in the session's language; "" for one its
-pack does not give.
+  One of the engine's sentences, in the session's language; "" for one its pack
+does not give, past D_DESC_MESSAGES, and with no session.
 */
 const char*
 d_desc_message(
-    const struct dj_desc*   _session,
-    unsigned                _message
+    const struct dj_desc* _session,
+    unsigned              _message
 )
 {
-    const char* text;
-
-    if ( (_session == NULL) || (_session->language->messages == NULL) ||
+    if ( (_session == NULL) ||
+         (_session->language->messages == NULL) ||
          (_message >= D_DESC_MESSAGES) )
     {
         return "";
     }
 
-    text = _session->language->messages[_message];
+    const char* text = _session->language->messages[_message];
 
     return (text != NULL) ? text : "";
 }
 
-/*
-d_internal_desc_quote
-  Writes _text at *_at a whole character at a time while one fits, a byte
-that is not UTF-8 as U+FFFD; returns 0 once one does not fit.
-*/
+/**
+ * @brief Writes _text at *_at a whole character at a time while one fits, a
+ *        byte that is not UTF-8 as U+FFFD.
+ *
+ * @param[out]    _out       the buffer; one byte is kept for the NUL, which is
+ *                           not written here.
+ * @param[in]     _capacity  its size in bytes.
+ * @param[in,out] _at        the bytes written so far.
+ * @param[in]     _text      the text.
+ * @param[in]     _size      its size in bytes.
+ * @return 1 when all of it fit, 0 once a character did not.
+ */
 static int
 d_internal_desc_quote(
     char*       _out,
@@ -78,8 +84,12 @@ d_internal_desc_quote(
 
     while (i < _size)
     {
-        n     = d_desc_char_at(_text, _size, i, &code);
-        piece = ( (n == 1u) && (code == D_DESC_NOT_UTF8) )
+        n     = d_desc_char_at(_text,
+                               _size,
+                               i,
+                               &code);
+        piece = ( (n == 1u) &&
+                  (code == D_DESC_NOT_UTF8) )
                     ? replacement : _text + i;
         m     = (piece == replacement) ? sizeof(replacement) - 1u : n;
 
@@ -88,7 +98,9 @@ d_internal_desc_quote(
             return 0;
         }
 
-        memcpy(_out + *_at, piece, m);
+        memcpy(_out + *_at,
+               piece,
+               m);
         *_at += m;
         i    += n;
     }
@@ -98,25 +110,26 @@ d_internal_desc_quote(
 
 /*
 d_desc_message_fill
-  A sentence with its %s, or its %lu, filled by _word: the pack's text is
-data, so it is filled here rather than given to printf as a format. What does
-not fit is left out a whole character at a time, and a byte of _word that is
-not UTF-8 is written U+FFFD, so the sentence is always UTF-8.
+  A sentence with its %s, or its %lu, filled by _word: the pack's text is data,
+so it is filled here rather than given to printf as a format. What does not fit
+is left out a whole character at a time, and a byte of _word that is not UTF-8
+is written U+FFFD, so the sentence is always UTF-8. A buffer of 0 bytes is not
+written.
 */
 void
 d_desc_message_fill(
-    const struct dj_desc*   _session,
-    unsigned                _message,
-    const char*             _word,
-    size_t                  _word_size,
-    char*                   _out,
-    size_t                  _capacity
+    const struct dj_desc* _session,
+    unsigned              _message,
+    const char*           _word,
+    size_t                _word_size,
+    char*                 _out,
+    size_t                _capacity
 )
 {
-    const char* text = d_desc_message(_session, _message);
+    const char* text = d_desc_message(_session,
+                                      _message);
     size_t      left = strlen(text);
     size_t      at   = 0;
-    size_t      skip;
     int         room = 1;
 
     if (_capacity == 0u)
@@ -124,21 +137,36 @@ d_desc_message_fill(
         return;
     }
 
-    while ( (left != 0u) && room )
+    while ( (left != 0u) &&
+            room )
     {
-        skip = (strncmp(text, "%s", 2) == 0) ? 2u
-             : (strncmp(text, "%lu", 3) == 0) ? 3u : 0u;
+        size_t skip = (strncmp(text,
+                               "%s",
+                               2) == 0) ? 2u
+                    : (strncmp(text,
+                               "%lu",
+                               3) == 0) ? 3u : 0u;
 
         if (skip != 0u)
         {
             room = (_word == NULL) ||
-                   d_internal_desc_quote(_out, _capacity, &at, _word,
+                   d_internal_desc_quote(_out,
+                                         _capacity,
+                                         &at,
+                                         _word,
                                          _word_size);
         }
         else
         {
-            skip = d_desc_char_at(text, left, 0, NULL);
-            room = d_internal_desc_quote(_out, _capacity, &at, text, skip);
+            skip = d_desc_char_at(text,
+                                  left,
+                                  0,
+                                  NULL);
+            room = d_internal_desc_quote(_out,
+                                         _capacity,
+                                         &at,
+                                         text,
+                                         skip);
         }
 
         text += skip;
@@ -155,12 +183,14 @@ d_desc_message_fill(
 // 1.  MAKING AND FREEING
 //==============================================================================
 
-/*
-d_internal_desc_budgeted
-  Prepares an arena a reading allocates from: djinterp's, whose regions
-together hold at most D_CFG_DESC_BUDGET bytes (0, no bound); a request
-past them gives NULL, and the reading stops with D_DESC_BUDGET.
-*/
+/**
+ * @brief Prepares an arena a reading allocates from: djinterp's, whose regions
+ *        together hold at most D_CFG_DESC_BUDGET bytes (0, no bound); a request
+ *        past them gives `NULL`, and the reading stops with D_DESC_BUDGET.
+ *
+ * @param[out] _arena  the arena.
+ * @return the arena's status, D_MEM_OK when made.
+ */
 static enum dj_mem_status
 d_internal_desc_budgeted(
     struct dj_arena* _arena
@@ -170,10 +200,19 @@ d_internal_desc_budgeted(
 
     config.max_bytes = (dj_mem_size)D_CFG_DESC_BUDGET;
 
-    return d_arena_init(_arena, &config);
+    return d_arena_init(_arena,
+                        &config);
 }
 
-// a pack's lines joined into one text, each ended by a newline
+/**
+ * @brief A pack's lines joined into one text, each ended by a newline, in an
+ *        arena.
+ *
+ * @param[in,out] _arena  the arena.
+ * @param[in]     _lines  the lines, `NULL` after the last; `NULL` is none.
+ * @param[out]    _size   the text's size in bytes.
+ * @return the text, or `NULL` for no lines or a spent arena.
+ */
 static const char*
 d_internal_desc_join(
     struct dj_arena*   _arena,
@@ -181,33 +220,33 @@ d_internal_desc_join(
     size_t*            _size
 )
 {
-    char*  text;
     size_t total = 0;
     size_t at    = 0;
-    size_t n;
-    size_t i;
 
     if (_lines == NULL)
     {
         return NULL;
     }
 
-    for (i = 0; _lines[i] != NULL; ++i)
+    for (size_t i = 0; _lines[i] != NULL; ++i)
     {
         total += strlen(_lines[i]) + 1u;
     }
 
-    text = (char*)d_desc_arena_get(_arena, total + 1u);
+    char* text = (char*)d_desc_arena_get(_arena,
+                                         total + 1u);
 
     if (text == NULL)
     {
         return NULL;
     }
 
-    for (i = 0; _lines[i] != NULL; ++i)
+    for (size_t i = 0; _lines[i] != NULL; ++i)
     {
-        n = strlen(_lines[i]);
-        memcpy(text + at, _lines[i], n);
+        const size_t n = strlen(_lines[i]);
+        memcpy(text + at,
+               _lines[i],
+               n);
         at += n;
         text[at++] = '\n';
     }
@@ -218,23 +257,32 @@ d_internal_desc_join(
     return text;
 }
 
+/*
+d_desc_new
+  A language with no layout is refused: the engine reads no features without
+one. The session's names, its keep, its two budgeted scratches, its own lexicon
+and its core's, the knobs' ties and the GLR reader; symbol 0 the empty name, S
+and Q its first two categories; then the language's core lexicon and grammar
+loaded. Anything that fails frees what was made: `NULL`.
+*/
 struct dj_desc*
 d_desc_new(
     const struct dj_desc_language* _language
 )
 {
-    struct dj_desc*   session;
-    const char*       text;
-    size_t            size;
-    char              why[256];
+    struct dj_desc*   session = NULL;
+    size_t            size = 0u;
+    char              why[256] = { 0 };
 
     // a pack says where its features sit; the engine reads none without
-    if ( (_language == NULL) || (_language->layout == NULL) )
+    if ( (_language == NULL) ||
+         (_language->layout == NULL) )
     {
         return NULL;
     }
 
-    session = (struct dj_desc*)calloc(1, sizeof(*session));
+    session = (struct dj_desc*)calloc(1,
+                                      sizeof(*session));
 
     if (session == NULL)
     {
@@ -244,17 +292,21 @@ d_desc_new(
     session->language = _language;
     session->names    = d_text_intern_new();
     session->scratch  = &session->reading;
-    (void)d_arena_init(&session->keep, NULL);
+    (void)d_arena_init(&session->keep,
+                       NULL);
     (void)d_internal_desc_budgeted(&session->reading);
     (void)d_internal_desc_budgeted(&session->trial);
-    session->own  = d_desc_lexicon_new(_language, "own");
-    session->core = d_desc_lexicon_new(_language, "core");
+    session->own  = d_desc_lexicon_new(_language,
+                                       "own");
+    session->core = d_desc_lexicon_new(_language,
+                                       "core");
     // the knobs' ties; a chain the build names wrongly is near alone
     (void)d_desc_ties_default(&session->ties);
     session->reader    = (uint8_t)D_DESC_READER_GLR;
     session->read_with = session->reader;
 
-    if ( (session->names == NULL) || (session->own == NULL) ||
+    if ( (session->names == NULL) ||
+         (session->own == NULL) ||
          (session->core == NULL) )
     {
         d_desc_free(session);
@@ -263,16 +315,27 @@ d_desc_new(
     }
 
     // symbol 0 is the empty name, so no real name is 0
-    (void)d_desc_symbol(session, "", 0);
-    (void)d_desc_grammar_category(session, "S", 1);
-    (void)d_desc_grammar_category(session, "Q", 1);
+    (void)d_desc_symbol(session,
+                        "",
+                        0);
+    (void)d_desc_grammar_category(session,
+                                  "S",
+                                  1);
+    (void)d_desc_grammar_category(session,
+                                  "Q",
+                                  1);
     session->grammar.sentence = 0;
     session->grammar.question = 1;
 
-    text = d_internal_desc_join(&session->keep, _language->lexicon, &size);
+    const char* text = d_internal_desc_join(&session->keep,
+                                            _language->lexicon,
+                                            &size);
 
     if ( (text == NULL) ||
-         (d_desc_lexicon_load(session->core, text, size, why,
+         (d_desc_lexicon_load(session->core,
+                              text,
+                              size,
+                              why,
                               sizeof(why)) != 0) )
     {
         d_desc_free(session);
@@ -284,10 +347,16 @@ d_desc_new(
     session->layers[1]   = session->core;
     session->layer_count = 2;
 
-    text = d_internal_desc_join(&session->keep, _language->grammar, &size);
+    text = d_internal_desc_join(&session->keep,
+                                _language->grammar,
+                                &size);
 
     if ( (text == NULL) ||
-         (d_desc_grammar_scoped(session, text, size, NULL, why,
+         (d_desc_grammar_scoped(session,
+                                text,
+                                size,
+                                NULL,
+                                why,
                                 sizeof(why)) != 0) )
     {
         d_desc_free(session);
@@ -301,6 +370,12 @@ d_desc_new(
     return session;
 }
 
+/*
+d_desc_free
+  Its packs, its parsers and its sum's signature, the program's grammar texts,
+its lexicons and grammar, its arenas and names, then the session. `NULL` is left
+alone.
+*/
 void
 d_desc_free(
     struct dj_desc* _session
@@ -341,6 +416,10 @@ d_desc_free(
     return;
 }
 
+/*
+d_desc_language
+  The session's language; `NULL` with no session.
+*/
 const struct dj_desc_language*
 d_desc_language(
     const struct dj_desc* _session
@@ -354,32 +433,33 @@ d_desc_language(
 // 2.  WORDS
 //==============================================================================
 
-/*
-d_internal_desc_layers
-  The lexicons a session reads through, in order: its own words; those it
-uses (d_desc_use), each above those used before it; its packs', by name; and
-its language's core. An entry of a higher layer hides one of a lower with
-its lemma and category, but a pack's hides none and none hides a pack's:
-each pack's sense is its domain's (L21 A, d_desc_spot).
-*/
+/**
+ * @brief The lexicons a session reads through, in order: its own words; those
+ *        it uses (d_desc_use), each above those used before it; its packs', by
+ *        name; and its language's core. An entry of a higher layer hides one of
+ *        a lower with its lemma and category, but a pack's hides none and none
+ *        hides a pack's: each pack's sense is its domain's (L21 A,
+ *        d_desc_spot).
+ *
+ * @param[in,out] _session  the session: its layers and where its packs' begin.
+ */
 static void
 d_internal_desc_layers(
     struct dj_desc* _session
 )
 {
     size_t n = 0;
-    size_t i;
 
     _session->layers[n++] = _session->own;
 
-    for (i = _session->use_count; i > 0u; --i)
+    for (size_t i = _session->use_count; i > 0u; --i)
     {
         _session->layers[n++] = _session->uses[i - 1u];
     }
 
     _session->pack_layer = n;
 
-    for (i = 0; i < _session->pack_count; ++i)
+    for (size_t i = 0; i < _session->pack_count; ++i)
     {
         _session->layers[n++] = d_desc_pack_lexicon(_session->packs[i]);
     }
@@ -390,12 +470,13 @@ d_internal_desc_layers(
     return;
 }
 
-/*
-d_internal_desc_reset
-  The session's grammar emptied for composing again: its constructions,
-elements, expect lines, categories and open categories gone, S and Q its
-first two categories again, as a new session's are.
-*/
+/**
+ * @brief The session's grammar emptied for composing again: its constructions,
+ *        elements, expect lines, categories and open categories gone, S and Q
+ *        its first two categories again, as a new session's are.
+ *
+ * @param[in,out] _session  the session.
+ */
 static void
 d_internal_desc_reset(
     struct dj_desc* _session
@@ -411,52 +492,81 @@ d_internal_desc_reset(
     g->texts             = 0;
     g->left              = 0;
     g->open              = 0;
-    (void)d_desc_grammar_category(_session, "S", 1);
-    (void)d_desc_grammar_category(_session, "Q", 1);
+    (void)d_desc_grammar_category(_session,
+                                  "S",
+                                  1);
+    (void)d_desc_grammar_category(_session,
+                                  "Q",
+                                  1);
 
     return;
 }
 
+/*
+d_desc_compose
+  The grammar emptied (d_internal_desc_reset) and its digest forgotten, then the
+core's text, the program's texts, and each pack's, by name, in its own scope:
+the categories the core's and the program's grammars made, and its own. The
+layers follow its packs. It answers the first text's bad line, or 0.
+*/
 int
 d_desc_compose(
-    struct dj_desc*   _session,
-    char*             _why,
-    size_t            _why_capacity
+    struct dj_desc* _session,
+    char*           _why,
+    size_t          _why_capacity
 )
 {
-    struct dj_desc_scope   scope;
-    const char*            text;
-    size_t                 size;
-    size_t                 base;
-    size_t                 i;
-    int                    line;
+    struct dj_desc_scope   scope = { 0 };
+    size_t                 size = 0u;
 
     d_internal_desc_reset(_session);
     _session->digest = 0;
-    line = d_desc_grammar_scoped(_session, _session->core_text,
-                                 _session->core_size, NULL, _why,
-                                 _why_capacity);
+    int line = d_desc_grammar_scoped(_session,
+                                     _session->core_text,
+                                     _session->core_size,
+                                     NULL,
+                                     _why,
+                                     _why_capacity);
 
-    for (i = 0; (line == 0) && (i < _session->text_count); ++i)
+    for (size_t i = 0;
+         (line == 0) &&
+         (i < _session->text_count);
+         ++i)
     {
-        line = d_desc_grammar_scoped(_session, _session->texts[i].text,
-                                     _session->texts[i].size, NULL, _why,
+        line = d_desc_grammar_scoped(_session,
+                                     _session->texts[i].text,
+                                     _session->texts[i].size,
+                                     NULL,
+                                     _why,
                                      _why_capacity);
     }
 
     // each pack's, by name, in its own scope: the categories the core's and
     // the program's grammars made, and its own
-    base = _session->grammar.category_count;
+    const size_t base = _session->grammar.category_count;
 
-    for (i = 0; (line == 0) && (i < _session->pack_count); ++i)
+    for (size_t i = 0;
+         (line == 0) &&
+         (i < _session->pack_count);
+         ++i)
     {
-        text = d_desc_pack_grammar(_session->packs[i], &size);
-        line = d_desc_pack_scope(_session, _session->packs[i], base, &scope,
-                                 _why, _why_capacity);
+        const char* text = d_desc_pack_grammar(_session->packs[i],
+                                               &size);
+        line = d_desc_pack_scope(_session,
+                                 _session->packs[i],
+                                 base,
+                                 &scope,
+                                 _why,
+                                 _why_capacity);
 
-        if ( (line == 0) && (text != NULL) )
+        if ( (line == 0) &&
+             (text != NULL) )
         {
-            line = d_desc_grammar_scoped(_session, text, size, &scope, _why,
+            line = d_desc_grammar_scoped(_session,
+                                         text,
+                                         size,
+                                         &scope,
+                                         _why,
                                          _why_capacity);
         }
     }
@@ -466,15 +576,20 @@ d_desc_compose(
     return line;
 }
 
+/*
+d_desc_use
+  A lexicon of the session's language, used once - a module made twice uses its
+lexicon once - below the session's own words and above every layer used before.
+Past D_CFG_DESC_LEXICONS layers: D_DESC_BAD_ARGUMENT.
+*/
 int
 d_desc_use(
-    struct dj_desc*                 _session,
-    const struct dj_desc_lexicon*   _lexicon
+    struct dj_desc*               _session,
+    const struct dj_desc_lexicon* _lexicon
 )
 {
-    size_t i;
-
-    if ( (_session == NULL) || (_lexicon == NULL) ||
+    if ( (_session == NULL) ||
+         (_lexicon == NULL) ||
          (_lexicon->language != _session->language) ||
          (_session->layer_count >= D_CFG_DESC_LEXICONS) )
     {
@@ -482,7 +597,7 @@ d_desc_use(
     }
 
     // used once: a module made twice uses its lexicon once
-    for (i = 0; i < _session->use_count; ++i)
+    for (size_t i = 0; i < _session->use_count; ++i)
     {
         if (_session->uses[i] == _lexicon)
         {
@@ -497,20 +612,25 @@ d_desc_use(
     return D_DESC_OK;
 }
 
+/*
+d_desc_unuse
+  The lexicon taken out of those used, the rest kept in order; one not used:
+D_DESC_BAD_ARGUMENT.
+*/
 int
 d_desc_unuse(
-    struct dj_desc*                 _session,
-    const struct dj_desc_lexicon*   _lexicon
+    struct dj_desc*               _session,
+    const struct dj_desc_lexicon* _lexicon
 )
 {
-    size_t i;
-    size_t k;
-
-    for (i = 0; (_session != NULL) && (i < _session->use_count); ++i)
+    for (size_t i = 0;
+         (_session != NULL) &&
+         (i < _session->use_count);
+         ++i)
     {
         if (_session->uses[i] == _lexicon)
         {
-            for (k = i + 1u; k < _session->use_count; ++k)
+            for (size_t k = i + 1u; k < _session->use_count; ++k)
             {
                 _session->uses[k - 1u] = _session->uses[k];
             }
@@ -525,6 +645,11 @@ d_desc_unuse(
     return D_DESC_BAD_ARGUMENT;
 }
 
+/*
+d_desc_words
+  The session's own lexicon, which a program adds words to; `NULL` with no
+session.
+*/
 struct dj_desc_lexicon*
 d_desc_words(
     struct dj_desc* _session
@@ -533,33 +658,38 @@ d_desc_words(
     return (_session != NULL) ? _session->own : NULL;
 }
 
-/*
-d_internal_desc_add_text
-  A grammar the program gives, kept to compose again and added where it goes:
-after the core's and the program's before it, before any pack's, so with
-packs held the session's grammar is composed again around it. _text is kept
-as given, a copy the session frees; _lines, if not NULL, names it. 0, the
-first bad line's number with why (the text then not kept), or -1 with no
-memory.
-*/
+/**
+ * @brief A grammar the program gives, kept to compose again and added where it
+ *        goes: after the core's and the program's before it, before any pack's,
+ *        so with packs held the session's grammar is composed again around it.
+ *
+ * @param[in,out] _session       the session.
+ * @param[in]     _lines         the lines that made it, or `NULL`; they name
+ *                               it, so the same lines are added once.
+ * @param[in,out] _text          the text, a copy the session frees from now on,
+ *                               also when it is refused.
+ * @param[in]     _size          its size in bytes.
+ * @param[out]    _why           why a line is refused.
+ * @param[in]     _why_capacity  _why's size in bytes.
+ * @return 0, the first bad line's number with why (the text then not kept), or
+ *         -1 with no memory.
+ */
 static int
 d_internal_desc_add_text(
-    struct dj_desc*      _session,
-    const char* const*   _lines,
-    char*                _text,
-    size_t               _size,
-    char*                _why,
-    size_t               _why_capacity
+    struct dj_desc*    _session,
+    const char* const* _lines,
+    char*              _text,
+    size_t             _size,
+    char*              _why,
+    size_t             _why_capacity
 )
 {
-    struct dj_desc_text*   grown;
-    size_t                 capacity;
-    int                    line;
+    struct dj_desc_text*   grown = NULL;
 
     if (_session->text_count == _session->text_capacity)
     {
-        capacity = (_session->text_capacity == 0u)
-                       ? 4u : _session->text_capacity * 2u;
+        const size_t capacity = (_session->text_capacity == 0u)
+                                    ? 4u : _session->text_capacity * 2u;
         grown    = (struct dj_desc_text*)realloc(_session->texts,
                                                  sizeof(*grown) * capacity);
 
@@ -581,10 +711,16 @@ d_internal_desc_add_text(
     _session->digest = 0;
 
     // no pack held: the end of the grammar is where it goes
-    line = (_session->pack_count == 0u)
-               ? d_desc_grammar_scoped(_session, _text, _size, NULL, _why,
-                                       _why_capacity)
-               : d_desc_compose(_session, _why, _why_capacity);
+    const int line = (_session->pack_count == 0u)
+                         ? d_desc_grammar_scoped(_session,
+                                                 _text,
+                                                 _size,
+                                                 NULL,
+                                                 _why,
+                                                 _why_capacity)
+                         : d_desc_compose(_session,
+                                          _why,
+                                          _why_capacity);
 
     if (line != 0)
     {
@@ -592,43 +728,60 @@ d_internal_desc_add_text(
 
         if (_session->pack_count != 0u)
         {
-            (void)d_desc_compose(_session, NULL, 0u);
+            (void)d_desc_compose(_session,
+                                 NULL,
+                                 0u);
         }
     }
 
     return line;
 }
 
+/*
+d_desc_grammar
+  The text copied, and added by d_internal_desc_add_text.
+*/
 int
 d_desc_grammar(
-    struct dj_desc*   _session,
-    const char*       _text,
-    size_t            _size,
-    char*             _why,
-    size_t            _why_capacity
+    struct dj_desc* _session,
+    const char*     _text,
+    size_t          _size,
+    char*           _why,
+    size_t          _why_capacity
 )
 {
-    char* copy;
-
-    if ( (_session == NULL) || (_text == NULL) )
+    if ( (_session == NULL) ||
+         (_text == NULL) )
     {
         return -1;
     }
 
-    copy = (char*)malloc(_size + 1u);
+    char* copy = (char*)malloc(_size + 1u);
 
     if (copy == NULL)
     {
         return -1;
     }
 
-    memcpy(copy, _text, _size);
+    memcpy(copy,
+           _text,
+           _size);
     copy[_size] = '\0';
 
-    return d_internal_desc_add_text(_session, NULL, copy, _size, _why,
+    return d_internal_desc_add_text(_session,
+                                    NULL,
+                                    copy,
+                                    _size,
+                                    _why,
                                     _why_capacity);
 }
 
+/*
+d_desc_grammar_lines
+  The lines joined and added by d_internal_desc_add_text; the same lines again -
+a module made twice - are added once. Past D_CFG_DESC_LEXICONS texts, or with no
+memory: -1.
+*/
 int
 d_desc_grammar_lines(
     struct dj_desc*    _session,
@@ -637,17 +790,16 @@ d_desc_grammar_lines(
     size_t             _why_capacity
 )
 {
-    char*  text;
     size_t size = 0;
-    size_t i;
 
-    if ( (_session == NULL) || (_lines == NULL) )
+    if ( (_session == NULL) ||
+         (_lines == NULL) )
     {
         return -1;
     }
 
     // the same lines once: a module made twice adds its grammar once
-    for (i = 0; i < _session->text_count; ++i)
+    for (size_t i = 0; i < _session->text_count; ++i)
     {
         if (_session->texts[i].lines == _lines)
         {
@@ -660,30 +812,44 @@ d_desc_grammar_lines(
         return -1;
     }
 
-    text = d_desc_join_lines(_lines, &size);
+    char* text = d_desc_join_lines(_lines,
+                                   &size);
 
     if (text == NULL)
     {
         return -1;
     }
 
-    return d_internal_desc_add_text(_session, _lines, text, size, _why,
+    return d_internal_desc_add_text(_session,
+                                    _lines,
+                                    text,
+                                    size,
+                                    _why,
                                     _why_capacity);
 }
 
+/*
+d_desc_known
+  Whether any of the session's layers has the word, as a form of any entry.
+*/
 int
 d_desc_known(
-    const struct dj_desc*   _session,
-    const char*             _text,
-    size_t                  _size
+    const struct dj_desc* _session,
+    const char*           _text,
+    size_t                _size
 )
 {
-    struct dj_desc_analysis   some[1];
-    size_t                    l;
+    struct dj_desc_analysis   some[1] = { 0 };
 
-    for (l = 0; (_session != NULL) && (l < _session->layer_count); ++l)
+    for (size_t l = 0;
+         (_session != NULL) &&
+         (l < _session->layer_count);
+         ++l)
     {
-        if (d_desc_lexicon_analyse(_session->layers[l], _text, _size, some,
+        if (d_desc_lexicon_analyse(_session->layers[l],
+                                   _text,
+                                   _size,
+                                   some,
                                    1) != 0u)
         {
             return 1;
@@ -695,24 +861,25 @@ d_desc_known(
 
 /*
 d_desc_find_word
-  The entry a word names in a category, through the layers in order: by
-lemma first, then by sense, so a writer finds "keeper" from its sense.
+  The entry a word names in a category, through the layers in order: by lemma
+first, then by sense, so a writer finds "keeper" from its sense. The layer it is
+in is put in *_lexicon; `NULL` for none.
 */
 const struct dj_desc_entry*
 d_desc_find_word(
-    const struct dj_desc*            _session,
-    const char*                      _word,
-    unsigned                         _category,
-    const struct dj_desc_lexicon**   _lexicon
+    const struct dj_desc*          _session,
+    const char*                    _word,
+    unsigned                       _category,
+    const struct dj_desc_lexicon** _lexicon
 )
 {
-    const struct dj_desc_entry*   entry;
-    size_t                        l;
-    size_t                        i;
+    const struct dj_desc_entry*   entry = NULL;
 
-    for (l = 0; l < _session->layer_count; ++l)
+    for (size_t l = 0; l < _session->layer_count; ++l)
     {
-        entry = d_desc_lexicon_find(_session->layers[l], _word, _category);
+        entry = d_desc_lexicon_find(_session->layers[l],
+                                    _word,
+                                    _category);
 
         if (entry != NULL)
         {
@@ -722,14 +889,19 @@ d_desc_find_word(
         }
     }
 
-    for (l = 0; l < _session->layer_count; ++l)
+    for (size_t l = 0; l < _session->layer_count; ++l)
     {
-        for (i = 0; (entry = d_desc_lexicon_entry(_session->layers[l], i))
-                    != NULL; ++i)
+        for (size_t i = 0;
+             (entry = d_desc_lexicon_entry(_session->layers[l],
+                                           i))
+             != NULL;
+             ++i)
         {
-            if ( ((_category == 0u) || (entry->category == _category)) &&
+            if ( ((_category == 0u) ||
+                  (entry->category == _category)) &&
                  (entry->sense != NULL) &&
-                 (strcmp(entry->sense, _word) == 0) )
+                 (strcmp(entry->sense,
+                         _word) == 0) )
             {
                 *_lexicon = _session->layers[l];
 
@@ -746,13 +918,21 @@ d_desc_find_word(
 // 3.  READING
 //==============================================================================
 
+/**
+ * @brief The constructions a reading's trace used, and the options each used,
+ *        kept as what it saw; each construction once, D_DESC_EVIDENCE_USED at
+ *        most.
+ *
+ * @param[in]     _trace  the trace, or `NULL`.
+ * @param[in,out] _seen   what the reading saw.
+ */
 static void
 d_internal_desc_evidence(
-    const struct dj_desc_trace*   _trace,
-    struct dj_desc_evidence*      _seen
+    const struct dj_desc_trace* _trace,
+    struct dj_desc_evidence*    _seen
 )
 {
-    size_t i;
+    size_t i = 0u;
 
     if (_trace == NULL)
     {
@@ -769,7 +949,8 @@ d_internal_desc_evidence(
             }
         }
 
-        if ( (i == _seen->used) && (_seen->used < D_DESC_EVIDENCE_USED) )
+        if ( (i == _seen->used) &&
+             (_seen->used < D_DESC_EVIDENCE_USED) )
         {
             _seen->names[_seen->used]   = _trace->name;
             _seen->choices[_seen->used] = _trace->choices;
@@ -779,42 +960,50 @@ d_internal_desc_evidence(
 
     for (i = 0; i < _trace->count; ++i)
     {
-        d_internal_desc_evidence(_trace->kids[i], _seen);
+        d_internal_desc_evidence(_trace->kids[i],
+                                 _seen);
     }
 
     return;
 }
 
-// what reading expected where it stopped, after _out's text: each word
-// quoted as the pack quotes one, each slot by its pack's name ("a noun"), the
-// last after the pack's "or" and its serial comma
+/**
+ * @brief What reading expected where it stopped, after _out's text: each word
+ *        quoted as the pack quotes one, each slot by its pack's name ("a
+ *        noun"), the last after the pack's "or" and its serial comma.
+ *
+ * @param[in]     _session   the session.
+ * @param[in]     _chart     the chart, with what was expected where it stopped.
+ * @param[in,out] _out       the message so far, terminated.
+ * @param[in]     _capacity  its size in bytes.
+ */
 static void
 d_internal_desc_expected(
-    const struct dj_desc*         _session,
-    const struct dj_desc_chart*   _chart,
-    char*                         _out,
-    size_t                        _capacity
+    const struct dj_desc*       _session,
+    const struct dj_desc_chart* _chart,
+    char*                       _out,
+    size_t                      _capacity
 )
 {
     size_t      at = strlen(_out);
-    size_t      i;
-    const char* what;
-    const char* before;
-    char        quoted[D_DESC_REPORT_TEXT];
-    char        serial[64];
-    size_t      order[D_DESC_EXPECTED];
-    size_t      n;
-    size_t      k;
-    unsigned    pass;
+    const char* before = NULL;
+    char        quoted[D_DESC_REPORT_TEXT] = { 0 };
+    char        serial[64] = { 0 };
+    size_t      order[D_DESC_EXPECTED] = { 0 };
+    size_t      n = 0u;
+    unsigned    pass = 0u;
 
     // the last two, with the pack's serial comma when there are three
-    (void)snprintf(serial, sizeof(serial), ",%s",
-                   d_desc_message(_session, D_DESC_MESSAGE_OR));
+    (void)snprintf(serial,
+                   sizeof(serial),
+                   ",%s",
+                   d_desc_message(_session,
+                                  D_DESC_MESSAGE_OR));
 
     // the names first, then the words
     for (n = 0, pass = 0; pass < 2; ++pass)
     {
-        for (k = 0; k < _chart->expected_count; ++k)
+        for (size_t k = 0; k < _chart->expected_count; ++k)
         {
             if (_chart->expected_word[k] == pass)
             {
@@ -823,9 +1012,13 @@ d_internal_desc_expected(
         }
     }
 
-    for (i = 0; (i < n) && (at + 1u < _capacity); ++i)
+    for (size_t i = 0;
+         (i < n) &&
+         (at + 1u < _capacity);
+         ++i)
     {
-        what   = d_desc_symbol_text(_session, _chart->expected[order[i]]);
+        const char* what = d_desc_symbol_text(_session,
+                                              _chart->expected[order[i]]);
         before = (i == 0u) ? ""
                  : (i + 1u == n)
                        ? ( ( (i >= 2u) &&
@@ -837,12 +1030,19 @@ d_internal_desc_expected(
 
         if (_chart->expected_word[order[i]])
         {
-            d_desc_message_fill(_session, D_DESC_MESSAGE_WORD, what,
-                                strlen(what), quoted, sizeof(quoted));
+            d_desc_message_fill(_session,
+                                D_DESC_MESSAGE_WORD,
+                                what,
+                                strlen(what),
+                                quoted,
+                                sizeof(quoted));
             what = quoted;
         }
 
-        at += (size_t)snprintf(_out + at, _capacity - at, "%s%s", before,
+        at += (size_t)snprintf(_out + at,
+                               _capacity - at,
+                               "%s%s",
+                               before,
                                what);
     }
 
@@ -854,31 +1054,37 @@ d_internal_desc_expected(
     return;
 }
 
-/*
-d_internal_desc_first_unknown
-  The first of the tokens before _upto that is a word no lexicon has, that is
-no number word of the language and no word a construction says itself; _upto
-for none.
-*/
+/**
+ * @brief The first of the tokens before _upto that is a word no lexicon has,
+ *        that is no number word of the language and no word a construction says
+ *        itself.
+ *
+ * @param[in,out] _session  the session.
+ * @param[in,out] _chart    the chart, whose spots are read.
+ * @param[in]     _tokens   the tokens.
+ * @param[in]     _upto     the token to stop before.
+ * @return its index, or _upto for none.
+ */
 static size_t
 d_internal_desc_first_unknown(
-    struct dj_desc*               _session,
-    struct dj_desc_chart*         _chart,
-    const struct dj_desc_token*   _tokens,
-    size_t                        _upto
+    struct dj_desc*             _session,
+    struct dj_desc_chart*       _chart,
+    const struct dj_desc_token* _tokens,
+    size_t                      _upto
 )
 {
     const struct dj_desc_grammar*   g = &_session->grammar;
-    const char*                     word;
-    struct dj_desc_number           value;
-    size_t                          size;
-    size_t                          i;
-    size_t                          k;
+    const char*                     word = NULL;
+    struct dj_desc_number           value = { 0 };
+    size_t                          size = 0u;
+    size_t                          k = 0u;
 
-    for (i = 0; i < _upto; ++i)
+    for (size_t i = 0; i < _upto; ++i)
     {
         if ( (_tokens[i].kind != D_DESC_TOKEN_WORD) ||
-             d_desc_spot(_session, _chart, i)->known )
+             d_desc_spot(_session,
+                         _chart,
+                         i)->known )
         {
             continue;
         }
@@ -887,8 +1093,11 @@ d_internal_desc_first_unknown(
         size = _tokens[i].length;
 
         if ( (_session->language->number_read != NULL) &&
-             (_session->language->number_read(_session->language, &word,
-                                               &size, 1u, &value) != 0u) )
+             (_session->language->number_read(_session->language,
+                                              &word,
+                                              &size,
+                                              1u,
+                                              &value) != 0u) )
         {
             continue;
         }
@@ -911,75 +1120,98 @@ d_internal_desc_first_unknown(
     return _upto;
 }
 
-/*
-d_internal_desc_unread
-  What is said when nothing read the tokens: of where reading stopped, in the
-chart that read furthest, and what was wanted there. Returns
-D_DESC_NO_READING.
-*/
+/**
+ * @brief What is said when nothing read the tokens: of where reading stopped,
+ *        in the chart that read furthest, and what was wanted there.
+ *
+ * @note A word no lexicon has before reading stopped is the likelier fault, and
+ *       is said first ("impne 5", impne a new noun).
+ *
+ * @param[in,out] _session   the session.
+ * @param[in]     _farthest  the chart that read furthest.
+ * @param[in]     _tokens    the tokens.
+ * @param[in]     _count     how many.
+ * @param[in,out] _report    the report: its message and where reading stopped.
+ * @return D_DESC_NO_READING.
+ */
 static int
 d_internal_desc_unread(
-    struct dj_desc*               _session,
-    const struct dj_desc_chart*   _farthest,
-    const struct dj_desc_token*   _tokens,
-    size_t                        _count,
-    struct dj_desc_report*        _report
+    struct dj_desc*             _session,
+    const struct dj_desc_chart* _farthest,
+    const struct dj_desc_token* _tokens,
+    size_t                      _count,
+    struct dj_desc_report*      _report
 )
 {
     struct dj_desc_chart  chart = *_farthest;
-    size_t                at;
-    size_t                unknown;
-    size_t                upto;
+    size_t                at = 0u;
 
     // where reading stopped, and what was wanted there
-    upto    = (chart.far < _count) ? chart.far + 1u : _count;
-    unknown = d_internal_desc_first_unknown(_session, &chart, _tokens,
-                                            upto);
+    const size_t upto = (chart.far < _count) ? chart.far + 1u : _count;
+    const size_t unknown = d_internal_desc_first_unknown(_session,
+                                                         &chart,
+                                                         _tokens,
+                                                         upto);
 
     // a word no lexicon has, read only as a new one, before reading
     // stopped: the likelier fault ("impne 5", impne a new noun)
     if (unknown < upto)
     {
-        d_desc_message_fill(_session, D_DESC_MESSAGE_UNKNOWN_WORD,
+        d_desc_message_fill(_session,
+                            D_DESC_MESSAGE_UNKNOWN_WORD,
                             _tokens[unknown].text,
-                            _tokens[unknown].length, _report->message,
+                            _tokens[unknown].length,
+                            _report->message,
                             sizeof(_report->message));
     }
     else if (chart.far < _count)
     {
-        const struct dj_desc_spot* spot = d_desc_spot(_session, &chart,
+        const struct dj_desc_spot* spot = d_desc_spot(_session,
+                                                      &chart,
                                                       chart.far);
 
-        d_desc_message_fill(
-            _session, ( !spot->known &&
-                        (_tokens[chart.far].kind == D_DESC_TOKEN_WORD) )
-                          ? D_DESC_MESSAGE_UNKNOWN_WORD
-                          : D_DESC_MESSAGE_STOPPED,
-            _tokens[chart.far].text, _tokens[chart.far].length,
-            _report->message, sizeof(_report->message));
+        d_desc_message_fill(_session,
+                            ( !spot->known &&
+                              (_tokens[chart.far].kind == D_DESC_TOKEN_WORD) )
+                                ? D_DESC_MESSAGE_UNKNOWN_WORD
+                                : D_DESC_MESSAGE_STOPPED,
+                            _tokens[chart.far].text,
+                            _tokens[chart.far].length,
+                            _report->message,
+                            sizeof(_report->message));
     }
     else
     {
-        d_desc_message_fill(_session, D_DESC_MESSAGE_ENDED, NULL, 0,
-                            _report->message, sizeof(_report->message));
+        d_desc_message_fill(_session,
+                            D_DESC_MESSAGE_ENDED,
+                            NULL,
+                            0,
+                            _report->message,
+                            sizeof(_report->message));
     }
 
     if ( (_report->message[strlen(_report->message) - 1u] != '.') &&
          (chart.expected_count != 0u) )
     {
         at = strlen(_report->message);
-        snprintf(_report->message + at, sizeof(_report->message) - at,
-                 "%s", d_desc_message(_session,
-                                      D_DESC_MESSAGE_EXPECTED));
-        d_internal_desc_expected(_session, &chart, _report->message,
+        snprintf(_report->message + at,
+                 sizeof(_report->message) - at,
+                 "%s",
+                 d_desc_message(_session,
+                                D_DESC_MESSAGE_EXPECTED));
+        d_internal_desc_expected(_session,
+                                 &chart,
+                                 _report->message,
                                  sizeof(_report->message));
     }
 
     at = strlen(_report->message);
 
-    if ( (at != 0u) && (_report->message[at - 1u] != '.') )
+    if ( (at != 0u) &&
+         (_report->message[at - 1u] != '.') )
     {
-        snprintf(_report->message + at, sizeof(_report->message) - at,
+        snprintf(_report->message + at,
+                 sizeof(_report->message) - at,
                  ".");
     }
 
@@ -989,35 +1221,38 @@ d_internal_desc_unread(
     return D_DESC_NO_READING;
 }
 
-/*
-d_internal_desc_keep
-  Keeps the readings found, best first: by cost - the penalty and the filler
-words left out, each 1 (DS6 A) - then as found. A meaning read twice, by two
-ways to the same term ("name" a noun and a verb, {=name} either), is one
-reading, at the better cost of the two. Past D_CFG_DESC_READINGS, one better
-than the last kept takes its place. The result that read each kept reading
-is put in _from, in step.
-*/
+// D_INTERNAL_DESC_COST
+//   macro: a reading's cost: its penalty and the filler words it left out.
 #define D_INTERNAL_DESC_COST(_r) ((unsigned)(_r)->penalty + (_r)->left_out)
 
+/**
+ * @brief Keeps the readings found, best first: by cost - the penalty and the
+ *        filler words left out, each 1 (DS6 A) - then as found. A meaning read
+ *        twice, by two ways to the same term ("name" a noun and a verb, {=name}
+ *        either), is one reading, at the better cost of the two. Past
+ *        D_CFG_DESC_READINGS, one better than the last kept takes its place.
+ *
+ * @param[in,out] _report  the report: its readings and the count found.
+ * @param[in]     _found   the results, a list.
+ * @param[out]    _from    the result that read each kept reading, in step.
+ */
 static void
 d_internal_desc_keep(
-    struct dj_desc_report*          _report,
-    const struct dj_desc_result*    _found,
-    const struct dj_desc_result**   _from
+    struct dj_desc_report*        _report,
+    const struct dj_desc_result*  _found,
+    const struct dj_desc_result** _from
 )
 {
-    const struct dj_desc_result*  r;
-    size_t                        k;
-    size_t                        n;
-    unsigned                      cost;
+    size_t                        k = 0u;
 
-    for (r = _found; r != NULL; r = r->next)
+    for (const struct dj_desc_result* r = _found; r != NULL; r = r->next)
     {
-        cost = (unsigned)r->penalty + r->ignored;
+        const unsigned cost = (unsigned)r->penalty + r->ignored;
 
-        for (k = 0; (k < _report->count) &&
-                    !d_desc_term_equal(_report->readings[k].meaning, r->term);
+        for (k = 0;
+             (k < _report->count) &&
+             !d_desc_term_equal(_report->readings[k].meaning,
+                                r->term);
              ++k)
         {
         }
@@ -1044,7 +1279,8 @@ d_internal_desc_keep(
         // after every reading as good; a full report's last falls off
         for (k = _report->count;
              (k > 0u) &&
-             (D_INTERNAL_DESC_COST(&_report->readings[k - 1u]) > cost); --k)
+             (D_INTERNAL_DESC_COST(&_report->readings[k - 1u]) > cost);
+             --k)
         {
         }
 
@@ -1053,8 +1289,8 @@ d_internal_desc_keep(
             continue;
         }
 
-        n = (_report->count < (size_t)D_CFG_DESC_READINGS)
-                ? _report->count : (size_t)D_CFG_DESC_READINGS - 1u;
+        size_t n = (_report->count < (size_t)D_CFG_DESC_READINGS)
+                       ? _report->count : (size_t)D_CFG_DESC_READINGS - 1u;
 
         for (; n > k; --n)
         {
@@ -1062,7 +1298,9 @@ d_internal_desc_keep(
             _from[n]             = _from[n - 1u];
         }
 
-        memset(&_report->readings[k], 0, sizeof(_report->readings[k]));
+        memset(&_report->readings[k],
+               0,
+               sizeof(_report->readings[k]));
         _report->readings[k].meaning = r->term;
         _report->readings[k].name    = (r->trace != NULL) ? r->trace->name
                                                           : 0u;
@@ -1078,23 +1316,29 @@ d_internal_desc_keep(
     return;
 }
 
-/*
-d_internal_desc_reading_of
-  A kept reading's parts, and how its sentence was written as it reads it,
-from the result that read it, in the session's scratch: 0, or D_DESC_BUDGET
-when the scratch is spent.
-*/
+/**
+ * @brief A kept reading's parts, and how its sentence was written as it reads
+ *        it, from the result that read it, in the session's scratch.
+ *
+ * @param[in,out] _session  the session.
+ * @param[in]     _from     the result.
+ * @param[in]     _mark     the sentence's mark, or 0.
+ * @param[out]    _reading  the reading: its parts and what it saw.
+ * @return 0, or D_DESC_BUDGET when the scratch is spent.
+ */
 static int
 d_internal_desc_reading_of(
-    struct dj_desc*                 _session,
-    const struct dj_desc_result*    _from,
-    uint8_t                         _mark,
-    struct dj_desc_reading*         _reading
+    struct dj_desc*              _session,
+    const struct dj_desc_result* _from,
+    uint8_t                      _mark,
+    struct dj_desc_reading*      _reading
 )
 {
-    struct dj_desc_seen* kept;
+    struct dj_desc_seen* kept = NULL;
 
-    if (d_desc_reading_parts(_session, _from->trace, &_reading->parts,
+    if (d_desc_reading_parts(_session,
+                             _from->trace,
+                             &_reading->parts,
                              &_reading->part_count) != 0)
     {
         return D_DESC_BUDGET;
@@ -1108,41 +1352,53 @@ d_internal_desc_reading_of(
         return D_DESC_BUDGET;
     }
 
-    memset(kept, 0, sizeof(*kept));
+    memset(kept,
+           0,
+           sizeof(*kept));
     kept->evidence.mark     = _mark;
     kept->evidence.serial   = _from->serial;
     kept->evidence.grouping = _from->grouping;
     kept->evidence.values   = _from->values;
     kept->evidence.counts   = _from->counts;
     kept->ignored           = _from->skipped;
-    d_internal_desc_evidence(_from->trace, &kept->evidence);
+    d_internal_desc_evidence(_from->trace,
+                             &kept->evidence);
     _reading->seen = &kept->evidence;
 
     return 0;
 }
 
-/*
-d_internal_desc_chart_tokens
-  The chart reader's readings of tokens, for a session told to read with it,
-as the parser's oracle: as one category, then the other, a question's first;
-when nothing reads them, what is said of where reading stopped (_say 1) is
-of the category that read further, the first on a tie. It reads no grammar
-whose category can begin with itself: D_DESC_BAD_ARGUMENT.
-*/
+/**
+ * @brief The chart reader's readings of tokens, for a session told to read with
+ *        it, as the parser's oracle: as one category, then the other, a
+ *        question's first; when nothing reads them, what is said of where
+ *        reading stopped (_say 1) is of the category that read further, the
+ *        first on a tie.
+ *
+ * @param[in,out] _session  the session.
+ * @param[in]     _tokens   the tokens.
+ * @param[in]     _count    how many.
+ * @param[in]     _order    the two categories, in the order to read them.
+ * @param[in,out] _report   the report: its message when nothing reads.
+ * @param[in]     _say      1 to say why nothing read, else 0.
+ * @param[out]    _found    the results.
+ * @return D_DESC_OK; D_DESC_NO_READING; D_DESC_BUDGET; or D_DESC_BAD_ARGUMENT
+ *         for a grammar whose category can begin with itself, which the chart
+ *         reader does not read.
+ */
 static int
 d_internal_desc_chart_tokens(
-    struct dj_desc*               _session,
-    const struct dj_desc_token*   _tokens,
-    size_t                        _count,
-    const uint32_t*               _order,
-    struct dj_desc_report*        _report,
-    int                           _say,
-    struct dj_desc_result**       _found
+    struct dj_desc*             _session,
+    const struct dj_desc_token* _tokens,
+    size_t                      _count,
+    const uint32_t*             _order,
+    struct dj_desc_report*      _report,
+    int                         _say,
+    struct dj_desc_result**     _found
 )
 {
-    struct dj_desc_chart  chart;
-    struct dj_desc_chart  farthest;
-    int                   round;
+    struct dj_desc_chart  chart = { 0 };
+    struct dj_desc_chart  farthest = { 0 };
 
     _session->read_with = (uint8_t)D_DESC_READER_CHART;
 
@@ -1151,23 +1407,34 @@ d_internal_desc_chart_tokens(
         return D_DESC_BAD_ARGUMENT;
     }
 
-    memset(&farthest, 0, sizeof(farthest));
+    memset(&farthest,
+           0,
+           sizeof(farthest));
 
-    for (round = 0; (round < 2) && (*_found == NULL); ++round)
+    for (int round = 0;
+         (round < 2) &&
+         (*_found == NULL);
+         ++round)
     {
-        if (d_desc_chart_open(_session, &chart, _tokens, _count) != 0)
+        if (d_desc_chart_open(_session,
+                              &chart,
+                              _tokens,
+                              _count) != 0)
         {
             return D_DESC_BUDGET;
         }
 
-        *_found = d_desc_chart_read(_session, &chart, _order[round]);
+        *_found = d_desc_chart_read(_session,
+                                    &chart,
+                                    _order[round]);
 
         if (chart.spent)
         {
             return D_DESC_BUDGET;
         }
 
-        if ( (round == 0) || (chart.far > farthest.far) )
+        if ( (round == 0) ||
+             (chart.far > farthest.far) )
         {
             farthest = chart;
         }
@@ -1178,37 +1445,50 @@ d_internal_desc_chart_tokens(
         return D_DESC_OK;
     }
 
-    return _say ? d_internal_desc_unread(_session, &farthest, _tokens, _count,
+    return _say ? d_internal_desc_unread(_session,
+                                         &farthest,
+                                         _tokens,
+                                         _count,
                                          _report)
                 : D_DESC_NO_READING;
 }
 
-/*
-d_internal_desc_read_tokens
-  Reads tokens as one category, then the other: a question's first. Step 5's
-parser reads both in one parse, every grammar desc loads; when nothing reads
-them, what is said of where reading stopped (_say 1) is from the parse's own
-failure report, its furthest token and what could have come there (DS8 A).
-The chart reader reads only for a session told to read with it, as the
-parser's oracle. Each reading kept has its parts and how it saw the sentence
-written; the report's evidence is the first's until the readings are ranked.
-*/
+/**
+ * @brief Reads tokens as one category, then the other: a question's first. Step
+ *        5's parser reads both in one parse, every grammar desc loads; when
+ *        nothing reads them, what is said of where reading stopped (_say 1) is
+ *        from the parse's own failure report, its furthest token and what could
+ *        have come there (DS8 A). The chart reader reads only for a session
+ *        told to read with it, as the parser's oracle.
+ *
+ * @note Each reading kept has its parts and how it saw the sentence written;
+ *       the report's evidence is the first's until the readings are ranked.
+ *       What the parser made of tokens it could not read goes back to the
+ *       scratch before the message is written.
+ *
+ * @param[in,out] _session  the session.
+ * @param[in]     _tokens   the tokens.
+ * @param[in]     _count    how many.
+ * @param[in,out] _report   the report.
+ * @param[in]     _say      1 to say why nothing read, else 0.
+ * @return D_DESC_OK, D_DESC_NO_READING, D_DESC_BUDGET, or what the reader
+ *         answered.
+ */
 static int
 d_internal_desc_read_tokens(
-    struct dj_desc*               _session,
-    const struct dj_desc_token*   _tokens,
-    size_t                        _count,
-    struct dj_desc_report*        _report,
-    int                           _say
+    struct dj_desc*             _session,
+    const struct dj_desc_token* _tokens,
+    size_t                      _count,
+    struct dj_desc_report*      _report,
+    int                         _say
 )
 {
-    const struct dj_desc_result*  from[D_CFG_DESC_READINGS];
-    struct dj_desc_chart          chart;
-    struct dj_desc_stop           stop;
+    const struct dj_desc_result*  from[D_CFG_DESC_READINGS] = { 0 };
+    struct dj_desc_chart          chart = { 0 };
+    struct dj_desc_stop           stop = { 0 };
     struct dj_desc_result*        found = NULL;
-    uint32_t                      order[2];
-    size_t                        k;
-    int                           status;
+    uint32_t                      order[2] = { 0 };
+    int                           status = 0;
 #if (D_INTERNAL_ARENA_MARKS == 1)
     struct dj_arena_mark          mark = d_arena_mark_get(_session->scratch);
 #endif
@@ -1220,37 +1500,56 @@ d_internal_desc_read_tokens(
 
     if (_session->reader == D_DESC_READER_CHART)
     {
-        status = d_internal_desc_chart_tokens(_session, _tokens, _count, order,
-                                              _report, _say, &found);
+        status = d_internal_desc_chart_tokens(_session,
+                                              _tokens,
+                                              _count,
+                                              order,
+                                              _report,
+                                              _say,
+                                              &found);
     }
     else
     {
         _session->read_with = (uint8_t)D_DESC_READER_GLR;
-        status              = d_desc_glr_read(_session, _tokens, _count,
-                                              order[0], order[1], &found,
+        status              = d_desc_glr_read(_session,
+                                              _tokens,
+                                              _count,
+                                              order[0],
+                                              order[1],
+                                              &found,
                                               &stop);
 
-        if ( (status == D_DESC_NO_READING) && _say )
+        if ( (status == D_DESC_NO_READING) &&
+             _say )
         {
 #if (D_INTERNAL_ARENA_MARKS == 1)
             // what the parser made of tokens it could not read goes back to
             // the scratch, before the message is written
-            (void)d_arena_rewind(_session->scratch, mark);
+            (void)d_arena_rewind(_session->scratch,
+                                 mark);
 #endif
 
-            if (d_desc_chart_open(_session, &chart, _tokens, _count) != 0)
+            if (d_desc_chart_open(_session,
+                                  &chart,
+                                  _tokens,
+                                  _count) != 0)
             {
                 return D_DESC_BUDGET;
             }
 
             chart.far            = stop.far;
             chart.expected_count = stop.expected_count;
-            memcpy(chart.expected, stop.expected,
+            memcpy(chart.expected,
+                   stop.expected,
                    sizeof(stop.expected[0]) * stop.expected_count);
-            memcpy(chart.expected_word, stop.expected_word,
+            memcpy(chart.expected_word,
+                   stop.expected_word,
                    sizeof(stop.expected_word[0]) * stop.expected_count);
 
-            return d_internal_desc_unread(_session, &chart, _tokens, _count,
+            return d_internal_desc_unread(_session,
+                                          &chart,
+                                          _tokens,
+                                          _count,
                                           _report);
         }
     }
@@ -1260,11 +1559,15 @@ d_internal_desc_read_tokens(
         return status;
     }
 
-    d_internal_desc_keep(_report, found, from);
+    d_internal_desc_keep(_report,
+                         found,
+                         from);
 
-    for (k = 0; k < _report->count; ++k)
+    for (size_t k = 0; k < _report->count; ++k)
     {
-        if (d_internal_desc_reading_of(_session, from[k], _report->seen.mark,
+        if (d_internal_desc_reading_of(_session,
+                                       from[k],
+                                       _report->seen.mark,
                                        &_report->readings[k]) != 0)
         {
             return D_DESC_BUDGET;
@@ -1276,42 +1579,65 @@ d_internal_desc_read_tokens(
     return D_DESC_OK;
 }
 
-// the nearest candidates so far: at most two, nearest first
+// dj_internal_desc_near
+//   struct: the nearest candidates so far: at most two, nearest first.
 struct dj_internal_desc_near
 {
-    const char** out;
-    size_t       capacity;
-    size_t       n;
-    unsigned     distance[2];
-    unsigned     most;
+    const char** out;          // the candidates
+    size_t       capacity;     // how many out holds
+    size_t       n;            // how many it holds
+    unsigned     distance[2];  // each one's distance from the word
+    unsigned     most;         // the farthest a candidate may be
 };
 
-// one candidate weighed against the word, kept when it is among the two
-// nearest
+#if D_CFG_DESC_SUGGEST
+
+/**
+ * @brief One candidate weighed against the word, kept when it is among the two
+ *        nearest, the earlier on a tie.
+ *
+ * @note A candidate too far is still kept when the typed word, three letters or
+ *       more, begins it, and it is at most three letters longer: "keep",
+ *       "keeper".
+ *
+ * @param[in,out] _near       the nearest so far.
+ * @param[in]     _word       the word typed.
+ * @param[in]     _size       its size in bytes.
+ * @param[in]     _candidate  the candidate; the word itself is passed by.
+ */
 static void
 d_internal_desc_consider(
-    struct dj_internal_desc_near*   _near,
-    const char*                     _word,
-    size_t                          _size,
-    const char*                     _candidate
+    struct dj_internal_desc_near* _near,
+    const char*                   _word,
+    size_t                        _size,
+    const char*                   _candidate
 )
 {
     size_t   size = strlen(_candidate);
-    unsigned d;
-    size_t   k;
 
-    if ( (size == _size) && (memcmp(_candidate, _word, size) == 0) )
+    if ( (size == _size) &&
+         (memcmp(_candidate,
+                 _word,
+                 size) == 0) )
     {
         return;
     }
 
-    d = d_desc_distance(_word, _size, _candidate, size, _near->most);
+    unsigned d = d_desc_distance(_word,
+                                 _size,
+                                 _candidate,
+                                 size,
+                                 _near->most);
 
     // too far, unless the typed word begins it: "keep", "keeper"
     if (d > _near->most)
     {
-        if ( (_size < 3u) || (size <= _size) || (size - _size > 3u) ||
-             (memcmp(_candidate, _word, _size) != 0) )
+        if ( (_size < 3u) ||
+             (size <= _size) ||
+             (size - _size > 3u) ||
+             (memcmp(_candidate,
+                     _word,
+                     _size) != 0) )
         {
             return;
         }
@@ -1319,22 +1645,25 @@ d_internal_desc_consider(
         d = (unsigned)(size - _size);
     }
 
-    for (k = 0; k < _near->n; ++k)
+    for (size_t k = 0; k < _near->n; ++k)
     {
-        if (strcmp(_near->out[k], _candidate) == 0)
+        if (strcmp(_near->out[k],
+                   _candidate) == 0)
         {
             return;
         }
     }
 
     // keep the two nearest, the earlier on a tie
-    if ( (_near->n < _near->capacity) && (_near->n < 2u) )
+    if ( (_near->n < _near->capacity) &&
+         (_near->n < 2u) )
     {
         _near->out[_near->n]      = _candidate;
         _near->distance[_near->n] = d;
         ++_near->n;
     }
-    else if ( (_near->n != 0u) && (d < _near->distance[_near->n - 1u]) )
+    else if ( (_near->n != 0u) &&
+              (d < _near->distance[_near->n - 1u]) )
     {
         _near->out[_near->n - 1u]      = _candidate;
         _near->distance[_near->n - 1u] = d;
@@ -1344,7 +1673,8 @@ d_internal_desc_consider(
         return;
     }
 
-    if ( (_near->n == 2u) && (_near->distance[1] < _near->distance[0]) )
+    if ( (_near->n == 2u) &&
+         (_near->distance[1] < _near->distance[0]) )
     {
         const char* t = _near->out[0];
 
@@ -1358,20 +1688,30 @@ d_internal_desc_consider(
     return;
 }
 
+/**
+ * @brief The words nearest a word: every one-word key of every layer, each
+ *        source's lemmas of one word, and every word a construction says
+ *        itself; the farthest a third of the word's length, 1 at least and
+ *        D_CFG_DESC_SUGGEST_DISTANCE at most.
+ *
+ * @param[in]  _session   the session.
+ * @param[in]  _word      the word.
+ * @param[in]  _size      its size in bytes.
+ * @param[out] _out       the nearest, nearest first.
+ * @param[in]  _capacity  how many _out holds.
+ * @return how many, two at most.
+ */
 static size_t
 d_internal_desc_nearest(
-    const struct dj_desc*   _session,
-    const char*             _word,
-    size_t                  _size,
-    const char**            _out,
-    size_t                  _capacity
+    const struct dj_desc* _session,
+    const char*           _word,
+    size_t                _size,
+    const char**          _out,
+    size_t                _capacity
 )
 {
-    struct dj_internal_desc_near    near;
-    const struct dj_desc_lexicon*   lexicon;
-    const struct dj_desc_entry*     entry;
-    size_t                          l;
-    size_t                          i;
+    struct dj_internal_desc_near    near = { 0 };
+    const struct dj_desc_entry*     entry = NULL;
 
     near.out         = _out;
     near.capacity    = _capacity;
@@ -1390,57 +1730,71 @@ d_internal_desc_nearest(
         near.most = D_CFG_DESC_SUGGEST_DISTANCE;
     }
 
-    for (l = 0; l < _session->layer_count; ++l)
+    for (size_t l = 0; l < _session->layer_count; ++l)
     {
-        lexicon = _session->layers[l];
+        const struct dj_desc_lexicon* lexicon = _session->layers[l];
 
-        for (i = 0; i < lexicon->item_count; ++i)
+        for (size_t i = 0; i < lexicon->item_count; ++i)
         {
             if ( (lexicon->items[i].words == 1u) &&
                  !lexicon->dead[lexicon->items[i].entry] )
             {
-                d_internal_desc_consider(&near, _word, _size,
+                d_internal_desc_consider(&near,
+                                         _word,
+                                         _size,
                                          lexicon->items[i].key);
             }
         }
 
         // a source's words, as it stands: its lemmas of one word
-        for (i = 0; (lexicon->source != NULL) &&
-                    (lexicon->source->entry != NULL) &&
-                    ( (entry = lexicon->source->entry(
-                                   lexicon->source->context, i)) != NULL );
+        for (size_t i = 0;
+             (lexicon->source != NULL) &&
+             (lexicon->source->entry != NULL) &&
+             ( (entry = lexicon->source->entry(lexicon->source->context,
+                                               i)) != NULL );
              ++i)
         {
             if ( (entry->lemma != NULL) &&
-                 (strchr(entry->lemma, ' ') == NULL) )
+                 (strchr(entry->lemma,
+                         ' ') == NULL) )
             {
-                d_internal_desc_consider(&near, _word, _size, entry->lemma);
+                d_internal_desc_consider(&near,
+                                         _word,
+                                         _size,
+                                         entry->lemma);
             }
         }
     }
 
-    for (i = 0; i < _session->grammar.elem_count; ++i)
+    for (size_t i = 0; i < _session->grammar.elem_count; ++i)
     {
         if (_session->grammar.elems[i].type == D_DESC_ELEM_LIT)
         {
-            d_internal_desc_consider(
-                &near, _word, _size,
-                d_desc_symbol_text(_session,
-                                   _session->grammar.elems[i].symbol));
+            d_internal_desc_consider(&near,
+                                     _word,
+                                     _size,
+                                     d_desc_symbol_text(
+                                         _session,
+                                         _session->grammar.elems[i].symbol));
         }
     }
 
     return near.n;
 }
 
-// the first word no lexicon had, anywhere in a term
+
+/**
+ * @brief The first word no lexicon had, anywhere in a term, depth first.
+ *
+ * @param[in] _term  the term, or `NULL`.
+ * @return the symbol marked new, or `NULL` for none.
+ */
 static const struct dj_desc_term*
 d_internal_desc_first_new(
     const struct dj_desc_term* _term
 )
 {
-    const struct dj_desc_term*   found;
-    size_t                       i;
+    const struct dj_desc_term*   found = NULL;
 
     if (_term == NULL)
     {
@@ -1455,7 +1809,7 @@ d_internal_desc_first_new(
 
     if (_term->kind == D_DESC_TERM_LIST)
     {
-        for (i = 0; i < _term->count; ++i)
+        for (size_t i = 0; i < _term->count; ++i)
         {
             found = d_internal_desc_first_new(_term->items[i]);
 
@@ -1469,28 +1823,47 @@ d_internal_desc_first_new(
     return NULL;
 }
 
-static int d_internal_desc_read(struct dj_desc* _session,
-                                const char* _text, size_t _size,
-                                struct dj_desc_report* _report,
-                                int _suggest);
+#endif  // D_CFG_DESC_SUGGEST
 
-/*
-d_internal_desc_join_ways
-  Joins another way's readings to a report (L30 B): a meaning it has
-already counts once; the rest go in by cost, best first, the worst
-falling off past D_CFG_DESC_READINGS. A report with none takes the other
-whole; the evidence is the best reading's.
-*/
+/**
+ * @brief Reads a sentence: tokenized, its mark remembered and not read, its
+ *        tokens read (d_internal_desc_read_tokens); every other way of its
+ *        contractions; the chart reader's reading without fillers; a suggestion
+ *        where nothing read and _suggest asks; and the readings ranked.
+ *
+ * @param[in,out] _session  the session: its text is the sentence's.
+ * @param[in]     _text     the sentence.
+ * @param[in]     _size     its size in bytes.
+ * @param[out]    _report   the report, zeroed first.
+ * @param[in]     _suggest  1 to suggest a sentence where nothing reads, else 0.
+ * @return the report's status.
+ */
+static int
+d_internal_desc_read(
+    struct dj_desc*        _session,
+    const char*            _text,
+    size_t                 _size,
+    struct dj_desc_report* _report,
+    int                    _suggest
+);
+
+/**
+ * @brief Joins another way's readings to a report (L30 B): a meaning it has
+ *        already counts once; the rest go in by cost, best first, the worst
+ *        falling off past D_CFG_DESC_READINGS. A report with none takes the
+ *        other whole; the evidence is the best reading's.
+ *
+ * @param[in,out] _into  the report.
+ * @param[in]     _from  the other way's.
+ */
 static void
 d_internal_desc_join_ways(
-    struct dj_desc_report*         _into,
-    const struct dj_desc_report*   _from
+    struct dj_desc_report*       _into,
+    const struct dj_desc_report* _from
 )
 {
     uint32_t size = _into->size;
-    size_t   i;
-    size_t   k;
-    size_t   n;
+    size_t   k = 0u;
 
     if (_into->count == 0u)
     {
@@ -1503,11 +1876,13 @@ d_internal_desc_join_ways(
     // how the sentence was written is the first reading's, once ranked
     _into->found = (uint16_t)(_into->found + (_from->found - _from->count));
 
-    for (i = 0; i < _from->count; ++i)
+    for (size_t i = 0; i < _from->count; ++i)
     {
-        for (k = 0; (k < _into->count) &&
-                    !d_desc_term_equal(_into->readings[k].meaning,
-                                       _from->readings[i].meaning); ++k)
+        for (k = 0;
+             (k < _into->count) &&
+             !d_desc_term_equal(_into->readings[k].meaning,
+                                _from->readings[i].meaning);
+             ++k)
         {
         }
 
@@ -1519,8 +1894,10 @@ d_internal_desc_join_ways(
         ++_into->found;
 
         for (k = _into->count;
-             (k > 0u) && (D_INTERNAL_DESC_COST(&_into->readings[k - 1u]) >
-                          D_INTERNAL_DESC_COST(&_from->readings[i])); --k)
+             (k > 0u) &&
+             (D_INTERNAL_DESC_COST(&_into->readings[k - 1u]) >
+              D_INTERNAL_DESC_COST(&_from->readings[i]));
+             --k)
         {
         }
 
@@ -1529,9 +1906,10 @@ d_internal_desc_join_ways(
             continue;
         }
 
-        n = (_into->count < (size_t)D_CFG_DESC_READINGS)
-                ? _into->count : (size_t)D_CFG_DESC_READINGS - 1u;
-        memmove(&_into->readings[k + 1u], &_into->readings[k],
+        const size_t n = (_into->count < (size_t)D_CFG_DESC_READINGS)
+                             ? _into->count : (size_t)D_CFG_DESC_READINGS - 1u;
+        memmove(&_into->readings[k + 1u],
+                &_into->readings[k],
                 (n - k) * sizeof(_into->readings[0]));
         _into->readings[k] = _from->readings[i];
         _into->count       = (uint16_t)(n + 1u);
@@ -1540,35 +1918,39 @@ d_internal_desc_join_ways(
     return;
 }
 
-/*
-d_internal_desc_other_ways
-  A sentence with contractions read more than one way ("it's": it is or it
-has) is read every other way, the first D_CFG_DESC_CONTRACTIONS of them
-each way, and what each way reads joins the report
-(d_internal_desc_join_ways): the grammar chooses. A way costs as many as
-the places of the ways it takes (the language lists the commoner first), so
-where two ways read, the commoner is the better reading, not an ambiguity
-("what's on top?" is what is, not what has). Returns the report's status.
-*/
+/**
+ * @brief A sentence with contractions read more than one way ("it's": it is or
+ *        it has) is read every other way, the first D_CFG_DESC_CONTRACTIONS of
+ *        them each way, and what each way reads joins the report
+ *        (d_internal_desc_join_ways): the grammar chooses. A way costs as many
+ *        as the places of the ways it takes (the language lists the commoner
+ *        first), so where two ways read, the commoner is the better reading,
+ *        not an ambiguity ("what's on top?" is what is, not what has).
+ *
+ * @param[in,out] _session  the session: its ways, back to the first after.
+ * @param[in]     _text     the sentence.
+ * @param[in]     _size     its size in bytes.
+ * @param[in,out] _report   the report.
+ * @param[in]     _status   the first way's status.
+ * @return the report's status: D_DESC_OK once any way reads.
+ */
 static int
 d_internal_desc_other_ways(
-    struct dj_desc*          _session,
-    const char*              _text,
-    size_t                   _size,
-    struct dj_desc_report*   _report,
-    int                      _status
+    struct dj_desc*        _session,
+    const char*            _text,
+    size_t                 _size,
+    struct dj_desc_report* _report,
+    int                    _status
 )
 {
-    struct dj_desc_report other;
-    struct dj_desc_token*   tokens;
-    uint8_t                 ways[D_CFG_DESC_CONTRACTIONS + 1];
+    struct dj_desc_report other = { 0 };
+    struct dj_desc_token*   tokens = NULL;
+    uint8_t                 ways[D_CFG_DESC_CONTRACTIONS + 1] = { 0 };
     size_t                  seen   = _session->ambiguous;
     size_t                  combos = 1;
-    size_t                  count;
-    size_t                  c;
-    size_t                  k;
-    size_t                  rest;
-    unsigned                cost;
+    size_t                  k = 0u;
+    size_t                  rest = 0u;
+    unsigned                cost = 0u;
 
     seen = (seen < (size_t)D_CFG_DESC_CONTRACTIONS)
                ? seen : (size_t)D_CFG_DESC_CONTRACTIONS;
@@ -1580,10 +1962,13 @@ d_internal_desc_other_ways(
     }
 
     tokens = (struct dj_desc_token*)d_desc_arena_get(
-                 _session->scratch,
-                 sizeof(*tokens) * (D_CFG_DESC_TOKENS + 1u));
+        _session->scratch,
+        sizeof(*tokens) * (D_CFG_DESC_TOKENS + 1u));
 
-    for (c = 1; (c < combos) && (tokens != NULL); ++c)
+    for (size_t c = 1;
+         (c < combos) &&
+         (tokens != NULL);
+         ++c)
     {
         for (k = 0, rest = c, cost = 0; k < seen; ++k)
         {
@@ -1592,10 +1977,14 @@ d_internal_desc_other_ways(
             rest             /= ways[k];
         }
 
-        count = d_desc_tokenize(_session, _text, _size, tokens,
-                                D_CFG_DESC_TOKENS);
+        size_t count = d_desc_tokenize(_session,
+                                       _text,
+                                       _size,
+                                       tokens,
+                                       D_CFG_DESC_TOKENS);
 
-        if ( (count == 0u) || (count > D_CFG_DESC_TOKENS) )
+        if ( (count == 0u) ||
+             (count > D_CFG_DESC_TOKENS) )
         {
             continue;
         }
@@ -1604,11 +1993,16 @@ d_internal_desc_other_ways(
         count -= (_report->seen.mark != 0u) &&
                  (tokens[count - 1u].kind == D_DESC_TOKEN_PUNCT);
 
-        memset(&other, 0, sizeof(other));
+        memset(&other,
+               0,
+               sizeof(other));
         other.size      = _report->size;
         other.seen.mark = _report->seen.mark;
 
-        if (d_internal_desc_read_tokens(_session, tokens, count, &other,
+        if (d_internal_desc_read_tokens(_session,
+                                        tokens,
+                                        count,
+                                        &other,
                                         0) == D_DESC_OK)
         {
             for (k = 0; k < other.count; ++k)
@@ -1617,19 +2011,28 @@ d_internal_desc_other_ways(
                     (uint16_t)(other.readings[k].penalty + cost);
             }
 
-            d_internal_desc_join_ways(_report, &other);
+            d_internal_desc_join_ways(_report,
+                                      &other);
             _status = D_DESC_OK;
         }
     }
 
-    memset(_session->way, 0, sizeof(_session->way));
+    memset(_session->way,
+           0,
+           sizeof(_session->way));
 
     return _status;
 }
 
-// how much of a receiver's domain a domain names, when the receiver's is
-// within it - the domain itself, or a part of it: "container.stack" is
-// within "container" - and 0 when it is not
+/**
+ * @brief How much of a receiver's domain a domain names, when the receiver's is
+ *        within it - the domain itself, or a part of it: "container.stack" is
+ *        within "container".
+ *
+ * @param[in] _receiver  the receiver's domain.
+ * @param[in] _domain    the domain.
+ * @return the domain's length, or 0 when it is not within it.
+ */
 static size_t
 d_internal_desc_within(
     const char* _receiver,
@@ -1638,29 +2041,43 @@ d_internal_desc_within(
 {
     size_t n = strlen(_domain);
 
-    return ( (n != 0u) && (strncmp(_receiver, _domain, n) == 0) &&
-             ( (_receiver[n] == '\0') || (_receiver[n] == '.') ) ) ? n : 0u;
+    return ( (n != 0u) &&
+             (strncmp(_receiver,
+                      _domain,
+                      n) == 0) &&
+             ( (_receiver[n] == '\0') ||
+               (_receiver[n] == '.') ) ) ? n : 0u;
 }
 
-// the sense a word with senses in other domains has in a domain: the
-// nearest domain's that the domain is within, or the word's own
+/**
+ * @brief The sense a word with senses in other domains has in a domain: the
+ *        nearest domain's that the domain is within, or the word's own.
+ *
+ * @param[in,out] _session  the session.
+ * @param[in]     _word     the word: its symbol, and its items, domain and
+ *                          sense in pairs.
+ * @param[in]     _domain   the receiver's domain, or `NULL`.
+ * @return the sense's symbol.
+ */
 static uint32_t
 d_internal_desc_sense_in(
-    struct dj_desc*                _session,
-    const struct dj_desc_term*     _word,
-    const char*                    _domain
+    struct dj_desc*            _session,
+    const struct dj_desc_term* _word,
+    const char*                _domain
 )
 {
     uint32_t sense = _word->symbol;
     size_t   most  = 0;
-    size_t   n;
-    size_t   i;
+    size_t   n = 0u;
 
-    for (i = 0; (_domain != NULL) && (i + 1u < _word->count); i += 2u)
+    for (size_t i = 0;
+         (_domain != NULL) &&
+         (i + 1u < _word->count);
+         i += 2u)
     {
-        n = d_internal_desc_within(
-                _domain, d_desc_symbol_text(_session,
-                                            _word->items[i]->symbol));
+        n = d_internal_desc_within(_domain,
+                                   d_desc_symbol_text(_session,
+                                                      _word->items[i]->symbol));
 
         if (n > most)
         {
@@ -1672,21 +2089,26 @@ d_internal_desc_sense_in(
     return sense;
 }
 
-// a term as a domain takes it: copied where a word in it has senses, and
-// itself where none does; NULL with *_spent set when the scratch is spent
+/**
+ * @brief A term as a domain takes it: copied where a word in it has senses, and
+ *        itself where none does.
+ *
+ * @param[in,out] _session  the session, for its scratch.
+ * @param[in]     _term     the term, or `NULL`.
+ * @param[in]     _domain   the receiver's domain.
+ * @param[in,out] _spent    set to 1 when the scratch is spent.
+ * @return the term, or `NULL` with *_spent set.
+ */
 static const struct dj_desc_term*
 d_internal_desc_scope_term(
-    struct dj_desc*                _session,
-    const struct dj_desc_term*     _term,
-    const char*                    _domain,
-    int*                           _spent
+    struct dj_desc*            _session,
+    const struct dj_desc_term* _term,
+    const char*                _domain,
+    int*                       _spent
 )
 {
-    struct dj_desc_term*          copy;
     const struct dj_desc_term**   items = NULL;
-    const struct dj_desc_term*    item;
-    size_t                        i;
-    size_t                        j;
+    const struct dj_desc_term*    item = NULL;
 
     if ( (_term == NULL) ||
          ( !(_term->flags & D_DESC_TERM_FLAG_SENSES) &&
@@ -1695,18 +2117,29 @@ d_internal_desc_scope_term(
         return _term;
     }
 
-    for (i = 0; (_term->kind == D_DESC_TERM_LIST) && (i < _term->count); ++i)
+    for (size_t i = 0;
+         (_term->kind == D_DESC_TERM_LIST) &&
+         (i < _term->count);
+         ++i)
     {
-        item = d_internal_desc_scope_term(_session, _term->items[i], _domain,
+        item = d_internal_desc_scope_term(_session,
+                                          _term->items[i],
+                                          _domain,
                                           _spent);
 
-        if ( (item != _term->items[i]) && (items == NULL) && !*_spent )
+        if ( (item != _term->items[i]) &&
+             (items == NULL) &&
+             !*_spent )
         {
             items = (const struct dj_desc_term**)d_desc_arena_get(
-                        _session->scratch, sizeof(*items) * _term->count);
+                _session->scratch,
+                sizeof(*items) * _term->count);
             *_spent = (items == NULL);
 
-            for (j = 0; (items != NULL) && (j < i); ++j)
+            for (size_t j = 0;
+                 (items != NULL) &&
+                 (j < i);
+                 ++j)
             {
                 items[j] = _term->items[j];
             }
@@ -1723,12 +2156,14 @@ d_internal_desc_scope_term(
         }
     }
 
-    if ( (items == NULL) && !(_term->flags & D_DESC_TERM_FLAG_SENSES) )
+    if ( (items == NULL) &&
+         !(_term->flags & D_DESC_TERM_FLAG_SENSES) )
     {
         return _term;
     }
 
-    copy    = d_desc_term_new(_session->scratch, _term->kind);
+    struct dj_desc_term* copy = d_desc_term_new(_session->scratch,
+                                                _term->kind);
     *_spent = (copy == NULL);
 
     if (copy == NULL)
@@ -1740,7 +2175,9 @@ d_internal_desc_scope_term(
 
     if (_term->flags & D_DESC_TERM_FLAG_SENSES)
     {
-        copy->symbol = d_internal_desc_sense_in(_session, _term, _domain);
+        copy->symbol = d_internal_desc_sense_in(_session,
+                                                _term,
+                                                _domain);
         copy->flags  = (uint8_t)(copy->flags & ~D_DESC_TERM_FLAG_SENSES);
         copy->items  = NULL;
         copy->count  = 0;
@@ -1755,19 +2192,18 @@ d_internal_desc_scope_term(
 
 /*
 d_desc_scope_meaning
-  A meaning as a receiver of a domain takes it (L21 A): each word with
-senses in other domains in the sense of the nearest domain the receiver's
-is within, or in its own; the meaning itself when it holds no senses.
-NULL when the scratch is spent.
+  A meaning as a receiver of a domain takes it (L21 A): each word with senses in
+other domains in the sense of the nearest domain the receiver's is within, or in
+its own; the meaning itself when it holds no senses. `NULL` when the scratch is
+spent.
 */
 const struct dj_desc_term*
 d_desc_scope_meaning(
-    struct dj_desc*                _session,
-    const struct dj_desc_term*     _meaning,
-    const char*                    _domain
+    struct dj_desc*            _session,
+    const struct dj_desc_term* _meaning,
+    const char*                _domain
 )
 {
-    const struct dj_desc_term* scoped;
     int                        spent = 0;
 
     if (_session == NULL)
@@ -1775,61 +2211,83 @@ d_desc_scope_meaning(
         return NULL;
     }
 
-    scoped = d_internal_desc_scope_term(_session, _meaning, _domain, &spent);
+    const struct dj_desc_term* scoped = d_internal_desc_scope_term(_session,
+                                                                   _meaning,
+                                                                   _domain,
+                                                                   &spent);
 
     return spent ? NULL : scoped;
 }
 
-// a receiver's operation, given the meaning as its domain takes it
+/**
+ * @brief A receiver's operation, given the meaning as its domain takes it.
+ *
+ * @param[in,out] _session   the session.
+ * @param[in]     _receiver  the receiver.
+ * @param[in]     _meaning   the meaning.
+ * @param[in]     _dry       1 for a dry run, 0 to act.
+ * @param[out]    _reply     the receiver's reply.
+ * @return what the receiver answers, or D_DESC_NO_MEMORY when the scratch is
+ *         spent.
+ */
 static int
 d_internal_desc_accept(
-    struct dj_desc*                  _session,
-    const struct dj_desc_receiver*   _receiver,
-    const struct dj_desc_term*       _meaning,
-    int                              _dry,
-    struct dj_desc_reply*            _reply
+    struct dj_desc*                _session,
+    const struct dj_desc_receiver* _receiver,
+    const struct dj_desc_term*     _meaning,
+    int                            _dry,
+    struct dj_desc_reply*          _reply
 )
 {
-    const struct dj_desc_term* meaning;
+    const struct dj_desc_term* meaning = NULL;
 
-    meaning = d_desc_scope_meaning(_session, _meaning, _receiver->domain);
+    meaning = d_desc_scope_meaning(_session,
+                                   _meaning,
+                                   _receiver->domain);
 
-    if ( (meaning == NULL) && (_meaning != NULL) )
+    if ( (meaning == NULL) &&
+         (_meaning != NULL) )
     {
         return D_DESC_NO_MEMORY;
     }
 
-    return _receiver->accept(_receiver->context, _session, meaning, _dry,
+    return _receiver->accept(_receiver->context,
+                             _session,
+                             meaning,
+                             _dry,
                              _reply);
 }
 
-/*
-d_internal_desc_dry_runs
-  d_desc_offer's dry runs: the readings, best first, while they are as
-good as the best - of its cost and rank - each as the receiver's domain
-takes it. One the tie's rules set aside is offered only when the session's
-ties say so. Two readings never become one in a domain: a word's senses
-are of one lexeme, and two lexemes of one word differ in more than sense
-(d_desc_spot). Returns how many the receiver would accept, the first of
-them in *_best, and the first it refuses, with its reply, in *_refused and
-*_refusal.
-*/
+/**
+ * @brief d_desc_offer's dry runs: the readings, best first, while they are as
+ *        good as the best - of its cost and rank - each as the receiver's
+ *        domain takes it. One the tie's rules set aside is offered only when
+ *        the session's ties say so. Two readings never become one in a domain:
+ *        a word's senses are of one lexeme, and two lexemes of one word differ
+ *        in more than sense (d_desc_spot).
+ *
+ * @param[in,out] _session   the session.
+ * @param[in]     _receiver  the receiver.
+ * @param[in]     _report    the report.
+ * @param[out]    _best      the first reading it would accept.
+ * @param[in,out] _refused   the first it refuses, or -1 for none so far.
+ * @param[out]    _refusal   that one's reply.
+ * @return how many the receiver would accept.
+ */
 static size_t
 d_internal_desc_dry_runs(
-    struct dj_desc*                  _session,
-    const struct dj_desc_receiver*   _receiver,
-    const struct dj_desc_report*     _report,
-    size_t*                          _best,
-    long*                            _refused,
-    struct dj_desc_reply*            _refusal
+    struct dj_desc*                _session,
+    const struct dj_desc_receiver* _receiver,
+    const struct dj_desc_report*   _report,
+    size_t*                        _best,
+    long*                          _refused,
+    struct dj_desc_reply*          _refusal
 )
 {
-    struct dj_desc_reply   trial;
+    struct dj_desc_reply   trial = { 0 };
     size_t                 accepted = 0;
-    size_t                 i;
-    int                    r;
 
-    for (i = 0; i < _report->count; ++i)
+    for (size_t i = 0; i < _report->count; ++i)
     {
         if ( (_report->readings[i].rank != 0u) &&
              (_session->ties.offer == 0u) )
@@ -1845,15 +2303,21 @@ d_internal_desc_dry_runs(
             break;
         }
 
-        memset(&trial, 0, sizeof(trial));
-        r = d_internal_desc_accept(_session, _receiver,
-                                   _report->readings[i].meaning, 1, &trial);
+        memset(&trial,
+               0,
+               sizeof(trial));
+        const int r = d_internal_desc_accept(_session,
+                                             _receiver,
+                                             _report->readings[i].meaning,
+                                             1,
+                                             &trial);
 
         if (r == D_DESC_OK)
         {
             *_best = (accepted++ == 0u) ? i : *_best;
         }
-        else if ( (r == D_DESC_REFUSED) && (*_refused < 0) )
+        else if ( (r == D_DESC_REFUSED) &&
+                  (*_refused < 0) )
         {
             *_refused = (long)i;
             *_refusal = trial;
@@ -1863,40 +2327,54 @@ d_internal_desc_dry_runs(
     return accepted;
 }
 
-/*
-d_internal_desc_retry
-  Reads a sentence with one span replaced by a word, in a scratch of its
-own, so the report being written keeps its readings. The new sentence is
-left in _out. Without a receiver, returns 2 when it reads. With one,
-returns 2 when the receiver would accept a reading, and 1 when it would
-only refuse one that has no new word left in it: the sentence is then
-understood, and only cannot be done now (pop 2 numbers, from a stack of
-one), which still makes it the sentence meant. Otherwise returns 0.
-*/
+#if D_CFG_DESC_SUGGEST
+
+/**
+ * @brief Reads a sentence with one span replaced by a word, in a scratch of its
+ *        own, so the report being written keeps its readings. The new sentence
+ *        is left in _out.
+ *
+ * @note A trial reading is never another's: its own suggests nothing.
+ *
+ * @param[in,out] _session   the session.
+ * @param[in]     _text      the sentence.
+ * @param[in]     _size      its size in bytes.
+ * @param[in]     _start     where the span starts.
+ * @param[in]     _span      its size in bytes.
+ * @param[in]     _word      the word that replaces it.
+ * @param[in]     _receiver  the receiver, or `NULL`.
+ * @param[out]    _out       the new sentence.
+ * @param[in]     _capacity  its size in bytes.
+ * @return without a receiver, 2 when it reads. With one, 2 when the receiver
+ *         would accept a reading, and 1 when it would only refuse one that has
+ *         no new word left in it: the sentence is then understood, and only
+ *         cannot be done now (pop 2 numbers, from a stack of one), which still
+ *         makes it the sentence meant. Otherwise 0.
+ */
 static int
 d_internal_desc_retry(
-    struct dj_desc*                  _session,
-    const char*                      _text,
-    size_t                           _size,
-    size_t                           _start,
-    size_t                           _span,
-    const char*                      _word,
-    const struct dj_desc_receiver*   _receiver,
-    char*                            _out,
-    size_t                           _capacity
+    struct dj_desc*                _session,
+    const char*                    _text,
+    size_t                         _size,
+    size_t                         _start,
+    size_t                         _span,
+    const char*                    _word,
+    const struct dj_desc_receiver* _receiver,
+    char*                          _out,
+    size_t                         _capacity
 )
 {
     const char*             saved_text = _session->text;
     size_t                  saved_size = _session->size;
-    struct dj_desc_report   report;
-    struct dj_desc_reply    reply;
+    struct dj_desc_report   report = { 0 };
+    struct dj_desc_reply    reply = { 0 };
     size_t                  word = strlen(_word);
-    size_t                  i;
-    int                     status;
+    int                     status = 0;
     int                     ok = 0;
 
     // a trial reading is never another's: its own suggests nothing
-    if ( (_start + _span > _size) || (_session->scratch == &_session->trial) )
+    if ( (_start + _span > _size) ||
+         (_session->scratch == &_session->trial) )
     {
         return 0;
     }
@@ -1906,25 +2384,40 @@ d_internal_desc_retry(
         return 0;
     }
 
-    memcpy(_out, _text, _start);
-    memcpy(_out + _start, _word, word);
-    memcpy(_out + _start + word, _text + _start + _span,
+    memcpy(_out,
+           _text,
+           _start);
+    memcpy(_out + _start,
+           _word,
+           word);
+    memcpy(_out + _start + word,
+           _text + _start + _span,
            _size - _start - _span);
     _out[_start + word + _size - _start - _span] = '\0';
 
     d_arena_trim(&_session->trial);
     _session->scratch = &_session->trial;
 
-    if (d_internal_desc_read(_session, _out, strlen(_out), &report, 0) ==
-        D_DESC_OK)
+    if (d_internal_desc_read(_session,
+                             _out,
+                             strlen(_out),
+                             &report,
+                             0) == D_DESC_OK)
     {
         ok = (_receiver == NULL) ? 2 : 0;
 
-        for (i = 0; (i < report.count) && (ok < 2); ++i)
+        for (size_t i = 0;
+             (i < report.count) &&
+             (ok < 2);
+             ++i)
         {
-            memset(&reply, 0, sizeof(reply));
-            status = d_internal_desc_accept(_session, _receiver,
-                                            report.readings[i].meaning, 1,
+            memset(&reply,
+                   0,
+                   sizeof(reply));
+            status = d_internal_desc_accept(_session,
+                                            _receiver,
+                                            report.readings[i].meaning,
+                                            1,
                                             &reply);
 
             if (status == D_DESC_OK)
@@ -1948,44 +2441,56 @@ d_internal_desc_retry(
     return ok;
 }
 
-/*
-d_internal_desc_fillers
-  The chart reader's second reading: when nothing read a sentence, it reads
-it again without its filler words of one token, at no cost, and the report
-says which it left out. Step 5's parser leaves them out as it reads, each at
-a cost (DS6 A). Returns the report's status.
-*/
+#endif  // D_CFG_DESC_SUGGEST
+
+/**
+ * @brief The chart reader's second reading: when nothing read a sentence, it
+ *        reads it again without its filler words of one token, at no cost, and
+ *        the report says which it left out. Step 5's parser leaves them out as
+ *        it reads, each at a cost (DS6 A).
+ *
+ * @param[in,out] _session  the session.
+ * @param[in]     _tokens   the tokens.
+ * @param[in]     _count    how many.
+ * @param[in,out] _report   the report: its readings, or its fillers' list
+ *                          cleared again.
+ * @return the report's status.
+ */
 static int
 d_internal_desc_fillers(
-    struct dj_desc*               _session,
-    const struct dj_desc_token*   _tokens,
-    size_t                        _count,
-    struct dj_desc_report*        _report
+    struct dj_desc*             _session,
+    const struct dj_desc_token* _tokens,
+    size_t                      _count,
+    struct dj_desc_report*      _report
 )
 {
-    struct dj_desc_token    kept[D_CFG_DESC_TOKENS];
-    struct dj_desc_report   again;
-    struct dj_desc_chart    chart;
-    const struct dj_desc_spot* spot;
+    struct dj_desc_token    kept[D_CFG_DESC_TOKENS] = { 0 };
+    struct dj_desc_chart    chart = { 0 };
     size_t                  trimmed = 0;
-    size_t                  at;
-    size_t                  i;
-    size_t                  k;
-    size_t                  n;
+    size_t                  i = 0u;
+    size_t                  k = 0u;
+    size_t                  n = 0u;
 
-    if (d_desc_chart_open(_session, &chart, _tokens, _count) != 0)
+    if (d_desc_chart_open(_session,
+                          &chart,
+                          _tokens,
+                          _count) != 0)
     {
         return D_DESC_NO_READING;
     }
 
     for (i = 0, k = 0; i < _count; ++i)
     {
-        spot = d_desc_spot(_session, &chart, i);
+        const struct dj_desc_spot* spot = d_desc_spot(_session,
+                                                      &chart,
+                                                      i);
 
-        for (n = 0; (n < spot->count) &&
-                    ( (spot->lexemes[n].analysis.entry->category !=
-                       D_DESC_CATEGORY_FILLER) ||
-                      (spot->lexemes[n].analysis.words != 1u) ); ++n)
+        for (n = 0;
+             (n < spot->count) &&
+             ( (spot->lexemes[n].analysis.entry->category !=
+                D_DESC_CATEGORY_FILLER) ||
+               (spot->lexemes[n].analysis.words != 1u) );
+             ++n)
         {
         }
 
@@ -1996,9 +2501,12 @@ d_internal_desc_fillers(
             continue;
         }
 
-        at = strlen(_report->ignored);
-        snprintf(_report->ignored + at, sizeof(_report->ignored) - at,
-                 "%s'%s'", (at != 0u) ? ", " : "", _tokens[i].text);
+        const size_t at = strlen(_report->ignored);
+        snprintf(_report->ignored + at,
+                 sizeof(_report->ignored) - at,
+                 "%s'%s'",
+                 (at != 0u) ? ", " : "",
+                 _tokens[i].text);
         ++trimmed;
     }
 
@@ -2007,13 +2515,16 @@ d_internal_desc_fillers(
         return D_DESC_NO_READING;
     }
 
-    again            = *_report;
+    struct dj_desc_report again = *_report;
     again.found      = 0;
     again.count      = 0;
     again.message[0] = '\0';
 
-    if (d_internal_desc_read_tokens(_session, kept, k, &again, 1) ==
-        D_DESC_OK)
+    if (d_internal_desc_read_tokens(_session,
+                                    kept,
+                                    k,
+                                    &again,
+                                    1) == D_DESC_OK)
     {
         *_report = again;
 
@@ -2026,33 +2537,48 @@ d_internal_desc_fillers(
 }
 
 #if D_CFG_DESC_SUGGEST
-// a word not known, or where reading stopped, replaced by a near one: the
-// first such sentence that reads is the report's suggestion
+/**
+ * @brief A word not known, or where reading stopped, replaced by a near one:
+ *        the first such sentence that reads is the report's suggestion. Three
+ *        words at most are tried, two near ones each.
+ *
+ * @param[in,out] _session  the session.
+ * @param[in]     _text     the sentence.
+ * @param[in]     _size     its size in bytes.
+ * @param[in]     _tokens   its tokens.
+ * @param[in]     _count    how many.
+ * @param[in,out] _report   the report: its suggestion.
+ */
 static void
 d_internal_desc_suggest(
-    struct dj_desc*               _session,
-    const char*                   _text,
-    size_t                        _size,
-    const struct dj_desc_token*   _tokens,
-    size_t                        _count,
-    struct dj_desc_report*        _report
+    struct dj_desc*             _session,
+    const char*                 _text,
+    size_t                      _size,
+    const struct dj_desc_token* _tokens,
+    size_t                      _count,
+    struct dj_desc_report*      _report
 )
 {
-    struct dj_desc_token   targets[3];
-    struct dj_desc_chart   chart;
-    const char*            near[2];
-    char                   retried[D_DESC_REPORT_TEXT];
+    struct dj_desc_token   targets[3] = { 0 };
+    struct dj_desc_chart   chart = { 0 };
+    const char*            near[2] = { 0 };
+    char                   retried[D_DESC_REPORT_TEXT] = { 0 };
     size_t                 t = 0;
-    size_t                 i;
-    size_t                 k;
-    size_t                 n;
 
-    if (d_desc_chart_open(_session, &chart, _tokens, _count) == 0)
+    if (d_desc_chart_open(_session,
+                          &chart,
+                          _tokens,
+                          _count) == 0)
     {
-        for (i = 0; (i < _count) && (t < 3u); ++i)
+        for (size_t i = 0;
+             (i < _count) &&
+             (t < 3u);
+             ++i)
         {
             if ( (_tokens[i].kind == D_DESC_TOKEN_WORD) &&
-                 ( !d_desc_spot(_session, &chart, i)->known ||
+                 ( !d_desc_spot(_session,
+                                &chart,
+                                i)->known ||
                    (_tokens[i].start == _report->stop) ) )
             {
                 targets[t++] = _tokens[i];
@@ -2060,20 +2586,33 @@ d_internal_desc_suggest(
         }
     }
 
-    for (i = 0; (i < t) && (_report->suggestion[0] == '\0'); ++i)
+    for (size_t i = 0;
+         (i < t) &&
+         (_report->suggestion[0] == '\0');
+         ++i)
     {
-        n = d_internal_desc_nearest(_session, targets[i].text,
-                                    targets[i].length, near, 2);
+        const size_t n = d_internal_desc_nearest(_session,
+                                                 targets[i].text,
+                                                 targets[i].length,
+                                                 near,
+                                                 2);
 
-        for (k = 0; k < n; ++k)
+        for (size_t k = 0; k < n; ++k)
         {
-            if (d_internal_desc_retry(_session, _text, _size,
-                                      targets[i].start, targets[i].size,
-                                      near[k], NULL, retried,
+            if (d_internal_desc_retry(_session,
+                                      _text,
+                                      _size,
+                                      targets[i].start,
+                                      targets[i].size,
+                                      near[k],
+                                      NULL,
+                                      retried,
                                       sizeof(retried)))
             {
-                snprintf(_report->suggestion, sizeof(_report->suggestion),
-                         "%s", retried);
+                snprintf(_report->suggestion,
+                         sizeof(_report->suggestion),
+                         "%s",
+                         retried);
 
                 break;
             }
@@ -2084,22 +2623,25 @@ d_internal_desc_suggest(
 }
 #endif
 
-/*
-d_internal_desc_ranked
-  Readings of one cost ranked by the session's ties; how the sentence was
-written, as the first reads it; and, as step 5's parser read it, the words
-the first left out.
-*/
+/**
+ * @brief Readings of one cost ranked by the session's ties; how the sentence
+ *        was written, as the first reads it; and, as step 5's parser read it,
+ *        the words the first left out.
+ *
+ * @param[in,out] _session  the session.
+ * @param[in,out] _report   the report.
+ */
 static void
 d_internal_desc_ranked(
-    struct dj_desc*          _session,
-    struct dj_desc_report*   _report
+    struct dj_desc*        _session,
+    struct dj_desc_report* _report
 )
 {
-    const struct dj_desc_seen*   kept;
+    const struct dj_desc_seen*   kept = NULL;
     uint8_t                      mark = _report->seen.mark;
 
-    d_desc_rank_readings(_session, _report);
+    d_desc_rank_readings(_session,
+                         _report);
 
     if (_report->readings[0].seen != NULL)
     {
@@ -2110,34 +2652,47 @@ d_internal_desc_ranked(
     if (_session->read_with == D_DESC_READER_GLR)
     {
         kept = (const struct dj_desc_seen*)_report->readings[0].seen;
-        (void)snprintf(_report->ignored, sizeof(_report->ignored), "%s",
-                       ( (kept != NULL) && (kept->ignored != NULL) )
+        (void)snprintf(_report->ignored,
+                       sizeof(_report->ignored),
+                       "%s",
+                       ( (kept != NULL) &&
+                         (kept->ignored != NULL) )
                            ? kept->ignored : "");
     }
 
     return;
 }
 
+/*
+d_internal_desc_read
+  The tokens past D_CFG_DESC_TOKENS are too long; a sentence's mark is
+remembered and not read. A trial reading's report says nothing of why it did not
+read.
+*/
 static int
 d_internal_desc_read(
-    struct dj_desc*          _session,
-    const char*              _text,
-    size_t                   _size,
-    struct dj_desc_report*   _report,
-    int                      _suggest
+    struct dj_desc*        _session,
+    const char*            _text,
+    size_t                 _size,
+    struct dj_desc_report* _report,
+    int                    _suggest
 )
 {
     struct dj_desc_token*   tokens = _session->tokens;
-    size_t                  count;
-    int                     status;
+    int                     status = 0;
 
-    memset(_report, 0, sizeof(*_report));
+    memset(_report,
+           0,
+           sizeof(*_report));
     _report->size  = (uint32_t)_size;
     _session->text = _text;
     _session->size = _size;
 
-    count = d_desc_tokenize(_session, _text, _size, tokens,
-                            D_CFG_DESC_TOKENS);
+    size_t count = d_desc_tokenize(_session,
+                                   _text,
+                                   _size,
+                                   tokens,
+                                   D_CFG_DESC_TOKENS);
 
     if (count > D_CFG_DESC_TOKENS)
     {
@@ -2147,46 +2702,63 @@ d_internal_desc_read(
     }
 
     // the sentence's mark is not read, only remembered
-    if ( (count != 0u) && (tokens[count - 1u].kind == D_DESC_TOKEN_PUNCT) &&
+    if ( (count != 0u) &&
+         (tokens[count - 1u].kind == D_DESC_TOKEN_PUNCT) &&
          (tokens[count - 1u].length == 1u) &&
-         (strchr(".?!", tokens[count - 1u].text[0]) != NULL) )
+         (strchr(".?!",
+                 tokens[count - 1u].text[0]) != NULL) )
     {
         _report->seen.mark = (uint8_t)tokens[count - 1u].text[0];
         --count;
     }
 
     // a trial reading's report says nothing of why it did not read
-    status = d_internal_desc_read_tokens(_session, tokens, count, _report,
-                                         _session->scratch !=
-                                             &_session->trial);
+    status = d_internal_desc_read_tokens(_session,
+                                         tokens,
+                                         count,
+                                         _report,
+                                         _session->scratch != &_session->trial);
 
     // a contraction read more than one way: every way, the grammar choosing
     if (_session->ambiguous != 0u)
     {
-        status          = d_internal_desc_other_ways(_session, _text, _size,
-                                                     _report, status);
+        status          = d_internal_desc_other_ways(_session,
+                                                     _text,
+                                                     _size,
+                                                     _report,
+                                                     status);
         _report->status = status;
     }
 
     if ( (status == D_DESC_NO_READING) &&
          (_session->read_with == D_DESC_READER_CHART) )
     {
-        status = d_internal_desc_fillers(_session, tokens, count, _report);
+        status = d_internal_desc_fillers(_session,
+                                         tokens,
+                                         count,
+                                         _report);
     }
 
 #if D_CFG_DESC_SUGGEST
-    if ( (status == D_DESC_NO_READING) && _suggest )
+    if ( (status == D_DESC_NO_READING) &&
+         _suggest )
     {
-        d_internal_desc_suggest(_session, _text, _size, tokens, count,
+        d_internal_desc_suggest(_session,
+                                _text,
+                                _size,
+                                tokens,
+                                count,
                                 _report);
     }
 #else
     (void)_suggest;
 #endif
 
-    if ( (status == D_DESC_OK) && (_report->count != 0u) )
+    if ( (status == D_DESC_OK) &&
+         (_report->count != 0u) )
     {
-        d_internal_desc_ranked(_session, _report);
+        d_internal_desc_ranked(_session,
+                               _report);
     }
 
     _report->status = status;
@@ -2194,18 +2766,24 @@ d_internal_desc_read(
     return status;
 }
 
+/*
+d_desc_read
+  A reading's terms last until the next reading, and so does the copy of its
+text they are read from and d_desc_source quotes: the reading scratch is
+trimmed, and the text copied into it. A sentence that reads is folded into what
+the session has heard, and its first reading said back where it saw past a slip.
+*/
 int
 d_desc_read(
-    struct dj_desc*          _session,
-    const char*              _text,
-    size_t                   _size,
-    struct dj_desc_report*   _report
+    struct dj_desc*        _session,
+    const char*            _text,
+    size_t                 _size,
+    struct dj_desc_report* _report
 )
 {
-    char* copy;
-    int   status;
-
-    if ( (_session == NULL) || (_text == NULL) || (_report == NULL) )
+    if ( (_session == NULL) ||
+         (_text == NULL) ||
+         (_report == NULL) )
     {
         return D_DESC_BAD_ARGUMENT;
     }
@@ -2213,49 +2791,65 @@ d_desc_read(
     // a reading's terms last until the next reading, and so does the copy
     // of its text they are read from and d_desc_source quotes
     d_arena_trim(&_session->reading);
-    copy = d_desc_arena_text(&_session->reading, _text, _size);
+    char* copy = d_desc_arena_text(&_session->reading,
+                                   _text,
+                                   _size);
 
     if (copy == NULL)
     {
-        memset(_report, 0, sizeof(*_report));
+        memset(_report,
+               0,
+               sizeof(*_report));
         _report->status = D_DESC_BUDGET;
 
         return D_DESC_BUDGET;
     }
 
-    status = d_internal_desc_read(_session, copy, _size, _report, 1);
+    const int status = d_internal_desc_read(_session,
+                                            copy,
+                                            _size,
+                                            _report,
+                                            1);
 
     // how the sentence was written, for a reply that echoes the
     // conversation; and the first reading said back, if it saw past a slip
     if (status == D_DESC_OK)
     {
-        d_desc_evidence_fold(&_session->heard, &_report->seen);
-        (void)d_desc_read_as(_session, _report, 0u, _report->read_as,
+        d_desc_evidence_fold(&_session->heard,
+                             &_report->seen);
+        (void)d_desc_read_as(_session,
+                             _report,
+                             0u,
+                             _report->read_as,
                              sizeof(_report->read_as));
     }
 
     return status;
 }
 
+/*
+d_desc_read_as
+  A reading that saw past a slip, said back as it would be written (L22 A): said
+in the style the reading saw, then read apart, in the trial scratch, and said
+back only when it reads the same meaning at a lower penalty. Nothing for a
+reading at no cost, inside a trial, or with nothing to write into. It answers
+the text's length.
+*/
 size_t
 d_desc_read_as(
-    struct dj_desc*                 _session,
-    const struct dj_desc_report*    _report,
-    size_t                          _reading,
-    char*                           _out,
-    size_t                          _capacity
+    struct dj_desc*              _session,
+    const struct dj_desc_report* _report,
+    size_t                       _reading,
+    char*                        _out,
+    size_t                       _capacity
 )
 {
-    const struct dj_desc_reading*   r;
-    struct dj_desc_report           again;
-    struct dj_desc_style            style;
-    char                            said[D_DESC_REPORT_TEXT];
-    const char*                     saved_text;
-    size_t                          saved_size;
-    size_t                          n;
-    int                             cheaper;
+    struct dj_desc_report           again = { 0 };
+    struct dj_desc_style            style = { 0 };
+    char                            said[D_DESC_REPORT_TEXT] = { 0 };
 
-    if ( (_out == NULL) || (_capacity == 0u) )
+    if ( (_out == NULL) ||
+         (_capacity == 0u) )
     {
         return 0;
     }
@@ -2263,7 +2857,8 @@ d_desc_read_as(
     _out[0] = '\0';
 
     // nothing to say back of a reading at no cost, nor inside a trial
-    if ( (_session == NULL) || (_report == NULL) ||
+    if ( (_session == NULL) ||
+         (_report == NULL) ||
          (_reading >= _report->count) ||
          (_report->readings[_reading].penalty == 0u) ||
          (_session->scratch == &_session->trial) )
@@ -2271,24 +2866,34 @@ d_desc_read_as(
         return 0;
     }
 
-    r = &_report->readings[_reading];
-    d_desc_style_default(_session, &style);
-    d_desc_style_echo(&style, r->seen);
-    n = d_desc_say(_session, r->meaning, &style, said, sizeof(said));
+    const struct dj_desc_reading* r = &_report->readings[_reading];
+    d_desc_style_default(_session,
+                         &style);
+    d_desc_style_echo(&style,
+                      r->seen);
+    const size_t n = d_desc_say(_session,
+                                r->meaning,
+                                &style,
+                                said,
+                                sizeof(said));
 
-    if ( (n == 0u) || (n >= sizeof(said)) )
+    if ( (n == 0u) ||
+         (n >= sizeof(said)) )
     {
         return 0;
     }
 
     // what it would be written as, read apart: its terms go to the trial
     // scratch, so the report's last until the session's next reading
-    saved_text        = _session->text;
-    saved_size        = _session->size;
+    const char* saved_text = _session->text;
+    const size_t saved_size = _session->size;
     d_arena_trim(&_session->trial);
     _session->scratch = &_session->trial;
-    cheaper           = (d_internal_desc_read(_session, said, n, &again, 0) ==
-                         D_DESC_OK) &&
+    const int cheaper = (d_internal_desc_read(_session,
+                                              said,
+                                              n,
+                                              &again,
+                                              0) == D_DESC_OK) &&
                         (again.count != 0u) &&
                         d_desc_term_equal(again.readings[0].meaning,
                                           r->meaning) &&
@@ -2303,12 +2908,21 @@ d_desc_read_as(
         return 0;
     }
 
-    d_desc_message_fill(_session, D_DESC_MESSAGE_READ_AS, said, n, _out,
+    d_desc_message_fill(_session,
+                        D_DESC_MESSAGE_READ_AS,
+                        said,
+                        n,
+                        _out,
                         _capacity);
 
     return strlen(_out);
 }
 
+/*
+d_desc_heard
+  What the session has heard so far: the evidence its readings fold; `NULL` with
+no session.
+*/
 const struct dj_desc_evidence*
 d_desc_heard(
     const struct dj_desc* _session
@@ -2317,10 +2931,15 @@ d_desc_heard(
     return (_session != NULL) ? &_session->heard : NULL;
 }
 
+/*
+d_desc_set_reader
+  D_DESC_READER_CHART or D_DESC_READER_GLR; the chart reader reads no grammar
+whose category begins with itself.
+*/
 int
 d_desc_set_reader(
-    struct dj_desc*   _session,
-    unsigned          _reader
+    struct dj_desc* _session,
+    unsigned        _reader
 )
 {
     // the chart reader reads no grammar whose category begins with itself
@@ -2339,6 +2958,10 @@ d_desc_set_reader(
     return D_DESC_OK;
 }
 
+/*
+d_desc_reader
+  The reader the session last read with; the chart reader with no session.
+*/
 unsigned
 d_desc_reader(
     const struct dj_desc* _session
@@ -2348,17 +2971,24 @@ d_desc_reader(
 }
 
 
+/*
+d_desc_source
+  The text a term was read from, quoted from the session's last sentence, cut to
+fit; 0 for a term that was not read from it.
+*/
 size_t
 d_desc_source(
-    const struct dj_desc*        _session,
-    const struct dj_desc_term*   _term,
-    char*                        _out,
-    size_t                       _capacity
+    const struct dj_desc*      _session,
+    const struct dj_desc_term* _term,
+    char*                      _out,
+    size_t                     _capacity
 )
 {
-    size_t size;
+    size_t size = 0u;
 
-    if ( (_session == NULL) || (_term == NULL) || (_out == NULL) ||
+    if ( (_session == NULL) ||
+         (_term == NULL) ||
+         (_out == NULL) ||
          (_capacity == 0u) )
     {
         return 0;
@@ -2366,14 +2996,17 @@ d_desc_source(
 
     _out[0] = '\0';
 
-    if ( (_session->text == NULL) || (_term->size == 0u) ||
+    if ( (_session->text == NULL) ||
+         (_term->size == 0u) ||
          ((size_t)_term->start + _term->size > _session->size) )
     {
         return 0;
     }
 
     size = (_term->size < _capacity) ? _term->size : _capacity - 1u;
-    memcpy(_out, _session->text + _term->start, size);
+    memcpy(_out,
+           _session->text + _term->start,
+           size);
     _out[size] = '\0';
 
     return _term->size;
@@ -2384,158 +3017,299 @@ d_desc_source(
 // 4.  OFFERING
 //==============================================================================
 
-int
-d_desc_offer(
-    struct dj_desc*                  _session,
-    const char*                      _text,
-    size_t                           _size,
-    const struct dj_desc_receiver*   _receiver,
-    struct dj_desc_report*           _report,
-    struct dj_desc_reply*            _reply
+/**
+ * @brief The one reading accepted in its dry run: said back, before it is
+ *        acted on (L22 A), then acted on; a receiver that still refuses as it
+ *        acts has its why as the report's message, as for a refusal in a dry
+ *        run.
+ *
+ * @param[in,out] _session   the session.
+ * @param[in]     _receiver  the receiver.
+ * @param[in,out] _report    the report: its read_as, status and message.
+ * @param[in]     _best      the reading accepted.
+ * @param[out]    _reply     the receiver's reply.
+ * @return the report's status.
+ */
+static int
+d_internal_desc_offer_one(
+    struct dj_desc*                _session,
+    const struct dj_desc_receiver* _receiver,
+    struct dj_desc_report*         _report,
+    size_t                         _best,
+    struct dj_desc_reply*          _reply
 )
 {
-    struct dj_desc_reply         refusal;
-    const struct dj_desc_term*   unknown;
-    const char*                  near[2];
-    char                         retried[D_DESC_REPORT_TEXT];
-    size_t                       i;
-    size_t                       k;
-    size_t                       n;
-    size_t                       best     = 0;
-    size_t                       accepted = 0;
-    long                         refused  = -1;
-    int                          r;
-    int                          graded;
+    (void)d_desc_read_as(_session,
+                         _report,
+                         _best,
+                         _report->read_as,
+                         sizeof(_report->read_as));
 
-    if ( (_session == NULL) || (_receiver == NULL) || (_report == NULL) ||
-         (_reply == NULL) || (_receiver->accept == NULL) )
+    _report->status = d_internal_desc_accept(_session,
+                                             _receiver,
+                                             _report->readings[_best].meaning,
+                                             0,
+                                             _reply);
+
+    if (_report->status != D_DESC_OK)
+    {
+        (void)snprintf(_report->message,
+                       sizeof(_report->message),
+                       "%s",
+                       (_reply->why[0] != '\0')
+                           ? _reply->why
+                           : d_desc_message(_session,
+                                            D_DESC_MESSAGE_COULD_NOT));
+    }
+
+    return _report->status;
+}
+
+/**
+ * @brief No one reading accepted, and none refused, or more than one
+ *        accepted: ambiguous, with how many, or not the receiver's, with its
+ *        name.
+ *
+ * @param[in,out] _session   the session: its messages.
+ * @param[in]     _receiver  the receiver.
+ * @param[in,out] _report    the report: its message and status.
+ * @param[in]     _accepted  how many readings were accepted.
+ * @return the report's status: D_DESC_AMBIGUOUS or D_DESC_NOT_MINE.
+ */
+static int
+d_internal_desc_offer_none(
+    struct dj_desc*                _session,
+    const struct dj_desc_receiver* _receiver,
+    struct dj_desc_report*         _report,
+    size_t                         _accepted
+)
+{
+    char count[24] = { 0 };
+
+    if (_accepted > 1u)
+    {
+        (void)snprintf(count,
+                       sizeof(count),
+                       "%lu",
+                       (unsigned long)_accepted);
+        d_desc_message_fill(_session,
+                            D_DESC_MESSAGE_AMBIGUOUS,
+                            count,
+                            strlen(count),
+                            _report->message,
+                            sizeof(_report->message));
+        _report->status = D_DESC_AMBIGUOUS;
+
+        return _report->status;
+    }
+
+    d_desc_message_fill(_session,
+                        D_DESC_MESSAGE_NOT_FOR,
+                        (_receiver->name != NULL) ? _receiver->name
+                                                  : "receiver",
+                        (_receiver->name != NULL)
+                            ? strlen(_receiver->name) : 8u,
+                        _report->message,
+                        sizeof(_report->message));
+    _report->status = D_DESC_NOT_MINE;
+
+    return _report->status;
+}
+
+#if D_CFG_DESC_SUGGEST
+
+/**
+ * @brief The report's suggestion, for a refused reading with a word no
+ *        lexicon had: the text with that word replaced by a near one - one the
+ *        receiver would take first, else one it would understand and only
+ *        refuse now.
+ *
+ * @param[in,out] _session   the session.
+ * @param[in]     _text      the sentence.
+ * @param[in]     _size      its size in bytes.
+ * @param[in]     _receiver  the receiver.
+ * @param[in,out] _report    the report: its suggestion.
+ * @param[in]     _refused   the reading refused first.
+ */
+static void
+d_internal_desc_suggest_near(
+    struct dj_desc*                _session,
+    const char*                    _text,
+    size_t                         _size,
+    const struct dj_desc_receiver* _receiver,
+    struct dj_desc_report*         _report,
+    size_t                         _refused
+)
+{
+    const struct dj_desc_term*   unknown = NULL;
+    const char*                  near[2] = { 0 };
+    char                         retried[D_DESC_REPORT_TEXT] = { 0 };
+    char                         word[64] = { 0 };
+    size_t                       i = 0u;
+    size_t                       k = 0u;
+    int                          graded = 0;
+
+    unknown = d_internal_desc_first_new(_report->readings[_refused].meaning);
+
+    if ( (unknown == NULL) ||
+         (_text == NULL) ||
+         (unknown->size == 0u) )
+    {
+        return;
+    }
+
+    // as much of the word as fits, whole characters, lower-cased
+    for (k = 0; k < unknown->size; k += i)
+    {
+        i = d_desc_char_at(_text + unknown->start,
+                           unknown->size,
+                           k,
+                           NULL);
+
+        if (k + i >= sizeof(word))
+        {
+            break;
+        }
+    }
+
+    d_desc_fold(_text + unknown->start,
+                k,
+                word);
+    word[k] = '\0';
+    const size_t n = d_internal_desc_nearest(_session,
+                                             word,
+                                             k,
+                                             near,
+                                             2);
+
+    for (i = 0, graded = 0;
+         (i < n) &&
+         (graded < 2);
+         ++i)
+    {
+        const int r = d_internal_desc_retry(_session,
+                                            _text,
+                                            _size,
+                                            unknown->start,
+                                            unknown->size,
+                                            near[i],
+                                            _receiver,
+                                            retried,
+                                            sizeof(retried));
+
+        if (r > graded)
+        {
+            graded = r;
+            (void)snprintf(_report->suggestion,
+                           sizeof(_report->suggestion),
+                           "%s",
+                           retried);
+        }
+    }
+
+    return;
+}
+
+#endif  // D_CFG_DESC_SUGGEST
+
+/*
+d_desc_offer
+  The readings offered as dry runs (d_internal_desc_dry_runs). One accepted is
+said back where it saw past a slip and acted on (d_internal_desc_offer_one).
+Two or more accepted are ambiguous; none and none refused, not the receiver's;
+else the first refusal, and, where suggestions are built, a near word for one
+no lexicon had (d_internal_desc_suggest_near).
+*/
+int
+d_desc_offer(
+    struct dj_desc*                _session,
+    const char*                    _text,
+    size_t                         _size,
+    const struct dj_desc_receiver* _receiver,
+    struct dj_desc_report*         _report,
+    struct dj_desc_reply*          _reply
+)
+{
+    struct dj_desc_reply   refusal = { 0 };
+    size_t                 best     = 0;
+    size_t                 accepted = 0;
+    long                   refused  = -1;
+
+    if ( (_session == NULL) ||
+         (_receiver == NULL) ||
+         (_report == NULL) ||
+         (_reply == NULL) ||
+         (_receiver->accept == NULL) )
     {
         // the report says so too, where there is one to say it
         if (_report != NULL)
         {
             _report->status = D_DESC_BAD_ARGUMENT;
-            d_desc_message_fill(_session, D_DESC_MESSAGE_NO_RECEIVER,
-                                NULL, 0, _report->message,
+            d_desc_message_fill(_session,
+                                D_DESC_MESSAGE_NO_RECEIVER,
+                                NULL,
+                                0,
+                                _report->message,
                                 sizeof(_report->message));
         }
 
         return D_DESC_BAD_ARGUMENT;
     }
 
-    memset(_reply, 0, sizeof(*_reply));
-    memset(&refusal, 0, sizeof(refusal));
+    memset(_reply,
+           0,
+           sizeof(*_reply));
+    memset(&refusal,
+           0,
+           sizeof(refusal));
 
     if (_report->status != D_DESC_OK)
     {
         return _report->status;
     }
 
-    accepted = d_internal_desc_dry_runs(_session, _receiver, _report, &best,
-                                        &refused, &refusal);
+    accepted = d_internal_desc_dry_runs(_session,
+                                        _receiver,
+                                        _report,
+                                        &best,
+                                        &refused,
+                                        &refusal);
 
     if (accepted == 1u)
     {
-        // the reading taken said back, before it is acted on (L22 A)
-        (void)d_desc_read_as(_session, _report, best, _report->read_as,
-                             sizeof(_report->read_as));
-
-        _report->status = d_internal_desc_accept(
-                              _session, _receiver,
-                              _report->readings[best].meaning, 0, _reply);
-
-        // a receiver may still refuse as it acts (what it acted on failed):
-        // its why is the report's message, as for a refusal in a dry run
-        if (_report->status != D_DESC_OK)
-        {
-            snprintf(_report->message, sizeof(_report->message), "%s",
-                     (_reply->why[0] != '\0')
-                         ? _reply->why
-                         : d_desc_message(_session,
-                                          D_DESC_MESSAGE_COULD_NOT));
-        }
-
-        return _report->status;
+        return d_internal_desc_offer_one(_session,
+                                         _receiver,
+                                         _report,
+                                         best,
+                                         _reply);
     }
 
-    if (accepted > 1u)
+    if ( (accepted > 1u) ||
+         (refused < 0) )
     {
-        {
-            char count[24];
-
-            snprintf(count, sizeof(count), "%lu", (unsigned long)accepted);
-            d_desc_message_fill(_session, D_DESC_MESSAGE_AMBIGUOUS, count,
-                                strlen(count), _report->message,
-                                sizeof(_report->message));
-        }
-        _report->status = D_DESC_AMBIGUOUS;
-
-        return _report->status;
-    }
-
-    if (refused < 0)
-    {
-        d_desc_message_fill(_session, D_DESC_MESSAGE_NOT_FOR,
-                            (_receiver->name != NULL)   ? _receiver->name
-                                                        : "receiver",
-                              (_receiver->name != NULL)
-                                  ? strlen(_receiver->name) : 8u,
-                              _report->message, sizeof(_report->message));
-        _report->status = D_DESC_NOT_MINE;
-
-        return _report->status;
+        return d_internal_desc_offer_none(_session,
+                                          _receiver,
+                                          _report,
+                                          accepted);
     }
 
     *_reply = refusal;
-    snprintf(_report->message, sizeof(_report->message), "%s", refusal.why);
+    (void)snprintf(_report->message,
+                   sizeof(_report->message),
+                   "%s",
+                   refusal.why);
     _report->status = D_DESC_REFUSED;
 
 #if D_CFG_DESC_SUGGEST
-    // a word no lexicon had, replaced by a near one: one the receiver would
-    // take first, else one it would understand and only refuse now
-    unknown = d_internal_desc_first_new(_report->readings[refused].meaning);
-
-    if ( (unknown != NULL) && (_text != NULL) && (unknown->size != 0u) )
-    {
-        char word[64];
-
-        // as much of the word as fits, whole characters, lower-cased
-        for (k = 0; k < unknown->size; k += i)
-        {
-            i = d_desc_char_at(_text + unknown->start, unknown->size, k,
-                               NULL);
-
-            if (k + i >= sizeof(word))
-            {
-                break;
-            }
-        }
-
-        d_desc_fold(_text + unknown->start, k, word);
-        word[k] = '\0';
-        n = d_internal_desc_nearest(_session, word, k, near, 2);
-
-        for (i = 0, graded = 0; (i < n) && (graded < 2); ++i)
-        {
-            r = d_internal_desc_retry(_session, _text, _size,
-                                      unknown->start, unknown->size,
-                                      near[i], _receiver, retried,
-                                      sizeof(retried));
-
-            if (r > graded)
-            {
-                graded = r;
-                snprintf(_report->suggestion, sizeof(_report->suggestion),
-                         "%s", retried);
-            }
-        }
-    }
+    d_internal_desc_suggest_near(_session,
+                                 _text,
+                                 _size,
+                                 _receiver,
+                                 _report,
+                                 (size_t)refused);
 #else
-    (void)unknown;
-    (void)near;
-    (void)retried;
-    (void)graded;
-    (void)k;
-    (void)n;
+    (void)_text;
+    (void)_size;
 #endif
 
     return _report->status;
@@ -2546,32 +3320,49 @@ d_desc_offer(
 // 5.  RUNNING A TEXT
 //==============================================================================
 
+/**
+ * @brief One line put: three texts joined, the second's mark dropped, with the
+ *        spaces before it, when the third closes it instead: "Did you mean: is
+ *        it empty?".
+ *
+ * @param[in]     _put      where it goes.
+ * @param[in,out] _context  the put's own.
+ * @param[in]     _a        the first text.
+ * @param[in]     _b        the second.
+ * @param[in]     _c        the third.
+ * @return what the put answers: 0 to go on.
+ */
 static int
 d_internal_desc_put_line(
-    fn_desc_put   _put,
-    void*         _context,
-    const char*   _a,
-    const char*   _b,
-    const char*   _c
+    fn_desc_put _put,
+    void*       _context,
+    const char* _a,
+    const char* _b,
+    const char* _c
 )
 {
-    char   line[D_DESC_REPORT_TEXT * 2];
-    size_t size;
+    char   line[D_DESC_REPORT_TEXT * 2] = { 0 };
     size_t b = strlen(_b);
-    size_t j;
 
     // a sentence put inside another ends with the outer's mark alone, and
     // no space of its own before it: "Did you mean: is it empty?"
-    if ( (_c[0] != '\0') && (b != 0u) &&
-         ((_b[b - 1u] == '.') || (_b[b - 1u] == '?') || (_b[b - 1u] == '!')) )
+    if ( (_c[0] != '\0') &&
+         (b != 0u) &&
+         ((_b[b - 1u] == '.') ||
+          (_b[b - 1u] == '?') ||
+          (_b[b - 1u] == '!')) )
     {
         --b;
 
         while (b != 0u)
         {
-            j = d_desc_char_before(_b, b);
+            const size_t j = d_desc_char_before(_b,
+                                                b);
 
-            if (d_desc_space_at(_b, b, j, NULL) != b - j)
+            if (d_desc_space_at(_b,
+                                b,
+                                j,
+                                NULL) != b - j)
             {
                 break;
             }
@@ -2580,19 +3371,30 @@ d_internal_desc_put_line(
         }
     }
 
-    size = (size_t)snprintf(line, sizeof(line), "%s%.*s%s", _a, (int)b, _b,
-                            _c);
+    const size_t size = (size_t)snprintf(line,
+                                         sizeof(line),
+                                         "%s%.*s%s",
+                                         _a,
+                                         (int)b,
+                                         _b,
+                                         _c);
 
-    return _put(_context, line, (size < sizeof(line)) ? size
-                                                      : sizeof(line) - 1u);
+    return _put(_context,
+                line,
+                (size < sizeof(line)) ? size
+                                      : sizeof(line) - 1u);
 }
 
-/*
-d_internal_desc_sentence_end
-  Where the sentence beginning at _at ends: after its mark - a '.', '?' or
-'!' that is not inside quotes or between two digits, and that ends the line
-or has a space after it - or at the line's end.
-*/
+/**
+ * @brief Where the sentence beginning at _at ends: after its mark - a '.', '?'
+ *        or '!' that is not inside quotes, and that ends the line or has a
+ *        space or a tab after it - or at the line's end.
+ *
+ * @param[in] _text  the text.
+ * @param[in] _end   the line's end.
+ * @param[in] _at    where the sentence begins.
+ * @return where it ends.
+ */
 static size_t
 d_internal_desc_sentence_end(
     const char* _text,
@@ -2611,8 +3413,11 @@ d_internal_desc_sentence_end(
             continue;
         }
 
-        if ( !quoted && (strchr(".?!", _text[_at]) != NULL) &&
-             ( (_at + 1u >= _end) || (_text[_at + 1] == ' ') ||
+        if ( !quoted &&
+             (strchr(".?!",
+                     _text[_at]) != NULL) &&
+             ( (_at + 1u >= _end) ||
+               (_text[_at + 1] == ' ') ||
                (_text[_at + 1] == '\t') ) )
         {
             return _at + 1u;
@@ -2622,55 +3427,183 @@ d_internal_desc_sentence_end(
     return _end;
 }
 
-int
-d_desc_converse(
-    struct dj_desc*                  _session,
-    const char*                      _text,
-    size_t                           _size,
-    const struct dj_desc_receiver*   _receiver,
-    const struct dj_desc_style*      _style,
-    fn_desc_put                      _put,
-    void*                            _context
+/**
+ * @brief One sentence of a conversation, read and offered: one that fails
+ *        puts its message, and its suggestion as a question; one that is done
+ *        puts what was understood where it saw past a slip, and each reply in
+ *        the style given, or the session's, echoing what it has heard where
+ *        the style asks.
+ *
+ * @param[in,out] _session   the session.
+ * @param[in]     _text      the sentence.
+ * @param[in]     _size      its size in bytes.
+ * @param[in]     _receiver  the receiver.
+ * @param[in]     _style     the style, or `NULL` for the session's.
+ * @param[in]     _put       where each line goes.
+ * @param[in,out] _context   the put's own.
+ * @param[in,out] _failed    the sentences that failed: one more for this.
+ * @return 1 when a put asks to stop, else 0.
+ */
+static int
+d_internal_desc_converse_one(
+    struct dj_desc*                _session,
+    const char*                    _text,
+    size_t                         _size,
+    const struct dj_desc_receiver* _receiver,
+    const struct dj_desc_style*    _style,
+    fn_desc_put                    _put,
+    void*                          _context,
+    int*                           _failed
 )
 {
-    struct dj_desc_report   report;
-    struct dj_desc_reply    reply;
-    struct dj_desc_style    style;
-    char                    said[D_DESC_REPORT_TEXT * 2];
-    size_t                  line;
-    size_t                  end;
-    size_t                  at;
-    size_t                  stop;
-    size_t                  i;
-    int                     failed = 0;
-    int                     status;
+    struct dj_desc_report   report = { 0 };
+    struct dj_desc_reply    reply = { 0 };
+    struct dj_desc_style    style = { 0 };
+    char                    said[D_DESC_REPORT_TEXT * 2] = { 0 };
 
-    if ( (_session == NULL) || (_text == NULL) || (_receiver == NULL) ||
+    int status = d_desc_read(_session,
+                             _text,
+                             _size,
+                             &report);
+
+    if (status == D_DESC_OK)
+    {
+        status = d_desc_offer(_session,
+                              _text,
+                              _size,
+                              _receiver,
+                              &report,
+                              &reply);
+    }
+
+    if (status != D_DESC_OK)
+    {
+        ++*_failed;
+
+        return d_internal_desc_put_line(_put,
+                                        _context,
+                                        report.message,
+                                        "",
+                                        "") ||
+               ( (report.suggestion[0] != '\0') &&
+                 d_internal_desc_put_line(_put,
+                                          _context,
+                                          d_desc_message(
+                                              _session,
+                                              D_DESC_MESSAGE_DID_YOU_MEAN),
+                                          report.suggestion,
+                                          d_desc_message(
+                                              _session,
+                                              D_DESC_MESSAGE_QUESTION)) );
+    }
+
+    if (_style != NULL)
+    {
+        style = *_style;
+    }
+    else
+    {
+        d_desc_style_default(_session,
+                             &style);
+    }
+
+    if (style.echo)
+    {
+        d_desc_style_echo(&style,
+                          &_session->heard);
+    }
+
+    // what was understood, where it saw past a slip (L22 A)
+    if ( (report.read_as[0] != '\0') &&
+         d_internal_desc_put_line(_put,
+                                  _context,
+                                  report.read_as,
+                                  "",
+                                  "") )
+    {
+        return 1;
+    }
+
+    for (size_t i = 0; i < reply.count; ++i)
+    {
+        if ( (d_desc_say(_session,
+                         reply.say[i],
+                         &style,
+                         said,
+                         sizeof(said)) != 0u) &&
+             d_internal_desc_put_line(_put,
+                                      _context,
+                                      said,
+                                      "",
+                                      "") )
+        {
+            return 1;
+        }
+    }
+
+    return 0;
+}
+
+/*
+d_desc_converse
+  Line by line, a blank line or a comment passed by, sentence by sentence
+(d_internal_desc_sentence_end): each read and offered, and what it says put
+(d_internal_desc_converse_one). A put that asks to stop ends it. It answers how
+many sentences failed.
+*/
+int
+d_desc_converse(
+    struct dj_desc*                _session,
+    const char*                    _text,
+    size_t                         _size,
+    const struct dj_desc_receiver* _receiver,
+    const struct dj_desc_style*    _style,
+    fn_desc_put                    _put,
+    void*                          _context
+)
+{
+    size_t   end = 0u;
+    size_t   at = 0u;
+    size_t   stop = 0u;
+    int      failed = 0;
+
+    if ( (_session == NULL) ||
+         (_text == NULL) ||
+         (_receiver == NULL) ||
          (_put == NULL) )
     {
         return -1;
     }
 
-    for (line = 0; line < _size; line = end + 1u)
+    for (size_t line = 0; line < _size; line = end + 1u)
     {
-        for (end = line; (end < _size) && (_text[end] != '\n'); ++end)
+        for (end = line;
+             (end < _size) &&
+             (_text[end] != '\n');
+             ++end)
         {
         }
 
-        for (at = line; (at < end) && ((_text[at] == ' ') ||
-                                       (_text[at] == '\t')); ++at)
+        for (at = line;
+             (at < end) &&
+             ( (_text[at] == ' ') ||
+               (_text[at] == '\t') );
+             ++at)
         {
         }
 
-        if ( (at >= end) || (_text[at] == '#') )
+        if ( (at < end) &&
+             (_text[at] == '#') )
         {
             continue;
         }
 
         for (; at < end; at = stop)
         {
-            while ( (at < end) && ((_text[at] == ' ') || (_text[at] == '\t') ||
-                                   (_text[at] == '\r')) )
+            while ( (at < end) &&
+                    ( (_text[at] == ' ') ||
+                      (_text[at] == '\t') ||
+                      (_text[at] == '\r') ) )
             {
                 ++at;
             }
@@ -2680,70 +3613,20 @@ d_desc_converse(
                 break;
             }
 
-            stop   = d_internal_desc_sentence_end(_text, end, at);
-            status = d_desc_read(_session, _text + at, stop - at, &report);
+            stop = d_internal_desc_sentence_end(_text,
+                                                end,
+                                                at);
 
-            if (status == D_DESC_OK)
-            {
-                status = d_desc_offer(_session, _text + at, stop - at,
-                                      _receiver, &report, &reply);
-            }
-
-            if (status != D_DESC_OK)
-            {
-                ++failed;
-
-                if (d_internal_desc_put_line(_put, _context, report.message,
-                                             "", ""))
-                {
-                    return failed;
-                }
-
-                if ( (report.suggestion[0] != '\0') &&
-                     d_internal_desc_put_line(
-                         _put, _context,
-                         d_desc_message(_session,
-                                        D_DESC_MESSAGE_DID_YOU_MEAN),
-                         report.suggestion,
-                         d_desc_message(_session,
-                                        D_DESC_MESSAGE_QUESTION)) )
-                {
-                    return failed;
-                }
-
-                continue;
-            }
-
-            if (_style != NULL)
-            {
-                style = *_style;
-            }
-            else
-            {
-                d_desc_style_default(_session, &style);
-            }
-
-            if (style.echo)
-            {
-                d_desc_style_echo(&style, &_session->heard);
-            }
-
-            // what was understood, where it saw past a slip (L22 A)
-            if ( (report.read_as[0] != '\0') &&
-                 d_internal_desc_put_line(_put, _context, report.read_as, "",
-                                          "") )
+            if (d_internal_desc_converse_one(_session,
+                                             _text + at,
+                                             stop - at,
+                                             _receiver,
+                                             _style,
+                                             _put,
+                                             _context,
+                                             &failed))
             {
                 return failed;
-            }
-
-            for (i = 0; i < reply.count; ++i)
-            {
-                if ( (d_desc_say(_session, reply.say[i], &style, said,
-                                 sizeof(said)) != 0u) &&
-                     d_internal_desc_put_line(_put, _context, said, "", "") )
-                {
-                    return failed;
-                }
             }
         }
     }

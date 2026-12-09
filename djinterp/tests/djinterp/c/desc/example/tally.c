@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/c/desc/example/tally.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.30
-*                                                            revised: 2026.11.30
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 // std
 #include <stdio.h>  // fprintf, snprintf, fgets, stderr
@@ -36,9 +36,9 @@ struct d_example_tally
 // whether a term is the symbol named
 static int
 d_example_named(
-    const struct dj_desc*        _session,
-    const struct dj_desc_term*   _term,
-    const char*                  _name
+    const struct dj_desc*      _session,
+    const struct dj_desc_term* _term,
+    const char*                _name
 )
 {
     return (_term != NULL) && (_term->kind == D_DESC_TERM_SYMBOL) &&
@@ -49,9 +49,9 @@ d_example_named(
 // whether a meaning is the one an s-expression writes
 static int
 d_example_means(
-    struct dj_desc*              _session,
-    const struct dj_desc_term*   _meaning,
-    const char*                  _expected
+    struct dj_desc*            _session,
+    const struct dj_desc_term* _meaning,
+    const char*                _expected
 )
 {
     return d_desc_term_equal(_meaning,
@@ -63,8 +63,8 @@ d_example_means(
 // (comp 8)))
 static const struct dj_desc_term*
 d_example_total(
-    struct dj_desc*   _session,
-    int64_t           _total
+    struct dj_desc* _session,
+    int64_t         _total
 )
 {
     const struct dj_desc_term* comp[2];
@@ -94,11 +94,11 @@ _dry is not 0.
 */
 static int
 d_example_command(
-    struct d_example_tally*      _tally,
-    struct dj_desc*              _session,
-    const struct dj_desc_term*   _clause,
-    int                          _dry,
-    struct dj_desc_reply*        _reply
+    struct d_example_tally*    _tally,
+    struct dj_desc*            _session,
+    const struct dj_desc_term* _clause,
+    int                        _dry,
+    struct dj_desc_reply*      _reply
 )
 {
     const struct dj_desc_term*   verb = d_desc_term_item(_clause, 1);
@@ -148,11 +148,11 @@ answers with the total.
 */
 static int
 d_example_accept(
-    void*                        _context,
-    struct dj_desc*              _session,
-    const struct dj_desc_term*   _meaning,
-    int                          _dry,
-    struct dj_desc_reply*        _reply
+    void*                      _context,
+    struct dj_desc*            _session,
+    const struct dj_desc_term* _meaning,
+    int                        _dry,
+    struct dj_desc_reply*      _reply
 )
 {
     struct d_example_tally*      tally = (struct d_example_tally*)_context;

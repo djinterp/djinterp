@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/c/desc/probe/desc_pack.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.07
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 // std
 #include <stdio.h>   // printf, fopen, fread, fwrite
@@ -31,8 +31,8 @@
 // a file's bytes, NUL-ended, in malloc's memory; NULL when unreadable
 static char*
 read_file(
-    const char*   _path,
-    size_t*       _size
+    const char* _path,
+    size_t*     _size
 )
 {
     FILE*  f = fopen(_path, "rb");
@@ -69,10 +69,10 @@ read_file(
 // text added to a growing buffer; 0, or -1 with no memory
 static int
 add(
-    char**        _buffer,
-    size_t*       _size,
-    const char*   _text,
-    size_t        _n
+    char**      _buffer,
+    size_t*     _size,
+    const char* _text,
+    size_t      _n
 )
 {
     char* grown = (char*)realloc(*_buffer, *_size + _n + 1u);
@@ -98,9 +98,9 @@ the file read from the pack's folder. NULL when a file cannot be read.
 */
 static char*
 carried(
-    const char*   _path,
-    const char*   _source,
-    size_t*       _size
+    const char* _path,
+    const char* _source,
+    size_t*     _size
 )
 {
     static const char* const parts[] =
@@ -181,9 +181,9 @@ written.
 */
 static int
 stamp(
-    const char*   _path,
-    const char*   _source,
-    uint64_t      _digest
+    const char* _path,
+    const char* _source,
+    uint64_t    _digest
 )
 {
     char          line[40];
@@ -255,8 +255,8 @@ checked_of(
 // one pack checked, and stamped if asked: 0 passes, 1 fails, 2 unreadable
 static int
 one(
-    const char*   _path,
-    int           _stamp
+    const char* _path,
+    int         _stamp
 )
 {
     struct dj_desc*        session;

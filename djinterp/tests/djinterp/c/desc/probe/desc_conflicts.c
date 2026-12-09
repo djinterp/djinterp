@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/c/desc/probe/desc_conflicts.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.06
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 // std
 #include <stdio.h>   // printf, fprintf, fopen
@@ -37,9 +37,9 @@ static const char* const texts[] =
 // writes a build's lowered grammar to FOLDER/NAME.bnf
 static void
 write_bnf(
-    const struct dj_desc_lr*   _lr,
-    const char*                _folder,
-    const char*                _name
+    const struct dj_desc_lr* _lr,
+    const char*              _folder,
+    const char*              _name
 )
 {
     char     path[1024];
@@ -74,11 +74,11 @@ write_bnf(
 // one build, its counts and its findings; how many fail, or -1
 static long
 check(
-    const char*   _name,
-    int           _stack,
-    unsigned      _kind,
-    int           _declared,
-    const char*   _bnf
+    const char* _name,
+    int         _stack,
+    unsigned    _kind,
+    int         _declared,
+    const char* _bnf
 )
 {
     struct dj_desc*             session = d_desc_new(&d_desc_en);

@@ -17,7 +17,7 @@
 * path:      /src/djinterp/c/desc/desc_rules.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.25
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 #include "./desc_internal.h"  // the engine's parts
 // std
@@ -28,29 +28,44 @@
 // 1.  WRITING OUT
 //==============================================================================
 
-// the longest word the rules make: a head word, and what they add to it
+// D_INTERNAL_DESC_RULES_WORD
+//   constant: the longest word the rules make, in bytes: a head word, and
+// what they add to it.
 #define D_INTERNAL_DESC_RULES_WORD 256u
 
-// how deep as=FORM may go: a form's rules may use another's, not forever
+// D_INTERNAL_DESC_RULES_DEPTH
+//   constant: how deep as=FORM may go: a form's rules may use another's, not
+// forever.
 #define D_INTERNAL_DESC_RULES_DEPTH 4
 
+// dj_internal_desc_rules_out
+//   struct: an answer being written, counted as snprintf counts it.
 struct dj_internal_desc_rules_out
 {
-    char*  out;
-    size_t capacity;
-    size_t at;
+    char*  out;       // the caller's buffer
+    size_t capacity;  // its size in bytes
+    size_t at;        // the bytes asked for so far, those that did not fit too
 };
 
+/**
+ * @brief Appends bytes to an answer, counting those that do not fit.
+ *
+ * @note The count goes on past the buffer, as snprintf's does, so the size the
+ *       answer ends with says how much was wanted; the buffer's last byte is
+ *       kept for the NUL.
+ *
+ * @param[in,out] _o     the answer.
+ * @param[in]     _text  the bytes.
+ * @param[in]     _size  how many.
+ */
 static void
 d_internal_desc_rules_put(
-    struct dj_internal_desc_rules_out*   _o,
-    const char*                          _text,
-    size_t                               _size
+    struct dj_internal_desc_rules_out* _o,
+    const char*                        _text,
+    size_t                             _size
 )
 {
-    size_t i;
-
-    for (i = 0; i < _size; ++i)
+    for (size_t i = 0; i < _size; ++i)
     {
         if (_o->at + 1u < _o->capacity)
         {
@@ -63,6 +78,13 @@ d_internal_desc_rules_put(
     return;
 }
 
+/**
+ * @brief Ends an answer with its NUL: after its last byte, or in the buffer's
+ *        last when it ran over.
+ *
+ * @param[in,out] _o  the answer; a buffer of 0 bytes is not written.
+ * @return how many bytes were wanted, the NUL aside.
+ */
 static size_t
 d_internal_desc_rules_end(
     struct dj_internal_desc_rules_out* _o
@@ -76,6 +98,13 @@ d_internal_desc_rules_end(
     return _o->at;
 }
 
+/**
+ * @brief An empty answer: the buffer's first byte its NUL.
+ *
+ * @param[out] _out       the buffer; not written when _capacity is 0.
+ * @param[in]  _capacity  its size in bytes.
+ * @return 0.
+ */
 static size_t
 d_internal_desc_rules_none(
     char*  _out,
@@ -95,7 +124,13 @@ d_internal_desc_rules_none(
 // 2.  LETTERS
 //==============================================================================
 
-// how many letters (code points) a word has
+/**
+ * @brief How many letters (code points) a word has.
+ *
+ * @param[in] _word  the word, UTF-8.
+ * @param[in] _size  its size in bytes.
+ * @return the count.
+ */
 static size_t
 d_internal_desc_rules_letters(
     const char* _word,
@@ -103,9 +138,13 @@ d_internal_desc_rules_letters(
 )
 {
     size_t n = 0;
-    size_t i;
 
-    for (i = 0; i < _size; i += d_desc_char_at(_word, _size, i, NULL))
+    for (size_t i = 0;
+         i < _size;
+         i += d_desc_char_at(_word,
+                             _size,
+                             i,
+                             NULL))
     {
         ++n;
     }
@@ -113,30 +152,49 @@ d_internal_desc_rules_letters(
     return n;
 }
 
-// whether the letter at _word[_at, _end) is of the class; a capital desc
-// cases compared as its small letter
+/**
+ * @brief Whether the letter at _word[_at, _end) is of a class; a capital desc
+ *        knows the case of is compared as its small letter.
+ *
+ * @note A class may be its letters' complement: then a letter is of it when it
+ *       is not one of them. Bytes that are not one whole letter are of a
+ *       complement and of no other class.
+ *
+ * @param[in] _class  the class: its letters, UTF-8, and whether it is their
+ *                    complement.
+ * @param[in] _word   the word.
+ * @param[in] _at     where the letter starts, in bytes.
+ * @param[in] _end    where it ends.
+ * @return 1 when it is of the class, else 0.
+ */
 static int
 d_internal_desc_rules_of(
-    const struct dj_desc_letter_class*   _class,
-    const char*                          _word,
-    size_t                               _at,
-    size_t                               _end
+    const struct dj_desc_letter_class* _class,
+    const char*                        _word,
+    size_t                             _at,
+    size_t                             _end
 )
 {
     const char* l     = _class->letters;
     size_t      left  = strlen(l);
-    size_t      k;
     uint32_t    have  = 0;
     uint32_t    want  = 0;
     int         found = 0;
 
-    if (d_desc_char_at(_word, _end, _at, &have) == _end - _at)
+    if (d_desc_char_at(_word,
+                       _end,
+                       _at,
+                       &have) == _end - _at)
     {
         have = d_desc_lower_code(have);
 
-        while ( (left != 0u) && !found )
+        while ( (left != 0u) &&
+                !found )
         {
-            k      = d_desc_char_at(l, left, 0, &want);
+            const size_t k = d_desc_char_at(l,
+                                            left,
+                                            0,
+                                            &want);
             found  = (want == have);
             l     += k;
             left  -= k;
@@ -146,28 +204,31 @@ d_internal_desc_rules_of(
     return (found != (_class->complement != 0u)) ? 1 : 0;
 }
 
-/*
-d_internal_desc_rules_ends
-  Whether a word ends with a pattern: its letters (case ignored for ASCII)
-and its classes (a byte k below 32, one letter of class k), matched from the
-end.
-*/
+/**
+ * @brief Whether a word ends with a pattern: its letters (case ignored for
+ *        ASCII) and its classes (a byte k below 32, one letter of class k),
+ *        matched from the end.
+ *
+ * @param[in] _rules    the morphology, for its classes.
+ * @param[in] _word     the word.
+ * @param[in] _size     its size in bytes.
+ * @param[in] _pattern  the pattern, its letters small.
+ * @return 1 when the word ends with it, else 0.
+ */
 static int
 d_internal_desc_rules_ends(
-    const struct dj_desc_morphology*   _rules,
-    const char*                        _word,
-    size_t                             _size,
-    const char*                        _pattern
+    const struct dj_desc_morphology* _rules,
+    const char*                      _word,
+    size_t                           _size,
+    const char*                      _pattern
 )
 {
     size_t        at = _size;
     size_t        i  = strlen(_pattern);
-    size_t        start;
-    unsigned char c;
 
     while (i > 0u)
     {
-        c = (unsigned char)_pattern[i - 1u];
+        const unsigned char c = (unsigned char)_pattern[i - 1u];
 
         if (at == 0u)
         {
@@ -176,10 +237,13 @@ d_internal_desc_rules_ends(
 
         if (c < 32u)
         {
-            start = d_desc_char_before(_word, at);
+            const size_t start = d_desc_char_before(_word,
+                                                    at);
 
-            if (!d_internal_desc_rules_of(&_rules->classes[c - 1u], _word,
-                                          start, at))
+            if (!d_internal_desc_rules_of(&_rules->classes[c - 1u],
+                                          _word,
+                                          start,
+                                          at))
             {
                 return 0;
             }
@@ -202,7 +266,15 @@ d_internal_desc_rules_ends(
     return 1;
 }
 
-// whether a word is one of a list's, whole, case ignored
+/**
+ * @brief Whether a word is one of a list's, whole, an ASCII letter's case
+ *        ignored.
+ *
+ * @param[in] _word  the word.
+ * @param[in] _size  its size in bytes.
+ * @param[in] _list  the list, in small letters, `NULL` after its last.
+ * @return 1 when it is listed, else 0.
+ */
 static int
 d_internal_desc_rules_listed(
     const char*        _word,
@@ -210,17 +282,18 @@ d_internal_desc_rules_listed(
     const char* const* _list
 )
 {
-    size_t i;
-    size_t k;
+    size_t k = 0u;
 
-    for (i = 0; _list[i] != NULL; ++i)
+    for (size_t i = 0; _list[i] != NULL; ++i)
     {
         if (strlen(_list[i]) != _size)
         {
             continue;
         }
 
-        for (k = 0; (k < _size) && (d_desc_lower(_word[k]) == _list[i][k]);
+        for (k = 0;
+             (k < _size) &&
+             (d_desc_lower(_word[k]) == _list[i][k]);
              ++k)
         {
         }
@@ -234,24 +307,36 @@ d_internal_desc_rules_listed(
     return 0;
 }
 
-// the runs of a class's letters a word holds: one, for one syllable
+/**
+ * @brief The runs of a class's letters a word holds: one, for one syllable.
+ *
+ * @param[in] _class  the class.
+ * @param[in] _word   the word.
+ * @param[in] _size   its size in bytes.
+ * @return how many runs.
+ */
 static size_t
 d_internal_desc_rules_groups(
-    const struct dj_desc_letter_class*   _class,
-    const char*                          _word,
-    size_t                               _size
+    const struct dj_desc_letter_class* _class,
+    const char*                        _word,
+    size_t                             _size
 )
 {
     size_t groups = 0;
     size_t at     = 0;
-    size_t end;
     int    in     = 0;
 
     while (at < _size)
     {
-        end = at + d_desc_char_at(_word, _size, at, NULL);
+        const size_t end = at + d_desc_char_at(_word,
+                                               _size,
+                                               at,
+                                               NULL);
 
-        if (d_internal_desc_rules_of(_class, _word, at, end))
+        if (d_internal_desc_rules_of(_class,
+                                     _word,
+                                     at,
+                                     end))
         {
             groups += in ? 0u : 1u;
             in      = 1;
@@ -272,32 +357,54 @@ d_internal_desc_rules_groups(
 // 3.  A RULE
 //==============================================================================
 
+/**
+ * @brief Whether one of a rule's tests holds of a word.
+ *
+ * @note A lemma being found has no entry, so a test of an entry's flags or
+ *       listed forms does not hold for it. A test of a kind not known does not
+ *       hold, negated or not.
+ *
+ * @param[in] _rules  the morphology, for its classes.
+ * @param[in] _test   the test: its kind, its texts or number, its class, and
+ *                    whether it is negated.
+ * @param[in] _entry  the word's entry, or `NULL` for a lemma being found.
+ * @param[in] _word   the word.
+ * @param[in] _size   its size in bytes.
+ * @return 1 when it holds, else 0.
+ */
 static int
 d_internal_desc_rules_test(
-    const struct dj_desc_morphology*   _rules,
-    const struct dj_desc_rule_test*    _test,
-    const struct dj_desc_entry*        _entry,
-    const char*                        _word,
-    size_t                             _size
+    const struct dj_desc_morphology* _rules,
+    const struct dj_desc_rule_test*  _test,
+    const struct dj_desc_entry*      _entry,
+    const char*                      _word,
+    size_t                           _size
 )
 {
-    size_t letters = d_internal_desc_rules_letters(_word, _size);
-    size_t i;
+    size_t letters = d_internal_desc_rules_letters(_word,
+                                                   _size);
     int    holds   = 0;
 
     switch (_test->kind)
     {
         case D_DESC_TEST_ENDS:
-            for (i = 0; (_test->texts[i] != NULL) && !holds; ++i)
+            for (size_t i = 0;
+                 (_test->texts[i] != NULL) &&
+                 !holds;
+                 ++i)
             {
-                holds = d_internal_desc_rules_ends(_rules, _word, _size,
+                holds = d_internal_desc_rules_ends(_rules,
+                                                   _word,
+                                                   _size,
                                                    _test->texts[i]);
             }
 
             break;
 
         case D_DESC_TEST_IN:
-            holds = d_internal_desc_rules_listed(_word, _size, _test->texts);
+            holds = d_internal_desc_rules_listed(_word,
+                                                 _size,
+                                                 _test->texts);
             break;
 
         case D_DESC_TEST_SIZE_GT:
@@ -314,23 +421,28 @@ d_internal_desc_rules_test(
 
         // a lemma's rules have no entry: its flags and forms are not known
         case D_DESC_TEST_FLAG:
-            holds = (_entry != NULL) && ((_entry->flags & _test->number) != 0u);
+            holds = (_entry != NULL) &&
+                    ((_entry->flags & _test->number) != 0u);
             break;
 
         case D_DESC_TEST_LISTED:
-            holds = (_entry != NULL) && (_test->number < D_DESC_FORMS) &&
+            holds = (_entry != NULL) &&
+                    (_test->number < D_DESC_FORMS) &&
                     (_entry->forms[_test->number] != NULL);
             break;
 
         case D_DESC_TEST_CAPITAL:
-            holds = (_size != 0u) && (_word[0] >= 'A') && (_word[0] <= 'Z');
+            holds = (_size != 0u) &&
+                    (_word[0] >= 'A') &&
+                    (_word[0] <= 'Z');
             break;
 
         case D_DESC_TEST_GROUPS:
             holds = (_test->klass != 0u) &&
                     (d_internal_desc_rules_groups(
-                         &_rules->classes[_test->klass - 1u], _word,
-                         _size) == _test->number);
+                        &_rules->classes[_test->klass - 1u],
+                        _word,
+                        _size) == _test->number);
             break;
 
         default:
@@ -340,19 +452,31 @@ d_internal_desc_rules_test(
     return (holds != (_test->negate != 0u)) ? 1 : 0;
 }
 
+/**
+ * @brief The rules that make a category's form, or take it back.
+ *
+ * @param[in] _rules     the morphology; its sets end with one whose category is
+ *                       0.
+ * @param[in] _category  the category.
+ * @param[in] _form      the form.
+ * @param[in] _reverse   1 for the rules that take a form back to its lemma,
+ *                       else 0.
+ * @return the set, or `NULL` when the morphology has none.
+ */
 static const struct dj_desc_rule_set*
 d_internal_desc_rules_set(
-    const struct dj_desc_morphology*   _rules,
-    unsigned                           _category,
-    unsigned                           _form,
-    unsigned                           _reverse
+    const struct dj_desc_morphology* _rules,
+    unsigned                         _category,
+    unsigned                         _form,
+    unsigned                         _reverse
 )
 {
-    const struct dj_desc_rule_set* set;
-
-    for (set = _rules->sets; set->category != 0u; ++set)
+    for (const struct dj_desc_rule_set* set = _rules->sets;
+         set->category != 0u;
+         ++set)
     {
-        if ( (set->category == _category) && (set->form == _form) &&
+        if ( (set->category == _category) &&
+             (set->form == _form) &&
              (set->reverse == _reverse) )
         {
             return set;
@@ -362,37 +486,172 @@ d_internal_desc_rules_set(
     return NULL;
 }
 
-static long d_internal_desc_rules_apply(
-    const struct dj_desc_morphology*   _rules,
-    const struct dj_desc_rule_set*     _set,
-    const struct dj_desc_entry*        _entry,
-    const char*                        _word,
-    size_t                             _size,
-    char*                              _work,
-    int*                               _whole,
-    int                                _depth);
+/**
+ * @brief A form's rules on a word, into _work: the first rule whose tests all
+ *        hold, its steps made in turn.
+ *
+ * @note A step that uses another form's rules (as=FORM) calls this again,
+ *       D_INTERNAL_DESC_RULES_DEPTH deep at most.
+ *
+ * @param[in]     _rules  the morphology.
+ * @param[in]     _set    the form's rules; `NULL` is no such form.
+ * @param[in]     _entry  the word's entry, or `NULL` for a lemma being found.
+ * @param[in]     _word   the word.
+ * @param[in]     _size   its size in bytes; 0, or D_INTERNAL_DESC_RULES_WORD or
+ *                        more, has no form.
+ * @param[out]    _work   the form, in D_INTERNAL_DESC_RULES_WORD bytes, with no
+ *                        NUL.
+ * @param[in,out] _whole  set to 1 when the form is an entry's listed one, which
+ *                        stands for the whole lemma; left as it was otherwise.
+ * @param[in]     _depth  how many as=FORM steps deep this is, from 0.
+ * @return the form's size in bytes, or -1 when there is no such form: no rule's
+ *         tests hold, a step is NONE, or a step cannot be made.
+ */
+static long
+d_internal_desc_rules_apply(
+    const struct dj_desc_morphology* _rules,
+    const struct dj_desc_rule_set*   _set,
+    const struct dj_desc_entry*      _entry,
+    const char*                      _word,
+    size_t                           _size,
+    char*                            _work,
+    int*                             _whole,
+    int                              _depth
+);
 
-/*
-d_internal_desc_rules_step
-  One step of a rule, on the word in _work (*_size bytes of it): 0 when made,
--1 when the form is not to be had (NONE, a form not listed, too long).
-*/
+/**
+ * @brief A LISTED step: the entry's listed form in the word's place, which
+ *        stands for the whole lemma.
+ *
+ * @param[in]     _entry  the word's entry, or `NULL`.
+ * @param[in]     _step   the step: the form listed.
+ * @param[out]    _work   the word, in D_INTERNAL_DESC_RULES_WORD bytes.
+ * @param[out]    _size   its size in bytes.
+ * @param[out]    _whole  set to 1.
+ * @return 0 when made; -1 for a form not listed, or too long.
+ */
 static int
-d_internal_desc_rules_step(
-    const struct dj_desc_morphology*   _rules,
-    const struct dj_desc_rule_set*     _set,
-    const struct dj_desc_entry*        _entry,
-    const struct dj_desc_rule_step*    _step,
-    char*                              _work,
-    size_t*                            _size,
-    int*                               _whole,
-    int                                _depth
+d_internal_desc_rules_listed_form(
+    const struct dj_desc_entry*     _entry,
+    const struct dj_desc_rule_step* _step,
+    char*                           _work,
+    size_t*                         _size,
+    int*                            _whole
 )
 {
-    char        again[D_INTERNAL_DESC_RULES_WORD];
-    const char* listed;
-    size_t      n;
-    long        got;
+    const char* listed = ( (_entry != NULL) &&
+                           (_step->number < D_DESC_FORMS) )
+                             ? _entry->forms[_step->number] : NULL;
+
+    if ( (listed == NULL) ||
+         (strlen(listed) >= D_INTERNAL_DESC_RULES_WORD) )
+    {
+        return -1;
+    }
+
+    *_size = strlen(listed);
+    memcpy(_work,
+           listed,
+           *_size);
+    *_whole = 1;
+
+    return 0;
+}
+
+/**
+ * @brief An AS step: another form's rules, on the word as it is.
+ *
+ * @param[in]     _rules  the morphology.
+ * @param[in]     _set    the rules the step is one of: their category and
+ *                        direction.
+ * @param[in]     _entry  the word's entry, or `NULL` for a lemma being found.
+ * @param[in]     _step   the step: the other form.
+ * @param[in,out] _work   the word, in D_INTERNAL_DESC_RULES_WORD bytes.
+ * @param[in,out] _size   its size in bytes.
+ * @param[in,out] _whole  set to 1 by a LISTED step of the other form's.
+ * @param[in]     _depth  how many as=FORM steps deep this is.
+ * @return 0 when made; -1 when the other form is not to be had, or as=FORM
+ *         is too deep.
+ */
+static int
+d_internal_desc_rules_as(
+    const struct dj_desc_morphology* _rules,
+    const struct dj_desc_rule_set*   _set,
+    const struct dj_desc_entry*      _entry,
+    const struct dj_desc_rule_step*  _step,
+    char*                            _work,
+    size_t*                          _size,
+    int*                             _whole,
+    int                              _depth
+)
+{
+    char   again[D_INTERNAL_DESC_RULES_WORD] = { 0 };
+
+    if (_depth >= D_INTERNAL_DESC_RULES_DEPTH)
+    {
+        return -1;
+    }
+
+    memcpy(again,
+           _work,
+           *_size);
+    const long got = d_internal_desc_rules_apply(_rules,
+                                                 d_internal_desc_rules_set(
+                                                     _rules,
+                                                     _set->category,
+                                                     _step->number,
+                                                     _set->reverse),
+                                                 _entry,
+                                                 again,
+                                                 *_size,
+                                                 _work,
+                                                 _whole,
+                                                 _depth + 1);
+
+    if (got < 0)
+    {
+        return -1;
+    }
+
+    *_size = (size_t)got;
+
+    return 0;
+}
+
+/**
+ * @brief One step of a rule, on the word in _work.
+ *
+ * @note KEEP leaves the word; DROP takes letters off its end; ADD puts text
+ *       after it; DOUBLE writes its last letter again, however many bytes it
+ *       is; LISTED puts the entry's listed form in its place
+ *       (d_internal_desc_rules_listed_form); AS makes another form's rules
+ *       on it (d_internal_desc_rules_as).
+ *
+ * @param[in]     _rules  the morphology.
+ * @param[in]     _set    the rules the step is one of: their category and
+ *                        direction, for AS.
+ * @param[in]     _entry  the word's entry, or `NULL` for a lemma being found.
+ * @param[in]     _step   the step.
+ * @param[in,out] _work   the word, in D_INTERNAL_DESC_RULES_WORD bytes.
+ * @param[in,out] _size   its size in bytes.
+ * @param[in,out] _whole  set to 1 by a LISTED step.
+ * @param[in]     _depth  how many as=FORM steps deep this is.
+ * @return 0 when made; -1 when the form is not to be had: a NONE step, a form
+ *         not listed, a word too long, or as=FORM too deep.
+ */
+static int
+d_internal_desc_rules_step(
+    const struct dj_desc_morphology* _rules,
+    const struct dj_desc_rule_set*   _set,
+    const struct dj_desc_entry*      _entry,
+    const struct dj_desc_rule_step*  _step,
+    char*                            _work,
+    size_t*                          _size,
+    int*                             _whole,
+    int                              _depth
+)
+{
+    size_t n = 0u;
 
     switch (_step->kind)
     {
@@ -400,9 +659,13 @@ d_internal_desc_rules_step(
             return 0;
 
         case D_DESC_STEP_DROP:
-            for (n = 0; (n < _step->number) && (*_size > 0u); ++n)
+            for (n = 0;
+                 (n < _step->number) &&
+                 (*_size > 0u);
+                 ++n)
             {
-                *_size = d_desc_char_before(_work, *_size);
+                *_size = d_desc_char_before(_work,
+                                            *_size);
             }
 
             return 0;
@@ -415,65 +678,47 @@ d_internal_desc_rules_step(
                 return -1;
             }
 
-            memcpy(_work + *_size, _step->text, n);
+            memcpy(_work + *_size,
+                   _step->text,
+                   n);
             *_size += n;
 
             return 0;
 
         // the last letter again: a whole letter, of however many bytes
         case D_DESC_STEP_DOUBLE:
-            n = *_size - d_desc_char_before(_work, *_size);
+            n = *_size - d_desc_char_before(_work,
+                                            *_size);
 
-            if ( (n == 0u) || (*_size + n >= D_INTERNAL_DESC_RULES_WORD) )
+            if ( (n == 0u) ||
+                 (*_size + n >= D_INTERNAL_DESC_RULES_WORD) )
             {
                 return -1;
             }
 
-            memmove(_work + *_size, _work + *_size - n, n);
+            memmove(_work + *_size,
+                    _work + *_size - n,
+                    n);
             *_size += n;
 
             return 0;
 
-        // the entry's listed form, which stands for the whole lemma
         case D_DESC_STEP_LISTED:
-            listed = ( (_entry != NULL) && (_step->number < D_DESC_FORMS) )
-                         ? _entry->forms[_step->number] : NULL;
+            return d_internal_desc_rules_listed_form(_entry,
+                                                     _step,
+                                                     _work,
+                                                     _size,
+                                                     _whole);
 
-            if ( (listed == NULL) ||
-                 (strlen(listed) >= D_INTERNAL_DESC_RULES_WORD) )
-            {
-                return -1;
-            }
-
-            *_size = strlen(listed);
-            memcpy(_work, listed, *_size);
-            *_whole = 1;
-
-            return 0;
-
-        // another form's rules, on the word as it is
         case D_DESC_STEP_AS:
-            if (_depth >= D_INTERNAL_DESC_RULES_DEPTH)
-            {
-                return -1;
-            }
-
-            memcpy(again, _work, *_size);
-            got = d_internal_desc_rules_apply(
-                      _rules,
-                      d_internal_desc_rules_set(_rules, _set->category,
-                                                _step->number,
-                                                _set->reverse),
-                      _entry, again, *_size, _work, _whole, _depth + 1);
-
-            if (got < 0)
-            {
-                return -1;
-            }
-
-            *_size = (size_t)got;
-
-            return 0;
+            return d_internal_desc_rules_as(_rules,
+                                            _set,
+                                            _entry,
+                                            _step,
+                                            _work,
+                                            _size,
+                                            _whole,
+                                            _depth);
 
         default:
             return -1;
@@ -482,29 +727,28 @@ d_internal_desc_rules_step(
 
 /*
 d_internal_desc_rules_apply
-  A form's rules on a word, into _work (D_INTERNAL_DESC_RULES_WORD bytes):
-the first rule whose tests all hold, its steps made in turn. Returns the
-word's new size, or -1 for no such form. *_whole is set when the form is an
-entry's listed one, which stands for the whole lemma.
+  Each rule's tests are tried in order, and the first rule whose tests all hold
+is made, step by step, on a copy of the word in _work. A NONE step, or one
+d_internal_desc_rules_step cannot make, means there is no such form.
 */
 static long
 d_internal_desc_rules_apply(
-    const struct dj_desc_morphology*   _rules,
-    const struct dj_desc_rule_set*     _set,
-    const struct dj_desc_entry*        _entry,
-    const char*                        _word,
-    size_t                             _size,
-    char*                              _work,
-    int*                               _whole,
-    int                                _depth
+    const struct dj_desc_morphology* _rules,
+    const struct dj_desc_rule_set*   _set,
+    const struct dj_desc_entry*      _entry,
+    const char*                      _word,
+    size_t                           _size,
+    char*                            _work,
+    int*                             _whole,
+    int                              _depth
 )
 {
     const struct dj_desc_rule*   rule = NULL;
-    size_t                       size;
-    size_t                       r;
-    size_t                       k;
+    size_t                       r = 0u;
+    size_t                       k = 0u;
 
-    if ( (_set == NULL) || (_size == 0u) ||
+    if ( (_set == NULL) ||
+         (_size == 0u) ||
          (_size >= D_INTERNAL_DESC_RULES_WORD) )
     {
         return -1;
@@ -514,10 +758,13 @@ d_internal_desc_rules_apply(
     {
         rule = &_rules->rules[_set->first + r];
 
-        for (k = 0; (k < rule->tests) &&
-                    d_internal_desc_rules_test(
-                        _rules, &_rules->tests[rule->first_test + k], _entry,
-                        _word, _size);
+        for (k = 0;
+             (k < rule->tests) &&
+             d_internal_desc_rules_test(_rules,
+                                        &_rules->tests[rule->first_test + k],
+                                        _entry,
+                                        _word,
+                                        _size);
              ++k)
         {
         }
@@ -528,13 +775,16 @@ d_internal_desc_rules_apply(
         }
     }
 
-    if ( (r == _set->count) || (rule == NULL) )
+    if ( (r == _set->count) ||
+         (rule == NULL) )
     {
         return -1;
     }
 
-    memcpy(_work, _word, _size);
-    size = _size;
+    memcpy(_work,
+           _word,
+           _size);
+    size_t size = _size;
 
     for (k = 0; k < rule->steps; ++k)
     {
@@ -543,9 +793,14 @@ d_internal_desc_rules_apply(
             return -1;
         }
 
-        if (d_internal_desc_rules_step(_rules, _set, _entry,
+        if (d_internal_desc_rules_step(_rules,
+                                       _set,
+                                       _entry,
                                        &_rules->steps[rule->first_step + k],
-                                       _work, &size, _whole, _depth) != 0)
+                                       _work,
+                                       &size,
+                                       _whole,
+                                       _depth) != 0)
         {
             return -1;
         }
@@ -559,102 +814,160 @@ d_internal_desc_rules_apply(
 // 4.  FORMS AND LEMMAS
 //==============================================================================
 
+/**
+ * @brief Where an entry's head is in its lemma: the word before the head
+ *        pattern's text (" of "), else the last word.
+ *
+ * @param[in]  _rules  the morphology: its head patterns.
+ * @param[in]  _entry  the entry.
+ * @param[out] _start  the head's first byte.
+ * @param[out] _end    the byte past its last.
+ */
+static void
+d_internal_desc_rules_head(
+    const struct dj_desc_morphology* _rules,
+    const struct dj_desc_entry*      _entry,
+    size_t*                          _start,
+    size_t*                          _end
+)
+{
+    const char*                  lemma = _entry->lemma;
+    const size_t                 size  = strlen(lemma);
+
+    *_start = 0;
+    *_end   = size;
+
+    for (const struct dj_desc_head* head = _rules->heads;
+         (head != NULL) &&
+         (head->category != 0u);
+         ++head)
+    {
+        if (head->category != _entry->category)
+        {
+            continue;
+        }
+
+        const char* of = ( (head->before != NULL) &&
+                           (head->before[0] != '\0') )
+                             ? strstr(lemma,
+                                      head->before) : NULL;
+        *_end = (of != NULL) ? (size_t)(of - lemma) : size;
+
+        for (*_start = *_end;
+             (*_start > 0u) &&
+             (lemma[*_start - 1u] != ' ');
+             --*_start)
+        {
+        }
+
+        return;
+    }
+
+    return;
+}
+
 /*
 d_desc_rules_form
-  An entry's form by the rules: its lemma for form 0; otherwise its head's
-form, between what comes before the head and what after.
+  An entry's form by the rules: its lemma for form 0; otherwise its head's form,
+between what comes before the head and what after. The head is the word before
+the head pattern's text (" of "), else the last word
+(d_internal_desc_rules_head); a lemma with an empty head is given as it is. An
+entry's listed form stands for the whole lemma. No such form gives an empty
+text and 0.
 */
 size_t
 d_desc_rules_form(
-    const struct dj_desc_morphology*   _rules,
-    const struct dj_desc_entry*        _entry,
-    unsigned                           _form,
-    char*                              _out,
-    size_t                             _capacity
+    const struct dj_desc_morphology* _rules,
+    const struct dj_desc_entry*      _entry,
+    unsigned                         _form,
+    char*                            _out,
+    size_t                           _capacity
 )
 {
-    struct dj_internal_desc_rules_out   o;
-    const struct dj_desc_head*          head;
-    const char*                         lemma;
-    const char*                         of = NULL;
+    struct dj_internal_desc_rules_out   o = { 0 };
     char                                work[D_INTERNAL_DESC_RULES_WORD];
-    size_t                              size;
-    size_t                              start = 0;
-    size_t                              end;
-    long                                got;
+    size_t                              start = 0u;
+    size_t                              end = 0u;
     int                                 whole = 0;
 
-    if ( (_entry == NULL) || (_entry->lemma == NULL) )
+    if ( (_entry == NULL) ||
+         (_entry->lemma == NULL) )
     {
-        return d_internal_desc_rules_none(_out, _capacity);
+        return d_internal_desc_rules_none(_out,
+                                          _capacity);
     }
 
     o.out      = _out;
     o.capacity = _capacity;
     o.at       = 0;
-    lemma      = _entry->lemma;
-    size       = strlen(lemma);
-    end        = size;
+    const char* lemma = _entry->lemma;
+    const size_t size = strlen(lemma);
 
     if (_form == D_DESC_WORD_FORM_BASE)
     {
-        d_internal_desc_rules_put(&o, lemma, size);
+        d_internal_desc_rules_put(&o,
+                                  lemma,
+                                  size);
 
         return d_internal_desc_rules_end(&o);
     }
 
     if (_rules == NULL)
     {
-        return d_internal_desc_rules_none(_out, _capacity);
+        return d_internal_desc_rules_none(_out,
+                                          _capacity);
     }
 
-    // the head: the word before " of ", else the last
-    for (head = _rules->heads; (head != NULL) && (head->category != 0u);
-         ++head)
-    {
-        if (head->category == _entry->category)
-        {
-            of = ( (head->before != NULL) && (head->before[0] != '\0') )
-                     ? strstr(lemma, head->before) : NULL;
-            end = (of != NULL) ? (size_t)(of - lemma) : size;
-
-            for (start = end; (start > 0u) && (lemma[start - 1u] != ' ');
-                 --start)
-            {
-            }
-
-            break;
-        }
-    }
+    d_internal_desc_rules_head(_rules,
+                               _entry,
+                               &start,
+                               &end);
 
     // an empty head has nothing to inflect: what is around it, as it is
     if (start == end)
     {
-        d_internal_desc_rules_put(&o, lemma, size);
+        d_internal_desc_rules_put(&o,
+                                  lemma,
+                                  size);
 
         return d_internal_desc_rules_end(&o);
     }
 
-    got = d_internal_desc_rules_apply(
-              _rules,
-              d_internal_desc_rules_set(_rules, _entry->category, _form, 0u),
-              _entry, lemma + start, end - start, work, &whole, 0);
+    const long got = d_internal_desc_rules_apply(_rules,
+                                                 d_internal_desc_rules_set(
+                                                     _rules,
+                                                     _entry->category,
+                                                     _form,
+                                                     0u),
+                                                 _entry,
+                                                 lemma + start,
+                                                 end - start,
+                                                 work,
+                                                 &whole,
+                                                 0);
 
     if (got < 0)
     {
-        return d_internal_desc_rules_none(_out, _capacity);
+        return d_internal_desc_rules_none(_out,
+                                          _capacity);
     }
 
     if (!whole)
     {
-        d_internal_desc_rules_put(&o, lemma, start);
+        d_internal_desc_rules_put(&o,
+                                  lemma,
+                                  start);
     }
 
-    d_internal_desc_rules_put(&o, work, (size_t)got);
+    d_internal_desc_rules_put(&o,
+                              work,
+                              (size_t)got);
 
     if (!whole)
     {
-        d_internal_desc_rules_put(&o, lemma + end, size - end);
+        d_internal_desc_rules_put(&o,
+                                  lemma + end,
+                                  size - end);
     }
 
     return d_internal_desc_rules_end(&o);
@@ -662,73 +975,14 @@ d_desc_rules_form(
 
 /*
 d_desc_rules_lemma
-  The lemma a word would have as a form of a word of the category: the
-form's rules taken back ("keepers", a noun's plural: keeper).
+  The lemma a word would have as a form of a word of the category: the form's
+rules taken back ("keepers", a noun's plural: keeper). The reverse rules run
+with no entry, so a test of an entry's flags or forms does not hold. No such
+lemma gives an empty text and 0.
 */
 size_t
 d_desc_rules_lemma(
-    const struct dj_desc_morphology*   _rules,
-    const char*                        _word,
-    size_t                             _size,
-    unsigned                           _category,
-    unsigned                           _form,
-    char*                              _out,
-    size_t                             _capacity
-)
-{
-    struct dj_internal_desc_rules_out   o;
-    char                                work[D_INTERNAL_DESC_RULES_WORD];
-    long                                got;
-    int                                 whole = 0;
-
-    if ( (_rules == NULL) || (_word == NULL) )
-    {
-        return d_internal_desc_rules_none(_out, _capacity);
-    }
-
-    got = d_internal_desc_rules_apply(
-              _rules, d_internal_desc_rules_set(_rules, _category, _form, 1u),
-              NULL, _word, _size, work, &whole, 0);
-
-    if (got < 0)
-    {
-        return d_internal_desc_rules_none(_out, _capacity);
-    }
-
-    o.out      = _out;
-    o.capacity = _capacity;
-    o.at       = 0;
-    d_internal_desc_rules_put(&o, work, (size_t)got);
-
-    return d_internal_desc_rules_end(&o);
-}
-
-size_t
-d_desc_inflect(
-    const struct dj_desc_language*   _language,
-    const struct dj_desc_entry*      _entry,
-    unsigned                         _form,
-    char*                            _out,
-    size_t                           _capacity
-)
-{
-    if (_language == NULL)
-    {
-        return d_internal_desc_rules_none(_out, _capacity);
-    }
-
-    if (_language->inflect != NULL)
-    {
-        return _language->inflect(_language, _entry, _form, _out, _capacity);
-    }
-
-    return d_desc_rules_form(_language->morphology, _entry, _form, _out,
-                             _capacity);
-}
-
-size_t
-d_desc_lemma(
-    const struct dj_desc_language*   _language,
+    const struct dj_desc_morphology* _rules,
     const char*                      _word,
     size_t                           _size,
     unsigned                         _category,
@@ -737,17 +991,120 @@ d_desc_lemma(
     size_t                           _capacity
 )
 {
+    struct dj_internal_desc_rules_out   o = { 0 };
+    char                                work[D_INTERNAL_DESC_RULES_WORD];
+    long                                got = 0;
+    int                                 whole = 0;
+
+    if ( (_rules == NULL) ||
+         (_word == NULL) )
+    {
+        return d_internal_desc_rules_none(_out,
+                                          _capacity);
+    }
+
+    got = d_internal_desc_rules_apply(_rules,
+                                      d_internal_desc_rules_set(_rules,
+                                                                _category,
+                                                                _form,
+                                                                1u),
+                                      NULL,
+                                      _word,
+                                      _size,
+                                      work,
+                                      &whole,
+                                      0);
+
+    if (got < 0)
+    {
+        return d_internal_desc_rules_none(_out,
+                                          _capacity);
+    }
+
+    o.out      = _out;
+    o.capacity = _capacity;
+    o.at       = 0;
+    d_internal_desc_rules_put(&o,
+                              work,
+                              (size_t)got);
+
+    return d_internal_desc_rules_end(&o);
+}
+
+/*
+d_desc_inflect
+  The language's own inflect hook, where it has one; else its morphology's
+rules, by d_desc_rules_form. A null language gives an empty text and 0.
+*/
+size_t
+d_desc_inflect(
+    const struct dj_desc_language* _language,
+    const struct dj_desc_entry*    _entry,
+    unsigned                       _form,
+    char*                          _out,
+    size_t                         _capacity
+)
+{
     if (_language == NULL)
     {
-        return d_internal_desc_rules_none(_out, _capacity);
+        return d_internal_desc_rules_none(_out,
+                                          _capacity);
+    }
+
+    if (_language->inflect != NULL)
+    {
+        return _language->inflect(_language,
+                                  _entry,
+                                  _form,
+                                  _out,
+                                  _capacity);
+    }
+
+    return d_desc_rules_form(_language->morphology,
+                             _entry,
+                             _form,
+                             _out,
+                             _capacity);
+}
+
+/*
+d_desc_lemma
+  The language's own lemma hook, where it has one; else its morphology's rules
+taken back, by d_desc_rules_lemma. A null language gives an empty text and 0.
+*/
+size_t
+d_desc_lemma(
+    const struct dj_desc_language* _language,
+    const char*                    _word,
+    size_t                         _size,
+    unsigned                       _category,
+    unsigned                       _form,
+    char*                          _out,
+    size_t                         _capacity
+)
+{
+    if (_language == NULL)
+    {
+        return d_internal_desc_rules_none(_out,
+                                          _capacity);
     }
 
     if (_language->lemma != NULL)
     {
-        return _language->lemma(_language, _word, _size, _category, _form,
-                                _out, _capacity);
+        return _language->lemma(_language,
+                                _word,
+                                _size,
+                                _category,
+                                _form,
+                                _out,
+                                _capacity);
     }
 
-    return d_desc_rules_lemma(_language->morphology, _word, _size,
-                              _category, _form, _out, _capacity);
+    return d_desc_rules_lemma(_language->morphology,
+                              _word,
+                              _size,
+                              _category,
+                              _form,
+                              _out,
+                              _capacity);
 }

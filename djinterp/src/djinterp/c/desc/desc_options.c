@@ -9,10 +9,10 @@
 * path:      /src/djinterp/c/desc/desc_options.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 
-#include "../../../../inc/djinterp/c/desc/desc_options.h"  // corresponding
+#include "../../../../inc/djinterp/c/desc/desc_options.h"  // corresponding header
 
 // std
 #include <string.h>  // strcmp, strlen
@@ -24,7 +24,7 @@
 #if D_DESC_OPTIONS_BUILT
 
 //==============================================================================
-// THE SCHEMA
+// 1.  THE SCHEMA
 //==============================================================================
 
 // RINGS
@@ -118,6 +118,10 @@ static const struct dj_option_env_name TIE_OFFERS[] =
 // D_INTERNAL_DESC_*_BUILT
 //   macros: each variable's built names and its unbuilt ones, as a row's
 // names, name_count, unbuilt, unbuilt_count.
+
+// D_INTERNAL_DESC_STYLES_BUILT
+//   macro: style's names: units where D_CFG_DESC_UNITS built them, facts
+// where D_CFG_DESC_FACTS did.
 #if D_CFG_DESC_UNITS && D_CFG_DESC_FACTS
     #define D_INTERNAL_DESC_STYLES_BUILT  STYLES, 2u, NULL, 0u
 #elif D_CFG_DESC_UNITS
@@ -128,12 +132,16 @@ static const struct dj_option_env_name TIE_OFFERS[] =
     #define D_INTERNAL_DESC_STYLES_BUILT  NULL, 0u, STYLES, 2u
 #endif
 
+// D_INTERNAL_DESC_FORMS_BUILT
+//   macro: form's names: text where D_CFG_DESC_TEXT built it.
 #if D_CFG_DESC_TEXT
     #define D_INTERNAL_DESC_FORMS_BUILT  FORMS, 2u, NULL, 0u
 #else
     #define D_INTERNAL_DESC_FORMS_BUILT  FORMS, 1u, FORMS + 1, 1u
 #endif
 
+// D_INTERNAL_DESC_FORMATS_BUILT
+//   macro: format's names: each machine D_CFG_DESC_MACHINES built.
 #if ((D_CFG_DESC_MACHINES & 0x3) == 0x3)
     #define D_INTERNAL_DESC_FORMATS_BUILT  FORMATS, 2u, NULL, 0u
 #elif ((D_CFG_DESC_MACHINES & 0x3) == 0x1)
@@ -201,7 +209,7 @@ static const struct dj_option_env_var SCHEMA[D_DESC_VARS] =
 
 
 //==============================================================================
-// THE DJIN
+// 2.  THE DJIN
 //==============================================================================
 
 // dj_internal_desc_djin_storage
@@ -270,12 +278,21 @@ static struct dj_internal_desc_djin d_internal_desc_djin =
     }
 };
 
+/*
+d_desc_djin
+  The frame is the static djin's own; its initialiser declared its variables, so
+nothing is made here.
+*/
 struct dj_option_env*
 d_desc_djin(void)
 {
     return &d_internal_desc_djin.frame;
 }
 
+/*
+d_desc_register
+  A null registry is the program's (d_option_env_registry).
+*/
 struct dj_option_result
 d_desc_register(
     struct dj_option_env_registry* _registry
@@ -287,29 +304,34 @@ d_desc_register(
                                      &d_internal_desc_djin.frame);
 }
 
-/*
-d_internal_desc_identifier
-  Whether a name is an identifier, as a scope's must be.
-*/
+/**
+ * @brief Whether a name is an identifier, as a scope's must be: a letter or
+ *        '_', then letters, digits and '_'.
+ *
+ * @param[in] _name  the name; `NULL` is none.
+ * @return 1 when it is one, else 0.
+ */
 static int
 d_internal_desc_identifier(
     const char* _name
 )
 {
-    const char* at;
-
-    if ( (_name == NULL)    ||
+    if ( (_name == NULL) ||
          (_name[0] == '\0') ||
-         ((_name[0] >= '0') && (_name[0] <= '9')) )
+         ((_name[0] >= '0') &&
+          (_name[0] <= '9')) )
     {
         return 0;
     }
 
-    for (at = _name; *at != '\0'; ++at)
+    for (const char* at = _name; *at != '\0'; ++at)
     {
-        if ( !( ((*at >= 'a') && (*at <= 'z')) ||
-                ((*at >= 'A') && (*at <= 'Z')) ||
-                ((*at >= '0') && (*at <= '9')) ||
+        if ( !( ((*at >= 'a') &&
+                 (*at <= 'z')) ||
+                ((*at >= 'A') &&
+                 (*at <= 'Z')) ||
+                ((*at >= '0') &&
+                 (*at <= '9')) ||
                 (*at == '_') ) )
         {
             return 0;
@@ -319,6 +341,11 @@ d_internal_desc_identifier(
     return 1;
 }
 
+/*
+d_desc_declare
+  A type declared already answers 0 again. A new one takes the next scope, its
+name borrowed, and the djin's scopes are set again with it.
+*/
 int
 d_desc_declare(
     const struct dj_desc_type* _type
@@ -326,16 +353,17 @@ d_desc_declare(
 {
     struct dj_internal_desc_djin* djin  = &d_internal_desc_djin;
     uint32_t                      count = djin->frame.scope_count;
-    uint32_t                      index;
 
-    if ( (_type == NULL) || (d_internal_desc_identifier(_type->name) == 0) )
+    if ( (_type == NULL) ||
+         (d_internal_desc_identifier(_type->name) == 0) )
     {
         return -1;
     }
 
-    for (index = 0u; index < count; ++index)
+    for (uint32_t index = 0u; index < count; ++index)
     {
-        if (strcmp(djin->scopes[index], _type->name) == 0)
+        if (strcmp(djin->scopes[index],
+                   _type->name) == 0)
         {
             return 0;
         }
@@ -353,11 +381,18 @@ d_desc_declare(
                                    count + 1u).is_ok ? 0 : -1;
 }
 
-/*
-d_internal_desc_option
-  A variable in the type's scope when the type was declared, else globally;
-a value outside [0, _count) is the knob's.
-*/
+/**
+ * @brief A variable's value for a type: in the type's scope when the type was
+ *        declared, else the global one.
+ *
+ * @note A value outside [0, _count) is the knob's.
+ *
+ * @param[in] _type   the type, or `NULL` for the global scope alone.
+ * @param[in] _var    the variable: D_DESC_VAR_*.
+ * @param[in] _count  how many choices it has.
+ * @param[in] _knob   its knob's value.
+ * @return the value, or _knob.
+ */
 static uint32_t
 d_internal_desc_option(
     const struct dj_desc_type* _type,
@@ -368,12 +403,13 @@ d_internal_desc_option(
 {
     const struct dj_option_env* frame = &d_internal_desc_djin.frame;
     uint32_t                    scope = D_OPTION_ENV_GLOBAL;
-    struct dj_option_result     found;
-    int64_t                     value;
+    struct dj_option_result     found = { 0 };
 
-    if ( (_type != NULL) && (_type->name != NULL) )
+    if ( (_type != NULL) &&
+         (_type->name != NULL) )
     {
-        found = d_option_env_find_scope(frame, _type->name,
+        found = d_option_env_find_scope(frame,
+                                        _type->name,
                                         strlen(_type->name));
 
         if (found.is_ok)
@@ -382,125 +418,200 @@ d_internal_desc_option(
         }
     }
 
-    value = d_option_env_int(frame, scope,
-                             D_OPTION_ENV_ID(frame->depth, _var));
+    const int64_t value = d_option_env_int(frame,
+                                           scope,
+                                           D_OPTION_ENV_ID(frame->depth,
+                                                           _var));
 
-    return ( (value >= 0) && (value < (int64_t)_count) ) ? (uint32_t)value
-                                                         : _knob;
+    return ( (value >= 0) &&
+             (value < (int64_t)_count) ) ? (uint32_t)value : _knob;
 }
 
+/*
+d_desc_option_ring
+  desc.ring for the type, by d_internal_desc_option, else D_CFG_DESC_RING.
+*/
 uint32_t
 d_desc_option_ring(
     const struct dj_desc_type* _type
 )
 {
-    return d_internal_desc_option(_type, D_DESC_VAR_RING, D_DESC_RING_COUNT,
+    return d_internal_desc_option(_type,
+                                  D_DESC_VAR_RING,
+                                  D_DESC_RING_COUNT,
                                   (uint32_t)D_CFG_DESC_RING);
 }
 
+/*
+d_desc_option_style
+  desc.style for the type, else D_CFG_DESC_STYLE.
+*/
 uint32_t
 d_desc_option_style(
     const struct dj_desc_type* _type
 )
 {
-    return d_internal_desc_option(_type, D_DESC_VAR_STYLE, 2u,
+    return d_internal_desc_option(_type,
+                                  D_DESC_VAR_STYLE,
+                                  2u,
                                   (uint32_t)D_CFG_DESC_STYLE);
 }
 
+/*
+d_desc_option_form
+  desc.form for the type, else D_CFG_DESC_FORM.
+*/
 uint32_t
 d_desc_option_form(
     const struct dj_desc_type* _type
 )
 {
-    return d_internal_desc_option(_type, D_DESC_VAR_FORM, 2u,
+    return d_internal_desc_option(_type,
+                                  D_DESC_VAR_FORM,
+                                  2u,
                                   (uint32_t)D_CFG_DESC_FORM);
 }
 
+/*
+d_desc_option_format
+  desc.format for the type, else D_CFG_DESC_FORMAT.
+*/
 uint32_t
 d_desc_option_format(
     const struct dj_desc_type* _type
 )
 {
-    return d_internal_desc_option(_type, D_DESC_VAR_FORMAT, 2u,
+    return d_internal_desc_option(_type,
+                                  D_DESC_VAR_FORMAT,
+                                  2u,
                                   (uint32_t)D_CFG_DESC_FORMAT);
 }
 
+/*
+d_desc_option_text
+  desc.text for the type, else D_CFG_DESC_TEXT_PRESET.
+*/
 uint32_t
 d_desc_option_text(
     const struct dj_desc_type* _type
 )
 {
-    return d_internal_desc_option(_type, D_DESC_VAR_TEXT, 2u,
+    return d_internal_desc_option(_type,
+                                  D_DESC_VAR_TEXT,
+                                  2u,
                                   (uint32_t)D_CFG_DESC_TEXT_PRESET);
 }
 
+/*
+d_desc_option_json_integers
+  desc.json_integers for the type, else D_CFG_DESC_JSON_INTEGERS.
+*/
 uint32_t
 d_desc_option_json_integers(
     const struct dj_desc_type* _type
 )
 {
-    return d_internal_desc_option(_type, D_DESC_VAR_JSON_INTEGERS, 2u,
+    return d_internal_desc_option(_type,
+                                  D_DESC_VAR_JSON_INTEGERS,
+                                  2u,
                                   (uint32_t)D_CFG_DESC_JSON_INTEGERS);
 }
 
+/*
+d_desc_option_json_nonfinite
+  desc.json_nonfinite for the type, else D_CFG_DESC_JSON_NONFINITE.
+*/
 uint32_t
 d_desc_option_json_nonfinite(
     const struct dj_desc_type* _type
 )
 {
-    return d_internal_desc_option(_type, D_DESC_VAR_JSON_NONFINITE, 2u,
+    return d_internal_desc_option(_type,
+                                  D_DESC_VAR_JSON_NONFINITE,
+                                  2u,
                                   (uint32_t)D_CFG_DESC_JSON_NONFINITE);
 }
 
+/*
+d_desc_option_json_utf8
+  desc.json_utf8 for the type, of three choices, else D_CFG_DESC_JSON_UTF8.
+*/
 uint32_t
 d_desc_option_json_utf8(
     const struct dj_desc_type* _type
 )
 {
-    return d_internal_desc_option(_type, D_DESC_VAR_JSON_UTF8, 3u,
+    return d_internal_desc_option(_type,
+                                  D_DESC_VAR_JSON_UTF8,
+                                  3u,
                                   (uint32_t)D_CFG_DESC_JSON_UTF8);
 }
 
+/*
+d_desc_option_layers
+  desc.layers, in the global scope alone, masked to the layers there are.
+*/
 uint32_t
 d_desc_option_layers(void)
 {
     const struct dj_option_env* frame = &d_internal_desc_djin.frame;
 
-    return (uint32_t)d_option_env_int(frame, D_OPTION_ENV_GLOBAL,
+    return (uint32_t)d_option_env_int(frame,
+                                      D_OPTION_ENV_GLOBAL,
                                       D_OPTION_ENV_ID(frame->depth,
                                                       D_DESC_VAR_LAYERS)) &
            (uint32_t)D_DESC_LAYERS_ALL;
 }
 
+/*
+d_desc_option_ties
+  desc.ties, in the global scope, else D_CFG_DESC_TIES.
+*/
 uint32_t
 d_desc_option_ties(void)
 {
-    return d_internal_desc_option(NULL, D_DESC_VAR_TIES, 2u,
+    return d_internal_desc_option(NULL,
+                                  D_DESC_VAR_TIES,
+                                  2u,
                                   (uint32_t)D_CFG_DESC_TIES);
 }
 
+/*
+d_desc_option_tie_rules
+  desc.tie_rules' text, in the global scope, else D_CFG_DESC_TIE_RULES.
+*/
 const char*
 d_desc_option_tie_rules(void)
 {
     const struct dj_option_env* frame = &d_internal_desc_djin.frame;
-    const char*                 text;
 
-    text = d_option_env_text(frame, D_OPTION_ENV_GLOBAL,
-                             D_OPTION_ENV_ID(frame->depth,
-                                             D_DESC_VAR_TIE_RULES));
+    const char* text = d_option_env_text(frame,
+                                         D_OPTION_ENV_GLOBAL,
+                                         D_OPTION_ENV_ID(frame->depth,
+                                                         D_DESC_VAR_TIE_RULES));
 
     return (text != NULL) ? text : D_CFG_DESC_TIE_RULES;
 }
 
+/*
+d_desc_option_tie_offer
+  desc.tie_offer, in the global scope, else D_CFG_DESC_TIE_OFFER.
+*/
 uint32_t
 d_desc_option_tie_offer(void)
 {
-    return d_internal_desc_option(NULL, D_DESC_VAR_TIE_OFFER, 2u,
+    return d_internal_desc_option(NULL,
+                                  D_DESC_VAR_TIE_OFFER,
+                                  2u,
                                   (uint32_t)D_CFG_DESC_TIE_OFFER);
 }
 
 #else  // !D_DESC_OPTIONS_BUILT: the knobs decide alone
 
+/*
+d_desc_declare
+  Without desc's djin there is nothing to declare: 0 for a type, -1 for none.
+*/
 int
 d_desc_declare(
     const struct dj_desc_type* _type
@@ -509,6 +620,10 @@ d_desc_declare(
     return (_type != NULL) ? 0 : -1;
 }
 
+/*
+d_desc_option_ring
+  Without desc's djin: D_CFG_DESC_RING.
+*/
 uint32_t
 d_desc_option_ring(
     const struct dj_desc_type* _type
@@ -519,12 +634,20 @@ d_desc_option_ring(
     return (uint32_t)D_CFG_DESC_RING;
 }
 
+/*
+d_desc_option_layers
+  Without desc's djin: D_CFG_DESC_LAYERS.
+*/
 uint32_t
 d_desc_option_layers(void)
 {
     return (uint32_t)D_CFG_DESC_LAYERS;
 }
 
+/*
+d_desc_option_style
+  Without desc's djin: D_CFG_DESC_STYLE.
+*/
 uint32_t
 d_desc_option_style(
     const struct dj_desc_type* _type
@@ -535,6 +658,10 @@ d_desc_option_style(
     return (uint32_t)D_CFG_DESC_STYLE;
 }
 
+/*
+d_desc_option_form
+  Without desc's djin: D_CFG_DESC_FORM.
+*/
 uint32_t
 d_desc_option_form(
     const struct dj_desc_type* _type
@@ -545,6 +672,10 @@ d_desc_option_form(
     return (uint32_t)D_CFG_DESC_FORM;
 }
 
+/*
+d_desc_option_format
+  Without desc's djin: D_CFG_DESC_FORMAT.
+*/
 uint32_t
 d_desc_option_format(
     const struct dj_desc_type* _type
@@ -555,6 +686,10 @@ d_desc_option_format(
     return (uint32_t)D_CFG_DESC_FORMAT;
 }
 
+/*
+d_desc_option_text
+  Without desc's djin: D_CFG_DESC_TEXT_PRESET.
+*/
 uint32_t
 d_desc_option_text(
     const struct dj_desc_type* _type
@@ -565,6 +700,10 @@ d_desc_option_text(
     return (uint32_t)D_CFG_DESC_TEXT_PRESET;
 }
 
+/*
+d_desc_option_json_integers
+  Without desc's djin: D_CFG_DESC_JSON_INTEGERS.
+*/
 uint32_t
 d_desc_option_json_integers(
     const struct dj_desc_type* _type
@@ -575,6 +714,10 @@ d_desc_option_json_integers(
     return (uint32_t)D_CFG_DESC_JSON_INTEGERS;
 }
 
+/*
+d_desc_option_json_nonfinite
+  Without desc's djin: D_CFG_DESC_JSON_NONFINITE.
+*/
 uint32_t
 d_desc_option_json_nonfinite(
     const struct dj_desc_type* _type
@@ -585,6 +728,10 @@ d_desc_option_json_nonfinite(
     return (uint32_t)D_CFG_DESC_JSON_NONFINITE;
 }
 
+/*
+d_desc_option_json_utf8
+  Without desc's djin: D_CFG_DESC_JSON_UTF8.
+*/
 uint32_t
 d_desc_option_json_utf8(
     const struct dj_desc_type* _type
@@ -595,18 +742,30 @@ d_desc_option_json_utf8(
     return (uint32_t)D_CFG_DESC_JSON_UTF8;
 }
 
+/*
+d_desc_option_ties
+  Without desc's djin: D_CFG_DESC_TIES.
+*/
 uint32_t
 d_desc_option_ties(void)
 {
     return (uint32_t)D_CFG_DESC_TIES;
 }
 
+/*
+d_desc_option_tie_rules
+  Without desc's djin: D_CFG_DESC_TIE_RULES.
+*/
 const char*
 d_desc_option_tie_rules(void)
 {
     return D_CFG_DESC_TIE_RULES;
 }
 
+/*
+d_desc_option_tie_offer
+  Without desc's djin: D_CFG_DESC_TIE_OFFER.
+*/
 uint32_t
 d_desc_option_tie_offer(void)
 {

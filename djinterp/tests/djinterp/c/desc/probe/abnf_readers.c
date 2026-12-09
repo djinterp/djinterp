@@ -34,11 +34,11 @@ static char whole[(1 << 16) + 64];
 // pack, whether or not the session holds it; 1 when its text is not
 static int
 d_internal_probe_pack(
-    struct dj_desc*   _session,
-    const char*       _text,
-    size_t            _size,
-    char*             _why,
-    size_t            _capacity
+    struct dj_desc* _session,
+    const char*     _text,
+    size_t          _size,
+    char*           _why,
+    size_t          _capacity
 )
 {
     struct dj_desc_pack* pack = NULL;

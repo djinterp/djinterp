@@ -100,10 +100,10 @@ static const char d_tests_desc_sled[] =
 // status
 static int
 d_tests_desc_pack_read(
-    struct dj_desc*   _session,
-    const char*       _text,
-    char*             _out,
-    size_t            _capacity
+    struct dj_desc* _session,
+    const char*     _text,
+    char*           _out,
+    size_t          _capacity
 )
 {
     struct dj_desc_report report;
@@ -124,11 +124,11 @@ d_tests_desc_pack_read(
 // loads a pack's text; the status
 static int
 d_tests_desc_pack_put(
-    struct dj_desc*          _session,
-    const char*              _text,
-    struct dj_desc_pack**    _pack,
-    char*                    _why,
-    size_t                   _capacity
+    struct dj_desc*       _session,
+    const char*           _text,
+    struct dj_desc_pack** _pack,
+    char*                 _why,
+    size_t                _capacity
 )
 {
     return d_desc_pack_load(_session, _text, strlen(_text), 0u, NULL, _pack,
@@ -468,9 +468,9 @@ d_tests_desc_pack_limits(
 // the lamp, stamped with a digest
 static void
 d_tests_desc_pack_stamped(
-    uint64_t   _digest,
-    char*      _out,
-    size_t     _capacity
+    uint64_t _digest,
+    char*    _out,
+    size_t   _capacity
 )
 {
     (void)snprintf(_out, _capacity, "%schecked %08lx%08lx\n%s",
@@ -585,11 +585,11 @@ d_tests_desc_pack_check(
 // a receiver that takes every meaning, and keeps it written
 static int
 d_tests_desc_pack_take(
-    void*                        _context,
-    struct dj_desc*              _session,
-    const struct dj_desc_term*   _meaning,
-    int                          _dry,
-    struct dj_desc_reply*        _reply
+    void*                      _context,
+    struct dj_desc*            _session,
+    const struct dj_desc_term* _meaning,
+    int                        _dry,
+    struct dj_desc_reply*      _reply
 )
 {
     (void)_dry;

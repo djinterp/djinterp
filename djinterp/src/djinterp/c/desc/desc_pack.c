@@ -44,102 +44,178 @@
     #define D_INTERNAL_DESC_PACK_HEAP 0
 #endif
 
-// a name's room, a language tag's, and a category list's
+// D_INTERNAL_DESC_PACK_NAME
+//   constant: a name's room, its NUL among its bytes.
 #define D_INTERNAL_DESC_PACK_NAME      128u
+
+// D_INTERNAL_DESC_PACK_TAG
+//   constant: a language tag's room.
 #define D_INTERNAL_DESC_PACK_TAG       36u
+
+// D_INTERNAL_DESC_PACK_LIST
+//   constant: a category list's room.
 #define D_INTERNAL_DESC_PACK_LIST      512u
 
-// the parts, in the order a pack's header names them
+// D_INTERNAL_DESC_PART_*
+//   constants: the parts, in the order a pack's header names them.
+
+// D_INTERNAL_DESC_PART_LEXICON
+//   constant: its words.
 #define D_INTERNAL_DESC_PART_LEXICON   0u
+
+// D_INTERNAL_DESC_PART_GRAMMAR
+//   constant: its grammar.
 #define D_INTERNAL_DESC_PART_GRAMMAR   1u
+
+// D_INTERNAL_DESC_PART_MESSAGES
+//   constant: its messages.
 #define D_INTERNAL_DESC_PART_MESSAGES  2u
+
+// D_INTERNAL_DESC_PART_CORPUS
+//   constant: its corpus.
 #define D_INTERNAL_DESC_PART_CORPUS    3u
+
+// D_INTERNAL_DESC_PARTS
+//   constant: how many parts a pack has.
 #define D_INTERNAL_DESC_PARTS          4u
 
-// the fields, a bit each, as they come
+// D_INTERNAL_DESC_FIELD_*
+//   constants: the header's fields, a bit each, as they come.
+
+// D_INTERNAL_DESC_FIELD_VERSION
+//   constant: version.
 #define D_INTERNAL_DESC_FIELD_VERSION  0x01u
+
+// D_INTERNAL_DESC_FIELD_LANGUAGE
+//   constant: language.
 #define D_INTERNAL_DESC_FIELD_LANGUAGE 0x02u
+
+// D_INTERNAL_DESC_FIELD_IR
+//   constant: ir.
 #define D_INTERNAL_DESC_FIELD_IR       0x04u
+
+// D_INTERNAL_DESC_FIELD_RECEIVER
+//   constant: receiver.
 #define D_INTERNAL_DESC_FIELD_RECEIVER 0x08u
+
+// D_INTERNAL_DESC_FIELD_EXTENDS
+//   constant: extends.
 #define D_INTERNAL_DESC_FIELD_EXTENDS  0x10u
+
+// D_INTERNAL_DESC_FIELD_DEFINES
+//   constant: defines.
 #define D_INTERNAL_DESC_FIELD_DEFINES  0x20u
+
+// D_INTERNAL_DESC_FIELD_CHECKED
+//   constant: checked.
 #define D_INTERNAL_DESC_FIELD_CHECKED  0x40u
 
-// the version of the meaning this engine reads and writes (desc_session.h)
+// D_INTERNAL_DESC_IR
+//   constant: the version of the meaning this engine reads and writes
+// (desc_session.h).
 #define D_INTERNAL_DESC_IR             0ul
 
+// d_internal_desc_part_names
+//   constant: each part's name in a pack's text.
 static const char* const d_internal_desc_part_names[D_INTERNAL_DESC_PARTS] =
 {
     "lexicon", "grammar", "messages", "corpus"
 };
 
-// each part's format: its spec's, in d_internal_desc_specs
+// d_internal_desc_part_formats
+//   constant: each part's format: its spec's, in d_internal_desc_specs.
 static const char* const d_internal_desc_part_formats[D_INTERNAL_DESC_PARTS] =
 {
     "lex", "gram", "msg", "corpus"
 };
 
-// a part: where its lines are in the pack's text, and the line it begins at
+// dj_internal_desc_part
+//   struct: a part, as a pack's text holds it.
 struct dj_internal_desc_part
 {
-    size_t     at;
-    size_t     size;
-    unsigned   line;
-    uint8_t    held;     // its lines are in the pack
-    uint8_t    named;    // its file is named, not held (pack-source)
-    uint8_t    reserved[2];
+    size_t     at;           // where its lines are in the pack's text
+    size_t     size;         // their size in bytes
+    unsigned   line;         // the line it begins at
+    uint8_t    held;         // its lines are in the pack
+    uint8_t    named;        // its file is named, not held (pack-source)
+    uint8_t    reserved[2];  // 0
 };
 
-// a message: its key and its text
+// dj_internal_desc_say
+//   struct: a message.
 struct dj_internal_desc_say
 {
-    const char*   key;
-    const char*   text;
+    const char*   key;   // its key
+    const char*   text;  // its text
 };
 
+// dj_desc_pack
+//   struct: a pack loaded: its text, its header and parts, its words and its
+// messages.
 struct dj_desc_pack
 {
-    char*                           text;      // its own copy, NUL-ended
-    size_t                          size;
+    char*                           text;       // its own copy, NUL-ended
+    size_t                          size;       // its size in bytes
     char                            name[D_INTERNAL_DESC_PACK_NAME];
     char                            language[D_INTERNAL_DESC_PACK_TAG];
     char                            receiver[D_INTERNAL_DESC_PACK_NAME];
     char                            extends[D_INTERNAL_DESC_PACK_LIST];
     char                            defines[D_INTERNAL_DESC_PACK_LIST];
-    unsigned long                   version;
-    unsigned long                   ir;
-    uint64_t                        checked;
-    unsigned                        fields;    // D_INTERNAL_DESC_FIELD_*
-    unsigned                        lines;
-    unsigned                        holds;     // loads not yet unloaded
-    uint8_t                         trusted;   // its digest spared a check
+                                                // the header's fields
+    unsigned long                   version;    // its version
+    unsigned long                   ir;         // the meaning's version
+    uint64_t                        checked;    // the set it was checked in
+    unsigned                        fields;     // D_INTERNAL_DESC_FIELD_*
+    unsigned                        lines;      // its text's lines
+    unsigned                        holds;      // loads not yet unloaded
+    uint8_t                         trusted;    // its digest spared a check
     uint8_t                         reserved[3];
     struct dj_internal_desc_part    parts[D_INTERNAL_DESC_PARTS];
-    struct dj_desc_lexicon*         words;
-    char*                           block;     // the messages' keys, texts
-    struct dj_internal_desc_say*    says;
-    size_t                          say_count;
+    struct dj_desc_lexicon*         words;      // its lexicon, or none
+    char*                           block;      // the messages' keys, texts
+    struct dj_internal_desc_say*    says;       // its messages
+    size_t                          say_count;  // how many
 };
 
-// what a load says when it refuses: why, into the caller's room
+/**
+ * @brief What a load says when it refuses: why, into the caller's room.
+ *
+ * @param[out] _why       the reason; `NULL` writes none.
+ * @param[in]  _capacity  its size in bytes.
+ * @param[in]  _status    the status to answer.
+ * @param[in]  _format    the reason's format, with two %s.
+ * @param[in]  _a         the first.
+ * @param[in]  _b         the second; `NULL` is "".
+ * @return _status.
+ */
 static int
 d_internal_desc_pack_why(
-    char*         _why,
-    size_t        _capacity,
-    int           _status,
-    const char*   _format,
-    const char*   _a,
-    const char*   _b
+    char*       _why,
+    size_t      _capacity,
+    int         _status,
+    const char* _format,
+    const char* _a,
+    const char* _b
 )
 {
-    if ( (_why != NULL) && (_capacity != 0u) )
+    if ( (_why != NULL) &&
+         (_capacity != 0u) )
     {
-        snprintf(_why, _capacity, _format, _a, (_b != NULL) ? _b : "");
+        snprintf(_why,
+                 _capacity,
+                 _format,
+                 _a,
+                 (_b != NULL) ? _b : "");
     }
 
     return _status;
 }
 
+/**
+ * @brief A pack's lexicon, messages and text, then the pack.
+ *
+ * @param[in,out] _pack  the pack; `NULL` is left alone.
+ */
 static void
 d_internal_desc_pack_free(
     struct dj_desc_pack* _pack
@@ -159,6 +235,11 @@ d_internal_desc_pack_free(
     return;
 }
 
+/*
+d_desc_pack_limits_default
+  Each limit its knob's: D_CFG_DESC_PACK_BYTES, _LINES, _ENTRIES,
+_CONSTRUCTIONS, _MESSAGES and _SENTENCES. `NULL` is left alone.
+*/
 void
 d_desc_pack_limits_default(
     struct dj_desc_pack_limits* _limits
@@ -184,30 +265,42 @@ d_desc_pack_limits_default(
 // 2.  THE SPECS' READERS
 //==============================================================================
 
-// the formats a pack is read by, as d_internal_desc_specs lists them
+// D_INTERNAL_DESC_SPECS
+//   constant: the formats a pack is read by, as d_internal_desc_specs lists
+// them.
 #define D_INTERNAL_DESC_SPECS 5u
 
+// dj_desc_specs
+//   struct: a session's readers of the specs, each made the first time.
 struct dj_desc_specs
 {
     struct dj_arena                  arena;      // the readers'
     struct dj_arena                  reading;    // one reading's
     struct dj_parsegen_abnf_reader   readers[D_INTERNAL_DESC_SPECS];
-    uint8_t                          made[D_INTERNAL_DESC_SPECS];  // 1 made,
-                                                                   // 2 not
+                                                 // by format
+    uint8_t                          made[D_INTERNAL_DESC_SPECS];
+                                                 // 0 not tried, 1 made,
+                                                 // 2 could not be
 };
 
-// the index of a format among the specs, or -1
+/**
+ * @brief The index of a format among the specs.
+ *
+ * @param[in] _format  the format's name.
+ * @return its index, or -1.
+ */
 static int
 d_internal_desc_spec_index(
     const char* _format
 )
 {
-    int i;
-
-    for (i = 0; (i < (int)D_INTERNAL_DESC_SPECS) &&
-                (d_internal_desc_specs[i].format != NULL); ++i)
+    for (int i = 0;
+         (i < (int)D_INTERNAL_DESC_SPECS) &&
+         (d_internal_desc_specs[i].format != NULL);
+         ++i)
     {
-        if (strcmp(d_internal_desc_specs[i].format, _format) == 0)
+        if (strcmp(d_internal_desc_specs[i].format,
+                   _format) == 0)
         {
             return i;
         }
@@ -218,44 +311,65 @@ d_internal_desc_spec_index(
 
 #if (D_INTERNAL_DESC_PACK_HEAP == 1)
 
-/*
-d_internal_desc_spec_make
-  A format's reader, made from its spec alone - each of desc's specs stands
-on its own - in the specs' arena: 0, or -1 when the spec does not make one,
-which no build of desc's tree does (scripts/ci/check_desc_abnf.py).
-*/
+/**
+ * @brief A format's reader, made from its spec alone - each of desc's specs
+ *        stands on its own - in the specs' arena.
+ *
+ * @param[in,out] _specs  the session's specs.
+ * @param[in]     _index  the format's index.
+ * @return 0, or -1 when the spec does not make one, which no build of desc's
+ *         tree does (scripts/ci/check_desc_abnf.py), or there is no memory.
+ */
 static int
 d_internal_desc_spec_make(
-    struct dj_desc_specs*   _specs,
-    int                     _index
+    struct dj_desc_specs* _specs,
+    int                   _index
 )
 {
     const struct dj_internal_desc_spec*   spec = &d_internal_desc_specs[_index];
-    struct dj_parsegen_grammar            grammar;
-    struct dj_parsegen_grammar            lowered;
-    struct dj_parse_diag_sink             sink;
-    char*                                 text;
+    struct dj_parsegen_grammar            grammar = { 0 };
+    struct dj_parsegen_grammar            lowered = { 0 };
+    struct dj_parse_diag_sink             sink = { 0 };
     size_t                                size = 0;
     int                                   status = -1;
 
-    text = d_desc_join_lines(spec->lines, &size);
+    char* text = d_desc_join_lines(spec->lines,
+                                   &size);
 
     if ( (text == NULL) ||
-         (d_parse_diag_sink_init_heap(&sink, 16u, 1u << 12) != 0) )
+         (d_parse_diag_sink_init_heap(&sink,
+                                      16u,
+                                      1u << 12) != 0) )
     {
         free(text);
 
         return -1;
     }
 
-    if ( (d_parsegen_grammar_init_heap(&grammar, 0u, 0u) == 0) &&
-         (d_parsegen_grammar_init_heap(&lowered, 0u, 0u) == 0) )
+    if ( (d_parsegen_grammar_init_heap(&grammar,
+                                       0u,
+                                       0u) == 0) &&
+         (d_parsegen_grammar_init_heap(&lowered,
+                                       0u,
+                                       0u) == 0) )
     {
-        if ( (d_parsegen_abnf_read(&grammar, text, size, spec->format, NULL,
+        if ( (d_parsegen_abnf_read(&grammar,
+                                   text,
+                                   size,
+                                   spec->format,
+                                   NULL,
                                    &sink) == 0) &&
-             (d_parsegen_abnf_finish(&grammar, NULL, NULL, &sink) == 0) &&
-             (d_parsegen_abnf_reader_build(&grammar, &lowered, &spec->start,
-                                           1u, NULL, 0u, &_specs->arena,
+             (d_parsegen_abnf_finish(&grammar,
+                                     NULL,
+                                     NULL,
+                                     &sink) == 0) &&
+             (d_parsegen_abnf_reader_build(&grammar,
+                                           &lowered,
+                                           &spec->start,
+                                           1u,
+                                           NULL,
+                                           0u,
+                                           &_specs->arena,
                                            &_specs->readers[_index],
                                            &sink) == 0) )
         {
@@ -274,6 +388,11 @@ d_internal_desc_spec_make(
 
 #endif  // D_INTERNAL_DESC_PACK_HEAP
 
+/**
+ * @brief The specs' arenas, then the specs.
+ *
+ * @param[in,out] _specs  the specs; `NULL` is left alone.
+ */
 static void
 d_internal_desc_specs_free(
     struct dj_desc_specs* _specs
@@ -291,12 +410,19 @@ d_internal_desc_specs_free(
     return;
 }
 
-// the session's reader of a format, made the first time: NULL when it cannot
-// be made (no heap for it, or no memory)
+/**
+ * @brief The session's reader of a format, made the first time; a reader that
+ *        could not be made is not tried again.
+ *
+ * @param[in,out] _session  the session: its specs, made the first time.
+ * @param[in]     _format   the format's name.
+ * @return the reader, or `NULL` when it cannot be made (no heap for it, or no
+ *         memory), or the format is no spec's.
+ */
 static const struct dj_parsegen_abnf_reader*
 d_internal_desc_spec_reader(
-    struct dj_desc*   _session,
-    const char*       _format
+    struct dj_desc* _session,
+    const char*     _format
 )
 {
     const int index = d_internal_desc_spec_index(_format);
@@ -313,8 +439,10 @@ d_internal_desc_spec_reader(
                                                                dj_desc_specs));
 
         if ( (_session->specs == NULL) ||
-             (d_arena_init(&_session->specs->arena, NULL) != D_MEM_OK) ||
-             (d_arena_init(&_session->specs->reading, NULL) != D_MEM_OK) )
+             (d_arena_init(&_session->specs->arena,
+                           NULL) != D_MEM_OK) ||
+             (d_arena_init(&_session->specs->reading,
+                           NULL) != D_MEM_OK) )
         {
             free(_session->specs);
             _session->specs = NULL;
@@ -327,7 +455,8 @@ d_internal_desc_spec_reader(
     if (_session->specs->made[index] == 0u)
     {
         _session->specs->made[index] =
-            (d_internal_desc_spec_make(_session->specs, index) == 0) ? 1u : 2u;
+            (d_internal_desc_spec_make(_session->specs,
+                                       index) == 0) ? 1u : 2u;
     }
 #endif
 
@@ -335,22 +464,29 @@ d_internal_desc_spec_reader(
                ? &_session->specs->readers[index] : NULL;
 }
 
-// a byte span's line and column, from 1, its first line _line
+/**
+ * @brief A byte's line and column, from 1.
+ *
+ * @param[in]  _text        the text.
+ * @param[in]  _at          the byte.
+ * @param[in]  _line        the text's first line's number.
+ * @param[out] _out_line    its line.
+ * @param[out] _out_column  its column, in bytes.
+ */
 static void
 d_internal_desc_where(
-    const char*   _text,
-    size_t        _at,
-    unsigned      _line,
-    unsigned*     _out_line,
-    unsigned*     _out_column
+    const char* _text,
+    size_t      _at,
+    unsigned    _line,
+    unsigned*   _out_line,
+    unsigned*   _out_column
 )
 {
-    size_t i;
     size_t start = 0;
 
     *_out_line = _line;
 
-    for (i = 0; i < _at; ++i)
+    for (size_t i = 0; i < _at; ++i)
     {
         if (_text[i] == '\n')
         {
@@ -364,47 +500,66 @@ d_internal_desc_where(
     return;
 }
 
-/*
-d_internal_desc_spec_read
-  Text held to a format's spec, whole and one way: D_DESC_OK; D_DESC_BAD_TEXT
-with where it stops matching, as a line of the pack (the text's first line
-being _line), and what could have come there; D_DESC_TOO_LONG when the
-reading reached a cap; D_DESC_REFUSED when this build has no reader to hold
-it to.
-*/
+/**
+ * @brief Text held to a format's spec, whole and one way.
+ *
+ * @param[in,out] _session       the session: its reader and its reading's
+ *                               arena.
+ * @param[in]     _format        the format's name.
+ * @param[in]     _text          the text.
+ * @param[in]     _size          its size in bytes.
+ * @param[in]     _line          the line of the pack the text begins at.
+ * @param[out]    _why           why it is refused.
+ * @param[in]     _why_capacity  _why's size in bytes.
+ * @return D_DESC_OK; D_DESC_BAD_TEXT with where it stops matching, as a line of
+ *         the pack, and what could have come there; D_DESC_TOO_LONG when the
+ *         reading reached a cap; D_DESC_REFUSED when this build has no reader
+ *         to hold it to; D_DESC_NO_MEMORY.
+ */
 static int
 d_internal_desc_spec_read(
-    struct dj_desc*   _session,
-    const char*       _format,
-    const char*       _text,
-    size_t            _size,
-    unsigned          _line,
-    char*             _why,
-    size_t            _why_capacity
+    struct dj_desc* _session,
+    const char*     _format,
+    const char*     _text,
+    size_t          _size,
+    unsigned        _line,
+    char*           _why,
+    size_t          _why_capacity
 )
 {
-    const struct dj_parsegen_abnf_reader*   reader;
-    struct dj_parsegen_abnf_result          result;
-    char                                    where[96];
-    char                                    expected[192];
-    uint32_t                                member;
-    unsigned                                line;
-    unsigned                                column;
+    const struct dj_parsegen_abnf_reader*   reader = NULL;
+    struct dj_parsegen_abnf_result          result = { 0 };
+    char                                    where[96] = { 0 };
+    char                                    expected[192] = { 0 };
+    uint32_t                                member = 0u;
+    unsigned                                line = 0u;
+    unsigned                                column = 0u;
     size_t                                  n = 0;
 
-    reader = d_internal_desc_spec_reader(_session, _format);
+    reader = d_internal_desc_spec_reader(_session,
+                                         _format);
 
     if (reader == NULL)
     {
-        return d_internal_desc_pack_why(_why, _why_capacity, D_DESC_REFUSED,
+        return d_internal_desc_pack_why(_why,
+                                        _why_capacity,
+                                        D_DESC_REFUSED,
                                         "this build cannot hold a pack's text "
-                                        "to its specs (%s)%s", _format, NULL);
+                                        "to its specs (%s)%s",
+                                        _format,
+                                        NULL);
     }
 
     d_arena_reset(&_session->specs->reading);
 
-    if (d_parsegen_abnf_parse(reader, _text, _size, 0u, NULL,
-                              &_session->specs->reading, &result, NULL) != 0)
+    if (d_parsegen_abnf_parse(reader,
+                              _text,
+                              _size,
+                              0u,
+                              NULL,
+                              &_session->specs->reading,
+                              &result,
+                              NULL) != 0)
     {
         return D_DESC_NO_MEMORY;
     }
@@ -416,31 +571,51 @@ d_internal_desc_spec_read(
 
     if (result.status == (uint32_t)D_PARSEGEN_ABNF_LIMIT)
     {
-        return d_internal_desc_pack_why(_why, _why_capacity, D_DESC_TOO_LONG,
+        return d_internal_desc_pack_why(_why,
+                                        _why_capacity,
+                                        D_DESC_TOO_LONG,
                                         "a part read past the reader's caps "
-                                        "(%s)%s", _format, NULL);
+                                        "(%s)%s",
+                                        _format,
+                                        NULL);
     }
 
-    d_internal_desc_where(_text, result.at, _line, &line, &column);
-    snprintf(where, sizeof(where), "line %u, column %u", line, column);
+    d_internal_desc_where(_text,
+                          result.at,
+                          _line,
+                          &line,
+                          &column);
+    snprintf(where,
+             sizeof(where),
+             "line %u, column %u",
+             line,
+             column);
     expected[0] = '\0';
 
-    for (member = d_parsegen_termset_next(&result.expected, 0u);
-         (member != D_PARSEGEN_TERMSET_NONE) && (n + 24u < sizeof(expected));
-         member = d_parsegen_termset_next(&result.expected, member + 1u))
+    for (member = d_parsegen_termset_next(&result.expected,
+                                          0u);
+         (member != D_PARSEGEN_TERMSET_NONE) &&
+         (n + 24u < sizeof(expected));
+         member = d_parsegen_termset_next(&result.expected,
+                                          member + 1u))
     {
-        n += (size_t)snprintf(expected + n, sizeof(expected) - n, "%s%s",
+        n += (size_t)snprintf(expected + n,
+                              sizeof(expected) - n,
+                              "%s%s",
                               (n != 0u) ? " " : "; it could have taken ",
                               d_parsegen_tables_symbol_name(reader->tables,
                                                             member));
     }
 
-    return d_internal_desc_pack_why(_why, _why_capacity, D_DESC_BAD_TEXT,
+    return d_internal_desc_pack_why(_why,
+                                    _why_capacity,
+                                    D_DESC_BAD_TEXT,
                                     (result.status ==
                                      (uint32_t)D_PARSEGEN_ABNF_AMBIGUOUS)
                                         ? "%s: the spec reads it two ways%s"
                                         : "%s: not what the spec allows%s",
-                                    where, expected);
+                                    where,
+                                    expected);
 }
 
 
@@ -448,15 +623,23 @@ d_internal_desc_spec_read(
 // 3.  READING A PACK'S TEXT
 //==============================================================================
 
-// the end of a line from _at: its newline, or the text's end
+/**
+ * @brief The end of a line from _at: its newline, or the text's end.
+ *
+ * @param[in] _text  the text.
+ * @param[in] _size  its size in bytes.
+ * @param[in] _at    where the line starts.
+ * @return where it ends.
+ */
 static size_t
 d_internal_desc_line_end(
-    const char*   _text,
-    size_t        _size,
-    size_t        _at
+    const char* _text,
+    size_t      _size,
+    size_t      _at
 )
 {
-    while ( (_at < _size) && (_text[_at] != '\n') )
+    while ( (_at < _size) &&
+            (_text[_at] != '\n') )
     {
         ++_at;
     }
@@ -464,26 +647,36 @@ d_internal_desc_line_end(
     return _at;
 }
 
-// a line's words: its text up to a comment (a # at its start or after
-// white space, outside quotes, in which \" is a quote) or its end, white
-// space dropped at both ends, into _out; how long it is, or (size_t)-1 when
-// it does not fit
+/**
+ * @brief A line's words: its text up to a comment (a # at its start or after
+ *        white space, outside quotes, in which \" is a quote) or its end, white
+ *        space dropped at both ends.
+ *
+ * @param[in]  _text      the text.
+ * @param[in]  _from      where the line starts.
+ * @param[in]  _to        where it ends.
+ * @param[out] _out       its words, terminated.
+ * @param[in]  _capacity  _out's size in bytes.
+ * @return how long they are, or (size_t)-1 when they do not fit.
+ */
 static size_t
 d_internal_desc_line_words(
-    const char*   _text,
-    size_t        _from,
-    size_t        _to,
-    char*         _out,
-    size_t        _capacity
+    const char* _text,
+    size_t      _from,
+    size_t      _to,
+    char*       _out,
+    size_t      _capacity
 )
 {
-    size_t i;
+    size_t i = 0u;
     size_t n      = 0;
     int    quoted = 0;
 
     for (i = _from; i < _to; ++i)
     {
-        if (quoted && (_text[i] == '\\') && (i + 1u < _to))
+        if (quoted &&
+            (_text[i] == '\\') &&
+            (i + 1u < _to))
         {
             ++i;
         }
@@ -491,8 +684,10 @@ d_internal_desc_line_words(
         {
             quoted = !quoted;
         }
-        else if ( !quoted && (_text[i] == '#') &&
-                  ( (i == _from) || (_text[i - 1] == ' ') ||
+        else if ( !quoted &&
+                  (_text[i] == '#') &&
+                  ( (i == _from) ||
+                    (_text[i - 1] == ' ') ||
                     (_text[i - 1] == '\t') ) )
         {
             break;
@@ -501,15 +696,17 @@ d_internal_desc_line_words(
 
     _to = i;
 
-    while ( (_from < _to) && ( (_text[_from] == ' ') ||
-                               (_text[_from] == '\t') ) )
+    while ( (_from < _to) &&
+            ( (_text[_from] == ' ') ||
+              (_text[_from] == '\t') ) )
     {
         ++_from;
     }
 
-    while ( (_to > _from) && ( (_text[_to - 1] == ' ') ||
-                               (_text[_to - 1] == '\t') ||
-                               (_text[_to - 1] == '\r') ) )
+    while ( (_to > _from) &&
+            ( (_text[_to - 1] == ' ') ||
+              (_text[_to - 1] == '\t') ||
+              (_text[_to - 1] == '\r') ) )
     {
         --_to;
     }
@@ -519,24 +716,30 @@ d_internal_desc_line_words(
         return (size_t)-1;
     }
 
-    memcpy(_out, _text + _from, _to - _from);
+    memcpy(_out,
+           _text + _from,
+           _to - _from);
     _out[_to - _from] = '\0';
     n                 = _to - _from;
 
     return n;
 }
 
-// a part's index by its name, or -1
+/**
+ * @brief A part's index by its name.
+ *
+ * @param[in] _name  the name.
+ * @return its index, or -1.
+ */
 static int
 d_internal_desc_part_index(
     const char* _name
 )
 {
-    int i;
-
-    for (i = 0; i < (int)D_INTERNAL_DESC_PARTS; ++i)
+    for (int i = 0; i < (int)D_INTERNAL_DESC_PARTS; ++i)
     {
-        if (strcmp(d_internal_desc_part_names[i], _name) == 0)
+        if (strcmp(d_internal_desc_part_names[i],
+                   _name) == 0)
         {
             return i;
         }
@@ -545,41 +748,175 @@ d_internal_desc_part_index(
     return -1;
 }
 
-// a digest written as 16 lower-case hex digits, into *_out: 0, or -1 for
-// a value that is not one
+/**
+ * @brief A digest written as 16 lower-case hex digits.
+ *
+ * @param[in]  _value  the text.
+ * @param[out] _out    the digest.
+ * @return 0, or -1 for a value that is not one.
+ */
 static int
 d_internal_desc_hex16(
-    const char*   _value,
-    uint64_t*     _out
+    const char* _value,
+    uint64_t*   _out
 )
 {
-    const char* at;
+    const char* at = NULL;
 
     *_out = (uint64_t)0u;
 
-    for (at = _value; ( (*at >= '0') && (*at <= '9') ) ||
-                      ( (*at >= 'a') && (*at <= 'f') ); ++at)
+    for (at = _value;
+         ( (*at >= '0') &&
+           (*at <= '9') ) ||
+         ( (*at >= 'a') &&
+           (*at <= 'f') );
+         ++at)
     {
         *_out = (*_out << 4) |
                 (uint64_t)( (*at <= '9') ? (*at - '0') : (*at - 'a' + 10) );
     }
 
-    return ( (*at == '\0') && (at - _value == 16) ) ? 0 : -1;
+    return ( (*at == '\0') &&
+             (at - _value == 16) ) ? 0 : -1;
 }
 
-/*
-d_internal_desc_field
-  One header line, "KEY VALUE...", into the pack: 0, or D_DESC_BAD_TEXT with
-why for a key that is no field's or comes twice, or a value it cannot be.
-_words is the line's, comment gone.
-*/
+/**
+ * @brief A header field's value, its key known, into the pack: version a
+ *        whole number from 1, ir a whole number, checked a digest; language,
+ *        receiver, extends and defines kept as they are written, as long as
+ *        their room allows.
+ *
+ * @param[in,out] _pack          the pack.
+ * @param[in]     _bit           the field's bit.
+ * @param[in]     _value         its value.
+ * @param[in]     _key           its key, for why.
+ * @param[in]     _where         its line, for why.
+ * @param[out]    _why           why it is refused.
+ * @param[in]     _why_capacity  _why's size in bytes.
+ * @return 0, or D_DESC_BAD_TEXT with why for a value it cannot be.
+ */
+static int
+d_internal_desc_field_value(
+    struct dj_desc_pack* _pack,
+    unsigned             _bit,
+    const char*          _value,
+    const char*          _key,
+    const char*          _where,
+    char*                _why,
+    size_t               _why_capacity
+)
+{
+    char*    end = NULL;
+    char*    out = NULL;
+    size_t   room = 0u;
+
+    switch (_bit)
+    {
+        case D_INTERNAL_DESC_FIELD_VERSION:
+            _pack->version = strtoul(_value,
+                                     &end,
+                                     10);
+
+            return ( (*end == '\0') &&
+                     (_pack->version >= 1ul) )
+                       ? 0
+                       : d_internal_desc_pack_why(_why,
+                                                  _why_capacity,
+                                                  D_DESC_BAD_TEXT,
+                                                  "%s: a version is a "
+                                                  "whole number, at least "
+                                                  "1%s",
+                                                  _where,
+                                                  NULL);
+
+        case D_INTERNAL_DESC_FIELD_IR:
+            _pack->ir = strtoul(_value,
+                                &end,
+                                10);
+
+            return (*end == '\0')
+                       ? 0
+                       : d_internal_desc_pack_why(_why,
+                                                  _why_capacity,
+                                                  D_DESC_BAD_TEXT,
+                                                  "%s: ir is a "
+                                                  "whole number%s",
+                                                  _where,
+                                                  NULL);
+
+        case D_INTERNAL_DESC_FIELD_CHECKED:
+            return (d_internal_desc_hex16(_value,
+                                          &_pack->checked) == 0)
+                       ? 0
+                       : d_internal_desc_pack_why(_why,
+                                                  _why_capacity,
+                                                  D_DESC_BAD_TEXT,
+                                                  "%s: checked "
+                                                  "is 16 hex digits%s",
+                                                  _where,
+                                                  NULL);
+
+        case D_INTERNAL_DESC_FIELD_LANGUAGE:
+            out  = _pack->language;
+            room = sizeof(_pack->language);
+            break;
+
+        case D_INTERNAL_DESC_FIELD_RECEIVER:
+            out  = _pack->receiver;
+            room = sizeof(_pack->receiver);
+            break;
+
+        case D_INTERNAL_DESC_FIELD_EXTENDS:
+            out  = _pack->extends;
+            room = sizeof(_pack->extends);
+            break;
+
+        default:
+            out  = _pack->defines;
+            room = sizeof(_pack->extends);
+            break;
+    }
+
+    const size_t k = strlen(_value);
+
+    if (k >= room)
+    {
+        return d_internal_desc_pack_why(_why,
+                                        _why_capacity,
+                                        D_DESC_BAD_TEXT,
+                                        "%s: a value longer than the header "
+                                        "keeps: '%s'",
+                                        _where,
+                                        _key);
+    }
+
+    memcpy(out,
+           _value,
+           k + 1u);
+
+    return 0;
+}
+
+/**
+ * @brief One header line, "KEY VALUE...", into the pack: its key, once, and
+ *        its value (d_internal_desc_field_value).
+ *
+ * @param[in,out] _pack          the pack.
+ * @param[in,out] _words         the line's words, comment gone; its key is cut
+ *                               off at its first space.
+ * @param[in]     _line          the line's number.
+ * @param[out]    _why           why it is refused.
+ * @param[in]     _why_capacity  _why's size in bytes.
+ * @return 0, or D_DESC_BAD_TEXT with why for a key that is no field's or comes
+ *         twice, or a value it cannot be.
+ */
 static int
 d_internal_desc_field(
-    struct dj_desc_pack*   _pack,
-    char*                  _words,
-    unsigned               _line,
-    char*                  _why,
-    size_t                 _why_capacity
+    struct dj_desc_pack* _pack,
+    char*                _words,
+    unsigned             _line,
+    char*                _why,
+    size_t               _why_capacity
 )
 {
     static const char* const keys[] =
@@ -588,14 +925,13 @@ d_internal_desc_field(
         "checked", NULL
     };
     char*      value = _words;
-    char*      end;
-    char*      out;
     char       where[32];
     unsigned   bit;
-    size_t     room;
     size_t     k;
 
-    while ( (*value != '\0') && (*value != ' ') && (*value != '\t') )
+    while ( (*value != '\0') &&
+            (*value != ' ') &&
+            (*value != '\t') )
     {
         ++value;
     }
@@ -605,120 +941,108 @@ d_internal_desc_field(
         *value++ = '\0';
     }
 
-    while ( (*value == ' ') || (*value == '\t') )
+    while ( (*value == ' ') ||
+            (*value == '\t') )
     {
         ++value;
     }
 
-    snprintf(where, sizeof(where), "line %u", _line);
+    (void)snprintf(where,
+                   sizeof(where),
+                   "line %u",
+                   _line);
 
-    for (k = 0; (keys[k] != NULL) && (strcmp(keys[k], _words) != 0); ++k)
+    for (k = 0;
+         (keys[k] != NULL) &&
+         (strcmp(keys[k],
+                 _words) != 0);
+         ++k)
     {
     }
 
     bit = (keys[k] != NULL) ? (1u << k) : 0u;
 
-    if ( (bit == 0u) || (_pack->fields & bit) || (*value == '\0') )
+    if ( (bit == 0u) ||
+         (_pack->fields & bit) ||
+         (*value == '\0') )
     {
-        return d_internal_desc_pack_why(_why, _why_capacity, D_DESC_BAD_TEXT,
+        return d_internal_desc_pack_why(_why,
+                                        _why_capacity,
+                                        D_DESC_BAD_TEXT,
                                         "%s: a field the header has not, or "
                                         "has twice, or with no value: '%s'",
-                                        where, _words);
+                                        where,
+                                        _words);
     }
 
     _pack->fields |= bit;
 
-    switch (bit)
-    {
-        case D_INTERNAL_DESC_FIELD_VERSION:
-            _pack->version = strtoul(value, &end, 10);
-            return ( (*end == '\0') && (_pack->version >= 1ul) ) ? 0
-                   : d_internal_desc_pack_why(_why, _why_capacity,
-                                              D_DESC_BAD_TEXT, "%s: a version "
-                                              "is a whole number, at least 1"
-                                              "%s", where, NULL);
-        case D_INTERNAL_DESC_FIELD_IR:
-            _pack->ir = strtoul(value, &end, 10);
-            return (*end == '\0') ? 0
-                   : d_internal_desc_pack_why(_why, _why_capacity,
-                                              D_DESC_BAD_TEXT, "%s: ir is a "
-                                              "whole number%s", where, NULL);
-        case D_INTERNAL_DESC_FIELD_CHECKED:
-            return (d_internal_desc_hex16(value, &_pack->checked) == 0) ? 0
-                   : d_internal_desc_pack_why(_why, _why_capacity,
-                                              D_DESC_BAD_TEXT, "%s: checked "
-                                              "is 16 hex digits%s", where,
-                                              NULL);
-        default:
-            break;
-    }
-
-    out  = (bit == D_INTERNAL_DESC_FIELD_LANGUAGE) ? _pack->language
-           : (bit == D_INTERNAL_DESC_FIELD_RECEIVER) ? _pack->receiver
-           : (bit == D_INTERNAL_DESC_FIELD_EXTENDS) ? _pack->extends
-                                                     : _pack->defines;
-    room = (bit == D_INTERNAL_DESC_FIELD_LANGUAGE) ? sizeof(_pack->language)
-           : (bit == D_INTERNAL_DESC_FIELD_RECEIVER) ? sizeof(_pack->receiver)
-                                                      : sizeof(_pack->extends);
-    k    = strlen(value);
-
-    if (k >= room)
-    {
-        return d_internal_desc_pack_why(_why, _why_capacity, D_DESC_BAD_TEXT,
-                                        "%s: a value longer than the header "
-                                        "keeps: '%s'", where, _words);
-    }
-
-    memcpy(out, value, k + 1u);
-
-    return 0;
+    return d_internal_desc_field_value(_pack,
+                                       bit,
+                                       value,
+                                       _words,
+                                       where,
+                                       _why,
+                                       _why_capacity);
 }
 
-/*
-d_internal_desc_part_line
-  A part's line - "== what" (held) or "what NAME.kind" (named) - into the
-pack, the part beginning on the next line: 1 when the line is one, 0 when it
-is not, or D_DESC_BAD_TEXT (negated) for a part twice or of no name.
-*/
+/**
+ * @brief A part's line - "== what" (held) or "what NAME.kind" (named) - into
+ *        the pack, the part beginning on the next line.
+ *
+ * @param[in,out] _pack   the pack.
+ * @param[in,out] _words  the line's words; put back as they were when the line
+ *                        is a field's.
+ * @param[in]     _next   where the next line starts.
+ * @param[in]     _line   the line's number.
+ * @param[out]    _open   the part held lines are added to now, or `NULL` for a
+ *                        named one.
+ * @return 1 when the line is one, 0 when it is not, or -D_DESC_BAD_TEXT for a
+ *         part twice or of no name.
+ */
 static int
 d_internal_desc_part_line(
-    struct dj_desc_pack*   _pack,
-    char*                  _words,
-    size_t                 _next,
-    unsigned               _line,
+    struct dj_desc_pack*           _pack,
+    char*                          _words,
+    size_t                         _next,
+    unsigned                       _line,
     struct dj_internal_desc_part** _open
 )
 {
     char*   what = _words;
-    char    c;
     int     held = 0;
-    int     index;
-    size_t  n;
+    size_t  n = 0u;
 
-    if ( (_words[0] == '=') && (_words[1] == '=') )
+    if ( (_words[0] == '=') &&
+         (_words[1] == '=') )
     {
         held = 1;
         what = _words + 2;
 
-        while ( (*what == ' ') || (*what == '\t') )
+        while ( (*what == ' ') ||
+                (*what == '\t') )
         {
             ++what;
         }
     }
 
-    for (n = 0; (what[n] != '\0') && (what[n] != ' ') && (what[n] != '\t');
+    for (n = 0;
+         (what[n] != '\0') &&
+         (what[n] != ' ') &&
+         (what[n] != '\t');
          ++n)
     {
     }
 
-    if ( !held && (what[n] == '\0') )
+    if ( !held &&
+         (what[n] == '\0') )
     {
         return 0;   // a field's key, not a part's
     }
 
-    c       = what[n];
+    const char c = what[n];
     what[n] = '\0';
-    index   = d_internal_desc_part_index(what);
+    const int index = d_internal_desc_part_index(what);
 
     if (index < 0)
     {
@@ -727,7 +1051,8 @@ d_internal_desc_part_line(
         return held ? -D_DESC_BAD_TEXT : 0;
     }
 
-    if (_pack->parts[index].held || _pack->parts[index].named)
+    if (_pack->parts[index].held ||
+        _pack->parts[index].named)
     {
         return -D_DESC_BAD_TEXT;
     }
@@ -741,93 +1066,182 @@ d_internal_desc_part_line(
     return 1;
 }
 
-/*
-d_internal_desc_pack_read
-  A pack's header and the spans of its parts, from its text: D_DESC_OK, or
-D_DESC_BAD_TEXT with why. The specs' readers have held an untrusted text to
-desc_pack.abnf before this reads it; a trusted one is read as strictly as
-this reads.
-*/
+/**
+ * @brief One line of a pack's header: nothing; its name, first, "pack NAME";
+ *        a part's line; or a field, before the parts begin.
+ *
+ * @param[in,out] _pack          the pack.
+ * @param[in,out] _words         the line's words, comment gone.
+ * @param[in]     _next          where the next line begins.
+ * @param[in]     _line          the line's number.
+ * @param[in,out] _open          the held part open, or `NULL`.
+ * @param[out]    _why           why it is refused.
+ * @param[in]     _why_capacity  _why's size in bytes.
+ * @return D_DESC_OK, or D_DESC_BAD_TEXT with why.
+ */
+static int
+d_internal_desc_pack_line(
+    struct dj_desc_pack*           _pack,
+    char*                          _words,
+    size_t                         _next,
+    unsigned                       _line,
+    struct dj_internal_desc_part** _open,
+    char*                          _why,
+    size_t                         _why_capacity
+)
+{
+    char   where[32] = { 0 };
+
+    (void)snprintf(where,
+                   sizeof(where),
+                   "line %u",
+                   _line);
+
+    if (_words[0] == '\0')
+    {
+        return D_DESC_OK;
+    }
+
+    if (_pack->name[0] == '\0')
+    {
+        if ( (strncmp(_words,
+                      "pack",
+                      4) != 0) ||
+             ( (_words[4] != ' ') &&
+               (_words[4] != '\t') ) )
+        {
+            return d_internal_desc_pack_why(_why,
+                                            _why_capacity,
+                                            D_DESC_BAD_TEXT,
+                                            "%s: a pack begins with its "
+                                            "name: pack NAME%s",
+                                            where,
+                                            NULL);
+        }
+
+        (void)snprintf(_pack->name,
+                       sizeof(_pack->name),
+                       "%s",
+                       _words + 5 + strspn(_words + 5,
+                                           " \t"));
+
+        return D_DESC_OK;
+    }
+
+    const int named = d_internal_desc_part_line(_pack,
+                                                _words,
+                                                _next,
+                                                _line,
+                                                _open);
+
+    if (named != 0)
+    {
+        return (named > 0)
+                   ? D_DESC_OK
+                   : d_internal_desc_pack_why(_why,
+                                              _why_capacity,
+                                              -named,
+                                              "%s: a part of no name, or "
+                                              "one twice%s",
+                                              where,
+                                              NULL);
+    }
+
+    if ( (_pack->parts[0].at | _pack->parts[1].at |
+          _pack->parts[2].at | _pack->parts[3].at) != 0u )
+    {
+        return d_internal_desc_pack_why(_why,
+                                        _why_capacity,
+                                        D_DESC_BAD_TEXT,
+                                        "%s: a field after the parts "
+                                        "began%s",
+                                        where,
+                                        NULL);
+    }
+
+    return d_internal_desc_field(_pack,
+                                 _words,
+                                 _line,
+                                 _why,
+                                 _why_capacity);
+}
+
+/**
+ * @brief A pack's header and the spans of its parts, from its text, a line at
+ *        a time (d_internal_desc_pack_line); a held part's lines run to the
+ *        next "==" line. The specs' readers have held an untrusted text to
+ *        desc_pack.abnf before this reads it; a trusted one is read as
+ *        strictly as this reads.
+ *
+ * @param[in,out] _pack          the pack, its text set.
+ * @param[out]    _why           why it is refused.
+ * @param[in]     _why_capacity  _why's size in bytes.
+ * @return D_DESC_OK, or D_DESC_BAD_TEXT with why.
+ */
 static int
 d_internal_desc_pack_read(
-    struct dj_desc_pack*   _pack,
-    char*                  _why,
-    size_t                 _why_capacity
+    struct dj_desc_pack* _pack,
+    char*                _why,
+    size_t               _why_capacity
 )
 {
     struct dj_internal_desc_part*   open = NULL;
-    char                            words[D_CFG_DESC_LINE];
-    char                            where[32];
+    char                            words[D_CFG_DESC_LINE] = { 0 };
+    char                            where[32] = { 0 };
     const char*                     text = _pack->text;
     size_t                          at   = 0;
-    size_t                          end;
+    size_t                          end = 0u;
     unsigned                        line = 0;
-    int                             named;
-    int                             status;
 
-    while (at < _pack->size)
+    for (; at < _pack->size; at = end + 1u)
     {
-        end = d_internal_desc_line_end(text, _pack->size, at);
+        end = d_internal_desc_line_end(text,
+                                       _pack->size,
+                                       at);
         ++line;
-        snprintf(where, sizeof(where), "line %u", line);
 
-        if ( (open != NULL) && !( (text[at] == '=') && (at + 1u < end) &&
-                                  (text[at + 1] == '=') ) )
+        if ( (open != NULL) &&
+             !( (text[at] == '=') &&
+                (at + 1u < end) &&
+                (text[at + 1] == '=') ) )
         {
             open->size = end + ((end < _pack->size) ? 1u : 0u) - open->at;
-        }
-        else if (d_internal_desc_line_words(text, at, end, words,
-                                            sizeof(words)) == (size_t)-1)
-        {
-            return d_internal_desc_pack_why(_why, _why_capacity,
-                                            D_DESC_BAD_TEXT, "%s: a line "
-                                            "longer than a line may be%s",
-                                            where, NULL);
-        }
-        else if (words[0] == '\0')
-        {
-        }
-        else if (_pack->name[0] == '\0')
-        {
-            if ( (strncmp(words, "pack", 4) != 0) ||
-                 ( (words[4] != ' ') && (words[4] != '\t') ) )
-            {
-                return d_internal_desc_pack_why(_why, _why_capacity,
-                                                D_DESC_BAD_TEXT, "%s: a pack "
-                                                "begins with its name: pack "
-                                                "NAME%s", where, NULL);
-            }
 
-            snprintf(_pack->name, sizeof(_pack->name), "%s",
-                     words + 5 + strspn(words + 5, " \t"));
+            continue;
         }
-        else if ( (named = d_internal_desc_part_line(_pack, words,
-                                                     end + 1u, line,
-                                                     &open)) != 0 )
+
+        if (d_internal_desc_line_words(text,
+                                       at,
+                                       end,
+                                       words,
+                                       sizeof(words)) == (size_t)-1)
         {
-            if (named < 0)
-            {
-                return d_internal_desc_pack_why(_why, _why_capacity,
-                                                -named, "%s: a part of no "
-                                                "name, or one twice%s",
-                                                where, NULL);
-            }
-        }
-        else if ( (_pack->parts[0].at | _pack->parts[1].at |
-                   _pack->parts[2].at | _pack->parts[3].at) != 0u )
-        {
-            return d_internal_desc_pack_why(_why, _why_capacity,
-                                            D_DESC_BAD_TEXT, "%s: a field "
-                                            "after the parts began%s", where,
+            (void)snprintf(where,
+                           sizeof(where),
+                           "line %u",
+                           line);
+
+            return d_internal_desc_pack_why(_why,
+                                            _why_capacity,
+                                            D_DESC_BAD_TEXT,
+                                            "%s: a line longer than a line "
+                                            "may be%s",
+                                            where,
                                             NULL);
         }
-        else if ( (status = d_internal_desc_field(_pack, words, line, _why,
-                                                  _why_capacity)) != 0 )
+
+        const int status = d_internal_desc_pack_line(_pack,
+                                                     words,
+                                                     end + 1u,
+                                                     line,
+                                                     &open,
+                                                     _why,
+                                                     _why_capacity);
+
+        if (status != D_DESC_OK)
         {
             return status;
         }
-
-        at = end + 1u;
     }
 
     _pack->lines = line;
@@ -835,108 +1249,171 @@ d_internal_desc_pack_read(
     return D_DESC_OK;
 }
 
-/*
-d_internal_desc_says
-  The messages part's lines, "key = text", kept: each key once, at most
-_most of them. A text in quotes is kept without them, \" and \\ read as the
-quote and the backslash; a text may be empty. D_DESC_OK, D_DESC_BAD_TEXT
-with why, D_DESC_TOO_LONG, or D_DESC_NO_MEMORY.
-*/
-static int
-d_internal_desc_says(
-    struct dj_desc_pack*   _pack,
-    size_t                 _most,
-    char*                  _why,
-    size_t                 _why_capacity
+/**
+ * @brief Copies a message's key into the block: the words before its "=",
+ *        without the spaces after them.
+ *
+ * @param[in]  _words  the line's words.
+ * @param[in]  _eq     its "=".
+ * @param[out] _out    where in the block it goes.
+ * @return the block past the key and its NUL.
+ */
+static char*
+d_internal_desc_say_key(
+    const char* _words,
+    const char* _eq,
+    char*       _out
 )
 {
-    const struct dj_internal_desc_part* p =
+    size_t k = 0u;
+
+    for (k = (size_t)(_eq - _words);
+         (k > 0u) &&
+         (_words[k - 1] == ' ');
+         --k)
+    {
+    }
+
+    memcpy(_out,
+           _words,
+           k);
+    _out[k] = '\0';
+
+    return _out + k + 1u;
+}
+
+/**
+ * @brief Copies a message's text into the block: a text in quotes without
+ *        them, \" and \\ read as the quote and the backslash; any other as it
+ *        is.
+ *
+ * @param[in]  _text  the text, after "=" and the space after it; terminated.
+ * @param[out] _out   where in the block it goes.
+ * @return the block past the text and its NUL.
+ */
+static char*
+d_internal_desc_say_text(
+    const char* _text,
+    char*       _out
+)
+{
+    const size_t   n = strlen(_text);
+
+    if ( (n >= 2u) &&
+         (_text[0] == '"') &&
+         (_text[n - 1] == '"') )
+    {
+        for (size_t k = 1; k + 1u < n; ++k)
+        {
+            *_out++ = ( (_text[k] == '\\') &&
+                        (k + 2u < n) ) ? _text[++k] : _text[k];
+        }
+
+        *_out++ = '\0';
+
+        return _out;
+    }
+
+    memcpy(_out,
+           _text,
+           n + 1u);
+
+    return _out + n + 1u;
+}
+
+/**
+ * @brief The messages part's lines, "key = text", kept: each key once, at most
+ *        _most of them. A text may be empty (d_internal_desc_say_text).
+ *
+ * @param[in,out] _pack          the pack: its messages and their block.
+ * @param[in]     _most          the most messages it may have.
+ * @param[out]    _why           why it is refused.
+ * @param[in]     _why_capacity  _why's size in bytes.
+ * @return D_DESC_OK, D_DESC_BAD_TEXT with why, D_DESC_TOO_LONG, or
+ *         D_DESC_NO_MEMORY.
+ */
+static int
+d_internal_desc_says(
+    struct dj_desc_pack* _pack,
+    size_t               _most,
+    char*                _why,
+    size_t               _why_capacity
+)
+{
+    const struct dj_internal_desc_part*   p =
         &_pack->parts[D_INTERNAL_DESC_PART_MESSAGES];
-    const char*   text = _pack->text + p->at;
-    char*         out;
-    char          words[D_CFG_DESC_LINE];
-    char*         eq;
-    size_t        at = 0;
-    size_t        end;
-    size_t        n;
-    size_t        k;
+    const char*                           text = _pack->text + p->at;
+    char                                  words[D_CFG_DESC_LINE] = { 0 };
+    size_t                                at = 0;
 
     _pack->block = (char*)malloc(p->size + 1u);
     _pack->says  = (struct dj_internal_desc_say*)calloc(_most + 1u,
                                                         sizeof(*_pack->says));
 
-    if ( (_pack->block == NULL) || (_pack->says == NULL) )
+    if ( (_pack->block == NULL) ||
+         (_pack->says == NULL) )
     {
         return D_DESC_NO_MEMORY;
     }
 
-    out = _pack->block;
+    char* out = _pack->block;
 
     while (at < p->size)
     {
-        end = d_internal_desc_line_end(text, p->size, at);
-        n   = d_internal_desc_line_words(text, at, end, words, sizeof(words));
+        const size_t end = d_internal_desc_line_end(text,
+                                                    p->size,
+                                                    at);
+        const size_t n = d_internal_desc_line_words(text,
+                                                    at,
+                                                    end,
+                                                    words,
+                                                    sizeof(words));
         at  = end + 1u;
 
-        if ( (n == 0u) || (n == (size_t)-1) )
+        if ( (n == 0u) ||
+             (n == (size_t)-1) )
         {
             continue;
         }
 
-        eq = strchr(words, '=');
+        char* eq = strchr(words,
+                          '=');
 
-        if ( (eq == NULL) || (_pack->say_count >= _most) )
+        if ( (eq == NULL) ||
+             (_pack->say_count >= _most) )
         {
-            return d_internal_desc_pack_why(_why, _why_capacity,
+            return d_internal_desc_pack_why(_why,
+                                            _why_capacity,
                                             (eq == NULL) ? D_DESC_BAD_TEXT
                                                          : D_DESC_TOO_LONG,
                                             "messages: not key = text, or "
                                             "more than the limit: '%s'%s",
-                                            words, NULL);
+                                            words,
+                                            NULL);
         }
 
-        for (k = (size_t)(eq - words); (k > 0u) && (words[k - 1] == ' ');
-             --k)
-        {
-        }
-
-        _pack->says[_pack->say_count].key = out;
-        memcpy(out, words, k);
-        out[k] = '\0';
-        out   += k + 1u;
-
-        for (++eq; (*eq == ' ') || (*eq == '\t'); ++eq)
-        {
-        }
-
-        n                                  = strlen(eq);
+        _pack->says[_pack->say_count].key  = out;
+        out                                = d_internal_desc_say_key(words,
+                                                                     eq,
+                                                                     out);
         _pack->says[_pack->say_count].text = out;
+        out                                = d_internal_desc_say_text(
+            eq + 1 + strspn(eq + 1,
+                            " \t"),
+            out);
 
-        if ( (n >= 2u) && (eq[0] == '"') && (eq[n - 1] == '"') )
-        {
-            for (k = 1; k + 1u < n; ++k)
-            {
-                *out++ = ( (eq[k] == '\\') && (k + 2u < n) ) ? eq[++k]
-                                                               : eq[k];
-            }
-
-            *out++ = '\0';
-        }
-        else
-        {
-            memcpy(out, eq, n + 1u);
-            out += n + 1u;
-        }
-
-        for (k = 0; k < _pack->say_count; ++k)
+        for (size_t k = 0; k < _pack->say_count; ++k)
         {
             if (strcmp(_pack->says[k].key,
                        _pack->says[_pack->say_count].key) == 0)
             {
-                return d_internal_desc_pack_why(_why, _why_capacity,
-                                                D_DESC_BAD_TEXT, "messages: "
-                                                "the key '%s' twice%s",
-                                                _pack->says[k].key, NULL);
+                return d_internal_desc_pack_why(_why,
+                                                _why_capacity,
+                                                D_DESC_BAD_TEXT,
+                                                "messages: the key '%s' "
+                                                "twice%s",
+                                                _pack->says[k].key,
+                                                NULL);
             }
         }
 
@@ -946,33 +1423,48 @@ d_internal_desc_says(
     return D_DESC_OK;
 }
 
-// a part's logical lines that say something: not blank, not a comment, and
-// for a grammar not a line that carries on the one before it
+/**
+ * @brief A part's logical lines that say something: not blank, not a comment,
+ *        and for a grammar not a line that carries on the one before it.
+ *
+ * @param[in] _pack     the pack.
+ * @param[in] _part     the part, D_INTERNAL_DESC_PART_*.
+ * @param[in] _grammar  1 for a grammar's lines, which a line that starts with
+ *                      white space carries on, else 0.
+ * @return the count.
+ */
 static size_t
 d_internal_desc_part_count(
-    const struct dj_desc_pack*   _pack,
-    unsigned                     _part,
-    int                          _grammar
+    const struct dj_desc_pack* _pack,
+    unsigned                   _part,
+    int                        _grammar
 )
 {
     const struct dj_internal_desc_part*   p    = &_pack->parts[_part];
     const char*                           text = _pack->text + p->at;
     size_t                                at   = 0;
-    size_t                                first;
-    size_t                                end;
+    size_t                                first = 0u;
     size_t                                count = 0;
 
     while (at < p->size)
     {
-        end = d_internal_desc_line_end(text, p->size, at);
+        const size_t end = d_internal_desc_line_end(text,
+                                                    p->size,
+                                                    at);
 
-        for (first = at; (first < end) && ( (text[first] == ' ') ||
-                                            (text[first] == '\t') ); ++first)
+        for (first = at;
+             (first < end) &&
+             ( (text[first] == ' ') ||
+               (text[first] == '\t') );
+             ++first)
         {
         }
 
-        if ( (first < end) && (text[first] != '#') && (text[first] != '\r') &&
-             ( !_grammar || (first == at) ) )
+        if ( (first < end) &&
+             (text[first] != '#') &&
+             (text[first] != '\r') &&
+             ( !_grammar ||
+               (first == at) ) )
         {
             ++count;
         }
@@ -983,52 +1475,69 @@ d_internal_desc_part_count(
     return count;
 }
 
-/*
-d_internal_desc_pack_words
-  The pack's lexicon, from its lexicon part, or none: every entry of its
-domain, the pack's name - an "@domain" line naming another is refused - and
-at most _most of them. D_DESC_OK, D_DESC_BAD_TEXT or D_DESC_REFUSED with why,
-D_DESC_TOO_LONG, or D_DESC_NO_MEMORY.
-*/
+/**
+ * @brief The pack's lexicon, from its lexicon part, or none: every entry of its
+ *        domain, the pack's name - an "@domain" line naming another is refused
+ *        - and at most _most of them.
+ *
+ * @param[in,out] _session       the session, for its language.
+ * @param[in,out] _pack          the pack: its words.
+ * @param[in]     _most          the most entries it may have.
+ * @param[out]    _why           why it is refused.
+ * @param[in]     _why_capacity  _why's size in bytes.
+ * @return D_DESC_OK, D_DESC_BAD_TEXT or D_DESC_REFUSED with why,
+ *         D_DESC_TOO_LONG, or D_DESC_NO_MEMORY.
+ */
 static int
 d_internal_desc_pack_words(
-    struct dj_desc*        _session,
-    struct dj_desc_pack*   _pack,
-    size_t                 _most,
-    char*                  _why,
-    size_t                 _why_capacity
+    struct dj_desc*      _session,
+    struct dj_desc_pack* _pack,
+    size_t               _most,
+    char*                _why,
+    size_t               _why_capacity
 )
 {
     const struct dj_internal_desc_part* p =
         &_pack->parts[D_INTERNAL_DESC_PART_LEXICON];
     const char*   text = _pack->text + p->at;
-    char          words[D_CFG_DESC_LINE];
-    char*         joined;
-    size_t        head;
+    char          words[D_CFG_DESC_LINE] = { 0 };
     size_t        at   = 0;
-    size_t        end;
-    int           line;
 
-    _pack->words = d_desc_lexicon_new(_session->language, _pack->name);
+    _pack->words = d_desc_lexicon_new(_session->language,
+                                      _pack->name);
 
     if (_pack->words == NULL)
     {
         return D_DESC_NO_MEMORY;
     }
 
-    while (p->held && (at < p->size))
+    while (p->held &&
+           (at < p->size))
     {
-        end = d_internal_desc_line_end(text, p->size, at);
+        const size_t end = d_internal_desc_line_end(text,
+                                                    p->size,
+                                                    at);
 
-        if ( (d_internal_desc_line_words(text, at, end, words,
+        if ( (d_internal_desc_line_words(text,
+                                         at,
+                                         end,
+                                         words,
                                          sizeof(words)) != (size_t)-1) &&
-             (strncmp(words, "@domain", 7) == 0) &&
-             (strcmp(words + 7 + strspn(words + 7, " \t"), _pack->name) != 0) )
+             (strncmp(words,
+                      "@domain",
+                      7) == 0) &&
+             (strcmp(words + 7 + strspn(words + 7,
+                                        " \t"),
+                     _pack->name) != 0) )
         {
-            return d_internal_desc_pack_why(_why, _why_capacity,
-                                            D_DESC_REFUSED, "its lexicon "
+            return d_internal_desc_pack_why(_why,
+                                            _why_capacity,
+                                            D_DESC_REFUSED,
+                                            "its lexicon "
                                             "names a domain other than the "
-                                            "pack's: '%s'%s", words, NULL);
+                                            "pack's: '%s'%s",
+                                            words,
+                                            NULL);
         }
 
         at = end + 1u;
@@ -1040,19 +1549,27 @@ d_internal_desc_pack_words(
     }
 
     // its domain first, so that every entry is the pack's
-    head   = strlen(_pack->name) + 9u;
-    joined = (char*)malloc(head + p->size + 1u);
+    const size_t head = strlen(_pack->name) + 9u;
+    char* joined = (char*)malloc(head + p->size + 1u);
 
     if (joined == NULL)
     {
         return D_DESC_NO_MEMORY;
     }
 
-    snprintf(joined, head + 1u, "@domain %s\n", _pack->name);
-    memcpy(joined + head, text, p->size);
+    snprintf(joined,
+             head + 1u,
+             "@domain %s\n",
+             _pack->name);
+    memcpy(joined + head,
+           text,
+           p->size);
     joined[head + p->size] = '\0';
-    line = d_desc_lexicon_load(_pack->words, joined, head + p->size, _why,
-                               _why_capacity);
+    const int line = d_desc_lexicon_load(_pack->words,
+                                         joined,
+                                         head + p->size,
+                                         _why,
+                                         _why_capacity);
     free(joined);
 
     if (line != 0)
@@ -1062,126 +1579,185 @@ d_internal_desc_pack_words(
 
     return (d_desc_lexicon_count(_pack->words) <= _most)
                ? D_DESC_OK
-               : d_internal_desc_pack_why(_why, _why_capacity,
-                                          D_DESC_TOO_LONG, "its lexicon has "
+               : d_internal_desc_pack_why(_why,
+                                          _why_capacity,
+                                          D_DESC_TOO_LONG,
+                                          "its lexicon has "
                                           "more entries than the limit%s%s",
-                                          "", NULL);
+                                          "",
+                                          NULL);
 }
 
-// a pack's parts kept: its words and messages, its grammar's and corpus's
-// lines counted against their limits
+/**
+ * @brief A pack's parts kept: its words and messages, its grammar's and
+ *        corpus's lines counted against their limits.
+ *
+ * @param[in,out] _session       the session.
+ * @param[in,out] _pack          the pack.
+ * @param[in]     _limits        the limits.
+ * @param[out]    _why           why it is refused.
+ * @param[in]     _why_capacity  _why's size in bytes.
+ * @return D_DESC_OK, or a status with why.
+ */
 static int
 d_internal_desc_pack_parts(
-    struct dj_desc*                     _session,
-    struct dj_desc_pack*                _pack,
-    const struct dj_desc_pack_limits*   _limits,
-    char*                               _why,
-    size_t                              _why_capacity
+    struct dj_desc*                   _session,
+    struct dj_desc_pack*              _pack,
+    const struct dj_desc_pack_limits* _limits,
+    char*                             _why,
+    size_t                            _why_capacity
 )
 {
-    int status = d_internal_desc_pack_words(_session, _pack, _limits->entries,
-                                            _why, _why_capacity);
+    int status = d_internal_desc_pack_words(_session,
+                                            _pack,
+                                            _limits->entries,
+                                            _why,
+                                            _why_capacity);
 
     if ( (status == D_DESC_OK) &&
          _pack->parts[D_INTERNAL_DESC_PART_MESSAGES].held )
     {
-        status = d_internal_desc_says(_pack, _limits->messages, _why,
+        status = d_internal_desc_says(_pack,
+                                      _limits->messages,
+                                      _why,
                                       _why_capacity);
     }
 
     if ( (status == D_DESC_OK) &&
-         ( (d_internal_desc_part_count(_pack, D_INTERNAL_DESC_PART_GRAMMAR,
+         ( (d_internal_desc_part_count(_pack,
+                                       D_INTERNAL_DESC_PART_GRAMMAR,
                                        1) > _limits->constructions) ||
-           (d_internal_desc_part_count(_pack, D_INTERNAL_DESC_PART_CORPUS,
+           (d_internal_desc_part_count(_pack,
+                                       D_INTERNAL_DESC_PART_CORPUS,
                                        0) > _limits->sentences) ) )
     {
-        status = d_internal_desc_pack_why(_why, _why_capacity,
-                                          D_DESC_TOO_LONG, "more "
+        status = d_internal_desc_pack_why(_why,
+                                          _why_capacity,
+                                          D_DESC_TOO_LONG,
+                                          "more "
                                           "constructions or corpus sentences "
-                                          "than the limits%s%s", "", NULL);
+                                          "than the limits%s%s",
+                                          "",
+                                          NULL);
     }
 
     return status;
 }
 
-/*
-d_internal_desc_pack_text
-  A pack's text read: held to its specs, whole and each part (unless the
-program's own), its header and parts found, its fields there that must be,
-its limits kept, its words and messages read. D_DESC_OK, or a status with
-why.
-*/
+/**
+ * @brief A pack's text read: held to its specs, whole and each part (unless the
+ *        program's own), its header and parts found, its fields there that must
+ *        be, its limits kept, its words and messages read.
+ *
+ * @note A part named rather than held is refused: a pack is loaded with its
+ *       parts in it (scripts/gen_desc.py).
+ *
+ * @param[in,out] _session       the session.
+ * @param[in,out] _pack          the pack, its text set.
+ * @param[in]     _flags         D_DESC_PACK_TRUSTED for the program's own, or
+ *                               0.
+ * @param[in]     _limits        the limits.
+ * @param[out]    _why           why it is refused.
+ * @param[in]     _why_capacity  _why's size in bytes.
+ * @return D_DESC_OK, or a status with why.
+ */
 static int
 d_internal_desc_pack_text(
-    struct dj_desc*                     _session,
-    struct dj_desc_pack*                _pack,
-    unsigned                            _flags,
-    const struct dj_desc_pack_limits*   _limits,
-    char*                               _why,
-    size_t                              _why_capacity
+    struct dj_desc*                   _session,
+    struct dj_desc_pack*              _pack,
+    unsigned                          _flags,
+    const struct dj_desc_pack_limits* _limits,
+    char*                             _why,
+    size_t                            _why_capacity
 )
 {
     const unsigned need = D_INTERNAL_DESC_FIELD_VERSION |
                           D_INTERNAL_DESC_FIELD_LANGUAGE |
                           D_INTERNAL_DESC_FIELD_IR;
-    const struct dj_internal_desc_part*   p;
-    unsigned                              i;
     int                                   status = D_DESC_OK;
 
     if (!(_flags & D_DESC_PACK_TRUSTED))
     {
-        status = d_internal_desc_spec_read(_session, "pack", _pack->text,
-                                           _pack->size, 1u, _why,
+        status = d_internal_desc_spec_read(_session,
+                                           "pack",
+                                           _pack->text,
+                                           _pack->size,
+                                           1u,
+                                           _why,
                                            _why_capacity);
     }
 
     if (status == D_DESC_OK)
     {
-        status = d_internal_desc_pack_read(_pack, _why, _why_capacity);
+        status = d_internal_desc_pack_read(_pack,
+                                           _why,
+                                           _why_capacity);
     }
 
     if ( (status == D_DESC_OK) &&
-         ( (_pack->name[0] == '\0') || ((_pack->fields & need) != need) ) )
+         ( (_pack->name[0] == '\0') ||
+           ((_pack->fields & need) != need) ) )
     {
-        status = d_internal_desc_pack_why(_why, _why_capacity,
-                                          D_DESC_BAD_TEXT, "its header must "
+        status = d_internal_desc_pack_why(_why,
+                                          _why_capacity,
+                                          D_DESC_BAD_TEXT,
+                                          "its header must "
                                           "say its name, version, language "
-                                          "and ir%s%s", "", NULL);
+                                          "and ir%s%s",
+                                          "",
+                                          NULL);
     }
 
-    if ( (status == D_DESC_OK) && (_pack->lines > _limits->lines) )
+    if ( (status == D_DESC_OK) &&
+         (_pack->lines > _limits->lines) )
     {
-        status = d_internal_desc_pack_why(_why, _why_capacity,
-                                          D_DESC_TOO_LONG, "more lines than "
-                                          "the limit%s%s", "", NULL);
+        status = d_internal_desc_pack_why(_why,
+                                          _why_capacity,
+                                          D_DESC_TOO_LONG,
+                                          "more lines than "
+                                          "the limit%s%s",
+                                          "",
+                                          NULL);
     }
 
-    for (i = 0; (status == D_DESC_OK) && (i < D_INTERNAL_DESC_PARTS); ++i)
+    for (unsigned i = 0;
+         (status == D_DESC_OK) &&
+         (i < D_INTERNAL_DESC_PARTS);
+         ++i)
     {
-        p = &_pack->parts[i];
+        const struct dj_internal_desc_part* p = &_pack->parts[i];
 
         if (p->named)
         {
-            status = d_internal_desc_pack_why(_why, _why_capacity,
-                                              D_DESC_REFUSED, "its %s is "
+            status = d_internal_desc_pack_why(_why,
+                                              _why_capacity,
+                                              D_DESC_REFUSED,
+                                              "its %s is "
                                               "named, not held: a pack is "
                                               "loaded with its parts in it "
                                               "(scripts/gen_desc.py)%s",
                                               d_internal_desc_part_names[i],
                                               NULL);
         }
-        else if ( p->held && !(_flags & D_DESC_PACK_TRUSTED) )
+        else if ( p->held &&
+                  !(_flags & D_DESC_PACK_TRUSTED) )
         {
             status = d_internal_desc_spec_read(_session,
                                                d_internal_desc_part_formats[i],
-                                               _pack->text + p->at, p->size,
-                                               p->line, _why, _why_capacity);
+                                               _pack->text + p->at,
+                                               p->size,
+                                               p->line,
+                                               _why,
+                                               _why_capacity);
         }
     }
 
     return (status != D_DESC_OK)
-               ? status : d_internal_desc_pack_parts(_session, _pack, _limits,
-                                                     _why, _why_capacity);
+               ? status : d_internal_desc_pack_parts(_session,
+                                                     _pack,
+                                                     _limits,
+                                                     _why,
+                                                     _why_capacity);
 }
 
 
@@ -1189,85 +1765,139 @@ d_internal_desc_pack_text(
 // 4.  A PACK IN A SESSION
 //==============================================================================
 
-// the set's conflicts and expect lines checked (section 6)
-static int d_internal_desc_conflicts(struct dj_desc*   _session,
-                                     char*             _why,
-                                     size_t            _why_capacity);
+/**
+ * @brief The set's conflicts and expect lines, as desc's step 4 gate holds the
+ *        tree's grammars to them: IELR(1) tables (L17 A), every conflict
+ *        declared, every expect line's word on one, every name and word a line
+ *        gives something, every construction usable.
+ *
+ * @param[in,out] _session       the session.
+ * @param[out]    _why           why it fails: the first finding that does.
+ * @param[in]     _why_capacity  _why's size in bytes.
+ * @return D_DESC_OK, or D_DESC_REFUSED with the first that fails;
+ *         D_DESC_NO_MEMORY.
+ */
+static int
+d_internal_desc_conflicts(
+    struct dj_desc* _session,
+    char*           _why,
+    size_t          _why_capacity
+);
 
-// the next name of a list of names, one space or more apart, into _out;
-// where the list goes on, or NULL at its end
+/**
+ * @brief The next name of a list of names, one space or more apart; one longer
+ *        than _out is cut.
+ *
+ * @param[in]  _list      where the list goes on.
+ * @param[out] _out       the name, terminated.
+ * @param[in]  _capacity  _out's size in bytes.
+ * @return where the list goes on after it, or `NULL` at its end.
+ */
 static const char*
 d_internal_desc_next_name(
-    const char*   _list,
-    char*         _out,
-    size_t        _capacity
+    const char* _list,
+    char*       _out,
+    size_t      _capacity
 )
 {
-    size_t n;
-
-    _list += strspn(_list, " \t");
+    _list += strspn(_list,
+                    " \t");
 
     if (*_list == '\0')
     {
         return NULL;
     }
 
-    n = strcspn(_list, " \t");
-    snprintf(_out, _capacity, "%.*s", (int)((n < _capacity) ? n
-                                                            : _capacity - 1u),
+    const size_t n = strcspn(_list,
+                             " \t");
+    snprintf(_out,
+             _capacity,
+             "%.*s",
+             (int)((n < _capacity) ? n
+                                   : _capacity - 1u),
              _list);
 
     return _list + n;
 }
 
+/*
+d_desc_pack_scope
+  The pack's scope: its prefix its name, its base the categories before it. Each
+category it extends must be one of those, and open; each it defines must be new
+to the grammar, D_DESC_CATEGORIES_MOST at most. The first that is not answers 1
+with why.
+*/
 int
 d_desc_pack_scope(
-    struct dj_desc*               _session,
-    const struct dj_desc_pack*    _pack,
-    size_t                        _base,
-    struct dj_desc_scope*         _scope,
-    char*                         _why,
-    size_t                        _why_capacity
+    struct dj_desc*            _session,
+    const struct dj_desc_pack* _pack,
+    size_t                     _base,
+    struct dj_desc_scope*      _scope,
+    char*                      _why,
+    size_t                     _why_capacity
 )
 {
     const struct dj_desc_grammar*   g = &_session->grammar;
-    const char*                     list;
-    char                            name[64];
-    uint32_t                        symbol;
-    size_t                          i;
+    const char*                     list = NULL;
+    char                            name[64] = { 0 };
+    uint32_t                        symbol = 0u;
+    size_t                          i = 0u;
 
-    memset(_scope, 0, sizeof(*_scope));
+    memset(_scope,
+           0,
+           sizeof(*_scope));
     _scope->prefix = _pack->name;
     _scope->base   = _base;
 
-    for (list = d_internal_desc_next_name(_pack->extends, name, sizeof(name));
+    for (list = d_internal_desc_next_name(_pack->extends,
+                                          name,
+                                          sizeof(name));
          list != NULL;
-         list = d_internal_desc_next_name(list, name, sizeof(name)))
+         list = d_internal_desc_next_name(list,
+                                          name,
+                                          sizeof(name)))
     {
-        symbol = d_desc_symbol(_session, name, strlen(name));
+        symbol = d_desc_symbol(_session,
+                               name,
+                               strlen(name));
 
-        for (i = 0; (i < _base) && (g->categories[i] != symbol); ++i)
+        for (i = 0;
+             (i < _base) &&
+             (g->categories[i] != symbol);
+             ++i)
         {
         }
 
-        if ( (i == _base) || !(g->open & ((uint64_t)1u << (unsigned)i)) )
+        if ( (i == _base) ||
+             !(g->open & ((uint64_t)1u << (unsigned)i)) )
         {
-            return d_internal_desc_pack_why(_why, _why_capacity, 1,
+            return d_internal_desc_pack_why(_why,
+                                            _why_capacity,
+                                            1,
                                             "the pack %s extends %s, which "
                                             "the core does not open",
-                                            _pack->name, name);
+                                            _pack->name,
+                                            name);
         }
 
         _scope->extends |= (uint64_t)1u << (unsigned)i;
     }
 
-    for (list = d_internal_desc_next_name(_pack->defines, name, sizeof(name));
+    for (list = d_internal_desc_next_name(_pack->defines,
+                                          name,
+                                          sizeof(name));
          list != NULL;
-         list = d_internal_desc_next_name(list, name, sizeof(name)))
+         list = d_internal_desc_next_name(list,
+                                          name,
+                                          sizeof(name)))
     {
-        symbol = d_desc_symbol(_session, name, strlen(name));
+        symbol = d_desc_symbol(_session,
+                               name,
+                               strlen(name));
 
-        for (i = 0; (i < g->category_count) && (g->categories[i] != symbol);
+        for (i = 0;
+             (i < g->category_count) &&
+             (g->categories[i] != symbol);
              ++i)
         {
         }
@@ -1275,10 +1905,13 @@ d_desc_pack_scope(
         if ( (i != g->category_count) ||
              (_scope->define_count >= D_DESC_CATEGORIES_MOST) )
         {
-            return d_internal_desc_pack_why(_why, _why_capacity, 1,
+            return d_internal_desc_pack_why(_why,
+                                            _why_capacity,
+                                            1,
                                             "the pack %s defines %s, which "
                                             "the core, the program or "
-                                            "another pack has", _pack->name,
+                                            "another pack has",
+                                            _pack->name,
                                             name);
         }
 
@@ -1288,6 +1921,10 @@ d_desc_pack_scope(
     return 0;
 }
 
+/*
+d_desc_pack_lexicon
+  The pack's words, or `NULL` when it has none.
+*/
 struct dj_desc_lexicon*
 d_desc_pack_lexicon(
     const struct dj_desc_pack* _pack
@@ -1296,10 +1933,15 @@ d_desc_pack_lexicon(
     return _pack->words;
 }
 
+/*
+d_desc_pack_grammar
+  The grammar part's lines and their size; `NULL` when the pack holds no
+grammar.
+*/
 const char*
 d_desc_pack_grammar(
-    const struct dj_desc_pack*   _pack,
-    size_t*                      _size
+    const struct dj_desc_pack* _pack,
+    size_t*                    _size
 )
 {
     const struct dj_internal_desc_part* p =
@@ -1310,17 +1952,21 @@ d_desc_pack_grammar(
     return p->held ? _pack->text + p->at : NULL;
 }
 
-// a session's pack taken out of its list, the rest kept in order
+/**
+ * @brief A session's pack taken out of its list, the rest kept in order.
+ *
+ * @param[in,out] _session  the session.
+ * @param[in]     _pack     the pack.
+ */
 static void
 d_internal_desc_pack_out(
-    struct dj_desc*        _session,
-    struct dj_desc_pack*   _pack
+    struct dj_desc*      _session,
+    struct dj_desc_pack* _pack
 )
 {
-    size_t i;
     size_t k = 0;
 
-    for (i = 0; i < _session->pack_count; ++i)
+    for (size_t i = 0; i < _session->pack_count; ++i)
     {
         if (_session->packs[i] != _pack)
         {
@@ -1333,27 +1979,44 @@ d_internal_desc_pack_out(
     return;
 }
 
-// whether a pack's word reads every form as the core's entry for it does
+/**
+ * @brief Whether a pack's word reads every form as the core's entry for it
+ *        does.
+ *
+ * @param[in] _mine       the pack's lexicon.
+ * @param[in] _word       its word.
+ * @param[in] _core       the core's lexicon.
+ * @param[in] _core_word  the core's entry.
+ * @return 1 when every form is the same, else 0.
+ */
 static int
 d_internal_desc_same_forms(
-    const struct dj_desc_lexicon*   _mine,
-    const struct dj_desc_entry*     _word,
-    const struct dj_desc_lexicon*   _core,
-    const struct dj_desc_entry*     _core_word
+    const struct dj_desc_lexicon* _mine,
+    const struct dj_desc_entry*   _word,
+    const struct dj_desc_lexicon* _core,
+    const struct dj_desc_entry*   _core_word
 )
 {
-    char     a[128];
-    char     b[128];
-    size_t   m;
-    size_t   n;
-    unsigned form;
+    char     a[128] = { 0 };
+    char     b[128] = { 0 };
 
-    for (form = 0; form < D_DESC_FORMS; ++form)
+    for (unsigned form = 0; form < D_DESC_FORMS; ++form)
     {
-        m = d_desc_lexicon_form(_mine, _word, form, a, sizeof(a));
-        n = d_desc_lexicon_form(_core, _core_word, form, b, sizeof(b));
+        const size_t m = d_desc_lexicon_form(_mine,
+                                             _word,
+                                             form,
+                                             a,
+                                             sizeof(a));
+        const size_t n = d_desc_lexicon_form(_core,
+                                             _core_word,
+                                             form,
+                                             b,
+                                             sizeof(b));
 
-        if ( (m != n) || ( (m != 0u) && (strcmp(a, b) != 0) ) )
+        if ( (m != n) ||
+             ( (m != 0u) &&
+               (strcmp(a,
+                       b) != 0) ) )
         {
             return 0;
         }
@@ -1362,33 +2025,40 @@ d_internal_desc_same_forms(
     return 1;
 }
 
-/*
-d_internal_desc_pack_agrees
-  Whether each of a pack's words the core has - its lemma and category - is
-read as the core reads it: the same features, class, flags and forms. A
-pack gives such a word its own sense (L21 A), and nothing more: a word read
-another way would read the core's sentences another way, for receivers that
-never asked for the pack. D_DESC_OK, or D_DESC_REFUSED with the first word
-that is not.
-*/
+/**
+ * @brief Whether each of a pack's words the core has - its lemma and category -
+ *        is read as the core reads it: the same features, class, flags and
+ *        forms. A pack gives such a word its own sense (L21 A), and nothing
+ *        more: a word read another way would read the core's sentences another
+ *        way, for receivers that never asked for the pack.
+ *
+ * @param[in]  _session       the session: its core lexicon.
+ * @param[in]  _pack          the pack.
+ * @param[out] _why           the first word that is not.
+ * @param[in]  _why_capacity  _why's size in bytes.
+ * @return D_DESC_OK, or D_DESC_REFUSED with the first word that is not.
+ */
 static int
 d_internal_desc_pack_agrees(
-    const struct dj_desc*        _session,
-    const struct dj_desc_pack*   _pack,
-    char*                        _why,
-    size_t                       _why_capacity
+    const struct dj_desc*      _session,
+    const struct dj_desc_pack* _pack,
+    char*                      _why,
+    size_t                     _why_capacity
 )
 {
-    const struct dj_desc_entry*   mine;
-    const struct dj_desc_entry*   core;
+    const struct dj_desc_entry*   core = NULL;
     size_t                        count = d_desc_lexicon_count(_pack->words);
-    size_t                        i;
 
-    for (i = 0; (_pack->words != NULL) && (i < count); ++i)
+    for (size_t i = 0;
+         (_pack->words != NULL) &&
+         (i < count);
+         ++i)
     {
-        mine = d_desc_lexicon_entry(_pack->words, i);
+        const struct dj_desc_entry* mine = d_desc_lexicon_entry(_pack->words,
+                                                                i);
         core = (mine != NULL)
-                   ? d_desc_lexicon_find(_session->core, mine->lemma,
+                   ? d_desc_lexicon_find(_session->core,
+                                         mine->lemma,
                                          mine->category)
                    : NULL;
 
@@ -1396,113 +2066,147 @@ d_internal_desc_pack_agrees(
              ( (mine->features != core->features) ||
                (mine->inflection != core->inflection) ||
                (mine->flags != core->flags) ||
-               !d_internal_desc_same_forms(_pack->words, mine,
-                                           _session->core, core) ) )
+               !d_internal_desc_same_forms(_pack->words,
+                                           mine,
+                                           _session->core,
+                                           core) ) )
         {
-            return d_internal_desc_pack_why(_why, _why_capacity,
-                                            D_DESC_REFUSED, "its word '%s' "
+            return d_internal_desc_pack_why(_why,
+                                            _why_capacity,
+                                            D_DESC_REFUSED,
+                                            "its word '%s' "
                                             "is the core's, read another "
                                             "way: a pack may give a word of "
                                             "the core's its own sense, and "
                                             "no other form or feature%s",
-                                            mine->lemma, NULL);
+                                            mine->lemma,
+                                            NULL);
         }
     }
 
     return D_DESC_OK;
 }
 
-/*
-d_internal_desc_pack_fits
-  Whether a session may hold a pack at all: one of its language (its tag, or
-the tag's primary subtag, as "en" serves "en-GB"), of the meaning's version
-it reads, whose words the core has read as the core reads them, of a name
-it holds no pack by, with room for one more. D_DESC_OK, or D_DESC_REFUSED
-with why.
-*/
+/**
+ * @brief Whether a session may hold a pack at all: one of its language (its
+ *        tag, or the tag's primary subtag, as "en" serves "en-GB"), of the
+ *        meaning's version it reads, whose words the core has read as the core
+ *        reads them, of a name it holds no pack by, with room for one more.
+ *
+ * @param[in]  _session       the session.
+ * @param[in]  _pack          the pack.
+ * @param[out] _why           why it may not.
+ * @param[in]  _why_capacity  _why's size in bytes.
+ * @return D_DESC_OK, or D_DESC_REFUSED with why.
+ */
 static int
 d_internal_desc_pack_fits(
-    const struct dj_desc*        _session,
-    const struct dj_desc_pack*   _pack,
-    char*                        _why,
-    size_t                       _why_capacity
+    const struct dj_desc*      _session,
+    const struct dj_desc_pack* _pack,
+    char*                      _why,
+    size_t                     _why_capacity
 )
 {
     const char*   tag = _session->language->tag;
     const size_t  n   = strlen(_pack->language);
-    size_t        i;
 
-    if ( (strcmp(tag, _pack->language) != 0) &&
-         ( (strncmp(tag, _pack->language, n) != 0) || (tag[n] != '-') ) )
+    if ( (strcmp(tag,
+                 _pack->language) != 0) &&
+         ( (strncmp(tag,
+                    _pack->language,
+                    n) != 0) ||
+           (tag[n] != '-') ) )
     {
-        return d_internal_desc_pack_why(_why, _why_capacity, D_DESC_REFUSED,
+        return d_internal_desc_pack_why(_why,
+                                        _why_capacity,
+                                        D_DESC_REFUSED,
                                         "a pack for %s, in a session of %s",
-                                        _pack->language, tag);
+                                        _pack->language,
+                                        tag);
     }
 
     if (_pack->ir != D_INTERNAL_DESC_IR)
     {
-        return d_internal_desc_pack_why(_why, _why_capacity, D_DESC_REFUSED,
+        return d_internal_desc_pack_why(_why,
+                                        _why_capacity,
+                                        D_DESC_REFUSED,
                                         "a pack of the meaning's version "
                                         "%s; this engine reads 0%s",
                                         (_pack->ir == 1ul) ? "1" : "past 0",
                                         NULL);
     }
 
-    if (d_internal_desc_pack_agrees(_session, _pack, _why, _why_capacity) !=
-        D_DESC_OK)
+    if (d_internal_desc_pack_agrees(_session,
+                                    _pack,
+                                    _why,
+                                    _why_capacity) != D_DESC_OK)
     {
         return D_DESC_REFUSED;
     }
 
-    for (i = 0; i < _session->pack_count; ++i)
+    for (size_t i = 0; i < _session->pack_count; ++i)
     {
-        if (strcmp(_session->packs[i]->name, _pack->name) == 0)
+        if (strcmp(_session->packs[i]->name,
+                   _pack->name) == 0)
         {
-            return d_internal_desc_pack_why(_why, _why_capacity,
-                                            D_DESC_REFUSED, "the session "
+            return d_internal_desc_pack_why(_why,
+                                            _why_capacity,
+                                            D_DESC_REFUSED,
+                                            "the session "
                                             "holds another pack %s already%s",
-                                            _pack->name, NULL);
+                                            _pack->name,
+                                            NULL);
         }
     }
 
     return ( (_session->pack_count < (size_t)D_CFG_DESC_PACKS) &&
              (_session->layer_count < (size_t)D_CFG_DESC_LEXICONS) )
                ? D_DESC_OK
-               : d_internal_desc_pack_why(_why, _why_capacity,
-                                          D_DESC_REFUSED, "the session holds "
+               : d_internal_desc_pack_why(_why,
+                                          _why_capacity,
+                                          D_DESC_REFUSED,
+                                          "the session holds "
                                           "as many packs and lexicons as it "
                                           "may (D_CFG_DESC_PACKS, "
-                                          "D_CFG_DESC_LEXICONS)%s%s", "",
+                                          "D_CFG_DESC_LEXICONS)%s%s",
+                                          "",
                                           NULL);
 }
 
-/*
-d_internal_desc_pack_join
-  A pack put among the session's, by name, and the session composed again:
-then trusted, when its digest names the set the session now holds, or the
-set's conflicts and expect lines checked. Its corpus is read when it is built
-(desc_pack), and by d_desc_check, not here: a session's language may write a
-sentence otherwise than the pack's own does - its number words, a variant's
-spelling - and that says nothing against the pack. D_DESC_OK; or, the pack
-taken out and the session composed as it was, D_DESC_REFUSED with why, or
-D_DESC_NO_MEMORY.
-*/
+/**
+ * @brief A pack put among the session's, by name, and the session composed
+ *        again: then trusted, when its digest names the set the session now
+ *        holds, or the set's conflicts and expect lines checked.
+ *
+ * @note Its corpus is read when it is built (desc_pack), and by d_desc_check,
+ *       not here: a session's language may write a sentence otherwise than the
+ *       pack's own does - its number words, a variant's spelling - and that
+ *       says nothing against the pack.
+ *
+ * @param[in,out] _session       the session.
+ * @param[in,out] _pack          the pack; trusted, when its digest names the
+ *                               set.
+ * @param[out]    _why           why it is refused.
+ * @param[in]     _why_capacity  _why's size in bytes.
+ * @return D_DESC_OK; or, the pack taken out and the session composed as it was,
+ *         D_DESC_REFUSED with why, or D_DESC_NO_MEMORY.
+ */
 static int
 d_internal_desc_pack_join(
-    struct dj_desc*        _session,
-    struct dj_desc_pack*   _pack,
-    char*                  _why,
-    size_t                 _why_capacity
+    struct dj_desc*      _session,
+    struct dj_desc_pack* _pack,
+    char*                _why,
+    size_t               _why_capacity
 )
 {
-    char     why[D_DESC_REPORT_TEXT];
-    size_t   i;
-    int      line;
+    char     why[D_DESC_REPORT_TEXT] = { 0 };
+    size_t   i = 0u;
     int      status = D_DESC_OK;
 
     for (i = _session->pack_count;
-         (i > 0u) && (strcmp(_session->packs[i - 1u]->name, _pack->name) > 0);
+         (i > 0u) &&
+         (strcmp(_session->packs[i - 1u]->name,
+                 _pack->name) > 0);
          --i)
     {
         _session->packs[i] = _session->packs[i - 1u];
@@ -1511,14 +2215,20 @@ d_internal_desc_pack_join(
     _session->packs[i] = _pack;
     ++_session->pack_count;
     why[0]             = '\0';
-    line               = d_desc_compose(_session, why, sizeof(why));
+    const int line = d_desc_compose(_session,
+                                    why,
+                                    sizeof(why));
 
     if (line != 0)
     {
         status = (line < 0) ? D_DESC_NO_MEMORY
-                 : d_internal_desc_pack_why(_why, _why_capacity,
-                                            D_DESC_REFUSED, "its grammar: %s"
-                                            "%s", why, NULL);
+                 : d_internal_desc_pack_why(_why,
+                                            _why_capacity,
+                                            D_DESC_REFUSED,
+                                            "its grammar: %s"
+                                            "%s",
+                                            why,
+                                            NULL);
     }
     else if ( (_pack->fields & D_INTERNAL_DESC_FIELD_CHECKED) &&
               (_pack->checked == d_desc_digest(_session)) )
@@ -1527,46 +2237,125 @@ d_internal_desc_pack_join(
     }
     else
     {
-        status = d_internal_desc_conflicts(_session, _why, _why_capacity);
+        status = d_internal_desc_conflicts(_session,
+                                           _why,
+                                           _why_capacity);
     }
 
     if (status != D_DESC_OK)
     {
-        d_internal_desc_pack_out(_session, _pack);
-        (void)d_desc_compose(_session, NULL, 0u);
+        d_internal_desc_pack_out(_session,
+                                 _pack);
+        (void)d_desc_compose(_session,
+                             NULL,
+                             0u);
     }
 
     return status;
 }
 
-int
-d_desc_pack_load(
-    struct dj_desc*                     _session,
-    const char*                         _text,
-    size_t                              _size,
-    unsigned                            _flags,
-    const struct dj_desc_pack_limits*   _limits,
-    struct dj_desc_pack**               _pack,
-    char*                               _why,
-    size_t                              _why_capacity
+/**
+ * @brief The pack a session holds already that is the same as a pack read:
+ *        its name, its size and its text.
+ *
+ * @param[in] _session  the session.
+ * @param[in] _pack     the pack read.
+ * @return the pack held, or `NULL` for none.
+ */
+static struct dj_desc_pack*
+d_internal_desc_pack_held(
+    const struct dj_desc*      _session,
+    const struct dj_desc_pack* _pack
 )
 {
-    struct dj_desc_pack_limits   limits;
-    struct dj_desc_pack*         pack;
-    size_t                       i;
-    int                          status;
+    for (size_t i = 0; i < _session->pack_count; ++i)
+    {
+        if ( (strcmp(_session->packs[i]->name,
+                     _pack->name) == 0) &&
+             (_session->packs[i]->size == _pack->size) &&
+             (memcmp(_session->packs[i]->text,
+                     _pack->text,
+                     _pack->size) == 0) )
+        {
+            return _session->packs[i];
+        }
+    }
+
+    return NULL;
+}
+
+/**
+ * @brief A new pack holding a copy of a text, held once.
+ *
+ * @param[in] _text  the text.
+ * @param[in] _size  its size in bytes.
+ * @return the pack, or `NULL` when memory cannot be had.
+ */
+static struct dj_desc_pack*
+d_internal_desc_pack_new(
+    const char* _text,
+    size_t      _size
+)
+{
+    struct dj_desc_pack* pack = NULL;
+
+    pack = (struct dj_desc_pack*)calloc(1u,
+                                        sizeof(*pack));
+
+    if ( (pack == NULL) ||
+         ( (pack->text = (char*)malloc(_size + 1u)) == NULL ) )
+    {
+        free(pack);
+
+        return NULL;
+    }
+
+    memcpy(pack->text,
+           _text,
+           _size);
+    pack->text[_size] = '\0';
+    pack->size        = _size;
+    pack->holds       = 1u;
+
+    return pack;
+}
+
+/*
+d_desc_pack_load
+  The text is copied (d_internal_desc_pack_new) and read
+(d_internal_desc_pack_text); the same pack again, as a module made twice loads
+it, is held once more instead (d_internal_desc_pack_held). Otherwise it must fit
+the session (d_internal_desc_pack_fits) and join it (d_internal_desc_pack_join).
+A pack refused is freed, and the session is as it was.
+*/
+int
+d_desc_pack_load(
+    struct dj_desc*                   _session,
+    const char*                       _text,
+    size_t                            _size,
+    unsigned                          _flags,
+    const struct dj_desc_pack_limits* _limits,
+    struct dj_desc_pack**             _pack,
+    char*                             _why,
+    size_t                            _why_capacity
+)
+{
+    struct dj_desc_pack_limits   limits = { 0 };
+    struct dj_desc_pack*         held = NULL;
 
     if (_pack != NULL)
     {
         *_pack = NULL;
     }
 
-    if ( (_why != NULL) && (_why_capacity != 0u) )
+    if ( (_why != NULL) &&
+         (_why_capacity != 0u) )
     {
         _why[0] = '\0';
     }
 
-    if ( (_session == NULL) || (_text == NULL) )
+    if ( (_session == NULL) ||
+         (_text == NULL) )
     {
         return D_DESC_BAD_ARGUMENT;
     }
@@ -1582,58 +2371,51 @@ d_desc_pack_load(
 
     if (_size > limits.bytes)
     {
-        return d_internal_desc_pack_why(_why, _why_capacity, D_DESC_TOO_LONG,
+        return d_internal_desc_pack_why(_why,
+                                        _why_capacity,
+                                        D_DESC_TOO_LONG,
                                         "a pack longer than the limit%s%s",
-                                        "", NULL);
+                                        "",
+                                        NULL);
     }
 
-    pack = (struct dj_desc_pack*)calloc(1u, sizeof(*pack));
+    struct dj_desc_pack* pack = d_internal_desc_pack_new(_text,
+                                                         _size);
 
-    if ( (pack == NULL) ||
-         ( (pack->text = (char*)malloc(_size + 1u)) == NULL ) )
+    if (pack == NULL)
     {
-        free(pack);
-
         return D_DESC_NO_MEMORY;
     }
 
-    memcpy(pack->text, _text, _size);
-    pack->text[_size] = '\0';
-    pack->size        = _size;
-    pack->holds       = 1u;
-    status            = d_internal_desc_pack_text(_session, pack, _flags,
-                                                  &limits, _why,
-                                                  _why_capacity);
+    int status = d_internal_desc_pack_text(_session,
+                                           pack,
+                                           _flags,
+                                           &limits,
+                                           _why,
+                                           _why_capacity);
+    held   = (status == D_DESC_OK) ? d_internal_desc_pack_held(_session,
+                                                               pack)
+                                   : NULL;
 
     // the same pack again, as a module made twice loads it: held once more
-    for (i = 0; (status == D_DESC_OK) && (i < _session->pack_count); ++i)
+    if (held != NULL)
     {
-        if ( (strcmp(_session->packs[i]->name, pack->name) == 0) &&
-             (_session->packs[i]->size == pack->size) &&
-             (memcmp(_session->packs[i]->text, pack->text, pack->size) == 0) )
-        {
-            d_internal_desc_pack_free(pack);
-            ++_session->packs[i]->holds;
-
-            if (_pack != NULL)
-            {
-                *_pack = _session->packs[i];
-            }
-
-            return D_DESC_OK;
-        }
+        d_internal_desc_pack_free(pack);
+        ++held->holds;
+        pack = held;
     }
-
-    if (status == D_DESC_OK)
+    else if (status == D_DESC_OK)
     {
-        status = d_internal_desc_pack_fits(_session, pack, _why,
+        status = d_internal_desc_pack_fits(_session,
+                                           pack,
+                                           _why,
                                            _why_capacity);
-    }
-
-    if (status == D_DESC_OK)
-    {
-        status = d_internal_desc_pack_join(_session, pack, _why,
-                                           _why_capacity);
+        status = (status == D_DESC_OK)
+                     ? d_internal_desc_pack_join(_session,
+                                                 pack,
+                                                 _why,
+                                                 _why_capacity)
+                     : status;
     }
 
     if (status != D_DESC_OK)
@@ -1651,22 +2433,32 @@ d_desc_pack_load(
     return D_DESC_OK;
 }
 
+/*
+d_desc_pack_unload
+  One hold of the pack given up; at the last, it is taken out, the session
+composed again, and the pack freed. A pack the session does not hold:
+D_DESC_BAD_ARGUMENT.
+*/
 int
 d_desc_pack_unload(
-    struct dj_desc*        _session,
-    struct dj_desc_pack*   _pack
+    struct dj_desc*      _session,
+    struct dj_desc_pack* _pack
 )
 {
-    size_t i;
-
-    for (i = 0; (_session != NULL) && (i < _session->pack_count); ++i)
+    for (size_t i = 0;
+         (_session != NULL) &&
+         (i < _session->pack_count);
+         ++i)
     {
         if (_session->packs[i] == _pack)
         {
             if (--_pack->holds == 0u)
             {
-                d_internal_desc_pack_out(_session, _pack);
-                (void)d_desc_compose(_session, NULL, 0u);
+                d_internal_desc_pack_out(_session,
+                                         _pack);
+                (void)d_desc_compose(_session,
+                                     NULL,
+                                     0u);
                 d_internal_desc_pack_free(_pack);
             }
 
@@ -1677,6 +2469,11 @@ d_desc_pack_unload(
     return D_DESC_BAD_ARGUMENT;
 }
 
+/*
+d_desc_packs_free
+  Every pack the session holds, last first, whatever its holds, then the specs'
+readers.
+*/
 void
 d_desc_packs_free(
     struct dj_desc* _session
@@ -1698,6 +2495,10 @@ d_desc_packs_free(
 // 5.  WHAT A PACK HOLDS
 //==============================================================================
 
+/*
+d_desc_pack_name
+  The pack's name; `NULL` with no pack.
+*/
 const char*
 d_desc_pack_name(
     const struct dj_desc_pack* _pack
@@ -1706,6 +2507,10 @@ d_desc_pack_name(
     return (_pack != NULL) ? _pack->name : NULL;
 }
 
+/*
+d_desc_pack_version
+  The pack's version; 0 with no pack.
+*/
 unsigned long
 d_desc_pack_version(
     const struct dj_desc_pack* _pack
@@ -1714,27 +2519,39 @@ d_desc_pack_version(
     return (_pack != NULL) ? _pack->version : 0ul;
 }
 
+/*
+d_desc_pack_receiver
+  The receiver the pack's header names; `NULL` when it names none, and with no
+pack.
+*/
 const char*
 d_desc_pack_receiver(
     const struct dj_desc_pack* _pack
 )
 {
-    return ( (_pack != NULL) && (_pack->receiver[0] != '\0') )
+    return ( (_pack != NULL) &&
+             (_pack->receiver[0] != '\0') )
                ? _pack->receiver : NULL;
 }
 
+/*
+d_desc_pack_say
+  The message the key names, searched in order; `NULL` for none.
+*/
 const char*
 d_desc_pack_say(
-    const struct dj_desc_pack*   _pack,
-    const char*                  _key
+    const struct dj_desc_pack* _pack,
+    const char*                _key
 )
 {
-    size_t i;
-
-    for (i = 0; (_pack != NULL) && (_key != NULL) && (i < _pack->say_count);
+    for (size_t i = 0;
+         (_pack != NULL) &&
+         (_key != NULL) &&
+         (i < _pack->say_count);
          ++i)
     {
-        if (strcmp(_pack->says[i].key, _key) == 0)
+        if (strcmp(_pack->says[i].key,
+                   _key) == 0)
         {
             return _pack->says[i].text;
         }
@@ -1743,6 +2560,10 @@ d_desc_pack_say(
     return NULL;
 }
 
+/*
+d_desc_pack_words
+  The pack's lexicon, which may be changed; `NULL` with no pack or none.
+*/
 struct dj_desc_lexicon*
 d_desc_pack_words(
     struct dj_desc_pack* _pack
@@ -1751,6 +2572,10 @@ d_desc_pack_words(
     return (_pack != NULL) ? _pack->words : NULL;
 }
 
+/*
+d_desc_pack_trusted
+  1 when the pack's digest spared it a check, else 0.
+*/
 int
 d_desc_pack_trusted(
     const struct dj_desc_pack* _pack
@@ -1759,22 +2584,28 @@ d_desc_pack_trusted(
     return (_pack != NULL) ? (int)_pack->trusted : 0;
 }
 
+/*
+d_desc_packs
+  The session's packs, in their order (by name), as many as fit; it answers how
+many it holds.
+*/
 size_t
 d_desc_packs(
-    const struct dj_desc*          _session,
-    const struct dj_desc_pack**    _packs,
-    size_t                         _capacity
+    const struct dj_desc*       _session,
+    const struct dj_desc_pack** _packs,
+    size_t                      _capacity
 )
 {
-    size_t i;
-
     if (_session == NULL)
     {
         return 0u;
     }
 
-    for (i = 0; (_packs != NULL) && (i < _capacity) &&
-                (i < _session->pack_count); ++i)
+    for (size_t i = 0;
+         (_packs != NULL) &&
+         (i < _capacity) &&
+         (i < _session->pack_count);
+         ++i)
     {
         _packs[i] = _session->packs[i];
     }
@@ -1787,65 +2618,77 @@ d_desc_packs(
 // 6.  THE SET A SESSION HOLDS
 //==============================================================================
 
-// a number mixed into a digest, its eight bytes in order
+/**
+ * @brief A number mixed into a digest, its eight bytes in order, low first.
+ *
+ * @param[in] _hash   the digest so far.
+ * @param[in] _value  the number.
+ * @return the digest.
+ */
 static uint64_t
 d_internal_desc_mix(
-    uint64_t   _hash,
-    uint64_t   _value
+    uint64_t _hash,
+    uint64_t _value
 )
 {
-    char     bytes[8];
-    unsigned i;
+    char     bytes[8] = { 0 };
 
-    for (i = 0; i < 8u; ++i)
+    for (unsigned i = 0; i < 8u; ++i)
     {
         bytes[i] = (char)(unsigned char)(_value >> (8u * i));
     }
 
-    return d_desc_fnv(bytes, 8u, _hash);
+    return d_desc_fnv(bytes,
+                      8u,
+                      _hash);
 }
 
 /*
 d_desc_grammar_digest
   The digest of what the session's grammar is made of: the core's text, the
 program's texts and each pack's name and grammar, in the order they are
-composed, which makes the same grammar each time; kept until the set
-changes. A language's variant that shares its grammar ("en-GB", "en") has
-its digest. The parsers a session keeps are kept by it, since tables are
-made of the grammar alone. Never 0.
+composed, which makes the same grammar each time; kept until the set changes. A
+language's variant that shares its grammar ("en-GB", "en") has its digest. The
+parsers a session keeps are kept by it, since tables are made of the grammar
+alone. Never 0.
 */
 uint64_t
 d_desc_grammar_digest(
     struct dj_desc* _session
 )
 {
-    uint64_t      hash;
-    const char*   text;
-    size_t        size;
-    size_t        i;
+    size_t        size = 0u;
 
     if (_session->digest != 0u)
     {
         return _session->digest;
     }
 
-    hash = d_desc_fnv(_session->core_text, _session->core_size,
-                      D_DESC_FNV_OFFSET);
+    uint64_t hash = d_desc_fnv(_session->core_text,
+                               _session->core_size,
+                               D_DESC_FNV_OFFSET);
 
-    for (i = 0; i < _session->text_count; ++i)
+    for (size_t i = 0; i < _session->text_count; ++i)
     {
-        hash = d_internal_desc_mix(hash, (uint64_t)_session->texts[i].size);
-        hash = d_desc_fnv(_session->texts[i].text, _session->texts[i].size,
+        hash = d_internal_desc_mix(hash,
+                                   (uint64_t)_session->texts[i].size);
+        hash = d_desc_fnv(_session->texts[i].text,
+                          _session->texts[i].size,
                           hash);
     }
 
-    for (i = 0; i < _session->pack_count; ++i)
+    for (size_t i = 0; i < _session->pack_count; ++i)
     {
-        text = d_desc_pack_grammar(_session->packs[i], &size);
+        const char* text = d_desc_pack_grammar(_session->packs[i],
+                                               &size);
         hash = d_desc_fnv(_session->packs[i]->name,
-                          strlen(_session->packs[i]->name) + 1u, hash);
-        hash = d_internal_desc_mix(hash, (uint64_t)size);
-        hash = (text != NULL) ? d_desc_fnv(text, size, hash) : hash;
+                          strlen(_session->packs[i]->name) + 1u,
+                          hash);
+        hash = d_internal_desc_mix(hash,
+                                   (uint64_t)size);
+        hash = (text != NULL) ? d_desc_fnv(text,
+                                           size,
+                                           hash) : hash;
     }
 
     _session->digest = (hash != 0u) ? hash : 1u;
@@ -1853,6 +2696,10 @@ d_desc_grammar_digest(
     return _session->digest;
 }
 
+/*
+d_desc_digest
+  d_desc_grammar_digest; 0 with no session.
+*/
 uint64_t
 d_desc_digest(
     struct dj_desc* _session
@@ -1861,12 +2708,19 @@ d_desc_digest(
     return (_session != NULL) ? d_desc_grammar_digest(_session) : 0u;
 }
 
-// the name of the text a finding's line is in: the core's, the program's,
-// or a pack's grammar
+/**
+ * @brief The name of the text a finding's line is in: the core's, the
+ *        program's, or a pack's grammar.
+ *
+ * @param[in] _session  the session.
+ * @param[in] _text     the text's number: 0 the core's, then the program's,
+ *                      then the packs'.
+ * @return the name.
+ */
 static const char*
 d_internal_desc_text_name(
-    const struct dj_desc*   _session,
-    unsigned                _text
+    const struct dj_desc* _session,
+    unsigned              _text
 )
 {
     if (_text == 0u)
@@ -1886,32 +2740,37 @@ d_internal_desc_text_name(
 
 /*
 d_internal_desc_conflicts
-  The set's conflicts and expect lines, as desc's step 4 gate holds the tree's
-grammars to them: IELR(1) tables (L17 A), every conflict declared, every
-expect line's word on one, every name and word a line gives something,
-every construction usable. D_DESC_OK, or D_DESC_REFUSED with the first that
-fails; D_DESC_NO_MEMORY.
+  The set's LR tables are built (d_desc_lr_build) and their findings read: the
+first that fails is said, an undeclared conflict with its sentence and its
+makers, a line's finding with its text and line.
 */
 static int
 d_internal_desc_conflicts(
-    struct dj_desc*   _session,
-    char*             _why,
-    size_t            _why_capacity
+    struct dj_desc* _session,
+    char*           _why,
+    size_t          _why_capacity
 )
 {
     const struct dj_desc_lr_finding*   f = NULL;
     struct dj_desc_lr*                 lr = NULL;
-    size_t                             n;
-    size_t                             i;
-    int                                status;
+    size_t                             i = 0u;
 
-    status = d_desc_lr_build(_session, D_DESC_LR_IELR, &lr);
+    int status = d_desc_lr_build(_session,
+                                 D_DESC_LR_IELR,
+                                 &lr);
 
-    if ( (status != D_DESC_OK) || (d_desc_lr_failing(lr) == 0u) )
+    if ( (status != D_DESC_OK) ||
+         (d_desc_lr_failing(lr) == 0u) )
     {
-        if ( (status != D_DESC_OK) && (lr != NULL) )
+        if ( (status != D_DESC_OK) &&
+             (lr != NULL) )
         {
-            (void)d_desc_lr_report(lr, NULL, 0u, 0, _why, _why_capacity);
+            (void)d_desc_lr_report(lr,
+                                   NULL,
+                                   0u,
+                                   0,
+                                   _why,
+                                   _why_capacity);
             status = D_DESC_REFUSED;
         }
 
@@ -1920,26 +2779,40 @@ d_internal_desc_conflicts(
         return status;
     }
 
-    n = d_desc_lr_findings(lr, &f);
+    const size_t n = d_desc_lr_findings(lr,
+                                        &f);
 
-    for (i = 0; (i < n) && (f[i].kind == D_DESC_LR_DECLARED); ++i)
+    for (i = 0;
+         (i < n) &&
+         (f[i].kind == D_DESC_LR_DECLARED);
+         ++i)
     {
     }
 
-    if ( (i < n) && (f[i].kind == D_DESC_LR_UNDECLARED) &&
-         (_why != NULL) && (_why_capacity != 0u) )
+    if ( (i < n) &&
+         (f[i].kind == D_DESC_LR_UNDECLARED) &&
+         (_why != NULL) &&
+         (_why_capacity != 0u) )
     {
-        snprintf(_why, _why_capacity, "\"%s\" reads two ways - %s, or %s, on "
+        snprintf(_why,
+                 _why_capacity,
+                 "\"%s\" reads two ways - %s, or %s, on "
                  "%s - and no expect line declares it",
                  (f[i].example != NULL) ? f[i].example : "?",
                  (f[i].first != NULL) ? f[i].first : "?",
                  (f[i].second != NULL) ? f[i].second : "?",
                  (f[i].words != NULL) ? f[i].words : "?");
     }
-    else if ( (i < n) && (_why != NULL) && (_why_capacity != 0u) )
+    else if ( (i < n) &&
+              (_why != NULL) &&
+              (_why_capacity != 0u) )
     {
-        snprintf(_why, _why_capacity, "%s, line %u: %s %s",
-                 d_internal_desc_text_name(_session, f[i].text), f[i].line,
+        snprintf(_why,
+                 _why_capacity,
+                 "%s, line %u: %s %s",
+                 d_internal_desc_text_name(_session,
+                                           f[i].text),
+                 f[i].line,
                  (f[i].kind == D_DESC_LR_UNREAD)
                      ? "a construction no reading can use:"
                      : (f[i].kind == D_DESC_LR_STALE)
@@ -1953,32 +2826,44 @@ d_internal_desc_conflicts(
     return D_DESC_REFUSED;
 }
 
-// a sentence's words for comparing: its first letter lower case, its outer
-// white space and its last mark gone
+/**
+ * @brief A sentence's words for comparing: its first letter lower case, its
+ *        outer white space and its last mark gone.
+ *
+ * @param[in]  _in        the sentence.
+ * @param[out] _out       its words.
+ * @param[in]  _capacity  _out's size in bytes.
+ */
 static void
 d_internal_desc_bare(
-    const char*   _in,
-    char*         _out,
-    size_t        _capacity
+    const char* _in,
+    char*       _out,
+    size_t      _capacity
 )
 {
-    size_t n;
+    snprintf(_out,
+             _capacity,
+             "%s",
+             _in);
+    size_t n = strlen(_out);
 
-    snprintf(_out, _capacity, "%s", _in);
-    n = strlen(_out);
-
-    while ( (n != 0u) && ( (_out[n - 1] == ' ') || (_out[n - 1] == '\n') ) )
+    while ( (n != 0u) &&
+            ( (_out[n - 1] == ' ') ||
+              (_out[n - 1] == '\n') ) )
     {
         _out[--n] = '\0';
     }
 
-    if ( (n != 0u) && ( (_out[n - 1] == '.') || (_out[n - 1] == '?') ||
-                        (_out[n - 1] == '!') ) )
+    if ( (n != 0u) &&
+         ( (_out[n - 1] == '.') ||
+           (_out[n - 1] == '?') ||
+           (_out[n - 1] == '!') ) )
     {
         _out[--n] = '\0';
     }
 
-    if ( (_out[0] >= 'A') && (_out[0] <= 'Z') )
+    if ( (_out[0] >= 'A') &&
+         (_out[0] <= 'Z') )
     {
         _out[0] = (char)(_out[0] - 'A' + 'a');
     }
@@ -1986,17 +2871,20 @@ d_internal_desc_bare(
     return;
 }
 
-// how many meanings a report reads at its best cost and first rank: 0, 1,
-// or 2 for two or more
+/**
+ * @brief How many meanings a report reads at its best cost and first rank.
+ *
+ * @param[in] _report  the report.
+ * @return 0, 1, or 2 for two or more.
+ */
 static unsigned
 d_internal_desc_meanings(
     const struct dj_desc_report* _report
 )
 {
     const struct dj_desc_reading*   r = _report->readings;
-    unsigned                        i;
 
-    for (i = 1; i < _report->count; ++i)
+    for (unsigned i = 1; i < _report->count; ++i)
     {
         if ( ( (unsigned)r[i].penalty + r[i].left_out !=
                (unsigned)r[0].penalty + r[0].left_out ) ||
@@ -2005,7 +2893,8 @@ d_internal_desc_meanings(
             break;
         }
 
-        if (!d_desc_term_equal(r[i].meaning, r[0].meaning))
+        if (!d_desc_term_equal(r[i].meaning,
+                               r[0].meaning))
         {
             return 2u;
         }
@@ -2014,107 +2903,149 @@ d_internal_desc_meanings(
     return (_report->count != 0u) ? 1u : 0u;
 }
 
-// room a corpus line is checked in: the line, what it should write back as,
-// what it did, and its meaning, read and read again
+// dj_internal_desc_trial
+//   struct: room a corpus line is checked in.
 struct dj_internal_desc_trial
 {
-    struct dj_desc_report   report;
-    char                    text[D_CFG_DESC_LINE];
-    char                    want[D_CFG_DESC_LINE];
-    char                    said[D_CFG_DESC_LINE];
-    char                    a[D_CFG_DESC_LINE];
-    char                    b[D_CFG_DESC_LINE];
-    char                    meaning[2048];
-    char                    again[2048];
+    struct dj_desc_report   report;                 // a reading's
+    char                    text[D_CFG_DESC_LINE];  // the line
+    char                    want[D_CFG_DESC_LINE];  // what it should write
+                                                    // back as
+    char                    said[D_CFG_DESC_LINE];  // what it did
+    char                    a[D_CFG_DESC_LINE];     // said, bare
+    char                    b[D_CFG_DESC_LINE];     // want, bare
+    char                    meaning[2048];          // its meaning, read
+    char                    again[2048];            // and read again
 };
 
-/*
-d_internal_desc_sentence
-  One corpus line, as desc_corpus.abnf says it is read: 1 when it reads as
-its line says, 0 when not, what it read put in _t->again.
-*/
+/**
+ * @brief One corpus line, as desc_corpus.abnf says it is read: "x " a sentence
+ *        that does not read, or reads only at a penalty; "~ " one that reads
+ *        two ways; else one that reads one way and writes back as itself, or as
+ *        what follows " => ", its meaning read again the same.
+ *
+ * @param[in,out] _session  the session.
+ * @param[in,out] _t        the line, and room to check it in; what it read is
+ *                          put in again.
+ * @return 1 when it reads as its line says, 0 when not.
+ */
 static int
 d_internal_desc_sentence(
-    struct dj_desc*                    _session,
-    struct dj_internal_desc_trial*     _t
+    struct dj_desc*                _session,
+    struct dj_internal_desc_trial* _t
 )
 {
     struct dj_desc_report*   r = &_t->report;
     const char*              text = _t->text;
-    char*                    arrow;
-    int                      status;
 
     _t->again[0] = '\0';
 
-    if ( (text[0] == 'x') && (text[1] == ' ') )
+    if ( (text[0] == 'x') &&
+         (text[1] == ' ') )
     {
-        status = d_desc_read(_session, text + 2, strlen(text + 2), r);
+        const int status = d_desc_read(_session,
+                                       text + 2,
+                                       strlen(text + 2),
+                                       r);
 
-        return ( ( (status != D_DESC_OK) && (r->count == 0u) ) ||
+        return ( ( (status != D_DESC_OK) &&
+                   (r->count == 0u) ) ||
                  (r->readings[0].penalty > 0u) );
     }
 
-    if ( (text[0] == '~') && (text[1] == ' ') )
+    if ( (text[0] == '~') &&
+         (text[1] == ' ') )
     {
-        (void)d_desc_read(_session, text + 2, strlen(text + 2), r);
+        (void)d_desc_read(_session,
+                          text + 2,
+                          strlen(text + 2),
+                          r);
 
         return (d_internal_desc_meanings(r) >= 2u);
     }
 
-    arrow = strstr(_t->text, " => ");
-    snprintf(_t->want, sizeof(_t->want), "%s", (arrow != NULL) ? arrow + 4
-                                                               : _t->text);
+    char* arrow = strstr(_t->text,
+                         " => ");
+    snprintf(_t->want,
+             sizeof(_t->want),
+             "%s",
+             (arrow != NULL) ? arrow + 4
+                             : _t->text);
 
     if (arrow != NULL)
     {
         *arrow = '\0';
     }
 
-    (void)d_desc_read(_session, text, strlen(text), r);
+    (void)d_desc_read(_session,
+                      text,
+                      strlen(text),
+                      r);
 
     if (d_internal_desc_meanings(r) != 1u)
     {
         return 0;
     }
 
-    (void)d_desc_term_write(_session, r->readings[0].meaning, _t->meaning,
+    (void)d_desc_term_write(_session,
+                            r->readings[0].meaning,
+                            _t->meaning,
                             sizeof(_t->meaning));
-    (void)d_desc_say(_session, r->readings[0].meaning, NULL, _t->said,
+    (void)d_desc_say(_session,
+                     r->readings[0].meaning,
+                     NULL,
+                     _t->said,
                      sizeof(_t->said));
-    d_internal_desc_bare(_t->said, _t->a, sizeof(_t->a));
-    d_internal_desc_bare(_t->want, _t->b, sizeof(_t->b));
-    (void)d_desc_read(_session, _t->said, strlen(_t->said), r);
+    d_internal_desc_bare(_t->said,
+                         _t->a,
+                         sizeof(_t->a));
+    d_internal_desc_bare(_t->want,
+                         _t->b,
+                         sizeof(_t->b));
+    (void)d_desc_read(_session,
+                      _t->said,
+                      strlen(_t->said),
+                      r);
 
     if (d_internal_desc_meanings(r) == 1u)
     {
-        (void)d_desc_term_write(_session, r->readings[0].meaning, _t->again,
+        (void)d_desc_term_write(_session,
+                                r->readings[0].meaning,
+                                _t->again,
                                 sizeof(_t->again));
     }
 
-    return (strcmp(_t->a, _t->b) == 0) &&
-           (strcmp(_t->meaning, _t->again) == 0);
+    return (strcmp(_t->a,
+                   _t->b) == 0) &&
+           (strcmp(_t->meaning,
+                   _t->again) == 0);
 }
 
-/*
-d_internal_desc_corpus
-  A pack's corpus, every line read as it says: D_DESC_OK, or D_DESC_REFUSED
-with the line, where it is, and what it read; D_DESC_NO_MEMORY.
-*/
+/**
+ * @brief A pack's corpus, every line read as it says; a blank line or a comment
+ *        is passed by.
+ *
+ * @param[in,out] _session       the session.
+ * @param[in]     _pack          the pack.
+ * @param[out]    _why           why it fails: the line, where it is, and what
+ *                               it read.
+ * @param[in]     _why_capacity  _why's size in bytes.
+ * @return D_DESC_OK, or D_DESC_REFUSED with the line, where it is, and what it
+ *         read; D_DESC_NO_MEMORY.
+ */
 static int
 d_internal_desc_corpus(
-    struct dj_desc*              _session,
-    const struct dj_desc_pack*   _pack,
-    char*                        _why,
-    size_t                       _why_capacity
+    struct dj_desc*            _session,
+    const struct dj_desc_pack* _pack,
+    char*                      _why,
+    size_t                     _why_capacity
 )
 {
     const struct dj_internal_desc_part* p =
         &_pack->parts[D_INTERNAL_DESC_PART_CORPUS];
-    struct dj_internal_desc_trial*   t;
+    struct dj_internal_desc_trial*   t = NULL;
     const char*                      text = _pack->text + p->at;
     size_t                           at   = 0;
-    size_t                           end;
-    size_t                           n;
     unsigned                         line = p->line;
     int                              status = D_DESC_OK;
 
@@ -2130,31 +3061,47 @@ d_internal_desc_corpus(
         return D_DESC_NO_MEMORY;
     }
 
-    while ( (status == D_DESC_OK) && (at < p->size) )
+    while ( (status == D_DESC_OK) &&
+            (at < p->size) )
     {
-        end = d_internal_desc_line_end(text, p->size, at);
-        n   = end - at;
+        const size_t end = d_internal_desc_line_end(text,
+                                                    p->size,
+                                                    at);
+        size_t n = end - at;
 
-        while ( (n != 0u) && ( (text[at + n - 1] == ' ') ||
-                               (text[at + n - 1] == '\r') ) )
+        while ( (n != 0u) &&
+                ( (text[at + n - 1] == ' ') ||
+                  (text[at + n - 1] == '\r') ) )
         {
             --n;
         }
 
-        if ( (n != 0u) && (n < sizeof(t->text)) && (text[at] != '#') )
+        if ( (n != 0u) &&
+             (n < sizeof(t->text)) &&
+             (text[at] != '#') )
         {
-            memcpy(t->text, text + at, n);
+            memcpy(t->text,
+                   text + at,
+                   n);
             t->text[n] = '\0';
 
-            if (!d_internal_desc_sentence(_session, t))
+            if (!d_internal_desc_sentence(_session,
+                                          t))
             {
-                if ( (_why != NULL) && (_why_capacity != 0u) )
+                if ( (_why != NULL) &&
+                     (_why_capacity != 0u) )
                 {
-                    snprintf(_why, _why_capacity, "the pack %s's corpus, "
+                    snprintf(_why,
+                             _why_capacity,
+                             "the pack %s's corpus, "
                              "line %u: \"%.*s\" does not read as its line "
-                             "says%s%s", _pack->name, line, (int)n,
-                             text + at, (t->again[0] != '\0') ? "; it read "
-                                                               : "",
+                             "says%s%s",
+                             _pack->name,
+                             line,
+                             (int)n,
+                             text + at,
+                             (t->again[0] != '\0') ? "; it read "
+                                                    : "",
                              t->again);
                 }
 
@@ -2171,31 +3118,40 @@ d_internal_desc_corpus(
     return status;
 }
 
+/*
+d_desc_check
+  The set's conflicts and expect lines (d_internal_desc_conflicts), then each
+pack's corpus. The corpus read leaves the session's conversation as it was: what
+it has heard is what echo and the tie rule "heard" read.
+*/
 int
 d_desc_check(
-    struct dj_desc*   _session,
-    char*             _why,
-    size_t            _why_capacity
+    struct dj_desc* _session,
+    char*           _why,
+    size_t          _why_capacity
 )
 {
-    struct dj_desc_evidence   heard;
-    size_t                    i;
-    int                       status;
-
     if (_session == NULL)
     {
         return D_DESC_BAD_ARGUMENT;
     }
 
-    status = d_internal_desc_conflicts(_session, _why, _why_capacity);
+    int status = d_internal_desc_conflicts(_session,
+                                           _why,
+                                           _why_capacity);
 
     // the corpus read leaves the session's conversation as it was: what it
     // has heard is what echo and the tie rule "heard" read
-    heard = _session->heard;
+    struct dj_desc_evidence heard = _session->heard;
 
-    for (i = 0; (status == D_DESC_OK) && (i < _session->pack_count); ++i)
+    for (size_t i = 0;
+         (status == D_DESC_OK) &&
+         (i < _session->pack_count);
+         ++i)
     {
-        status = d_internal_desc_corpus(_session, _session->packs[i], _why,
+        status = d_internal_desc_corpus(_session,
+                                        _session->packs[i],
+                                        _why,
                                         _why_capacity);
     }
 

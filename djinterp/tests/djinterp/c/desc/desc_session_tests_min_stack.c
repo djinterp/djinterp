@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/c/desc/desc_session_tests_min_stack.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std
@@ -273,10 +273,10 @@ d_tests_desc_hear(
 
 static void
 d_tests_desc_converse(
-    struct dj_test_suite*                  _suite,
-    const struct dj_desc_language*         _language,
-    const struct dj_tests_desc_exchange*   _exchanges,
-    int                                    _echo
+    struct dj_test_suite*                _suite,
+    const struct dj_desc_language*       _language,
+    const struct dj_tests_desc_exchange* _exchanges,
+    int                                  _echo
 )
 {
     struct dj_desc*                  session;
@@ -394,9 +394,9 @@ term itself.
 */
 static void
 d_tests_desc_read_back(
-    struct dj_test_suite*            _suite,
-    const struct dj_desc_language*   _language,
-    const char* const*               _said
+    struct dj_test_suite*          _suite,
+    const struct dj_desc_language* _language,
+    const char* const*             _said
 )
 {
     struct dj_desc*              session;

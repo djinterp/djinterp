@@ -17,7 +17,7 @@
 * path:      /src/djinterp/c/desc/desc_ties.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.05
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 #include "./desc_internal.h"  // corresponding header
 // std
@@ -36,6 +36,11 @@ static const char* const d_internal_desc_tie_names[D_DESC_TIE_RULE_COUNT] =
     "order", "rank",  "known", "heard", "machine", "first"
 };
 
+/*
+d_desc_tie_name
+  The rule's name in d_internal_desc_tie_names; "" past the last, and for
+D_DESC_TIE_END.
+*/
 const char*
 d_desc_tie_name(
     unsigned _rule
@@ -45,56 +50,72 @@ d_desc_tie_name(
                                            : "";
 }
 
-/*
-d_internal_desc_tie_lower
-  A byte in lower case, if it is an ASCII letter.
-*/
+/**
+ * @brief A byte in lower case, if it is an ASCII letter.
+ *
+ * @param[in] _c  the byte.
+ * @return the byte, its letter small.
+ */
 static char
 d_internal_desc_tie_lower(
     char _c
 )
 {
-    return ( (_c >= 'A') && (_c <= 'Z') ) ? (char)(_c - 'A' + 'a') : _c;
+    return ( (_c >= 'A') &&
+             (_c <= 'Z') ) ? (char)(_c - 'A' + 'a') : _c;
 }
 
-/*
-d_internal_desc_tie_space
-  Whether a byte is ASCII white space.
-*/
+/**
+ * @brief Whether a byte is ASCII white space.
+ *
+ * @param[in] _c  the byte.
+ * @return 1 when it is, else 0.
+ */
 static int
 d_internal_desc_tie_space(
     char _c
 )
 {
-    return (_c == ' ') || (_c == '\t') || (_c == '\n') || (_c == '\r') ||
-           (_c == '\v') || (_c == '\f');
+    return (_c == ' ') ||
+           (_c == '\t') ||
+           (_c == '\n') ||
+           (_c == '\r') ||
+           (_c == '\v') ||
+           (_c == '\f');
 }
 
+/*
+d_desc_tie_find
+  Each rule's name is compared with the counted name, an ASCII letter's case
+ignored; the name must be all of it. None: D_DESC_TIE_END.
+*/
 unsigned
 d_desc_tie_find(
-    const char*  _name,
-    size_t       _size
+    const char* _name,
+    size_t      _size
 )
 {
-    const char*  known;
-    unsigned     rule;
-    size_t       i;
+    size_t       i = 0u;
 
     if (_name == NULL)
     {
         return D_DESC_TIE_END;
     }
 
-    for (rule = 1u; rule < D_DESC_TIE_RULE_COUNT; ++rule)
+    for (unsigned rule = 1u; rule < D_DESC_TIE_RULE_COUNT; ++rule)
     {
-        known = d_internal_desc_tie_names[rule];
+        const char* known = d_internal_desc_tie_names[rule];
 
-        for (i = 0; (i < _size) && (known[i] != '\0') &&
-                    (d_internal_desc_tie_lower(_name[i]) == known[i]); ++i)
+        for (i = 0;
+             (i < _size) &&
+             (known[i] != '\0') &&
+             (d_internal_desc_tie_lower(_name[i]) == known[i]);
+             ++i)
         {
         }
 
-        if ( (i == _size) && (known[i] == '\0') )
+        if ( (i == _size) &&
+             (known[i] == '\0') )
         {
             return rule;
         }
@@ -108,53 +129,67 @@ d_desc_tie_find(
 // 2.  A CHAIN AS TEXT
 //==============================================================================
 
+/*
+d_desc_ties_parse
+  The text is split at its commas, each piece's white space trimmed, and each
+piece must name a rule; D_DESC_TIE_CHAIN rules at most. Empty text, or white
+space alone, is the empty chain. A text refused leaves the ties as they were;
+one read replaces their chain, its rules after the last zeroed.
+*/
 int
 d_desc_ties_parse(
-    struct dj_desc_ties*   _ties,
-    const char*            _text,
-    size_t                 _size
+    struct dj_desc_ties* _ties,
+    const char*          _text,
+    size_t               _size
 )
 {
-    uint8_t   rules[D_DESC_TIE_CHAIN];
+    uint8_t   rules[D_DESC_TIE_CHAIN] = { 0 };
     size_t    count = 0;
     size_t    at    = 0;
-    size_t    begin;
-    size_t    end;
-    unsigned  rule;
+    size_t    end = 0u;
 
-    if ( (_ties == NULL) || ( (_text == NULL) && (_size != 0u) ) )
+    if ( (_ties == NULL) ||
+         ( (_text == NULL) &&
+           (_size != 0u) ) )
     {
         return D_DESC_BAD_ARGUMENT;
     }
 
     // white space alone is no rule
-    while ( (at < _size) && d_internal_desc_tie_space(_text[at]) )
+    while ( (at < _size) &&
+            d_internal_desc_tie_space(_text[at]) )
     {
         ++at;
     }
 
     for (at = (at == _size) ? _size + 1u : 0u; at <= _size; ++at)
     {
-        begin = at;
+        size_t begin = at;
 
-        while ( (at < _size) && (_text[at] != ',') )
+        while ( (at < _size) &&
+                (_text[at] != ',') )
         {
             ++at;
         }
 
-        for (end = at; (begin < end) &&
-                       d_internal_desc_tie_space(_text[begin]); ++begin)
+        for (end = at;
+             (begin < end) &&
+             d_internal_desc_tie_space(_text[begin]);
+             ++begin)
         {
         }
 
-        while ( (end > begin) && d_internal_desc_tie_space(_text[end - 1u]) )
+        while ( (end > begin) &&
+                d_internal_desc_tie_space(_text[end - 1u]) )
         {
             --end;
         }
 
-        rule = d_desc_tie_find(_text + begin, end - begin);
+        const unsigned rule = d_desc_tie_find(_text + begin,
+                                              end - begin);
 
-        if ( (rule == D_DESC_TIE_END) || (count >= D_DESC_TIE_CHAIN) )
+        if ( (rule == D_DESC_TIE_END) ||
+             (count >= D_DESC_TIE_CHAIN) )
         {
             return D_DESC_BAD_ARGUMENT;
         }
@@ -162,11 +197,15 @@ d_desc_ties_parse(
         rules[count++] = (uint8_t)rule;
     }
 
-    memset(_ties->rules, 0, sizeof(_ties->rules));
+    memset(_ties->rules,
+           0,
+           sizeof(_ties->rules));
 
     if (count != 0u)
     {
-        memcpy(_ties->rules, rules, count);
+        memcpy(_ties->rules,
+               rules,
+               count);
     }
 
     _ties->count = (uint8_t)count;
@@ -174,22 +213,28 @@ d_desc_ties_parse(
     return 0;
 }
 
-/*
-d_internal_desc_ties_put
-  Puts text after the *_length bytes written, as much as fits with its NUL,
-and counts all of it, as snprintf does.
-*/
+/**
+ * @brief Puts text after the *_length bytes written, as much as fits with its
+ *        NUL, and counts all of it, as snprintf does.
+ *
+ * @param[out]    _out       the buffer, NUL-terminated after each byte that
+ *                           fits; `NULL` counts alone.
+ * @param[in]     _capacity  its size in bytes.
+ * @param[in,out] _length    the bytes counted so far.
+ * @param[in]     _text      the text.
+ */
 static void
 d_internal_desc_ties_put(
-    char*        _out,
-    size_t       _capacity,
-    size_t*      _length,
-    const char*  _text
+    char*       _out,
+    size_t      _capacity,
+    size_t*     _length,
+    const char* _text
 )
 {
     for (; *_text != '\0'; ++_text, ++*_length)
     {
-        if ( (_out != NULL) && (*_length + 1u < _capacity) )
+        if ( (_out != NULL) &&
+             (*_length + 1u < _capacity) )
         {
             _out[*_length]      = *_text;
             _out[*_length + 1u] = '\0';
@@ -199,17 +244,22 @@ d_internal_desc_ties_put(
     return;
 }
 
+/*
+d_desc_ties_write
+  The chain's names, a comma between each two, by d_internal_desc_ties_put. The
+buffer holds "" first, so a chain of no rules, or no ties, writes "".
+*/
 size_t
 d_desc_ties_write(
-    const struct dj_desc_ties*   _ties,
-    char*                        _out,
-    size_t                       _capacity
+    const struct dj_desc_ties* _ties,
+    char*                      _out,
+    size_t                     _capacity
 )
 {
     size_t length = 0;
-    size_t i;
 
-    if ( (_out != NULL) && (_capacity != 0u) )
+    if ( (_out != NULL) &&
+         (_capacity != 0u) )
     {
         _out[0] = '\0';
     }
@@ -219,14 +269,22 @@ d_desc_ties_write(
         return 0;
     }
 
-    for (i = 0; (i < _ties->count) && (i < D_DESC_TIE_CHAIN); ++i)
+    for (size_t i = 0;
+         (i < _ties->count) &&
+         (i < D_DESC_TIE_CHAIN);
+         ++i)
     {
         if (i != 0u)
         {
-            d_internal_desc_ties_put(_out, _capacity, &length, ",");
+            d_internal_desc_ties_put(_out,
+                                     _capacity,
+                                     &length,
+                                     ",");
         }
 
-        d_internal_desc_ties_put(_out, _capacity, &length,
+        d_internal_desc_ties_put(_out,
+                                 _capacity,
+                                 &length,
                                  d_desc_tie_name(_ties->rules[i]));
     }
 
@@ -238,6 +296,12 @@ d_desc_ties_write(
 // 3.  A SESSION'S TIES
 //==============================================================================
 
+/*
+d_desc_ties_default
+  Zeroed, then D_CFG_DESC_TIES, D_CFG_DESC_TIE_OFFER, and D_CFG_DESC_TIE_RULES
+read as a chain. A knob that does not read as one still leaves a chain: near
+alone, and its status says so.
+*/
 int
 d_desc_ties_default(
     struct dj_desc_ties* _ties
@@ -251,10 +315,14 @@ d_desc_ties_default(
         return D_DESC_BAD_ARGUMENT;
     }
 
-    memset(_ties, 0, sizeof(*_ties));
+    memset(_ties,
+           0,
+           sizeof(*_ties));
     _ties->accept = (uint8_t)D_CFG_DESC_TIES;
     _ties->offer  = (uint8_t)D_CFG_DESC_TIE_OFFER;
-    status        = d_desc_ties_parse(_ties, rules, sizeof(rules) - 1u);
+    status        = d_desc_ties_parse(_ties,
+                                      rules,
+                                      sizeof(rules) - 1u);
 
     if (status != 0)
     {
@@ -265,21 +333,28 @@ d_desc_ties_default(
     return status;
 }
 
+/*
+d_desc_set_ties
+  Each field is checked first: accept and offer 0 or 1, D_DESC_TIE_CHAIN rules
+at most, each one known and none D_DESC_TIE_END. Then the session takes a copy,
+its reserved byte and its rules after the last zeroed.
+*/
 int
 d_desc_set_ties(
-    struct dj_desc*              _session,
-    const struct dj_desc_ties*   _ties
+    struct dj_desc*            _session,
+    const struct dj_desc_ties* _ties
 )
 {
-    size_t i;
-
-    if ( (_session == NULL) || (_ties == NULL) || (_ties->accept > 1u) ||
-         (_ties->offer > 1u) || (_ties->count > D_DESC_TIE_CHAIN) )
+    if ( (_session == NULL) ||
+         (_ties == NULL) ||
+         (_ties->accept > 1u) ||
+         (_ties->offer > 1u) ||
+         (_ties->count > D_DESC_TIE_CHAIN) )
     {
         return D_DESC_BAD_ARGUMENT;
     }
 
-    for (i = 0; i < _ties->count; ++i)
+    for (size_t i = 0; i < _ties->count; ++i)
     {
         if ( (_ties->rules[i] == D_DESC_TIE_END) ||
              (_ties->rules[i] >= D_DESC_TIE_RULE_COUNT) )
@@ -290,12 +365,17 @@ d_desc_set_ties(
 
     _session->ties          = *_ties;
     _session->ties.reserved = 0u;
-    memset(_session->ties.rules + _ties->count, 0,
+    memset(_session->ties.rules + _ties->count,
+           0,
            D_DESC_TIE_CHAIN - _ties->count);
 
     return 0;
 }
 
+/*
+d_desc_ties
+  The session's own ties, `NULL` without a session.
+*/
 const struct dj_desc_ties*
 d_desc_ties(
     const struct dj_desc* _session
@@ -304,32 +384,41 @@ d_desc_ties(
     return (_session != NULL) ? &_session->ties : NULL;
 }
 
+/*
+d_desc_set_ties_text
+  The session's ties, with the accept, the offer and the chain read from the
+text by d_desc_ties_parse, set by d_desc_set_ties. The machine and its context
+stay as they were.
+*/
 int
 d_desc_set_ties_text(
-    struct dj_desc*  _session,
-    unsigned         _accept,
-    unsigned         _offer,
-    const char*      _rules,
-    size_t           _size
+    struct dj_desc* _session,
+    unsigned        _accept,
+    unsigned        _offer,
+    const char*     _rules,
+    size_t          _size
 )
 {
-    struct dj_desc_ties ties;
-
-    if ( (_session == NULL) || (_accept > 1u) || (_offer > 1u) )
+    if ( (_session == NULL) ||
+         (_accept > 1u) ||
+         (_offer > 1u) )
     {
         return D_DESC_BAD_ARGUMENT;
     }
 
-    ties        = _session->ties;
+    struct dj_desc_ties ties = _session->ties;
     ties.accept = (uint8_t)_accept;
     ties.offer  = (uint8_t)_offer;
 
-    if (d_desc_ties_parse(&ties, _rules, _size) != 0)
+    if (d_desc_ties_parse(&ties,
+                          _rules,
+                          _size) != 0)
     {
         return D_DESC_BAD_ARGUMENT;
     }
 
-    return d_desc_set_ties(_session, &ties);
+    return d_desc_set_ties(_session,
+                           &ties);
 }
 
 
@@ -341,48 +430,73 @@ d_desc_set_ties_text(
 //   struct: a reading's parts as they are found, in the session's buffer.
 struct dj_internal_desc_flat
 {
-    struct dj_desc*   session;
-    size_t            count;
-    int               over;    // more than D_CFG_DESC_PARTS
-    int               spent;   // the scratch is
+    struct dj_desc*   session;  // its parts buffer and its scratch
+    size_t            count;    // the parts found so far
+    int               over;     // more than D_CFG_DESC_PARTS
+    int               spent;    // the scratch is
 };
 
-static void d_internal_desc_flat_node(struct dj_internal_desc_flat*   _f,
-                                      const struct dj_desc_trace*     _node,
-                                      size_t                          _parent);
+/**
+ * @brief A node's parts: a construction's or a list's own, then its children's.
+ *        A run is not a part: its items are parts of the construction whose run
+ *        it is.
+ *
+ * @note Nothing is found once the parts are over D_CFG_DESC_PARTS or the
+ *       scratch is spent.
+ *
+ * @param[in,out] _f       the parts found so far.
+ * @param[in]     _node    the node; `NULL` has none.
+ * @param[in]     _parent  the place of the part it belongs to.
+ */
+static void
+d_internal_desc_flat_node(
+    struct dj_internal_desc_flat* _f,
+    const struct dj_desc_trace*   _node,
+    size_t                        _parent
+);
 
-/*
-d_internal_desc_flat_items
-  A list's or a run's items, in order, each a part of _parent. Its node holds
-the list or run so far and the item it adds; a list's first holds its first
-item alone, a run's first nothing.
-*/
+/**
+ * @brief A list's or a run's items, in order, each a part of _parent. Its node
+ *        holds the list or run so far and the item it adds; a list's first
+ *        holds its first item alone, a run's first nothing.
+ *
+ * @note The items are gathered back to front in the session's scratch, then
+ *       found front to back; a scratch that cannot hold them marks the parts
+ *       spent.
+ *
+ * @param[in,out] _f       the parts found so far.
+ * @param[in]     _node    the list's or the run's last node.
+ * @param[in]     _parent  the place of the part the items belong to.
+ */
 static void
 d_internal_desc_flat_items(
-    struct dj_internal_desc_flat*   _f,
-    const struct dj_desc_trace*     _node,
-    size_t                          _parent
+    struct dj_internal_desc_flat* _f,
+    const struct dj_desc_trace*   _node,
+    size_t                        _parent
 )
 {
-    const struct dj_desc_trace*    at;
-    const struct dj_desc_trace**   items;
+    const struct dj_desc_trace*    at = NULL;
+    const struct dj_desc_trace**   items = NULL;
     size_t                         n = 0;
-    size_t                         i;
 
-    for (at = _node; (at != NULL) && (at->count == 2u); at = at->kids[0])
+    for (at = _node;
+         (at != NULL) &&
+         (at->count == 2u);
+         at = at->kids[0])
     {
         ++n;
     }
 
-    n += ( (at != NULL) && (at->count == 1u) ) ? 1u : 0u;
+    n += ( (at != NULL) &&
+           (at->count == 1u) ) ? 1u : 0u;
 
     if (n == 0u)
     {
         return;
     }
 
-    items = (const struct dj_desc_trace**)d_desc_arena_get(
-                _f->session->scratch, sizeof(*items) * n);
+    items = (const struct dj_desc_trace**)d_desc_arena_get(_f->session->scratch,
+                                                           sizeof(*items) * n);
 
     if (items == NULL)
     {
@@ -391,21 +505,31 @@ d_internal_desc_flat_items(
         return;
     }
 
-    i = n;
+    size_t i = n;
 
-    for (at = _node; (at != NULL) && (at->count == 2u); at = at->kids[0])
+    for (at = _node;
+         (at != NULL) &&
+         (at->count == 2u);
+         at = at->kids[0])
     {
         items[--i] = at->kids[1];
     }
 
-    if ( (at != NULL) && (at->count == 1u) )
+    if ( (at != NULL) &&
+         (at->count == 1u) )
     {
         items[--i] = at->kids[0];
     }
 
-    for (i = 0; (i < n) && !_f->over && !_f->spent; ++i)
+    for (i = 0;
+         (i < n) &&
+         !_f->over &&
+         !_f->spent;
+         ++i)
     {
-        d_internal_desc_flat_node(_f, items[i], _parent);
+        d_internal_desc_flat_node(_f,
+                                  items[i],
+                                  _parent);
     }
 
     return;
@@ -413,28 +537,30 @@ d_internal_desc_flat_items(
 
 /*
 d_internal_desc_flat_node
-  A node's parts: a construction's or a list's own, then its children's. A
-run is not a part: its items are parts of the construction whose run it is.
+  A run's items go to d_internal_desc_flat_items for the part above it. Anything
+else takes the next place in the session's parts buffer: its name, where it
+starts and ends, its parent; then a list's items, or each child, are found as
+its parts.
 */
 static void
 d_internal_desc_flat_node(
-    struct dj_internal_desc_flat*   _f,
-    const struct dj_desc_trace*     _node,
-    size_t                          _parent
+    struct dj_internal_desc_flat* _f,
+    const struct dj_desc_trace*   _node,
+    size_t                        _parent
 )
 {
-    struct dj_desc_part*   part;
-    size_t                 at;
-    size_t                 i;
-
-    if ( (_node == NULL) || _f->over || _f->spent )
+    if ( (_node == NULL) ||
+         _f->over ||
+         _f->spent )
     {
         return;
     }
 
     if (_node->kind == D_DESC_TRACE_RUN)
     {
-        d_internal_desc_flat_items(_f, _node, _parent);
+        d_internal_desc_flat_items(_f,
+                                   _node,
+                                   _parent);
 
         return;
     }
@@ -446,8 +572,8 @@ d_internal_desc_flat_node(
         return;
     }
 
-    at             = _f->count++;
-    part           = &_f->session->parts[at];
+    const size_t at = _f->count++;
+    struct dj_desc_part* part = &_f->session->parts[at];
     part->name     = _node->name;
     part->start    = _node->start;
     part->end      = _node->end;
@@ -456,29 +582,40 @@ d_internal_desc_flat_node(
 
     if (_node->kind == D_DESC_TRACE_LIST)
     {
-        d_internal_desc_flat_items(_f, _node, at);
+        d_internal_desc_flat_items(_f,
+                                   _node,
+                                   at);
 
         return;
     }
 
-    for (i = 0; i < _node->count; ++i)
+    for (size_t i = 0; i < _node->count; ++i)
     {
-        d_internal_desc_flat_node(_f, _node->kids[i], at);
+        d_internal_desc_flat_node(_f,
+                                  _node->kids[i],
+                                  at);
     }
 
     return;
 }
 
+/*
+d_desc_reading_parts
+  A reading's trace, flattened into the session's parts buffer by
+d_internal_desc_flat_node, then copied into its scratch. A trace of more than
+D_CFG_DESC_PARTS parts, or none, gives no parts and 0: the rules that read parts
+pass such a reading by. A spent scratch: -1.
+*/
 int
 d_desc_reading_parts(
-    struct dj_desc*                 _session,
-    const struct dj_desc_trace*     _trace,
-    const struct dj_desc_part**     _parts,
-    uint16_t*                       _count
+    struct dj_desc*             _session,
+    const struct dj_desc_trace* _trace,
+    const struct dj_desc_part** _parts,
+    uint16_t*                   _count
 )
 {
-    struct dj_internal_desc_flat   flat;
-    struct dj_desc_part*           kept;
+    struct dj_internal_desc_flat   flat = { 0 };
+    struct dj_desc_part*           kept = NULL;
 
     *_parts       = NULL;
     *_count       = 0u;
@@ -486,27 +623,32 @@ d_desc_reading_parts(
     flat.count    = 0;
     flat.over     = 0;
     flat.spent    = 0;
-    d_internal_desc_flat_node(&flat, _trace, 0u);
+    d_internal_desc_flat_node(&flat,
+                              _trace,
+                              0u);
 
     if (flat.spent)
     {
         return -1;
     }
 
-    if ( flat.over || (flat.count == 0u) )
+    if ( flat.over ||
+         (flat.count == 0u) )
     {
         return 0;
     }
 
-    kept = (struct dj_desc_part*)d_desc_arena_get(
-               _session->scratch, sizeof(*kept) * flat.count);
+    kept = (struct dj_desc_part*)d_desc_arena_get(_session->scratch,
+                                                  sizeof(*kept) * flat.count);
 
     if (kept == NULL)
     {
         return -1;
     }
 
-    memcpy(kept, _session->parts, sizeof(*kept) * flat.count);
+    memcpy(kept,
+           _session->parts,
+           sizeof(*kept) * flat.count);
     *_parts = kept;
     *_count = (uint16_t)flat.count;
 
@@ -518,27 +660,29 @@ d_desc_reading_parts(
 // 5.  THE RULES
 //==============================================================================
 
-/*
-d_internal_desc_tie_depth
-  How deeply a term nests: an atom 0, a list one more than its deepest item.
-*/
+/**
+ * @brief How deeply a term nests: an atom 0, a list one more than its deepest
+ *        item.
+ *
+ * @param[in] _term  the term; `NULL` is 0.
+ * @return the depth.
+ */
 static int64_t
 d_internal_desc_tie_depth(
     const struct dj_desc_term* _term
 )
 {
     int64_t  deepest = 0;
-    int64_t  depth;
-    size_t   i;
 
-    if ( (_term == NULL) || (_term->kind != D_DESC_TERM_LIST) )
+    if ( (_term == NULL) ||
+         (_term->kind != D_DESC_TERM_LIST) )
     {
         return 0;
     }
 
-    for (i = 0; i < _term->count; ++i)
+    for (size_t i = 0; i < _term->count; ++i)
     {
-        depth = d_internal_desc_tie_depth(_term->items[i]);
+        const int64_t depth = d_internal_desc_tie_depth(_term->items[i]);
 
         if (depth > deepest)
         {
@@ -549,17 +693,18 @@ d_internal_desc_tie_depth(
     return deepest + 1;
 }
 
-/*
-d_internal_desc_tie_new
-  How many words a term reads as new: symbols no lexicon had.
-*/
+/**
+ * @brief How many words a term reads as new: symbols no lexicon had.
+ *
+ * @param[in] _term  the term; `NULL` is 0.
+ * @return the count.
+ */
 static int64_t
 d_internal_desc_tie_new(
     const struct dj_desc_term* _term
 )
 {
     int64_t  count = 0;
-    size_t   i;
 
     if (_term == NULL)
     {
@@ -573,7 +718,7 @@ d_internal_desc_tie_new(
 
     if (_term->kind == D_DESC_TERM_LIST)
     {
-        for (i = 0; i < _term->count; ++i)
+        for (size_t i = 0; i < _term->count; ++i)
         {
             count += d_internal_desc_tie_new(_term->items[i]);
         }
@@ -582,20 +727,21 @@ d_internal_desc_tie_new(
     return count;
 }
 
-/*
-d_internal_desc_tie_index
-  Where a construction is in the session's grammar, by its name: the first of
-that name; the grammar's count for none.
-*/
+/**
+ * @brief Where a construction is in the session's grammar, by its name: the
+ *        first of that name; the grammar's count for none.
+ *
+ * @param[in] _session  the session.
+ * @param[in] _name     the construction's name, a symbol.
+ * @return its index, or the grammar's count.
+ */
 static size_t
 d_internal_desc_tie_index(
-    const struct dj_desc*  _session,
-    uint32_t               _name
+    const struct dj_desc* _session,
+    uint32_t              _name
 )
 {
-    size_t i;
-
-    for (i = 0; i < _session->grammar.count; ++i)
+    for (size_t i = 0; i < _session->grammar.count; ++i)
     {
         if (_session->grammar.constructions[i].name == _name)
         {
@@ -606,29 +752,36 @@ d_internal_desc_tie_index(
     return _session->grammar.count;
 }
 
-/*
-d_internal_desc_tie_parts
-  What a rule that reads parts measures of a reading, the less the better:
-near's sum, far's negated; the constructions, fewer's count, more's negated;
-rank's sum; heard's count, negated.
-*/
+/**
+ * @brief What a rule that reads parts measures of a reading, the less the
+ *        better: near's sum, far's negated; the constructions, fewer's count,
+ *        more's negated; rank's sum; heard's count, negated.
+ *
+ * @note Near and far sum how far each part that holds a word starts from its
+ *       parent's start. The others count only the parts that are constructions,
+ *       their name not 0.
+ *
+ * @param[in] _session  the session: its grammar's ranks and what it has heard.
+ * @param[in] _reading  the reading, its parts recorded.
+ * @param[in] _rule     the rule: near, far, fewer, more, rank or heard.
+ * @return the measure.
+ */
 static int64_t
 d_internal_desc_tie_parts(
-    const struct dj_desc*           _session,
-    const struct dj_desc_reading*   _reading,
-    unsigned                        _rule
+    const struct dj_desc*         _session,
+    const struct dj_desc_reading* _reading,
+    unsigned                      _rule
 )
 {
-    const struct dj_desc_part*   part;
     int64_t                      sum = 0;
-    size_t                       i;
-    size_t                       k;
+    size_t                       k = 0u;
 
-    for (i = 0; i < _reading->part_count; ++i)
+    for (size_t i = 0; i < _reading->part_count; ++i)
     {
-        part = &_reading->parts[i];
+        const struct dj_desc_part* part = &_reading->parts[i];
 
-        if ( (_rule == D_DESC_TIE_NEAR) || (_rule == D_DESC_TIE_FAR) )
+        if ( (_rule == D_DESC_TIE_NEAR) ||
+             (_rule == D_DESC_TIE_FAR) )
         {
             // a part that holds no word stands nowhere
             if (part->end > part->start)
@@ -643,15 +796,18 @@ d_internal_desc_tie_parts(
         }
         else if (_rule == D_DESC_TIE_RANK)
         {
-            k    = d_internal_desc_tie_index(_session, part->name);
+            k    = d_internal_desc_tie_index(_session,
+                                             part->name);
             sum += (k < _session->grammar.count)
                        ? (int64_t)_session->grammar.constructions[k].rank
                        : 0;
         }
         else if (_rule == D_DESC_TIE_HEARD)
         {
-            for (k = 0; (k < _session->heard.used) &&
-                        (_session->heard.names[k] != part->name); ++k)
+            for (k = 0;
+                 (k < _session->heard.used) &&
+                 (_session->heard.names[k] != part->name);
+                 ++k)
             {
             }
 
@@ -663,41 +819,47 @@ d_internal_desc_tie_parts(
         }
     }
 
-    return ( (_rule == D_DESC_TIE_FAR) || (_rule == D_DESC_TIE_MORE) ||
+    return ( (_rule == D_DESC_TIE_FAR) ||
+             (_rule == D_DESC_TIE_MORE) ||
              (_rule == D_DESC_TIE_HEARD) ) ? -sum : sum;
 }
 
-/*
-d_internal_desc_tie_order
-  Whether _a's constructions come before _b's in the grammars (-1), with
-them (0) or after (1), compared as they read the sentence, left to right; of
-two that agree as far as one goes, the shorter first.
-*/
+/**
+ * @brief Whether _a's constructions come before _b's in the grammars (-1), with
+ *        them (0) or after (1), compared as they read the sentence, left to
+ *        right; of two that agree as far as one goes, the shorter first.
+ *
+ * @param[in] _session  the session, for its grammar's order.
+ * @param[in] _a        one reading.
+ * @param[in] _b        the other.
+ * @return -1, 0 or 1.
+ */
 static int
 d_internal_desc_tie_order(
-    const struct dj_desc*           _session,
-    const struct dj_desc_reading*   _a,
-    const struct dj_desc_reading*   _b
+    const struct dj_desc*         _session,
+    const struct dj_desc_reading* _a,
+    const struct dj_desc_reading* _b
 )
 {
     size_t  i = 0;
     size_t  j = 0;
-    size_t  x;
-    size_t  y;
 
     for (;; ++i, ++j)
     {
-        while ( (i < _a->part_count) && (_a->parts[i].name == 0u) )
+        while ( (i < _a->part_count) &&
+                (_a->parts[i].name == 0u) )
         {
             ++i;
         }
 
-        while ( (j < _b->part_count) && (_b->parts[j].name == 0u) )
+        while ( (j < _b->part_count) &&
+                (_b->parts[j].name == 0u) )
         {
             ++j;
         }
 
-        if ( (i == _a->part_count) || (j == _b->part_count) )
+        if ( (i == _a->part_count) ||
+             (j == _b->part_count) )
         {
             return (i != _a->part_count) ? 1
                  : (j != _b->part_count) ? -1 : 0;
@@ -705,8 +867,10 @@ d_internal_desc_tie_order(
 
         if (_a->parts[i].name != _b->parts[j].name)
         {
-            x = d_internal_desc_tie_index(_session, _a->parts[i].name);
-            y = d_internal_desc_tie_index(_session, _b->parts[j].name);
+            const size_t x = d_internal_desc_tie_index(_session,
+                                                       _a->parts[i].name);
+            const size_t y = d_internal_desc_tie_index(_session,
+                                                       _b->parts[j].name);
 
             if (x != y)
             {
@@ -716,35 +880,41 @@ d_internal_desc_tie_order(
     }
 }
 
-/*
-d_internal_desc_tie_machine
-  The machine rule: the ties' fn_desc_tie, given the readings in play as an
-array, in the order read. None, a machine that cannot tell, or one that keeps
-none, keeps them all.
-*/
+/**
+ * @brief The machine rule: the ties' fn_desc_tie, given the readings in play as
+ *        an array, in the order read. None, a machine that cannot tell, or one
+ *        that keeps none, keeps them all.
+ *
+ * @param[in,out] _session   the session; its ties' machine is called with it.
+ * @param[in]     _readings  the readings.
+ * @param[in]     _count     how many, D_CFG_DESC_READINGS at most.
+ * @param[in,out] _keep      1 for each reading in play; those the machine does
+ *                           not keep become 0.
+ */
 static void
 d_internal_desc_tie_machine(
-    struct dj_desc*                 _session,
-    const struct dj_desc_reading*   _readings,
-    size_t                          _count,
-    uint8_t*                        _keep
+    struct dj_desc*               _session,
+    const struct dj_desc_reading* _readings,
+    size_t                        _count,
+    uint8_t*                      _keep
 )
 {
-    struct dj_desc_reading  tied[D_CFG_DESC_READINGS];
-    uint8_t                 said[D_CFG_DESC_READINGS];
-    size_t                  at[D_CFG_DESC_READINGS];
+    struct dj_desc_reading  tied[D_CFG_DESC_READINGS] = { 0 };
+    uint8_t                 said[D_CFG_DESC_READINGS] = { 0 };
+    size_t                  at[D_CFG_DESC_READINGS] = { 0 };
     size_t                  n    = 0;
     size_t                  kept = 0;
-    size_t                  i;
 
     if (_session->ties.machine == NULL)
     {
         return;
     }
 
-    memset(tied, 0, sizeof(tied));
+    memset(tied,
+           0,
+           sizeof(tied));
 
-    for (i = 0; i < _count; ++i)
+    for (size_t i = 0; i < _count; ++i)
     {
         if (_keep[i])
         {
@@ -754,18 +924,24 @@ d_internal_desc_tie_machine(
         }
     }
 
-    if (_session->ties.machine(_session->ties.context, _session, tied, n,
+    if (_session->ties.machine(_session->ties.context,
+                               _session,
+                               tied,
+                               n,
                                said) != 0)
     {
         return;
     }
 
-    for (i = 0; i < n; ++i)
+    for (size_t i = 0; i < n; ++i)
     {
         kept += (said[i] != 0u) ? 1u : 0u;
     }
 
-    for (i = 0; (i < n) && (kept != 0u); ++i)
+    for (size_t i = 0;
+         (i < n) &&
+         (kept != 0u);
+         ++i)
     {
         _keep[at[i]] = (uint8_t)( (said[i] != 0u) ? 1u : 0u );
     }
@@ -773,44 +949,60 @@ d_internal_desc_tie_machine(
     return;
 }
 
-/*
-d_internal_desc_tie_rule
-  One rule: of the readings in play (_keep), keeps the ones it likes best. A
-rule that reads parts keeps them all when one has none recorded.
-*/
+/**
+ * @brief One rule: of the readings in play (_keep), keeps the ones it likes
+ *        best. A rule that reads parts keeps them all when one has none
+ *        recorded.
+ *
+ * @note Every rule but the machine measures each reading in play, the less the
+ *       better, and keeps those that measure as the best does; order compares
+ *       constructions instead, keeping those the best's order equals.
+ *
+ * @param[in,out] _session   the session.
+ * @param[in]     _readings  the readings.
+ * @param[in]     _count     how many, D_CFG_DESC_READINGS at most.
+ * @param[in,out] _keep      1 for each reading in play; those the rule does not
+ *                           keep become 0.
+ * @param[in]     _rule      the rule, D_DESC_TIE_*.
+ */
 static void
 d_internal_desc_tie_rule(
-    struct dj_desc*                 _session,
-    const struct dj_desc_reading*   _readings,
-    size_t                          _count,
-    uint8_t*                        _keep,
-    unsigned                        _rule
+    struct dj_desc*               _session,
+    const struct dj_desc_reading* _readings,
+    size_t                        _count,
+    uint8_t*                      _keep,
+    unsigned                      _rule
 )
 {
-    int64_t  measure[D_CFG_DESC_READINGS];
+    int64_t  measure[D_CFG_DESC_READINGS] = { 0 };
     size_t   best = _count;
-    size_t   i;
-    int      parts;
 
     if (_rule == D_DESC_TIE_MACHINE)
     {
-        d_internal_desc_tie_machine(_session, _readings, _count, _keep);
+        d_internal_desc_tie_machine(_session,
+                                    _readings,
+                                    _count,
+                                    _keep);
 
         return;
     }
 
-    parts = (_rule != D_DESC_TIE_SHALLOW) && (_rule != D_DESC_TIE_DEEP) &&
-            (_rule != D_DESC_TIE_KNOWN) && (_rule != D_DESC_TIE_FIRST);
+    int parts = (_rule != D_DESC_TIE_SHALLOW) &&
+                (_rule != D_DESC_TIE_DEEP) &&
+                (_rule != D_DESC_TIE_KNOWN) &&
+                (_rule != D_DESC_TIE_FIRST);
 
-    for (i = 0; i < _count; ++i)
+    for (size_t i = 0; i < _count; ++i)
     {
-        if ( _keep[i] && parts && (_readings[i].part_count == 0u) )
+        if ( _keep[i] &&
+             parts &&
+             (_readings[i].part_count == 0u) )
         {
             return;
         }
     }
 
-    for (i = 0; i < _count; ++i)
+    for (size_t i = 0; i < _count; ++i)
     {
         if (!_keep[i])
         {
@@ -825,23 +1017,27 @@ d_internal_desc_tie_rule(
                    : (_rule == D_DESC_TIE_KNOWN)
                          ? d_internal_desc_tie_new(_readings[i].meaning)
                    : (_rule == D_DESC_TIE_ORDER) ? 0
-                   : d_internal_desc_tie_parts(_session, &_readings[i],
+                   : d_internal_desc_tie_parts(_session,
+                                               &_readings[i],
                                                _rule);
 
-        if ( (best == _count) || (measure[i] < measure[best]) ||
+        if ( (best == _count) ||
+             (measure[i] < measure[best]) ||
              ( (_rule == D_DESC_TIE_ORDER) &&
-               (d_internal_desc_tie_order(_session, &_readings[i],
+               (d_internal_desc_tie_order(_session,
+                                          &_readings[i],
                                           &_readings[best]) < 0) ) )
         {
             best = i;
         }
     }
 
-    for (i = 0; i < _count; ++i)
+    for (size_t i = 0; i < _count; ++i)
     {
         if ( _keep[i] &&
              ( (_rule == D_DESC_TIE_ORDER)
-                   ? (d_internal_desc_tie_order(_session, &_readings[i],
+                   ? (d_internal_desc_tie_order(_session,
+                                                &_readings[i],
                                                 &_readings[best]) != 0)
                    : (measure[i] != measure[best]) ) )
         {
@@ -852,29 +1048,32 @@ d_internal_desc_tie_rule(
     return;
 }
 
-/*
-d_internal_desc_tie_group
-  Ranks readings of one cost - penalty and words left out (DS6 A): of those
-not ranked yet, the ones the chain keeps take the next rank, until all have
-one; refused ties rank all 0. Returns the rule that left one reading first,
-0 if none did.
-*/
+/**
+ * @brief Ranks readings of one cost - penalty and words left out (DS6 A): of
+ *        those not ranked yet, the ones the chain keeps take the next rank,
+ *        until all have one; refused ties rank all 0.
+ *
+ * @note The chain's rules are taken in order until one reading is left; those
+ *       left take the rank, and the rest go round again.
+ *
+ * @param[in,out] _session   the session: its ties.
+ * @param[in,out] _readings  the group's readings; each one's rank is set.
+ * @param[in]     _count     how many.
+ * @return the rule that left one reading first, 0 if none did.
+ */
 static unsigned
 d_internal_desc_tie_group(
-    struct dj_desc*           _session,
-    struct dj_desc_reading*   _readings,
-    size_t                    _count
+    struct dj_desc*         _session,
+    struct dj_desc_reading* _readings,
+    size_t                  _count
 )
 {
-    uint8_t   left[D_CFG_DESC_READINGS];
-    uint8_t   keep[D_CFG_DESC_READINGS];
+    uint8_t   left[D_CFG_DESC_READINGS] = { 0 };
+    uint8_t   keep[D_CFG_DESC_READINGS] = { 0 };
     size_t    remaining = _count;
-    size_t    kept;
-    size_t    i;
-    size_t    k;
+    size_t    i = 0u;
     unsigned  rank   = 0;
     unsigned  parted = 0;
-    unsigned  by;
 
     for (i = 0; i < _count; ++i)
     {
@@ -882,20 +1081,29 @@ d_internal_desc_tie_group(
         _readings[i].rank = 0u;
     }
 
-    if ( (_count < 2u) || (_session->ties.accept != D_DESC_TIES_RESOLVE) )
+    if ( (_count < 2u) ||
+         (_session->ties.accept != D_DESC_TIES_RESOLVE) )
     {
         return 0;
     }
 
     for (; remaining != 0u; ++rank)
     {
-        memcpy(keep, left, _count);
-        kept = remaining;
-        by   = 0;
+        memcpy(keep,
+               left,
+               _count);
+        size_t kept = remaining;
+        unsigned by = 0;
 
-        for (k = 0; (k < _session->ties.count) && (kept > 1u); ++k)
+        for (size_t k = 0;
+             (k < _session->ties.count) &&
+             (kept > 1u);
+             ++k)
         {
-            d_internal_desc_tie_rule(_session, _readings, _count, keep,
+            d_internal_desc_tie_rule(_session,
+                                     _readings,
+                                     _count,
+                                     keep,
                                      _session->ties.rules[k]);
 
             for (i = 0, kept = 0; i < _count; ++i)
@@ -922,34 +1130,40 @@ d_internal_desc_tie_group(
     return parted;
 }
 
+/*
+d_desc_rank_readings
+  The report's readings, in order of cost, are taken in groups of one cost, each
+ranked by d_internal_desc_tie_group and then sorted by rank, a stable insertion
+sort so that readings of one rank stay as read. The first group says whether the
+best readings tied, and which rule parted them.
+*/
 void
 d_desc_rank_readings(
-    struct dj_desc*           _session,
-    struct dj_desc_report*    _report
+    struct dj_desc*        _session,
+    struct dj_desc_report* _report
 )
 {
-    struct dj_desc_reading  moving;
-    unsigned                parted;
-    size_t                  lo;
-    size_t                  hi;
-    size_t                  i;
-    size_t                  j;
+    unsigned                parted = 0u;
+    size_t                  hi = 0u;
+    size_t                  j = 0u;
 
     _report->tied   = 0u;
     _report->parted = 0u;
 
-    for (lo = 0; lo < _report->count; lo = hi)
+    for (size_t lo = 0; lo < _report->count; lo = hi)
     {
         for (hi = lo + 1u;
              (hi < _report->count) &&
              ( (unsigned)_report->readings[hi].penalty +
                _report->readings[hi].left_out ==
                (unsigned)_report->readings[lo].penalty +
-               _report->readings[lo].left_out ); ++hi)
+               _report->readings[lo].left_out );
+             ++hi)
         {
         }
 
-        parted = d_internal_desc_tie_group(_session, &_report->readings[lo],
+        parted = d_internal_desc_tie_group(_session,
+                                           &_report->readings[lo],
                                            hi - lo);
 
         if (lo == 0u)
@@ -959,12 +1173,14 @@ d_desc_rank_readings(
         }
 
         // by rank, readings of one rank as read
-        for (i = lo + 1u; i < hi; ++i)
+        for (size_t i = lo + 1u; i < hi; ++i)
         {
-            moving = _report->readings[i];
+            struct dj_desc_reading moving = _report->readings[i];
 
-            for (j = i; (j > lo) &&
-                        (_report->readings[j - 1u].rank > moving.rank); --j)
+            for (j = i;
+                 (j > lo) &&
+                 (_report->readings[j - 1u].rank > moving.rank);
+                 --j)
             {
                 _report->readings[j] = _report->readings[j - 1u];
             }

@@ -17,7 +17,7 @@
 * path:      /src/djinterp/c/desc/desc_lr.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.06
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 #include "./desc_internal.h"                               // the engine
 #include "../../../../inc/djinterp/c/desc/desc_lr.h"       // its API
@@ -47,103 +47,142 @@
     #define D_INTERNAL_DESC_LR_HEAP 0
 #endif
 
-// a piece's handle: this bit, and its number among the pieces
+// D_INTERNAL_DESC_LR_PIECE
+//   constant: a piece's handle: this bit, and its number among the pieces.
 #define D_INTERNAL_DESC_LR_PIECE    0x40000000u
-// "no terminal of ours", in by_table
+
+// D_INTERNAL_DESC_LR_NONE
+//   constant: "no terminal of ours", in by_table; no second maker, in a
+// declaration.
 #define D_INTERNAL_DESC_LR_NONE     0xFFFFFFFFu
-// the most pieces in one run, alternatives in one rule, and handles one
-// expect name stands for (constructions may share a name)
+
+// D_INTERNAL_DESC_LR_PARTS
+//   constant: the most pieces in one run, and alternatives in one rule.
 #define D_INTERNAL_DESC_LR_PARTS    128u
+
+// D_INTERNAL_DESC_LR_HANDLES
+//   constant: the most handles one expect name stands for (constructions may
+// share a name).
 #define D_INTERNAL_DESC_LR_HANDLES  16u
-// room for a piece's name, and the ".tail" of a list's helper
+
+// D_INTERNAL_DESC_LR_NAME
+//   constant: room for a piece's name, and the ".tail" of a list's helper.
 #define D_INTERNAL_DESC_LR_NAME     ((size_t)D_CFG_DESC_LINE + 16u)
 
-// a piece the build made a rule of
+// dj_internal_desc_lr_piece
+//   struct: a piece the build made a rule of.
 struct dj_internal_desc_lr_piece
 {
     const char*   name;   // its rule's name (d_desc_piece_name)
     size_t        elem;   // the element it was first made from
 };
 
-// a terminal, by its id in the grammar: its name, and the element it was
-// first made from (the article's, if any was the article)
+// dj_internal_desc_lr_terminal
+//   struct: a terminal, by its id in the grammar.
 struct dj_internal_desc_lr_terminal
 {
-    const char*           name;
-    struct dj_desc_elem   elem;
+    const char*           name;  // its name
+    struct dj_desc_elem   elem;  // the element it was first made from (the
+                                 // article's, if any was the article)
 };
 
-// a declaration's expect line, by its number among the grammar's, and its
-// word's place among that line's words
+// dj_internal_desc_lr_said
+//   struct: a declaration's expect line and word.
 struct dj_internal_desc_lr_said
 {
-    uint32_t   expect;
-    uint32_t   word;
+    uint32_t   expect;  // its line, by its number among the grammar's
+    uint32_t   word;    // its word's place among that line's words
 };
 
+// dj_desc_lr
+//   struct: a build: the grammar as parsegen's, its tables and findings,
+// and what it took to make them.
 struct dj_desc_lr
 {
-    struct dj_desc*                         session;
-    unsigned                                flags;
-    int                                     status;
-    int                                     made;      // what to release
-    struct dj_parsegen_grammar              grammar;
-    struct dj_parsegen_grammar              lowered;
-    struct dj_parse_diag_sink               sink;
+    struct dj_desc*                         session;   // the grammar's
+    unsigned                                flags;     // D_DESC_LR_*
+    int                                     status;    // the build's
+    int                                     made;      // what to release,
+                                                       // D_INTERNAL_DESC_LR_
+                                                       // MADE_*
+    struct dj_parsegen_grammar              grammar;   // as desc wrote it
+    struct dj_parsegen_grammar              lowered;   // in BNF
+    struct dj_parse_diag_sink               sink;      // what parsegen said
     struct dj_arena                         arena;     // tables, names,
                                                        // examples
-    const struct dj_parsegen_tables*        tables;
-    uint8_t*                                live;      // each construction
+    const struct dj_parsegen_tables*        tables;    // the LR tables
+    uint8_t*                                live;      // each construction:
+                                                       // 1 when a reading
+                                                       // can use it
     size_t                                  read;      // how many are live
-    struct dj_internal_desc_lr_piece*       pieces;
+    struct dj_internal_desc_lr_piece*       pieces;    // the pieces made
     size_t                                  piece_count;
     size_t                                  piece_capacity;
-    struct dj_internal_desc_lr_terminal*    terminals;
+    struct dj_internal_desc_lr_terminal*    terminals; // by grammar id
     size_t                                  terminal_count;
     size_t                                  terminal_capacity;
     uint32_t*                               by_table;  // a table terminal's
+                                                       // place in terminals
     struct dj_internal_desc_lr_said*        said;      // by declaration
     size_t                                  said_count;
     size_t                                  said_capacity;
-    uint8_t*                                answered;  // each expect word
-    uint8_t*                                found;     // ... found wanting
-    struct dj_desc_lr_finding*              findings;
+    uint8_t*                                answered;  // each expect word: 1
+                                                       // when declared
+    uint8_t*                                found;     // each expect line: 1
+                                                       // when found wanting
+    struct dj_desc_lr_finding*              findings;  // what it found
     size_t                                  finding_count;
     size_t                                  finding_capacity;
     int32_t*                                alts;      // a category's
-    char                                    why[256];
+                                                       // productions
+    char                                    why[256];  // why it was refused
     char                                    word[128]; // the example hook's
 };
 
+// D_INTERNAL_DESC_LR_MADE_GRAMMAR
+//   constant: a `made` bit: the grammar is to be released.
 #define D_INTERNAL_DESC_LR_MADE_GRAMMAR   0x01
+
+// D_INTERNAL_DESC_LR_MADE_LOWERED
+//   constant: a `made` bit: the lowered grammar is.
 #define D_INTERNAL_DESC_LR_MADE_LOWERED   0x02
+
+// D_INTERNAL_DESC_LR_MADE_SINK
+//   constant: a `made` bit: the sink is.
 #define D_INTERNAL_DESC_LR_MADE_SINK      0x04
+
+// D_INTERNAL_DESC_LR_MADE_ARENA
+//   constant: a `made` bit: the arena is.
 #define D_INTERNAL_DESC_LR_MADE_ARENA     0x08
 
-/*
-d_internal_desc_lr_grow
-  An array with room for one more after _count, grown when it has none:
-the array (moved, perhaps), or NULL with the old one kept when it cannot
-grow.
-*/
+/**
+ * @brief An array with room for one more after _count, grown when it has none,
+ *        to twice its capacity (32 at least).
+ *
+ * @param[in]     _array     the array, or `NULL` for none yet.
+ * @param[in,out] _capacity  its capacity in items; set when it grows.
+ * @param[in]     _count     the items it holds.
+ * @param[in]     _size      an item's size in bytes.
+ * @return the array (moved, perhaps), or `NULL` with the old one kept when it
+ *         cannot grow.
+ */
 static void*
 d_internal_desc_lr_grow(
-    void*     _array,
-    size_t*   _capacity,
-    size_t    _count,
-    size_t    _size
+    void*   _array,
+    size_t* _capacity,
+    size_t  _count,
+    size_t  _size
 )
 {
-    void*    grown;
-    size_t   capacity;
-
-    if ( (_array != NULL) && (_count < *_capacity) )
+    if ( (_array != NULL) &&
+         (_count < *_capacity) )
     {
         return _array;
     }
 
-    capacity = (*_capacity < 16u) ? 32u : *_capacity * 2u;
-    grown    = realloc(_array, capacity * _size);
+    const size_t capacity = (*_capacity < 16u) ? 32u : *_capacity * 2u;
+    void* grown = realloc(_array,
+                          capacity * _size);
 
     if (grown != NULL)
     {
@@ -153,27 +192,46 @@ d_internal_desc_lr_grow(
     return grown;
 }
 
-// a string kept as long as the build; NULL with no memory
+/**
+ * @brief A string kept as long as the build, in its arena.
+ *
+ * @param[in,out] _lr    the build.
+ * @param[in]     _text  the string.
+ * @return the copy, or `NULL` with no memory.
+ */
 static const char*
 d_internal_desc_lr_keep(
-    struct dj_desc_lr*   _lr,
-    const char*          _text
+    struct dj_desc_lr* _lr,
+    const char*        _text
 )
 {
-    return d_arena_duplicate_string(&_lr->arena, _text);
+    return d_arena_duplicate_string(&_lr->arena,
+                                    _text);
 }
 
-// refuses the build with why, unless a reason is there already
+/**
+ * @brief Refuses the build with why, unless a reason is there already.
+ *
+ * @param[in,out] _lr    the build: its why.
+ * @param[in]     _what  what is wrong.
+ * @param[in]     _name  what it is wrong with; 120 bytes of it at most are
+ *                       kept.
+ * @return D_PARSEGEN_NO_NODE, so a node's maker can answer with it.
+ */
 static int32_t
 d_internal_desc_lr_refuse(
-    struct dj_desc_lr*   _lr,
-    const char*          _what,
-    const char*          _name
+    struct dj_desc_lr* _lr,
+    const char*        _what,
+    const char*        _name
 )
 {
     if (_lr->why[0] == '\0')
     {
-        snprintf(_lr->why, sizeof(_lr->why), "%s: %.120s", _what, _name);
+        snprintf(_lr->why,
+                 sizeof(_lr->why),
+                 "%s: %.120s",
+                 _what,
+                 _name);
     }
 
     return D_PARSEGEN_NO_NODE;
@@ -184,25 +242,27 @@ d_internal_desc_lr_refuse(
 // 2.  WHAT A READING CAN USE
 //==============================================================================
 
-/*
-d_internal_desc_lr_needs
-  Whether a reading can use every category a construction's pattern needs:
-each slot and list of a category, but a {many X}'s, which may read none.
-No [ ] holds a slot, so every one of them is needed.
-*/
+/**
+ * @brief Whether a reading can use every category a construction's pattern
+ *        needs: each slot and list of a category, but a {many X}'s, which may
+ *        read none. No [ ] holds a slot, so every one of them is needed.
+ *
+ * @param[in] _g       the grammar.
+ * @param[in] _x       the construction.
+ * @param[in] _usable  each category: 1 when a reading can use one of its
+ *                     constructions.
+ * @return 1 when it can, else 0.
+ */
 static int
 d_internal_desc_lr_needs(
-    const struct dj_desc_grammar*        _g,
-    const struct dj_desc_construction*   _x,
-    const uint8_t*                       _usable
+    const struct dj_desc_grammar*      _g,
+    const struct dj_desc_construction* _x,
+    const uint8_t*                     _usable
 )
 {
-    const struct dj_desc_elem*   e;
-    size_t                       i;
-
-    for (i = _x->lo; i < _x->hi; ++i)
+    for (size_t i = _x->lo; i < _x->hi; ++i)
     {
-        e = &_g->elems[i];
+        const struct dj_desc_elem* e = &_g->elems[i];
 
         if ( ( (e->type == D_DESC_ELEM_SLOT) ||
                (e->type == D_DESC_ELEM_LIST) ) &&
@@ -216,34 +276,40 @@ d_internal_desc_lr_needs(
     return 1;
 }
 
-/*
-d_internal_desc_lr_live
-  Which constructions a reading can use: each one read (not say) whose
-needed categories have a construction a reading can use, until no more do.
-*/
+/**
+ * @brief Which constructions a reading can use: each one read (not say) whose
+ *        needed categories have a construction a reading can use, until no more
+ *        do.
+ *
+ * @param[in,out] _lr  the build: its live marks and their count are set.
+ */
 static void
 d_internal_desc_lr_live(
     struct dj_desc_lr* _lr
 )
 {
     const struct dj_desc_grammar*   g = &_lr->session->grammar;
-    uint8_t                         usable[D_DESC_CATEGORIES_MOST];
+    uint8_t                         usable[D_DESC_CATEGORIES_MOST] = { 0 };
     int                             more = 1;
-    size_t                          k;
 
-    memset(usable, 0, sizeof(usable));
-    memset(_lr->live, 0, g->count + 1u);
+    memset(usable,
+           0,
+           sizeof(usable));
+    memset(_lr->live,
+           0,
+           g->count + 1u);
     _lr->read = 0;
 
     while (more)
     {
         more = 0;
 
-        for (k = 0; k < g->count; ++k)
+        for (size_t k = 0; k < g->count; ++k)
         {
             if ( _lr->live[k] ||
                  (g->constructions[k].use == D_DESC_USE_SAY) ||
-                 !d_internal_desc_lr_needs(g, &g->constructions[k],
+                 !d_internal_desc_lr_needs(g,
+                                           &g->constructions[k],
                                            usable) )
             {
                 continue;
@@ -251,7 +317,8 @@ d_internal_desc_lr_live(
 
             _lr->live[k] = 1;
             ++_lr->read;
-            more = more || !usable[g->constructions[k].category];
+            more = more ||
+                   !usable[g->constructions[k].category];
             usable[g->constructions[k].category] = 1;
         }
     }
@@ -259,19 +326,25 @@ d_internal_desc_lr_live(
     return;
 }
 
-// whether a category has a construction a reading can use
+/**
+ * @brief Whether a category has a construction a reading can use.
+ *
+ * @param[in] _lr        the build, its live marks set.
+ * @param[in] _category  the category.
+ * @return 1 when it has, else 0.
+ */
 static int
 d_internal_desc_lr_usable(
-    const struct dj_desc_lr*   _lr,
-    unsigned                   _category
+    const struct dj_desc_lr* _lr,
+    unsigned                 _category
 )
 {
     const struct dj_desc_grammar*   g = &_lr->session->grammar;
-    size_t                          k;
 
-    for (k = 0; k < g->count; ++k)
+    for (size_t k = 0; k < g->count; ++k)
     {
-        if ( _lr->live[k] && (g->constructions[k].category == _category) )
+        if ( _lr->live[k] &&
+             (g->constructions[k].category == _category) )
         {
             return 1;
         }
@@ -285,59 +358,78 @@ d_internal_desc_lr_usable(
 // 3.  TERMINALS AND PIECES
 //==============================================================================
 
-/*
-d_internal_desc_lr_token
-  The terminal an element is - a word, a mark, the article, a word slot, a
-lemma - as a new token node, named as d_desc_terminal_name names it. The
-first element of each name is kept, or the article's: "a" takes "an" too.
-*/
+/**
+ * @brief The terminal an element is - a word, a mark, the article, a word slot,
+ *        a lemma - as a new token node, named as d_desc_terminal_name names it.
+ *        The first element of each name is kept, or the article's: "a" takes
+ *        "an" too.
+ *
+ * @param[in,out] _lr  the build: its grammar and terminals.
+ * @param[in]     _e   the element.
+ * @return the node, or D_PARSEGEN_NO_NODE with why.
+ */
 static int32_t
 d_internal_desc_lr_token(
-    struct dj_desc_lr*           _lr,
-    const struct dj_desc_elem*   _e
+    struct dj_desc_lr*         _lr,
+    const struct dj_desc_elem* _e
 )
 {
-    struct dj_internal_desc_lr_terminal*   grown;
-    const struct dj_parsegen_node*         made;
-    char                                   name[256];
-    size_t                                 n;
-    size_t                                 id;
-    int32_t                                node;
+    struct dj_internal_desc_lr_terminal*   grown = NULL;
+    char                                   name[256] = { 0 };
+    size_t                                 id = 0u;
 
-    n = d_desc_terminal_name(_lr->session, _e, name, sizeof(name));
+    const size_t n = d_desc_terminal_name(_lr->session,
+                                          _e,
+                                          name,
+                                          sizeof(name));
 
-    if ( (n == 0u) || (n >= sizeof(name)) )
+    if ( (n == 0u) ||
+         (n >= sizeof(name)) )
     {
-        return d_internal_desc_lr_refuse(_lr, "no terminal's name", name);
+        return d_internal_desc_lr_refuse(_lr,
+                                         "no terminal's name",
+                                         name);
     }
 
-    node = d_parsegen_token_named(&_lr->grammar, name);
-    made = d_parsegen_node_at(&_lr->grammar, node);
+    const int32_t node = d_parsegen_token_named(&_lr->grammar,
+                                                name);
+    const struct dj_parsegen_node* made = d_parsegen_node_at(&_lr->grammar,
+                                                             node);
 
-    if ( (made == NULL) || (made->a < 0) )
+    if ( (made == NULL) ||
+         (made->a < 0) )
     {
-        return d_internal_desc_lr_refuse(_lr, "a terminal refused", name);
+        return d_internal_desc_lr_refuse(_lr,
+                                         "a terminal refused",
+                                         name);
     }
 
     for (id = (size_t)made->a; _lr->terminal_count <= id;
          ++_lr->terminal_count)
     {
         grown = (struct dj_internal_desc_lr_terminal*)d_internal_desc_lr_grow(
-                    _lr->terminals, &_lr->terminal_capacity,
-                    _lr->terminal_count, sizeof(*grown));
+            _lr->terminals,
+            &_lr->terminal_capacity,
+            _lr->terminal_count,
+            sizeof(*grown));
 
         if (grown == NULL)
         {
-            return d_internal_desc_lr_refuse(_lr, "no memory", name);
+            return d_internal_desc_lr_refuse(_lr,
+                                             "no memory",
+                                             name);
         }
 
         _lr->terminals = grown;
-        memset(&grown[_lr->terminal_count], 0, sizeof(*grown));
+        memset(&grown[_lr->terminal_count],
+               0,
+               sizeof(*grown));
     }
 
     if (_lr->terminals[id].name == NULL)
     {
-        _lr->terminals[id].name = d_internal_desc_lr_keep(_lr, name);
+        _lr->terminals[id].name = d_internal_desc_lr_keep(_lr,
+                                                          name);
         _lr->terminals[id].elem = *_e;
     }
     else if (_e->type == D_DESC_ELEM_ART)
@@ -346,22 +438,42 @@ d_internal_desc_lr_token(
     }
 
     return (_lr->terminals[id].name != NULL)
-               ? node : d_internal_desc_lr_refuse(_lr, "no memory", name);
+               ? node : d_internal_desc_lr_refuse(_lr,
+                                                  "no memory",
+                                                  name);
 }
 
-static int32_t d_internal_desc_lr_piece(struct dj_desc_lr*   _lr,
-                                        size_t               _index);
+/**
+ * @brief The rule a piece is, made the first time its name is met, as a new
+ *        reference to it.
+ *
+ * @note A piece's productions take its handle, D_INTERNAL_DESC_LR_PIECE and its
+ *       number among the pieces.
+ *
+ * @param[in,out] _lr     the build.
+ * @param[in]     _index  the piece's first element in the grammar.
+ * @return the reference, or D_PARSEGEN_NO_NODE with why.
+ */
+static int32_t
+d_internal_desc_lr_piece(
+    struct dj_desc_lr* _lr,
+    size_t             _index
+);
 
-/*
-d_internal_desc_lr_atom
-  One piece of a pattern as a new node: a terminal; a category, by its rule's
-name; any other piece, by the rule it is.
-*/
+/**
+ * @brief One piece of a pattern as a new node: a terminal; a category, by its
+ *        rule's name; any other piece, by the rule it is.
+ *
+ * @param[in,out] _lr     the build.
+ * @param[in]     _e      the piece's element.
+ * @param[in]     _index  its place in the grammar, for a piece of its own.
+ * @return the node, or D_PARSEGEN_NO_NODE with why.
+ */
 static int32_t
 d_internal_desc_lr_atom(
-    struct dj_desc_lr*           _lr,
-    const struct dj_desc_elem*   _e,
-    size_t                       _index
+    struct dj_desc_lr*         _lr,
+    const struct dj_desc_elem* _e,
+    size_t                     _index
 )
 {
     const struct dj_desc_grammar*   g = &_lr->session->grammar;
@@ -377,23 +489,33 @@ d_internal_desc_lr_atom(
                                           g->categories[_e->take & 0xFFu]));
             }
 
-            return d_internal_desc_lr_token(_lr, _e);
+            return d_internal_desc_lr_token(_lr,
+                                            _e);
 
         case D_DESC_ELEM_LIT:
         case D_DESC_ELEM_ART:
         case D_DESC_ELEM_LEMMA:
-            return d_internal_desc_lr_token(_lr, _e);
+            return d_internal_desc_lr_token(_lr,
+                                            _e);
 
         default:
-            return d_internal_desc_lr_piece(_lr, _index);
+            return d_internal_desc_lr_piece(_lr,
+                                            _index);
     }
 }
 
-// what a {many X} or a list takes, as a slot of its own
+/**
+ * @brief What a {many X} or a list takes, as a slot of its own, agreeing with
+ *        nothing.
+ *
+ * @param[in,out] _lr  the build.
+ * @param[in]     _e   the {many X} or the list.
+ * @return the node, or D_PARSEGEN_NO_NODE with why.
+ */
 static int32_t
 d_internal_desc_lr_item(
-    struct dj_desc_lr*           _lr,
-    const struct dj_desc_elem*   _e
+    struct dj_desc_lr*         _lr,
+    const struct dj_desc_elem* _e
 )
 {
     struct dj_desc_elem   item = *_e;
@@ -401,43 +523,56 @@ d_internal_desc_lr_item(
     item.type  = D_DESC_ELEM_SLOT;
     item.agree = 0;
 
-    return d_internal_desc_lr_atom(_lr, &item, 0u);
+    return d_internal_desc_lr_atom(_lr,
+                                   &item,
+                                   0u);
 }
 
-// a word an element holds, a list's conjunction or separator or an
-// agreement's form, as a terminal
+/**
+ * @brief A word an element holds - a list's conjunction or separator, an
+ *        agreement's form - as a terminal.
+ *
+ * @param[in,out] _lr      the build.
+ * @param[in]     _symbol  the word.
+ * @return the node, or D_PARSEGEN_NO_NODE with why.
+ */
 static int32_t
 d_internal_desc_lr_word(
-    struct dj_desc_lr*   _lr,
-    uint32_t             _symbol
+    struct dj_desc_lr* _lr,
+    uint32_t           _symbol
 )
 {
-    struct dj_desc_elem   lit;
+    struct dj_desc_elem   lit = { 0 };
 
-    memset(&lit, 0, sizeof(lit));
+    memset(&lit,
+           0,
+           sizeof(lit));
     lit.type   = D_DESC_ELEM_LIT;
     lit.symbol = _symbol;
 
-    return d_internal_desc_lr_token(_lr, &lit);
+    return d_internal_desc_lr_token(_lr,
+                                    &lit);
 }
 
-/*
-d_internal_desc_lr_sequence
-  Nodes in order as one sequence, with a handle: one production. NO_NODE when
-any of them is.
-*/
+/**
+ * @brief Nodes in order as one sequence, with a handle: one production; none of
+ *        them for the empty one.
+ *
+ * @param[in,out] _lr      the build.
+ * @param[in]     _parts   the nodes.
+ * @param[in]     _count   how many.
+ * @param[in]     _handle  the production's handle.
+ * @return the production, or D_PARSEGEN_NO_NODE when any of the nodes is.
+ */
 static int32_t
 d_internal_desc_lr_sequence(
-    struct dj_desc_lr*   _lr,
-    const int32_t*       _parts,
-    uint32_t             _count,
-    uint32_t             _handle
+    struct dj_desc_lr* _lr,
+    const int32_t*     _parts,
+    uint32_t           _count,
+    uint32_t           _handle
 )
 {
-    uint32_t   i;
-    int32_t    node;
-
-    for (i = 0; i < _count; ++i)
+    for (uint32_t i = 0; i < _count; ++i)
     {
         if (_parts[i] == D_PARSEGEN_NO_NODE)
         {
@@ -445,64 +580,86 @@ d_internal_desc_lr_sequence(
         }
     }
 
-    node = (_count == 0u) ? d_parsegen_empty(&_lr->grammar)
-                          : d_parsegen_sequence(&_lr->grammar, _parts,
-                                                _count);
+    const int32_t node = (_count == 0u) ? d_parsegen_empty(&_lr->grammar)
+                                        : d_parsegen_sequence(&_lr->grammar,
+                                                              _parts,
+                                                              _count);
 
     return (node == D_PARSEGEN_NO_NODE)
                ? D_PARSEGEN_NO_NODE
-               : d_parsegen_handle(&_lr->grammar, node, _handle);
+               : d_parsegen_handle(&_lr->grammar,
+                                   node,
+                                   _handle);
 }
 
-/*
-d_internal_desc_lr_run
-  Elements _lo to _hi as one production with a handle: each piece's node in
-turn, none for an empty run.
-*/
+/**
+ * @brief Elements _lo to _hi as one production with a handle: each piece's node
+ *        in turn, none for an empty run.
+ *
+ * @param[in,out] _lr      the build.
+ * @param[in]     _lo      the first element.
+ * @param[in]     _hi      one past the last.
+ * @param[in]     _handle  the production's handle.
+ * @return the production, or D_PARSEGEN_NO_NODE with why: more than
+ *         D_INTERNAL_DESC_LR_PARTS pieces among them.
+ */
 static int32_t
 d_internal_desc_lr_run(
-    struct dj_desc_lr*   _lr,
-    size_t               _lo,
-    size_t               _hi,
-    uint32_t             _handle
+    struct dj_desc_lr* _lr,
+    size_t             _lo,
+    size_t             _hi,
+    uint32_t           _handle
 )
 {
     const struct dj_desc_grammar*   g = &_lr->session->grammar;
-    int32_t                         parts[D_INTERNAL_DESC_LR_PARTS];
+    int32_t                         parts[D_INTERNAL_DESC_LR_PARTS] = { 0 };
     uint32_t                        count = 0;
-    size_t                          i;
 
-    for (i = _lo; i < _hi; i = d_desc_piece_end(g, i))
+    for (size_t i = _lo;
+         i < _hi;
+         i = d_desc_piece_end(g,
+                              i))
     {
         if (count == D_INTERNAL_DESC_LR_PARTS)
         {
-            return d_internal_desc_lr_refuse(_lr, "a pattern of too many "
-                                             "pieces", "");
+            return d_internal_desc_lr_refuse(_lr,
+                                             "a pattern of too many "
+                                             "pieces",
+                                             "");
         }
 
-        parts[count++] = d_internal_desc_lr_atom(_lr, &g->elems[i], i);
+        parts[count++] = d_internal_desc_lr_atom(_lr,
+                                                 &g->elems[i],
+                                                 i);
     }
 
-    return d_internal_desc_lr_sequence(_lr, parts, count, _handle);
+    return d_internal_desc_lr_sequence(_lr,
+                                       parts,
+                                       count,
+                                       _handle);
 }
 
-/*
-d_internal_desc_lr_rule
-  A rule of alternatives; NO_NODE, and no rule, when any of them is NO_NODE.
-*/
+/**
+ * @brief A rule of alternatives, added to the grammar.
+ *
+ * @param[in,out] _lr     the build.
+ * @param[in]     _name   the rule's name.
+ * @param[in]     _alts   its alternatives.
+ * @param[in]     _count  how many.
+ * @param[in]     _flags  parsegen's rule flags.
+ * @return 0, or -1 and no rule when any alternative is D_PARSEGEN_NO_NODE, or
+ *         with why when parsegen refuses it.
+ */
 static int
 d_internal_desc_lr_rule(
-    struct dj_desc_lr*   _lr,
-    const char*          _name,
-    const int32_t*       _alts,
-    uint32_t             _count,
-    uint16_t             _flags
+    struct dj_desc_lr* _lr,
+    const char*        _name,
+    const int32_t*     _alts,
+    uint32_t           _count,
+    uint16_t           _flags
 )
 {
-    uint32_t   i;
-    int32_t    body;
-
-    for (i = 0; i < _count; ++i)
+    for (uint32_t i = 0; i < _count; ++i)
     {
         if (_alts[i] == D_PARSEGEN_NO_NODE)
         {
@@ -510,12 +667,19 @@ d_internal_desc_lr_rule(
         }
     }
 
-    body = d_parsegen_unordered(&_lr->grammar, _alts, _count);
+    const int32_t body = d_parsegen_unordered(&_lr->grammar,
+                                              _alts,
+                                              _count);
 
     if ( (body == D_PARSEGEN_NO_NODE) ||
-         (d_parsegen_rule_add(&_lr->grammar, _name, body, _flags) != 0) )
+         (d_parsegen_rule_add(&_lr->grammar,
+                              _name,
+                              body,
+                              _flags) != 0) )
     {
-        d_internal_desc_lr_refuse(_lr, "a rule refused", _name);
+        d_internal_desc_lr_refuse(_lr,
+                                  "a rule refused",
+                                  _name);
 
         return -1;
     }
@@ -523,104 +687,245 @@ d_internal_desc_lr_rule(
     return 0;
 }
 
-/*
-d_internal_desc_lr_list
-  A list's productions. {join X w}: X w X, or the join, w and X - left
-recursive, since w is read before anything is reduced. {list X w}: X and
-its tail, and X alone for list1; the tail, {list X w}.tail: w and X, the
-separator, w and X, or the separator, X and the tail - right recursive, so
-that lists over one X with another w need not part before w comes, which
-one word of lookahead could not do.
-*/
+/**
+ * @brief A list's tail rule, {list X w}.tail: w and X; the separator, w and
+ *        X; or the separator, X and the tail - right recursive, so that lists
+ *        over one X with another w need not part before w comes.
+ *
+ * @param[in,out] _lr      the build.
+ * @param[in]     _e       the list.
+ * @param[in]     _tail    the tail rule's name.
+ * @param[in]     _handle  its productions' handle.
+ * @return 0, or -1 with why.
+ */
 static int
-d_internal_desc_lr_list(
-    struct dj_desc_lr*           _lr,
-    const struct dj_desc_elem*   _e,
-    const char*                  _name,
-    uint32_t                     _handle
+d_internal_desc_lr_tail(
+    struct dj_desc_lr*         _lr,
+    const struct dj_desc_elem* _e,
+    const char*                _tail,
+    uint32_t                   _handle
 )
 {
-    char       tail[D_INTERNAL_DESC_LR_NAME];
-    int32_t    alts[3];
-    int32_t    p[3];
+    int32_t   alts[3] = { 0 };
+    int32_t   p[3] = { 0 };
+
+    p[0]    = d_internal_desc_lr_word(_lr,
+                                      _e->symbol);
+    p[1]    = d_internal_desc_lr_item(_lr,
+                                      _e);
+    alts[0] = d_internal_desc_lr_sequence(_lr,
+                                          p,
+                                          2u,
+                                          _handle);
+    p[0]    = d_internal_desc_lr_word(_lr,
+                                      _e->separator);
+    p[1]    = d_internal_desc_lr_word(_lr,
+                                      _e->symbol);
+    p[2]    = d_internal_desc_lr_item(_lr,
+                                      _e);
+    alts[1] = d_internal_desc_lr_sequence(_lr,
+                                          p,
+                                          3u,
+                                          _handle);
+    p[0]    = d_internal_desc_lr_word(_lr,
+                                      _e->separator);
+    p[1]    = d_internal_desc_lr_item(_lr,
+                                      _e);
+    p[2]    = d_parsegen_ref(&_lr->grammar,
+                             _tail);
+    alts[2] = d_internal_desc_lr_sequence(_lr,
+                                          p,
+                                          3u,
+                                          _handle);
+
+    return d_internal_desc_lr_rule(_lr,
+                                   _tail,
+                                   alts,
+                                   3u,
+                                   D_PARSEGEN_RULE_GENERATED);
+}
+
+/**
+ * @brief A list's productions. {join X w}: X w X, or the join, w and X - left
+ *        recursive, since w is read before anything is reduced. {list X w}: X
+ *        and its tail (d_internal_desc_lr_tail), and X alone for list1.
+ *
+ * @param[in,out] _lr      the build.
+ * @param[in]     _e       the list.
+ * @param[in]     _name    its rule's name.
+ * @param[in]     _handle  its productions' handle.
+ * @return 0, or -1 with why.
+ */
+static int
+d_internal_desc_lr_list(
+    struct dj_desc_lr*         _lr,
+    const struct dj_desc_elem* _e,
+    const char*                _name,
+    uint32_t                   _handle
+)
+{
+    char       tail[D_INTERNAL_DESC_LR_NAME] = { 0 };
+    int32_t    alts[3] = { 0 };
+    int32_t    p[3] = { 0 };
     uint32_t   count = 0;
     size_t     n     = strlen(_name);
 
     if (n + sizeof(".tail") > sizeof(tail))
     {
-        d_internal_desc_lr_refuse(_lr, "a piece's name too long", _name);
+        d_internal_desc_lr_refuse(_lr,
+                                  "a piece's name too long",
+                                  _name);
 
         return -1;
     }
 
-    memcpy(tail, _name, n);
-    memcpy(tail + n, ".tail", sizeof(".tail"));
+    memcpy(tail,
+           _name,
+           n);
+    memcpy(tail + n,
+           ".tail",
+           sizeof(".tail"));
 
     if (_e->symbol == _e->separator)
     {
-        p[0]          = d_internal_desc_lr_item(_lr, _e);
-        p[1]          = d_internal_desc_lr_word(_lr, _e->symbol);
-        p[2]          = d_internal_desc_lr_item(_lr, _e);
-        alts[count++] = d_internal_desc_lr_sequence(_lr, p, 3u, _handle);
-        p[0]          = d_parsegen_ref(&_lr->grammar, _name);
-        p[1]          = d_internal_desc_lr_word(_lr, _e->symbol);
-        p[2]          = d_internal_desc_lr_item(_lr, _e);
-        alts[count++] = d_internal_desc_lr_sequence(_lr, p, 3u, _handle);
+        p[0]          = d_internal_desc_lr_item(_lr,
+                                                _e);
+        p[1]          = d_internal_desc_lr_word(_lr,
+                                                _e->symbol);
+        p[2]          = d_internal_desc_lr_item(_lr,
+                                                _e);
+        alts[count++] = d_internal_desc_lr_sequence(_lr,
+                                                    p,
+                                                    3u,
+                                                    _handle);
+        p[0]          = d_parsegen_ref(&_lr->grammar,
+                                       _name);
+        p[1]          = d_internal_desc_lr_word(_lr,
+                                                _e->symbol);
+        p[2]          = d_internal_desc_lr_item(_lr,
+                                                _e);
+        alts[count++] = d_internal_desc_lr_sequence(_lr,
+                                                    p,
+                                                    3u,
+                                                    _handle);
     }
     else
     {
-        p[0]    = d_internal_desc_lr_word(_lr, _e->symbol);
-        p[1]    = d_internal_desc_lr_item(_lr, _e);
-        alts[0] = d_internal_desc_lr_sequence(_lr, p, 2u, _handle);
-        p[0]    = d_internal_desc_lr_word(_lr, _e->separator);
-        p[1]    = d_internal_desc_lr_word(_lr, _e->symbol);
-        p[2]    = d_internal_desc_lr_item(_lr, _e);
-        alts[1] = d_internal_desc_lr_sequence(_lr, p, 3u, _handle);
-        p[0]    = d_internal_desc_lr_word(_lr, _e->separator);
-        p[1]    = d_internal_desc_lr_item(_lr, _e);
-        p[2]    = d_parsegen_ref(&_lr->grammar, tail);
-        alts[2] = d_internal_desc_lr_sequence(_lr, p, 3u, _handle);
-
-        if (d_internal_desc_lr_rule(_lr, tail, alts, 3u,
-                                    D_PARSEGEN_RULE_GENERATED) != 0)
+        if (d_internal_desc_lr_tail(_lr,
+                                    _e,
+                                    tail,
+                                    _handle) != 0)
         {
             return -1;
         }
 
-        p[0]          = d_internal_desc_lr_item(_lr, _e);
-        p[1]          = d_parsegen_ref(&_lr->grammar, tail);
-        alts[count++] = d_internal_desc_lr_sequence(_lr, p, 2u, _handle);
+        p[0]          = d_internal_desc_lr_item(_lr,
+                                                _e);
+        p[1]          = d_parsegen_ref(&_lr->grammar,
+                                       tail);
+        alts[count++] = d_internal_desc_lr_sequence(_lr,
+                                                    p,
+                                                    2u,
+                                                    _handle);
     }
 
     if (_e->mode & D_DESC_MODE_ONE)
     {
-        p[0]          = d_internal_desc_lr_item(_lr, _e);
-        alts[count++] = d_internal_desc_lr_sequence(_lr, p, 1u, _handle);
+        p[0]          = d_internal_desc_lr_item(_lr,
+                                                _e);
+        alts[count++] = d_internal_desc_lr_sequence(_lr,
+                                                    p,
+                                                    1u,
+                                                    _handle);
     }
 
-    return d_internal_desc_lr_rule(_lr, _name, alts, count, 0u);
+    return d_internal_desc_lr_rule(_lr,
+                                   _name,
+                                   alts,
+                                   count,
+                                   0u);
 }
 
-/*
-d_internal_desc_lr_body
-  A piece's rule: [x] none, or x; {a|b c} each run of words; {is|are@1} each
-form; {many X} none, or the many and X; a list (d_internal_desc_lr_list).
-*/
+/**
+ * @brief A choice's rule, {a|b c}: each run of words, the alternatives split
+ *        at the empty words between them.
+ *
+ * @param[in,out] _lr      the build.
+ * @param[in]     _e       the choice.
+ * @param[in]     _name    its rule's name.
+ * @param[in]     _handle  its productions' handle.
+ * @return 0, or -1 with why: past D_INTERNAL_DESC_LR_PARTS choices.
+ */
 static int
-d_internal_desc_lr_body(
-    struct dj_desc_lr*   _lr,
-    size_t               _index,
-    const char*          _name,
-    uint32_t             _handle
+d_internal_desc_lr_choice(
+    struct dj_desc_lr*         _lr,
+    const struct dj_desc_elem* _e,
+    const char*                _name,
+    uint32_t                   _handle
 )
 {
     const struct dj_desc_grammar*   g = &_lr->session->grammar;
-    const struct dj_desc_elem*      e = &g->elems[_index];
-    int32_t                         alts[D_INTERNAL_DESC_LR_PARTS];
-    int32_t                         p[2];
+    int32_t                         alts[D_INTERNAL_DESC_LR_PARTS] = { 0 };
     uint32_t                        count = 0;
-    size_t                          lo;
-    size_t                          i;
+    size_t                          lo = _e->lo;
+
+    for (size_t i = _e->lo; i <= _e->hi; ++i)
+    {
+        if ( (i < _e->hi) &&
+             !( (g->elems[i].type == D_DESC_ELEM_LIT) &&
+                (g->elems[i].symbol == 0u) ) )
+        {
+            continue;
+        }
+
+        if (count == D_INTERNAL_DESC_LR_PARTS)
+        {
+            d_internal_desc_lr_refuse(_lr,
+                                      "too many choices",
+                                      _name);
+
+            return -1;
+        }
+
+        alts[count++] = d_internal_desc_lr_run(_lr,
+                                               lo,
+                                               i,
+                                               _handle);
+        lo            = i + 1u;
+    }
+
+    return d_internal_desc_lr_rule(_lr,
+                                   _name,
+                                   alts,
+                                   count,
+                                   0u);
+}
+
+/**
+ * @brief A piece's rule: [x] none, or x; {a|b c} each run of words
+ *        (d_internal_desc_lr_choice); {is|are@1} each form; {many X} none, or
+ *        the many and X; a list (d_internal_desc_lr_list).
+ *
+ * @note A {many X} whose X no reading can use is a run of none.
+ *
+ * @param[in,out] _lr      the build.
+ * @param[in]     _index   the piece's element in the grammar.
+ * @param[in]     _name    its rule's name.
+ * @param[in]     _handle  its productions' handle.
+ * @return 0, or -1 with why.
+ */
+static int
+d_internal_desc_lr_body(
+    struct dj_desc_lr* _lr,
+    size_t             _index,
+    const char*        _name,
+    uint32_t           _handle
+)
+{
+    const struct dj_desc_elem*   e = &_lr->session->grammar.elems[_index];
+    int32_t                      alts[2] = { 0 };
+    int32_t                      p[2] = { 0 };
+    uint32_t                     count = 0;
 
     p[0] = D_PARSEGEN_NO_NODE;
     p[1] = D_PARSEGEN_NO_NODE;
@@ -628,120 +933,148 @@ d_internal_desc_lr_body(
     switch (e->type)
     {
         case D_DESC_ELEM_OPT:
-            alts[count++] = d_internal_desc_lr_sequence(_lr, p, 0u, _handle);
-            alts[count++] = d_internal_desc_lr_run(_lr, e->lo, e->hi,
+            alts[count++] = d_internal_desc_lr_sequence(_lr,
+                                                        p,
+                                                        0u,
+                                                        _handle);
+            alts[count++] = d_internal_desc_lr_run(_lr,
+                                                   e->lo,
+                                                   e->hi,
                                                    _handle);
             break;
 
         case D_DESC_ELEM_ALT:
-            for (lo = e->lo, i = e->lo; i <= e->hi; ++i)
-            {
-                if ( (i < e->hi) &&
-                     !( (g->elems[i].type == D_DESC_ELEM_LIT) &&
-                        (g->elems[i].symbol == 0u) ) )
-                {
-                    continue;
-                }
-
-                if (count == D_INTERNAL_DESC_LR_PARTS)
-                {
-                    d_internal_desc_lr_refuse(_lr, "too many choices", _name);
-
-                    return -1;
-                }
-
-                alts[count++] = d_internal_desc_lr_run(_lr, lo, i, _handle);
-                lo            = i + 1u;
-            }
-
-            break;
+            return d_internal_desc_lr_choice(_lr,
+                                             e,
+                                             _name,
+                                             _handle);
 
         case D_DESC_ELEM_AGREE:
-            p[0]          = d_internal_desc_lr_word(_lr, e->symbol);
-            alts[count++] = d_internal_desc_lr_sequence(_lr, p, 1u, _handle);
-            p[0]          = d_internal_desc_lr_word(_lr, e->separator);
-            alts[count++] = d_internal_desc_lr_sequence(_lr, p, 1u, _handle);
+            p[0]          = d_internal_desc_lr_word(_lr,
+                                                    e->symbol);
+            alts[count++] = d_internal_desc_lr_sequence(_lr,
+                                                        p,
+                                                        1u,
+                                                        _handle);
+            p[0]          = d_internal_desc_lr_word(_lr,
+                                                    e->separator);
+            alts[count++] = d_internal_desc_lr_sequence(_lr,
+                                                        p,
+                                                        1u,
+                                                        _handle);
             break;
 
         case D_DESC_ELEM_MANY:
-            alts[count++] = d_internal_desc_lr_sequence(_lr, p, 0u, _handle);
+            alts[count++] = d_internal_desc_lr_sequence(_lr,
+                                                        p,
+                                                        0u,
+                                                        _handle);
 
             // X with no construction to read: a run of none
             if ( !(e->take & D_DESC_TAKE_CATEGORY) ||
-                 d_internal_desc_lr_usable(_lr, e->take & 0xFFu) )
+                 d_internal_desc_lr_usable(_lr,
+                                           e->take & 0xFFu) )
             {
-                p[0]          = d_parsegen_ref(&_lr->grammar, _name);
-                p[1]          = d_internal_desc_lr_item(_lr, e);
-                alts[count++] = d_internal_desc_lr_sequence(_lr, p, 2u,
+                p[0]          = d_parsegen_ref(&_lr->grammar,
+                                               _name);
+                p[1]          = d_internal_desc_lr_item(_lr,
+                                                        e);
+                alts[count++] = d_internal_desc_lr_sequence(_lr,
+                                                            p,
+                                                            2u,
                                                             _handle);
             }
 
             break;
 
         case D_DESC_ELEM_LIST:
-            return d_internal_desc_lr_list(_lr, e, _name, _handle);
+            return d_internal_desc_lr_list(_lr,
+                                           e,
+                                           _name,
+                                           _handle);
 
         default:
-            d_internal_desc_lr_refuse(_lr, "not a piece", _name);
+            d_internal_desc_lr_refuse(_lr,
+                                      "not a piece",
+                                      _name);
 
             return -1;
     }
 
-    return d_internal_desc_lr_rule(_lr, _name, alts, count, 0u);
+    return d_internal_desc_lr_rule(_lr,
+                                   _name,
+                                   alts,
+                                   count,
+                                   0u);
 }
 
 /*
 d_internal_desc_lr_piece
-  The rule a piece is, made the first time its name is met, as a new
-reference to it.
+  A piece met before is referred to by its name; a new one is kept among the
+pieces, then its rule made by d_internal_desc_lr_body.
 */
 static int32_t
 d_internal_desc_lr_piece(
-    struct dj_desc_lr*   _lr,
-    size_t               _index
+    struct dj_desc_lr* _lr,
+    size_t             _index
 )
 {
-    struct dj_internal_desc_lr_piece*   grown;
-    char                                name[D_INTERNAL_DESC_LR_NAME];
-    size_t                              n;
-    uint32_t                            handle;
+    struct dj_internal_desc_lr_piece*   grown = NULL;
+    char                                name[D_INTERNAL_DESC_LR_NAME] = { 0 };
 
-    n = d_desc_piece_name(_lr->session, _index, name, sizeof(name) - 16u);
+    const size_t n = d_desc_piece_name(_lr->session,
+                                       _index,
+                                       name,
+                                       sizeof(name) - 16u);
 
     if (n >= sizeof(name) - 16u)
     {
-        return d_internal_desc_lr_refuse(_lr, "a piece's name too long",
+        return d_internal_desc_lr_refuse(_lr,
+                                         "a piece's name too long",
                                          name);
     }
 
-    if (d_parsegen_rule_index(&_lr->grammar, name) >= 0)
+    if (d_parsegen_rule_index(&_lr->grammar,
+                              name) >= 0)
     {
-        return d_parsegen_ref(&_lr->grammar, name);
+        return d_parsegen_ref(&_lr->grammar,
+                              name);
     }
 
     grown = (struct dj_internal_desc_lr_piece*)d_internal_desc_lr_grow(
-                _lr->pieces, &_lr->piece_capacity, _lr->piece_count,
-                sizeof(*grown));
+        _lr->pieces,
+        &_lr->piece_capacity,
+        _lr->piece_count,
+        sizeof(*grown));
 
     if (grown == NULL)
     {
-        return d_internal_desc_lr_refuse(_lr, "no memory", name);
+        return d_internal_desc_lr_refuse(_lr,
+                                         "no memory",
+                                         name);
     }
 
     _lr->pieces                         = grown;
-    handle                              = D_INTERNAL_DESC_LR_PIECE |
-                                          (uint32_t)_lr->piece_count;
-    _lr->pieces[_lr->piece_count].name  = d_internal_desc_lr_keep(_lr, name);
+    const uint32_t handle = D_INTERNAL_DESC_LR_PIECE |
+                            (uint32_t)_lr->piece_count;
+    _lr->pieces[_lr->piece_count].name  = d_internal_desc_lr_keep(_lr,
+                                                                  name);
     _lr->pieces[_lr->piece_count].elem  = _index;
     ++_lr->piece_count;
 
     if ( (_lr->pieces[_lr->piece_count - 1u].name == NULL) ||
-         (d_internal_desc_lr_body(_lr, _index, name, handle) != 0) )
+         (d_internal_desc_lr_body(_lr,
+                                  _index,
+                                  name,
+                                  handle) != 0) )
     {
-        return d_internal_desc_lr_refuse(_lr, "a piece refused", name);
+        return d_internal_desc_lr_refuse(_lr,
+                                         "a piece refused",
+                                         name);
     }
 
-    return d_parsegen_ref(&_lr->grammar, name);
+    return d_parsegen_ref(&_lr->grammar,
+                          name);
 }
 
 
@@ -749,32 +1082,35 @@ d_internal_desc_lr_piece(
 // 4.  THE GRAMMAR
 //==============================================================================
 
-/*
-d_internal_desc_lr_categories
-  Each category with a construction a reading can use, as a rule: each such
-construction a production of it, in the grammar's order, its handle its
-number.
-*/
+/**
+ * @brief Each category with a construction a reading can use, as a rule: each
+ *        such construction a production of it, in the grammar's order, its
+ *        handle its number.
+ *
+ * @param[in,out] _lr  the build.
+ * @return 0, or -1 with why.
+ */
 static int
 d_internal_desc_lr_categories(
     struct dj_desc_lr* _lr
 )
 {
     const struct dj_desc_grammar*        g = &_lr->session->grammar;
-    const struct dj_desc_construction*   x;
-    uint32_t                             count;
-    size_t                               c;
-    size_t                               k;
+    uint32_t                             count = 0u;
+    size_t                               k = 0u;
 
-    for (c = 0; c < g->category_count; ++c)
+    for (size_t c = 0; c < g->category_count; ++c)
     {
         for (count = 0, k = 0; k < g->count; ++k)
         {
-            x = &g->constructions[k];
+            const struct dj_desc_construction* x = &g->constructions[k];
 
-            if ( _lr->live[k] && (x->category == c) )
+            if ( _lr->live[k] &&
+                 (x->category == c) )
             {
-                _lr->alts[count++] = d_internal_desc_lr_run(_lr, x->lo, x->hi,
+                _lr->alts[count++] = d_internal_desc_lr_run(_lr,
+                                                            x->lo,
+                                                            x->hi,
                                                             (uint32_t)k);
             }
         }
@@ -783,7 +1119,9 @@ d_internal_desc_lr_categories(
              (d_internal_desc_lr_rule(_lr,
                                       d_desc_symbol_text(_lr->session,
                                                          g->categories[c]),
-                                      _lr->alts, count, 0u) != 0) )
+                                      _lr->alts,
+                                      count,
+                                      0u) != 0) )
         {
             return -1;
         }
@@ -792,19 +1130,24 @@ d_internal_desc_lr_categories(
     return 0;
 }
 
-// whether a name is a terminal of the grammar
+/**
+ * @brief Whether a name is a terminal of the grammar.
+ *
+ * @param[in] _lr    the build.
+ * @param[in] _name  the name.
+ * @return 1 when it is, else 0.
+ */
 static int
 d_internal_desc_lr_terminal(
-    const struct dj_desc_lr*   _lr,
-    const char*                _name
+    const struct dj_desc_lr* _lr,
+    const char*              _name
 )
 {
-    size_t   t;
-
-    for (t = 0; t < _lr->terminal_count; ++t)
+    for (size_t t = 0; t < _lr->terminal_count; ++t)
     {
         if ( (_lr->terminals[t].name != NULL) &&
-             (strcmp(_lr->terminals[t].name, _name) == 0) )
+             (strcmp(_lr->terminals[t].name,
+                     _name) == 0) )
         {
             return 1;
         }
@@ -813,30 +1156,34 @@ d_internal_desc_lr_terminal(
     return 0;
 }
 
-/*
-d_internal_desc_lr_handles
-  The handles an expect line's name stands for: each construction a reading
-can use that has the name, or the piece's; how many, up to
-D_INTERNAL_DESC_LR_HANDLES.
-*/
+/**
+ * @brief The handles an expect line's name stands for: each construction a
+ *        reading can use that has the name, or the piece's.
+ *
+ * @param[in]  _lr    the build.
+ * @param[in]  _name  the name, a symbol; a piece's begins with '[' or '{'.
+ * @param[out] _out   the handles, D_INTERNAL_DESC_LR_HANDLES at most.
+ * @return how many.
+ */
 static size_t
 d_internal_desc_lr_handles(
-    const struct dj_desc_lr*   _lr,
-    uint32_t                   _name,
-    uint32_t*                  _out
+    const struct dj_desc_lr* _lr,
+    uint32_t                 _name,
+    uint32_t*                _out
 )
 {
     const struct dj_desc_grammar*   g    = &_lr->session->grammar;
     const char*                     text = d_desc_symbol_text(_lr->session,
                                                               _name);
     size_t                          n = 0;
-    size_t                          k;
 
-    if ( (text[0] == '[') || (text[0] == '{') )
+    if ( (text[0] == '[') ||
+         (text[0] == '{') )
     {
-        for (k = 0; k < _lr->piece_count; ++k)
+        for (size_t k = 0; k < _lr->piece_count; ++k)
         {
-            if (strcmp(_lr->pieces[k].name, text) == 0)
+            if (strcmp(_lr->pieces[k].name,
+                       text) == 0)
             {
                 _out[0] = D_INTERNAL_DESC_LR_PIECE | (uint32_t)k;
 
@@ -847,9 +1194,13 @@ d_internal_desc_lr_handles(
         return 0;
     }
 
-    for (k = 0; (k < g->count) && (n < D_INTERNAL_DESC_LR_HANDLES); ++k)
+    for (size_t k = 0;
+         (k < g->count) &&
+         (n < D_INTERNAL_DESC_LR_HANDLES);
+         ++k)
     {
-        if ( _lr->live[k] && (g->constructions[k].name == _name) )
+        if ( _lr->live[k] &&
+             (g->constructions[k].name == _name) )
         {
             _out[n++] = (uint32_t)k;
         }
@@ -858,35 +1209,61 @@ d_internal_desc_lr_handles(
     return n;
 }
 
-static int d_internal_desc_lr_find(struct dj_desc_lr*             _lr,
-                                   unsigned                       _kind,
-                                   const struct dj_desc_expect*   _x,
-                                   const char*                    _first,
-                                   const char*                    _second,
-                                   const char*                    _words);
+/**
+ * @brief One finding more: a line's (_x, with its text and line) or a
+ *        conflict's or a construction's (_x `NULL`). Its strings are kept in
+ *        the build's arena.
+ *
+ * @param[in,out] _lr      the build: its findings.
+ * @param[in]     _kind    the finding's kind, D_DESC_LR_*.
+ * @param[in]     _x       the expect line it is about, or `NULL`.
+ * @param[in]     _first   the first maker or name, or `NULL`.
+ * @param[in]     _second  the second, or `NULL`.
+ * @param[in]     _words   its words, or `NULL`.
+ * @return 0, or -1 with no memory.
+ */
+static int
+d_internal_desc_lr_find(
+    struct dj_desc_lr*           _lr,
+    unsigned                     _kind,
+    const struct dj_desc_expect* _x,
+    const char*                  _first,
+    const char*                  _second,
+    const char*                  _words
+);
 
-/*
-d_internal_desc_lr_said
-  One declaration, "@first" and "@second" (or the shift) on a word, and the
-line and word it came from.
-*/
+/**
+ * @brief One declaration, "@first" and "@second" (or the shift) on a word, and
+ *        the line and word it came from.
+ *
+ * @param[in,out] _lr      the build: its grammar and its declarations.
+ * @param[in]     _first   the first maker's handle.
+ * @param[in]     _second  the second's, or D_INTERNAL_DESC_LR_NONE for the
+ *                         shift.
+ * @param[in]     _word    the terminal.
+ * @param[in]     _expect  the line, by its number among the grammar's.
+ * @param[in]     _index   the word's place among that line's words.
+ * @return 0, or -1 when parsegen refuses it or there is no memory.
+ */
 static int
 d_internal_desc_lr_said(
-    struct dj_desc_lr*   _lr,
-    uint32_t             _first,
-    uint32_t             _second,
-    const char*          _word,
-    uint32_t             _expect,
-    uint32_t             _index
+    struct dj_desc_lr* _lr,
+    uint32_t           _first,
+    uint32_t           _second,
+    const char*        _word,
+    uint32_t           _expect,
+    uint32_t           _index
 )
 {
-    struct dj_internal_desc_lr_said*   grown;
-    char                               first[24];
-    char                               second[24];
+    struct dj_internal_desc_lr_said*   grown = NULL;
+    char                               first[24] = { 0 };
+    char                               second[24] = { 0 };
 
     grown = (struct dj_internal_desc_lr_said*)d_internal_desc_lr_grow(
-                _lr->said, &_lr->said_capacity, _lr->said_count,
-                sizeof(*grown));
+        _lr->said,
+        &_lr->said_capacity,
+        _lr->said_count,
+        sizeof(*grown));
 
     if (grown == NULL)
     {
@@ -894,10 +1271,17 @@ d_internal_desc_lr_said(
     }
 
     _lr->said = grown;
-    snprintf(first, sizeof(first), "@%lu", (unsigned long)_first);
-    snprintf(second, sizeof(second), "@%lu", (unsigned long)_second);
+    snprintf(first,
+             sizeof(first),
+             "@%lu",
+             (unsigned long)_first);
+    snprintf(second,
+             sizeof(second),
+             "@%lu",
+             (unsigned long)_second);
 
-    if (d_parsegen_grammar_expect(&_lr->grammar, first,
+    if (d_parsegen_grammar_expect(&_lr->grammar,
+                                  first,
                                   (_second == D_INTERNAL_DESC_LR_NONE)
                                       ? NULL : second,
                                   _word) != 0)
@@ -912,44 +1296,49 @@ d_internal_desc_lr_said(
     return 0;
 }
 
-/*
-d_internal_desc_lr_declare
-  Each expect line's words declared, for each handle its names stand for; a
-name that stands for none, or a word that is no terminal, found.
-*/
+/**
+ * @brief Each expect line's words declared, for each handle its names stand
+ *        for; a name that stands for none, or a word that is no terminal,
+ *        found.
+ *
+ * @param[in,out] _lr  the build.
+ * @return 0, or -1 with no memory.
+ */
 static int
 d_internal_desc_lr_declare(
     struct dj_desc_lr* _lr
 )
 {
     const struct dj_desc_grammar*   g = &_lr->session->grammar;
-    const struct dj_desc_expect*    x;
-    uint32_t                        a[D_INTERNAL_DESC_LR_HANDLES];
-    uint32_t                        b[D_INTERNAL_DESC_LR_HANDLES];
-    const char*                     word;
-    size_t                          na;
-    size_t                          nb;
-    size_t                          i;
-    size_t                          j;
-    size_t                          w;
+    uint32_t                        a[D_INTERNAL_DESC_LR_HANDLES] = { 0 };
+    uint32_t                        b[D_INTERNAL_DESC_LR_HANDLES] = { 0 };
+    const char*                     word = NULL;
 
-    for (i = 0; i < g->expect_count; ++i)
+    for (size_t i = 0; i < g->expect_count; ++i)
     {
-        x    = &g->expects[i];
+        const struct dj_desc_expect* x = &g->expects[i];
         b[0] = D_INTERNAL_DESC_LR_NONE;
-        na   = d_internal_desc_lr_handles(_lr, x->first, a);
-        nb   = (x->second != 0u)
-                   ? d_internal_desc_lr_handles(_lr, x->second, b) : 1u;
+        const size_t na = d_internal_desc_lr_handles(_lr,
+                                                     x->first,
+                                                     a);
+        const size_t nb = (x->second != 0u)
+                              ? d_internal_desc_lr_handles(_lr,
+                                                           x->second,
+                                                           b) : 1u;
 
-        if ( (na == 0u) || (nb == 0u) )
+        if ( (na == 0u) ||
+             (nb == 0u) )
         {
             _lr->found[i] = 1;
 
-            if (d_internal_desc_lr_find(
-                    _lr, D_DESC_LR_NO_NAME, x,
-                    d_desc_symbol_text(_lr->session,
-                                       (na == 0u) ? x->first : x->second),
-                    NULL, NULL) != 0)
+            if (d_internal_desc_lr_find(_lr,
+                                        D_DESC_LR_NO_NAME,
+                                        x,
+                                        d_desc_symbol_text(
+                                            _lr->session,
+                                            (na == 0u) ? x->first : x->second),
+                                        NULL,
+                                        NULL) != 0)
             {
                 return -1;
             }
@@ -957,17 +1346,22 @@ d_internal_desc_lr_declare(
             continue;
         }
 
-        for (w = 0; w < x->word_count; ++w)
+        for (size_t w = 0; w < x->word_count; ++w)
         {
             word = d_desc_symbol_text(_lr->session,
                                       g->expect_words[x->words + w]);
 
-            if (!d_internal_desc_lr_terminal(_lr, word))
+            if (!d_internal_desc_lr_terminal(_lr,
+                                             word))
             {
                 _lr->answered[x->words + w] = 1;
 
-                if (d_internal_desc_lr_find(_lr, D_DESC_LR_NO_TERMINAL, x,
-                                            NULL, NULL, word) != 0)
+                if (d_internal_desc_lr_find(_lr,
+                                            D_DESC_LR_NO_TERMINAL,
+                                            x,
+                                            NULL,
+                                            NULL,
+                                            word) != 0)
                 {
                     return -1;
                 }
@@ -975,10 +1369,14 @@ d_internal_desc_lr_declare(
                 continue;
             }
 
-            for (j = 0; j < na * nb; ++j)
+            for (size_t j = 0; j < na * nb; ++j)
             {
-                if (d_internal_desc_lr_said(_lr, a[j / nb], b[j % nb], word,
-                                            (uint32_t)i, (uint32_t)w) != 0)
+                if (d_internal_desc_lr_said(_lr,
+                                            a[j / nb],
+                                            b[j % nb],
+                                            word,
+                                            (uint32_t)i,
+                                            (uint32_t)w) != 0)
                 {
                     return -1;
                 }
@@ -994,8 +1392,12 @@ d_internal_desc_lr_declare(
 // 5.  THE TABLES
 //==============================================================================
 
-// the lexicon's category a word slot takes, or 0 for a number, a text or
-// any word
+/**
+ * @brief The lexicon's category a word slot takes.
+ *
+ * @param[in] _take  the slot's take, D_DESC_TAKE_*.
+ * @return the category, or 0 for a number, a text or any word.
+ */
 static unsigned
 d_internal_desc_lr_category_of(
     unsigned _take
@@ -1017,16 +1419,19 @@ d_internal_desc_lr_category_of(
     }
 }
 
-// whether an entry lists none of its forms, so its language's rules make
-// them all
+/**
+ * @brief Whether an entry lists none of its forms, so its language's rules make
+ *        them all.
+ *
+ * @param[in] _e  the entry.
+ * @return 1 when it lists none, else 0.
+ */
 static int
 d_internal_desc_lr_regular(
     const struct dj_desc_entry* _e
 )
 {
-    size_t   f;
-
-    for (f = 0; f < D_DESC_FORMS; ++f)
+    for (size_t f = 0; f < D_DESC_FORMS; ++f)
     {
         if (_e->forms[f] != NULL)
         {
@@ -1037,30 +1442,32 @@ d_internal_desc_lr_regular(
     return 1;
 }
 
-/*
-d_internal_desc_lr_commonest
-  The entry of a category a counterexample shows, from the session's
-lexicons: a regular one before one that lists forms, then a ranked one
-before one that is not, then the commoner; the first so good. NULL for
-none.
-*/
+/**
+ * @brief The entry of a category a counterexample shows, from the session's
+ *        lexicons: a regular one before one that lists forms, then a ranked one
+ *        before one that is not, then the commoner; the first so good.
+ *
+ * @param[in]  _session   the session.
+ * @param[in]  _category  the category.
+ * @param[out] _lexicon   the lexicon it is in; written only when one is found.
+ * @return the entry, or `NULL` for none.
+ */
 static const struct dj_desc_entry*
 d_internal_desc_lr_commonest(
-    const struct dj_desc*            _session,
-    unsigned                         _category,
-    const struct dj_desc_lexicon**   _lexicon
+    const struct dj_desc*          _session,
+    unsigned                       _category,
+    const struct dj_desc_lexicon** _lexicon
 )
 {
     const struct dj_desc_entry*   best = NULL;
-    const struct dj_desc_entry*   e;
+    const struct dj_desc_entry*   e = NULL;
     int                           best_regular = 0;
-    int                           regular;
-    size_t                        l;
-    size_t                        i;
 
-    for (l = 0; l < _session->layer_count; ++l)
+    for (size_t l = 0; l < _session->layer_count; ++l)
     {
-        for (i = 0; (e = d_desc_lexicon_entry(_session->layers[l], i)) != NULL;
+        for (size_t i = 0;
+             (e = d_desc_lexicon_entry(_session->layers[l],
+                                       i)) != NULL;
              ++i)
         {
             if (e->category != _category)
@@ -1068,11 +1475,14 @@ d_internal_desc_lr_commonest(
                 continue;
             }
 
-            regular = d_internal_desc_lr_regular(e);
+            const int regular = d_internal_desc_lr_regular(e);
 
-            if ( (best == NULL) || (regular > best_regular) ||
-                 ( (regular == best_regular) && (e->rank != 0u) &&
-                   ( (best->rank == 0u) || (e->rank < best->rank) ) ) )
+            if ( (best == NULL) ||
+                 (regular > best_regular) ||
+                 ( (regular == best_regular) &&
+                   (e->rank != 0u) &&
+                   ( (best->rank == 0u) ||
+                     (e->rank < best->rank) ) ) )
             {
                 best         = e;
                 best_regular = regular;
@@ -1084,28 +1494,38 @@ d_internal_desc_lr_commonest(
     return best;
 }
 
-/*
-d_internal_desc_lr_form
-  An entry's form with the features a terminal wants: the first of its
-category's forms that says every dimension they say, the same way; the
-lemma for none.
-*/
+/**
+ * @brief An entry's form with the features a terminal wants: the first of its
+ *        category's forms that says every dimension they say, the same way.
+ *
+ * @param[in] _language  the language.
+ * @param[in] _category  the category.
+ * @param[in] _want      the features wanted.
+ * @return the form, or the lemma for none.
+ */
 static unsigned
 d_internal_desc_lr_form(
-    const struct dj_desc_language*   _language,
-    unsigned                         _category,
-    dj_desc_features                 _want
+    const struct dj_desc_language* _language,
+    unsigned                       _category,
+    dj_desc_features               _want
 )
 {
-    const struct dj_desc_form_spec*   f;
-
-    for (f = _language->forms;
-         (_want != 0u) && (f != NULL) && (f->category != 0u); ++f)
+    for (const struct dj_desc_form_spec* f = _language->forms;
+         (_want != 0u) &&
+         (f != NULL) &&
+         (f->category != 0u);
+         ++f)
     {
         if ( (f->category == _category) &&
-             d_desc_features_agree(_language, f->features, _want) &&
-             (d_desc_features_merge(_language, f->features, _want) ==
-              d_desc_features_merge(_language, f->features, 0u)) )
+             d_desc_features_agree(_language,
+                                   f->features,
+                                   _want) &&
+             (d_desc_features_merge(_language,
+                                    f->features,
+                                    _want) ==
+              d_desc_features_merge(_language,
+                                    f->features,
+                                    0u)) )
         {
             return f->form;
         }
@@ -1114,45 +1534,51 @@ d_internal_desc_lr_form(
     return D_DESC_WORD_FORM_BASE;
 }
 
-/*
-d_internal_desc_lr_example
-  A word for a terminal in a counterexample (parsegen's example hook): its
-name for a word or a mark; for a lemma, its form; for a word slot, the form
-of a made-up word if it takes new words or its class has none in the
-lexicons (a name, before any is given), else of the commonest regular word
-of its class; 5, "hello" and frob for a number, a text and any word.
-*/
+/**
+ * @brief A word for a terminal in a counterexample (parsegen's example hook):
+ *        its name for a word or a mark; for a lemma, its form; for a word slot,
+ *        the form of a made-up word if it takes new words or its class has none
+ *        in the lexicons (a name, before any is given), else of the commonest
+ *        regular word of its class; 5, "hello" and frob for a number, a text
+ *        and any word.
+ *
+ * @param[in,out] _ctx       the build; a form is written into its word buffer.
+ * @param[in]     _terminal  the terminal, by its number in the tables.
+ * @param[in]     _name      its name in the tables, not read.
+ * @return the word, or `NULL` for parsegen's own: a word or a mark, or a form
+ *         that does not fit.
+ */
 static const char*
 d_internal_desc_lr_example(
-    void*         _ctx,
-    uint32_t      _terminal,
-    const char*   _name
+    void*       _ctx,
+    uint32_t    _terminal,
+    const char* _name
 )
 {
     struct dj_desc_lr*              lr = (struct dj_desc_lr*)_ctx;
-    const struct dj_desc_elem*      e;
     const struct dj_desc_lexicon*   lexicon = NULL;
-    const struct dj_desc_entry*     entry;
-    struct dj_desc_entry            made;
-    unsigned                        category;
-    size_t                          n;
+    const struct dj_desc_entry*     entry = NULL;
+    struct dj_desc_entry            made = { 0 };
 
     (void)_name;
 
-    if ( (lr->by_table == NULL) || (_terminal >= lr->tables->terminal_count) ||
+    if ( (lr->by_table == NULL) ||
+         (_terminal >= lr->tables->terminal_count) ||
          (lr->by_table[_terminal] == D_INTERNAL_DESC_LR_NONE) )
     {
         return NULL;
     }
 
-    e        = &lr->terminals[lr->by_table[_terminal]].elem;
-    category = d_internal_desc_lr_category_of(e->take);
+    const struct dj_desc_elem* e = &lr->terminals[lr->by_table[_terminal]].elem;
+    unsigned category = d_internal_desc_lr_category_of(e->take);
 
     if (e->type == D_DESC_ELEM_LEMMA)
     {
         entry = d_desc_find_word(lr->session,
-                                 d_desc_symbol_text(lr->session, e->symbol),
-                                 0u, &lexicon);
+                                 d_desc_symbol_text(lr->session,
+                                                    e->symbol),
+                                 0u,
+                                 &lexicon);
         category = (entry != NULL) ? entry->category : 0u;
     }
     else if (e->type != D_DESC_ELEM_SLOT)
@@ -1165,33 +1591,44 @@ d_internal_desc_lr_example(
              : (e->take == D_DESC_TAKE_TEXT)   ? "\"hello\"" : "frob";
     }
     else if ( (e->mode & D_DESC_MODE_NEW) ||
-              (d_internal_desc_lr_commonest(lr->session, category,
+              (d_internal_desc_lr_commonest(lr->session,
+                                            category,
                                             &lexicon) == NULL) )
     {
-        memset(&made, 0, sizeof(made));
+        memset(&made,
+               0,
+               sizeof(made));
         made.lemma    = (category == D_DESC_CATEGORY_VERB) ? "frob"
                                                            : "blicket";
         made.category = (uint16_t)category;
-        n             = d_desc_inflect(lr->session->language, &made,
-                                       d_internal_desc_lr_form(
-                                           lr->session->language, category,
-                                           e->want),
-                                       lr->word, sizeof(lr->word));
+        const size_t n = d_desc_inflect(lr->session->language,
+                                        &made,
+                                        d_internal_desc_lr_form(
+                                            lr->session->language,
+                                            category,
+                                            e->want),
+                                        lr->word,
+                                        sizeof(lr->word));
 
-        return ( (n == 0u) || (n >= sizeof(lr->word)) ) ? NULL : lr->word;
+        return ( (n == 0u) ||
+                 (n >= sizeof(lr->word)) ) ? NULL : lr->word;
     }
     else
     {
-        entry = d_internal_desc_lr_commonest(lr->session, category,
+        entry = d_internal_desc_lr_commonest(lr->session,
+                                             category,
                                              &lexicon);
     }
 
-    if ( (entry == NULL) || (lexicon == NULL) ||
-         (d_desc_lexicon_form(lexicon, entry,
+    if ( (entry == NULL) ||
+         (lexicon == NULL) ||
+         (d_desc_lexicon_form(lexicon,
+                              entry,
                               d_internal_desc_lr_form(lr->session->language,
-                                                      category, e->want),
-                              lr->word, sizeof(lr->word)) >=
-          sizeof(lr->word)) )
+                                                      category,
+                                                      e->want),
+                              lr->word,
+                              sizeof(lr->word)) >= sizeof(lr->word)) )
     {
         return NULL;
     }
@@ -1199,34 +1636,43 @@ d_internal_desc_lr_example(
     return lr->word;
 }
 
-/*
-d_internal_desc_lr_tables
-  The LR tables of the lowered grammar, over the sentence's and the
-question's categories (those a reading can use), and each table terminal's
-own; D_DESC_BAD_TEXT with why when parsegen made none.
-*/
+/**
+ * @brief The LR tables of the lowered grammar, over the sentence's and the
+ *        question's categories (those a reading can use), and each table
+ *        terminal's own.
+ *
+ * @note A conflict's example is searched for once a pair of makers, by the
+ *       findings, not once a state and terminal; nor are declared ones noted. A
+ *       conflict no line declares still gives tables, which the findings say.
+ *
+ * @param[in,out] _lr  the build: its tables and by_table.
+ * @return D_DESC_OK; D_DESC_BAD_TEXT with why when parsegen made none, or there
+ *         is nothing to start from; D_DESC_NO_MEMORY.
+ */
 static int
 d_internal_desc_lr_tables(
     struct dj_desc_lr* _lr
 )
 {
     const struct dj_desc_grammar*   g = &_lr->session->grammar;
-    struct dj_parsegen_lr_options   options;
-    struct dj_arena                 scratch;
-    const char*                     starts[2];
+    struct dj_parsegen_lr_options   options = { 0 };
+    struct dj_arena                 scratch = { 0 };
+    const char*                     starts[2] = { 0 };
     uint32_t                        count = 0;
-    uint32_t                        t;
-    int                             built;
 
-    memset(&options, 0, sizeof(options));
+    memset(&options,
+           0,
+           sizeof(options));
 
-    if (d_internal_desc_lr_usable(_lr, g->sentence))
+    if (d_internal_desc_lr_usable(_lr,
+                                  g->sentence))
     {
         starts[count++] = d_desc_symbol_text(_lr->session,
                                              g->categories[g->sentence]);
     }
 
-    if (d_internal_desc_lr_usable(_lr, g->question))
+    if (d_internal_desc_lr_usable(_lr,
+                                  g->question))
     {
         starts[count++] = d_desc_symbol_text(_lr->session,
                                              g->categories[g->question]);
@@ -1243,9 +1689,13 @@ d_internal_desc_lr_tables(
     options.example     = d_internal_desc_lr_example;
     options.example_ctx = _lr;
 
-    if ( (count == 0u) || (d_arena_init(&scratch, NULL) != D_MEM_OK) )
+    if ( (count == 0u) ||
+         (d_arena_init(&scratch,
+                       NULL) != D_MEM_OK) )
     {
-        snprintf(_lr->why, sizeof(_lr->why), "%s",
+        snprintf(_lr->why,
+                 sizeof(_lr->why),
+                 "%s",
                  (count == 0u) ? "no sentence and no question to start from"
                                : "no memory");
 
@@ -1253,8 +1703,12 @@ d_internal_desc_lr_tables(
     }
 
     // -1 with tables: a conflict no line declares, which findings say
-    built = d_parsegen_lr_build(&_lr->lowered, &options, &_lr->arena,
-                                &scratch, &_lr->tables, &_lr->sink);
+    const int built = d_parsegen_lr_build(&_lr->lowered,
+                                          &options,
+                                          &_lr->arena,
+                                          &scratch,
+                                          &_lr->tables,
+                                          &_lr->sink);
     d_arena_release(&scratch);
     (void)built;
 
@@ -1266,15 +1720,21 @@ d_internal_desc_lr_tables(
     _lr->by_table = (uint32_t*)malloc(sizeof(uint32_t) *
                                       (_lr->tables->terminal_count + 1u));
 
-    for (t = 0; (_lr->by_table != NULL) && (t < _lr->tables->terminal_count);
+    for (uint32_t t = 0;
+         (_lr->by_table != NULL) &&
+         (t < _lr->tables->terminal_count);
          ++t)
     {
-        const char*   name = d_parsegen_tables_symbol_name(_lr->tables, t);
+        const char*   name = d_parsegen_tables_symbol_name(_lr->tables,
+                                                           t);
         size_t        k;
 
-        for (k = 0; (k < _lr->terminal_count) &&
-                    ( (_lr->terminals[k].name == NULL) ||
-                      (strcmp(_lr->terminals[k].name, name) != 0) ); ++k)
+        for (k = 0;
+             (k < _lr->terminal_count) &&
+             ( (_lr->terminals[k].name == NULL) ||
+               (strcmp(_lr->terminals[k].name,
+                       name) != 0) );
+             ++k)
         {
         }
 
@@ -1292,25 +1752,26 @@ d_internal_desc_lr_tables(
 
 /*
 d_internal_desc_lr_find
-  One finding more: a line's (_x, with its text and line) or a conflict's
-or a construction's (_x NULL). Its strings are kept.
+  The findings grow by one, zeroed, and take the line's text and number, and
+copies of the strings given.
 */
 static int
 d_internal_desc_lr_find(
-    struct dj_desc_lr*             _lr,
-    unsigned                       _kind,
-    const struct dj_desc_expect*   _x,
-    const char*                    _first,
-    const char*                    _second,
-    const char*                    _words
+    struct dj_desc_lr*           _lr,
+    unsigned                     _kind,
+    const struct dj_desc_expect* _x,
+    const char*                  _first,
+    const char*                  _second,
+    const char*                  _words
 )
 {
-    struct dj_desc_lr_finding*   grown;
-    struct dj_desc_lr_finding*   f;
+    struct dj_desc_lr_finding*   grown = NULL;
 
     grown = (struct dj_desc_lr_finding*)d_internal_desc_lr_grow(
-                _lr->findings, &_lr->finding_capacity, _lr->finding_count,
-                sizeof(*grown));
+        _lr->findings,
+        &_lr->finding_capacity,
+        _lr->finding_count,
+        sizeof(*grown));
 
     if (grown == NULL)
     {
@@ -1318,65 +1779,90 @@ d_internal_desc_lr_find(
     }
 
     _lr->findings = grown;
-    f             = &grown[_lr->finding_count++];
-    memset(f, 0, sizeof(*f));
+    struct dj_desc_lr_finding* f = &grown[_lr->finding_count++];
+    memset(f,
+           0,
+           sizeof(*f));
     f->kind   = _kind;
     f->text   = (_x != NULL) ? _x->text : 0u;
     f->line   = (_x != NULL) ? _x->line : 0u;
-    f->first  = (_first != NULL) ? d_internal_desc_lr_keep(_lr, _first)
+    f->first  = (_first != NULL) ? d_internal_desc_lr_keep(_lr,
+                                                           _first)
                                  : NULL;
-    f->second = (_second != NULL) ? d_internal_desc_lr_keep(_lr, _second)
+    f->second = (_second != NULL) ? d_internal_desc_lr_keep(_lr,
+                                                            _second)
                                   : NULL;
-    f->words  = (_words != NULL) ? d_internal_desc_lr_keep(_lr, _words)
+    f->words  = (_words != NULL) ? d_internal_desc_lr_keep(_lr,
+                                                           _words)
                                  : NULL;
 
-    return ( ( (_first != NULL) && (f->first == NULL) ) ||
-             ( (_second != NULL) && (f->second == NULL) ) ||
-             ( (_words != NULL) && (f->words == NULL) ) ) ? -1 : 0;
+    return ( ( (_first != NULL) &&
+               (f->first == NULL) ) ||
+             ( (_second != NULL) &&
+               (f->second == NULL) ) ||
+             ( (_words != NULL) &&
+               (f->words == NULL) ) ) ? -1 : 0;
 }
 
-// a production's maker, for a conflict: its construction's name or its
-// piece's; "shift" for none
+/**
+ * @brief A production's maker, for a conflict: its construction's name or its
+ *        piece's.
+ *
+ * @param[in] _lr          the build.
+ * @param[in] _production  the production, or D_PARSEGEN_LR_NONE.
+ * @return the name, or "shift" for none.
+ */
 static const char*
 d_internal_desc_lr_maker(
-    const struct dj_desc_lr*   _lr,
-    uint32_t                   _production
+    const struct dj_desc_lr* _lr,
+    uint32_t                 _production
 )
 {
     return (_production == D_PARSEGEN_LR_NONE)
-               ? "shift" : d_desc_lr_label(_lr, (unsigned)_production);
+               ? "shift" : d_desc_lr_label(_lr,
+                                           (unsigned)_production);
 }
 
-// one conflict of the grammar's own: its makers, ordered, and whether it is
-// declared
+// dj_internal_desc_lr_row
+//   struct: one conflict of the grammar's own.
 struct dj_internal_desc_lr_row
 {
-    const char*   first;
+    const char*   first;     // its makers, in order
     const char*   second;
-    uint32_t      declared;
-    uint32_t      terminal;
-    uint32_t      conflict;
+    uint32_t      declared;  // 1 when a line declares it
+    uint32_t      terminal;  // the terminal it is on
+    uint32_t      conflict;  // its number in the tables
 };
 
+/**
+ * @brief qsort's order for conflicts: declared after those that are not, then
+ *        by their makers, then by terminal, then as the tables have them.
+ *
+ * @param[in] _a  one row.
+ * @param[in] _b  the other.
+ * @return below 0, 0 or above 0, as strcmp answers.
+ */
 static int
 d_internal_desc_lr_by_row(
-    const void*   _a,
-    const void*   _b
+    const void* _a,
+    const void* _b
 )
 {
     const struct dj_internal_desc_lr_row* a =
         (const struct dj_internal_desc_lr_row*)_a;
     const struct dj_internal_desc_lr_row* b =
         (const struct dj_internal_desc_lr_row*)_b;
-    int                                   c;
+    int                                   c = 0;
 
     if (a->declared != b->declared)
     {
         return (a->declared < b->declared) ? -1 : 1;
     }
 
-    if ( ((c = strcmp(a->first, b->first)) != 0) ||
-         ((c = strcmp(a->second, b->second)) != 0) )
+    if ( ((c = strcmp(a->first,
+                      b->first)) != 0) ||
+         ((c = strcmp(a->second,
+                      b->second)) != 0) )
     {
         return c;
     }
@@ -1390,24 +1876,23 @@ d_internal_desc_lr_by_row(
          : (a->conflict > b->conflict) ? 1 : 0;
 }
 
-/*
-d_internal_desc_lr_rows
-  The grammar's own conflicts as rows, in order: by whether declared, then
-by their makers, then by terminal; each expect word a declaration answers
-marked. Returns how many, or -1 with no memory.
-*/
+/**
+ * @brief The grammar's own conflicts as rows, in order: by whether declared,
+ *        then by their makers, then by terminal; each expect word a declaration
+ *        answers marked.
+ *
+ * @param[in,out] _lr    the build: its answered marks.
+ * @param[out]    _rows  the rows, in malloc's memory, the caller's to free.
+ * @return how many, or -1 with no memory.
+ */
 static long
 d_internal_desc_lr_rows(
-    struct dj_desc_lr*                  _lr,
-    struct dj_internal_desc_lr_row**    _rows
+    struct dj_desc_lr*               _lr,
+    struct dj_internal_desc_lr_row** _rows
 )
 {
     const struct dj_desc_grammar*        g = &_lr->session->grammar;
-    const struct dj_parsegen_conflict*   c;
-    struct dj_internal_desc_lr_row*      r;
-    const struct dj_internal_desc_lr_said*   s;
     long                                 n = 0;
-    uint32_t                             i;
 
     *_rows = (struct dj_internal_desc_lr_row*)malloc(
                  sizeof(**_rows) * (_lr->tables->conflict_count + 1u));
@@ -1417,123 +1902,161 @@ d_internal_desc_lr_rows(
         return -1;
     }
 
-    for (i = 0; i < _lr->tables->conflict_count; ++i)
+    for (uint32_t i = 0; i < _lr->tables->conflict_count; ++i)
     {
-        c = &_lr->tables->conflicts[i];
+        const struct dj_parsegen_conflict* c = &_lr->tables->conflicts[i];
 
         if (!c->own)
         {
             continue;
         }
 
-        r           = &(*_rows)[n++];
-        r->first    = d_internal_desc_lr_maker(_lr, c->first);
-        r->second   = d_internal_desc_lr_maker(_lr, c->second);
+        struct dj_internal_desc_lr_row* r = &(*_rows)[n++];
+        r->first    = d_internal_desc_lr_maker(_lr,
+                                               c->first);
+        r->second   = d_internal_desc_lr_maker(_lr,
+                                               c->second);
         r->declared = (c->declared != D_PARSEGEN_LR_NONE) ? 1u : 0u;
         r->terminal = c->terminal;
         r->conflict = i;
 
         if ( (c->second != D_PARSEGEN_LR_NONE) &&
-             (strcmp(r->first, r->second) > 0) )
+             (strcmp(r->first,
+                     r->second) > 0) )
         {
             r->first  = r->second;
-            r->second = d_internal_desc_lr_maker(_lr, c->first);
+            r->second = d_internal_desc_lr_maker(_lr,
+                                                 c->first);
         }
 
-        if ( r->declared && (c->declared < _lr->said_count) )
+        if ( r->declared &&
+             (c->declared < _lr->said_count) )
         {
-            s = &_lr->said[c->declared];
+            const struct dj_internal_desc_lr_said* s = &_lr->said[c->declared];
             _lr->answered[g->expects[s->expect].words + s->word] = 1;
         }
     }
 
-    qsort(*_rows, (size_t)n, sizeof(**_rows), d_internal_desc_lr_by_row);
+    qsort(*_rows,
+          (size_t)n,
+          sizeof(**_rows),
+          d_internal_desc_lr_by_row);
 
     return n;
 }
 
-/*
-d_internal_desc_lr_example_of
-  A conflict's counterexample as parsegen writes it, its words the
-session's, kept; NULL when none was found within the search's budget.
-*/
+/**
+ * @brief A conflict's counterexample as parsegen writes it, its words the
+ *        session's, kept in the build's arena.
+ *
+ * @param[in,out] _lr        the build.
+ * @param[in]     _conflict  the conflict's number in the tables.
+ * @return the text, or `NULL` when none was found within the search's budget,
+ *         or with no memory.
+ */
 static const char*
 d_internal_desc_lr_example_of(
-    struct dj_desc_lr*   _lr,
-    uint32_t             _conflict
+    struct dj_desc_lr* _lr,
+    uint32_t           _conflict
 )
 {
-    struct dj_parsegen_counterexample   example;
-    size_t                              need;
-    char*                               text;
+    struct dj_parsegen_counterexample   example = { 0 };
+    size_t                              need = 0u;
 
-    if ( (d_parsegen_lr_counterexample(_lr->tables, _conflict, 0u,
-                                       &_lr->arena, &example) != 0) ||
+    if ( (d_parsegen_lr_counterexample(_lr->tables,
+                                       _conflict,
+                                       0u,
+                                       &_lr->arena,
+                                       &example) != 0) ||
          !example.found )
     {
         return NULL;
     }
 
-    need = d_parsegen_counterexample_render(_lr->tables, &example,
-                                            d_internal_desc_lr_example, _lr,
-                                            NULL, 0u);
-    text = (char*)d_arena_allocate(&_lr->arena, need + 1u, 1u);
+    need = d_parsegen_counterexample_render(_lr->tables,
+                                            &example,
+                                            d_internal_desc_lr_example,
+                                            _lr,
+                                            NULL,
+                                            0u);
+    char* text = (char*)d_arena_allocate(&_lr->arena,
+                                         need + 1u,
+                                         1u);
 
     if (text != NULL)
     {
-        d_parsegen_counterexample_render(_lr->tables, &example,
-                                         d_internal_desc_lr_example, _lr,
-                                         text, need + 1u);
+        d_parsegen_counterexample_render(_lr->tables,
+                                         &example,
+                                         d_internal_desc_lr_example,
+                                         _lr,
+                                         text,
+                                         need + 1u);
     }
 
     return text;
 }
 
-/*
-d_internal_desc_lr_groups
-  The grammar's own conflicts as findings, one for each pair of makers,
-declared or not: its terminals, how many conflicts it is, and a sentence.
-*/
+/**
+ * @brief The grammar's own conflicts as findings, one for each pair of makers,
+ *        declared or not: its terminals, how many conflicts it is, and a
+ *        sentence.
+ *
+ * @note An undeclared group always has its counterexample searched for; a
+ *       declared one only where D_DESC_LR_EXAMPLES asks. Its terminals' names
+ *       stop at 1024 bytes.
+ *
+ * @param[in,out] _lr  the build.
+ * @return 0, or -1 with no memory.
+ */
 static int
 d_internal_desc_lr_groups(
     struct dj_desc_lr* _lr
 )
 {
-    struct dj_internal_desc_lr_row*   rows;
-    struct dj_desc_lr_finding*        f;
-    char                              words[1024];
-    size_t                            used;
-    long                              n;
-    long                              i;
-    long                              j;
+    struct dj_internal_desc_lr_row*   rows = NULL;
+    char                              words[1024] = { 0 };
+    size_t                            used = 0u;
+    long                              n = 0;
+    long                              j = 0;
 
-    if ((n = d_internal_desc_lr_rows(_lr, &rows)) < 0)
+    if ((n = d_internal_desc_lr_rows(_lr,
+                                     &rows)) < 0)
     {
         return -1;
     }
 
-    for (i = 0; i < n; i = j)
+    for (long i = 0; i < n; i = j)
     {
         for (used = 0, words[0] = '\0', j = i;
-             (j < n) && (rows[j].declared == rows[i].declared) &&
-             (strcmp(rows[j].first, rows[i].first) == 0) &&
-             (strcmp(rows[j].second, rows[i].second) == 0); ++j)
+             (j < n) &&
+             (rows[j].declared == rows[i].declared) &&
+             (strcmp(rows[j].first,
+                     rows[i].first) == 0) &&
+             (strcmp(rows[j].second,
+                     rows[i].second) == 0);
+             ++j)
         {
-            if ( ( (j == i) || (rows[j].terminal != rows[j - 1].terminal) ) &&
+            if ( ( (j == i) ||
+                   (rows[j].terminal != rows[j - 1].terminal) ) &&
                  (used < sizeof(words)) )
             {
-                used += (size_t)snprintf(
-                            words + used, sizeof(words) - used, "%s%s",
-                            (used != 0u) ? " " : "",
-                            d_parsegen_tables_symbol_name(_lr->tables,
-                                                          rows[j].terminal));
+                used += (size_t)snprintf(words + used,
+                                         sizeof(words) - used,
+                                         "%s%s",
+                                         (used != 0u) ? " " : "",
+                                         d_parsegen_tables_symbol_name(
+                                             _lr->tables,
+                                             rows[j].terminal));
             }
         }
 
-        if (d_internal_desc_lr_find(_lr, rows[i].declared
-                                             ? D_DESC_LR_DECLARED
-                                             : D_DESC_LR_UNDECLARED,
-                                    NULL, rows[i].first, rows[i].second,
+        if (d_internal_desc_lr_find(_lr,
+                                    rows[i].declared
+                                        ? D_DESC_LR_DECLARED
+                                        : D_DESC_LR_UNDECLARED,
+                                    NULL,
+                                    rows[i].first,
+                                    rows[i].second,
                                     words) != 0)
         {
             free(rows);
@@ -1541,7 +2064,7 @@ d_internal_desc_lr_groups(
             return -1;
         }
 
-        f            = &_lr->findings[_lr->finding_count - 1u];
+        struct dj_desc_lr_finding* f = &_lr->findings[_lr->finding_count - 1u];
         f->conflicts = (unsigned)(j - i);
         f->example   = ( !rows[i].declared ||
                          (_lr->flags & D_DESC_LR_EXAMPLES) )
@@ -1555,36 +2078,42 @@ d_internal_desc_lr_groups(
     return 0;
 }
 
-/*
-d_internal_desc_lr_stale
-  Each expect word no declaration answered, of a line whose names stand for
-something: found.
-*/
+/**
+ * @brief Each expect word no declaration answered, of a line whose names stand
+ *        for something: found.
+ *
+ * @param[in,out] _lr  the build.
+ * @return 0, or -1 with no memory.
+ */
 static int
 d_internal_desc_lr_stale(
     struct dj_desc_lr* _lr
 )
 {
     const struct dj_desc_grammar*   g = &_lr->session->grammar;
-    const struct dj_desc_expect*    x;
-    size_t                          i;
-    size_t                          w;
 
-    for (i = 0; i < g->expect_count; ++i)
+    for (size_t i = 0; i < g->expect_count; ++i)
     {
-        x = &g->expects[i];
+        const struct dj_desc_expect* x = &g->expects[i];
 
-        for (w = 0; !_lr->found[i] && (w < x->word_count); ++w)
+        for (size_t w = 0;
+             !_lr->found[i] &&
+             (w < x->word_count);
+             ++w)
         {
             if ( !_lr->answered[x->words + w] &&
-                 (d_internal_desc_lr_find(
-                      _lr, D_DESC_LR_STALE, x,
-                      d_desc_symbol_text(_lr->session, x->first),
-                      (x->second != 0u)
-                          ? d_desc_symbol_text(_lr->session, x->second)
-                          : "shift",
-                      d_desc_symbol_text(_lr->session,
-                                         g->expect_words[x->words + w])) !=
+                 (d_internal_desc_lr_find(_lr,
+                                          D_DESC_LR_STALE,
+                                          x,
+                                          d_desc_symbol_text(_lr->session,
+                                                             x->first),
+                                          (x->second != 0u)
+                                              ? d_desc_symbol_text(_lr->session,
+                                                                   x->second)
+                                              : "shift",
+                                          d_desc_symbol_text(
+                                              _lr->session,
+                                              g->expect_words[x->words + w])) !=
                   0) )
             {
                 return -1;
@@ -1595,48 +2124,58 @@ d_internal_desc_lr_stale(
     return 0;
 }
 
+/**
+ * @brief qsort's order for findings: by kind, then by text and line, then by
+ *        their first and second names.
+ *
+ * @param[in] _a  one finding.
+ * @param[in] _b  the other.
+ * @return below 0, 0 or above 0, as strcmp answers.
+ */
 static int
 d_internal_desc_lr_by_finding(
-    const void*   _a,
-    const void*   _b
+    const void* _a,
+    const void* _b
 )
 {
     const struct dj_desc_lr_finding*   a = (const struct dj_desc_lr_finding*)
                                            _a;
     const struct dj_desc_lr_finding*   b = (const struct dj_desc_lr_finding*)
                                            _b;
-    int                                c;
 
     if (a->kind != b->kind)
     {
         return (a->kind < b->kind) ? -1 : 1;
     }
 
-    if ( (a->text != b->text) || (a->line != b->line) )
+    if ( (a->text != b->text) ||
+         (a->line != b->line) )
     {
         return ( (a->text < b->text) ||
-                 ( (a->text == b->text) && (a->line < b->line) ) ) ? -1 : 1;
+                 ( (a->text == b->text) &&
+                   (a->line < b->line) ) ) ? -1 : 1;
     }
 
-    c = strcmp((a->first != NULL) ? a->first : "",
-               (b->first != NULL) ? b->first : "");
+    const int c = strcmp((a->first != NULL) ? a->first : "",
+                         (b->first != NULL) ? b->first : "");
 
     return (c != 0) ? c : strcmp((a->second != NULL) ? a->second : "",
                                  (b->second != NULL) ? b->second : "");
 }
 
-/*
-d_internal_desc_lr_findings
-  What the build found, after its tables: the conflicts, the stale words,
-the constructions no reading can use; in order.
-*/
+/**
+ * @brief What the build found, after its tables: the conflicts, the stale
+ *        words, the constructions no reading can use; in order.
+ *
+ * @param[in,out] _lr  the build.
+ * @return 0, or -1 with no memory.
+ */
 static int
 d_internal_desc_lr_findings(
     struct dj_desc_lr* _lr
 )
 {
     const struct dj_desc_grammar*   g = &_lr->session->grammar;
-    size_t                          k;
 
     if ( (d_internal_desc_lr_groups(_lr) != 0) ||
          (d_internal_desc_lr_stale(_lr) != 0) )
@@ -1644,14 +2183,18 @@ d_internal_desc_lr_findings(
         return -1;
     }
 
-    for (k = 0; k < g->count; ++k)
+    for (size_t k = 0; k < g->count; ++k)
     {
-        if ( !_lr->live[k] && (g->constructions[k].use != D_DESC_USE_SAY) &&
-             (d_internal_desc_lr_find(
-                  _lr, D_DESC_LR_UNREAD, NULL,
-                  d_desc_symbol_text(_lr->session,
-                                     g->constructions[k].name),
-                  NULL, NULL) != 0) )
+        if ( !_lr->live[k] &&
+             (g->constructions[k].use != D_DESC_USE_SAY) &&
+             (d_internal_desc_lr_find(_lr,
+                                      D_DESC_LR_UNREAD,
+                                      NULL,
+                                      d_desc_symbol_text(
+                                          _lr->session,
+                                          g->constructions[k].name),
+                                      NULL,
+                                      NULL) != 0) )
         {
             return -1;
         }
@@ -1659,7 +2202,9 @@ d_internal_desc_lr_findings(
 
     if (_lr->finding_count != 0u)
     {
-        qsort(_lr->findings, _lr->finding_count, sizeof(*_lr->findings),
+        qsort(_lr->findings,
+              _lr->finding_count,
+              sizeof(*_lr->findings),
               d_internal_desc_lr_by_finding);
     }
 
@@ -1671,11 +2216,17 @@ d_internal_desc_lr_findings(
 // 7.  BUILDING
 //==============================================================================
 
-/*
-d_internal_desc_lr_start
-  What a build holds, made empty: its grammars, its sink, its arena, and room
-for its constructions' and expect lines' marks.
-*/
+/**
+ * @brief What a build holds, made empty: its grammars, its sink, its arena, and
+ *        room for its constructions' and expect lines' marks.
+ *
+ * @note Each part made is marked in `made`, so d_desc_lr_free releases what
+ *       there is. Without the heap parsegen and parse need, nothing can be
+ *       made.
+ *
+ * @param[in,out] _lr  the build, its session set.
+ * @return 0, or -1 when something cannot be made.
+ */
 static int
 d_internal_desc_lr_start(
     struct dj_desc_lr* _lr
@@ -1683,40 +2234,52 @@ d_internal_desc_lr_start(
 {
     const struct dj_desc_grammar*   g = &_lr->session->grammar;
 
-    _lr->live     = (uint8_t*)calloc(g->count + 1u, 1u);
-    _lr->answered = (uint8_t*)calloc(g->expect_word_count + 1u, 1u);
-    _lr->found    = (uint8_t*)calloc(g->expect_count + 1u, 1u);
+    _lr->live     = (uint8_t*)calloc(g->count + 1u,
+                                     1u);
+    _lr->answered = (uint8_t*)calloc(g->expect_word_count + 1u,
+                                     1u);
+    _lr->found    = (uint8_t*)calloc(g->expect_count + 1u,
+                                     1u);
     _lr->alts     = (int32_t*)malloc(sizeof(int32_t) * (g->count + 1u));
 
-    if ( (_lr->live == NULL) || (_lr->answered == NULL) ||
-         (_lr->found == NULL) || (_lr->alts == NULL) )
+    if ( (_lr->live == NULL) ||
+         (_lr->answered == NULL) ||
+         (_lr->found == NULL) ||
+         (_lr->alts == NULL) )
     {
         return -1;
     }
 
 #if (D_INTERNAL_DESC_LR_HEAP == 1)
-    if (d_arena_init(&_lr->arena, NULL) != D_MEM_OK)
+    if (d_arena_init(&_lr->arena,
+                     NULL) != D_MEM_OK)
     {
         return -1;
     }
 
     _lr->made |= D_INTERNAL_DESC_LR_MADE_ARENA;
 
-    if (d_parse_diag_sink_init_heap(&_lr->sink, 64u, 1u << 14) != 0)
+    if (d_parse_diag_sink_init_heap(&_lr->sink,
+                                    64u,
+                                    1u << 14) != 0)
     {
         return -1;
     }
 
     _lr->made |= D_INTERNAL_DESC_LR_MADE_SINK;
 
-    if (d_parsegen_grammar_init_heap(&_lr->grammar, 0u, 0u) != 0)
+    if (d_parsegen_grammar_init_heap(&_lr->grammar,
+                                     0u,
+                                     0u) != 0)
     {
         return -1;
     }
 
     _lr->made |= D_INTERNAL_DESC_LR_MADE_GRAMMAR;
 
-    if (d_parsegen_grammar_init_heap(&_lr->lowered, 0u, 0u) != 0)
+    if (d_parsegen_grammar_init_heap(&_lr->lowered,
+                                     0u,
+                                     0u) != 0)
     {
         return -1;
     }
@@ -1729,49 +2292,64 @@ d_internal_desc_lr_start(
 #endif
 }
 
-// the first error parsegen reported, as why, unless a reason is there
+/**
+ * @brief The first error parsegen reported, as why, unless a reason is there;
+ *        "parsegen refused it" when it reported none.
+ *
+ * @param[in,out] _lr  the build.
+ */
 static void
 d_internal_desc_lr_why(
     struct dj_desc_lr* _lr
 )
 {
-    const struct dj_parse_diagnostic*   d;
-    uint32_t                            i;
-
-    for (i = 0; (_lr->why[0] == '\0') && (i < _lr->sink.count); ++i)
+    for (uint32_t i = 0;
+         (_lr->why[0] == '\0') &&
+         (i < _lr->sink.count);
+         ++i)
     {
-        d = d_parse_diag_at(&_lr->sink, i);
+        const struct dj_parse_diagnostic* d = d_parse_diag_at(&_lr->sink,
+                                                              i);
 
-        if ( (d != NULL) && (d->severity >= D_PARSE_SEVERITY_ERROR) )
+        if ( (d != NULL) &&
+             (d->severity >= D_PARSE_SEVERITY_ERROR) )
         {
-            snprintf(_lr->why, sizeof(_lr->why), "%s",
-                     d_parse_diag_message(&_lr->sink, d));
+            snprintf(_lr->why,
+                     sizeof(_lr->why),
+                     "%s",
+                     d_parse_diag_message(&_lr->sink,
+                                          d));
         }
     }
 
     if (_lr->why[0] == '\0')
     {
-        snprintf(_lr->why, sizeof(_lr->why), "parsegen refused it");
+        snprintf(_lr->why,
+                 sizeof(_lr->why),
+                 "parsegen refused it");
     }
 
     return;
 }
 
-/*
-d_internal_desc_lr_make
-  The grammar, its declarations, its lowering, its tables and its findings,
-in turn; D_DESC_OK, or the first that failed.
-*/
+/**
+ * @brief The grammar, its declarations, its lowering, its tables and its
+ *        findings, in turn.
+ *
+ * @param[in,out] _lr  the build, started.
+ * @return D_DESC_OK, or the first that failed: D_DESC_BAD_TEXT with why, or
+ *         D_DESC_NO_MEMORY.
+ */
 static int
 d_internal_desc_lr_make(
     struct dj_desc_lr* _lr
 )
 {
-    int   status;
-
     d_internal_desc_lr_live(_lr);
 
-    if ( (d_parsegen_grammar_source(&_lr->grammar, "desc", 0) < 0) ||
+    if ( (d_parsegen_grammar_source(&_lr->grammar,
+                                    "desc",
+                                    0) < 0) ||
          (d_internal_desc_lr_categories(_lr) != 0) )
     {
         d_internal_desc_lr_why(_lr);
@@ -1784,8 +2362,11 @@ d_internal_desc_lr_make(
         return D_DESC_NO_MEMORY;
     }
 
-    if ( (d_parsegen_grammar_resolve(&_lr->grammar, &_lr->sink) != 0) ||
-         (d_parsegen_lower(&_lr->grammar, &_lr->lowered, NULL,
+    if ( (d_parsegen_grammar_resolve(&_lr->grammar,
+                                     &_lr->sink) != 0) ||
+         (d_parsegen_lower(&_lr->grammar,
+                           &_lr->lowered,
+                           NULL,
                            &_lr->sink) != 0) )
     {
         d_internal_desc_lr_why(_lr);
@@ -1793,7 +2374,7 @@ d_internal_desc_lr_make(
         return D_DESC_BAD_TEXT;
     }
 
-    status = d_internal_desc_lr_tables(_lr);
+    const int status = d_internal_desc_lr_tables(_lr);
 
     if (status != D_DESC_OK)
     {
@@ -1806,27 +2387,37 @@ d_internal_desc_lr_make(
                                                    : D_DESC_NO_MEMORY;
 }
 
+/*
+d_desc_lr_build
+  The build is made and started (d_internal_desc_lr_start), then made whole
+(d_internal_desc_lr_make). A build without memory is freed: D_DESC_NO_MEMORY and
+no build. Any other answer comes with the build, so its why and its findings can
+be read: D_DESC_OK, or D_DESC_BAD_TEXT. Without the heap parsegen needs, the
+flags are as wrong as an unknown one: D_DESC_BAD_ARGUMENT.
+*/
 int
 d_desc_lr_build(
-    struct dj_desc*       _session,
-    unsigned              _flags,
-    struct dj_desc_lr**   _lr
+    struct dj_desc*     _session,
+    unsigned            _flags,
+    struct dj_desc_lr** _lr
 )
 {
-    struct dj_desc_lr*   lr;
+    struct dj_desc_lr*   lr = NULL;
 
     if (_lr != NULL)
     {
         *_lr = NULL;
     }
 
-    if ( (_session == NULL) || (_lr == NULL) ||
+    if ( (_session == NULL) ||
+         (_lr == NULL) ||
          (_flags & ~(D_DESC_LR_LALR | D_DESC_LR_EXAMPLES)) )
     {
         return D_DESC_BAD_ARGUMENT;
     }
 
-    lr = (struct dj_desc_lr*)calloc(1u, sizeof(*lr));
+    lr = (struct dj_desc_lr*)calloc(1u,
+                                    sizeof(*lr));
 
     if (lr == NULL)
     {
@@ -1858,6 +2449,11 @@ d_desc_lr_build(
     return lr->status;
 }
 
+/*
+d_desc_lr_free
+  What was made is released, as `made` marks it, then the arrays, then the
+build. `NULL` is left alone.
+*/
 void
 d_desc_lr_free(
     struct dj_desc_lr* _lr
@@ -1909,10 +2505,14 @@ d_desc_lr_free(
 // 8.  WHAT IT MADE
 //==============================================================================
 
+/*
+d_desc_lr_findings
+  The build's findings, in order; `NULL` and 0 with no build.
+*/
 size_t
 d_desc_lr_findings(
-    const struct dj_desc_lr*            _lr,
-    const struct dj_desc_lr_finding**   _findings
+    const struct dj_desc_lr*          _lr,
+    const struct dj_desc_lr_finding** _findings
 )
 {
     if (_findings != NULL)
@@ -1923,20 +2523,24 @@ d_desc_lr_findings(
     return (_lr != NULL) ? _lr->finding_count : 0u;
 }
 
+/*
+d_desc_lr_failing
+  The findings but the declared conflicts, and one more when the build made no
+tables.
+*/
 size_t
 d_desc_lr_failing(
     const struct dj_desc_lr* _lr
 )
 {
     size_t   n = 0;
-    size_t   i;
 
     if (_lr == NULL)
     {
         return 0;
     }
 
-    for (i = 0; i < _lr->finding_count; ++i)
+    for (size_t i = 0; i < _lr->finding_count; ++i)
     {
         n += (_lr->findings[i].kind != D_DESC_LR_DECLARED) ? 1u : 0u;
     }
@@ -1944,15 +2548,21 @@ d_desc_lr_failing(
     return n + ( (_lr->status != D_DESC_OK) ? 1u : 0u );
 }
 
+/*
+d_desc_lr_counts
+  The counts are zeroed, then the build's: its constructions, pieces and rules,
+and with tables their productions, terminals, states, the conflicts no line
+declares, and the grammar's own conflicts.
+*/
 void
 d_desc_lr_counts(
-    const struct dj_desc_lr*    _lr,
-    struct dj_desc_lr_counts*   _counts
+    const struct dj_desc_lr*  _lr,
+    struct dj_desc_lr_counts* _counts
 )
 {
-    uint32_t   i;
-
-    memset(_counts, 0, sizeof(*_counts));
+    memset(_counts,
+           0,
+           sizeof(*_counts));
 
     if (_lr == NULL)
     {
@@ -1970,7 +2580,7 @@ d_desc_lr_counts(
         _counts->states      = _lr->tables->state_count;
         _counts->undeclared  = _lr->tables->undeclared_count;
 
-        for (i = 0; i < _lr->tables->conflict_count; ++i)
+        for (uint32_t i = 0; i < _lr->tables->conflict_count; ++i)
         {
             _counts->conflicts += _lr->tables->conflicts[i].own ? 1u : 0u;
         }
@@ -1979,21 +2589,25 @@ d_desc_lr_counts(
     return;
 }
 
+/*
+d_desc_lr_label
+  A production's handle: a piece's name, or its construction's; "" past the last
+production, for a handle of neither, and with no tables.
+*/
 const char*
 d_desc_lr_label(
-    const struct dj_desc_lr*   _lr,
-    unsigned                   _production
+    const struct dj_desc_lr* _lr,
+    unsigned                 _production
 )
 {
-    uint32_t   handle;
-
-    if ( (_lr == NULL) || (_lr->tables == NULL) ||
+    if ( (_lr == NULL) ||
+         (_lr->tables == NULL) ||
          (_production >= _lr->tables->production_count) )
     {
         return "";
     }
 
-    handle = _lr->tables->production_handle[_production];
+    const uint32_t handle = _lr->tables->production_handle[_production];
 
     if ( (handle & D_INTERNAL_DESC_LR_PIECE) &&
          ( (handle & ~D_INTERNAL_DESC_LR_PIECE) < _lr->piece_count ) )
@@ -2003,11 +2617,15 @@ d_desc_lr_label(
 
     return (handle < _lr->session->grammar.count)
                ? d_desc_symbol_text(
-                     _lr->session,
-                     _lr->session->grammar.constructions[handle].name)
+                   _lr->session,
+                   _lr->session->grammar.constructions[handle].name)
                : "";
 }
 
+/*
+d_desc_lr_tables
+  The build's tables; `NULL` with none, or no build.
+*/
 const struct dj_parsegen_tables*
 d_desc_lr_tables(
     const struct dj_desc_lr* _lr
@@ -2016,13 +2634,19 @@ d_desc_lr_tables(
     return (_lr != NULL) ? _lr->tables : NULL;
 }
 
+/*
+d_desc_lr_terminal_elem
+  The element a table terminal was first made from, through by_table; `NULL` for
+one desc did not make.
+*/
 const struct dj_desc_elem*
 d_desc_lr_terminal_elem(
-    const struct dj_desc_lr*   _lr,
-    uint32_t                   _terminal
+    const struct dj_desc_lr* _lr,
+    uint32_t                 _terminal
 )
 {
-    if ( (_lr == NULL) || (_lr->by_table == NULL) ||
+    if ( (_lr == NULL) ||
+         (_lr->by_table == NULL) ||
          (_terminal >= _lr->tables->terminal_count) ||
          (_lr->by_table[_terminal] == D_INTERNAL_DESC_LR_NONE) )
     {
@@ -2032,13 +2656,19 @@ d_desc_lr_terminal_elem(
     return &_lr->terminals[_lr->by_table[_terminal]].elem;
 }
 
+/*
+d_desc_lr_piece_elem
+  The element a piece's handle was first made from; `NULL` for a handle that is
+not a piece's.
+*/
 const struct dj_desc_elem*
 d_desc_lr_piece_elem(
-    const struct dj_desc_lr*   _lr,
-    uint32_t                   _handle
+    const struct dj_desc_lr* _lr,
+    uint32_t                 _handle
 )
 {
-    if ( (_lr == NULL) || !(_handle & D_INTERNAL_DESC_LR_PIECE) ||
+    if ( (_lr == NULL) ||
+         !(_handle & D_INTERNAL_DESC_LR_PIECE) ||
          ( (_handle & ~D_INTERNAL_DESC_LR_PIECE) >= _lr->piece_count ) )
     {
         return NULL;
@@ -2048,14 +2678,20 @@ d_desc_lr_piece_elem(
         _lr->pieces[_handle & ~D_INTERNAL_DESC_LR_PIECE].elem];
 }
 
+/*
+d_desc_lr_bnf
+  parsegen's BNF of the lowered grammar, its rules named as the grammar named
+them; "" and 0 without one.
+*/
 size_t
 d_desc_lr_bnf(
-    const struct dj_desc_lr*   _lr,
-    char*                      _out,
-    size_t                     _capacity
+    const struct dj_desc_lr* _lr,
+    char*                    _out,
+    size_t                   _capacity
 )
 {
-    if ( (_out != NULL) && (_capacity != 0u) )
+    if ( (_out != NULL) &&
+         (_capacity != 0u) )
     {
         _out[0] = '\0';
     }
@@ -2063,7 +2699,9 @@ d_desc_lr_bnf(
     return ( (_lr == NULL) ||
              !(_lr->made & D_INTERNAL_DESC_LR_MADE_LOWERED) )
                ? 0u
-               : d_parsegen_bnf_render(&_lr->lowered, &_lr->grammar, _out,
+               : d_parsegen_bnf_render(&_lr->lowered,
+                                       &_lr->grammar,
+                                       _out,
                                        _capacity);
 }
 
@@ -2072,11 +2710,16 @@ d_desc_lr_bnf(
 // 9.  THE REPORT
 //==============================================================================
 
-/*
-d_internal_desc_lr_put
-  Text after the *_length bytes written, as much as fits with its NUL, all
-of it counted, as snprintf counts.
-*/
+/**
+ * @brief Text after the *_length bytes written, as much as fits with its NUL,
+ *        all of it counted, as snprintf counts.
+ *
+ * @param[out]    _out       the buffer; `NULL` counts alone.
+ * @param[in]     _capacity  its size in bytes.
+ * @param[in,out] _length    the bytes counted so far.
+ * @param[in]     _format    the text's format, as printf's.
+ * @param[in]     ...        its arguments.
+ */
 static void
 d_internal_desc_lr_put(
     char*         _out,
@@ -2087,67 +2730,94 @@ d_internal_desc_lr_put(
 )
 {
     va_list   args;
-    int       n;
 
-    va_start(args, _format);
-    n = vsnprintf( ( (_out != NULL) && (*_length < _capacity) )
-                       ? _out + *_length : NULL,
-                   ( (_out != NULL) && (*_length < _capacity) )
-                       ? _capacity - *_length : 0u,
-                   _format, args);
+    va_start(args,
+             _format);
+    const int n = vsnprintf( ( (_out != NULL) &&
+                               (*_length < _capacity) )
+                                 ? _out + *_length : NULL,
+                             ( (_out != NULL) &&
+                               (*_length < _capacity) )
+                                 ? _capacity - *_length : 0u,
+                             _format,
+                             args);
     va_end(args);
     *_length += (n > 0) ? (size_t)n : 0u;
 
     return;
 }
 
-// a counterexample, each of its lines after four spaces
+/**
+ * @brief A counterexample, each of its lines after four spaces, and a line
+ *        break.
+ *
+ * @param[in]     _text      the counterexample.
+ * @param[out]    _out       the buffer.
+ * @param[in]     _capacity  its size in bytes.
+ * @param[in,out] _length    the bytes counted so far.
+ */
 static void
 d_internal_desc_lr_indent(
-    const char*   _text,
-    char*         _out,
-    size_t        _capacity,
-    size_t*       _length
+    const char* _text,
+    char*       _out,
+    size_t      _capacity,
+    size_t*     _length
 )
 {
-    const char*   end;
+    const char*   end = NULL;
 
     for (; *_text != '\0'; _text = (*end != '\0') ? end + 1 : end)
     {
-        for (end = _text; (*end != '\0') && (*end != '\n'); ++end)
+        for (end = _text;
+             (*end != '\0') &&
+             (*end != '\n');
+             ++end)
         {
         }
 
-        d_internal_desc_lr_put(_out, _capacity, _length, "    %.*s\n",
-                               (int)(end - _text), _text);
+        d_internal_desc_lr_put(_out,
+                               _capacity,
+                               _length,
+                               "    %.*s\n",
+                               (int)(end - _text),
+                               _text);
     }
 
     return;
 }
 
-/*
-d_internal_desc_lr_write
-  One finding as a paragraph: a conflict with its sentence, and the line
-that would declare it; a line's finding after TEXT:LINE:.
-*/
+/**
+ * @brief One finding as a paragraph: a conflict with its sentence, and the line
+ *        that would declare it; a line's finding after TEXT:LINE:.
+ *
+ * @param[in]     _f         the finding.
+ * @param[in]     _text      the name of the text its line is in.
+ * @param[out]    _out       the buffer.
+ * @param[in]     _capacity  its size in bytes.
+ * @param[in,out] _length    the bytes counted so far.
+ */
 static void
 d_internal_desc_lr_write(
-    const struct dj_desc_lr_finding*   _f,
-    const char*                        _text,
-    char*                              _out,
-    size_t                             _capacity,
-    size_t*                            _length
+    const struct dj_desc_lr_finding* _f,
+    const char*                      _text,
+    char*                            _out,
+    size_t                           _capacity,
+    size_t*                          _length
 )
 {
     switch (_f->kind)
     {
         case D_DESC_LR_UNDECLARED:
         case D_DESC_LR_DECLARED:
-            d_internal_desc_lr_put(_out, _capacity, _length,
+            d_internal_desc_lr_put(_out,
+                                   _capacity,
+                                   _length,
                                    "%s: %s / %s on %s (%u in the tables)\n",
                                    (_f->kind == D_DESC_LR_DECLARED)
                                        ? "declared" : "not declared",
-                                   _f->first, _f->second, _f->words,
+                                   _f->first,
+                                   _f->second,
+                                   _f->words,
                                    _f->conflicts);
             if ( (_f->example != NULL) ||
                  (_f->kind == D_DESC_LR_UNDECLARED) )
@@ -2156,65 +2826,95 @@ d_internal_desc_lr_write(
                                               ? _f->example
                                               : "(no example within the "
                                                 "search's budget)",
-                                          _out, _capacity, _length);
+                                          _out,
+                                          _capacity,
+                                          _length);
             }
 
             if (_f->kind == D_DESC_LR_UNDECLARED)
             {
-                d_internal_desc_lr_put(_out, _capacity, _length,
+                d_internal_desc_lr_put(_out,
+                                       _capacity,
+                                       _length,
                                        "    to declare it: expect %s %s on "
-                                       "%s # why\n", _f->first, _f->second,
+                                       "%s # why\n",
+                                       _f->first,
+                                       _f->second,
                                        _f->words);
             }
 
             break;
 
         case D_DESC_LR_STALE:
-            d_internal_desc_lr_put(_out, _capacity, _length,
+            d_internal_desc_lr_put(_out,
+                                   _capacity,
+                                   _length,
                                    "%s:%u: expect %s %s on %s: no such "
-                                   "conflict is left\n", _text, _f->line,
-                                   _f->first, _f->second, _f->words);
+                                   "conflict is left\n",
+                                   _text,
+                                   _f->line,
+                                   _f->first,
+                                   _f->second,
+                                   _f->words);
             break;
 
         case D_DESC_LR_NO_NAME:
-            d_internal_desc_lr_put(_out, _capacity, _length,
+            d_internal_desc_lr_put(_out,
+                                   _capacity,
+                                   _length,
                                    "%s:%u: %s: nothing the grammar reads has "
-                                   "this name\n", _text, _f->line, _f->first);
+                                   "this name\n",
+                                   _text,
+                                   _f->line,
+                                   _f->first);
             break;
 
         case D_DESC_LR_NO_TERMINAL:
-            d_internal_desc_lr_put(_out, _capacity, _length,
+            d_internal_desc_lr_put(_out,
+                                   _capacity,
+                                   _length,
                                    "%s:%u: %s: no terminal has this name\n",
-                                   _text, _f->line, _f->words);
+                                   _text,
+                                   _f->line,
+                                   _f->words);
             break;
 
         default:
-            d_internal_desc_lr_put(_out, _capacity, _length,
+            d_internal_desc_lr_put(_out,
+                                   _capacity,
+                                   _length,
                                    "%s: no reading can use it: a category "
                                    "its pattern needs has no construction a "
-                                   "reading can use\n", _f->first);
+                                   "reading can use\n",
+                                   _f->first);
             break;
     }
 
     return;
 }
 
+/*
+d_desc_lr_report
+  Why there are no tables, when there are none; then each finding in order by
+d_internal_desc_lr_write, the declared conflicts only when _declared asks, a
+line's text named from _texts or else "text N". It answers the bytes the report
+needs, as snprintf counts them.
+*/
 size_t
 d_desc_lr_report(
-    const struct dj_desc_lr*   _lr,
-    const char* const*         _texts,
-    size_t                     _text_count,
-    int                        _declared,
-    char*                      _out,
-    size_t                     _capacity
+    const struct dj_desc_lr* _lr,
+    const char* const*       _texts,
+    size_t                   _text_count,
+    int                      _declared,
+    char*                    _out,
+    size_t                   _capacity
 )
 {
-    const struct dj_desc_lr_finding*   f;
-    char                               text[32];
+    char                               text[32] = { 0 };
     size_t                             length = 0;
-    size_t                             i;
 
-    if ( (_out != NULL) && (_capacity != 0u) )
+    if ( (_out != NULL) &&
+         (_capacity != 0u) )
     {
         _out[0] = '\0';
     }
@@ -2226,25 +2926,34 @@ d_desc_lr_report(
 
     if (_lr->status != D_DESC_OK)
     {
-        d_internal_desc_lr_put(_out, _capacity, &length, "no tables: %s\n",
+        d_internal_desc_lr_put(_out,
+                               _capacity,
+                               &length,
+                               "no tables: %s\n",
                                _lr->why);
     }
 
-    for (i = 0; i < _lr->finding_count; ++i)
+    for (size_t i = 0; i < _lr->finding_count; ++i)
     {
-        f = &_lr->findings[i];
+        const struct dj_desc_lr_finding* f = &_lr->findings[i];
 
-        if ( (f->kind == D_DESC_LR_DECLARED) && !_declared )
+        if ( (f->kind == D_DESC_LR_DECLARED) &&
+             !_declared )
         {
             continue;
         }
 
-        snprintf(text, sizeof(text), "text %u", f->text);
+        snprintf(text,
+                 sizeof(text),
+                 "text %u",
+                 f->text);
         d_internal_desc_lr_write(f,
                                  ( (_texts != NULL) &&
                                    (f->text < _text_count) )
                                      ? _texts[f->text] : text,
-                                 _out, _capacity, &length);
+                                 _out,
+                                 _capacity,
+                                 &length);
     }
 
     return length;

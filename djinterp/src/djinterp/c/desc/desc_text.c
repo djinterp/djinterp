@@ -19,14 +19,14 @@
 * path:      /src/djinterp/c/desc/desc_text.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 #include "./desc_internal.h"  // corresponding header
 // std
 #include <string.h>  // memcpy, memmove, memset, strcspn
 // djinterp
-#include "../../../../inc/djinterp/modules/parse/c/source/source_reader.h"
-#include "../../../../inc/djinterp/c/text/symbol/emoji/emoji.h"
+#include "../../../../inc/djinterp/modules/parse/c/source/source_reader.h"  // decoding
+#include "../../../../inc/djinterp/c/text/symbol/emoji/emoji.h"  // encoding
 
 
 //==============================================================================
@@ -35,8 +35,8 @@
 
 /*
 d_desc_arena_get
-  _size bytes from the arena, zeroed, at its default alignment; a request
-for none takes one, so that NULL means only that the arena could not meet it.
+  _size bytes from the arena, zeroed, at its default alignment; a request for
+none takes one, so that `NULL` means only that the arena could not meet it.
 */
 void*
 d_desc_arena_get(
@@ -44,13 +44,15 @@ d_desc_arena_get(
     size_t           _size
 )
 {
-    void* at;
-
-    at = d_arena_allocate(_arena, (_size != 0u) ? _size : 1u, 0);
+    void* at = d_arena_allocate(_arena,
+                                (_size != 0u) ? _size : 1u,
+                                0);
 
     if (at != NULL)
     {
-        memset(at, 0, (_size != 0u) ? _size : 1u);
+        memset(at,
+               0,
+               (_size != 0u) ? _size : 1u);
     }
 
     return at;
@@ -58,8 +60,8 @@ d_desc_arena_get(
 
 /*
 d_desc_arena_text
-  A copy of the _size bytes at _text, terminated; NULL when the arena could
-not meet it.
+  A copy of the _size bytes at _text, terminated, at no alignment; `NULL` when
+the arena could not meet it.
 */
 char*
 d_desc_arena_text(
@@ -68,15 +70,17 @@ d_desc_arena_text(
     size_t           _size
 )
 {
-    char* out;
-
-    out = (char*)d_arena_allocate(_arena, _size + 1u, 1);
+    char* out = (char*)d_arena_allocate(_arena,
+                                        _size + 1u,
+                                        1);
 
     if (out != NULL)
     {
         if (_size != 0u)
         {
-            memcpy(out, _text, _size);
+            memcpy(out,
+                   _text,
+                   _size);
         }
 
         out[_size] = '\0';
@@ -90,9 +94,10 @@ d_desc_arena_text(
 // 2.  LETTERS, DISTANCE AND HASHING
 //==============================================================================
 
-// what is not a letter beyond ASCII: controls, spaces, marks and signs; every
-// other code point is one, a combining accent included, so that an "e" and
-// its U+0301 are one "é"
+// d_internal_desc_not_letters
+//   constant: what is not a letter beyond ASCII, ranges of code points:
+// controls, spaces, marks and signs. Every other code point is one, a
+// combining accent included, so that an "e" and its U+0301 are one "é".
 static const uint32_t d_internal_desc_not_letters[][2] =
 {
     { 0x0080u, 0x00A9u },    // controls, the no-break space, ¡ to ©
@@ -121,11 +126,11 @@ static const uint32_t d_internal_desc_not_letters[][2] =
 
 /*
 d_desc_char_at
-  The bytes of the character at _text[_at], and its code point in *_code
-(when _code is not NULL), as djinterp's d_source_utf8_decode reads UTF-8: a
-byte that begins no well-formed sequence (a stray continuation byte, an
-overlong form, a surrogate, a sequence cut short) is one character,
-D_DESC_NOT_UTF8, so that every walk over a text moves; 0 past the end.
+  The bytes of the character at _text[_at], and its code point in *_code (when
+_code is not `NULL`), as djinterp's d_source_utf8_decode reads UTF-8: a byte
+that begins no well-formed sequence (a stray continuation byte, an overlong
+form, a surrogate, a sequence cut short) is one character, D_DESC_NOT_UTF8, so
+that every walk over a text moves; 0 past the end, *_code not written.
 */
 size_t
 d_desc_char_at(
@@ -136,14 +141,15 @@ d_desc_char_at(
 )
 {
     uint32_t c = D_DESC_NOT_UTF8;
-    size_t   n;
 
     if (_at >= _size)
     {
         return 0u;
     }
 
-    n = d_source_utf8_decode(_text + _at, _size - _at, &c);
+    size_t n = d_source_utf8_decode(_text + _at,
+                                    _size - _at,
+                                    &c);
 
     if (n == 0u)
     {
@@ -161,9 +167,9 @@ d_desc_char_at(
 
 /*
 d_desc_char_before
-  Where the character before _text[_at] begins, as d_desc_char_at walks
-forward: back over at most three continuation bytes to a lead whose sequence
-ends at _at, or one byte back when there is none; 0 at the start.
+  Where the character before _text[_at] begins, as d_desc_char_at walks forward:
+back over at most three continuation bytes to a lead whose sequence ends at _at,
+or one byte back when there is none; 0 at the start.
 */
 size_t
 d_desc_char_before(
@@ -171,31 +177,33 @@ d_desc_char_before(
     size_t      _at
 )
 {
-    uint32_t c;
-    size_t   j;
+    uint32_t c = 0u;
 
     if (_at == 0u)
     {
         return 0u;
     }
 
-    j = _at - 1u;
+    size_t j = _at - 1u;
 
-    while ( (j != 0u) && (_at - j < 4u) &&
+    while ( (j != 0u) &&
+            (_at - j < 4u) &&
             (((unsigned char)_text[j] & 0xC0u) == 0x80u) )
     {
         --j;
     }
 
-    return (d_source_utf8_decode(_text + j, _at - j, &c) == _at - j)
+    return (d_source_utf8_decode(_text + j,
+                                 _at - j,
+                                 &c) == _at - j)
                ? j : _at - 1u;
 }
 
 /*
 d_desc_letter_at
   The length of the letter at _text[_at]: 1 for an ASCII letter or '_', its
-sequence's for one beyond ASCII; 0 for a digit, a space, a mark, a sign, and
-for bytes that are not UTF-8.
+sequence's for one beyond ASCII that d_internal_desc_not_letters does not list;
+0 for a digit, a space, a mark, a sign, and for bytes that are not UTF-8.
 */
 size_t
 d_desc_letter_at(
@@ -205,8 +213,10 @@ d_desc_letter_at(
 )
 {
     uint32_t c = 0;
-    size_t   n = d_desc_char_at(_text, _size, _at, &c);
-    size_t   i;
+    size_t   n = d_desc_char_at(_text,
+                                _size,
+                                _at,
+                                &c);
 
     if (n == 0u)
     {
@@ -215,11 +225,14 @@ d_desc_letter_at(
 
     if (c < 0x80u)
     {
-        return ( ((c >= 'a') && (c <= 'z')) || ((c >= 'A') && (c <= 'Z')) ||
+        return ( ((c >= 'a') &&
+                  (c <= 'z')) ||
+                 ((c >= 'A') &&
+                  (c <= 'Z')) ||
                  (c == '_') ) ? 1u : 0u;
     }
 
-    for (i = 0; i < sizeof(d_internal_desc_not_letters) /
+    for (size_t i = 0; i < sizeof(d_internal_desc_not_letters) /
                     sizeof(d_internal_desc_not_letters[0]); ++i)
     {
         if ( (c >= d_internal_desc_not_letters[i][0]) &&
@@ -234,11 +247,12 @@ d_desc_letter_at(
 
 /*
 d_desc_space_at
-  The length of the space at _text[_at], 0 for none: ASCII's (a space, a tab,
-a line's end) and Unicode's, no-break and narrow ones among them.
-D_DESC_SPACE_SHOWN is set in *_kind for one that shows between two
-words, as a group separator may; the zero-width space, the byte order mark
-and the line and paragraph separators do not.
+  The length of the space at _text[_at], 0 for none: ASCII's (a space, a tab, a
+line's end) and Unicode's, no-break and narrow ones among them.
+D_DESC_SPACE_SHOWN is set in *_kind for one that shows between two words, as a
+group separator may; the zero-width space, the byte order mark and the line and
+paragraph separators do not. *_kind is written only for a space, and only when
+it is not `NULL`.
 */
 size_t
 d_desc_space_at(
@@ -249,22 +263,35 @@ d_desc_space_at(
 )
 {
     uint32_t c = 0;
-    size_t   n = d_desc_char_at(_text, _size, _at, &c);
-    unsigned kind;
+    size_t   n = d_desc_char_at(_text,
+                                _size,
+                                _at,
+                                &c);
+    unsigned kind = 0u;
 
     if (n == 0u)
     {
         return 0u;
     }
 
-    if ( (c == ' ') || (c == 0x00A0u) || (c == 0x1680u) ||
-         ((c >= 0x2000u) && (c <= 0x200Au)) || (c == 0x202Fu) ||
-         (c == 0x205Fu) || (c == 0x3000u) )
+    if ( (c == ' ') ||
+         (c == 0x00A0u) ||
+         (c == 0x1680u) ||
+         ((c >= 0x2000u) &&
+          (c <= 0x200Au)) ||
+         (c == 0x202Fu) ||
+         (c == 0x205Fu) ||
+         (c == 0x3000u) )
     {
         kind = D_DESC_SPACE_SHOWN;
     }
-    else if ( (c == '\t') || (c == '\r') || (c == '\n') || (c == 0x200Bu) ||
-              (c == 0x2028u) || (c == 0x2029u) || (c == 0xFEFFu) )
+    else if ( (c == '\t') ||
+              (c == '\r') ||
+              (c == '\n') ||
+              (c == 0x200Bu) ||
+              (c == 0x2028u) ||
+              (c == 0x2029u) ||
+              (c == 0xFEFFu) )
     {
         kind = 0u;
     }
@@ -283,9 +310,9 @@ d_desc_space_at(
 
 /*
 d_desc_group_at
-  The length of a group separator at _text[_at], 0 for none: the pack's own,
-or, where the pack's is a space (French's U+202F), any space that shows, as
-"1 234", "1\u00A0234" and "1\u202F234" are all written.
+  The length of a group separator at _text[_at], 0 for none: the pack's own, or,
+where the pack's is a space (French's U+202F), any space that shows, as "1 234",
+"1 234" and "1 234" are all written. A pack with no separator groups nothing.
 */
 size_t
 d_desc_group_at(
@@ -296,7 +323,6 @@ d_desc_group_at(
 )
 {
     size_t   n = (_group != NULL) ? strlen(_group) : 0u;
-    size_t   w;
     unsigned kind = 0u;
 
     if (n == 0u)
@@ -304,37 +330,48 @@ d_desc_group_at(
         return 0u;
     }
 
-    if ( (_at + n <= _size) && (memcmp(_text + _at, _group, n) == 0) )
+    if ( (_at + n <= _size) &&
+         (memcmp(_text + _at,
+                 _group,
+                 n) == 0) )
     {
         return n;
     }
 
-    if ( (d_desc_space_at(_group, n, 0, &kind) != n) ||
+    if ( (d_desc_space_at(_group,
+                          n,
+                          0,
+                          &kind) != n) ||
          !(kind & D_DESC_SPACE_SHOWN) )
     {
         return 0u;
     }
 
     kind = 0u;
-    w    = d_desc_space_at(_text, _size, _at, &kind);
+    const size_t w = d_desc_space_at(_text,
+                                     _size,
+                                     _at,
+                                     &kind);
 
     return (kind & D_DESC_SPACE_SHOWN) ? w : 0u;
 }
 
 /*
-d_desc_lower_code, d_desc_upper_code
-  A code point's lower and upper case, for the letters desc cases: ASCII's,
-Latin-1's (A grave to thorn and a grave to thorn, but for the signs U+00D7
-and U+00F7) and the ligature oe (U+0152, U+0153). Any other code point is its
-own; each case of these is as long in UTF-8 as the other.
+d_desc_lower_code
+  A code point's lower case, for the letters desc cases: ASCII's, Latin-1's (A
+grave to thorn, but for the sign U+00D7) and the ligature oe (U+0152). Any other
+code point is its own; each case of these is as long in UTF-8 as the other.
 */
 uint32_t
 d_desc_lower_code(
     uint32_t _code
 )
 {
-    if ( ((_code >= 'A') && (_code <= 'Z')) ||
-         ((_code >= 0x00C0u) && (_code <= 0x00DEu) && (_code != 0x00D7u)) )
+    if ( ((_code >= 'A') &&
+          (_code <= 'Z')) ||
+         ((_code >= 0x00C0u) &&
+          (_code <= 0x00DEu) &&
+          (_code != 0x00D7u)) )
     {
         return _code + 0x20u;
     }
@@ -342,13 +379,22 @@ d_desc_lower_code(
     return (_code == 0x0152u) ? 0x0153u : _code;
 }
 
+/*
+d_desc_upper_code
+  A code point's upper case, for the letters d_desc_lower_code cases (a grave to
+thorn, but for the sign U+00F7, and oe, U+0153); any other code point is its
+own.
+*/
 uint32_t
 d_desc_upper_code(
     uint32_t _code
 )
 {
-    if ( ((_code >= 'a') && (_code <= 'z')) ||
-         ((_code >= 0x00E0u) && (_code <= 0x00FEu) && (_code != 0x00F7u)) )
+    if ( ((_code >= 'a') &&
+          (_code <= 'z')) ||
+         ((_code >= 0x00E0u) &&
+          (_code <= 0x00FEu) &&
+          (_code != 0x00F7u)) )
     {
         return _code - 0x20u;
     }
@@ -356,19 +402,24 @@ d_desc_upper_code(
     return (_code == 0x0153u) ? 0x0152u : _code;
 }
 
+/*
+d_desc_lower
+  An ASCII capital's small letter; any other byte is its own.
+*/
 char
 d_desc_lower(
     char _c
 )
 {
-    return ( (_c >= 'A') && (_c <= 'Z') ) ? (char)(_c - 'A' + 'a') : _c;
+    return ( (_c >= 'A') &&
+             (_c <= 'Z') ) ? (char)(_c - 'A' + 'a') : _c;
 }
 
 /*
 d_desc_fold
-  The _size bytes at _text written to _out lower-cased, a character at a
-time, as d_desc_lower_code cases: each character as long as before, so
-_out may be _text and is _size bytes; a byte that is not UTF-8 is kept.
+  The _size bytes at _text written to _out lower-cased, a character at a time,
+as d_desc_lower_code cases: each character as long as before, so _out may be
+_text and is _size bytes; a byte that is not UTF-8 is kept.
 */
 void
 d_desc_fold(
@@ -377,22 +428,30 @@ d_desc_fold(
     char*       _out
 )
 {
+    // not zeroed: written before it is read, on the reading path
     char     cased[4];
     uint32_t code = 0;
     size_t   i    = 0;
-    size_t   n;
 
     while (i < _size)
     {
-        n = d_desc_char_at(_text, _size, i, &code);
+        const size_t n = d_desc_char_at(_text,
+                                        _size,
+                                        i,
+                                        &code);
 
-        if (d_text_emoji_utf8_encode(d_desc_lower_code(code), cased) == n)
+        if (d_text_emoji_utf8_encode(d_desc_lower_code(code),
+                                     cased) == n)
         {
-            memcpy(_out + i, cased, n);
+            memcpy(_out + i,
+                   cased,
+                   n);
         }
         else if (_out != _text)
         {
-            memcpy(_out + i, _text + i, n);
+            memcpy(_out + i,
+                   _text + i,
+                   n);
         }
 
         i += n;
@@ -401,9 +460,17 @@ d_desc_fold(
     return;
 }
 
-// a character as a word's comparison sees it: its code point lower-cased,
-// and a byte that is not UTF-8 past Unicode, as itself, so that two such
-// bytes are the same only when they are
+/**
+ * @brief A character as a word's comparison sees it: its code point
+ *        lower-cased, and a byte that is not UTF-8 past Unicode, as itself, so
+ *        that two such bytes are the same only when they are.
+ *
+ * @param[in]  _text   the word.
+ * @param[in]  _size   its size in bytes.
+ * @param[in]  _at     where the character starts.
+ * @param[out] _width  its bytes.
+ * @return the value compared.
+ */
 static uint32_t
 d_internal_desc_compared(
     const char* _text,
@@ -414,17 +481,21 @@ d_internal_desc_compared(
 {
     uint32_t code = 0;
 
-    *_width = d_desc_char_at(_text, _size, _at, &code);
+    *_width = d_desc_char_at(_text,
+                             _size,
+                             _at,
+                             &code);
 
-    return ( (*_width == 1u) && (code == D_DESC_NOT_UTF8) )
+    return ( (*_width == 1u) &&
+             (code == D_DESC_NOT_UTF8) )
                ? 0x110000u + (unsigned char)_text[_at]
                : d_desc_lower_code(code);
 }
 
 /*
 d_desc_same_word
-  Whether two terminated words are one word, case ignored as
-d_desc_lower_code cases.
+  Whether two terminated words are one word, character by character, case
+ignored as d_desc_lower_code cases.
 */
 int
 d_desc_same_word(
@@ -436,13 +507,20 @@ d_desc_same_word(
     size_t b_size = strlen(_b);
     size_t i      = 0;
     size_t j      = 0;
-    size_t n;
-    size_t m;
+    size_t n = 0u;
+    size_t m = 0u;
 
-    while ( (i < a_size) && (j < b_size) )
+    while ( (i < a_size) &&
+            (j < b_size) )
     {
-        if (d_internal_desc_compared(_a, a_size, i, &n) !=
-            d_internal_desc_compared(_b, b_size, j, &m))
+        if (d_internal_desc_compared(_a,
+                                     a_size,
+                                     i,
+                                     &n) !=
+            d_internal_desc_compared(_b,
+                                     b_size,
+                                     j,
+                                     &m))
         {
             return 0;
         }
@@ -451,11 +529,18 @@ d_desc_same_word(
         j += m;
     }
 
-    return ( (i == a_size) && (j == b_size) ) ? 1 : 0;
+    return ( (i == a_size) &&
+             (j == b_size) ) ? 1 : 0;
 }
 
-// a word's characters as d_internal_desc_compared sees them, at most 64;
-// how many, or 65 when there are more
+/**
+ * @brief A word's characters as d_internal_desc_compared sees them, at most 64.
+ *
+ * @param[in]  _text  the word.
+ * @param[in]  _size  its size in bytes.
+ * @param[out] _out   the characters, 64 at most.
+ * @return how many, or 65 when there are more.
+ */
 static size_t
 d_internal_desc_characters(
     const char* _text,
@@ -465,7 +550,7 @@ d_internal_desc_characters(
 {
     size_t i = 0;
     size_t n = 0;
-    size_t w;
+    size_t w = 0u;
 
     while (i < _size)
     {
@@ -474,7 +559,10 @@ d_internal_desc_characters(
             return 65u;
         }
 
-        _out[n++] = d_internal_desc_compared(_text, _size, i, &w);
+        _out[n++] = d_internal_desc_compared(_text,
+                                             _size,
+                                             i,
+                                             &w);
         i        += w;
     }
 
@@ -483,10 +571,11 @@ d_internal_desc_characters(
 
 /*
 d_desc_distance
-  Optimal string alignment over characters, not bytes: insertions,
-deletions, substitutions and swaps of neighbours, each one edit, case ignored
-as d_desc_lower_code cases. Stops early, returning _most + 1, once every
-alignment is past _most; a word of more than 64 characters is past it.
+  Optimal string alignment over characters, not bytes: insertions, deletions,
+substitutions and swaps of neighbours, each one edit, case ignored as
+d_desc_lower_code cases. Three rows of the table are kept. It stops early,
+returning _most + 1, once every alignment is past _most; a word of more than 64
+characters is past it, and so are two words whose lengths differ by more.
 */
 unsigned
 d_desc_distance(
@@ -497,6 +586,7 @@ d_desc_distance(
     unsigned    _most
 )
 {
+    // not zeroed: written before it is read, on the reading path
     uint32_t  a[64];
     uint32_t  b[64];
     unsigned  rows[3][65];
@@ -504,15 +594,20 @@ d_desc_distance(
     unsigned* one;
     unsigned* now;
     unsigned* swap;
-    size_t    a_count = d_internal_desc_characters(_a, _a_size, a);
-    size_t    b_count = d_internal_desc_characters(_b, _b_size, b);
+    size_t    a_count = d_internal_desc_characters(_a,
+                                                   _a_size,
+                                                   a);
+    size_t    b_count = d_internal_desc_characters(_b,
+                                                   _b_size,
+                                                   b);
     size_t    i;
     size_t    j;
     unsigned  best;
     unsigned  cost;
     unsigned  v;
 
-    if ( (a_count > 64u) || (b_count > 64u) ||
+    if ( (a_count > 64u) ||
+         (b_count > 64u) ||
          ( ((a_count > b_count) ? a_count - b_count : b_count - a_count) >
            _most ) )
     {
@@ -548,8 +643,11 @@ d_desc_distance(
                 v = now[j - 1] + 1u;
             }
 
-            if ( (i > 1) && (j > 1) && (a[i - 1] == b[j - 2]) &&
-                 (a[i - 2] == b[j - 1]) && (two[j - 2] + 1u < v) )
+            if ( (i > 1) &&
+                 (j > 1) &&
+                 (a[i - 1] == b[j - 2]) &&
+                 (a[i - 2] == b[j - 1]) &&
+                 (two[j - 2] + 1u < v) )
             {
                 v = two[j - 2] + 1u;
             }
@@ -576,6 +674,12 @@ d_desc_distance(
     return (one[b_count] > _most) ? _most + 1u : one[b_count];
 }
 
+/*
+d_desc_fnv
+  FNV-1a 64 over the bytes, from the hash given: each byte XORed in, then the
+product with FNV's prime, 0x100000001B3. A first call passes FNV's offset basis;
+a later one, the hash so far.
+*/
 uint64_t
 d_desc_fnv(
     const char* _text,
@@ -583,9 +687,7 @@ d_desc_fnv(
     uint64_t    _hash
 )
 {
-    size_t i;
-
-    for (i = 0; i < _size; ++i)
+    for (size_t i = 0; i < _size; ++i)
     {
         _hash ^= (unsigned char)_text[i];
         _hash *= 0x100000001B3ull;
@@ -599,16 +701,30 @@ d_desc_fnv(
 // 3.  NUMBERS IN DIGITS
 //==============================================================================
 
+/**
+ * @brief Whether a byte is an ASCII digit.
+ *
+ * @param[in] _c  the byte.
+ * @return 1 when it is, else 0.
+ */
 static int
 d_internal_desc_digit(
     char _c
 )
 {
-    return ( (_c >= '0') && (_c <= '9') ) ? 1 : 0;
+    return ( (_c >= '0') &&
+             (_c <= '9') ) ? 1 : 0;
 }
 
-// the length of a sign at _text[_at]: '-', or the minus sign U+2212; 0 for
-// none
+/**
+ * @brief The length of a sign at _text[_at]: '-', or the minus sign U+2212; 0
+ *        for none.
+ *
+ * @param[in] _text  the text.
+ * @param[in] _size  its size in bytes.
+ * @param[in] _at    where to look.
+ * @return the sign's bytes, or 0.
+ */
 static size_t
 d_internal_desc_minus(
     const char* _text,
@@ -617,12 +733,24 @@ d_internal_desc_minus(
 )
 {
     uint32_t c = 0;
-    size_t   n = d_desc_char_at(_text, _size, _at, &c);
+    size_t   n = d_desc_char_at(_text,
+                                _size,
+                                _at,
+                                &c);
 
-    return ( (c == '-') || (c == 0x2212u) ) ? n : 0u;
+    return ( (c == '-') ||
+             (c == 0x2212u) ) ? n : 0u;
 }
 
-// the length of a separator at _text[_at], or 0 when it is not there
+/**
+ * @brief The length of a separator at _text[_at], or 0 when it is not there.
+ *
+ * @param[in] _text       the text.
+ * @param[in] _size       its size in bytes.
+ * @param[in] _at         where to look.
+ * @param[in] _separator  the separator; `NULL` or "" is never there.
+ * @return the separator's bytes, or 0.
+ */
 static size_t
 d_internal_desc_at(
     const char* _text,
@@ -633,28 +761,30 @@ d_internal_desc_at(
 {
     size_t n = (_separator != NULL) ? strlen(_separator) : 0u;
 
-    return ( (n != 0u) && (_at + n <= _size) &&
-             (memcmp(_text + _at, _separator, n) == 0) ) ? n : 0u;
+    return ( (n != 0u) &&
+             (_at + n <= _size) &&
+             (memcmp(_text + _at,
+                     _separator,
+                     n) == 0) ) ? n : 0u;
 }
 
 /*
 d_desc_number_digits
-  Reads "28", "1,234", "22.692", "-3" or "0.5" whole into an exact number;
-a group separator only between groups of three. 0 when read, -1 when the
-text is not such a number or has more than 18 digits.
+  Reads "28", "1,234", "22.692", "-3" or "0.5" whole into an exact number; a
+group separator only between groups of three, and a decimal point only before a
+digit. 0 when read, -1 when the text is not such a number or has more than 18
+digits; _out is written only when it is read.
 */
 int
 d_desc_number_digits(
-    const char*              _text,
-    size_t                   _size,
-    const char*              _group,
-    const char*              _decimal,
-    struct dj_desc_number*   _out
+    const char*            _text,
+    size_t                 _size,
+    const char*            _group,
+    const char*            _decimal,
+    struct dj_desc_number* _out
 )
 {
     size_t  i        = 0;
-    size_t  at_group;
-    size_t  at_decimal;
     int     negative = 0;
     int     count    = 0;
     int     run      = 0;
@@ -664,13 +794,18 @@ d_desc_number_digits(
     int64_t digits   = 0;
 
     // a sign: '-', or the minus sign U+2212
-    if (d_internal_desc_minus(_text, _size, i) != 0u)
+    if (d_internal_desc_minus(_text,
+                              _size,
+                              i) != 0u)
     {
         negative = 1;
-        i       += d_internal_desc_minus(_text, _size, i);
+        i       += d_internal_desc_minus(_text,
+                                         _size,
+                                         i);
     }
 
-    if ( (i >= _size) || !d_internal_desc_digit(_text[i]) )
+    if ( (i >= _size) ||
+         !d_internal_desc_digit(_text[i]) )
     {
         return -1;
     }
@@ -698,10 +833,17 @@ d_desc_number_digits(
             continue;
         }
 
-        at_group   = d_desc_group_at(_text, _size, i, _group);
-        at_decimal = d_internal_desc_at(_text, _size, i, _decimal);
+        const size_t at_group = d_desc_group_at(_text,
+                                                _size,
+                                                i,
+                                                _group);
+        const size_t at_decimal = d_internal_desc_at(_text,
+                                                     _size,
+                                                     i,
+                                                     _decimal);
 
-        if ( (at_group != 0u) && !fraction &&
+        if ( (at_group != 0u) &&
+             !fraction &&
              ((grouped == 0) ? (run <= 3) : (run == 3)) )
         {
             grouped = 1;
@@ -711,10 +853,12 @@ d_desc_number_digits(
             continue;
         }
 
-        if ( (at_decimal != 0u) && !fraction &&
+        if ( (at_decimal != 0u) &&
+             !fraction &&
              (i + at_decimal < _size) &&
              d_internal_desc_digit(_text[i + at_decimal]) &&
-             ((grouped == 0) || (run == 3)) )
+             ((grouped == 0) ||
+              (run == 3)) )
         {
             fraction = 1;
             i       += at_decimal - 1u;
@@ -725,7 +869,9 @@ d_desc_number_digits(
         return -1;
     }
 
-    if ( grouped && !fraction && (run != 3) )
+    if ( grouped &&
+         !fraction &&
+         (run != 3) )
     {
         return -1;
     }
@@ -740,12 +886,14 @@ d_desc_number_digits(
 
 /*
 d_desc_number_integer
-  The number as an integer, when it is one: 0, else -1.
+  The number as an integer, when it is one: its digits with the zeros its
+exponent drops or adds. 0, else -1 for a fraction or an integer past 64 bits,
+_out not written.
 */
 int
 d_desc_number_integer(
-    const struct dj_desc_number*   _value,
-    int64_t*                       _out
+    const struct dj_desc_number* _value,
+    int64_t*                     _out
 )
 {
     int64_t v = _value->digits;
@@ -763,7 +911,8 @@ d_desc_number_integer(
 
     for (; e > 0; --e)
     {
-        if ( (v > INT64_MAX / 10) || (v < INT64_MIN / 10) )
+        if ( (v > INT64_MAX / 10) ||
+             (v < INT64_MIN / 10) )
         {
             return -1;
         }
@@ -776,6 +925,15 @@ d_desc_number_integer(
     return 0;
 }
 
+/**
+ * @brief Appends a byte to a buffer, counting it when it does not fit, as
+ *        snprintf counts.
+ *
+ * @param[out]    _out       the buffer.
+ * @param[in]     _capacity  its size in bytes; its last is kept for the NUL.
+ * @param[in,out] _at        the bytes counted so far.
+ * @param[in]     _c         the byte.
+ */
 static void
 d_internal_desc_put(
     char*   _out,
@@ -794,6 +952,14 @@ d_internal_desc_put(
     return;
 }
 
+/**
+ * @brief Appends a text to a buffer, by d_internal_desc_put.
+ *
+ * @param[out]    _out       the buffer.
+ * @param[in]     _capacity  its size in bytes.
+ * @param[in,out] _at        the bytes counted so far.
+ * @param[in]     _text      the text; `NULL` writes nothing.
+ */
 static void
 d_internal_desc_put_all(
     char*       _out,
@@ -802,34 +968,51 @@ d_internal_desc_put_all(
     const char* _text
 )
 {
-    for (; (_text != NULL) && (*_text != '\0'); ++_text)
+    for (;
+         (_text != NULL) &&
+         (*_text != '\0');
+         ++_text)
     {
-        d_internal_desc_put(_out, _capacity, _at, *_text);
+        d_internal_desc_put(_out,
+                            _capacity,
+                            _at,
+                            *_text);
     }
 
     return;
 }
 
-// whether a word after digits is one of the language's ordinal suffixes
+/**
+ * @brief Whether a word after digits is one of the language's ordinal suffixes,
+ *        an ASCII letter's case ignored.
+ *
+ * @param[in] _language  the language: its orthography's ordinals.
+ * @param[in] _text      the word.
+ * @param[in] _size      its size in bytes.
+ * @return 1 when it is one, else 0.
+ */
 static int
 d_internal_desc_is_ordinal(
-    const struct dj_desc_language*   _language,
-    const char*                      _text,
-    size_t                           _size
+    const struct dj_desc_language* _language,
+    const char*                    _text,
+    size_t                         _size
 )
 {
-    const char* const* suffix;
-    size_t             i;
+    size_t             i = 0u;
 
-    for (suffix = _language->orthography.ordinals;
-         (suffix != NULL) && (*suffix != NULL); ++suffix)
+    for (const char* const* suffix = _language->orthography.ordinals;
+         (suffix != NULL) &&
+         (*suffix != NULL);
+         ++suffix)
     {
         if (strlen(*suffix) != _size)
         {
             continue;
         }
 
-        for (i = 0; (i < _size) && (d_desc_lower(_text[i]) == (*suffix)[i]);
+        for (i = 0;
+             (i < _size) &&
+             (d_desc_lower(_text[i]) == (*suffix)[i]);
              ++i)
         {
         }
@@ -845,25 +1028,28 @@ d_internal_desc_is_ordinal(
 
 /*
 d_desc_ordinal_suffix
-  The length of the language's ordinal suffix a number's token ends with:
-"21st" 2, French's "2e" 1; 0 for none.
+  The length of the language's ordinal suffix a number's token ends with: "21st"
+2, French's "2e" 1; 0 for none. The token's last letters are walked back over, a
+character at a time, and the run is the suffix when the language lists it.
 */
 size_t
 d_desc_ordinal_suffix(
-    const struct dj_desc_language*   _language,
-    const char*                      _text,
-    size_t                           _size
+    const struct dj_desc_language* _language,
+    const char*                    _text,
+    size_t                         _size
 )
 {
     size_t k = _size;
-    size_t j;
 
     // back over the letters the token ends with, a character at a time
     while (k != 0u)
     {
-        j = d_desc_char_before(_text, k);
+        const size_t j = d_desc_char_before(_text,
+                                            k);
 
-        if (d_desc_letter_at(_text, _size, j) != k - j)
+        if (d_desc_letter_at(_text,
+                             _size,
+                             j) != k - j)
         {
             break;
         }
@@ -871,122 +1057,170 @@ d_desc_ordinal_suffix(
         k = j;
     }
 
-    return d_internal_desc_is_ordinal(_language, _text + k, _size - k)
+    return d_internal_desc_is_ordinal(_language,
+                                      _text + k,
+                                      _size - k)
                ? _size - k : 0u;
 }
 
-/*
-d_desc_number_write_digits
-  Writes an exact number in digits, its integer part grouped when _groups is
-1 (from 1,000) or 2 (from 10,000), and every digit its exponent keeps:
-22692 x 10^-3 is "22.692".
-*/
-size_t
-d_desc_number_write_digits(
-    const struct dj_desc_number*   _value,
-    const char*                    _group,
-    const char*                    _decimal,
-    unsigned                       _groups,
-    char*                          _out,
-    size_t                         _capacity
+/**
+ * @brief An exact number's digits laid out: its whole part's, with the zeros
+ *        its exponent adds, up to 90; and its fraction's, up to 60 places,
+ *        with the zeros before its first digit.
+ *
+ * @param[in]  _value    the number.
+ * @param[out] _whole    the whole part's digits; it holds 96.
+ * @param[out] _n_whole  how many: 1 at least.
+ * @param[out] _part     the fraction's digits; it holds 64.
+ * @param[out] _n_part   how many: 0 for a whole number.
+ */
+static void
+d_internal_desc_digits_laid(
+    const struct dj_desc_number* _value,
+    char*                        _whole,
+    size_t*                      _n_whole,
+    char*                        _part,
+    size_t*                      _n_part
 )
 {
-    char     all[24];
-    char     whole[96];
-    char     part[64];
-    size_t   n_all   = 0;
-    size_t   n_whole = 0;
-    size_t   n_part  = 0;
-    size_t   at      = 0;
-    size_t   i;
-    size_t   places;
-    uint64_t magnitude;
+    char       all[24] = { 0 };
+    size_t     n_all = 0;
 
-    magnitude = (_value->digits < 0)
-                    ? (uint64_t)0 - (uint64_t)_value->digits
-                    : (uint64_t)_value->digits;
+    uint64_t magnitude = (_value->digits < 0)
+                             ? (uint64_t)0 - (uint64_t)_value->digits
+                             : (uint64_t)_value->digits;
+    *_n_whole = 0;
+    *_n_part  = 0;
 
     do
     {
         all[n_all++] = (char)('0' + (int)(magnitude % 10u));
-        magnitude /= 10u;
+        magnitude   /= 10u;
     } while (magnitude != 0u);
 
     // all[] is backwards; whole and part are written forwards
     if (_value->exponent >= 0)
     {
-        for (i = 0; i < n_all; ++i)
+        for (size_t i = 0; i < n_all; ++i)
         {
-            whole[n_whole++] = all[n_all - 1u - i];
+            _whole[(*_n_whole)++] = all[n_all - 1u - i];
         }
 
-        for (i = 0; (i < (size_t)_value->exponent) && (n_whole < 90u); ++i)
+        for (size_t i = 0;
+             (i < (size_t)_value->exponent) &&
+             (*_n_whole < 90u);
+             ++i)
         {
-            whole[n_whole++] = '0';
+            _whole[(*_n_whole)++] = '0';
         }
+
+        return;
     }
-    else
+
+    size_t places = (size_t)(-(int)_value->exponent);
+    places = (places > 60u) ? 60u : places;
+
+    if (n_all <= places)
     {
-        places = (size_t)(-(int)_value->exponent);
+        _whole[(*_n_whole)++] = '0';
 
-        if (places > 60u)
+        for (size_t i = n_all; i < places; ++i)
         {
-            places = 60u;
+            _part[(*_n_part)++] = '0';
         }
 
-        if (n_all <= places)
+        for (size_t i = 0; i < n_all; ++i)
         {
-            whole[n_whole++] = '0';
-
-            for (i = n_all; i < places; ++i)
-            {
-                part[n_part++] = '0';
-            }
-
-            for (i = 0; i < n_all; ++i)
-            {
-                part[n_part++] = all[n_all - 1u - i];
-            }
+            _part[(*_n_part)++] = all[n_all - 1u - i];
         }
-        else
-        {
-            for (i = 0; i < n_all - places; ++i)
-            {
-                whole[n_whole++] = all[n_all - 1u - i];
-            }
 
-            for (i = n_all - places; i < n_all; ++i)
-            {
-                part[n_part++] = all[n_all - 1u - i];
-            }
-        }
+        return;
     }
+
+    for (size_t i = 0; i < n_all - places; ++i)
+    {
+        _whole[(*_n_whole)++] = all[n_all - 1u - i];
+    }
+
+    for (size_t i = n_all - places; i < n_all; ++i)
+    {
+        _part[(*_n_part)++] = all[n_all - 1u - i];
+    }
+
+    return;
+}
+
+/*
+d_desc_number_write_digits
+  Writes an exact number in digits (d_internal_desc_digits_laid), its integer
+part grouped when _groups is 1 (from 1,000) or 2 (from 10,000), and every digit
+its exponent keeps: 22692 x 10^-3 is "22.692". A whole part's zeros stop at 90
+digits, and a fraction's places at 60. It answers the bytes the text needs, the
+NUL aside, as snprintf counts them.
+*/
+size_t
+d_desc_number_write_digits(
+    const struct dj_desc_number* _value,
+    const char*                  _group,
+    const char*                  _decimal,
+    unsigned                     _groups,
+    char*                        _out,
+    size_t                       _capacity
+)
+{
+    char     whole[96] = { 0 };
+    char     part[64] = { 0 };
+    size_t   n_whole = 0u;
+    size_t   n_part = 0u;
+    size_t   at = 0;
+
+    d_internal_desc_digits_laid(_value,
+                                whole,
+                                &n_whole,
+                                part,
+                                &n_part);
 
     if (_value->digits < 0)
     {
-        d_internal_desc_put(_out, _capacity, &at, '-');
+        d_internal_desc_put(_out,
+                            _capacity,
+                            &at,
+                            '-');
     }
 
-    for (i = 0; i < n_whole; ++i)
+    for (size_t i = 0; i < n_whole; ++i)
     {
-        if ( (i != 0u) && (_groups != 0u) &&
+        if ( (i != 0u) &&
+             (_groups != 0u) &&
              (n_whole >= ((_groups == 1u) ? 4u : 5u)) &&
              ((n_whole - i) % 3u == 0u) )
         {
-            d_internal_desc_put_all(_out, _capacity, &at, _group);
+            d_internal_desc_put_all(_out,
+                                    _capacity,
+                                    &at,
+                                    _group);
         }
 
-        d_internal_desc_put(_out, _capacity, &at, whole[i]);
+        d_internal_desc_put(_out,
+                            _capacity,
+                            &at,
+                            whole[i]);
     }
 
     if (n_part != 0u)
     {
-        d_internal_desc_put_all(_out, _capacity, &at, _decimal);
+        d_internal_desc_put_all(_out,
+                                _capacity,
+                                &at,
+                                _decimal);
+    }
 
-        for (i = 0; i < n_part; ++i)
-        {
-            d_internal_desc_put(_out, _capacity, &at, part[i]);
-        }
+    for (size_t i = 0; i < n_part; ++i)
+    {
+        d_internal_desc_put(_out,
+                            _capacity,
+                            &at,
+                            part[i]);
     }
 
     if (_capacity != 0u)
@@ -1002,8 +1236,16 @@ d_desc_number_write_digits(
 // 4.  THE TOKENIZER
 //==============================================================================
 
-// whether a quote mark is at _text[_at], and its length in *_width: '"', or
-// the curly quotation marks U+201C and U+201D
+/**
+ * @brief Whether a quote mark is at _text[_at], and its length in *_width: '"',
+ *        or the curly quotation marks U+201C and U+201D.
+ *
+ * @param[in]  _text   the text.
+ * @param[in]  _size   its size in bytes.
+ * @param[in]  _at     where to look.
+ * @param[out] _width  the mark's bytes; written only for a mark.
+ * @return 1 when one is there, else 0.
+ */
 static int
 d_internal_desc_open_quote(
     const char* _text,
@@ -1013,9 +1255,14 @@ d_internal_desc_open_quote(
 )
 {
     uint32_t c = 0;
-    size_t   n = d_desc_char_at(_text, _size, _at, &c);
+    size_t   n = d_desc_char_at(_text,
+                                _size,
+                                _at,
+                                &c);
 
-    if ( (c == '"') || (c == 0x201Cu) || (c == 0x201Du) )
+    if ( (c == '"') ||
+         (c == 0x201Cu) ||
+         (c == 0x201Du) )
     {
         *_width = n;
 
@@ -1025,8 +1272,17 @@ d_internal_desc_open_quote(
     return 0;
 }
 
-// whether an apostrophe is at _text[_at], and its length in *_width: '\'', or
-// the right single quotation mark U+2019, which is how most text writes one
+/**
+ * @brief Whether an apostrophe is at _text[_at], and its length in *_width:
+ *        '\'', or the right single quotation mark U+2019, which is how most
+ *        text writes one.
+ *
+ * @param[in]  _text   the text.
+ * @param[in]  _size   its size in bytes.
+ * @param[in]  _at     where to look.
+ * @param[out] _width  the mark's bytes; written only for a mark.
+ * @return 1 when one is there, else 0.
+ */
 static int
 d_internal_desc_apostrophe(
     const char* _text,
@@ -1036,9 +1292,13 @@ d_internal_desc_apostrophe(
 )
 {
     uint32_t c = 0;
-    size_t   n = d_desc_char_at(_text, _size, _at, &c);
+    size_t   n = d_desc_char_at(_text,
+                                _size,
+                                _at,
+                                &c);
 
-    if ( (c == '\'') || (c == 0x2019u) )
+    if ( (c == '\'') ||
+         (c == 0x2019u) )
     {
         *_width = n;
 
@@ -1048,25 +1308,42 @@ d_internal_desc_apostrophe(
     return 0;
 }
 
-// whether the character before _text[_at] is a letter's or a digit's last
-// byte: what a sign would be glued to
+/**
+ * @brief Whether the character before _text[_at] is a letter's or a digit's
+ *        last byte: what a sign would be glued to.
+ *
+ * @param[in] _text  the text.
+ * @param[in] _at    where the sign is; above 0.
+ * @return 1 when it is, else 0.
+ */
 static int
 d_internal_desc_glued(
     const char* _text,
     size_t      _at
 )
 {
-    size_t j = d_desc_char_before(_text, _at);
+    size_t j = d_desc_char_before(_text,
+                                  _at);
 
-    if ( (_text[_at - 1u] >= '0') && (_text[_at - 1u] <= '9') )
+    if ( (_text[_at - 1u] >= '0') &&
+         (_text[_at - 1u] <= '9') )
     {
         return 1;
     }
 
-    return (d_desc_letter_at(_text, _at, j) == _at - j) ? 1 : 0;
+    return (d_desc_letter_at(_text,
+                             _at,
+                             j) == _at - j) ? 1 : 0;
 }
 
-// whether three digits, and no fourth, start at _text[_at]
+/**
+ * @brief Whether three digits, and no fourth, start at _text[_at].
+ *
+ * @param[in] _text  the text.
+ * @param[in] _size  its size in bytes.
+ * @param[in] _at    where to look.
+ * @return 1 when they do, else 0.
+ */
 static int
 d_internal_desc_three_digits(
     const char* _text,
@@ -1074,217 +1351,456 @@ d_internal_desc_three_digits(
     size_t      _at
 )
 {
-    size_t i;
+    size_t i = 0u;
 
     for (i = _at; i < _at + 3u; ++i)
     {
-        if ( (i >= _size) || (_text[i] < '0') || (_text[i] > '9') )
+        if ( (i >= _size) ||
+             (_text[i] < '0') ||
+             (_text[i] > '9') )
         {
             return 0;
         }
     }
 
-    return ( (i >= _size) || (_text[i] < '0') || (_text[i] > '9') ) ? 1 : 0;
+    return ( (i >= _size) ||
+             (_text[i] < '0') ||
+             (_text[i] > '9') ) ? 1 : 0;
 }
 
+/**
+ * @brief The size of a quoted text that starts at _text[_at], to its closing
+ *        quote or the end.
+ *
+ * @param[in]  _text        the text.
+ * @param[in]  _size        its size in bytes.
+ * @param[in]  _at          where its opening quote starts.
+ * @param[in]  _w           the opening quote's size in bytes.
+ * @param[out] _inner       where its inside starts.
+ * @param[out] _inner_size  its inside's size in bytes.
+ * @return the token's size in bytes.
+ */
 static size_t
-d_internal_desc_scan(
-    const struct dj_desc_language*   _language,
-    const char*                      _text,
-    size_t                           _size,
-    size_t                           _at,
-    uint16_t*                        _kind,
-    uint16_t*                        _flags,
-    size_t*                          _inner,
-    size_t*                          _inner_size
+d_internal_desc_scan_quoted(
+    const char* _text,
+    size_t      _size,
+    size_t      _at,
+    size_t      _w,
+    size_t*     _inner,
+    size_t*     _inner_size
 )
 {
-    size_t i      = _at;
-    size_t w      = 0;
-    size_t run    = 0;
-    int    spaced = 0;
-    size_t k;
+    size_t   w = 0u;
+
+    *_inner = _at + _w;
+
+    for (size_t k = _at + _w; k < _size; ++k)
+    {
+        if (d_internal_desc_open_quote(_text,
+                                       _size,
+                                       k,
+                                       &w))
+        {
+            *_inner_size = k - *_inner;
+
+            return k + w - _at;
+        }
+    }
+
+    *_inner_size = _size - *_inner;
+
+    return _size - _at;
+}
+
+/**
+ * @brief The size of a {{slot}} that starts at _text[_at], braces of any
+ *        depth.
+ *
+ * @param[in]  _text        the text.
+ * @param[in]  _size        its size in bytes.
+ * @param[in]  _at          where its first brace is.
+ * @param[out] _inner       where its inside starts.
+ * @param[out] _inner_size  its inside's size in bytes.
+ * @return the token's size in bytes.
+ */
+static size_t
+d_internal_desc_scan_slot(
+    const char* _text,
+    size_t      _size,
+    size_t      _at,
+    size_t*     _inner,
+    size_t*     _inner_size
+)
+{
+    size_t i = _at;
+
+    while ( (i < _size) &&
+            (_text[i] == '{') )
+    {
+        ++i;
+    }
+
+    *_inner = i;
+
+    while ( (i < _size) &&
+            (_text[i] != '}') )
+    {
+        ++i;
+    }
+
+    *_inner_size = i - *_inner;
+
+    while ( (i < _size) &&
+            (_text[i] == '}') )
+    {
+        ++i;
+    }
+
+    return i - _at;
+}
+
+/**
+ * @brief Where a number's digits end: digits, with groups between them (a ','
+ *        or '.', or the language's own separator) and a point.
+ *
+ * @note A space between digits groups them only as groups are written: three
+ *       after it, at most three before the first ("3 45" is two numbers,
+ *       "12 345" one).
+ *
+ * @param[in] _language  the language: its group separator.
+ * @param[in] _text      the text.
+ * @param[in] _size      its size in bytes.
+ * @param[in] _at        its first digit.
+ * @return the byte past its last digit.
+ */
+static size_t
+d_internal_desc_scan_digits(
+    const struct dj_desc_language* _language,
+    const char*                    _text,
+    size_t                         _size,
+    size_t                         _at
+)
+{
+    size_t   i      = _at;
+    size_t   run    = 0;
+    int      spaced = 0;
+
+    while (i < _size)
+    {
+        if ( (_text[i] >= '0') &&
+             (_text[i] <= '9') )
+        {
+            ++i;
+            ++run;
+
+            continue;
+        }
+
+        const size_t w = ( (_text[i] == ',') ||
+                           (_text[i] == '.') )
+                             ? 1u
+                             : d_desc_group_at(_text,
+                                               _size,
+                                               i,
+                                               _language->profile.group);
+
+        if ( (w == 0u) ||
+             (i + w >= _size) ||
+             (_text[i + w] < '0') ||
+             (_text[i + w] > '9') )
+        {
+            break;
+        }
+
+        const int space = (d_desc_space_at(_text,
+                                           _size,
+                                           i,
+                                           NULL) != 0u);
+
+        if ( space &&
+             ( (spaced ? (run != 3u) : (run > 3u)) ||
+               !d_internal_desc_three_digits(_text,
+                                             _size,
+                                             i + w) ) )
+        {
+            break;
+        }
+
+        spaced = spaced || space;
+        run    = 0;
+        i     += w;
+    }
+
+    return i;
+}
+
+/**
+ * @brief The size of a number that starts at _text[_at]: its sign, its
+ *        digits (d_internal_desc_scan_digits), then an ordinal's suffix, the
+ *        language's; digits that run into letters no ordinal suffix names
+ *        make a word.
+ *
+ * @param[in]     _language  the language: its ordinal suffixes.
+ * @param[in]     _text      the text.
+ * @param[in]     _size      its size in bytes.
+ * @param[in]     _at        where the token starts.
+ * @param[in]     _digits    its first digit.
+ * @param[out]    _kind      D_DESC_TOKEN_NUMBER, or D_DESC_TOKEN_WORD.
+ * @param[in,out] _flags     D_DESC_TOKEN_ORDINAL added for an ordinal.
+ * @return the token's size in bytes.
+ */
+static size_t
+d_internal_desc_scan_number(
+    const struct dj_desc_language* _language,
+    const char*                    _text,
+    size_t                         _size,
+    size_t                         _at,
+    size_t                         _digits,
+    uint16_t*                      _kind,
+    uint16_t*                      _flags
+)
+{
+    size_t   i = d_internal_desc_scan_digits(_language,
+                                             _text,
+                                             _size,
+                                             _digits);
+    size_t   k = i;
+    size_t   w = 0u;
+
+    *_kind = D_DESC_TOKEN_NUMBER;
+
+    while ((w = d_desc_letter_at(_text,
+                                 _size,
+                                 k)) != 0u)
+    {
+        k += w;
+    }
+
+    if (k == i)
+    {
+        return i - _at;
+    }
+
+    if (d_internal_desc_is_ordinal(_language,
+                                   _text + i,
+                                   k - i))
+    {
+        *_flags |= D_DESC_TOKEN_ORDINAL;
+    }
+    else
+    {
+        *_kind = D_DESC_TOKEN_WORD;
+    }
+
+    return k - _at;
+}
+
+/**
+ * @brief Where a word that starts at _text[_at] ends: letters, digits after
+ *        the first, an apostrophe inside; 's ends it, a token of its own, and
+ *        so does an opening quote.
+ *
+ * @param[in] _text  the text.
+ * @param[in] _size  its size in bytes.
+ * @param[in] _at    its first letter.
+ * @return the byte past its last.
+ */
+static size_t
+d_internal_desc_scan_word(
+    const char* _text,
+    size_t      _size,
+    size_t      _at
+)
+{
+    size_t   i = _at;
+    size_t   w = 0u;
+
+    while ( (i < _size) &&
+            !d_internal_desc_open_quote(_text,
+                                        _size,
+                                        i,
+                                        &w) )
+    {
+        if (d_internal_desc_apostrophe(_text,
+                                       _size,
+                                       i,
+                                       &w))
+        {
+            // 's ends the word and is a token of its own
+            if ( ( (i + w < _size) &&
+                   (d_desc_lower(_text[i + w]) == 's') &&
+                   (d_desc_letter_at(_text,
+                                     _size,
+                                     i + w + 1u) == 0u) ) ||
+                 (d_desc_letter_at(_text,
+                                   _size,
+                                   i + w) == 0u) )
+            {
+                break;
+            }
+
+            i += w;
+
+            continue;
+        }
+
+        w = d_desc_letter_at(_text,
+                             _size,
+                             i);
+
+        if ( (w == 0u) &&
+             ( (_text[i] < '0') ||
+               (_text[i] > '9') ) )
+        {
+            break;
+        }
+
+        i += (w != 0u) ? w : 1u;
+    }
+
+    return i;
+}
+
+/**
+ * @brief The size of a sign that is a number's: one before a digit, not
+ *        after a word or a number ("-3", but not "a-t-il" or "3-4").
+ *
+ * @param[in] _text  the text.
+ * @param[in] _size  its size in bytes.
+ * @param[in] _at    where it would start.
+ * @return its size in bytes, or 0 for none.
+ */
+static size_t
+d_internal_desc_sign(
+    const char* _text,
+    size_t      _size,
+    size_t      _at
+)
+{
+    const size_t w = d_internal_desc_minus(_text,
+                                           _size,
+                                           _at);
+
+    return ( (w != 0u) &&
+             (_at + w < _size) &&
+             (_text[_at + w] >= '0') &&
+             (_text[_at + w] <= '9') &&
+             ( (_at == 0u) ||
+               !d_internal_desc_glued(_text,
+                                      _at) ) ) ? w : 0u;
+}
+
+/**
+ * @brief The token that starts at _text[_at]: a quoted text, a {{slot}}, a
+ *        number (its sign, its groups, its point, an ordinal's suffix), a
+ *        word, 's, or a mark.
+ *
+ * @note A sign before a digit is the number's unless it is glued to a word or
+ *       a number before it ("a-t-il", "3-4").
+ *
+ * @param[in]     _language    the language: its group separator and ordinal
+ *                             suffixes.
+ * @param[in]     _text        the text.
+ * @param[in]     _size        its size in bytes.
+ * @param[in]     _at          where the token starts; not a space.
+ * @param[out]    _kind        its kind, D_DESC_TOKEN_*.
+ * @param[in,out] _flags       its flags; D_DESC_TOKEN_ORDINAL is added for an
+ *                             ordinal.
+ * @param[out]    _inner       where a quoted text's or a slot's inside starts.
+ * @param[out]    _inner_size  its size in bytes; 0 for any other token.
+ * @return the token's size in bytes.
+ */
+static size_t
+d_internal_desc_scan(
+    const struct dj_desc_language* _language,
+    const char*                    _text,
+    size_t                         _size,
+    size_t                         _at,
+    uint16_t*                      _kind,
+    uint16_t*                      _flags,
+    size_t*                        _inner,
+    size_t*                        _inner_size
+)
+{
+    size_t   i = _at;
+    size_t   w = 0;
 
     *_inner      = _at;
     *_inner_size = 0;
 
     // a quoted text, to its closing quote or the end
-    if (d_internal_desc_open_quote(_text, _size, i, &w))
+    if (d_internal_desc_open_quote(_text,
+                                   _size,
+                                   i,
+                                   &w))
     {
-        *_kind  = D_DESC_TOKEN_TEXT;
-        *_inner = i + w;
+        *_kind = D_DESC_TOKEN_TEXT;
 
-        for (k = i + w; k < _size; ++k)
-        {
-            if (d_internal_desc_open_quote(_text, _size, k, &w))
-            {
-                *_inner_size = k - *_inner;
-
-                return k + w - _at;
-            }
-        }
-
-        *_inner_size = _size - *_inner;
-
-        return _size - _at;
+        return d_internal_desc_scan_quoted(_text,
+                                           _size,
+                                           i,
+                                           w,
+                                           _inner,
+                                           _inner_size);
     }
 
     // a {{slot}}, braces of any depth
-    if ( (i + 1u < _size) && (_text[i] == '{') && (_text[i + 1] == '{') )
+    if ( (i + 1u < _size) &&
+         (_text[i] == '{') &&
+         (_text[i + 1] == '{') )
     {
-        while ( (i < _size) && (_text[i] == '{') )
-        {
-            ++i;
-        }
-
-        *_inner = i;
-
-        while ( (i < _size) && (_text[i] != '}') )
-        {
-            ++i;
-        }
-
-        *_inner_size = i - *_inner;
-
-        while ( (i < _size) && (_text[i] == '}') )
-        {
-            ++i;
-        }
-
         *_kind = D_DESC_TOKEN_SLOT;
 
-        return i - _at;
+        return d_internal_desc_scan_slot(_text,
+                                         _size,
+                                         i,
+                                         _inner,
+                                         _inner_size);
     }
 
-    // a sign before a digit, not after a word or a number ("-3", but not
-    // "a-t-il" or "3-4"), is the number's
-    w = d_internal_desc_minus(_text, _size, i);
+    i += d_internal_desc_sign(_text,
+                              _size,
+                              i);
 
-    if ( (w != 0u) && (i + w < _size) &&
-         (_text[i + w] >= '0') && (_text[i + w] <= '9') &&
-         ( (i == 0u) || !d_internal_desc_glued(_text, i) ) )
+    if ( (_text[i] >= '0') &&
+         (_text[i] <= '9') )
     {
-        i += w;
-    }
-
-    // digits, groups (a ',' or '.', or the language's own separator), a
-    // point; then an ordinal's suffix (the language's), or a word
-    if ( (_text[i] >= '0') && (_text[i] <= '9') )
-    {
-        while (i < _size)
-        {
-            if ( (_text[i] >= '0') && (_text[i] <= '9') )
-            {
-                ++i;
-                ++run;
-
-                continue;
-            }
-
-            w = ( (_text[i] == ',') || (_text[i] == '.') )
-                    ? 1u
-                    : d_desc_group_at(_text, _size, i,
-                                      _language->profile.group);
-
-            if ( (w == 0u) || (i + w >= _size) ||
-                 (_text[i + w] < '0') || (_text[i + w] > '9') )
-            {
-                break;
-            }
-
-            // a space between digits groups them only as groups are written:
-            // three after it, at most three before the first ("3 45" is two
-            // numbers, "12 345" one)
-            if ( (d_desc_space_at(_text, _size, i, NULL) != 0u) &&
-                 ( (spaced ? (run != 3u) : (run > 3u)) ||
-                   !d_internal_desc_three_digits(_text, _size, i + w) ) )
-            {
-                break;
-            }
-
-            spaced = spaced || (d_desc_space_at(_text, _size, i, NULL) != 0u);
-            run    = 0;
-            i     += w;
-        }
-
-        *_kind = D_DESC_TOKEN_NUMBER;
-
-        if (d_desc_letter_at(_text, _size, i) != 0u)
-        {
-            k = i;
-
-            while ((w = d_desc_letter_at(_text, _size, k)) != 0u)
-            {
-                k += w;
-            }
-
-            if (d_internal_desc_is_ordinal(_language, _text + i, k - i))
-            {
-                *_flags |= D_DESC_TOKEN_ORDINAL;
-            }
-            else
-            {
-                *_kind = D_DESC_TOKEN_WORD;
-            }
-
-            i = k;
-        }
-
-        return i - _at;
+        return d_internal_desc_scan_number(_language,
+                                           _text,
+                                           _size,
+                                           _at,
+                                           i,
+                                           _kind,
+                                           _flags);
     }
 
     // a word: letters, digits after the first, an apostrophe inside
-    if ( (d_desc_letter_at(_text, _size, i) != 0u) &&
-        !d_internal_desc_open_quote(_text, _size, i, &w) &&
-        !d_internal_desc_apostrophe(_text, _size, i, &w))
+    if ( (d_desc_letter_at(_text,
+                           _size,
+                           i) != 0u) &&
+         !d_internal_desc_open_quote(_text,
+                                     _size,
+                                     i,
+                                     &w) &&
+         !d_internal_desc_apostrophe(_text,
+                                     _size,
+                                     i,
+                                     &w))
     {
-        while (i < _size)
-        {
-            if (d_internal_desc_open_quote(_text, _size, i, &w))
-            {
-                break;
-            }
-
-            if (d_internal_desc_apostrophe(_text, _size, i, &w))
-            {
-                // 's ends the word and is a token of its own
-                if ( (i + w < _size) &&
-                     (d_desc_lower(_text[i + w]) == 's') &&
-                     (d_desc_letter_at(_text, _size, i + w + 1u) == 0u) )
-                {
-                    break;
-                }
-
-                if (d_desc_letter_at(_text, _size, i + w) != 0u)
-                {
-                    i += w;
-
-                    continue;
-                }
-
-                break;
-            }
-
-            w = d_desc_letter_at(_text, _size, i);
-
-            if ( (w != 0u) || ((_text[i] >= '0') && (_text[i] <= '9')) )
-            {
-                i += (w != 0u) ? w : 1u;
-
-                continue;
-            }
-
-            break;
-        }
-
         *_kind = D_DESC_TOKEN_WORD;
 
-        return i - _at;
+        return d_internal_desc_scan_word(_text,
+                                         _size,
+                                         i) - _at;
     }
 
     // 's, as a mark of its own
-    if (d_internal_desc_apostrophe(_text, _size, i, &w) &&
-        (i + w < _size) && (d_desc_lower(_text[i + w]) == 's'))
+    if (d_internal_desc_apostrophe(_text,
+                                   _size,
+                                   i,
+                                   &w) &&
+        (i + w < _size) &&
+        (d_desc_lower(_text[i + w]) == 's'))
     {
         *_kind = D_DESC_TOKEN_WORD;
 
@@ -1295,24 +1811,36 @@ d_internal_desc_scan(
 
     // a character of more than one byte is one mark; a byte that is not
     // UTF-8 is one of its own
-    return d_desc_char_at(_text, _size, i, NULL);
+    return d_desc_char_at(_text,
+                          _size,
+                          i,
+                          NULL);
 }
 
-// whether a word is in any of the session's lexicons
+/**
+ * @brief Whether a word is in any of the session's lexicons.
+ *
+ * @param[in] _session  the session.
+ * @param[in] _text     the word.
+ * @param[in] _size     its size in bytes.
+ * @return 1 when it is, else 0.
+ */
 static int
 d_internal_desc_known(
-    const struct dj_desc*   _session,
-    const char*             _text,
-    size_t                  _size
+    const struct dj_desc* _session,
+    const char*           _text,
+    size_t                _size
 )
 {
-    struct dj_desc_analysis   found;
-    size_t                    l;
+    struct dj_desc_analysis   found = { 0 };
 
-    for (l = 0; l < _session->layer_count; ++l)
+    for (size_t l = 0; l < _session->layer_count; ++l)
     {
-        if (d_desc_lexicon_analyse(_session->layers[l], _text, _size,
-                                   &found, 1) != 0u)
+        if (d_desc_lexicon_analyse(_session->layers[l],
+                                   _text,
+                                   _size,
+                                   &found,
+                                   1) != 0u)
         {
             return 1;
         }
@@ -1321,19 +1849,33 @@ d_internal_desc_known(
     return 0;
 }
 
-// a token of a word, its text the session's own
+/**
+ * @brief A token of a word, its text the session's own.
+ *
+ * @param[in,out] _session  the session: its scratch and its symbols.
+ * @param[out]    _out      the token.
+ * @param[in]     _text     the word.
+ * @param[in]     _size     its size in bytes.
+ * @param[in]     _start    where it stands in the sentence.
+ * @param[in]     _span     the bytes of the sentence it spans; 0 for a word
+ *                          that spans none.
+ * @param[in]     _flags    its flags.
+ * @return 0, or -1 when the scratch is spent.
+ */
 static int
 d_internal_desc_word_token(
-    struct dj_desc*         _session,
-    struct dj_desc_token*   _out,
-    const char*             _text,
-    size_t                  _size,
-    uint32_t                _start,
-    uint32_t                _span,
-    uint16_t                _flags
+    struct dj_desc*       _session,
+    struct dj_desc_token* _out,
+    const char*           _text,
+    size_t                _size,
+    uint32_t              _start,
+    uint32_t              _span,
+    uint16_t              _flags
 )
 {
-    char* text = d_desc_arena_text(_session->scratch, _text, _size);
+    char* text = d_desc_arena_text(_session->scratch,
+                                   _text,
+                                   _size);
 
     if (text == NULL)
     {
@@ -1344,64 +1886,144 @@ d_internal_desc_word_token(
     _out->size   = _span;
     _out->text   = text;
     _out->length = (uint32_t)_size;
-    _out->symbol = d_desc_symbol(_session, text, _size);
+    _out->symbol = d_desc_symbol(_session,
+                                 text,
+                                 _size);
     _out->kind   = D_DESC_TOKEN_WORD;
     _out->flags  = _flags;
 
     return 0;
 }
 
-/*
-d_internal_desc_reading
-  A contraction read and never written (L30 B), the last of _count tokens:
-a word ("don't"), or a word and the 's written onto it ("it" and "'s"); the
-language's orthography lists each with the runs of words it is read as. The
-contraction becomes the words of one of them, the first spanning it: the
-first way, or, for one with more, the way the session takes for it
-(_session->way), whose ways it records. Returns the count of tokens after
-it, _capacity + 1 when there is no room, 0 for no memory; *_done is 1 when
-it was one.
-*/
+/**
+ * @brief Writes the words of a reading of a contraction as tokens, from
+ *        _out[_at]: the first spans the contraction, and each after it spans
+ *        none, after a space.
+ *
+ * @param[in,out] _session   the session: its scratch and its symbols.
+ * @param[out]    _out       the tokens.
+ * @param[in]     _at        where the first goes.
+ * @param[in]     _capacity  how many _out holds.
+ * @param[in]     _words     the words, a space between each two.
+ * @param[in]     _start     where the contraction starts in the sentence.
+ * @param[in]     _end       where it ends.
+ * @param[in]     _flags     the first token's flags.
+ * @return the count of tokens after them, _capacity + 1 when there is no
+ *         room, 0 for no memory.
+ */
+static size_t
+d_internal_desc_words_out(
+    struct dj_desc*       _session,
+    struct dj_desc_token* _out,
+    size_t                _at,
+    size_t                _capacity,
+    const char*           _words,
+    uint32_t              _start,
+    uint32_t              _end,
+    uint16_t              _flags
+)
+{
+    const char*   word = _words;
+    size_t        k    = 0;
+
+    while (*word != '\0')
+    {
+        const size_t n = strcspn(word,
+                                 " ");
+
+        if (_at + k >= _capacity)
+        {
+            return _capacity + 1u;
+        }
+
+        if (d_internal_desc_word_token(_session,
+                                       &_out[_at + k],
+                                       word,
+                                       n,
+                                       (k == 0u) ? _start : _end,
+                                       (k == 0u) ? _end - _start : 0u,
+                                       (k == 0u) ? _flags
+                                                 : D_DESC_TOKEN_SPACE) != 0)
+        {
+            return 0;
+        }
+
+        ++k;
+        word += n;
+
+        while (*word == ' ')
+        {
+            ++word;
+        }
+    }
+
+    return _at + k;
+}
+
+/**
+ * @brief A contraction read and never written (L30 B), the last of _count
+ *        tokens: a word ("don't"), or a word and the 's written onto it ("it"
+ *        and "'s"); the language's orthography lists each with the runs of
+ *        words it is read as. The contraction becomes the words of one of
+ *        them, the first spanning it (d_internal_desc_words_out): the first
+ *        way, or, for one with more, the way the session takes for it
+ *        (_session->way), whose ways it records.
+ *
+ * @param[in,out] _session   the session: its contractions of more than one
+ *                           way.
+ * @param[in,out] _out       the tokens.
+ * @param[in]     _count     how many.
+ * @param[in]     _capacity  how many _out holds.
+ * @param[out]    _done      1 when it was one, else 0.
+ * @return the count of tokens after it, _capacity + 1 when there is no room, 0
+ *         for no memory.
+ */
 static size_t
 d_internal_desc_reading(
-    struct dj_desc*         _session,
-    struct dj_desc_token*   _out,
-    size_t                  _count,
-    size_t                  _capacity,
-    int*                    _done
+    struct dj_desc*       _session,
+    struct dj_desc_token* _out,
+    size_t                _count,
+    size_t                _capacity,
+    int*                  _done
 )
 {
     const char* const*     r     = _session->language->orthography.readings;
     struct dj_desc_token   token = _out[_count - 1u];
-    struct dj_desc_token   first;
-    const char*            word;
-    char                   form[64];
+    char                   form[64] = { 0 };
     size_t                 at    = _count - 1u;
     size_t                 size  = token.length;
-    size_t                 n;
-    size_t                 k;
-    size_t                 ways;
-    size_t                 pick;
+    size_t                 ways = 0u;
 
     *_done = 0;
 
-    if ( (r == NULL) || (token.length >= sizeof(form)) )
+    if ( (r == NULL) ||
+         (token.length >= sizeof(form)) )
     {
         return _count;
     }
 
-    memcpy(form, token.text, token.length);
+    memcpy(form,
+           token.text,
+           token.length);
 
     // the 's written onto the word before it, with no space between
-    if ( (token.length == 2u) && (memcmp(token.text, "'s", 2u) == 0) &&
-         (_count >= 2u) && !(token.flags & D_DESC_TOKEN_SPACE) &&
+    if ( (token.length == 2u) &&
+         (memcmp(token.text,
+                 "'s",
+                 2u) == 0) &&
+         (_count >= 2u) &&
+         !(token.flags & D_DESC_TOKEN_SPACE) &&
          (_out[_count - 2u].kind == D_DESC_TOKEN_WORD) &&
          (_out[_count - 2u].length + 2u < sizeof(form)) )
     {
         at   = _count - 2u;
         size = _out[at].length + 2u;
-        memcpy(form, _out[at].text, _out[at].length);
-        memcpy(form + _out[at].length, "'s", 2u);
+        memcpy(form,
+               _out[at].text,
+               _out[at].length);
+        memcpy(form + _out[at].length,
+               "'s",
+               2u);
     }
 
     for (; *r != NULL; r += ways + 2u)
@@ -1410,183 +2032,193 @@ d_internal_desc_reading(
         {
         }
 
-        if ( (strlen(*r) != size) || (memcmp(*r, form, size) != 0) )
+        if ( (strlen(*r) != size) ||
+             (memcmp(*r,
+                     form,
+                     size) != 0) )
         {
             continue;
         }
 
-        pick = 0;
+        size_t pick = 0;
+        const size_t k = (ways > 1u) ? _session->ambiguous++ : (size_t)-1;
 
-        if (ways > 1u)
+        if (k < (size_t)D_CFG_DESC_CONTRACTIONS)
         {
-            k = _session->ambiguous++;
-
-            if (k < (size_t)D_CFG_DESC_CONTRACTIONS)
-            {
-                _session->ways[k] = (uint8_t)ways;
-                pick = (_session->way[k] < ways) ? _session->way[k] : 0u;
-            }
+            _session->ways[k] = (uint8_t)ways;
+            pick              = (_session->way[k] < ways) ? _session->way[k]
+                                                          : 0u;
         }
 
-        first  = _out[at];
-        word   = r[1u + pick];
-        k      = 0;
         *_done = 1;
 
-        while (*word != '\0')
-        {
-            n = strcspn(word, " ");
-
-            if (at + k >= _capacity)
-            {
-                return _capacity + 1u;
-            }
-
-            if (d_internal_desc_word_token(
-                    _session, &_out[at + k], word, n,
-                    (k == 0u) ? first.start : token.start + token.size,
-                    (k == 0u) ? token.start + token.size - first.start : 0u,
-                    (k == 0u) ? first.flags : D_DESC_TOKEN_SPACE) != 0)
-            {
-                return 0;
-            }
-
-            ++k;
-            word += n;
-            word += (*word == ' ') ? 1u : 0u;
-        }
-
-        return at + k;
+        return d_internal_desc_words_out(_session,
+                                         _out,
+                                         at,
+                                         _capacity,
+                                         r[1u + pick],
+                                         _out[at].start,
+                                         token.start + token.size,
+                                         _out[at].flags);
     }
 
     return _count;
 }
 
-/*
-d_internal_desc_undo
-  Undoes the language's orthography on a word just read, which is the last
-of _count tokens: an elided word and the one it leans on are two ("j'ai":
-"j'" and "ai"); a contraction is the words it stands for ("au": "à" and
-"le"); and a word no lexicon has whole that ends in an enclitic whose stem
-one has is the stem and the enclitic ("estne": "est" and "-ne"). Returns
-the count of tokens after it, or _capacity + 1 when there is no room.
-*/
+/**
+ * @brief An elision on the last of _count tokens: the elided form, then the
+ *        rest ("j'ai": "j'" and "ai").
+ *
+ * @param[in,out] _session   the session.
+ * @param[in,out] _out       the tokens.
+ * @param[in]     _count     how many.
+ * @param[in]     _capacity  how many _out holds.
+ * @param[out]    _done      1 when it was one, else 0.
+ * @return the count of tokens after it, _capacity + 1 when there is no room,
+ *         or 0 for no memory.
+ */
 static size_t
-d_internal_desc_undo(
-    struct dj_desc*         _session,
-    struct dj_desc_token*   _out,
-    size_t                  _count,
-    size_t                  _capacity
+d_internal_desc_elision(
+    struct dj_desc*       _session,
+    struct dj_desc_token* _out,
+    size_t                _count,
+    size_t                _capacity,
+    int*                  _done
 )
 {
-    const struct dj_desc_orthography*   o;
-    struct dj_desc_token                token = _out[_count - 1u];
-    const char* const*                  pair;
-    const char*                         text  = token.text;
-    const char*                         word;
-    const char*                         space;
-    size_t                              size  = token.length;
-    size_t                              n;
-    size_t                              k;
-    uint32_t                            end;
-    int                                 done;
+    const struct dj_desc_token   token = _out[_count - 1u];
 
-    if (token.kind != D_DESC_TOKEN_WORD)
-    {
-        return _count;
-    }
-
-    // a contraction read and never written: the words it is read as
-    n = d_internal_desc_reading(_session, _out, _count, _capacity, &done);
-
-    if (done)
-    {
-        return n;
-    }
-
-    o = &_session->language->orthography;
-
-    // an elision: the elided form, then the rest
-    for (pair = o->elisions; (pair != NULL) && (pair[0] != NULL); pair += 2)
-    {
-        n = strlen(pair[0]);
-
-        if ( (n < size) && (memcmp(text, pair[0], n) == 0) )
-        {
-            if (_count + 1u > _capacity)
-            {
-                return _capacity + 1u;
-            }
-
-            if ( (d_internal_desc_word_token(_session, &_out[_count - 1u],
-                                             text, n, token.start,
-                                             (uint32_t)n,
-                                             token.flags) != 0) ||
-                 (d_internal_desc_word_token(_session, &_out[_count],
-                                             text + n, size - n,
-                                             token.start + (uint32_t)n,
-                                             token.size - (uint32_t)n, 0u)
-                  != 0) )
-            {
-                return 0;
-            }
-
-            return _count + 1u;
-        }
-    }
-
-    // a contraction: the words it stands for, the first spanning it
-    for (pair = o->contractions; (pair != NULL) && (pair[0] != NULL);
+    for (const char* const* pair = _session->language->orthography.elisions;
+         (pair != NULL) &&
+         (pair[0] != NULL);
          pair += 2)
     {
-        if ( (strlen(pair[0]) != size) || (memcmp(text, pair[0], size) != 0) )
+        const size_t n = strlen(pair[0]);
+
+        if ( (n >= token.length) ||
+             (memcmp(token.text,
+                     pair[0],
+                     n) != 0) )
         {
             continue;
         }
 
-        word  = pair[1];
-        k     = 0;
-        end   = token.start + token.size;
+        *_done = 1;
 
-        while (*word != '\0')
+        if (_count + 1u > _capacity)
         {
-            space = strchr(word, ' ');
-            n     = (space != NULL) ? (size_t)(space - word) : strlen(word);
-
-            if (_count - 1u + k >= _capacity)
-            {
-                return _capacity + 1u;
-            }
-
-            if (d_internal_desc_word_token(
-                    _session, &_out[_count - 1u + k], word, n,
-                    (k == 0u) ? token.start : end,
-                    (k == 0u) ? token.size : 0u,
-                    (k == 0u) ? token.flags : D_DESC_TOKEN_SPACE) != 0)
-            {
-                return 0;
-            }
-
-            ++k;
-            word += n;
-
-            while (*word == ' ')
-            {
-                ++word;
-            }
+            return _capacity + 1u;
         }
 
-        return _count - 1u + k;
+        return ( (d_internal_desc_word_token(_session,
+                                             &_out[_count - 1u],
+                                             token.text,
+                                             n,
+                                             token.start,
+                                             (uint32_t)n,
+                                             token.flags) != 0) ||
+                 (d_internal_desc_word_token(_session,
+                                             &_out[_count],
+                                             token.text + n,
+                                             token.length - n,
+                                             token.start + (uint32_t)n,
+                                             token.size - (uint32_t)n,
+                                             0u) != 0) )
+                   ? 0u : _count + 1u;
     }
 
-    // an enclitic on a word unknown whole, its stem known
-    for (pair = o->enclitics; (pair != NULL) && (*pair != NULL); ++pair)
-    {
-        n = strlen(*pair);
+    return _count;
+}
 
-        if ( (n >= size) || (memcmp(text + size - n, *pair, n) != 0) ||
-             d_internal_desc_known(_session, text, size) ||
-             !d_internal_desc_known(_session, text, size - n) )
+/**
+ * @brief A contraction on the last of _count tokens: the words it stands for,
+ *        the first spanning it ("au": "à" and "le").
+ *
+ * @param[in,out] _session   the session.
+ * @param[in,out] _out       the tokens.
+ * @param[in]     _count     how many.
+ * @param[in]     _capacity  how many _out holds.
+ * @param[out]    _done      1 when it was one, else 0.
+ * @return the count of tokens after it, _capacity + 1 when there is no room,
+ *         or 0 for no memory.
+ */
+static size_t
+d_internal_desc_contraction(
+    struct dj_desc*       _session,
+    struct dj_desc_token* _out,
+    size_t                _count,
+    size_t                _capacity,
+    int*                  _done
+)
+{
+    const struct dj_desc_token   token = _out[_count - 1u];
+
+    for (const char* const* pair = _session->language->orthography.contractions;
+         (pair != NULL) &&
+         (pair[0] != NULL);
+         pair += 2)
+    {
+        if ( (strlen(pair[0]) == token.length) &&
+             (memcmp(token.text,
+                     pair[0],
+                     token.length) == 0) )
+        {
+            *_done = 1;
+
+            return d_internal_desc_words_out(_session,
+                                             _out,
+                                             _count - 1u,
+                                             _capacity,
+                                             pair[1],
+                                             token.start,
+                                             token.start + token.size,
+                                             token.flags);
+        }
+    }
+
+    return _count;
+}
+
+/**
+ * @brief An enclitic on the last of _count tokens, a word no lexicon has
+ *        whole whose stem one has: the stem and the enclitic ("estne": "est"
+ *        and "-ne").
+ *
+ * @param[in,out] _session   the session.
+ * @param[in,out] _out       the tokens.
+ * @param[in]     _count     how many.
+ * @param[in]     _capacity  how many _out holds.
+ * @return the count of tokens after it, _capacity + 1 when there is no room,
+ *         or 0 for no memory; _count for none.
+ */
+static size_t
+d_internal_desc_enclitic(
+    struct dj_desc*       _session,
+    struct dj_desc_token* _out,
+    size_t                _count,
+    size_t                _capacity
+)
+{
+    const struct dj_desc_token   token = _out[_count - 1u];
+    char                         enclitic[32] = { 0 };
+
+    for (const char* const* pair = _session->language->orthography.enclitics;
+         (pair != NULL) &&
+         (*pair != NULL);
+         ++pair)
+    {
+        const size_t n = strlen(*pair);
+
+        if ( (n >= token.length) ||
+             (memcmp(token.text + token.length - n,
+                     *pair,
+                     n) != 0) ||
+             d_internal_desc_known(_session,
+                                   token.text,
+                                   token.length) ||
+             !d_internal_desc_known(_session,
+                                    token.text,
+                                    token.length - n) )
         {
             continue;
         }
@@ -1596,47 +2228,111 @@ d_internal_desc_undo(
             return _capacity + 1u;
         }
 
+        if (n + 2u > sizeof(enclitic))
         {
-            char enclitic[32];
-
-            if (n + 2u > sizeof(enclitic))
-            {
-                continue;
-            }
-
-            enclitic[0] = '-';
-            memcpy(enclitic + 1, *pair, n);
-            enclitic[n + 1u] = '\0';
-
-            if ( (d_internal_desc_word_token(_session, &_out[_count - 1u],
-                                             text, size - n, token.start,
-                                             token.size - (uint32_t)n,
-                                             token.flags) != 0) ||
-                 (d_internal_desc_word_token(_session, &_out[_count],
-                                             enclitic, n + 1u,
-                                             token.start + token.size -
-                                             (uint32_t)n, (uint32_t)n, 0u)
-                  != 0) )
-            {
-                return 0;
-            }
+            continue;
         }
 
-        return _count + 1u;
+        enclitic[0] = '-';
+        memcpy(enclitic + 1,
+               *pair,
+               n);
+        enclitic[n + 1u] = '\0';
+
+        return ( (d_internal_desc_word_token(_session,
+                                             &_out[_count - 1u],
+                                             token.text,
+                                             token.length - n,
+                                             token.start,
+                                             token.size - (uint32_t)n,
+                                             token.flags) != 0) ||
+                 (d_internal_desc_word_token(_session,
+                                             &_out[_count],
+                                             enclitic,
+                                             n + 1u,
+                                             token.start + token.size -
+                                                 (uint32_t)n,
+                                             (uint32_t)n,
+                                             0u) != 0) )
+                   ? 0u : _count + 1u;
     }
 
     return _count;
 }
 
-/*
-d_internal_desc_fold
-  Makes a token's copy small in place, a character at a time: each capital
-desc cases (d_desc_lower_code) becomes its small letter, as long in
-UTF-8; and in a word, a curly apostrophe becomes a straight one. Returns the
-flags its case gives the token: D_DESC_TOKEN_CAPITAL when it begins with a
-capital, D_DESC_TOKEN_UPPER when it has two letters or more and every one
-is a capital. _lower is terminated at _size.
-*/
+/**
+ * @brief Undoes the language's orthography on a word just read, which is the
+ *        last of _count tokens: a contraction read and never written
+ *        (d_internal_desc_reading), an elision (d_internal_desc_elision), a
+ *        contraction (d_internal_desc_contraction), or an enclitic
+ *        (d_internal_desc_enclitic), the first that is one.
+ *
+ * @param[in,out] _session   the session.
+ * @param[in,out] _out       the tokens.
+ * @param[in]     _count     how many.
+ * @param[in]     _capacity  how many _out holds.
+ * @return the count of tokens after it, _capacity + 1 when there is no room, or
+ *         0 for no memory.
+ */
+static size_t
+d_internal_desc_undo(
+    struct dj_desc*       _session,
+    struct dj_desc_token* _out,
+    size_t                _count,
+    size_t                _capacity
+)
+{
+    int      done = 0;
+
+    if (_out[_count - 1u].kind != D_DESC_TOKEN_WORD)
+    {
+        return _count;
+    }
+
+    size_t n = d_internal_desc_reading(_session,
+                                       _out,
+                                       _count,
+                                       _capacity,
+                                       &done);
+
+    if (!done)
+    {
+        n = d_internal_desc_elision(_session,
+                                    _out,
+                                    _count,
+                                    _capacity,
+                                    &done);
+    }
+
+    if (!done)
+    {
+        n = d_internal_desc_contraction(_session,
+                                        _out,
+                                        _count,
+                                        _capacity,
+                                        &done);
+    }
+
+    return done ? n
+                : d_internal_desc_enclitic(_session,
+                                           _out,
+                                           _count,
+                                           _capacity);
+}
+
+/**
+ * @brief Makes a token's copy small in place, a character at a time: each
+ *        capital desc cases (d_desc_lower_code) becomes its small letter, as
+ *        long in UTF-8; and in a word, a curly apostrophe becomes a straight
+ *        one.
+ *
+ * @param[in,out] _lower  the copy, terminated at _size; a word's may shrink.
+ * @param[in]     _size   its size in bytes.
+ * @param[in]     _word   1 when the token is a word, else 0.
+ * @return the flags its case gives the token: D_DESC_TOKEN_CAPITAL when it
+ *         begins with a capital, D_DESC_TOKEN_UPPER when it has two letters or
+ *         more and every one is a capital.
+ */
 static uint16_t
 d_internal_desc_fold(
     char*  _lower,
@@ -1644,31 +2340,38 @@ d_internal_desc_fold(
     int    _word
 )
 {
+    // not zeroed: written before it is read, on the reading path
     char     cased[4];
     uint32_t code     = 0;
-    uint32_t small;
     size_t   letters  = 0;
     size_t   capitals = 0;
-    size_t   step;
-    size_t   i;
+    size_t   step = 0u;
     uint16_t flags    = 0;
 
-    for (i = 0; i < _size; i += step)
+    for (size_t i = 0; i < _size; i += step)
     {
-        step  = d_desc_char_at(_lower, _size, i, &code);
-        small = d_desc_lower_code(code);
+        step  = d_desc_char_at(_lower,
+                               _size,
+                               i,
+                               &code);
+        const uint32_t small = d_desc_lower_code(code);
 
         // a letter a character, not a byte: an accented capital is one
-        if (d_desc_letter_at(_lower, _size, i) != 0u)
+        if (d_desc_letter_at(_lower,
+                             _size,
+                             i) != 0u)
         {
             ++letters;
         }
 
         if ( (small != code) &&
-             (d_text_emoji_utf8_encode(small, cased) == step) )
+             (d_text_emoji_utf8_encode(small,
+                                       cased) == step) )
         {
             ++capitals;
-            memcpy(_lower + i, cased, step);
+            memcpy(_lower + i,
+                   cased,
+                   step);
 
             if (i == 0u)
             {
@@ -1676,16 +2379,20 @@ d_internal_desc_fold(
             }
         }
 
-        if ( _word && (code == 0x2019u) )
+        if ( _word &&
+             (code == 0x2019u) )
         {
             _lower[i] = '\'';
-            memmove(_lower + i + 1, _lower + i + step, _size - i - step + 1u);
+            memmove(_lower + i + 1,
+                    _lower + i + step,
+                    _size - i - step + 1u);
             _size -= step - 1u;
             step   = 1u;
         }
     }
 
-    if ( (letters >= 2u) && (capitals == letters) )
+    if ( (letters >= 2u) &&
+         (capitals == letters) )
     {
         flags |= D_DESC_TOKEN_UPPER;
     }
@@ -1695,36 +2402,39 @@ d_internal_desc_fold(
 
 /*
 d_desc_tokenize
-  Words, numbers, marks, quoted texts and {{slots}}, each lower-cased (ASCII
-and the accented capitals of Latin-1 and Œ), with whether a space came
-before it and how it was capitalised; then the language's orthography
-undone (d_internal_desc_undo). Returns the count, _capacity + 1 when
-there are more, or 0 for no memory.
+  Words, numbers, marks, quoted texts and {{slots}}, each lower-cased (ASCII and
+the accented capitals of Latin-1 and Œ), with whether a space came before it and
+how it was capitalised; then the language's orthography undone
+(d_internal_desc_undo). The session's count of contractions read more than one
+way starts again at 0. Returns the count, _capacity + 1 when there are more, or
+0 for no memory.
 */
 size_t
 d_desc_tokenize(
-    struct dj_desc*         _session,
-    const char*             _text,
-    size_t                  _size,
-    struct dj_desc_token*   _out,
-    size_t                  _capacity
+    struct dj_desc*       _session,
+    const char*           _text,
+    size_t                _size,
+    struct dj_desc_token* _out,
+    size_t                _capacity
 )
 {
     size_t   at    = 0;
     size_t   count = 0;
-    size_t   width;
-    size_t   inner;
-    size_t   inner_size;
-    uint16_t kind;
+    size_t   inner = 0u;
+    size_t   inner_size = 0u;
+    uint16_t kind = 0u;
     uint16_t flags = 0;
-    char*    lower;
+    char*    lower = NULL;
 
     // which contractions read more than one way: counted afresh
     _session->ambiguous = 0;
 
     while (at < _size)
     {
-        width = d_desc_space_at(_text, _size, at, NULL);
+        size_t width = d_desc_space_at(_text,
+                                       _size,
+                                       at,
+                                       NULL);
 
         if (width != 0u)
         {
@@ -1740,21 +2450,32 @@ d_desc_tokenize(
         }
 
         kind  = 0;
-        width = d_internal_desc_scan(_session->language, _text, _size, at,
-                                     &kind, &flags, &inner, &inner_size);
+        width = d_internal_desc_scan(_session->language,
+                                     _text,
+                                     _size,
+                                     at,
+                                     &kind,
+                                     &flags,
+                                     &inner,
+                                     &inner_size);
 
-        if ( (kind == D_DESC_TOKEN_TEXT) || (kind == D_DESC_TOKEN_SLOT) )
+        if ( (kind == D_DESC_TOKEN_TEXT) ||
+             (kind == D_DESC_TOKEN_SLOT) )
         {
-            lower = d_desc_arena_text(_session->scratch, _text + inner,
+            lower = d_desc_arena_text(_session->scratch,
+                                      _text + inner,
                                       inner_size);
         }
         else
         {
-            lower = d_desc_arena_text(_session->scratch, _text + at, width);
+            lower = d_desc_arena_text(_session->scratch,
+                                      _text + at,
+                                      width);
 
             if (lower != NULL)
             {
-                flags |= d_internal_desc_fold(lower, width,
+                flags |= d_internal_desc_fold(lower,
+                                              width,
                                               kind == D_DESC_TOKEN_WORD);
             }
         }
@@ -1768,15 +2489,20 @@ d_desc_tokenize(
         _out[count].size   = (uint32_t)width;
         _out[count].text   = lower;
         _out[count].length = (uint32_t)strlen(lower);
-        _out[count].symbol = d_desc_symbol(_session, lower,
+        _out[count].symbol = d_desc_symbol(_session,
+                                           lower,
                                            _out[count].length);
         _out[count].kind   = kind;
         _out[count].flags  = flags;
         ++count;
 
-        count = d_internal_desc_undo(_session, _out, count, _capacity);
+        count = d_internal_desc_undo(_session,
+                                     _out,
+                                     count,
+                                     _capacity);
 
-        if ( (count == 0u) || (count > _capacity) )
+        if ( (count == 0u) ||
+             (count > _capacity) )
         {
             return count;
         }
