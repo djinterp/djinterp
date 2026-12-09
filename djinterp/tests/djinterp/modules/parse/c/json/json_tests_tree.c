@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/modules/parse/c/json/json_tests_tree.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.01
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./json_tests.h"  // corresponding header
 
@@ -24,10 +24,14 @@ struct dj_tests_json_built
     bool                      read;
 };
 
-/*
-d_tests_json_build
-  Reads a text into a tree on the record's storage.
-*/
+/**
+ * @brief Reads a text into a tree on the record's storage.
+ *
+ * @param[out] _b        receives the tree, its storage, and what the reading
+ *                       reported.
+ * @param[in]  _text     the text, terminated.
+ * @param[in]  _options  D_PARSE_JSON_OPT_* bits.
+ */
 static void
 d_tests_json_build(
     struct dj_tests_json_built* _b,
@@ -35,16 +39,29 @@ d_tests_json_build(
     unsigned                    _options
 )
 {
-    d_tests_json_open(&_b->run, _text, strlen(_text), _options, false);
-    d_parse_json_tree_init(&_b->tree, _b->nodes, 64u, _b->text,
+    d_tests_json_open(&_b->run,
+                      _text,
+                      strlen(_text),
+                      _options,
+                      false);
+    d_parse_json_tree_init(&_b->tree,
+                           _b->nodes,
+                           64u,
+                           _b->text,
                            (uint32_t)sizeof(_b->text));
-    _b->read = d_parse_json_tree_read(&_b->tree, &_b->run.reader);
+    _b->read = d_parse_json_tree_read(&_b->tree,
+                                      &_b->run.reader);
+
+    return;
 }
 
-/*
-d_tests_json_kind_of
-  A node's kind, or 0 for an index that names none.
-*/
+/**
+ * @brief A node's kind, or 0 for an index that names none.
+ *
+ * @param[in] _tree   the tree.
+ * @param[in] _index  the node's index.
+ * @return its D_PARSE_JSON_* kind, or 0.
+ */
 static int
 d_tests_json_kind_of(
     const struct dj_parse_json_tree* _tree,
@@ -52,7 +69,8 @@ d_tests_json_kind_of(
 )
 {
     const struct dj_parse_json_node* node =
-        d_parse_json_tree_node(_tree, _index);
+        d_parse_json_tree_node(_tree,
+                               _index);
 
     return (node != NULL) ? (int)node->kind : 0;
 }
@@ -69,29 +87,38 @@ bool
 d_tests_json_tree_shape(void)
 {
     static struct dj_tests_json_built b;
-    const struct dj_parse_json_node*  root;
-    const struct dj_parse_json_node*  array;
-    uint32_t                          i;
     uint32_t                          n = 0u;
     static const char* const          names[] = { "a", "b", "c" };
 
-    d_tests_json_build(&b, "{\"a\":1,\"b\":[true,false,null],\"c\":"
-                           "{\"d\":\"x\"}}", 0u);
-    root = d_parse_json_tree_node(&b.tree, d_parse_json_tree_root(&b.tree));
+    d_tests_json_build(&b,
+                       "{\"a\":1,\"b\":[true,false,null],\"c\":"
+                       "{\"d\":\"x\"}}",
+                       0u);
+    const struct dj_parse_json_node* root =
+        d_parse_json_tree_node(&b.tree,
+                               d_parse_json_tree_root(&b.tree));
 
-    D_TEST_REQUIRE( b.read && (root != NULL) &&
-                    (root->kind == (uint8_t)D_PARSE_JSON_OBJECT) &&
-                    (root->count == 3u) &&
-                    (root->parent == D_PARSE_JSON_NO_NODE) &&
+    D_TEST_REQUIRE( (b.read)                                            &&
+                    (root != NULL)                                      &&
+                    (root->kind == (uint8_t)D_PARSE_JSON_OBJECT)        &&
+                    (root->count == 3u)                                 &&
+                    (root->parent == D_PARSE_JSON_NO_NODE)              &&
                     ((b.tree.flags & D_PARSE_JSON_TREE_COMPLETE) != 0u) &&
                     (b.tree.count == 8u) );
 
-    for (i = root->first; i != D_PARSE_JSON_NO_NODE; i = b.nodes[i].next)
+    // each member of the root, its name and kind
+    for (uint32_t i = root->first;
+         i != D_PARSE_JSON_NO_NODE;
+         i = b.nodes[i].next)
     {
-        const char* name = d_parse_json_tree_name(&b.tree, i, NULL);
+        const char* name = d_parse_json_tree_name(&b.tree,
+                                                  i,
+                                                  NULL);
 
-        D_TEST_REQUIRE( (n < 3u) && (name != NULL) &&
-                        (strcmp(name, names[n]) == 0) &&
+        D_TEST_REQUIRE( (n < 3u)                &&
+                        (name != NULL)          &&
+                        (strcmp(name,
+                                names[n]) == 0) &&
                         (b.nodes[i].parent ==
                          d_parse_json_tree_root(&b.tree)) );
         n += 1u;
@@ -99,12 +126,15 @@ d_tests_json_tree_shape(void)
 
     D_TEST_REQUIRE( n == 3u );
 
-    array = d_parse_json_tree_node(&b.tree, b.nodes[root->first].next);
-    D_TEST_REQUIRE( (array != NULL) &&
+    const struct dj_parse_json_node* array =
+        d_parse_json_tree_node(&b.tree,
+                               b.nodes[root->first].next);
+    D_TEST_REQUIRE( (array != NULL)                              &&
                     (array->kind == (uint8_t)D_PARSE_JSON_ARRAY) &&
-                    (array->count == 3u) &&
-                    (d_tests_json_kind_of(&b.tree, array->first) ==
-                     (int)D_PARSE_JSON_TRUE) &&
+                    (array->count == 3u)                         &&
+                    (d_tests_json_kind_of(&b.tree,
+                                          array->first) ==
+                     (int)D_PARSE_JSON_TRUE)                     &&
                     (d_tests_json_kind_of(&b.tree,
                                           b.nodes[array->first].next) ==
                      (int)D_PARSE_JSON_FALSE) );
@@ -125,46 +155,78 @@ bool
 d_tests_json_tree_lookup(void)
 {
     static struct dj_tests_json_built b;
-    struct dj_parse_json_integer      value;
-    uint32_t                          root;
-    uint32_t                          list;
+    struct dj_parse_json_integer      value = {0};
     uint32_t                          size = 0u;
-    const char*                       text;
 
-    d_tests_json_build(&b, "{\"n\":null,\"tab\\t\":\"x\\u00e9\","
-                           "\"list\":[10,\"y\",-7e1]}", 0u);
-    root = d_parse_json_tree_root(&b.tree);
-    list = d_parse_json_tree_member(&b.tree, root, "list", 4u);
+    d_tests_json_build(&b,
+                       "{\"n\":null,\"tab\\t\":\"x\\u00e9\","
+                       "\"list\":[10,\"y\",-7e1]}",
+                       0u);
+    const uint32_t root = d_parse_json_tree_root(&b.tree);
+    const uint32_t list = d_parse_json_tree_member(&b.tree,
+                                                   root,
+                                                   "list",
+                                                   4u);
 
-    D_TEST_REQUIRE( b.read &&
+    D_TEST_REQUIRE( (b.read)                 &&
                     (d_tests_json_kind_of(&b.tree,
-                         d_parse_json_tree_member(&b.tree, root, "n", 1u)) ==
+                                          d_parse_json_tree_member(&b.tree,
+                                                                   root,
+                                                                   "n",
+                                                                   1u)) ==
                      (int)D_PARSE_JSON_NULL) &&
-                    (d_parse_json_tree_member(&b.tree, root, "m", 1u) ==
-                     D_PARSE_JSON_NO_NODE) &&
-                    (d_parse_json_tree_member(&b.tree, list, "n", 1u) ==
+                    (d_parse_json_tree_member(&b.tree,
+                                              root,
+                                              "m",
+                                              1u) ==
+                     D_PARSE_JSON_NO_NODE)   &&
+                    (d_parse_json_tree_member(&b.tree,
+                                              list,
+                                              "n",
+                                              1u) ==
                      D_PARSE_JSON_NO_NODE) );
 
-    text = d_parse_json_tree_text(&b.tree,
-               d_parse_json_tree_member(&b.tree, root, "tab\t", 4u), &size);
-    D_TEST_REQUIRE( (text != NULL) && (size == 3u) &&
-                    (strcmp(text, "x\xC3\xA9") == 0) );
+    const char* text = d_parse_json_tree_text(&b.tree,
+                                              d_parse_json_tree_member(&b.tree,
+                                                                       root,
+                                                                       "tab\t",
+                                                                       4u),
+                                              &size);
+    D_TEST_REQUIRE( (text != NULL) &&
+                    (size == 3u)   &&
+                    (strcmp(text,
+                            "x\xC3\xA9") == 0) );
 
-    D_TEST_REQUIRE( (d_parse_json_tree_element(&b.tree, list, 3u) ==
+    const uint32_t second = d_parse_json_tree_element(&b.tree,
+                                                      list,
+                                                      1u);
+    const uint32_t third  = d_parse_json_tree_element(&b.tree,
+                                                      list,
+                                                      2u);
+
+    D_TEST_REQUIRE( (d_parse_json_tree_element(&b.tree,
+                                               list,
+                                               3u) ==
                      D_PARSE_JSON_NO_NODE) &&
-                    (d_parse_json_tree_element(&b.tree, root, 0u) ==
+                    (d_parse_json_tree_element(&b.tree,
+                                               root,
+                                               0u) ==
                      D_PARSE_JSON_NO_NODE) &&
                     (strcmp(d_parse_json_tree_text(&b.tree,
-                         d_parse_json_tree_element(&b.tree, list, 1u), NULL),
+                                                   second,
+                                                   NULL),
                             "y") == 0) );
 
     D_TEST_REQUIRE( (d_parse_json_tree_integer(&b.tree,
-                         d_parse_json_tree_element(&b.tree, list, 2u),
-                         &value) == (int)D_PARSE_JSON_INTEGER_EXACT) &&
-                    (value.low == 70u) && (value.negative == 1u) &&
+                                               third,
+                                               &value) ==
+                     (int)D_PARSE_JSON_INTEGER_EXACT)     &&
+                    (value.low == 70u)                    &&
+                    (value.negative == 1u)                &&
                     (d_parse_json_tree_integer(&b.tree,
-                         d_parse_json_tree_element(&b.tree, list, 1u),
-                         &value) == (int)D_PARSE_JSON_INTEGER_MALFORMED) );
+                                               second,
+                                               &value) ==
+                     (int)D_PARSE_JSON_INTEGER_MALFORMED) );
 
     return true;
 }
@@ -181,17 +243,33 @@ bool
 d_tests_json_tree_spans(void)
 {
     static struct dj_tests_json_built b;
-    const struct dj_parse_json_node*  root;
-    const struct dj_parse_json_node*  inner;
 
-    d_tests_json_build(&b, "{\n  \"k\": [1,\n    2]\n}", 0u);
-    root  = d_parse_json_tree_node(&b.tree, d_parse_json_tree_root(&b.tree));
-    inner = d_parse_json_tree_node(&b.tree, root->first);
+    d_tests_json_build(&b,
+                       "{\n  \"k\": [1,\n    2]\n}",
+                       0u);
+    const struct dj_parse_json_node* root =
+        d_parse_json_tree_node(&b.tree,
+                               d_parse_json_tree_root(&b.tree));
+    const struct dj_parse_json_node* inner =
+        d_parse_json_tree_node(&b.tree,
+                               root->first);
 
-    D_TEST_REQUIRE( b.read &&
-                    d_tests_json_span_is(&root->span, 0u, 21u, 1u, 1u) &&
-                    d_tests_json_span_is(&inner->span, 9u, 10u, 2u, 8u) &&
-                    d_tests_json_span_is(&inner->name_span, 4u, 3u, 2u, 3u) &&
+    D_TEST_REQUIRE( (b.read)                   &&
+                    (d_tests_json_span_is(&root->span,
+                                          0u,
+                                          21u,
+                                          1u,
+                                          1u)) &&
+                    (d_tests_json_span_is(&inner->span,
+                                          9u,
+                                          10u,
+                                          2u,
+                                          8u)) &&
+                    (d_tests_json_span_is(&inner->name_span,
+                                          4u,
+                                          3u,
+                                          2u,
+                                          3u)) &&
                     (d_parse_json_tree_name(&b.tree,
                                             d_parse_json_tree_root(&b.tree),
                                             NULL) == NULL) );
@@ -212,47 +290,68 @@ bool
 d_tests_json_tree_duplicates(void)
 {
     static struct dj_tests_json_built b;
-    struct dj_parse_json_integer      value;
-    uint32_t                          root;
+    struct dj_parse_json_integer      value = {0};
 
-    d_tests_json_build(&b, "{\"a\":1,\"b\":2,\"a\":3}", 0u);
-    root = d_parse_json_tree_root(&b.tree);
+    d_tests_json_build(&b,
+                       "{\"a\":1,\"b\":2,\"a\":3}",
+                       0u);
+    const uint32_t root = d_parse_json_tree_root(&b.tree);
 
-    D_TEST_REQUIRE( b.read && (b.run.sink.count == 2u) &&
-                    d_tests_json_diag_is(&b.run, 0u,
-                                         D_PARSE_JSON_DIAG_DUPLICATE,
-                                         (int)D_PARSE_SEVERITY_WARNING,
-                                         1u, 14u) &&
-                    d_tests_json_diag_is(&b.run, 1u,
-                                         D_PARSE_JSON_DIAG_FIRST_NAMED,
-                                         (int)D_PARSE_SEVERITY_NOTE, 1u, 2u) &&
+    D_TEST_REQUIRE( (b.read)                                           &&
+                    (b.run.sink.count == 2u)                           &&
+                    (d_tests_json_diag_is(&b.run,
+                                          0u,
+                                          D_PARSE_JSON_DIAG_DUPLICATE,
+                                          (int)D_PARSE_SEVERITY_WARNING,
+                                          1u,
+                                          14u))                        &&
+                    (d_tests_json_diag_is(&b.run,
+                                          1u,
+                                          D_PARSE_JSON_DIAG_FIRST_NAMED,
+                                          (int)D_PARSE_SEVERITY_NOTE,
+                                          1u,
+                                          2u))                         &&
                     ((b.run.items[1].flags &
-                      D_PARSE_DIAG_FLAG_CONTINUATION) != 0u) &&
-                    d_tests_json_message_is(&b.run, 0u,
-                                            "'a' names a second member of one "
-                                            "object; both are kept") &&
-                    d_tests_json_message_is(&b.run, 1u,
-                                            "'a' named its first member "
-                                            "here") );
-    D_TEST_REQUIRE( (b.nodes[root].count == 3u) &&
+                      D_PARSE_DIAG_FLAG_CONTINUATION) != 0u)           &&
+                    (d_tests_json_message_is(&b.run,
+                                             0u,
+                                             "'a' names a second member of one "
+                                             "object; both are kept")) &&
+                    (d_tests_json_message_is(&b.run,
+                                             1u,
+                                             "'a' named its first member "
+                                             "here")) );
+    const uint32_t first = d_parse_json_tree_member(&b.tree,
+                                                    root,
+                                                    "a",
+                                                    1u);
+
+    D_TEST_REQUIRE( (b.nodes[root].count == 3u)                              &&
                     (d_parse_json_tree_integer(&b.tree,
-                         d_parse_json_tree_member(&b.tree, root, "a", 1u),
-                         &value) == (int)D_PARSE_JSON_INTEGER_EXACT) &&
-                    (value.low == 1u) &&
+                                               first,
+                                               &value) ==
+                     (int)D_PARSE_JSON_INTEGER_EXACT)                        &&
+                    (value.low == 1u)                                        &&
                     ((b.nodes[3].flags & D_PARSE_JSON_FLAG_DUPLICATE) != 0u) &&
                     ((b.nodes[1].flags & D_PARSE_JSON_FLAG_DUPLICATE) == 0u) );
 
-    d_tests_json_build(&b, "{\"a\":1,\"a\":2}", D_PARSE_JSON_OPT_IJSON);
-    D_TEST_REQUIRE( !b.read &&
-                    ((b.tree.flags & D_PARSE_JSON_TREE_COMPLETE) != 0u) &&
-                    d_tests_json_diag_is(&b.run, 0u,
-                                         D_PARSE_JSON_DIAG_DUPLICATE_REFUSED,
-                                         (int)D_PARSE_SEVERITY_ERROR,
-                                         1u, 8u) );
-
-    d_tests_json_build(&b, "[{\"a\":1},{\"a\":2,\"b\":{\"a\":3}}]",
+    d_tests_json_build(&b,
+                       "{\"a\":1,\"a\":2}",
                        D_PARSE_JSON_OPT_IJSON);
-    D_TEST_REQUIRE( b.read && (b.run.sink.count == 0u) );
+    D_TEST_REQUIRE( (!b.read)                                           &&
+                    ((b.tree.flags & D_PARSE_JSON_TREE_COMPLETE) != 0u) &&
+                    (d_tests_json_diag_is(&b.run,
+                                          0u,
+                                          D_PARSE_JSON_DIAG_DUPLICATE_REFUSED,
+                                          (int)D_PARSE_SEVERITY_ERROR,
+                                          1u,
+                                          8u)) );
+
+    d_tests_json_build(&b,
+                       "[{\"a\":1},{\"a\":2,\"b\":{\"a\":3}}]",
+                       D_PARSE_JSON_OPT_IJSON);
+    D_TEST_REQUIRE( (b.read) &&
+                    (b.run.sink.count == 0u) );
 
     return true;
 }
@@ -268,55 +367,88 @@ d_tests_json_tree_storage
 bool
 d_tests_json_tree_storage(void)
 {
-    struct dj_tests_json_run  run;
-    struct dj_parse_json_tree tree;
-    struct dj_parse_json_node nodes[2];
-    char                      text[4];
+    struct dj_tests_json_run  run = {0};
+    struct dj_parse_json_tree tree = {0};
+    struct dj_parse_json_node nodes[2] = {0};
+    char                      text[4] = {0};
 
-    d_tests_json_open(&run, "[1,2,3]", 7u, 0u, false);
-    d_parse_json_tree_init(&tree, nodes, 2u, text, sizeof(text));
-    D_TEST_REQUIRE( !d_parse_json_tree_read(&tree, &run.reader) &&
+    d_tests_json_open(&run,
+                      "[1,2,3]",
+                      7u,
+                      0u,
+                      false);
+    d_parse_json_tree_init(&tree,
+                           nodes,
+                           2u,
+                           text,
+                           sizeof(text));
+    D_TEST_REQUIRE( (!d_parse_json_tree_read(&tree,
+                                             &run.reader))          &&
                     ((tree.flags & D_PARSE_JSON_TREE_FAILED) != 0u) &&
-                    (run.sink.count == 1u) &&
-                    d_tests_json_diag_is(&run, 0u, D_PARSE_JSON_DIAG_STORAGE,
-                                         (int)D_PARSE_SEVERITY_FATAL, 1u, 4u) &&
-                    d_tests_json_message_is(&run, 0u,
-                                            "the tree's storage for nodes is "
-                                            "full") );
+                    (run.sink.count == 1u)                          &&
+                    (d_tests_json_diag_is(&run,
+                                          0u,
+                                          D_PARSE_JSON_DIAG_STORAGE,
+                                          (int)D_PARSE_SEVERITY_FATAL,
+                                          1u,
+                                          4u))                      &&
+                    (d_tests_json_message_is(&run,
+                                             0u,
+                                             "the tree's storage for nodes is "
+                                             "full")) );
 
-    d_tests_json_open(&run, "[\"abcd\"]", 8u, 0u, false);
-    d_parse_json_tree_init(&tree, nodes, 2u, text, sizeof(text));
-    D_TEST_REQUIRE( !d_parse_json_tree_read(&tree, &run.reader) &&
-                    d_tests_json_message_is(&run, 0u,
-                                            "the tree's storage for text is "
-                                            "full") );
+    d_tests_json_open(&run,
+                      "[\"abcd\"]",
+                      8u,
+                      0u,
+                      false);
+    d_parse_json_tree_init(&tree,
+                           nodes,
+                           2u,
+                           text,
+                           sizeof(text));
+    D_TEST_REQUIRE( (!d_parse_json_tree_read(&tree,
+                                             &run.reader)) &&
+                    (d_tests_json_message_is(&run,
+                                             0u,
+                                             "the tree's storage for text is "
+                                             "full")) );
 
 #if (D_INTERNAL_PARSE_JSON_HEAP == 1)
     {
         static char text_in[4096];
         size_t      at = 0u;
-        uint32_t    i;
 
         // 300 strings of ten bytes: past 64 nodes and 1024 bytes of text
         text_in[at++] = '[';
 
-        for (i = 0u; i < 300u; ++i)
+        // three hundred strings, comma-separated
+        for (uint32_t i = 0u; i < 300u; ++i)
         {
-            memcpy(text_in + at, (i == 0u) ? "\"abcdefgh\"" : ",\"abcdefgh\"",
+            memcpy(text_in + at,
+                   (i == 0u) ? "\"abcdefgh\"" : ",\"abcdefgh\"",
                    (i == 0u) ? 10u : 11u);
             at += (i == 0u) ? 10u : 11u;
         }
 
         text_in[at++] = ']';
-        d_tests_json_open(&run, text_in, at, 0u, false);
-        D_TEST_REQUIRE( d_parse_json_tree_init_heap(&tree) &&
-                        d_parse_json_tree_read(&tree, &run.reader) &&
-                        (tree.count == 301u) &&
+        d_tests_json_open(&run,
+                          text_in,
+                          at,
+                          0u,
+                          false);
+        D_TEST_REQUIRE( (d_parse_json_tree_init_heap(&tree))  &&
+                        (d_parse_json_tree_read(&tree,
+                                                &run.reader)) &&
+                        (tree.count == 301u)                  &&
                         (tree.nodes[tree.root].count == 300u) &&
-                        (strcmp(d_parse_json_tree_text(&tree, 300u, NULL),
+                        (strcmp(d_parse_json_tree_text(&tree,
+                                                       300u,
+                                                       NULL),
                                 "abcdefgh") == 0) );
         d_parse_json_tree_release(&tree);
-        D_TEST_REQUIRE( (tree.nodes == NULL) && (tree.count == 0u) );
+        D_TEST_REQUIRE( (tree.nodes == NULL) &&
+                        (tree.count == 0u) );
     }
 #endif  // D_INTERNAL_PARSE_JSON_HEAP
 

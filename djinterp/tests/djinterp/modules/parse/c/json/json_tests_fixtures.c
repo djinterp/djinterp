@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/parse/c/json/json_tests_fixtures.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.01
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./json_tests.h"  // corresponding header
 
@@ -29,20 +29,35 @@ d_tests_json_open(
     bool                      _scratch
 )
 {
-    memset(_run, 0, sizeof(*_run));
-    d_source_init(&_run->source, _text, _size, "t.json");
-    d_parse_diag_sink_init(&_run->sink, _run->items, D_TESTS_JSON_DIAGS,
-                           _run->text, (uint32_t)sizeof(_run->text));
-    d_parse_diag_sink_facts(&_run->sink, _run->facts,
+    memset(_run,
+           0,
+           sizeof(*_run));
+    d_source_init(&_run->source,
+                  _text,
+                  _size,
+                  "t.json");
+    d_parse_diag_sink_init(&_run->sink,
+                           _run->items,
+                           D_TESTS_JSON_DIAGS,
+                           _run->text,
+                           (uint32_t)sizeof(_run->text));
+    d_parse_diag_sink_facts(&_run->sink,
+                            _run->facts,
                             (uint32_t)sizeof(_run->facts));
-    d_parse_json_reader_init(&_run->reader, &_run->source, &_run->sink,
+    d_parse_json_reader_init(&_run->reader,
+                             &_run->source,
+                             &_run->sink,
                              _options);
 
+    // the scratch, where the test decodes escaped strings
     if (_scratch)
     {
-        d_parse_json_reader_scratch(&_run->reader, _run->scratch,
+        d_parse_json_reader_scratch(&_run->reader,
+                                    _run->scratch,
                                     D_TESTS_JSON_SCRATCH);
     }
+
+    return;
 }
 
 /*
@@ -55,6 +70,7 @@ d_tests_json_read_all(
     struct dj_tests_json_run* _run
 )
 {
+    // every event, as many as the run holds
     while (_run->count < D_TESTS_JSON_EVENTS)
     {
         const int kind = d_parse_json_next(&_run->reader,
@@ -62,6 +78,7 @@ d_tests_json_read_all(
 
         _run->count += 1u;
 
+        // the end, or the first error, stops the read
         if ( (kind == (int)D_PARSE_JSON_EVENT_END) ||
              (kind == (int)D_PARSE_JSON_EVENT_ERROR) )
         {
@@ -84,7 +101,11 @@ d_tests_json_read(
     unsigned                  _options
 )
 {
-    d_tests_json_open(_run, _text, strlen(_text), _options, true);
+    d_tests_json_open(_run,
+                      _text,
+                      strlen(_text),
+                      _options,
+                      true);
     (void)d_tests_json_read_all(_run);
 
     return (d_tests_json_last(_run) == (int)D_PARSE_JSON_EVENT_END);
@@ -122,11 +143,11 @@ d_tests_json_diag_is(
     const struct dj_parse_diagnostic* d = d_parse_diag_at(&_run->sink,
                                                           _index);
 
-    return ( (d != NULL) &&
+    return ( (d != NULL)                                       &&
              (d->domain == (uint16_t)D_PARSE_DIAG_DOMAIN_JSON) &&
-             (d->code == _code) &&
-             ((int)d->severity == _severity) &&
-             (d->span.line == _line) &&
+             (d->code == _code)                                &&
+             ((int)d->severity == _severity)                   &&
+             (d->span.line == _line)                           &&
              (d->span.column == _column) );
 }
 
@@ -145,20 +166,24 @@ d_tests_json_message_is(
 #if (D_INTERNAL_PARSE_DIAG_TEXT == 1)
     const struct dj_parse_diagnostic* d = d_parse_diag_at(&_run->sink,
                                                           _index);
-    const char*                       text;
 
+    // no such diagnostic
     if (d == NULL)
     {
         return false;
     }
 
-    text = d_parse_diag_message(&_run->sink, d);
+    const char* text = d_parse_diag_message(&_run->sink,
+                                            d);
 
-    return ( (text != NULL) && (strcmp(text, _message) == 0) );
+    return ( (text != NULL) &&
+             (strcmp(text,
+                     _message) == 0) );
 #else
     (void)_run;
     (void)_index;
     (void)_message;
+
     return true;
 #endif  // D_INTERNAL_PARSE_DIAG_TEXT
 }
@@ -177,27 +202,32 @@ d_tests_json_event_is(
     const char*                     _text
 )
 {
-    const struct dj_parse_json_event* e;
-
+    // no such event
     if (_index >= _run->count)
     {
         return false;
     }
 
-    e = &_run->events[_index];
+    const struct dj_parse_json_event* e = &_run->events[_index];
 
-    if ( ((int)e->kind != _kind) || (e->depth != _depth) )
+    // the kind and depth must match
+    if ( ((int)e->kind != _kind) ||
+         (e->depth != _depth) )
     {
         return false;
     }
 
+    // no text to compare
     if (_text == NULL)
     {
         return true;
     }
 
-    return ( (e->text != NULL) && (e->size == strlen(_text)) &&
-             (memcmp(e->text, _text, e->size) == 0) );
+    return ( (e->text != NULL)          &&
+             (e->size == strlen(_text)) &&
+             (memcmp(e->text,
+                     _text,
+                     e->size) == 0) );
 }
 
 /*
@@ -213,6 +243,8 @@ d_tests_json_span_is(
     uint32_t                    _column
 )
 {
-    return ( (_span->offset == _offset) && (_span->length == _length) &&
-             (_span->line == _line) && (_span->column == _column) );
+    return ( (_span->offset == _offset) &&
+             (_span->length == _length) &&
+             (_span->line == _line)     &&
+             (_span->column == _column) );
 }
