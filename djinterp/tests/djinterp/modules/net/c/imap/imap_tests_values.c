@@ -302,7 +302,9 @@ d_tests_imap_seqset_parsed(
                     (count == _row->count) ) );
 
     // each range, on success
-    for (size_t i = 0u; (same) && (error == D_IMAP_OK) && (i < count); ++i)
+    for (size_t i = 0u; ( (same)               &&
+                          (error == D_IMAP_OK) &&
+                          (i < count) ); ++i)
     {
         same = ( (ranges[i].first == _row->ranges[i].first) &&
                  (ranges[i].last == _row->ranges[i].last) );

@@ -471,8 +471,8 @@ tests_server_requests()
         (closer) ? internal::receive(*closing,
                                      held,
                                      false) : internal::reply();
-    const bool       ended  = (closer) &&
-                              (internal::closed_after(*closing));
+    const bool       ended  = ( (closer)                           &&
+                                (internal::closed_after(*closing)) );
 
     held.clear();
 
@@ -485,8 +485,8 @@ tests_server_requests()
         (older) ? internal::receive(*old,
                                     held,
                                     false) : internal::reply();
-    const bool      done  = (older) &&
-                            (internal::closed_after(*old));
+    const bool      done  = ( (older)                        &&
+                              (internal::closed_after(*old)) );
 
     internal::finish(live);
     result = D_TESTS_NET_CHECK( (hello.complete)                           &&
@@ -564,8 +564,8 @@ tests_server_refusals()
                                           held,
                                           false)
                       : internal::reply();
-    const bool bad_closed = (sent_garble) &&
-                            (internal::closed_after(*garbled));
+    const bool bad_closed = ( (sent_garble)                      &&
+                              (internal::closed_after(*garbled)) );
 
     held.clear();
 
@@ -669,8 +669,8 @@ tests_server_concurrency()
     busy.reset();
     internal::finish(live);
 
-    const bool ended = (parked) &&
-                       (internal::closed_after(*idle));
+    const bool ended = ( (parked)                        &&
+                         (internal::closed_after(*idle)) );
 
     result = D_TESTS_NET_CHECK( (parked)          &&
                                 (served.complete) &&

@@ -1306,10 +1306,11 @@ d_tests_smtp_connect_options(
     // nowhere to connect to: the options cannot be tried
     if (port == 0u)
     {
-        return D_TESTS_NET_ASSERT(true,
-                                  TEST,
-                                  "skipped: no TCP backend",
-                                  _suite) && result;
+        return ( (D_TESTS_NET_ASSERT(true,
+                                     TEST,
+                                     "skipped: no TCP backend",
+                                     _suite)) &&
+                 (result) );
     }
 
     if (!D_TESTS_NET_ASSERT(d_tests_net_toy_context(&server,

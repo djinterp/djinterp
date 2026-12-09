@@ -996,7 +996,8 @@ d_tests_imap_refusal_check(
                   (whole.length > 0u) );
 
     // every length short of the whole
-    for (size_t limit = 0u; (held) && (limit < whole.length); ++limit)
+    for (size_t limit = 0u; ( (held)                 &&
+                              (limit < whole.length) ); ++limit)
     {
         d_tests_imap_capture_init(&part,
                                   limit);

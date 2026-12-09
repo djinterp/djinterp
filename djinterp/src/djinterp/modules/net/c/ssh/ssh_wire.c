@@ -317,10 +317,10 @@ d_ssh_read_mpint(
          (!_size)   ||
          (!_negative) )
     {
-        return d_ssh_read_string(_reader,
-                                 _bytes,
-                                 _size) &&
-               d_ssh_internal_reader_fail(_reader);
+        return ( (d_ssh_read_string(_reader,
+                                    _bytes,
+                                    _size))            &&
+                 (d_ssh_internal_reader_fail(_reader)) );
     }
 
     const unsigned char* bytes = NULL;

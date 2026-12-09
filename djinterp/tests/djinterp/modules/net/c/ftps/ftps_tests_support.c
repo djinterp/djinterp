@@ -374,13 +374,17 @@ toy_handshake(
             return D_TLS_ERROR_WANT_READ;
         }
 
-        if (t != 22 || n != 6 || p[0] != 'S' || p[1] != 'H')
+        if ( (t != 22)     ||
+             (n != 6)      ||
+             (p[0] != 'S') ||
+             (p[1] != 'H') )
         {
             return D_TLS_ERROR_HANDSHAKE;
         }
 
         s->id      = be32(p + 2);
-        s->resumed = (s->offered && s->offered == s->id);
+        s->resumed = ( (s->offered)          &&
+                       (s->offered == s->id) );
         toy_pop(s);
         if (s->ctx->cache)
         {
@@ -404,7 +408,10 @@ toy_handshake(
         return D_TLS_ERROR_WANT_READ;
     }
 
-    if (t != 22 || n != 6 || p[0] != 'C' || p[1] != 'H')
+    if ( (t != 22)     ||
+         (n != 6)      ||
+         (p[0] != 'C') ||
+         (p[1] != 'H') )
     {
         return D_TLS_ERROR_HANDSHAKE;
     }
@@ -417,9 +424,11 @@ toy_handshake(
         known |= (s->ctx->issued[i] == offered);
     }
 
-    s->resumed = (offered && known);
+    s->resumed = ( (offered) &&
+                   (known) );
     s->id      = s->resumed ? offered : ++s->ctx->next_id;
-    if (!s->resumed && s->ctx->issued_n < 256)
+    if ( (!s->resumed)            &&
+         (s->ctx->issued_n < 256) )
     {
         s->ctx->issued[s->ctx->issued_n++] = s->id;
     }
@@ -615,7 +624,9 @@ toy_peer_name(
 )
 {
     struct dj_tests_ftps_toy_session* s = _v;
-    if (s->server || _index > 0 || s->state != 2)
+    if ( (s->server)     ||
+         (_index > 0)    ||
+         (s->state != 2) )
     {
         return false;
     }
@@ -641,7 +652,8 @@ toy_peer_certificate(
 {
     static const unsigned char       cert[] = { 0x30, 0x03, 0x02, 0x01, 0x01 };
     struct dj_tests_ftps_toy_session* s      = _v;
-    if (s->server || s->state != 2)
+    if ( (s->server)     ||
+         (s->state != 2) )
     {
         return false;
     }
@@ -806,7 +818,8 @@ sc_line(
             char ch = _c->buf[_c->start++];
             if (ch == '\n')
             {
-                if (len && _line[len - 1] == '\r')
+                if ( (len)                    &&
+                     (_line[len - 1] == '\r') )
                 {
                     len--;
                 }
@@ -924,14 +937,14 @@ srv_data(
         struct dj_pack_text    h = { _target->address,
                                     strlen(_target->address) };
         d_net_endpoint_init(&e);
-        ok = d_net_endpoint_set(&e,
-                                h,
-                                _target->port,
-                                D_NET_PROTOCOL_TCP) ==
-                 D_NET_OK &&
-             d_tcp_connect(&_d->tcp,
-                           &e,
-                           NULL) == D_NET_OK;
+        ok = ( (d_net_endpoint_set(&e,
+                                   h,
+                                   _target->port,
+                                   D_NET_PROTOCOL_TCP) ==
+                    D_NET_OK)                    &&
+               (d_tcp_connect(&_d->tcp,
+                              &e,
+                              NULL) == D_NET_OK) );
         _target->family = D_FTP_FAMILY_NONE;
     }
     else
@@ -974,7 +987,8 @@ srv_data(
         _s->data_fresh++;
     }
 
-    if (_s->cfg.require_reuse && !info.resumed)
+    if ( (_s->cfg.require_reuse) &&
+         (!info.resumed) )
     {
         sc_close(_d,
                  0);
@@ -1003,15 +1017,15 @@ srv_listen_pasv(
     struct dj_pack_text    h = { "127.0.0.1", 9 };
     d_net_endpoint_init(&e);
     d_tcp_listener_close(_pl);
-    if (d_net_endpoint_set(&e,
-                           h,
-                           0,
-                           D_NET_PROTOCOL_TCP) != D_NET_OK ||
-        d_tcp_listen(_pl,
-                     &e,
-                     NULL) != D_NET_OK                     ||
-        !d_tcp_listener_local_endpoint(_pl,
-                                       &e))
+    if ( (d_net_endpoint_set(&e,
+                             h,
+                             0,
+                             D_NET_PROTOCOL_TCP) != D_NET_OK) ||
+         (d_tcp_listen(_pl,
+                       &e,
+                       NULL) != D_NET_OK)                     ||
+         (!d_tcp_listener_local_endpoint(_pl,
+                                         &e)) )
     {
         return 0;
     }
@@ -1090,7 +1104,8 @@ srv_receive_file(
     // like vsftpd, answer close_notify with close_notify - after a pause that
     // shows whether the client waited for it: one that closed at once has left
     // an end of stream to peek at by now
-    if (_d->secured && _s->upload_clean)
+    if ( (_d->secured)      &&
+         (_s->upload_clean) )
     {
         struct timespec pause = { 0, 100000000L };
         char            peek  = 0;
@@ -1143,8 +1158,9 @@ srv_main(
         return NULL;
     }
 
-    if (s->cfg.implicit && !sc_secure(s,
-                                      &ctl))
+    if ( (s->cfg.implicit)  &&
+         (!sc_secure(s,
+                     &ctl)) )
     {
         sc_close(&ctl,
                  0);
@@ -1177,9 +1193,10 @@ srv_main(
                           "PASS ",
                           5))
         {
-            int ok = !strcmp(arg1,
-                             "secret") || !strcmp(arg1,
-                                                  "anonymous@");
+            int ok = ( (!strcmp(arg1,
+                                "secret"))     ||
+                       (!strcmp(arg1,
+                                "anonymous@")) );
             s->logins += ok;
             sc_say(&ctl,
                    ok ? "230 Logged in\r\n" : "530 Login incorrect\r\n");
@@ -1249,8 +1266,9 @@ srv_main(
                          "EPSV"))
         {
             s->epsv_count++;
-            if (s->cfg.refuse_epsv || !srv_listen_pasv(&pl,
-                                                       &port))
+            if ( (s->cfg.refuse_epsv)      ||
+                 (!srv_listen_pasv(&pl,
+                                   &port)) )
             {
                 sc_say(&ctl,
                        "500 EPSV not understood\r\n");
@@ -1306,14 +1324,16 @@ srv_main(
                    ? "200 PORT ok\r\n"
                    : "501 Bad PORT\r\n");
         }
-        else if (!strncmp(line,
-                          "RETR ",
-                          5) || !strncmp(line,
-                                         "STOR ",
-                                         5) ||
-                 !strcmp(line,
-                         "MLSD") || !strcmp(line,
-                                            "LIST"))
+        else if ( (!strncmp(line,
+                            "RETR ",
+                            5))     ||
+                  (!strncmp(line,
+                            "STOR ",
+                            5))     ||
+                  (!strcmp(line,
+                           "MLSD")) ||
+                  (!strcmp(line,
+                           "LIST")) )
         {
             sc_say(&ctl,
                    "150 Opening data connection\r\n");
@@ -1448,15 +1468,15 @@ d_tests_ftps_server_start(
         struct dj_pack_text    h  = { "127.0.0.1", 9 };
         d_net_endpoint_init(&ne);
         d_tcp_listener_init(&_s->listener);
-        if (d_net_endpoint_set(&ne,
-                               h,
-                               0,
-                               D_NET_PROTOCOL_TCP) != D_NET_OK ||
-            d_tcp_listen(&_s->listener,
-                         &ne,
-                         NULL) != D_NET_OK                     ||
-            !d_tcp_listener_local_endpoint(&_s->listener,
-                                           &ne))
+        if ( (d_net_endpoint_set(&ne,
+                                 h,
+                                 0,
+                                 D_NET_PROTOCOL_TCP) != D_NET_OK) ||
+             (d_tcp_listen(&_s->listener,
+                           &ne,
+                           NULL) != D_NET_OK)                     ||
+             (!d_tcp_listener_local_endpoint(&_s->listener,
+                                             &ne)) )
         {
             return 0;
         }

@@ -187,14 +187,16 @@ d_tests_smtp_serve_text(
                                      true) == D_SMTP_OK);
 
         // what must be there, and what must not
-        for (size_t i = 0; (_present) && (_present[i]); ++i)
+        for (size_t i = 0; ( (_present)    &&
+                             (_present[i]) ); ++i)
         {
             served = ( (served) &&
                        (strstr(output,
                                _present[i]) != NULL) );
         }
 
-        for (size_t i = 0; (_absent) && (_absent[i]); ++i)
+        for (size_t i = 0; ( (_absent)    &&
+                             (_absent[i]) ); ++i)
         {
             served = ( (served) &&
                        (strstr(output,
@@ -543,10 +545,11 @@ d_tests_smtp_server_arguments(
 
     d_tests_net_peer_free(peer);
 
-    return D_TESTS_NET_ASSERT(least,
-                              TEST,
-                              "limits of one are taken",
-                              _suite) && result;
+    return ( (D_TESTS_NET_ASSERT(least,
+                                 TEST,
+                                 "limits of one are taken",
+                                 _suite)) &&
+             (result) );
 }
 
 /*

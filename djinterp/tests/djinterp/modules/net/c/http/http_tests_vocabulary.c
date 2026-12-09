@@ -664,9 +664,9 @@ d_tests_http_errors(
         // no later name the same
         for (size_t j = i + 1u; j < count; ++j)
         {
-            unique = (unique) &&
-                     (strcmp(d_http_error_name(errors[i]),
-                             d_http_error_name(errors[j])) != 0);
+            unique = ( (unique)                                    &&
+                       (strcmp(d_http_error_name(errors[i]),
+                               d_http_error_name(errors[j])) != 0) );
         }
 
         distinct += (unique) ? 1u

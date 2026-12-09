@@ -409,7 +409,8 @@ d_tests_net_pipes(
     result = d_tests_net_pipe_refusals(_suite) && result;
     result = d_tests_net_pipe_limits(_suite) && result;
 
-    return d_tests_net_pipe_wrap(_suite) && result;
+    return ( (d_tests_net_pipe_wrap(_suite)) &&
+             (result) );
 }
 
 /*
@@ -599,8 +600,9 @@ d_tests_net_pipe_ends(
                           to_a,
                           sizeof(to_a));
 
-    return d_tests_net_pipe_closed(&pipe,
-                                   _suite) && result;
+    return ( (d_tests_net_pipe_closed(&pipe,
+                                      _suite)) &&
+             (result) );
 }
 
 /*
@@ -831,5 +833,6 @@ d_tests_net_memory(
                                  _suite) && result;
     result = d_tests_net_memory_reads(_suite) && result;
 
-    return d_tests_net_memory_writes(_suite) && result;
+    return ( (d_tests_net_memory_writes(_suite)) &&
+             (result) );
 }

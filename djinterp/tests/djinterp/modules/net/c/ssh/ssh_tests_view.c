@@ -159,14 +159,14 @@ d_tests_ssh_view_ends(
 
     d_tests_ssh_fixture_close(&fixture);
 
-    return ( D_TESTS_NET_ASSERT(ended,
-                                "channel views",
-                                "the server's EOF reads as the end, open",
-                                _suite) &&
-             D_TESTS_NET_ASSERT(unknown,
-                                "channel views",
-                                "no endpoints, nothing counted",
-                                _suite) );
+    return ( (D_TESTS_NET_ASSERT(ended,
+                                 "channel views",
+                                 "the server's EOF reads as the end, open",
+                                 _suite)) &&
+             (D_TESTS_NET_ASSERT(unknown,
+                                 "channel views",
+                                 "no endpoints, nothing counted",
+                                 _suite)) );
 }
 
 /*
@@ -311,14 +311,14 @@ d_tests_ssh_view_closing(
 
     d_tests_ssh_fixture_close(&fixture);
 
-    return ( D_TESTS_NET_ASSERT(again,
-                                "channel views",
-                                "half and full closes, each once",
-                                _suite) &&
-             D_TESTS_NET_ASSERT(freed,
-                                "channel views",
-                                "destroy closes and leaves the storage",
-                                _suite) );
+    return ( (D_TESTS_NET_ASSERT(again,
+                                 "channel views",
+                                 "half and full closes, each once",
+                                 _suite)) &&
+             (D_TESTS_NET_ASSERT(freed,
+                                 "channel views",
+                                 "destroy closes and leaves the storage",
+                                 _suite)) );
 }
 
 // dj_tests_ssh_failure
@@ -546,14 +546,14 @@ d_tests_ssh_view_failures(
                                         true,
                                         true)) );
 
-    return ( D_TESTS_NET_ASSERT(reads,
-                                "channel views",
-                                "reads fail as their statuses say",
-                                _suite) &&
-             D_TESTS_NET_ASSERT(writes,
-                                "channel views",
-                                "writes and EOFs fail likewise",
-                                _suite) );
+    return ( (D_TESTS_NET_ASSERT(reads,
+                                 "channel views",
+                                 "reads fail as their statuses say",
+                                 _suite)) &&
+             (D_TESTS_NET_ASSERT(writes,
+                                 "channel views",
+                                 "writes and EOFs fail likewise",
+                                 _suite)) );
 }
 
 /*
@@ -649,15 +649,15 @@ d_tests_ssh_view_elsewhere(
     const bool released = ( (ended) &&
                             (!fixture.toy.channels[0].freed) );
 
-    return ( D_TESTS_NET_ASSERT(kept,
-                                "channel views",
-                                "a channel failed elsewhere says why",
-                                _suite) &&
-             D_TESTS_NET_ASSERT( (d_tests_ssh_view_gone()) &&
-                                 (released),
+    return ( (D_TESTS_NET_ASSERT(kept,
                                  "channel views",
-                                 "a session gone leaves a closed connection",
-                                 _suite) );
+                                 "a channel failed elsewhere says why",
+                                 _suite))  &&
+             (D_TESTS_NET_ASSERT( (d_tests_ssh_view_gone()) &&
+                                  (released),
+                                  "channel views",
+                                  "a session gone leaves a closed connection",
+                                  _suite)) );
 }
 
 /*
@@ -716,17 +716,17 @@ d_tests_ssh_view_unopened(
                          (d_net_connection_is_complete(&zeroed.base)) &&
                          (d_tests_ssh_view_closed(&zeroed.base)) );
 
-    return ( D_TESTS_NET_ASSERT( (refused) &&
-                                 (asked_nothing),
+    return ( (D_TESTS_NET_ASSERT( (refused) &&
+                                  (asked_nothing),
+                                  "channel views",
+                                  "a refused channel is a closed connection",
+                                  _suite)) &&
+             (D_TESTS_NET_ASSERT(unauthenticated,
                                  "channel views",
-                                 "a refused channel is a closed connection",
-                                 _suite) &&
-             D_TESTS_NET_ASSERT(unauthenticated,
-                                "channel views",
-                                "so is one refused for its session",
-                                _suite) &&
-             D_TESTS_NET_ASSERT(freed,
-                                "channel views",
-                                "a zeroed channel freed is one too",
-                                _suite) );
+                                 "so is one refused for its session",
+                                 _suite))  &&
+             (D_TESTS_NET_ASSERT(freed,
+                                 "channel views",
+                                 "a zeroed channel freed is one too",
+                                 _suite)) );
 }

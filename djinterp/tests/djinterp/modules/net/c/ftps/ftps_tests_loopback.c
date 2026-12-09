@@ -211,14 +211,15 @@ fetch_hello(void)
 {
     g_sink.len = 0;
 
-    return d_ftp_client_retrieve(&g_client.ftp,
-                                 "hello.txt",
-                                 sink_mem,
-                                 NULL) ==
-               D_FTP_OK &&
-           g_sink.len == 24 && !memcmp(g_sink.data,
-                                       HELLO,
-                                       24);
+    return ( (d_ftp_client_retrieve(&g_client.ftp,
+                                    "hello.txt",
+                                    sink_mem,
+                                    NULL) ==
+                  D_FTP_OK)     &&
+             (g_sink.len == 24) &&
+             (!memcmp(g_sink.data,
+                      HELLO,
+                      24)) );
 }
 
 /*

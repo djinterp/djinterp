@@ -2653,7 +2653,8 @@ d_imap_internal_classify(
         else if ( (c < 0x20) ||
                   (c == 0x7F) )
         {
-            result.has_nul  = (result.has_nul || (c == 0));
+            result.has_nul  = ( (result.has_nul) ||
+                                (c == 0) );
             result.atom     = false;
             result.quotable = false;
         }
@@ -3324,7 +3325,8 @@ d_imap_internal_mutf7_run(
     bool              any   = false;
     enum dj_imap_error error = D_IMAP_OK;
 
-    for (; (i < _text.length) && (_text.data[i] != '-'); ++i)
+    for (; ( (i < _text.length)     &&
+             (_text.data[i] != '-') ); ++i)
     {
         int value = d_net_base64_value(_text.data[i],
                                        D_NET_BASE64_MODIFIED);

@@ -65,13 +65,15 @@ fake_write(
 )
 {
     (void)_c;
-    if (g_ftp_fake.write_error != D_NET_OK || g_ftp_fake.stalls)
+    if ( (g_ftp_fake.write_error != D_NET_OK) ||
+         (g_ftp_fake.stalls) )
     {
         return d_net_io_result_make(0,
                                     g_ftp_fake.write_error);
     }
 
-    if (g_ftp_fake.limit && _n > g_ftp_fake.limit)
+    if ( (g_ftp_fake.limit)      &&
+         (_n > g_ftp_fake.limit) )
     {
         _n = g_ftp_fake.limit;
     }

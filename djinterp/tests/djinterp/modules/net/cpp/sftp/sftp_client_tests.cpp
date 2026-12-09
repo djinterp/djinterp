@@ -230,10 +230,11 @@ struct compare
         std::size_t _size
     )
     {
-        same = same && (at + _size <= expected->size()) &&
-               std::memcmp(expected->data() + at,
-                           _data,
-                           _size) == 0;
+        same = ( (same)                           &&
+                 (at + _size <= expected->size()) &&
+                 (std::memcmp(expected->data() + at,
+                              _data,
+                              _size) == 0) );
         at += _size;
 
         return sftp::error::none;
@@ -259,10 +260,11 @@ struct finder
     )
     {
         entries++;
-        found = found || (_entry.filename.length == std::strlen(wanted) &&
-                          std::memcmp(_entry.filename.data,
-                                      wanted,
-                                      _entry.filename.length) == 0);
+        found = ( (found)                                        ||
+                  ( (_entry.filename.length == std::strlen(wanted)) &&
+                    (std::memcmp(_entry.filename.data,
+                                 wanted,
+                                 _entry.filename.length) == 0) ) );
 
         return sftp::error::none;
     }
@@ -525,7 +527,8 @@ tests_sftp_client_server(void)
         D_TESTS_SFTP_CLIENT_CHECK(c.open(adapter.get()) == sftp::error::none);
         D_TESTS_SFTP_CLIENT_CHECK( (c.is_open()) &&
                                    (c.version() == 3u) );
-        if (c.is_open() && !dir.empty())
+        if ( (c.is_open())  &&
+             (!dir.empty()) )
         {
             t_session(c,
                       dir);

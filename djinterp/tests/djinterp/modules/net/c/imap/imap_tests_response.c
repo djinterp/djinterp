@@ -806,7 +806,8 @@ d_tests_imap_literal_arrives(void)
     const struct dj_imap_lexer saved = lexer;
 
     // each octet of the literal arriving
-    for (size_t present = 0u; (held) && (present < 11u); ++present)
+    for (size_t present = 0u; ( (held)          &&
+                                (present < 11u) ); ++present)
     {
         struct dj_imap_lexer partial = saved;
 

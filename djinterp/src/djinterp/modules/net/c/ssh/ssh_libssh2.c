@@ -398,7 +398,8 @@ d_ssh_internal_libssh2_prefer_all(
                                           _algorithms->kex);
 
     // one preference at a time, until one is refused
-    for (size_t i = 0; ( (i < 5) && (status == D_SSH_OK) ); i++)
+    for (size_t i = 0; ( (i < 5)              &&
+                         (status == D_SSH_OK) ); i++)
     {
         status = d_ssh_internal_libssh2_prefer(_engine,
                                                methods[i],

@@ -1048,7 +1048,8 @@ d_tests_starttls_read_to_end(
             return false;
         }
 
-        for (ssize_t i = 0; (i < count) && ((kept + 1) < _capacity); ++i)
+        for (ssize_t i = 0; ( (i < count)              &&
+                              ((kept + 1) < _capacity) ); ++i)
         {
             _out[kept++] = chunk[i];
         }

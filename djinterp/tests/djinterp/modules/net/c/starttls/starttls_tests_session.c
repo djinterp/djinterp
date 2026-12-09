@@ -158,7 +158,8 @@ d_tests_starttls_answers(
     bool answered = true;
 
     // each option against its expected answer, until one differs
-    for (size_t i = 0; (answered) && (i < _count); ++i)
+    for (size_t i = 0; ( (answered)   &&
+                         (i < _count) ); ++i)
     {
         if (_expected[i] == D_STARTTLS_OK)
         {
@@ -777,7 +778,8 @@ d_tests_starttls_names_distinct(void)
     bool distinct = true;
 
     // every status against the ones before it
-    for (int i = 0; (distinct) && (i <= (int)D_STARTTLS_ERROR_VERIFY); ++i)
+    for (int i = 0; ( (distinct)                          &&
+                      (i <= (int)D_STARTTLS_ERROR_VERIFY) ); ++i)
     {
         const char* text =
             d_starttls_error_string((enum dj_starttls_error)i);
@@ -787,7 +789,8 @@ d_tests_starttls_names_distinct(void)
                      (strcmp(text,
                              "unknown status") != 0) );
 
-        for (int j = 0; (distinct) && (j < i); ++j)
+        for (int j = 0; ( (distinct) &&
+                          (j < i) ); ++j)
         {
             distinct = (strcmp(text,
                                d_starttls_error_string(

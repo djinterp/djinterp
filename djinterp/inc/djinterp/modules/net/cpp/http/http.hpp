@@ -954,7 +954,8 @@ is_informational(
     int _code
 )
 {
-    return (_code >= 100) && (_code < 200);
+    return ( (_code >= 100) &&
+             (_code < 200) );
 }
 
 // 4.2.5
@@ -968,7 +969,8 @@ is_success(
     int _code
 )
 {
-    return (_code >= 200) && (_code < 300);
+    return ( (_code >= 200) &&
+             (_code < 300) );
 }
 
 // 4.2.6
@@ -982,7 +984,8 @@ is_redirection(
     int _code
 )
 {
-    return (_code >= 300) && (_code < 400);
+    return ( (_code >= 300) &&
+             (_code < 400) );
 }
 
 // 4.2.7
@@ -996,7 +999,8 @@ is_client_error(
     int _code
 )
 {
-    return (_code >= 400) && (_code < 500);
+    return ( (_code >= 400) &&
+             (_code < 500) );
 }
 
 // 4.2.8
@@ -1010,7 +1014,8 @@ is_server_error(
     int _code
 )
 {
-    return (_code >= 500) && (_code < 600);
+    return ( (_code >= 500) &&
+             (_code < 600) );
 }
 
 // 4.2.9
@@ -1024,7 +1029,8 @@ is_error(
     int _code
 )
 {
-    return (_code >= 400) && (_code < 600);
+    return ( (_code >= 400) &&
+             (_code < 600) );
 }
 
 // 4.2.10

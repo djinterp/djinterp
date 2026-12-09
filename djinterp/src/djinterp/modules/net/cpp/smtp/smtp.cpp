@@ -1920,7 +1920,8 @@ void_result server::run()
     const bool refused = ( (state->running) ||
                            (!::d_tcp_listener_is_open(&state->listener)) );
 
-    state->running = (state->running) || (!refused);
+    state->running = ( (state->running) ||
+                       (!refused) );
     (void)::d_mutex_unlock(&state->mutex);
 
     // one loop at a time, and only over a listener

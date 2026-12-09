@@ -90,10 +90,11 @@ d_tests_ftp_span_is(
 {
     const size_t length = strlen(_literal);
 
-    return ((_span.length == length) &&
-            ((length == 0) || (memcmp(_span.data,
-                                      _literal,
-                                      length) == 0)));
+    return ( (_span.length == length)  &&
+             ( (length == 0)         ||
+               (memcmp(_span.data,
+                       _literal,
+                       length) == 0) ) );
 }
 
 /*

@@ -2544,8 +2544,10 @@ d_internal_tls_identity_ok(
     bool certificate_pem  = (_config->certificate_pem.length > 0);
     bool key_file         = (_config->private_key_file != NULL);
     bool key_pem          = (_config->private_key_pem.length > 0);
-    bool has_certificate  = (certificate_file || certificate_pem);
-    bool has_key          = (key_file || key_pem);
+    bool has_certificate  = ( (certificate_file) ||
+                              (certificate_pem) );
+    bool has_key          = ( (key_file) ||
+                              (key_pem) );
 
     return ( (!(certificate_file && certificate_pem)) &&
              (!(key_file && key_pem))                 &&

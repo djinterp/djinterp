@@ -306,7 +306,8 @@ d_tests_net_ports(
                                 "NULL arguments are refused",
                                 _suite) && result;
 
-    return d_tests_net_port_format(_suite) && result;
+    return ( (d_tests_net_port_format(_suite)) &&
+             (result) );
 }
 
 /*
@@ -419,8 +420,9 @@ d_tests_net_endpoint_records(
                                 "a refused set leaves the record alone",
                                 _suite) && result;
 
-    return d_tests_net_endpoint_equality(_suite,
-                                         &endpoint) && result;
+    return ( (d_tests_net_endpoint_equality(_suite,
+                                            &endpoint)) &&
+             (result) );
 }
 
 /*
@@ -552,7 +554,8 @@ d_tests_net_endpoint_parse(
                                  "malformed text is refused untouched",
                                  _suite) && result;
 
-    return d_tests_net_parse_records(_suite) && result;
+    return ( (d_tests_net_parse_records(_suite)) &&
+             (result) );
 }
 
 /*
@@ -662,7 +665,8 @@ d_tests_net_endpoint_format(
                                 "brackets, measures, and parses back",
                                 _suite) && result;
 
-    return d_tests_net_format_edges(_suite) && result;
+    return ( (d_tests_net_format_edges(_suite)) &&
+             (result) );
 }
 
 /*

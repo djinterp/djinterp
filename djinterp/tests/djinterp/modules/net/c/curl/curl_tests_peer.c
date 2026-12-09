@@ -151,11 +151,11 @@ d_tests_curl_send(
 {
     size_t written = 0u;
 
-    return (d_net_write_all(&_conn->tcp.base,
-                            _data,
-                            _size,
-                            &written) == D_NET_OK) &&
-           (written == _size);
+    return ( (d_net_write_all(&_conn->tcp.base,
+                              _data,
+                              _size,
+                              &written) == D_NET_OK) &&
+             (written == _size) );
 }
 
 /*
@@ -185,13 +185,13 @@ d_tests_curl_frame(
     head[7] = (unsigned char)((_stream >> 8) & 0xFFu);
     head[8] = (unsigned char)(_stream & 0xFFu);
 
-    return (d_tests_curl_send(_conn,
-                              head,
-                              sizeof(head))) &&
-           ( (_size == 0u) ||
-             (d_tests_curl_send(_conn,
-                                _payload,
-                                _size)) );
+    return ( (d_tests_curl_send(_conn,
+                                head,
+                                sizeof(head))) &&
+             ( (_size == 0u)              ||
+               (d_tests_curl_send(_conn,
+                                  _payload,
+                                  _size)) ) );
 }
 
 /*
@@ -215,18 +215,18 @@ d_tests_curl_answer_h2(
         0x02u, 'h', '2'                         // the value
     };
 
-    return (d_tests_curl_frame(_conn,
-                               D_TESTS_H2_HEADERS,
-                               D_TESTS_H2_END_HEADERS,
-                               _stream,
-                               block,
-                               sizeof(block))) &&
-           (d_tests_curl_frame(_conn,
-                               D_TESTS_H2_DATA,
-                               D_TESTS_H2_END_STREAM,
-                               _stream,
-                               D_TESTS_CURL_BODY_H2,
-                               strlen(D_TESTS_CURL_BODY_H2)));
+    return ( (d_tests_curl_frame(_conn,
+                                 D_TESTS_H2_HEADERS,
+                                 D_TESTS_H2_END_HEADERS,
+                                 _stream,
+                                 block,
+                                 sizeof(block)))                &&
+             (d_tests_curl_frame(_conn,
+                                 D_TESTS_H2_DATA,
+                                 D_TESTS_H2_END_STREAM,
+                                 _stream,
+                                 D_TESTS_CURL_BODY_H2,
+                                 strlen(D_TESTS_CURL_BODY_H2))) );
 }
 
 /*

@@ -572,8 +572,9 @@ d_tests_tls_engine_steps(
                                 "feed's forbidden answers are BACKEND",
                                 _suite) && result;
 
-    return D_TESTS_NET_ASSERT(drained,
-                              "engine contract",
-                              "a failed or overfull drain is BACKEND",
-                              _suite) && result;
+    return ( (D_TESTS_NET_ASSERT(drained,
+                                 "engine contract",
+                                 "a failed or overfull drain is BACKEND",
+                                 _suite)) &&
+             (result) );
 }

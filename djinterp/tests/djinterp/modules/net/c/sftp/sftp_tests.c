@@ -378,7 +378,8 @@ read_exact(
         ssize_t r = read(_fd,
                          (char*)_b + got,
                          _n - got);
-        if (r < 0 && errno == EINTR)
+        if ( (r < 0)          &&
+             (errno == EINTR) )
         {
             continue;
         }
@@ -412,7 +413,8 @@ write_all(
         ssize_t r = write(_fd,
                           (const char*)_b + done,
                           _n - done);
-        if (r < 0 && errno == EINTR)
+        if ( (r < 0)          &&
+             (errno == EINTR) )
         {
             continue;
         }
@@ -496,7 +498,9 @@ fs_send(
     _w->data[1] = (unsigned char)(n >> 16);
     _w->data[2] = (unsigned char)(n >> 8);
     _w->data[3] = (unsigned char)n;
-    if (_f->cfg.reorder && _reorderable && _f->queued < 64)
+    if ( (_f->cfg.reorder) &&
+         (_reorderable)    &&
+         (_f->queued < 64) )
     {
         _f->queue[_f->queued] = malloc(_w->size);
         memcpy(_f->queue[_f->queued],
@@ -560,10 +564,11 @@ fs_find(
 {
     for (int i = 0; i < 16; i++)
     {
-        if (_f->files[i].used && strlen(_f->files[i].name) == _len &&
-            !memcmp(_f->files[i].name,
-                    _name,
-                    _len))
+        if ( (_f->files[i].used)                 &&
+             (strlen(_f->files[i].name) == _len) &&
+             (!memcmp(_f->files[i].name,
+                      _name,
+                      _len)) )
         {
             return &_f->files[i];
         }
@@ -587,7 +592,8 @@ fs_create(
 {
     for (int i = 0; i < 16; i++)
     {
-        if (!_f->files[i].used && _len < 128)
+        if ( (!_f->files[i].used) &&
+             (_len < 128) )
         {
             struct dj_tests_sftp_file* x = &_f->files[i];
             memset(x,
@@ -696,9 +702,10 @@ fs_main(
 
         size_t         n   = be32(head);
         unsigned char* pkt = malloc(n);
-        if (!pkt || !read_exact(f->fd,
-                                pkt,
-                                n))
+        if ( (!pkt)           ||
+             (!read_exact(f->fd,
+                          pkt,
+                          n)) )
         {
             free(pkt);
             break;
@@ -755,9 +762,10 @@ fs_main(
             (void)d_ssh_read_string(&r,
                                     &s1,
                                     &l1);
-            if (l1 == 18 && !memcmp(s1,
-                                    "limits@openssh.com",
-                                    18))
+            if ( (l1 == 18)    &&
+                 (!memcmp(s1,
+                          "limits@openssh.com",
+                          18)) )
             {
                 fs_begin(&w,
                          D_SFTP_FXP_EXTENDED_REPLY,
@@ -774,9 +782,10 @@ fs_main(
                         &w,
                         0);
             }
-            else if (l1 == 24 && !memcmp(s1,
-                                         "posix-rename@openssh.com",
-                                         24))
+            else if ( (l1 == 24)    &&
+                      (!memcmp(s1,
+                               "posix-rename@openssh.com",
+                               24)) )
             {
                 (void)d_ssh_read_string(&r,
                                         &s1,
@@ -801,7 +810,8 @@ fs_main(
                 }
                 else
                 {
-                    if (to && to != from)
+                    if ( (to)         &&
+                         (to != from) )
                     {
                         free(to->data);
                         to->used = 0;
@@ -845,13 +855,15 @@ fs_main(
             x = fs_find(f,
                         s1,
                         l1);
-            if (!x && (pflags & D_SFTP_OPEN_CREATE))
+            if ( (!x)                          &&
+                 (pflags & D_SFTP_OPEN_CREATE) )
             {
                 x = fs_create(f,
                               s1,
                               l1,
                               0);
-                if (x && (a.flags & D_SFTP_ATTR_PERMISSIONS))
+                if ( (x)                                 &&
+                     (a.flags & D_SFTP_ATTR_PERMISSIONS) )
                 {
                     x->perm = 0100000u | (a.permissions & 07777u);
                 }
@@ -929,7 +941,8 @@ fs_main(
                 give = len;  // off < size, so the cast is exact
             }
 
-            if (f->cfg.short_read && give > f->cfg.short_read)
+            if ( (f->cfg.short_read)        &&
+                 (give > f->cfg.short_read) )
             {
                 give = f->cfg.short_read;  // the round asked for short reads
                 f->shortened++;
@@ -993,8 +1006,9 @@ fs_main(
                       "ok",
                       1);
         }
-        else if (type == D_SFTP_FXP_CLOSE || type == D_SFTP_FXP_SETSTAT ||
-                 type == D_SFTP_FXP_SYMLINK)
+        else if ( (type == D_SFTP_FXP_CLOSE)   ||
+                  (type == D_SFTP_FXP_SETSTAT) ||
+                  (type == D_SFTP_FXP_SYMLINK) )
         {
             fs_status(f,
                       &w,
@@ -1003,8 +1017,9 @@ fs_main(
                       "ok",
                       0);
         }
-        else if (type == D_SFTP_FXP_STAT || type == D_SFTP_FXP_LSTAT ||
-                 type == D_SFTP_FXP_FSTAT)
+        else if ( (type == D_SFTP_FXP_STAT)  ||
+                  (type == D_SFTP_FXP_LSTAT) ||
+                  (type == D_SFTP_FXP_FSTAT) )
         {
             (void)d_ssh_read_string(&r,
                                     &s1,
@@ -1121,7 +1136,8 @@ fs_main(
                           0);
             }
         }
-        else if (type == D_SFTP_FXP_REMOVE || type == D_SFTP_FXP_RMDIR)
+        else if ( (type == D_SFTP_FXP_REMOVE) ||
+                  (type == D_SFTP_FXP_RMDIR) )
         {
             (void)d_ssh_read_string(&r,
                                     &s1,
@@ -1197,7 +1213,8 @@ fs_main(
                           0);
             }
         }
-        else if (type == D_SFTP_FXP_REALPATH || type == D_SFTP_FXP_READLINK)
+        else if ( (type == D_SFTP_FXP_REALPATH) ||
+                  (type == D_SFTP_FXP_READLINK) )
         {
             (void)d_ssh_read_string(&r,
                                     &s1,
@@ -1230,7 +1247,8 @@ fs_main(
 
         next:
         free(pkt);
-        if (f->queued && !input_pending(f->fd))
+        if ( (f->queued)             &&
+             (!input_pending(f->fd)) )
         {
             fs_flush(f);
         }
@@ -1783,10 +1801,10 @@ t_failing_2(void)
             D_TESTS_SFTP_CHECK(
                 d_sftp_client_open_connection(&g_client,
                                               &f.base) == D_SFTP_OK);
-            for (i = 0; i < count &&
-                 d_sftp_client_mkdir(&g_client,
-                                     "d",
-                                     NULL) == D_SFTP_OK;
+            for (i = 0; ( (i < count)                              &&
+                          (d_sftp_client_mkdir(&g_client,
+                                               "d",
+                                               NULL) == D_SFTP_OK) );
                  i++)
             {
             }
@@ -1846,7 +1864,8 @@ sink_mem(
 )
 {
     (void)_c;
-    if (g_sink.fail_after && g_sink.len >= g_sink.fail_after)
+    if ( (g_sink.fail_after)               &&
+         (g_sink.len >= g_sink.fail_after) )
     {
         return D_SFTP_ERROR_FAILURE + 0x200;  // a caller's own error code
     }
@@ -1894,7 +1913,8 @@ source_mem(
         n = _cap;
     }
 
-    if (s->step && n > s->step)
+    if ( (s->step)     &&
+         (n > s->step) )
     {
         n = s->step;
     }
@@ -1925,10 +1945,11 @@ on_entry(
     (void)_c;
     g_entries++;
     g_saw_blob |=
-        (_e->filename.length == 4 && !memcmp(_e->filename.data,
-                                             "blob",
-                                             4) &&
-         _e->attributes.size == 300000);
+        ( (_e->filename.length == 4)      &&
+          (!memcmp(_e->filename.data,
+                   "blob",
+                   4))                    &&
+          (_e->attributes.size == 300000) );
 
     return D_SFTP_OK;
 }
@@ -2650,9 +2671,10 @@ on_real_entry(
 {
     int* found = _c;
     *found |=
-        (_e->filename.length == 8 && !memcmp(_e->filename.data,
-                                             "blob.bin",
-                                             8));
+        ( (_e->filename.length == 8) &&
+          (!memcmp(_e->filename.data,
+                   "blob.bin",
+                   8)) );
 
     return D_SFTP_OK;
 }
@@ -2739,9 +2761,10 @@ t_real(void)
     addr.sin_family      = AF_INET;
     addr.sin_port        = htons((uint16_t)atoi(port));
     addr.sin_addr.s_addr = htonl(0x7f000001);
-    if (fd < 0 || connect(fd,
-                          (struct sockaddr*)&addr,
-                          sizeof addr))
+    if ( (fd < 0)               ||
+         (connect(fd,
+                  (struct sockaddr*)&addr,
+                  sizeof addr)) )
     {
         (void)d_test_suite_note(g_suite,
                                 "cannot connect to 127.0.0.1:%s",

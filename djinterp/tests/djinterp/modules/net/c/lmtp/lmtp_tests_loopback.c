@@ -444,17 +444,19 @@ d_tests_lmtp_loopback_unix(
         d_tests_lmtp_server_stop(&server,
                                  thread);
 
-        return D_TESTS_NET_ASSERT( ( (again == D_SMTP_OK) &&
-                                     (server.boxes.domain[0] != '\0') ),
-                                   TEST,
-                                   "LHLO names an identity of its own",
-                                   _suite) && held;
+        return ( (D_TESTS_NET_ASSERT( ( (again == D_SMTP_OK) &&
+                                        (server.boxes.domain[0] != '\0') ),
+                                      TEST,
+                                      "LHLO names an identity of its own",
+                                      _suite)) &&
+                 (held) );
     }
 
-    return D_TESTS_NET_ASSERT(false,
-                              TEST,
-                              "the socket's server starts again",
-                              _suite) && held;
+    return ( (D_TESTS_NET_ASSERT(false,
+                                 TEST,
+                                 "the socket's server starts again",
+                                 _suite)) &&
+             (held) );
 #else
     return d_test_suite_skip(_suite,
                              "no unix-domain sockets here");

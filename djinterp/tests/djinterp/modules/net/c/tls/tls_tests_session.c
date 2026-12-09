@@ -616,10 +616,11 @@ d_tests_tls_wants(
                                 "a blocked call says what it awaits",
                                 _suite) && result;
 
-    return D_TESTS_NET_ASSERT(arrived,
-                              "d_tls_session_wants",
-                              "a record past the stage goes out whole",
-                              _suite) && result;
+    return ( (D_TESTS_NET_ASSERT(arrived,
+                                 "d_tls_session_wants",
+                                 "a record past the stage goes out whole",
+                                 _suite)) &&
+             (result) );
 }
 
 /*

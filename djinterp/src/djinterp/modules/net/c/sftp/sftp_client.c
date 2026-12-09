@@ -1428,7 +1428,8 @@ d_sftp_internal_client_entries(
     }
 
     // each entry in turn, until the callback declines
-    for (uint32_t index = 0u; (error == D_SFTP_OK) && (index < count); index++)
+    for (uint32_t index = 0u; ( (error == D_SFTP_OK) &&
+                                (index < count) ); index++)
     {
         struct dj_sftp_name entry = { 0 };
 

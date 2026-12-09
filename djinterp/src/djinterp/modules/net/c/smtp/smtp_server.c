@@ -280,7 +280,8 @@ d_internal_smtp_join(
     const char* const parts[3] = { _first, _second, _third };
     enum dj_smtp_error result   = D_SMTP_OK;
 
-    for (size_t i = 0; ( (i < 3) && (result == D_SMTP_OK) ); ++i)
+    for (size_t i = 0; ( (i < 3)               &&
+                         (result == D_SMTP_OK) ); ++i)
     {
         if (parts[i])
         {

@@ -970,7 +970,7 @@ struct message_response
     bool ok() const
     {
         return ( (http.error == transport_error::none) &&
-                 http.ok() );
+                 (http.ok()) );
     }
 
     // status
@@ -1237,8 +1237,8 @@ private:
     bool dispatch()
     {
         // nothing pending -> nothing to do
-        if ( m_event.empty() &&
-             m_data.empty() )
+        if ( (m_event.empty()) &&
+             (m_data.empty()) )
         {
             return true;
         }

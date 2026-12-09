@@ -748,7 +748,9 @@ d_tests_imap_search_row(
                       (modseq == _row->modseq) ) ) );
 
     // each result, on success
-    for (size_t i = 0u; (same) && (error == D_IMAP_OK) && (i < count); ++i)
+    for (size_t i = 0u; ( (same)               &&
+                          (error == D_IMAP_OK) &&
+                          (i < count) ); ++i)
     {
         same = (ids[i] == _row->ids[i]);
     }

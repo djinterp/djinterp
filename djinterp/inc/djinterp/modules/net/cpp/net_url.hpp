@@ -1167,11 +1167,16 @@ is_unreserved(
     char _c
 )
 {
-    return ( ( (_c >= 'A') && (_c <= 'Z') ) ||
-             ( (_c >= 'a') && (_c <= 'z') ) ||
-             ( (_c >= '0') && (_c <= '9') ) ||
-             (_c == '-') || (_c == '.')     ||
-             (_c == '_') || (_c == '~') );
+    return ( ( (_c >= 'A') &&
+               (_c <= 'Z') ) ||
+             ( (_c >= 'a') &&
+               (_c <= 'z') ) ||
+             ( (_c >= '0') &&
+               (_c <= '9') ) ||
+             (_c == '-')     ||
+             (_c == '.')     ||
+             (_c == '_')     ||
+             (_c == '~') );
 }
 
 // 4.2.2
@@ -1215,12 +1220,14 @@ percent_decode(
     {
         const char c = _input[i];
 
-        if ( (c == '%') && ((i + 2) < _input.size()) )
+        if ( (c == '%')                &&
+             ((i + 2) < _input.size()) )
         {
             const int hi = ::d_net_hex_value(_input[i + 1]);
             const int lo = ::d_net_hex_value(_input[i + 2]);
 
-            if ( (hi >= 0) && (lo >= 0) )
+            if ( (hi >= 0) &&
+                 (lo >= 0) )
             {
                 result.push_back(static_cast<char>((hi << 4) | lo));
                 i += 3;
@@ -1229,7 +1236,8 @@ percent_decode(
             }
         }
 
-        if (_plus_as_space && (c == '+'))
+        if ( (_plus_as_space) &&
+             (c == '+') )
         {
             result.push_back(' ');
         }
@@ -1301,7 +1309,8 @@ parse_query(
     std::size_t start = 0;
 
     // skip an optional leading '?'
-    if ( (!_query.empty()) && (_query[0] == '?') )
+    if ( (!_query.empty())  &&
+         (_query[0] == '?') )
     {
         start = 1;
     }

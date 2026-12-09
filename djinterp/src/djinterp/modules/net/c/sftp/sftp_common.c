@@ -275,7 +275,8 @@ d_sftp_internal_skip_extended(
                                        &count);
 
     // each pair is two strings
-    for (uint32_t index = 0u; (ok) && (index < count); index++)
+    for (uint32_t index = 0u; ( (ok)            &&
+                                (index < count) ); index++)
     {
         const unsigned char* bytes = NULL;
         size_t               size  = 0u;

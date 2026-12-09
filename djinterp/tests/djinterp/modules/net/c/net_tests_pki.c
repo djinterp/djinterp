@@ -155,7 +155,8 @@ d_tests_net_pki_extend(
                    0);
 
     // each extension in order, until one fails
-    for (size_t i = 0; (added) && (_extensions[i].nid != 0); ++i)
+    for (size_t i = 0; ( (added)                   &&
+                         (_extensions[i].nid != 0) ); ++i)
     {
         X509_EXTENSION* extension = X509V3_EXT_conf_nid(NULL,
                                                         &context,

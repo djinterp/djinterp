@@ -252,11 +252,12 @@ d_tests_tls_context_engine(
                                            "cannot load",
                                            _suite);
 
-    return D_TESTS_NET_ASSERT( ( (made) &&
-                                 (context.engine == NULL) ),
-                               "d_tls_context_init",
-                               "a sound context is made, and destroyed",
-                               _suite) && result;
+    return ( (D_TESTS_NET_ASSERT( ( (made) &&
+                                    (context.engine == NULL) ),
+                                  "d_tls_context_init",
+                                  "a sound context is made, and destroyed",
+                                  _suite)) &&
+             (result) );
 }
 
 /*

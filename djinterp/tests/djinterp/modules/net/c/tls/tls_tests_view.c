@@ -206,10 +206,11 @@ d_tests_tls_view_ends(
                                 "close_notify ends the stream; close closes",
                                 _suite) && result;
 
-    return D_TESTS_NET_ASSERT(truncated,
-                              "session views",
-                              "truncation is a stream ended too soon",
-                              _suite) && result;
+    return ( (D_TESTS_NET_ASSERT(truncated,
+                                 "session views",
+                                 "truncation is a stream ended too soon",
+                                 _suite)) &&
+             (result) );
 }
 
 /*
@@ -299,10 +300,11 @@ d_tests_tls_view_failures(
                                 "a transport's error is its own",
                                 _suite) && result;
 
-    return D_TESTS_NET_ASSERT(stalled,
-                              "session views",
-                              "a write that takes nothing is a failure",
-                              _suite) && result;
+    return ( (D_TESTS_NET_ASSERT(stalled,
+                                 "session views",
+                                 "a write that takes nothing is a failure",
+                                 _suite)) &&
+             (result) );
 }
 
 /*

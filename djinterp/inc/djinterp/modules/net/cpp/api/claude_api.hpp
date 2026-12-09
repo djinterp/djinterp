@@ -148,8 +148,9 @@ NS_INTERNAL
                 bool negative = false;
 
                 // optional sign
-                if ( (i < _s.size()) &&
-                     ((_s[i] == '-') || (_s[i] == '+')) )
+                if ( (i < _s.size())    &&
+                     ( (_s[i] == '-') ||
+                       (_s[i] == '+') ) )
                 {
                     negative = (_s[i] == '-');
                     ++i;
@@ -385,7 +386,7 @@ struct status
     bool ok() const
     {
         return ( (http.error == transport_error::none) &&
-                 http.ok() );
+                 (http.ok()) );
     }
 
     // http_status / transport / raw
@@ -737,7 +738,7 @@ is_valid_custom_id(
 )
 {
     // enforce the length bounds
-    if ( _id.empty() ||
+    if ( (_id.empty())     ||
          (_id.size() > 64) )
     {
         return false;

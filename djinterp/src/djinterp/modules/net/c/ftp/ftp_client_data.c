@@ -1035,8 +1035,8 @@ d_ftp_internal_client_close_upload(
 
     // then the server's close, or the end of the stream
     for (size_t discarded = 0u;
-         (io == D_FTP_IO_OK) &&
-         (discarded <= D_FTP_CLIENT_CHUNK_SIZE); )
+         ( (io == D_FTP_IO_OK)                    &&
+           (discarded <= D_FTP_CLIENT_CHUNK_SIZE) ); )
     {
         size_t received = 0u;
 

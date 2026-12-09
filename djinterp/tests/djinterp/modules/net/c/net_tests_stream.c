@@ -248,7 +248,8 @@ d_tests_net_dispatch(
                                 "a backend overclaiming is held to UNKNOWN",
                                 _suite) && result;
 
-    return d_tests_net_dispatch_edges(_suite) && result;
+    return ( (d_tests_net_dispatch_edges(_suite)) &&
+             (result) );
 }
 
 /*
@@ -462,7 +463,8 @@ d_tests_net_lifetime(
                                 "endpoints are reported, or emptied",
                                 _suite) && result;
 
-    return d_tests_net_lifetime_end(_suite) && result;
+    return ( (d_tests_net_lifetime_end(_suite)) &&
+             (result) );
 }
 
 /*
@@ -640,7 +642,8 @@ d_tests_net_exact_writes(
                                 "short writes are looped over",
                                 _suite) && result;
 
-    return d_tests_net_write_stops(_suite) && result;
+    return ( (d_tests_net_write_stops(_suite)) &&
+             (result) );
 }
 
 /*
@@ -758,7 +761,8 @@ d_tests_net_exact(
 
     result = d_tests_net_read_stops(_suite) && result;
 
-    return d_tests_net_exact_writes(_suite) && result;
+    return ( (d_tests_net_exact_writes(_suite)) &&
+             (result) );
 }
 
 /*
@@ -945,7 +949,8 @@ d_tests_net_bulk(
 
     result = d_tests_net_read_all_stops(_suite) && result;
 
-    return d_tests_net_pumps(_suite) && result;
+    return ( (d_tests_net_pumps(_suite)) &&
+             (result) );
 }
 
 /*
@@ -1112,7 +1117,8 @@ d_tests_net_frame_reads(
                                 "a torn payload reports its length",
                                 _suite) && result;
 
-    return d_tests_net_frame_refusals(_suite) && result;
+    return ( (d_tests_net_frame_refusals(_suite)) &&
+             (result) );
 }
 
 /*
@@ -1215,7 +1221,8 @@ d_tests_net_frames(
                                 _suite) && result;
     result = d_tests_net_frame_ceiling(_suite) && result;
 
-    return d_tests_net_frame_reads(_suite) && result;
+    return ( (d_tests_net_frame_reads(_suite)) &&
+             (result) );
 }
 
 /*
@@ -1345,5 +1352,6 @@ d_tests_net_frames_sink(
                                 "a multi-chunk frame reaches the sink",
                                 _suite) && result;
 
-    return d_tests_net_frame_sink_stops(_suite) && result;
+    return ( (d_tests_net_frame_sink_stops(_suite)) &&
+             (result) );
 }

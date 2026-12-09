@@ -146,10 +146,10 @@ t_adapter_tls(void)
     o.verify_host = false;
     d_ftps_client_tls_config(&o,
                              &c);
-    if (!d_tls_engine_openssl() ||
-        d_tls_context_init(&ctx,
-                           d_tls_engine_openssl(),
-                           &c) != D_TLS_OK)
+    if ( (!d_tls_engine_openssl())            ||
+         (d_tls_context_init(&ctx,
+                             d_tls_engine_openssl(),
+                             &c) != D_TLS_OK) )
     {
         (void)d_test_suite_skip(g_suite,
                                 "no TLS engine for the adapter's TLS half");
@@ -265,5 +265,7 @@ d_tests_ftps(
     loopback = d_tests_ftps_loopback(_suite);
     interop  = d_tests_ftps_interop(_suite);
 
-    return (g_failed == before) && loopback && interop;
+    return ( (g_failed == before) &&
+             (loopback)           &&
+             (interop) );
 }

@@ -587,8 +587,9 @@ tests_lmtp_loopback()
                                 "lmtp::send() delivers in one call") && result;
     internal::finish(server);
 
-    return D_TESTS_NET_CHECK(server.outcome,
-                             "the accept loop ends cleanly") && result;
+    return ( (D_TESTS_NET_CHECK(server.outcome,
+                                "the accept loop ends cleanly")) &&
+             (result) );
 }
 
 /*
@@ -649,8 +650,9 @@ tests_lmtp_local()
                                "the socket's path goes with the server") &&
              result;
 
-    return D_TESTS_NET_CHECK(server.outcome,
-                             "the accept loop ends cleanly") && result;
+    return ( (D_TESTS_NET_CHECK(server.outcome,
+                                "the accept loop ends cleanly")) &&
+             (result) );
 #else
     D_TEST_SKIP("no unix-domain sockets here");
 #endif  // D_ENV_TCP_HAS_UNIX
@@ -752,8 +754,9 @@ tests_lmtp_held()
                               D_NULLPTR);
     }
 
-    return D_TESTS_NET_CHECK(looping,
-                             "an SMTP server to try") && result;
+    return ( (D_TESTS_NET_CHECK(looping,
+                                "an SMTP server to try")) &&
+             (result) );
 }
 
 /*
@@ -828,10 +831,11 @@ tests_lmtp_hang_up()
              result;
     session.close();
 
-    return D_TESTS_NET_CHECK( (!session.is_open()) &&
-                              (session.last_report().delivered == 1u),
-                              "the report outlives the session, as the last "
-                              "reply does") && result;
+    return ( (D_TESTS_NET_CHECK( (!session.is_open()) &&
+                                 (session.last_report().delivered == 1u),
+                                 "the report outlives the session, as the last "
+                                 "reply does")) &&
+             (result) );
 }
 
 #if (D_MOVE_ENABLED == 1)
