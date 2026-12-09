@@ -2,13 +2,13 @@
 * djinterp [c][parse.syntax]                                      syntax_tests.h
 *
 * The syntax items' suite in DTest's C face (modules/test/c/test_suite.h):
-* what dawk's checker, dcheck, reads beside each token (lane H): `pp_of`, the
-* preprocessor conditionals open around a token (F20, F21), and the items of
-* C++ heads, template arguments and heads, class heads with base lists,
-* constructors' initializer lists, a macro's call in a template head, and
-* the namespace macros a caller names (F22, F23), and the levels of what a
-* label holds (F24). dawk's fixtures are the acceptance tests; these are
-* parse's own.
+* what dawk's checker, dcheck, reads beside each token: `pp_of`, the
+* preprocessor conditionals open around a token (the handoff of 11-06), and the
+* items of C++ heads, template arguments and heads, class heads with base lists,
+* constructors' initializer lists, a macro's call in a template head, and the
+* namespace macros a caller names (the handoff of 11-06), and the levels of what
+* a label holds (the note of 11-10). dawk's fixtures are the acceptance tests;
+* these are parse's own.
 *   Each text is lexed as C or C++, grouped and recognized, and the token or
 * item at a named spelling held to what it must be.
 *   Two faces, chosen by DTEST_SPEC_MODE: the section translation units see
@@ -34,7 +34,7 @@
 * path:      /tests/djinterp/modules/parse/c/syntax/syntax_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.11.30
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_C_PARSE_SYNTAX_TESTS_H
@@ -55,7 +55,9 @@
     #include "../../../../../../inc/djinterp/modules/parse/c/syntax/syntax_group.h"   // d_syntax_group
     #include "../../../../../../inc/djinterp/modules/parse/c/syntax/syntax_item.h"    // d_syntax_items_build_with
     // re_std
-    #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t, uint16_t, uint8_t
+    #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t,
+                                                                 // uint16_t,
+                                                                 // uint8_t
 #endif  // DTEST_SPEC_MODE
 
 
@@ -65,7 +67,7 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 1.  FIXTURES
 //==============================================================================
-// The fixtures are the section units' alone: the runner sees only the tests
+// the fixtures are the section units' alone: the runner sees only the tests
 // and the spec.
 #ifndef DTEST_SPEC_MODE
 
@@ -142,13 +144,14 @@ struct dj_tests_syntax_pp_expect
 
 // 1.3    The fixtures' functions
 //------------------------------------------------------------------------------
-// Defined in syntax_tests_fixtures.c; each is described there.
+// defined in syntax_tests_fixtures.c; each is described there.
 size_t
 d_tests_syntax_find(
     const struct dj_tests_syntax_run* _run,
     const char*                       _spelling,
     uint32_t                          _nth
 );
+
 bool
 d_tests_syntax_read(
     struct dj_tests_syntax_run*     _run,
@@ -157,10 +160,17 @@ d_tests_syntax_read(
     unsigned                        _lex,
     const struct dj_syntax_options* _options
 );
+
+/**
+ * @brief Releases a run's groups and items.
+ *
+ * @param[in,out] _run  the run; its groups and items are invalid afterwards.
+ */
 void
 d_tests_syntax_release(
     struct dj_tests_syntax_run* _run
 );
+
 bool
 d_tests_syntax_text(
     const char*                          _text,
@@ -169,6 +179,7 @@ d_tests_syntax_text(
     const struct dj_tests_syntax_expect* _expect,
     size_t                               _expected
 );
+
 bool
 d_tests_syntax_pp_text(
     const char*                             _text,
@@ -182,22 +193,51 @@ d_tests_syntax_pp_text(
 //==============================================================================
 // 2.  TESTS
 //==============================================================================
-// One test per section of the old suites, each in its block's unit.
-bool d_tests_syntax_pp_guarded(void);
-bool d_tests_syntax_pp_unguarded(void);
-bool d_tests_syntax_pp_directives(void);
-bool d_tests_syntax_pp_not_guards(void);
-bool d_tests_syntax_cpp_template_args(void);
-bool d_tests_syntax_cpp_template_heads(void);
-bool d_tests_syntax_cpp_class_heads(void);
-bool d_tests_syntax_cpp_initializers(void);
-bool d_tests_syntax_cpp_head_macros(void);
-bool d_tests_syntax_cpp_namespaces(void);
-bool d_tests_syntax_cpp_c_unchanged(void);
-bool d_tests_syntax_case_blocks(void);
-bool d_tests_syntax_lex_scope(void);
-bool d_tests_syntax_lex_splice(void);
-bool d_tests_syntax_lex_names(void);
+// one test per section of the old suites, each in its block's unit.
+bool
+d_tests_syntax_pp_guarded(void);
+
+bool
+d_tests_syntax_pp_unguarded(void);
+
+bool
+d_tests_syntax_pp_directives(void);
+
+bool
+d_tests_syntax_pp_not_guards(void);
+
+bool
+d_tests_syntax_cpp_template_args(void);
+
+bool
+d_tests_syntax_cpp_template_heads(void);
+
+bool
+d_tests_syntax_cpp_class_heads(void);
+
+bool
+d_tests_syntax_cpp_initializers(void);
+
+bool
+d_tests_syntax_cpp_head_macros(void);
+
+bool
+d_tests_syntax_cpp_namespaces(void);
+
+bool
+d_tests_syntax_cpp_c_unchanged(void);
+
+bool
+d_tests_syntax_case_blocks(void);
+
+bool
+d_tests_syntax_lex_scope(void);
+
+bool
+d_tests_syntax_lex_splice(void);
+
+bool
+d_tests_syntax_lex_names(void);
 
 
 //==============================================================================
@@ -332,8 +372,11 @@ static const struct dj_test_module_spec d_tests_parse_syntax_module =
     NULL
 };
 
-// d_tests_parse_syntax_spec
-//   function: the suite's provider.
+/**
+ * @brief The suite's provider.
+ *
+ * @return the suite's spec, statically allocated.
+ */
 D_STATIC_INLINE
 const struct dj_test_module_spec*
 d_tests_parse_syntax_spec(void)

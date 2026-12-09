@@ -28,11 +28,25 @@
 * allocate (D_INTERNAL_PARSE_HEAP, cfg_parse.h); the types and the naming
 * functions are always there.
 *
+* HOW TO USE
+* ----------
+*   Build the items over tokens and their groups with d_syntax_items_build, or
+* with d_syntax_items_build_with and a dj_syntax_options; read each item's
+* kind, extent and level, and free them with d_syntax_items_free.
+*
+* OPTIONS
+* -------
+*   A dj_syntax_options: the namespace macros that open and close a scope.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes this header.
+*
 *
 * path:      /inc/djinterp/modules/parse/c/syntax/syntax_item.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -62,11 +76,12 @@ TABLE OF CONTENTS
 #include <stddef.h>   // size_t
 
 // djinterp
-#include "../../config/c/cfg_parse.h"                      // D_INTERNAL_PARSE_HEAP
-#include "../lex/lex_token.h"   // dj_token
-#include "./syntax_group.h"     // dj_syntax_groups
+#include "../../config/c/cfg_parse.h"  // D_INTERNAL_PARSE_HEAP
+#include "../lex/lex_token.h"          // dj_token
+#include "./syntax_group.h"            // dj_syntax_groups
 // re_std
-#include "../../../../../re_std/c/cstdint/dstdint.h"  // uint32_t, uint16_t, uint8_t
+#include "../../../../../re_std/c/cstdint/dstdint.h"  // uint32_t, uint16_t,
+                                                      // uint8_t
 
 
 //==============================================================================
@@ -94,26 +109,57 @@ TABLE OF CONTENTS
 // every parameter of a declaration whose first parameter begins its own line:
 // the guide lays a declaration's parameters out after its `(`, while a
 // definition's begin their own lines by rule, so only a declaration has it.
+// D_SYNTAX_ITEM_FLAG_NONE
+//   constant: no item flag.
 #define D_SYNTAX_ITEM_FLAG_NONE          0x0000u
-#define D_SYNTAX_ITEM_FLAG_RETURNS_VOID  0x0001u  // returns `void`, not `void*`
-#define D_SYNTAX_ITEM_FLAG_ENDS_RETURN   0x0002u  // body ends with `return`
-#define D_SYNTAX_ITEM_FLAG_EMPTY_BODY    0x0004u  // body holds no item
-#define D_SYNTAX_ITEM_FLAG_MACRO_HEAD    0x0008u  // head is a macro call
-#define D_SYNTAX_ITEM_FLAG_FN_POINTER    0x0010u  // declares a function pointer
-#define D_SYNTAX_ITEM_FLAG_FN_TYPE       0x0020u  // declares a function type
-#define D_SYNTAX_ITEM_FLAG_VARIADIC      0x0040u  // parameter is `...`
-#define D_SYNTAX_ITEM_FLAG_VOID          0x0080u  // parameter list is `(void)`
-#define D_SYNTAX_ITEM_FLAG_UNNAMED       0x0100u  // declares nothing by name
-#define D_SYNTAX_ITEM_FLAG_UNDER_LABEL   0x0200u  // under a `case`/`default`
-#define D_SYNTAX_ITEM_FLAG_BRACELESS     0x0400u  // an unbraced body
-#define D_SYNTAX_ITEM_FLAG_UNTERMINATED  0x0800u  // its scope ended first
-#define D_SYNTAX_ITEM_FLAG_ALIGNED       0x1000u  // parameters aligned, not
-                                                  // indented
-#define D_SYNTAX_ITEM_FLAG_MISALIGNED    0x2000u  // not under the first one
-#define D_SYNTAX_ITEM_FLAG_HIDES_TAG     0x4000u  // typedef names a struct,
-                                                  // union or enum type
-#define D_SYNTAX_ITEM_FLAG_DETACHED      0x8000u  // a declaration's first
-                                                  // parameter begins a line
+// D_SYNTAX_ITEM_FLAG_RETURNS_VOID
+//   constant: returns `void`, not `void*`.
+#define D_SYNTAX_ITEM_FLAG_RETURNS_VOID  0x0001u
+// D_SYNTAX_ITEM_FLAG_ENDS_RETURN
+//   constant: body ends with `return`.
+#define D_SYNTAX_ITEM_FLAG_ENDS_RETURN   0x0002u
+// D_SYNTAX_ITEM_FLAG_EMPTY_BODY
+//   constant: body holds no item.
+#define D_SYNTAX_ITEM_FLAG_EMPTY_BODY    0x0004u
+// D_SYNTAX_ITEM_FLAG_MACRO_HEAD
+//   constant: head is a macro call.
+#define D_SYNTAX_ITEM_FLAG_MACRO_HEAD    0x0008u
+// D_SYNTAX_ITEM_FLAG_FN_POINTER
+//   constant: declares a function pointer.
+#define D_SYNTAX_ITEM_FLAG_FN_POINTER    0x0010u
+// D_SYNTAX_ITEM_FLAG_FN_TYPE
+//   constant: declares a function type.
+#define D_SYNTAX_ITEM_FLAG_FN_TYPE       0x0020u
+// D_SYNTAX_ITEM_FLAG_VARIADIC
+//   constant: parameter is `...`.
+#define D_SYNTAX_ITEM_FLAG_VARIADIC      0x0040u
+// D_SYNTAX_ITEM_FLAG_VOID
+//   constant: parameter list is `(void)`.
+#define D_SYNTAX_ITEM_FLAG_VOID          0x0080u
+// D_SYNTAX_ITEM_FLAG_UNNAMED
+//   constant: declares nothing by name.
+#define D_SYNTAX_ITEM_FLAG_UNNAMED       0x0100u
+// D_SYNTAX_ITEM_FLAG_UNDER_LABEL
+//   constant: under a `case`/`default`.
+#define D_SYNTAX_ITEM_FLAG_UNDER_LABEL   0x0200u
+// D_SYNTAX_ITEM_FLAG_BRACELESS
+//   constant: an unbraced body.
+#define D_SYNTAX_ITEM_FLAG_BRACELESS     0x0400u
+// D_SYNTAX_ITEM_FLAG_UNTERMINATED
+//   constant: its scope ended first.
+#define D_SYNTAX_ITEM_FLAG_UNTERMINATED  0x0800u
+// D_SYNTAX_ITEM_FLAG_ALIGNED
+//   constant: parameters aligned, not indented.
+#define D_SYNTAX_ITEM_FLAG_ALIGNED       0x1000u
+// D_SYNTAX_ITEM_FLAG_MISALIGNED
+//   constant: not under the first one.
+#define D_SYNTAX_ITEM_FLAG_MISALIGNED    0x2000u
+// D_SYNTAX_ITEM_FLAG_HIDES_TAG
+//   constant: typedef names a struct, union or enum type.
+#define D_SYNTAX_ITEM_FLAG_HIDES_TAG     0x4000u
+// D_SYNTAX_ITEM_FLAG_DETACHED
+//   constant: a declaration's first parameter begins a line.
+#define D_SYNTAX_ITEM_FLAG_DETACHED      0x8000u
 
 // 1.2    Types
 //------------------------------------------------------------------------------
@@ -178,19 +224,19 @@ enum dj_syntax_statement
 //   parameter group's opener and the body or member group's opener.
 struct dj_syntax_item
 {
-    uint32_t  first;
-    uint32_t  last;
-    uint32_t  parent;
-    uint32_t  scope;
-    uint32_t  name;
-    uint32_t  params;
-    uint32_t  body;
-    uint16_t  flags;       // D_SYNTAX_ITEM_FLAG_* bits
-    uint8_t   kind;        // dj_syntax_item_kind
-    uint8_t   statement;   // dj_syntax_statement; LABEL items use it too
-    uint8_t   level;       // indentation level the structure implies
-    uint8_t   pp_depth;    // conditionals opened within the item's scope
-    uint8_t   pp_total;    // conditionals around it, include guard excluded
+    uint32_t first;
+    uint32_t last;
+    uint32_t parent;
+    uint32_t scope;
+    uint32_t name;
+    uint32_t params;
+    uint32_t body;
+    uint16_t flags;        // D_SYNTAX_ITEM_FLAG_* bits
+    uint8_t  kind;         // dj_syntax_item_kind
+    uint8_t  statement;    // dj_syntax_statement; LABEL items use it too
+    uint8_t  level;        // indentation level the structure implies
+    uint8_t  pp_depth;     // conditionals opened within the item's scope
+    uint8_t  pp_total;     // conditionals around it, include guard excluded
 };
 
 // 1.2.4
@@ -204,7 +250,7 @@ struct dj_syntax_item
 //   to the tokens, as the grouping's arrays are.
 struct dj_syntax_items
 {
-    struct dj_syntax_item*  items;
+    struct dj_syntax_item* items;
     size_t                 count;
     size_t                 capacity;
     uint32_t*              item_of;
@@ -222,8 +268,8 @@ struct dj_syntax_items
 //   caller's: djinterp's are in c/djinterp_cpp.h, which parse does not read.
 struct dj_syntax_options
 {
-    const char* const*  scope_open;
-    const char* const*  scope_close;
+    const char* const* scope_open;
+    const char* const* scope_close;
 };
 
 
@@ -257,22 +303,24 @@ struct dj_syntax_options
  * @post The items are released with d_syntax_items_free.
  * @return `true` on success, `false` only if memory ran out.
  */
-bool d_syntax_items_build(
+bool
+d_syntax_items_build(
     const struct dj_token*         _tokens,
     size_t                         _count,
     const struct dj_syntax_groups* _groups,
     const char*                    _text,
     struct dj_syntax_items*        _out_items
 );
+
 /**
  * @brief Recognizes the items of a grouped token stream, told what tokens
  *        cannot tell.
  *
- * A macro `_options` names as opening or closing a namespace, beginning an
- * item at file or namespace scope, is a `block` item of its own, with the
- * statement `open` or `close` and the flag MACRO_HEAD; an argument group on
- * its line is its `params`.  The items between an open and its close are
- * the scope around them, as a namespace's are.
+ * @note A macro `_options` names as opening or closing a namespace, beginning
+ *       an item at file or namespace scope, is a `block` item of its own, with
+ *       the statement `open` or `close` and the flag MACRO_HEAD; an argument
+ *       group on its line is its `params`. The items between an open and its
+ *       close are the scope around them, as a namespace's are.
  *
  * @param[in]  _tokens     the tokens, in source order.
  * @param[in]  _count      how many.
@@ -284,7 +332,8 @@ bool d_syntax_items_build(
  * @post The items are released with d_syntax_items_free.
  * @return `true` on success, `false` only if memory ran out.
  */
-bool d_syntax_items_build_with(
+bool
+d_syntax_items_build_with(
     const struct dj_token*          _tokens,
     size_t                          _count,
     const struct dj_syntax_groups*  _groups,
@@ -292,13 +341,15 @@ bool d_syntax_items_build_with(
     const struct dj_syntax_options* _options,
     struct dj_syntax_items*         _out_items
 );
+
 /**
  * @brief Releases a recognition's arrays.
  *
  * @param[in,out] _items  the recognition; may be `NULL`.
  * @post Every array is invalid and every count zero.
  */
-void d_syntax_items_free(
+void
+d_syntax_items_free(
     struct dj_syntax_items* _items
 );
 
@@ -306,11 +357,25 @@ void d_syntax_items_free(
 
 // 2.2    Naming
 //------------------------------------------------------------------------------
-// The node-type and attribute spellings a consumer shows, `fn-def` and `if`.
-const char* d_syntax_item_kind_name(
+/**
+ * @brief Spells an item kind as a node type, `fn-def` for one.
+ *
+ * @param[in] _kind  the item kind.
+ * @return the spelling; "item" for a kind that is none.
+ */
+const char*
+d_syntax_item_kind_name(
     unsigned _kind
 );
-const char* d_syntax_statement_name(
+
+/**
+ * @brief Spells a statement kind as an attribute value, `if` for one.
+ *
+ * @param[in] _statement  the statement kind.
+ * @return the spelling; "" for a kind that is none.
+ */
+const char*
+d_syntax_statement_name(
     unsigned _statement
 );
 

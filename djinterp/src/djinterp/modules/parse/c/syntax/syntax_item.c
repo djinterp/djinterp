@@ -14,7 +14,7 @@
 * `struct` a member list, and an `extern "C"` or a namespace a transparent
 * block.  The order matters: `struct d_x* d_x_new(void) {` has both a
 * `struct` and a parameter group, and is a function.
-*   In C++ three things in a head hide what they hold (lane H, 11-05 (2)):
+*   In C++ three things in a head hide what they hold (the review of 11-05 (2)):
 * template arguments, between a `<` after a name and its `>`; a class's base
 * list, after its `:`; and a constructor's initializer list, after the `:`
 * that follows its parameters, where each initializer's own `(` or `{` comes
@@ -25,7 +25,7 @@
 * path:      /src/djinterp/modules/parse/c/syntax/syntax_item.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/parse/c/syntax/syntax_item.h"  // corresponding header
 // std
@@ -37,18 +37,19 @@
 #include "../../../../../../inc/djinterp/c/dckdint.h"                 // d_ckd_mul
 #include "../../../../../../inc/djinterp/modules/parse/c/storage.h"  // d_parse_grow
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t, uint16_t,
+#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t,
+                                                             // uint16_t,
+
+
                                                      // uint8_t, UINT32_MAX
 
 // the recognizer grows its arrays and has no fixed-storage mode, so it is
 // compiled only where parse may allocate; the naming functions always are
 #if (D_INTERNAL_PARSE_HEAP == 1)
 
-
 //==============================================================================
 // 1.  INTERNAL TYPES
 //==============================================================================
-
 
 // 1.1    Scope modes
 //------------------------------------------------------------------------------
@@ -111,27 +112,27 @@ enum dj_internal_step
 //   only while the item is open.
 struct dj_internal_scratch
 {
-    uint32_t  prev;          // previous significant child
-    uint32_t  fn_name;       // candidate function name
-    uint32_t  fn_params;     // candidate parameter group
-    uint32_t  struct_at;     // first struct, union, class or enum keyword
-    uint32_t  assign_at;     // first `=`
-    uint32_t  operator_at;   // an `operator` keyword
-    uint32_t  provisional;   // end of a completed body, while waiting
-    uint32_t  head_name;     // a macro's call in a template head, its name
-    uint16_t  seen;          // significant children so far
-    uint16_t  head_seen;     // children through a `template` head's `>`
-    uint16_t  fn_seen;       // children through the candidate's group
-    uint8_t   state;
-    uint8_t   saw_typedef;
-    uint8_t   linkage;
-    uint8_t   struct_body;
-    uint8_t   macro_head;
-    uint8_t   else_seen;
-    uint8_t   enum_like;
-    uint8_t   angle;         // template argument lists open
-    uint8_t   base_list;     // in a class head's base list
-    uint8_t   ctor_init;     // in an initializer list: 1 before an
+    uint32_t prev;           // previous significant child
+    uint32_t fn_name;        // candidate function name
+    uint32_t fn_params;      // candidate parameter group
+    uint32_t struct_at;      // first struct, union, class or enum keyword
+    uint32_t assign_at;      // first `=`
+    uint32_t operator_at;    // an `operator` keyword
+    uint32_t provisional;    // end of a completed body, while waiting
+    uint32_t head_name;      // a macro's call in a template head, its name
+    uint16_t seen;           // significant children so far
+    uint16_t head_seen;      // children through a `template` head's `>`
+    uint16_t fn_seen;        // children through the candidate's group
+    uint8_t  state;
+    uint8_t  saw_typedef;
+    uint8_t  linkage;
+    uint8_t  struct_body;
+    uint8_t  macro_head;
+    uint8_t  else_seen;
+    uint8_t  enum_like;
+    uint8_t  angle;          // template argument lists open
+    uint8_t  base_list;      // in a class head's base list
+    uint8_t  ctor_init;      // in an initializer list: 1 before an
                              // initializer's group, 2 after it
     uint8_t   scope_macro;   // a namespace macro, waiting for its arguments
     uint8_t   head_call;     // the candidate is a name right after a
@@ -144,12 +145,12 @@ struct dj_internal_scratch
 //   walk records for the scopes nested inside it, which are walked later.
 struct dj_internal_build
 {
-    const struct dj_token*          tokens;
+    const struct dj_token*         tokens;
     uint32_t                       count;
-    const struct dj_syntax_groups*  groups;
+    const struct dj_syntax_groups* groups;
     const char*                    text;
-    struct dj_syntax_items*         out;
-    struct dj_internal_scratch*     scratch;
+    struct dj_syntax_items*        out;
+    struct dj_internal_scratch*    scratch;
 
     uint8_t*                       mode;       // per opener: its scope mode
     uint32_t*                      owner;      // per opener: owning item
@@ -166,23 +167,21 @@ struct dj_internal_build
 //   around it are reached through `parent`.
 struct dj_internal_scope
 {
-    uint32_t  opener;
-    uint32_t  end;
-    uint8_t   mode;
-    uint8_t   base_level;
-    uint8_t   base_pp;
-    bool      under_label;
-    uint32_t  cur;
-    uint32_t  prev_extent;
+    uint32_t opener;
+    uint32_t end;
+    uint8_t  mode;
+    uint8_t  base_level;
+    uint8_t  base_pp;
+    bool     under_label;
+    uint32_t cur;
+    uint32_t prev_extent;
 };
-
 
 //==============================================================================
 // 2.  CHILDREN
 //==============================================================================
 // A scope's children are its tokens and its groups, each group counted once
 // at its opener.  A directive is a child that no item begins or ends at.
-
 
 /**
  * @brief Reports the last token a child covers: a group's closer, a directive's
@@ -192,16 +191,17 @@ struct dj_internal_scope
  * @param[in] _at  the child's token index.
  * @return the index of the last token the child covers.
  */
-static
-uint32_t d_internal_extent(
+static uint32_t
+d_internal_extent(
     const struct dj_internal_build* _b,
     uint32_t                        _at
 )
 {
     const struct dj_token* const token = &_b->tokens[_at];
 
-    if ( ( d_syntax_is_opener(token->kind) ||
-           d_syntax_is_directive_start(token) ) &&
+    // a matched opener or directive extends to its match
+    if ( ( (d_syntax_is_opener(token->kind)) ||
+           (d_syntax_is_directive_start(token)) ) &&
          (_b->groups->match[_at] != D_SYNTAX_NONE) )
     {
         return _b->groups->match[_at];
@@ -210,21 +210,20 @@ uint32_t d_internal_extent(
     return _at;
 }
 
-
 /**
  * @brief Steps from one child of a scope to the next.
- *
- * An unclosed opener has no closer to jump to, so the step scans for the next
- * token the scope owns.
  *
  * @param[in] _b      the recognition in progress.
  * @param[in] _at     the child's token index.
  * @param[in] _scope  the opener of the scope being stepped through.
  * @param[in] _end    one past the scope's last child.
  * @return the index of the scope's next child, or `_end`.
+ *
+ * An unclosed opener has no closer to jump to, so the step scans for the next
+ * token the scope owns.
  */
-static
-uint32_t d_internal_next_child(
+static uint32_t
+d_internal_next_child(
     const struct dj_internal_build* _b,
     uint32_t                        _at,
     uint32_t                        _scope,
@@ -233,9 +232,11 @@ uint32_t d_internal_next_child(
 {
     const struct dj_token* const token = &_b->tokens[_at];
 
-    if ( d_syntax_is_opener(token->kind) ||
-         d_syntax_is_directive_start(token) )
+    // an opener or directive is passed whole
+    if ( (d_syntax_is_opener(token->kind)) ||
+         (d_syntax_is_directive_start(token)) )
     {
+        // a matched group: the child after it is past its match
         if (_b->groups->match[_at] != D_SYNTAX_NONE)
         {
             return _b->groups->match[_at] + 1u;
@@ -243,7 +244,9 @@ uint32_t d_internal_next_child(
 
         uint32_t next = _at + 1u;
 
-        while ((next < _end) && (_b->groups->parent[next] != _scope))
+        // an unmatched one: on to the next token the scope owns
+        while ( (next < _end) &&
+                (_b->groups->parent[next] != _scope) )
         {
             ++next;
         }
@@ -254,22 +257,20 @@ uint32_t d_internal_next_child(
     return _at + 1u;
 }
 
-
 /**
  * @brief Reports whether a child is one no item begins or ends at.
  *
  * @param[in] _token  the token to test.
  * @return `true` if the child is a comment or a directive, `false` otherwise.
  */
-static
-bool d_internal_is_trivia(
+static bool
+d_internal_is_trivia(
     const struct dj_token* _token
 )
 {
     return ( (_token->kind == D_TOKEN_COMMENT) ||
-             d_syntax_is_directive_start(_token) );
+             (d_syntax_is_directive_start(_token)) );
 }
-
 
 /**
  * @brief Finds the first significant child inside a group.
@@ -278,23 +279,29 @@ bool d_internal_is_trivia(
  * @param[in] _opener  the group's opening token index.
  * @return its index, or D_SYNTAX_NONE for an empty or unclosed group.
  */
-static
-uint32_t d_internal_first_inner(
+static uint32_t
+d_internal_first_inner(
     const struct dj_internal_build* _b,
     uint32_t                        _opener
 )
 {
     const uint32_t end = _b->groups->match[_opener];
 
+    // an unmatched opener has no inside
     if (end == D_SYNTAX_NONE)
     {
         return D_SYNTAX_NONE;
     }
 
+    // the group's children, in order
     for (uint32_t at = _opener + 1u;
          at < end;
-         at = d_internal_next_child(_b, at, _opener, end))
+         at = d_internal_next_child(_b,
+                                    at,
+                                    _opener,
+                                    end))
     {
+        // the first that is not trivia
         if (!d_internal_is_trivia(&_b->tokens[at]))
         {
             return at;
@@ -304,7 +311,6 @@ uint32_t d_internal_first_inner(
     return D_SYNTAX_NONE;
 }
 
-
 /**
  * @brief Finds the first identifier among a group's own children: the name
  *        inside `(*name)`.
@@ -313,23 +319,29 @@ uint32_t d_internal_first_inner(
  * @param[in] _opener  the group's opening token index.
  * @return its index, or D_SYNTAX_NONE.
  */
-static
-uint32_t d_internal_inner_identifier(
+static uint32_t
+d_internal_inner_identifier(
     const struct dj_internal_build* _b,
     uint32_t                        _opener
 )
 {
     const uint32_t end = _b->groups->match[_opener];
 
+    // an unmatched opener has no inside
     if (end == D_SYNTAX_NONE)
     {
         return D_SYNTAX_NONE;
     }
 
+    // the group's children, in order
     for (uint32_t at = _opener + 1u;
          at < end;
-         at = d_internal_next_child(_b, at, _opener, end))
+         at = d_internal_next_child(_b,
+                                    at,
+                                    _opener,
+                                    end))
     {
+        // the first identifier
         if (_b->tokens[at].kind == D_TOKEN_IDENTIFIER)
         {
             return at;
@@ -339,27 +351,26 @@ uint32_t d_internal_inner_identifier(
     return D_SYNTAX_NONE;
 }
 
-
 //==============================================================================
 // 3.  TOKEN CLASSES
 //==============================================================================
-
 
 /**
  * @brief Reports whether a keyword can only begin a declaration, so that a
  *        block statement beginning with it is one.
  *
- * A statement beginning with an identifier is left `simple`, since the
- * identifier may or may not name a type.
- *
  * @param[in] _kind  the token kind to test.
  * @return `true` if the keyword begins only declarations, `false` otherwise.
+ *
+ * A statement beginning with an identifier is left `simple`, since the
+ * identifier may or may not name a type.
  */
-static
-bool d_internal_is_decl_keyword(
+static bool
+d_internal_is_decl_keyword(
     int _kind
 )
 {
+    // the keywords that begin only declarations
     switch (_kind)
     {
         case D_TOKEN_KW_AUTO:          case D_TOKEN_KW_BOOL:
@@ -393,22 +404,22 @@ bool d_internal_is_decl_keyword(
     }
 }
 
-
 /**
  * @brief Reports whether a token names a type rather than qualifying one.
+ *
+ * @param[in] _kind  the token kind to test.
+ * @return `true` if the token names a type, `false` otherwise.
  *
  * An identifier counts, being a typedef name or a macro standing for one;
  * `const` does not. This is how `const T` is told from `T _x`: the first names
  * no type before its last identifier, so that identifier is the type.
- *
- * @param[in] _kind  the token kind to test.
- * @return `true` if the token names a type, `false` otherwise.
  */
-static
-bool d_internal_is_type_specifier(
+static bool
+d_internal_is_type_specifier(
     int _kind
 )
 {
+    // the tokens that name a type
     switch (_kind)
     {
         case D_TOKEN_IDENTIFIER:
@@ -432,7 +443,6 @@ bool d_internal_is_type_specifier(
     }
 }
 
-
 /**
  * @brief Reports whether a keyword introduces a tag, after which an identifier
  *        names the tag and never a declared object.
@@ -440,38 +450,43 @@ bool d_internal_is_type_specifier(
  * @param[in] _kind  the token kind to test.
  * @return `true` if the keyword introduces a tag, `false` otherwise.
  */
-static
-bool d_internal_is_tag_keyword(
+static bool
+d_internal_is_tag_keyword(
     int _kind
 )
 {
-    return ( (_kind == D_TOKEN_KW_STRUCT) || (_kind == D_TOKEN_KW_UNION) ||
-             (_kind == D_TOKEN_KW_ENUM)   || (_kind == D_TOKEN_KW_CLASS) );
+    return ( (_kind == D_TOKEN_KW_STRUCT) ||
+             (_kind == D_TOKEN_KW_UNION)  ||
+             (_kind == D_TOKEN_KW_ENUM)   ||
+             (_kind == D_TOKEN_KW_CLASS) );
 }
-
 
 /**
  * @brief Reports whether an extent spells one of a NULL-terminated list of
  *        words.
  *
- * A function rather than a macro, as the guide asks wherever one will do.
- *
  * @param[in] _text   the extent's first byte.
  * @param[in] _size   the extent's length in bytes.
  * @param[in] _words  the words, `NULL`-terminated.
  * @return `true` if the extent spells one of the words, `false` otherwise.
+ *
+ * A function rather than a macro, as the guide asks wherever one will do.
  */
-static
-bool d_internal_spelled(
+static bool
+d_internal_spelled(
     const char*        _text,
     size_t             _size,
     const char* const* _words
 )
 {
+    // each word of the list
     for (size_t at = 0u; _words[at]; ++at)
     {
+        // a word of the same length and bytes
         if ( (strlen(_words[at]) == _size) &&
-             (memcmp(_words[at], _text, _size) == 0) )
+             (memcmp(_words[at],
+                     _text,
+                     _size) == 0) )
         {
             return true;
         }
@@ -480,14 +495,9 @@ bool d_internal_spelled(
     return false;
 }
 
-
 /**
  * @brief Counts a child into a depth of template argument lists, and reports
  *        whether it is an angle bracket of one or among its arguments.
- *
- * A `<` after a name or after `template` opens a list, a `>` closes one and a
- * `>>` two. A `<` after anything else is a comparison. The rule is wrong only
- * where a `<` after a name compares, which no head has outside a group.
  *
  * @param[in]     _kind       the child's token kind.
  * @param[in]     _prev_kind  the previous significant child's kind, or
@@ -495,18 +505,24 @@ bool d_internal_spelled(
  * @param[in,out] _depth      the lists open; 255 at most.
  * @return `true` if the child is an angle bracket of a list or inside one,
  *         `false` otherwise.
+ *
+ * A `<` after a name or after `template` opens a list, a `>` closes one and a
+ * `>>` two. A `<` after anything else is a comparison. The rule is wrong only
+ * where a `<` after a name compares, which no head has outside a group.
  */
-static
-bool d_internal_angle_step(
+static bool
+d_internal_angle_step(
     int      _kind,
     int      _prev_kind,
     uint8_t* _depth
 )
 {
+    // `<` after a name or `template` opens a list
     if ( (_kind == D_TOKEN_LESS) &&
          ( (_prev_kind == D_TOKEN_IDENTIFIER) ||
            (_prev_kind == D_TOKEN_KW_TEMPLATE) ) )
     {
+        // count it, saturating at 255
         if (*_depth < 0xFFu)
         {
             ++(*_depth);
@@ -515,11 +531,13 @@ bool d_internal_angle_step(
         return true;
     }
 
+    // outside any list, the child is part of none
     if (*_depth == 0u)
     {
         return false;
     }
 
+    // `>` closes one list, `>>` two
     if (_kind == D_TOKEN_GREATER)
     {
         --(*_depth);
@@ -532,11 +550,9 @@ bool d_internal_angle_step(
     return true;
 }
 
-
 //==============================================================================
 // 4.  ITEMS
 //==============================================================================
-
 
 /**
  * @brief Appends an item, growing the item and scratch arrays together.
@@ -544,8 +560,8 @@ bool d_internal_angle_step(
  * @param[in,out] _b  the recognition in progress.
  * @return the item's index, or D_SYNTAX_NONE when memory ran out.
  */
-static
-uint32_t d_internal_new_item(
+static uint32_t
+d_internal_new_item(
     struct dj_internal_build* _b
 )
 {
@@ -559,6 +575,7 @@ uint32_t d_internal_new_item(
         uint32_t       items_capacity   = (uint32_t)out->capacity;
         uint32_t       scratch_capacity = (uint32_t)out->capacity;
 
+        // the count cannot pass what an index holds
         if (out->count >= (size_t)UINT32_MAX)
         {
             return D_SYNTAX_NONE;
@@ -597,12 +614,16 @@ uint32_t d_internal_new_item(
                                                             : scratch_capacity;
     }
 
-    const uint32_t                   at      = (uint32_t)out->count;
+    const uint32_t                    at      = (uint32_t)out->count;
     struct dj_syntax_item* const      item    = &out->items[at];
     struct dj_internal_scratch* const scratch = &_b->scratch[at];
 
-    memset(item, 0, sizeof(*item));
-    memset(scratch, 0, sizeof(*scratch));
+    memset(item,
+           0,
+           sizeof(*item));
+    memset(scratch,
+           0,
+           sizeof(*scratch));
 
     item->parent = D_SYNTAX_NONE;
     item->scope  = D_SYNTAX_NONE;
@@ -624,19 +645,18 @@ uint32_t d_internal_new_item(
     return at;
 }
 
-
 /**
  * @brief Declares that a group is a scope of a given mode, owned by an item.
- *
- * The group's own level is its owner's: a brace sits where its owner begins.
  *
  * @param[in,out] _b       the recognition in progress.
  * @param[in]     _opener  the group's opening token index.
  * @param[in]     _mode    the scope's mode.
  * @param[in]     _owner   the item that owns the scope.
+ *
+ * The group's own level is its owner's: a brace sits where its owner begins.
  */
-static
-void d_internal_set_scope(
+static void
+d_internal_set_scope(
     struct dj_internal_build* _b,
     uint32_t                  _opener,
     uint8_t                   _mode,
@@ -650,9 +670,95 @@ void d_internal_set_scope(
     return;
 }
 
+/**
+ * @brief The first child at or after a token that opens a parenthesis.
+ *
+ * @param[in] _b      the recognition in progress.
+ * @param[in] _at     where to start.
+ * @param[in] _scope  the children's group.
+ * @param[in] _end    the index past the last token to look at.
+ * @return the parenthesis's index, or _end when there is none.
+ */
+static uint32_t
+d_internal_to_group(
+    const struct dj_internal_build* _b,
+    uint32_t                        _at,
+    uint32_t                        _scope,
+    uint32_t                        _end
+)
+{
+    uint32_t at = _at;
+
+    // child by child, to the parenthesis
+    while ( (at < _end) &&
+            (_b->tokens[at].kind != D_TOKEN_PAREN_OPEN) )
+    {
+        at = d_internal_next_child(_b,
+                                   at,
+                                   _scope,
+                                   _end);
+    }
+
+    return at;
+}
+
+/**
+ * @brief Whether a token ends a declaration's first declarator: an
+ *        initializer, a bitfield's width, a second declarator, or the end.
+ *
+ * @param[in] _kind  the token's kind.
+ * @retval true   when it does.
+ * @retval false  when it does not.
+ */
+static bool
+d_internal_ends_declarator(
+    int _kind
+)
+{
+    return ( (_kind == D_TOKEN_ASSIGN) ||
+             (_kind == D_TOKEN_COMMA)  ||
+             (_kind == D_TOKEN_COLON)  ||
+             (_kind == D_TOKEN_SEMICOLON) );
+}
+
+/**
+ * @brief Whether a declarator's parenthesis declares a pointer to a function:
+ *        `(*name)` or `(^name)`, with a parameter group after it.
+ *
+ * @param[in] _b      the recognition in progress.
+ * @param[in] _at     the parenthesis's index.
+ * @param[in] _scope  the scope being stepped through.
+ * @param[in] _end    one past the item's last child.
+ * @return true when it does, false otherwise.
+ */
+static bool
+d_internal_declares_fn_pointer(
+    const struct dj_internal_build* _b,
+    uint32_t                        _at,
+    uint32_t                        _scope,
+    uint32_t                        _end
+)
+{
+    const uint32_t inner = d_internal_first_inner(_b,
+                                                  _at);
+    const uint32_t after = d_internal_next_child(_b,
+                                                 d_internal_extent(_b,
+                                                                   _at),
+                                                 _scope,
+                                                 _end);
+
+    return ( (inner != D_SYNTAX_NONE)                      &&
+             ( (_b->tokens[inner].kind == D_TOKEN_STAR) ||
+               (_b->tokens[inner].kind == D_TOKEN_CARET) ) &&
+             (after < _end)                                &&
+             (_b->tokens[after].kind == D_TOKEN_PAREN_OPEN) );
+}
 
 /**
  * @brief Finds what a declaration or typedef declares.
+ *
+ * @param[in,out] _b  the recognition in progress.
+ * @param[in]     _k  the item's index.
  *
  * A parenthesis whose first child is `*` and which is followed by a parameter
  * group declares a function pointer, named inside it; an identifier followed by
@@ -661,31 +767,33 @@ void d_internal_set_scope(
  * identifier following a tag keyword is the tag and never the name.
  * Template arguments, and so a template head, are passed over, and so is a
  * macro's call the head holds (d_internal_head_call).
- *
- * @param[in,out] _b  the recognition in progress.
- * @param[in]     _k  the item's index.
  */
-static
-void d_internal_declarator(
+static void
+d_internal_declarator(
     struct dj_internal_build* _b,
     uint32_t                  _k
 )
 {
     struct dj_syntax_item* const item  = &_b->out->items[_k];
-    const uint32_t              scope = item->scope;
-    const uint32_t              end   = item->last + 1u;
-    const uint32_t              head  = _b->scratch[_k].head_name;
+    const uint32_t               scope = item->scope;
+    const uint32_t               end   = item->last + 1u;
+    const uint32_t               head  = _b->scratch[_k].head_name;
 
     uint32_t name      = D_SYNTAX_NONE;
     int      prev_kind = D_TOKEN_END;
     uint8_t  angle     = 0u;
 
+    // the head's children, up to its end
     for (uint32_t at = item->first;
          at < end;
-         at = d_internal_next_child(_b, at, scope, end))
+         at = d_internal_next_child(_b,
+                                    at,
+                                    scope,
+                                    end))
     {
         const struct dj_token* const token = &_b->tokens[at];
 
+        // trivia is passed over
         if (d_internal_is_trivia(token))
         {
             continue;
@@ -695,16 +803,18 @@ void d_internal_declarator(
         // group, which the step passes
         if (at == head)
         {
-            while ( (at < end) &&
-                    (_b->tokens[at].kind != D_TOKEN_PAREN_OPEN) )
-            {
-                at = d_internal_next_child(_b, at, scope, end);
-            }
+            at = d_internal_to_group(_b,
+                                     at,
+                                     scope,
+                                     end);
 
             continue;
         }
 
-        if (d_internal_angle_step(token->kind, prev_kind, &angle))
+        // template arguments are passed over
+        if (d_internal_angle_step(token->kind,
+                                  prev_kind,
+                                  &angle))
         {
             prev_kind = token->kind;
             continue;
@@ -712,30 +822,24 @@ void d_internal_declarator(
 
         // an initializer, a bitfield width or a second declarator ends the
         // search for the first one
-        if ( (token->kind == D_TOKEN_ASSIGN) ||
-             (token->kind == D_TOKEN_COMMA)  ||
-             (token->kind == D_TOKEN_COLON)  ||
-             (token->kind == D_TOKEN_SEMICOLON) )
+        if (d_internal_ends_declarator(token->kind))
         {
             break;
         }
 
+        // a parenthesis may hold the name of a function pointer
         if (token->kind == D_TOKEN_PAREN_OPEN)
         {
-            const uint32_t inner = d_internal_first_inner(_b, at);
-            const uint32_t after = d_internal_next_child(_b,
-                                       d_internal_extent(_b, at),
-                                       scope, end);
-
             // `(*name)(...)`: a pointer to a function
-            if ( (inner != D_SYNTAX_NONE) &&
-                 ( (_b->tokens[inner].kind == D_TOKEN_STAR) ||
-                   (_b->tokens[inner].kind == D_TOKEN_CARET) ) &&
-                 (after < end) &&
-                 (_b->tokens[after].kind == D_TOKEN_PAREN_OPEN) )
+            if (d_internal_declares_fn_pointer(_b,
+                                               at,
+                                               scope,
+                                               end))
             {
-                item->name   = d_internal_inner_identifier(_b, at);
+                item->name   = d_internal_inner_identifier(_b,
+                                                           at);
                 item->flags |= D_SYNTAX_ITEM_FLAG_FN_POINTER;
+
                 return;
             }
 
@@ -747,6 +851,7 @@ void d_internal_declarator(
             }
         }
 
+        // an identifier not after a tag keyword is the name so far
         if ( (token->kind == D_TOKEN_IDENTIFIER) &&
              (!d_internal_is_tag_keyword(prev_kind)) )
         {
@@ -758,6 +863,7 @@ void d_internal_declarator(
 
     item->name = name;
 
+    // no name found
     if (name == D_SYNTAX_NONE)
     {
         item->flags |= D_SYNTAX_ITEM_FLAG_UNNAMED;
@@ -766,27 +872,66 @@ void d_internal_declarator(
     return;
 }
 
+/**
+ * @brief Names a function pointer parameter from its `(*name)`.
+ *
+ * @param[in]     _b      the recognition in progress.
+ * @param[in,out] _item   the parameter; named, or marked unnamed, when it is
+ *                        one.
+ * @param[in]     _paren  the parenthesis's index.
+ * @retval true   when the parenthesis declares a function pointer.
+ * @retval false  when it does not.
+ */
+static bool
+d_internal_param_fn_pointer(
+    const struct dj_internal_build* _b,
+    struct dj_syntax_item*          _item,
+    uint32_t                        _paren
+)
+{
+    const uint32_t inner = d_internal_first_inner(_b,
+                                                  _paren);
+
+    // a parenthesis that does not open with `*`
+    if ( (inner == D_SYNTAX_NONE) ||
+         (_b->tokens[inner].kind != D_TOKEN_STAR) )
+    {
+        return false;
+    }
+
+    _item->name   = d_internal_inner_identifier(_b,
+                                                _paren);
+    _item->flags |= D_SYNTAX_ITEM_FLAG_FN_POINTER;
+
+    // `(*)` names nothing
+    if (_item->name == D_SYNTAX_NONE)
+    {
+        _item->flags |= D_SYNTAX_ITEM_FLAG_UNNAMED;
+    }
+
+    return true;
+}
 
 /**
  * @brief Finds a parameter's name, or learns that it has none.
+ *
+ * @param[in,out] _b  the recognition in progress.
+ * @param[in]     _k  the item's index.
  *
  * `(void)` and `...` declare nothing; `void (*_fn)(int)` is named inside its
  * parenthesis; an array parameter is named before its brackets; and a last
  * identifier is a name only when a type is named before it, which is what tells
  * `T _x` from `const T`.
- *
- * @param[in,out] _b  the recognition in progress.
- * @param[in]     _k  the item's index.
  */
-static
-void d_internal_classify_param(
+static void
+d_internal_classify_param(
     struct dj_internal_build* _b,
     uint32_t                  _k
 )
 {
     struct dj_syntax_item* const item  = &_b->out->items[_k];
-    const uint32_t              scope = item->scope;
-    const uint32_t              end   = item->last + 1u;
+    const uint32_t               scope = item->scope;
+    const uint32_t               end   = item->last + 1u;
 
     uint32_t count      = 0u;
     int      first_kind = D_TOKEN_END;
@@ -796,18 +941,24 @@ void d_internal_classify_param(
     uint32_t specs      = 0u;
     uint32_t cand_specs = 0u;
 
+    // the parameter's children, up to its end
     for (uint32_t at = item->first;
          at < end;
-         at = d_internal_next_child(_b, at, scope, end))
+         at = d_internal_next_child(_b,
+                                    at,
+                                    scope,
+                                    end))
     {
         const struct dj_token* const token = &_b->tokens[at];
 
         // the separating comma and a default argument are not declarator
-        if ( d_internal_is_trivia(token) || (token->kind == D_TOKEN_COMMA) )
+        if ( (d_internal_is_trivia(token)) ||
+             (token->kind == D_TOKEN_COMMA) )
         {
             continue;
         }
 
+        // a default value ends the declarator
         if (token->kind == D_TOKEN_ASSIGN)
         {
             break;
@@ -821,23 +972,12 @@ void d_internal_classify_param(
         ++count;
 
         // `(*name)` names a function pointer parameter
-        if (token->kind == D_TOKEN_PAREN_OPEN)
+        if ( (token->kind == D_TOKEN_PAREN_OPEN) &&
+             (d_internal_param_fn_pointer(_b,
+                                          item,
+                                          at)) )
         {
-            const uint32_t inner = d_internal_first_inner(_b, at);
-
-            if ( (inner != D_SYNTAX_NONE) &&
-                 (_b->tokens[inner].kind == D_TOKEN_STAR) )
-            {
-                item->name   = d_internal_inner_identifier(_b, at);
-                item->flags |= D_SYNTAX_ITEM_FLAG_FN_POINTER;
-
-                if (item->name == D_SYNTAX_NONE)
-                {
-                    item->flags |= D_SYNTAX_ITEM_FLAG_UNNAMED;
-                }
-
-                return;
-            }
+            return;
         }
 
         // an array's brackets do not move the name
@@ -848,6 +988,7 @@ void d_internal_classify_param(
             cand_specs = specs;
         }
 
+        // count the type specifiers
         if (d_internal_is_type_specifier(token->kind))
         {
             ++specs;
@@ -856,26 +997,32 @@ void d_internal_classify_param(
         prev_kind = token->kind;
     }
 
-    if ((count == 1u) && (first_kind == D_TOKEN_KW_VOID))
+    // `(void)` declares nothing
+    if ( (count == 1u) &&
+         (first_kind == D_TOKEN_KW_VOID) )
     {
         item->flags |= D_SYNTAX_ITEM_FLAG_VOID | D_SYNTAX_ITEM_FLAG_UNNAMED;
+
         return;
     }
 
+    // `...` declares nothing either
     if (first_kind == D_TOKEN_ELLIPSIS)
     {
         item->flags |= D_SYNTAX_ITEM_FLAG_VARIADIC |
                        D_SYNTAX_ITEM_FLAG_UNNAMED;
+
         return;
     }
 
     // a named parameter: an identifier, not a tag, with a type before it
-    if ( (candidate != D_SYNTAX_NONE) &&
+    if ( (candidate != D_SYNTAX_NONE)                       &&
          (_b->tokens[candidate].kind == D_TOKEN_IDENTIFIER) &&
-         (!d_internal_is_tag_keyword(cand_prev)) &&
+         (!d_internal_is_tag_keyword(cand_prev))            &&
          (cand_specs >= 1u) )
     {
         item->name = candidate;
+
         return;
     }
 
@@ -884,48 +1031,57 @@ void d_internal_classify_param(
     return;
 }
 
-
 /**
  * @brief Reports whether the tokens before a function's name declare a `void`
  *        return and not a pointer.
- *
- * A `void` among template arguments, `d_result<void> run()`, is none.
  *
  * @param[in] _b  the recognition in progress.
  * @param[in] _k  the item's index.
  * @return `true` if the function returns `void` and not a pointer, `false`
  *         otherwise.
+ *
+ * A `void` among template arguments, `d_result<void> run()`, is none.
  */
-static
-bool d_internal_returns_void(
+static bool
+d_internal_returns_void(
     const struct dj_internal_build* _b,
     uint32_t                        _k
 )
 {
-    const struct dj_syntax_item* const item  = &_b->out->items[_k];
-    const uint32_t                    scope = item->scope;
-    const uint32_t                    end   = item->name;
-    bool                              seen  = false;
-    int                               prev  = D_TOKEN_END;
-    uint8_t                           angle = 0u;
+    const struct dj_syntax_item* const item = &_b->out->items[_k];
+    const uint32_t                     end  = item->name;
 
+    // no name, nothing before it to read
     if (end == D_SYNTAX_NONE)
     {
         return false;
     }
 
+    const uint32_t scope = item->scope;
+    bool           seen  = false;
+    int            prev  = D_TOKEN_END;
+    uint8_t        angle = 0u;
+
+    // the head's children before the name
     for (uint32_t at = item->first;
          at < end;
-         at = d_internal_next_child(_b, at, scope, end))
+         at = d_internal_next_child(_b,
+                                    at,
+                                    scope,
+                                    end))
     {
         const int kind = _b->tokens[at].kind;
 
+        // trivia is passed over
         if (d_internal_is_trivia(&_b->tokens[at]))
         {
             continue;
         }
 
-        if (d_internal_angle_step(kind, prev, &angle))
+        // template arguments are passed over
+        if (d_internal_angle_step(kind,
+                                  prev,
+                                  &angle))
         {
             prev = kind;
             continue;
@@ -933,11 +1089,14 @@ bool d_internal_returns_void(
 
         prev = kind;
 
-        if ((kind == D_TOKEN_STAR) || (kind == D_TOKEN_PAREN_OPEN))
+        // a pointer or a function declarator: not a plain void return
+        if ( (kind == D_TOKEN_STAR) ||
+             (kind == D_TOKEN_PAREN_OPEN) )
         {
             return false;
         }
 
+        // `void` seen
         if (kind == D_TOKEN_KW_VOID)
         {
             seen = true;
@@ -946,7 +1105,6 @@ bool d_internal_returns_void(
 
     return seen;
 }
-
 
 /**
  * @brief Settles an item whose kind its recognition already fixed: a
@@ -957,8 +1115,8 @@ bool d_internal_returns_void(
  * @return `true` if the item was one of these, `false` if its kind is still
  *         to be settled.
  */
-static
-bool d_internal_classify_known(
+static bool
+d_internal_classify_known(
     struct dj_internal_build* _b,
     uint32_t                  _k
 )
@@ -967,15 +1125,19 @@ bool d_internal_classify_known(
     struct dj_internal_scratch* const scratch    = &_b->scratch[_k];
     const int                         first_kind = _b->tokens[item->first].kind;
 
+    // the kinds the scope's mode already settles
     switch (item->kind)
     {
         case D_SYNTAX_ITEM_PARAM:
-            d_internal_classify_param(_b, _k);
+            d_internal_classify_param(_b,
+                                      _k);
+
             return true;
 
         case D_SYNTAX_ITEM_ENUMERATOR:
             item->name = (first_kind == D_TOKEN_IDENTIFIER) ? item->first
                                                             : D_SYNTAX_NONE;
+
             return true;
 
         case D_SYNTAX_ITEM_FN_DEF:
@@ -983,11 +1145,13 @@ bool d_internal_classify_known(
                                                : scratch->fn_name;
             item->params = scratch->fn_params;
 
+            // a macro head keeps its flag
             if (scratch->macro_head)
             {
                 item->flags |= D_SYNTAX_ITEM_FLAG_MACRO_HEAD;
             }
-            else if (d_internal_returns_void(_b, _k))
+            else if (d_internal_returns_void(_b,
+                                             _k))
             {
                 item->flags |= D_SYNTAX_ITEM_FLAG_RETURNS_VOID;
             }
@@ -1005,7 +1169,6 @@ bool d_internal_classify_known(
     return false;
 }
 
-
 /**
  * @brief Settles what a just-completed item is.
  *
@@ -1013,33 +1176,37 @@ bool d_internal_classify_known(
  * @param[in]     _s  the scope being walked.
  * @param[in]     _k  the item's index.
  */
-static
-void d_internal_classify(
+static void
+d_internal_classify(
     struct dj_internal_build*       _b,
     const struct dj_internal_scope* _s,
     uint32_t                        _k
 )
 {
-    struct dj_syntax_item* const      item       = &_b->out->items[_k];
-    struct dj_internal_scratch* const scratch    = &_b->scratch[_k];
-    const int                         first_kind = _b->tokens[item->first].kind;
-
     // a parameter, an enumerator, a definition, a label or a block
-    if (d_internal_classify_known(_b, _k))
+    if (d_internal_classify_known(_b,
+                                  _k))
     {
         return;
     }
+
+    struct dj_syntax_item* const      item       = &_b->out->items[_k];
+    struct dj_internal_scratch* const scratch    = &_b->scratch[_k];
+    const int                         first_kind = _b->tokens[item->first].kind;
 
     // a block statement is a declaration only when a keyword says so
     if ( (_s->mode == D_INTERNAL_MODE_BLOCK) &&
          (item->kind == D_SYNTAX_ITEM_STATEMENT) )
     {
+        // a block statement beginning with `typedef` is a typedef
         if (first_kind == D_TOKEN_KW_TYPEDEF)
         {
             item->kind      = D_SYNTAX_ITEM_TYPEDEF;
             item->statement = D_SYNTAX_STMT_NONE;
-            d_internal_declarator(_b, _k);
+            d_internal_declarator(_b,
+                                  _k);
 
+            // a struct defined inside it hides its tag
             if (scratch->struct_at != D_SYNTAX_NONE)
             {
                 item->flags |= D_SYNTAX_ITEM_FLAG_HIDES_TAG;
@@ -1049,16 +1216,19 @@ void d_internal_classify(
         {
             item->kind      = D_SYNTAX_ITEM_DECLARATION;
             item->statement = D_SYNTAX_STMT_NONE;
-            d_internal_declarator(_b, _k);
+            d_internal_declarator(_b,
+                                  _k);
         }
 
         return;
     }
 
+    // `typedef` seen in the head makes a typedef
     if (scratch->saw_typedef)
     {
         item->kind = D_SYNTAX_ITEM_TYPEDEF;
-        d_internal_declarator(_b, _k);
+        d_internal_declarator(_b,
+                              _k);
 
         // a tag keyword at the typedef's own level: `typedef struct x y;`
         if (scratch->struct_at != D_SYNTAX_NONE)
@@ -1070,7 +1240,8 @@ void d_internal_classify(
     }
 
     // a parameter group after a name, with no `=` before it, is a function
-    if ( (scratch->fn_params != D_SYNTAX_NONE) && (!scratch->macro_head) &&
+    if ( (scratch->fn_params != D_SYNTAX_NONE) &&
+         (!scratch->macro_head)                &&
          ( (scratch->assign_at == D_SYNTAX_NONE) ||
            (scratch->assign_at > scratch->fn_params) ) )
     {
@@ -1078,10 +1249,14 @@ void d_internal_classify(
         item->name   = scratch->fn_name;
         item->params = scratch->fn_params;
 
-        d_internal_set_scope(_b, scratch->fn_params,
-                             D_INTERNAL_MODE_PARAMS, _k);
+        d_internal_set_scope(_b,
+                             scratch->fn_params,
+                             D_INTERNAL_MODE_PARAMS,
+                             _k);
 
-        if (d_internal_returns_void(_b, _k))
+        // a function returning void
+        if (d_internal_returns_void(_b,
+                                    _k))
         {
             item->flags |= D_SYNTAX_ITEM_FLAG_RETURNS_VOID;
         }
@@ -1096,14 +1271,15 @@ void d_internal_classify(
     {
         item->flags |= D_SYNTAX_ITEM_FLAG_MACRO_HEAD |
                        D_SYNTAX_ITEM_FLAG_UNNAMED;
+
         return;
     }
 
-    d_internal_declarator(_b, _k);
+    d_internal_declarator(_b,
+                          _k);
 
     return;
 }
-
 
 /**
  * @brief Tells a control item that one of its bodies has completed.
@@ -1114,54 +1290,60 @@ void d_internal_classify(
  * @return `true` if the item is now complete, `false` if it waits to see
  *         whether an `else`, `while` or `catch` follows.
  */
-static
-bool d_internal_body_done(
+static bool
+d_internal_body_done(
     struct dj_internal_build* _b,
     uint32_t                  _k,
     uint32_t                  _last
 )
 {
     struct dj_internal_scratch* const scratch   = &_b->scratch[_k];
-    const uint8_t                    statement = _b->out->items[_k].statement;
+    const uint8_t                     statement = _b->out->items[_k].statement;
 
-    if ((statement == D_SYNTAX_STMT_IF) && (!scratch->else_seen))
+    // an if's body done: an else may follow
+    if ( (statement == D_SYNTAX_STMT_IF) &&
+         (!scratch->else_seen) )
     {
         scratch->state       = D_INTERNAL_ST_ELSE;
         scratch->provisional = _last;
+
         return false;
     }
 
+    // a do's body done: its while follows
     if (statement == D_SYNTAX_STMT_DO)
     {
         scratch->state       = D_INTERNAL_ST_DO_WHILE;
         scratch->provisional = _last;
+
         return false;
     }
 
+    // a try's body done: a catch follows
     if (statement == D_SYNTAX_STMT_TRY)
     {
         scratch->state       = D_INTERNAL_ST_CATCH;
         scratch->provisional = _last;
+
         return false;
     }
 
     return true;
 }
 
-
 /**
  * @brief Completes an item and, when it was a braceless body, tells its owner,
  *        which may complete in turn.
- *
- * The climb is a loop, not a recursion.
  *
  * @param[in,out] _b     the recognition in progress.
  * @param[in,out] _s     the scope being walked.
  * @param[in]     _k     the item's index.
  * @param[in]     _last  the last token the body covers.
+ *
+ * The climb is a loop, not a recursion.
  */
-static
-void d_internal_complete(
+static void
+d_internal_complete(
     struct dj_internal_build* _b,
     struct dj_internal_scope* _s,
     uint32_t                  _k,
@@ -1170,12 +1352,15 @@ void d_internal_complete(
 {
     uint32_t k = _k;
 
+    // complete the item, then each owner whose body it ends
     for (;;)
     {
         struct dj_syntax_item* const item = &_b->out->items[k];
 
         item->last = _last;
-        d_internal_classify(_b, _s, k);
+        d_internal_classify(_b,
+                            _s,
+                            k);
 
         const uint32_t parent = item->parent;
 
@@ -1184,6 +1369,7 @@ void d_internal_complete(
         // a top-level item of the scope is, for now, its last
         if (parent == D_SYNTAX_NONE)
         {
+            // the scope's last item
             if (_s->opener != D_SYNTAX_NONE)
             {
                 _b->last_item[_s->opener] = k;
@@ -1193,23 +1379,22 @@ void d_internal_complete(
         }
 
         // the owner learns its body is done, and may be done itself
-        if (!d_internal_body_done(_b, parent, _last))
+        if (!d_internal_body_done(_b,
+                                  parent,
+                                  _last))
         {
             return;
         }
 
         k = parent;
     }
-}
 
+    return;
+}
 
 /**
  * @brief Reports whether a child opening an item is the braced body of the
  *        label just before it: `case X:` then `{`.
- *
- * Only that brace stands on the label's level. A block further down the
- * label's statements is one of them, and stands a level in, as they do (F24;
- * dawk's `d_internal_down_a_case` until 11-11).
  *
  * @param[in] _b     the recognition in progress.
  * @param[in] _s     the scope being walked.
@@ -1217,27 +1402,33 @@ void d_internal_complete(
  * @param[in] _kind  the child's token kind.
  * @return `true` if the child is a `{` whose item before it in the scope, a
  *         braceless body passed over, is a label; `false` otherwise.
+ *
+ * Only that brace stands on the label's level. A block further down the
+ * label's statements is one of them, and stands a level in, as they do (F24;
+ * dawk's `d_internal_down_a_case` until 11-11).
  */
-static
-bool d_internal_label_body(
+static bool
+d_internal_label_body(
     const struct dj_internal_build* _b,
     const struct dj_internal_scope* _s,
     uint32_t                        _k,
     int                             _kind
 )
 {
-    const struct dj_syntax_item* const items = _b->out->items;
-
+    // only a brace opens a label's body
     if (_kind != D_TOKEN_BRACE_OPEN)
     {
         return false;
     }
+
+    const struct dj_syntax_item* const items = _b->out->items;
 
     // a scope's items are made together, so the one before it is near
     for (uint32_t at = _k; at > 0u; )
     {
         const struct dj_syntax_item* const before = &items[--at];
 
+        // stop at the first item of another scope
         if (before->scope != _s->opener)
         {
             break;
@@ -1253,7 +1444,6 @@ bool d_internal_label_body(
     return false;
 }
 
-
 /**
  * @brief Gives a statement just opened in a block its grammar, by its leading
  *        keyword, or makes it a label: `case`, `default`, or `name:`.
@@ -1263,8 +1453,8 @@ bool d_internal_label_body(
  * @param[in]     _k   the new item's index.
  * @param[in]     _at  its first token's index.
  */
-static
-void d_internal_open_statement(
+static void
+d_internal_open_statement(
     struct dj_internal_build*       _b,
     const struct dj_internal_scope* _s,
     uint32_t                        _k,
@@ -1275,6 +1465,7 @@ void d_internal_open_statement(
     struct dj_internal_scratch* const scratch = &_b->scratch[_k];
     const int                         kind    = _b->tokens[_at].kind;
 
+    // each statement keyword
     switch (kind)
     {
         case D_TOKEN_KW_IF:
@@ -1329,9 +1520,12 @@ void d_internal_open_statement(
     // `name:` is a label for `goto`
     if (kind == D_TOKEN_IDENTIFIER)
     {
-        const uint32_t next = d_internal_next_child(_b, _at, _s->opener,
+        const uint32_t next = d_internal_next_child(_b,
+                                                    _at,
+                                                    _s->opener,
                                                     _s->end);
 
+        // an identifier followed by a colon is a label
         if ( (next < _s->end) &&
              (_b->tokens[next].kind == D_TOKEN_COLON) )
         {
@@ -1344,12 +1538,8 @@ void d_internal_open_statement(
     return;
 }
 
-
 /**
  * @brief Opens an item at a child.
- *
- * A braceless body sits one level inside its owner; an item under a `case`
- * label one level inside the label.
  *
  * @param[in,out] _b       the recognition in progress.
  * @param[in,out] _s       the scope being walked.
@@ -1357,9 +1547,12 @@ void d_internal_open_statement(
  * @param[in]     _parent  the item this one is a braceless body of, or
  *                         `D_SYNTAX_NONE`.
  * @return the new item's index, or `D_SYNTAX_NONE` if memory ran out.
+ *
+ * A braceless body sits one level inside its owner; an item under a `case`
+ * label one level inside the label.
  */
-static
-uint32_t d_internal_open(
+static uint32_t
+d_internal_open(
     struct dj_internal_build* _b,
     struct dj_internal_scope* _s,
     uint32_t                  _at,
@@ -1368,6 +1561,7 @@ uint32_t d_internal_open(
 {
     const uint32_t k = d_internal_new_item(_b);
 
+    // no item could be made
     if (k == D_SYNTAX_NONE)
     {
         return D_SYNTAX_NONE;
@@ -1375,9 +1569,10 @@ uint32_t d_internal_open(
 
     struct dj_syntax_item* const      item    = &_b->out->items[k];
     struct dj_internal_scratch* const scratch = &_b->scratch[k];
-    const int                        kind    = _b->tokens[_at].kind;
-    const bool                       label   =
-        ((kind == D_TOKEN_KW_CASE) || (kind == D_TOKEN_KW_DEFAULT));
+    const int                         kind    = _b->tokens[_at].kind;
+    const bool                        label   =
+        ( (kind == D_TOKEN_KW_CASE) ||
+          (kind == D_TOKEN_KW_DEFAULT) );
 
     item->first  = _at;
     item->last   = _at;
@@ -1386,8 +1581,13 @@ uint32_t d_internal_open(
 
     // under a label a statement is indented a level, but the label's own
     // body is not: `case X:` then `{` on the label's column, its contents in
-    const bool     own_body = d_internal_label_body(_b, _s, k, kind);
-    const bool     indented = ( (_s->under_label) && (!label) && (!own_body) );
+    const bool     own_body = d_internal_label_body(_b,
+                                                    _s,
+                                                    k,
+                                                    kind);
+    const bool     indented = ( (_s->under_label) &&
+                                (!label)          &&
+                                (!own_body) );
     const unsigned level    =
         (_parent != D_SYNTAX_NONE)
         ? (unsigned)_b->out->items[_parent].level + 1u
@@ -1401,15 +1601,18 @@ uint32_t d_internal_open(
                    ? (uint8_t)(_b->pp[_at] - _b->file_pp)
                    : 0u;
 
+    // a statement inside a braceless parent is braceless too
     if (_parent != D_SYNTAX_NONE)
     {
         item->flags |= D_SYNTAX_ITEM_FLAG_BRACELESS;
     }
-    else if (_s->under_label && (!label))
+    else if ( (_s->under_label) &&
+              (!label) )
     {
         item->flags |= D_SYNTAX_ITEM_FLAG_UNDER_LABEL;
     }
 
+    // the scope's mode decides the item's kind
     switch (_s->mode)
     {
         case D_INTERNAL_MODE_PARAMS: item->kind = D_SYNTAX_ITEM_PARAM;  break;
@@ -1426,17 +1629,18 @@ uint32_t d_internal_open(
     // a statement's leading keyword decides its grammar
     if (_s->mode == D_INTERNAL_MODE_BLOCK)
     {
-        d_internal_open_statement(_b, _s, k, _at);
+        d_internal_open_statement(_b,
+                                  _s,
+                                  k,
+                                  _at);
     }
 
     return k;
 }
 
-
 //==============================================================================
 // 5.  THE STATE MACHINE
 //==============================================================================
-
 
 /**
  * @brief Moves an item past a significant child: the child is its previous
@@ -1445,14 +1649,15 @@ uint32_t d_internal_open(
  * @param[in,out] _scratch  the item's scratch.
  * @param[in]     _at       the child's token index.
  */
-static
-void d_internal_step(
+static void
+d_internal_step(
     struct dj_internal_scratch* _scratch,
     uint32_t                    _at
 )
 {
     _scratch->prev = _at;
 
+    // count the children seen, saturating
     if (_scratch->seen < 0xFFFFu)
     {
         ++_scratch->seen;
@@ -1461,16 +1666,9 @@ void d_internal_step(
     return;
 }
 
-
 /**
  * @brief Records what a child tells a C++ head, and reports whether the child
  *        is among template arguments, which tell the rest of the head nothing.
- *
- * A template head is a list of template arguments after `template`. A `:`
- * after a class's tag and before its body begins its base list; a `:` after a
- * function's parameters begins its initializer list, where an initializer's
- * `(` or `{` and a `,` alternate until the body's brace. Only a declaration
- * or a parameter has a head: a statement's `<` compares.
  *
  * @param[in,out] _b   the recognition in progress.
  * @param[in]     _s   the scope being walked.
@@ -1478,17 +1676,21 @@ void d_internal_step(
  * @param[in]     _at  the child's token index.
  * @return `true` if the child is an angle bracket or a template argument,
  *         `false` otherwise.
+ *
+ * A template head is a list of template arguments after `template`. A `:`
+ * after a class's tag and before its body begins its base list; a `:` after a
+ * function's parameters begins its initializer list, where an initializer's
+ * `(` or `{` and a `,` alternate until the body's brace. Only a declaration
+ * or a parameter has a head: a statement's `<` compares.
  */
-static
-bool d_internal_note_head(
+static bool
+d_internal_note_head(
     struct dj_internal_build*       _b,
     const struct dj_internal_scope* _s,
     uint32_t                        _k,
     uint32_t                        _at
 )
 {
-    struct dj_internal_scratch* const scratch = &_b->scratch[_k];
-    const int  kind   = _b->tokens[_at].kind;
     const bool params = (_s->mode == D_INTERNAL_MODE_PARAMS);
 
     if ( (_s->mode != D_INTERNAL_MODE_FILE)    &&
@@ -1498,19 +1700,27 @@ bool d_internal_note_head(
         return false;
     }
 
+    struct dj_internal_scratch* const scratch = &_b->scratch[_k];
+    const int                         kind    = _b->tokens[_at].kind;
+
     // a list opens before the item's `=`, and anywhere in a parameter's
     // default; once open it is counted to its end
-    const bool may_open  = ( (params) ||
+    const bool may_open  = ( (params)                              ||
                              (scratch->assign_at == D_SYNTAX_NONE) ||
                              (scratch->angle > 0u) );
-    const int  prev_kind = ( (may_open) && (scratch->prev != D_SYNTAX_NONE) )
+    const int  prev_kind = ( (may_open) &&
+                             (scratch->prev != D_SYNTAX_NONE) )
                          ? _b->tokens[scratch->prev].kind
                          : D_TOKEN_END;
 
-    if (d_internal_angle_step(kind, prev_kind, &scratch->angle))
+    // template arguments are passed over
+    if (d_internal_angle_step(kind,
+                              prev_kind,
+                              &scratch->angle))
     {
         // the `>` that closes a `template` head, counted as it will be
-        if ( (scratch->angle == 0u) && (scratch->head_seen == 0u) &&
+        if ( (scratch->angle == 0u)     &&
+             (scratch->head_seen == 0u) &&
              (_b->tokens[_b->out->items[_k].first].kind ==
               D_TOKEN_KW_TEMPLATE) )
         {
@@ -1520,7 +1730,9 @@ bool d_internal_note_head(
         return true;
     }
 
-    if ( (kind == D_TOKEN_COLON) && (!params) &&
+    // a colon outside parameters and before any `=`
+    if ( (kind == D_TOKEN_COLON) &&
+         (!params)               &&
          (scratch->assign_at == D_SYNTAX_NONE) )
     {
         if ( (scratch->struct_at != D_SYNTAX_NONE) &&
@@ -1530,7 +1742,8 @@ bool d_internal_note_head(
             scratch->base_list = 1u;
         }
         else if ( (scratch->fn_params != D_SYNTAX_NONE) &&
-                  (!scratch->macro_head) && (scratch->ctor_init == 0u) )
+                  (!scratch->macro_head)                &&
+                  (scratch->ctor_init == 0u) )
         {
             scratch->ctor_init = 1u;
         }
@@ -1541,7 +1754,8 @@ bool d_internal_note_head(
     {
         scratch->ctor_init = 2u;
     }
-    else if ( (scratch->ctor_init == 2u) && (kind == D_TOKEN_COMMA) )
+    else if ( (scratch->ctor_init == 2u) &&
+              (kind == D_TOKEN_COMMA) )
     {
         scratch->ctor_init = 1u;
     }
@@ -1549,9 +1763,12 @@ bool d_internal_note_head(
     return false;
 }
 
-
 /**
  * @brief Passes over a macro's call that belongs to a template head.
+ *
+ * @param[in,out] _b   the recognition in progress.
+ * @param[in]     _k   the item's index.
+ * @param[in]     _at  the child's token index.
  *
  * A name and its parentheses right after a template head are taken at first
  * for the item's name and parameters. They are the head's, a macro that
@@ -1561,27 +1778,24 @@ bool d_internal_note_head(
  * The candidate is then dropped, so that the child is read as if the call
  * were not there. A name whose parentheses something else follows
  * directly, a templated constructor's `D_NOEXCEPT_IF(x)`, keeps them.
- *
- * @param[in,out] _b   the recognition in progress.
- * @param[in]     _k   the item's index.
- * @param[in]     _at  the child's token index.
  */
-static
-void d_internal_head_call(
+static void
+d_internal_head_call(
     struct dj_internal_build* _b,
     uint32_t                  _k,
     uint32_t                  _at
 )
 {
     struct dj_internal_scratch* const scratch = &_b->scratch[_k];
-    const int                        kind    = _b->tokens[_at].kind;
 
-    if ( (!scratch->head_call) ||
+    if ( (!scratch->head_call)                 ||
          (scratch->fn_params == D_SYNTAX_NONE) ||
          (scratch->prev == D_SYNTAX_NONE) )
     {
         return;
     }
+
+    const int kind = _b->tokens[_at].kind;
 
     const bool class_key =
         ( (d_internal_is_tag_keyword(kind)) &&
@@ -1594,7 +1808,8 @@ void d_internal_head_call(
           (scratch->assign_at == D_SYNTAX_NONE)                       &&
           (scratch->ctor_init == 0u) );
 
-    if ( (class_key) || (next_call) )
+    if ( (class_key) ||
+         (next_call) )
     {
         scratch->head_name  = scratch->fn_name;
         scratch->fn_params  = D_SYNTAX_NONE;
@@ -1606,6 +1821,57 @@ void d_internal_head_call(
     return;
 }
 
+/**
+ * @brief Notes a parenthesis that may be a function's parameter list.
+ *
+ * @param[in]     _b        the recognition in progress.
+ * @param[in]     _s        the scope being walked.
+ * @param[in,out] _scratch  the item's scratch; it gains the list and the
+ *                          function's name where the parenthesis is one.
+ * @param[in]     _at       the parenthesis's token index.
+ */
+static void
+d_internal_note_params(
+    const struct dj_internal_build* _b,
+    const struct dj_internal_scope* _s,
+    struct dj_internal_scratch*     _scratch,
+    uint32_t                        _at
+)
+{
+    const int prev_kind = _b->tokens[_scratch->prev].kind;
+
+    // after `operator`: its parameters, unless they are its name
+    if (_scratch->operator_at != D_SYNTAX_NONE)
+    {
+        // `operator()` spells its own name with an empty parenthesis
+        const bool call_name =
+            ( (_scratch->prev == _scratch->operator_at) &&
+              (_b->groups->match[_at] == (_at + 1u)) );
+
+        // the parenthesis after the name
+        if (!call_name)
+        {
+            _scratch->fn_params = _at;
+            _scratch->fn_name   = _scratch->operator_at;
+        }
+    }
+    else if (prev_kind == D_TOKEN_IDENTIFIER)
+    {
+        // a name with nothing before it heads a macro invocation, except
+        // in a class, where it heads a constructor
+        _scratch->fn_params  = _at;
+        _scratch->fn_name    = _scratch->prev;
+        _scratch->fn_seen    = (uint16_t)(_scratch->seen + 1u);
+        _scratch->head_call  =
+            ( (_scratch->head_seen != 0u) &&
+              (_scratch->seen == _scratch->head_seen + 1u) ) ? 1u : 0u;
+        _scratch->macro_head =
+            ( (_scratch->seen == 1u) &&
+              (_s->mode != D_INTERNAL_MODE_MEMBERS) ) ? 1u : 0u;
+    }
+
+    return;
+}
 
 /**
  * @brief Records what a significant child tells an item in its simple state.
@@ -1619,42 +1885,52 @@ void d_internal_head_call(
  * @param[in]     _k   the item's index.
  * @param[in]     _at  the child's token index.
  */
-static
-void d_internal_note(
+static void
+d_internal_note(
     struct dj_internal_build*       _b,
     const struct dj_internal_scope* _s,
     uint32_t                        _k,
     uint32_t                        _at
 )
 {
-    struct dj_internal_scratch* const scratch = &_b->scratch[_k];
-    const int                        kind    = _b->tokens[_at].kind;
-    const bool in_operator =
+    struct dj_internal_scratch* const scratch     = &_b->scratch[_k];
+    const int                         kind        = _b->tokens[_at].kind;
+    const bool                        in_operator =
         ( (scratch->operator_at != D_SYNTAX_NONE) &&
           (scratch->fn_params == D_SYNTAX_NONE) );
 
     // template arguments name, begin and end nothing
-    if (d_internal_note_head(_b, _s, _k, _at))
+    if (d_internal_note_head(_b,
+                             _s,
+                             _k,
+                             _at))
     {
-        d_internal_step(scratch, _at);
+        d_internal_step(scratch,
+                        _at);
+
         return;
     }
 
-    d_internal_head_call(_b, _k, _at);
+    d_internal_head_call(_b,
+                         _k,
+                         _at);
 
     // the `=` of `operator=` is the operator's name, not an initializer
-    if ( (kind == D_TOKEN_ASSIGN) && (!in_operator) &&
+    if ( (kind == D_TOKEN_ASSIGN) &&
+         (!in_operator)           &&
          (scratch->assign_at == D_SYNTAX_NONE) )
     {
         scratch->assign_at = _at;
     }
 
+    // a typedef
     if (kind == D_TOKEN_KW_TYPEDEF)
     {
         scratch->saw_typedef = 1u;
     }
 
-    if ( d_internal_is_tag_keyword(kind) &&
+    // the first tag before any parameter list
+    if ( (d_internal_is_tag_keyword(kind))     &&
          (scratch->struct_at == D_SYNTAX_NONE) &&
          (scratch->fn_params == D_SYNTAX_NONE) )
     {
@@ -1662,18 +1938,21 @@ void d_internal_note(
         scratch->enum_like = (kind == D_TOKEN_KW_ENUM) ? 1u : 0u;
     }
 
+    // a namespace is a linkage block
     if (kind == D_TOKEN_KW_NAMESPACE)
     {
         scratch->linkage = 1u;
     }
 
     // `extern "C"`: the string is the second child
-    if ( (kind == D_TOKEN_STRING) && (scratch->seen == 1u) &&
+    if ( (kind == D_TOKEN_STRING) &&
+         (scratch->seen == 1u)    &&
          (_b->tokens[_b->out->items[_k].first].kind == D_TOKEN_KW_EXTERN) )
     {
         scratch->linkage = 1u;
     }
 
+    // an operator's name begins here
     if (kind == D_TOKEN_KW_OPERATOR)
     {
         scratch->operator_at = _at;
@@ -1681,48 +1960,67 @@ void d_internal_note(
 
     // the first parenthesis after a name, before any `=` and outside a base
     // list, is a candidate parameter list
-    if ( (kind == D_TOKEN_PAREN_OPEN) &&
+    if ( (kind == D_TOKEN_PAREN_OPEN)          &&
          (scratch->fn_params == D_SYNTAX_NONE) &&
          (scratch->assign_at == D_SYNTAX_NONE) &&
-         (!scratch->base_list) &&
+         (!scratch->base_list)                 &&
          (scratch->prev != D_SYNTAX_NONE) )
     {
-        const int prev_kind = _b->tokens[scratch->prev].kind;
-
-        if (scratch->operator_at != D_SYNTAX_NONE)
-        {
-            // `operator()` spells its own name with an empty parenthesis
-            const bool call_name =
-                ( (scratch->prev == scratch->operator_at) &&
-                  (_b->groups->match[_at] == (_at + 1u)) );
-
-            if (!call_name)
-            {
-                scratch->fn_params = _at;
-                scratch->fn_name   = scratch->operator_at;
-            }
-        }
-        else if (prev_kind == D_TOKEN_IDENTIFIER)
-        {
-            // a name with nothing before it heads a macro invocation, except
-            // in a class, where it heads a constructor
-            scratch->fn_params  = _at;
-            scratch->fn_name    = scratch->prev;
-            scratch->fn_seen    = (uint16_t)(scratch->seen + 1u);
-            scratch->head_call  =
-                ( (scratch->head_seen != 0u) &&
-                  (scratch->seen == scratch->head_seen + 1u) ) ? 1u : 0u;
-            scratch->macro_head =
-                ( (scratch->seen == 1u) &&
-                  (_s->mode != D_INTERNAL_MODE_MEMBERS) ) ? 1u : 0u;
-        }
+        d_internal_note_params(_b,
+                               _s,
+                               scratch,
+                               _at);
     }
 
-    d_internal_step(scratch, _at);
+    d_internal_step(scratch,
+                    _at);
 
     return;
 }
 
+/**
+ * @brief Makes an item a function's definition, its brace the body.
+ *
+ * @param[in,out] _b   the recognition in progress.
+ * @param[in,out] _s   the scope being walked.
+ * @param[in]     _k   the item's index.
+ * @param[in]     _at  the body's brace.
+ */
+static void
+d_internal_fn_body(
+    struct dj_internal_build* _b,
+    struct dj_internal_scope* _s,
+    uint32_t                  _k,
+    uint32_t                  _at
+)
+{
+    struct dj_syntax_item* const            item    = &_b->out->items[_k];
+    const struct dj_internal_scratch* const scratch = &_b->scratch[_k];
+
+    item->kind = D_SYNTAX_ITEM_FN_DEF;
+    item->body = _at;
+    d_internal_set_scope(_b,
+                         _at,
+                         D_INTERNAL_MODE_BLOCK,
+                         _k);
+
+    // a function's parameters are a scope; a macro's arguments are not
+    if (!scratch->macro_head)
+    {
+        d_internal_set_scope(_b,
+                             scratch->fn_params,
+                             D_INTERNAL_MODE_PARAMS,
+                             _k);
+    }
+
+    d_internal_complete(_b,
+                        _s,
+                        _k,
+                        d_internal_extent(_b,
+                                          _at));
+
+    return;
+}
 
 /**
  * @brief Decides what a brace is to an item in its simple state.
@@ -1732,8 +2030,8 @@ void d_internal_note(
  * @param[in]     _k   the item's index.
  * @param[in]     _at  the child's token index.
  */
-static
-void d_internal_brace(
+static void
+d_internal_brace(
     struct dj_internal_build* _b,
     struct dj_internal_scope* _s,
     uint32_t                  _k,
@@ -1742,98 +2040,119 @@ void d_internal_brace(
 {
     struct dj_syntax_item* const      item    = &_b->out->items[_k];
     struct dj_internal_scratch* const scratch = &_b->scratch[_k];
-    const bool block = (_s->mode == D_INTERNAL_MODE_BLOCK);
+    const bool                        block   =
+        (_s->mode == D_INTERNAL_MODE_BLOCK);
 
     // an `extern "C"` block or a namespace, whose contents are at its level
-    if ((!block) && scratch->linkage)
+    if ( (!block) &&
+         (scratch->linkage) )
     {
         item->kind = D_SYNTAX_ITEM_BLOCK;
         item->body = _at;
-        d_internal_set_scope(_b, _at, D_INTERNAL_MODE_FILE, _k);
-        d_internal_complete(_b, _s, _k, d_internal_extent(_b, _at));
+        d_internal_set_scope(_b,
+                             _at,
+                             D_INTERNAL_MODE_FILE,
+                             _k);
+        d_internal_complete(_b,
+                            _s,
+                            _k,
+                            d_internal_extent(_b,
+                                              _at));
+
         return;
     }
 
-    // after `=`, an initializer, and the item runs on to its `;`
-    if (scratch->assign_at != D_SYNTAX_NONE)
+    // after `=`, an initializer, and the item runs on to its `;`; in an
+    // initializer list, an initializer's brace: `m_values{}`
+    if ( (scratch->assign_at != D_SYNTAX_NONE) ||
+         (scratch->ctor_init == 1u) )
     {
-        d_internal_note(_b, _s, _k, _at);
-        return;
-    }
+        d_internal_note(_b,
+                        _s,
+                        _k,
+                        _at);
 
-    // in an initializer list, an initializer's brace: `m_values{}`
-    if (scratch->ctor_init == 1u)
-    {
-        d_internal_note(_b, _s, _k, _at);
         return;
     }
 
     // after a parameter group, a function's body
-    if ((!block) && (scratch->fn_params != D_SYNTAX_NONE))
+    if ( (!block) &&
+         (scratch->fn_params != D_SYNTAX_NONE) )
     {
-        item->kind = D_SYNTAX_ITEM_FN_DEF;
-        item->body = _at;
-        d_internal_set_scope(_b, _at, D_INTERNAL_MODE_BLOCK, _k);
+        d_internal_fn_body(_b,
+                           _s,
+                           _k,
+                           _at);
 
-        if (!scratch->macro_head)
-        {
-            d_internal_set_scope(_b, scratch->fn_params,
-                                 D_INTERNAL_MODE_PARAMS, _k);
-        }
-
-        d_internal_complete(_b, _s, _k, d_internal_extent(_b, _at));
         return;
     }
 
     // after `struct` and its tag, a member list
-    if ( (scratch->struct_at != D_SYNTAX_NONE) && (!scratch->struct_body) &&
+    if ( (scratch->struct_at != D_SYNTAX_NONE) &&
+         (!scratch->struct_body)               &&
          (scratch->fn_params == D_SYNTAX_NONE) )
     {
         scratch->struct_body = 1u;
         item->body           = _at;
-        d_internal_set_scope(_b, _at,
+        d_internal_set_scope(_b,
+                             _at,
                              scratch->enum_like ? D_INTERNAL_MODE_ENUM
                                                 : D_INTERNAL_MODE_MEMBERS,
                              _k);
-        d_internal_note(_b, _s, _k, _at);
+        d_internal_note(_b,
+                        _s,
+                        _k,
+                        _at);
+
         return;
     }
 
     // `D_FOREACH(x) { }`: a macro invocation with a braced body
-    if ( block && scratch->macro_head &&
+    if ( (block)               &&
+         (scratch->macro_head) &&
          (scratch->prev == scratch->fn_params) )
     {
         item->statement = D_SYNTAX_STMT_MACRO;
         item->body      = _at;
-        d_internal_set_scope(_b, _at, D_INTERNAL_MODE_BLOCK, _k);
-        d_internal_complete(_b, _s, _k, d_internal_extent(_b, _at));
+        d_internal_set_scope(_b,
+                             _at,
+                             D_INTERNAL_MODE_BLOCK,
+                             _k);
+        d_internal_complete(_b,
+                            _s,
+                            _k,
+                            d_internal_extent(_b,
+                                              _at));
+
         return;
     }
 
     // a compound literal, or a brace this layer does not recognize
-    d_internal_note(_b, _s, _k, _at);
+    d_internal_note(_b,
+                    _s,
+                    _k,
+                    _at);
 
     return;
 }
 
-
 /**
- * @brief Recognizes a macro the caller named as opening or closing a
- *        namespace, as the first child of an item at file scope, and takes
- *        an argument group on its line as its own.
- *
- * Such a macro is its own item whatever follows it: `NS_DJINTERP` then a
- * function on the next line is two items, not a function whose head begins
- * with a macro.
+ * @brief Recognizes a macro the caller named as opening or closing a namespace,
+ *        as the first child of an item at file scope, and takes an argument
+ *        group on its line as its own.
  *
  * @param[in,out] _b   the recognition in progress.
  * @param[in,out] _s   the scope being walked.
  * @param[in]     _k   the item's index.
  * @param[in]     _at  the child's token index.
  * @return `true` if the child belongs to such a macro, `false` otherwise.
+ *
+ * Such a macro is its own item whatever follows it: `NS_DJINTERP` then a
+ * function on the next line is two items, not a function whose head begins
+ * with a macro.
  */
-static
-bool d_internal_scope_macro(
+static bool
+d_internal_scope_macro(
     struct dj_internal_build* _b,
     struct dj_internal_scope* _s,
     uint32_t                  _k,
@@ -1842,7 +2161,6 @@ bool d_internal_scope_macro(
 {
     struct dj_syntax_item* const      item    = &_b->out->items[_k];
     struct dj_internal_scratch* const scratch = &_b->scratch[_k];
-    const struct dj_token* const      token   = &_b->tokens[_at];
 
     // the argument group the macro waited for
     if (_at != item->first)
@@ -1853,20 +2171,28 @@ bool d_internal_scope_macro(
         }
 
         item->params = _at;
-        d_internal_complete(_b, _s, _k, d_internal_extent(_b, _at));
+        d_internal_complete(_b,
+                            _s,
+                            _k,
+                            d_internal_extent(_b,
+                                              _at));
 
         return true;
     }
 
+    const struct dj_token* const token = &_b->tokens[_at];
+
     const char* const spelling = _b->text + token->span.offset;
     const bool        opens    =
         ( (_b->options->scope_open) &&
-          (d_internal_spelled(spelling, token->span.length,
+          (d_internal_spelled(spelling,
+                              token->span.length,
                               _b->options->scope_open)) );
 
     if ( (!opens) &&
          ( (!_b->options->scope_close) ||
-           (!d_internal_spelled(spelling, token->span.length,
+           (!d_internal_spelled(spelling,
+                                token->span.length,
                                 _b->options->scope_close)) ) )
     {
         return false;
@@ -1876,15 +2202,22 @@ bool d_internal_scope_macro(
     item->statement = (opens) ? D_SYNTAX_STMT_OPEN : D_SYNTAX_STMT_CLOSE;
     item->flags    |= D_SYNTAX_ITEM_FLAG_MACRO_HEAD;
 
-    uint32_t next = d_internal_next_child(_b, _at, _s->opener, _s->end);
+    uint32_t next = d_internal_next_child(_b,
+                                          _at,
+                                          _s->opener,
+                                          _s->end);
 
-    while ( (next < _s->end) && (d_internal_is_trivia(&_b->tokens[next])) )
+    while ( (next < _s->end) &&
+            (d_internal_is_trivia(&_b->tokens[next])) )
     {
-        next = d_internal_next_child(_b, next, _s->opener, _s->end);
+        next = d_internal_next_child(_b,
+                                     next,
+                                     _s->opener,
+                                     _s->end);
     }
 
     // `D_NAMESPACE(name)`: its arguments are on its line
-    if ( (next < _s->end) &&
+    if ( (next < _s->end)                              &&
          (_b->tokens[next].kind == D_TOKEN_PAREN_OPEN) &&
          ((_b->tokens[next].flags & D_TOKEN_FLAG_LINE_START) == 0u) )
     {
@@ -1894,11 +2227,13 @@ bool d_internal_scope_macro(
         return true;
     }
 
-    d_internal_complete(_b, _s, _k, _at);
+    d_internal_complete(_b,
+                        _s,
+                        _k,
+                        _at);
 
     return true;
 }
-
 
 /**
  * @brief Offers a child to an item in its simple state.
@@ -1908,8 +2243,8 @@ bool d_internal_scope_macro(
  * @param[in]     _k   the item's index.
  * @param[in]     _at  the child's token index.
  */
-static
-void d_internal_simple(
+static void
+d_internal_simple(
     struct dj_internal_build* _b,
     struct dj_internal_scope* _s,
     uint32_t                  _k,
@@ -1919,17 +2254,27 @@ void d_internal_simple(
     const int kind = _b->tokens[_at].kind;
 
     // a namespace macro the caller named
-    if ( (_s->mode == D_INTERNAL_MODE_FILE) && (_b->options) &&
-         ( (kind == D_TOKEN_IDENTIFIER) || (_b->scratch[_k].scope_macro) ) &&
-         (d_internal_scope_macro(_b, _s, _k, _at)) )
+    if ( (_s->mode == D_INTERNAL_MODE_FILE) &&
+         (_b->options)                      &&
+         ( (kind == D_TOKEN_IDENTIFIER) ||
+           (_b->scratch[_k].scope_macro) )  &&
+         (d_internal_scope_macro(_b,
+                                 _s,
+                                 _k,
+                                 _at)) )
     {
         return;
     }
 
     // among template arguments nothing ends at a `,` or begins at a `{`
-    if ( (_b->scratch[_k].angle > 0u) && (kind != D_TOKEN_SEMICOLON) )
+    if ( (_b->scratch[_k].angle > 0u) &&
+         (kind != D_TOKEN_SEMICOLON) )
     {
-        d_internal_note(_b, _s, _k, _at);
+        d_internal_note(_b,
+                        _s,
+                        _k,
+                        _at);
+
         return;
     }
 
@@ -1937,77 +2282,110 @@ void d_internal_simple(
     if ( (_s->mode == D_INTERNAL_MODE_PARAMS) ||
          (_s->mode == D_INTERNAL_MODE_ENUM) )
     {
+        // a comma ends one declarator and begins the next
         if (kind == D_TOKEN_COMMA)
         {
-            d_internal_complete(_b, _s, _k, _at);
+            d_internal_complete(_b,
+                                _s,
+                                _k,
+                                _at);
+
             return;
         }
 
-        d_internal_note(_b, _s, _k, _at);
+        d_internal_note(_b,
+                        _s,
+                        _k,
+                        _at);
+
         return;
     }
 
+    // a semicolon ends the item
     if (kind == D_TOKEN_SEMICOLON)
     {
-        d_internal_complete(_b, _s, _k, _at);
+        d_internal_complete(_b,
+                            _s,
+                            _k,
+                            _at);
+
         return;
     }
 
+    // a brace: the item's body, or a group within it
     if (kind == D_TOKEN_BRACE_OPEN)
     {
-        d_internal_brace(_b, _s, _k, _at);
+        d_internal_brace(_b,
+                         _s,
+                         _k,
+                         _at);
+
         return;
     }
 
     // `public:` in a class
-    if ( (kind == D_TOKEN_COLON) && (_s->mode == D_INTERNAL_MODE_MEMBERS) &&
+    if ( (kind == D_TOKEN_COLON)               &&
+         (_s->mode == D_INTERNAL_MODE_MEMBERS) &&
          (_b->scratch[_k].seen == 1u) )
     {
         const int first = _b->tokens[_b->out->items[_k].first].kind;
 
-        if ( (first == D_TOKEN_KW_PUBLIC)  || (first == D_TOKEN_KW_PRIVATE) ||
+        if ( (first == D_TOKEN_KW_PUBLIC)  ||
+             (first == D_TOKEN_KW_PRIVATE) ||
              (first == D_TOKEN_KW_PROTECTED) )
         {
             _b->out->items[_k].kind      = D_SYNTAX_ITEM_LABEL;
             _b->out->items[_k].statement = D_SYNTAX_STMT_ACCESS;
-            d_internal_complete(_b, _s, _k, _at);
+            d_internal_complete(_b,
+                                _s,
+                                _k,
+                                _at);
+
             return;
         }
     }
 
-    d_internal_note(_b, _s, _k, _at);
+    d_internal_note(_b,
+                    _s,
+                    _k,
+                    _at);
 
     return;
 }
 
-
 /**
  * @brief Opens a new item at a child, with nothing open in the scope.
- *
- * In a block, `{ }` and `;` are whole statements and complete at once; a
- * leading keyword is consumed by the state it chose.
  *
  * @param[in,out] _b     the recognition in progress.
  * @param[in,out] _s     the scope being walked.
  * @param[in]     _at    the child's token index.
  * @param[in]     _kind  the child's token kind.
  * @return TAKEN, or FAILED if memory ran out.
+ *
+ * In a block, `{ }` and `;` are whole statements and complete at once; a
+ * leading keyword is consumed by the state it chose.
  */
-static
-enum dj_internal_step d_internal_feed_new(
+static enum dj_internal_step
+d_internal_feed_new(
     struct dj_internal_build* _b,
     struct dj_internal_scope* _s,
     uint32_t                  _at,
     int                       _kind
 )
 {
-    if ((_kind == D_TOKEN_KW_CASE) || (_kind == D_TOKEN_KW_DEFAULT))
+    // `case` and `default` are labels, not a label's statement
+    if ( (_kind == D_TOKEN_KW_CASE) ||
+         (_kind == D_TOKEN_KW_DEFAULT) )
     {
         _s->under_label = false;
     }
 
-    const uint32_t k = d_internal_open(_b, _s, _at, D_SYNTAX_NONE);
+    const uint32_t k = d_internal_open(_b,
+                                       _s,
+                                       _at,
+                                       D_SYNTAX_NONE);
 
+    // no item could be made
     if (k == D_SYNTAX_NONE)
     {
         return D_INTERNAL_STEP_FAILED;
@@ -2015,6 +2393,7 @@ enum dj_internal_step d_internal_feed_new(
 
     _s->cur = k;
 
+    // a block's items are statements
     if (_s->mode == D_INTERNAL_MODE_BLOCK)
     {
         // `{ }` and `;` are whole statements
@@ -2022,16 +2401,28 @@ enum dj_internal_step d_internal_feed_new(
         {
             _b->out->items[k].statement = D_SYNTAX_STMT_COMPOUND;
             _b->out->items[k].body      = _at;
-            d_internal_set_scope(_b, _at, D_INTERNAL_MODE_BLOCK, k);
-            d_internal_complete(_b, _s, k,
-                                d_internal_extent(_b, _at));
+            d_internal_set_scope(_b,
+                                 _at,
+                                 D_INTERNAL_MODE_BLOCK,
+                                 k);
+            d_internal_complete(_b,
+                                _s,
+                                k,
+                                d_internal_extent(_b,
+                                                  _at));
+
             return D_INTERNAL_STEP_TAKEN;
         }
 
+        // a lone `;` is an empty statement
         if (_kind == D_TOKEN_SEMICOLON)
         {
             _b->out->items[k].statement = D_SYNTAX_STMT_EMPTY;
-            d_internal_complete(_b, _s, k, _at);
+            d_internal_complete(_b,
+                                _s,
+                                k,
+                                _at);
+
             return D_INTERNAL_STEP_TAKEN;
         }
     }
@@ -2041,14 +2432,17 @@ enum dj_internal_step d_internal_feed_new(
     {
         _b->scratch[k].prev = _at;
         _b->scratch[k].seen = 1u;
+
         return D_INTERNAL_STEP_TAKEN;
     }
 
-    d_internal_simple(_b, _s, k, _at);
+    d_internal_simple(_b,
+                      _s,
+                      k,
+                      _at);
 
     return D_INTERNAL_STEP_TAKEN;
 }
-
 
 /**
  * @brief Offers a child to an item awaiting its body: a braced body becomes
@@ -2061,8 +2455,8 @@ enum dj_internal_step d_internal_feed_new(
  * @param[in]     _kind  the child's token kind.
  * @return TAKEN, or FAILED if memory ran out.
  */
-static
-enum dj_internal_step d_internal_feed_body(
+static enum dj_internal_step
+d_internal_feed_body(
     struct dj_internal_build* _b,
     struct dj_internal_scope* _s,
     uint32_t                  _k,
@@ -2070,26 +2464,43 @@ enum dj_internal_step d_internal_feed_body(
     int                       _kind
 )
 {
+    // a brace opens the body
     if (_kind == D_TOKEN_BRACE_OPEN)
     {
+        // the first brace is the body
         if (_b->out->items[_k].body == D_SYNTAX_NONE)
         {
             _b->out->items[_k].body = _at;
         }
 
-        d_internal_set_scope(_b, _at, D_INTERNAL_MODE_BLOCK, _k);
+        d_internal_set_scope(_b,
+                             _at,
+                             D_INTERNAL_MODE_BLOCK,
+                             _k);
 
-        if (d_internal_body_done(_b, _k, d_internal_extent(_b, _at)))
+        // the body may end the item, and so its owners
+        if (d_internal_body_done(_b,
+                                 _k,
+                                 d_internal_extent(_b,
+                                                   _at)))
         {
-            d_internal_complete(_b, _s, _k, d_internal_extent(_b, _at));
+            d_internal_complete(_b,
+                                _s,
+                                _k,
+                                d_internal_extent(_b,
+                                                  _at));
         }
 
         return D_INTERNAL_STEP_TAKEN;
     }
 
     // an unbraced body is an item of its own, one level in
-    const uint32_t inner = d_internal_open(_b, _s, _at, _k);
+    const uint32_t inner = d_internal_open(_b,
+                                           _s,
+                                           _at,
+                                           _k);
 
+    // no item could be made
     if (inner == D_SYNTAX_NONE)
     {
         return D_INTERNAL_STEP_FAILED;
@@ -2097,10 +2508,15 @@ enum dj_internal_step d_internal_feed_body(
 
     _s->cur = inner;
 
+    // a lone `;` is an empty statement
     if (_kind == D_TOKEN_SEMICOLON)
     {
         _b->out->items[inner].statement = D_SYNTAX_STMT_EMPTY;
-        d_internal_complete(_b, _s, inner, _at);
+        d_internal_complete(_b,
+                            _s,
+                            inner,
+                            _at);
+
         return D_INTERNAL_STEP_TAKEN;
     }
 
@@ -2108,22 +2524,79 @@ enum dj_internal_step d_internal_feed_body(
     {
         _b->scratch[inner].prev = _at;
         _b->scratch[inner].seen = 1u;
+
         return D_INTERNAL_STEP_TAKEN;
     }
 
-    d_internal_simple(_b, _s, inner, _at);
+    d_internal_simple(_b,
+                      _s,
+                      inner,
+                      _at);
 
     return D_INTERNAL_STEP_TAKEN;
 }
 
+/**
+ * @brief Offers a child to an item waiting on a `catch`: the keyword, its
+ *        parenthesis, then its body.
+ *
+ * @param[in,out] _b     the recognition in progress.
+ * @param[in]     _k     the item's index.
+ * @param[in]     _at    the child's token index.
+ * @param[in]     _kind  the child's token kind.
+ * @retval true   when the child continues the handler.
+ * @retval false  when it does not.
+ */
+static bool
+d_internal_feed_catch(
+    struct dj_internal_build* _b,
+    uint32_t                  _k,
+    uint32_t                  _at,
+    int                       _kind
+)
+{
+    struct dj_internal_scratch* const scratch = &_b->scratch[_k];
+
+    // `catch` opens another handler
+    if ( (scratch->state == D_INTERNAL_ST_CATCH) &&
+         (_kind == D_TOKEN_KW_CATCH) )
+    {
+        scratch->state = D_INTERNAL_ST_CATCH_COND;
+
+        return true;
+    }
+
+    // its parenthesis
+    if ( (scratch->state == D_INTERNAL_ST_CATCH_COND) &&
+         (_kind == D_TOKEN_PAREN_OPEN) )
+    {
+        scratch->state = D_INTERNAL_ST_CATCH_BODY;
+
+        return true;
+    }
+
+    // its body, after which another handler may follow
+    if ( (scratch->state == D_INTERNAL_ST_CATCH_BODY) &&
+         (_kind == D_TOKEN_BRACE_OPEN) )
+    {
+        d_internal_set_scope(_b,
+                             _at,
+                             D_INTERNAL_MODE_BLOCK,
+                             _k);
+        scratch->state       = D_INTERNAL_ST_CATCH;
+        scratch->provisional = d_internal_extent(_b,
+                                                 _at);
+
+        return true;
+    }
+
+    return false;
+}
 
 /**
- * @brief Offers a child to an item whose body is complete and which waits
- *        to learn whether it continues: an `else`, a `do`'s `while (...);`,
- *        or a `catch`.
- *
- * A child that does not continue the item completes it at its provisional
- * end, and is offered on to what is open after it.
+ * @brief Offers a child to an item whose body is complete and which waits to
+ *        learn whether it continues: an `else`, a `do`'s `while (...);`, or a
+ *        `catch`.
  *
  * @param[in,out] _b     the recognition in progress.
  * @param[in,out] _s     the scope being walked.
@@ -2132,9 +2605,12 @@ enum dj_internal_step d_internal_feed_body(
  * @param[in]     _kind  the child's token kind.
  * @return TAKEN, or AGAIN if the item completed without the child or turned
  *         to its body.
+ *
+ * A child that does not continue the item completes it at its provisional
+ * end, and is offered on to what is open after it.
  */
-static
-enum dj_internal_step d_internal_feed_waiting(
+static enum dj_internal_step
+d_internal_feed_waiting(
     struct dj_internal_build* _b,
     struct dj_internal_scope* _s,
     uint32_t                  _k,
@@ -2144,12 +2620,15 @@ enum dj_internal_step d_internal_feed_waiting(
 {
     struct dj_internal_scratch* const scratch = &_b->scratch[_k];
 
+    // each waiting state wants its own token
     switch (scratch->state)
     {
         case D_INTERNAL_ST_ELSE:
+            // an else continues the if
             if (_kind == D_TOKEN_KW_ELSE)
             {
                 scratch->state = D_INTERNAL_ST_ELSE_TAIL;
+
                 return D_INTERNAL_STEP_TAKEN;
             }
 
@@ -2161,96 +2640,171 @@ enum dj_internal_step d_internal_feed_waiting(
             {
                 scratch->state     = D_INTERNAL_ST_COND;
                 scratch->else_seen = 0u;
+
                 return D_INTERNAL_STEP_TAKEN;
             }
 
             scratch->state     = D_INTERNAL_ST_BODY;
             scratch->else_seen = 1u;
+
             return D_INTERNAL_STEP_AGAIN;
 
         case D_INTERNAL_ST_DO_WHILE:
+            // the do's while
             if (_kind == D_TOKEN_KW_WHILE)
             {
                 scratch->state = D_INTERNAL_ST_DO_COND;
+
                 return D_INTERNAL_STEP_TAKEN;
             }
 
             break;
 
         case D_INTERNAL_ST_DO_COND:
+            // the while's condition
             if (_kind == D_TOKEN_PAREN_OPEN)
             {
                 scratch->state       = D_INTERNAL_ST_DO_SEMI;
-                scratch->provisional = d_internal_extent(_b, _at);
+                scratch->provisional = d_internal_extent(_b,
+                                                         _at);
+
                 return D_INTERNAL_STEP_TAKEN;
             }
 
             break;
 
         case D_INTERNAL_ST_DO_SEMI:
+            // the do's closing semicolon
             if (_kind == D_TOKEN_SEMICOLON)
             {
-                d_internal_complete(_b, _s, _k, _at);
+                d_internal_complete(_b,
+                                    _s,
+                                    _k,
+                                    _at);
+
                 return D_INTERNAL_STEP_TAKEN;
             }
 
             break;
 
         case D_INTERNAL_ST_CATCH:
-            if (_kind == D_TOKEN_KW_CATCH)
-            {
-                scratch->state = D_INTERNAL_ST_CATCH_COND;
-                return D_INTERNAL_STEP_TAKEN;
-            }
-
-            break;
-
         case D_INTERNAL_ST_CATCH_COND:
-            if (_kind == D_TOKEN_PAREN_OPEN)
-            {
-                scratch->state = D_INTERNAL_ST_CATCH_BODY;
-                return D_INTERNAL_STEP_TAKEN;
-            }
-
-            break;
-
         case D_INTERNAL_ST_CATCH_BODY:
-            if (_kind == D_TOKEN_BRACE_OPEN)
+            // a handler, part by part
+            if (d_internal_feed_catch(_b,
+                                      _k,
+                                      _at,
+                                      _kind))
             {
-                d_internal_set_scope(_b, _at, D_INTERNAL_MODE_BLOCK, _k);
-                scratch->state       = D_INTERNAL_ST_CATCH;
-                scratch->provisional = d_internal_extent(_b, _at);
                 return D_INTERNAL_STEP_TAKEN;
             }
 
             break;
 
         default:
-            d_internal_simple(_b, _s, _k, _at);
+            d_internal_simple(_b,
+                              _s,
+                              _k,
+                              _at);
+
             return D_INTERNAL_STEP_TAKEN;
     }
 
     // the child does not continue the item: it ended with its last body
-    d_internal_complete(_b, _s, _k, scratch->provisional);
+    d_internal_complete(_b,
+                        _s,
+                        _k,
+                        scratch->provisional);
 
     return D_INTERNAL_STEP_AGAIN;
 }
 
+/**
+ * @brief Whether a `MACRO(args)` alone on its line, followed by neither a
+ *        body nor a `;`, was a whole item, which the child must not join.
+ *
+ * @param[in] _b   the recognition in progress.
+ * @param[in] _s   the scope being walked.
+ * @param[in] _k   the item's index.
+ * @param[in] _at  the child's token index.
+ * @retval true   when the item ended with its line.
+ * @retval false  when the child may join it.
+ */
+static bool
+d_internal_macro_line_ended(
+    const struct dj_internal_build* _b,
+    const struct dj_internal_scope* _s,
+    uint32_t                        _k,
+    uint32_t                        _at
+)
+{
+    const struct dj_internal_scratch* const scratch = &_b->scratch[_k];
+    const int                               kind    = _b->tokens[_at].kind;
+
+    return ( (scratch->macro_head)                                     &&
+             (scratch->prev == scratch->fn_params)                     &&
+             ((_b->tokens[_at].flags & D_TOKEN_FLAG_LINE_START) != 0u) &&
+             (kind != D_TOKEN_BRACE_OPEN)                              &&
+             (kind != D_TOKEN_SEMICOLON)                               &&
+             (kind != D_TOKEN_ASSIGN)                                  &&
+             (_s->mode != D_INTERNAL_MODE_PARAMS)                      &&
+             (_s->mode != D_INTERNAL_MODE_ENUM) );
+}
+
+/**
+ * @brief Offers a child to a label, which its `:` completes.
+ *
+ * @param[in,out] _b   the recognition in progress.
+ * @param[in,out] _s   the scope being walked; under a case's label after a
+ *                     case's or a default's `:`.
+ * @param[in]     _k   the item's index.
+ * @param[in]     _at  the child's token index.
+ */
+static void
+d_internal_feed_label(
+    struct dj_internal_build* _b,
+    struct dj_internal_scope* _s,
+    uint32_t                  _k,
+    uint32_t                  _at
+)
+{
+    // anything before the `:` is the label's
+    if (_b->tokens[_at].kind != D_TOKEN_COLON)
+    {
+        return;
+    }
+
+    const uint8_t statement = _b->out->items[_k].statement;
+
+    d_internal_complete(_b,
+                        _s,
+                        _k,
+                        _at);
+
+    // what follows a case's label is under it
+    if ( (statement == D_SYNTAX_STMT_CASE) ||
+         (statement == D_SYNTAX_STMT_DEFAULT) )
+    {
+        _s->under_label = true;
+    }
+
+    return;
+}
 
 /**
  * @brief Offers one child to the scope's innermost open item.
- *
- * An item that learns from the child that it has already ended completes, and
- * the child is offered again to whatever is open after it, which is why this is
- * a loop.
  *
  * @param[in,out] _b   the recognition in progress.
  * @param[in,out] _s   the scope being walked.
  * @param[in]     _at  the child's token index.
  * @return `true` on success, `false` if memory ran out.
+ *
+ * An item that learns from the child that it has already ended completes, and
+ * the child is offered again to whatever is open after it, which is why this is
+ * a loop.
  */
-static
-bool d_internal_feed(
+static bool
+d_internal_feed(
     struct dj_internal_build* _b,
     struct dj_internal_scope* _s,
     uint32_t                  _at
@@ -2258,18 +2812,22 @@ bool d_internal_feed(
 {
     const int kind = _b->tokens[_at].kind;
 
+    // feed the token to the innermost open item until a step takes it
     for (;;)
     {
-        enum dj_internal_step step;
+        enum dj_internal_step step = D_INTERNAL_STEP_FAILED;
 
         // a new top-level item
         if (_s->cur == D_SYNTAX_NONE)
         {
-            return ( d_internal_feed_new(_b, _s, _at, kind) !=
+            return ( d_internal_feed_new(_b,
+                                         _s,
+                                         _at,
+                                         kind) !=
                      D_INTERNAL_STEP_FAILED );
         }
 
-        const uint32_t                   k       = _s->cur;
+        const uint32_t                    k       = _s->cur;
         struct dj_internal_scratch* const scratch = &_b->scratch[k];
 
         switch (scratch->state)
@@ -2278,39 +2836,31 @@ bool d_internal_feed(
                 // `MACRO(args)` alone on its line, followed by neither a body
                 // nor a `;`, was a whole item: end it before the next line's
                 // first token joins it
-                if ( scratch->macro_head                                   &&
-                     (scratch->prev == scratch->fn_params)                 &&
-                     ((_b->tokens[_at].flags & D_TOKEN_FLAG_LINE_START)
-                      != 0u)                                               &&
-                     (kind != D_TOKEN_BRACE_OPEN)                          &&
-                     (kind != D_TOKEN_SEMICOLON)                           &&
-                     (kind != D_TOKEN_ASSIGN)                              &&
-                     (_s->mode != D_INTERNAL_MODE_PARAMS)                  &&
-                     (_s->mode != D_INTERNAL_MODE_ENUM) )
+                if (d_internal_macro_line_ended(_b,
+                                                _s,
+                                                k,
+                                                _at))
                 {
                     d_internal_complete(_b,
                                         _s,
                                         k,
-                                        d_internal_extent(_b, scratch->prev));
+                                        d_internal_extent(_b,
+                                                          scratch->prev));
                     continue;
                 }
 
-                d_internal_simple(_b, _s, k, _at);
+                d_internal_simple(_b,
+                                  _s,
+                                  k,
+                                  _at);
+
                 return true;
 
             case D_INTERNAL_ST_LABEL:
-                if (kind == D_TOKEN_COLON)
-                {
-                    const uint8_t statement = _b->out->items[k].statement;
-
-                    d_internal_complete(_b, _s, k, _at);
-
-                    if ( (statement == D_SYNTAX_STMT_CASE) ||
-                         (statement == D_SYNTAX_STMT_DEFAULT) )
-                    {
-                        _s->under_label = true;
-                    }
-                }
+                d_internal_feed_label(_b,
+                                      _s,
+                                      k,
+                                      _at);
 
                 return true;
 
@@ -2319,6 +2869,7 @@ bool d_internal_feed(
                 {
                     scratch->state = D_INTERNAL_ST_BODY;
                     scratch->prev  = _at;
+
                     return true;
                 }
 
@@ -2334,11 +2885,19 @@ bool d_internal_feed(
                 continue;
 
             case D_INTERNAL_ST_BODY:
-                step = d_internal_feed_body(_b, _s, k, _at, kind);
+                step = d_internal_feed_body(_b,
+                                            _s,
+                                            k,
+                                            _at,
+                                            kind);
                 break;
 
             default:
-                step = d_internal_feed_waiting(_b, _s, k, _at, kind);
+                step = d_internal_feed_waiting(_b,
+                                               _s,
+                                               k,
+                                               _at,
+                                               kind);
                 break;
         }
 
@@ -2350,7 +2909,6 @@ bool d_internal_feed(
     }
 }
 
-
 /**
  * @brief Ends whatever is still open when a scope ends: an item waiting to
  *        learn whether it continues ends with its last body; any other ends
@@ -2361,18 +2919,19 @@ bool d_internal_feed(
  * @param[in,out] _s     the scope that ended.
  * @param[in]     _mode  the scope's mode.
  */
-static
-void d_internal_close_scope(
+static void
+d_internal_close_scope(
     struct dj_internal_build* _b,
     struct dj_internal_scope* _s,
     uint8_t                   _mode
 )
 {
+    // close every item still open, innermost first
     while (_s->cur != D_SYNTAX_NONE)
     {
-        const uint32_t                   k       = _s->cur;
+        const uint32_t                    k       = _s->cur;
         struct dj_internal_scratch* const scratch = &_b->scratch[k];
-        const bool waiting =
+        const bool                        waiting =
             ( (scratch->state == D_INTERNAL_ST_ELSE)     ||
               (scratch->state == D_INTERNAL_ST_DO_WHILE) ||
               (scratch->state == D_INTERNAL_ST_DO_COND)  ||
@@ -2380,14 +2939,16 @@ void d_internal_close_scope(
               (scratch->state == D_INTERNAL_ST_CATCH) );
 
         // a last parameter or enumerator needs no separator
-        if ( (!waiting) &&
+        if ( (!waiting)                        &&
              (_mode != D_INTERNAL_MODE_PARAMS) &&
              (_mode != D_INTERNAL_MODE_ENUM) )
         {
             _b->out->items[k].flags |= D_SYNTAX_ITEM_FLAG_UNTERMINATED;
         }
 
-        d_internal_complete(_b, _s, k,
+        d_internal_complete(_b,
+                            _s,
+                            k,
                             waiting ? scratch->provisional
                                     : _s->prev_extent);
     }
@@ -2395,22 +2956,22 @@ void d_internal_close_scope(
     return;
 }
 
-
 /**
- * @brief Records how a parameter list is laid out. A list whose first
- *        parameter shares the `(` line is laid out by alignment: each
- *        parameter is marked aligned, and one that begins a line off the
- *        first's column misaligned. A declaration's list whose first
- *        parameter begins a line has left the guide's declaration layout,
- *        and each of its parameters is marked detached.
+ * @brief Records how a parameter list is laid out.
+ *
+ * @note A list whose first parameter shares the `(` line is laid out by
+ *       alignment: each parameter is marked aligned, and one that begins a line
+ *       off the first's column misaligned. A declaration's list whose first
+ *       parameter begins a line has left the guide's declaration layout, and
+ *       each of its parameters is marked detached.
  *
  * @param[in,out] _b           the recognition in progress.
  * @param[in]     _owner       the item the list belongs to, or
  *                             `D_SYNTAX_NONE`.
  * @param[in]     _first_item  the list's first parameter's index.
  */
-static
-void d_internal_param_layout(
+static void
+d_internal_param_layout(
     struct dj_internal_build* _b,
     uint32_t                  _owner,
     uint32_t                  _first_item
@@ -2428,7 +2989,7 @@ void d_internal_param_layout(
     // a declaration whose first parameter begins a line has left the
     // guide's declaration layout; a definition's parameters do so by rule
     if ( ((lead->flags & D_TOKEN_FLAG_LINE_START) != 0u) &&
-         (_owner != D_SYNTAX_NONE)                        &&
+         (_owner != D_SYNTAX_NONE)                       &&
          (_b->out->items[_owner].kind == D_SYNTAX_ITEM_FN_DECL) )
     {
         for (uint32_t k = _first_item;
@@ -2439,17 +3000,19 @@ void d_internal_param_layout(
         }
     }
 
+    // a first parameter on the `(` line: the rest align with it
     if ((lead->flags & D_TOKEN_FLAG_LINE_START) == 0u)
     {
         for (uint32_t k = _first_item;
              k < (uint32_t)_b->out->count;
              ++k)
         {
-            struct dj_syntax_item* const  param = &_b->out->items[k];
-            const struct dj_token* const  start = &_b->tokens[param->first];
+            struct dj_syntax_item* const param = &_b->out->items[k];
+            const struct dj_token* const start = &_b->tokens[param->first];
 
             param->flags |= D_SYNTAX_ITEM_FLAG_ALIGNED;
 
+            // a later parameter starting its own line in another column
             if ( ((start->flags & D_TOKEN_FLAG_LINE_START) != 0u) &&
                  (start->span.column != lead->span.column) )
             {
@@ -2461,31 +3024,30 @@ void d_internal_param_layout(
     return;
 }
 
-
 /**
  * @brief Walks one scope's children, dividing them into items, then records
  *        each new item as the innermost owner of its tokens.
- *
- * The recording runs in creation order, so an item created inside another - a
- * braceless body - claims its tokens after its owner has claimed them all.
  *
  * @param[in,out] _b       the recognition in progress.
  * @param[in]     _opener  the group's opening token index.
  * @param[in]     _mode    the scope's mode.
  * @return `true` on success, `false` if memory ran out.
+ *
+ * The recording runs in creation order, so an item created inside another - a
+ * braceless body - claims its tokens after its owner has claimed them all.
  */
-static
-bool d_internal_walk(
+static bool
+d_internal_walk(
     struct dj_internal_build* _b,
     uint32_t                  _opener,
     uint8_t                   _mode
 )
 {
-    struct dj_internal_scope scope;
-    const uint32_t          owner = (_opener == D_SYNTAX_NONE)
-                                  ? D_SYNTAX_NONE
-                                  : _b->owner[_opener];
-    const uint32_t          first_item = (uint32_t)_b->out->count;
+    struct dj_internal_scope scope      = {0};
+    const uint32_t           owner      = (_opener == D_SYNTAX_NONE)
+                                        ? D_SYNTAX_NONE
+                                        : _b->owner[_opener];
+    const uint32_t           first_item = (uint32_t)_b->out->count;
 
     scope.opener      = _opener;
     scope.end         = (_opener == D_SYNTAX_NONE)
@@ -2514,30 +3076,43 @@ bool d_internal_walk(
 
     const uint32_t begin = (_opener == D_SYNTAX_NONE) ? 0u : (_opener + 1u);
 
+    // each child of the scope
     for (uint32_t at = begin;
          at < scope.end;
-         at = d_internal_next_child(_b, at, _opener, scope.end))
+         at = d_internal_next_child(_b,
+                                    at,
+                                    _opener,
+                                    scope.end))
     {
+        // trivia is passed over
         if (d_internal_is_trivia(&_b->tokens[at]))
         {
             continue;
         }
 
-        if (!d_internal_feed(_b, &scope, at))
+        // a token no item could take stops the walk
+        if (!d_internal_feed(_b,
+                             &scope,
+                             at))
         {
             return false;
         }
 
-        scope.prev_extent = d_internal_extent(_b, at);
+        scope.prev_extent = d_internal_extent(_b,
+                                              at);
     }
 
     // the scope ended: whatever is open ends with it
-    d_internal_close_scope(_b, &scope, _mode);
+    d_internal_close_scope(_b,
+                           &scope,
+                           _mode);
 
     // a parameter list's layout: aligned, misaligned, or detached
     if (_mode == D_INTERNAL_MODE_PARAMS)
     {
-        d_internal_param_layout(_b, owner, first_item);
+        d_internal_param_layout(_b,
+                                owner,
+                                first_item);
     }
 
     // claim tokens, outer items first
@@ -2545,6 +3120,7 @@ bool d_internal_walk(
     {
         const struct dj_syntax_item* const item = &_b->out->items[k];
 
+        // every token of the item belongs to it
         for (uint32_t at = item->first; at <= item->last; ++at)
         {
             _b->out->item_of[at] = k;
@@ -2553,7 +3129,6 @@ bool d_internal_walk(
 
     return true;
 }
-
 
 /**
  * @brief Reports whether a directive begins at a token and is named by one of
@@ -2564,14 +3139,15 @@ bool d_internal_walk(
  * @param[in] _words  the names, `NULL`-terminated.
  * @return `true` if a directive so named begins at `_at`, `false` otherwise.
  */
-static
-bool d_internal_directive_is(
+static bool
+d_internal_directive_is(
     const struct dj_internal_build* _b,
     uint32_t                        _at,
     const char* const*              _words
 )
 {
-    if ( ((_at + 1u) >= _b->count) ||
+    // no directive here, or none named
+    if ( ((_at + 1u) >= _b->count)                        ||
          (!d_syntax_is_directive_start(&_b->tokens[_at])) ||
          ((_b->tokens[_at + 1u].flags & D_TOKEN_FLAG_DIRECTIVE_NAME) == 0u) )
     {
@@ -2583,7 +3159,6 @@ bool d_internal_directive_is(
                               _words);
 }
 
-
 /**
  * @brief Reports the first token at or after an index that is no comment.
  *
@@ -2591,12 +3166,13 @@ bool d_internal_directive_is(
  * @param[in] _at  where to begin.
  * @return the token's index, or the token count when only comments remain.
  */
-static
-uint32_t d_internal_past_comments(
+static uint32_t
+d_internal_past_comments(
     const struct dj_internal_build* _b,
     uint32_t                        _at
 )
 {
+    // pass comments and the end markers
     while ( (_at < _b->count) &&
             ( (_b->tokens[_at].kind == D_TOKEN_COMMENT) ||
               (_b->tokens[_at].kind == D_TOKEN_END) ) )
@@ -2607,21 +3183,20 @@ uint32_t d_internal_past_comments(
     return _at;
 }
 
-
 /**
  * @brief Reports whether the file is held in an include guard: an `#ifndef X`
- *        that is its first token past comments, a `#define X` that is the
- *        next, and the `#endif` that closes the first as its last directive,
- *        with nothing but comments after it.
- *
- * Nothing else is a guard: an `#if` around the whole of a source, after an
- * `#include`, is a conditional like any other (lane H, 11-05 (2)).
+ *        that is its first token past comments, a `#define X` that is the next,
+ *        and the `#endif` that closes the first as its last directive, with
+ *        nothing but comments after it.
  *
  * @param[in] _b  the recognition in progress, its depths counted.
  * @return `true` if the file has an include guard, `false` otherwise.
+ *
+ * Nothing else is a guard: an `#if` around the whole of a source, after an
+ * `#include`, is a conditional like any other (the review of 11-05 (2)).
  */
-static
-bool d_internal_pp_guarded(
+static bool
+d_internal_pp_guarded(
     const struct dj_internal_build* _b
 )
 {
@@ -2629,21 +3204,30 @@ bool d_internal_pp_guarded(
     static const char* const define[] = { "define", NULL };
     static const char* const endif[]  = { "endif", NULL };
 
-    const uint32_t open = d_internal_past_comments(_b, 0u);
+    const uint32_t open = d_internal_past_comments(_b,
+                                                   0u);
 
-    if ( (!d_internal_directive_is(_b, open, ifndef)) ||
-         ((open + 2u) > d_internal_extent(_b, open)) )
+    if ( (!d_internal_directive_is(_b,
+                                   open,
+                                   ifndef)) ||
+         ((open + 2u) > d_internal_extent(_b,
+                                          open)) )
     {
         return false;
     }
 
-    const uint32_t named = d_internal_past_comments(_b,
-                               d_internal_extent(_b, open) + 1u);
+    const uint32_t               body  = d_internal_extent(_b,
+                                                           open) + 1u;
+    const uint32_t               named = d_internal_past_comments(_b,
+                                                                  body);
     const struct dj_token* const guard = &_b->tokens[open + 2u];
 
     // the `#define` names what the `#ifndef` tests
-    if ( (!d_internal_directive_is(_b, named, define))           ||
-         ((named + 2u) > d_internal_extent(_b, named))            ||
+    if ( (!d_internal_directive_is(_b,
+                                   named,
+                                   define))                         ||
+         ((named + 2u) > d_internal_extent(_b,
+                                           named))                  ||
          (_b->tokens[named + 2u].span.length != guard->span.length) ||
          (memcmp(_b->text + _b->tokens[named + 2u].span.offset,
                  _b->text + guard->span.offset,
@@ -2654,39 +3238,50 @@ bool d_internal_pp_guarded(
 
     // the first directive back at the guard's own depth closes it: an
     // `#endif`, not an `#else`, and nothing but comments after it
-    for (uint32_t at = d_internal_extent(_b, open) + 1u; at < _b->count; ++at)
+    for (uint32_t at = body; at < _b->count; ++at)
     {
+        // a directive at the guard's depth: the guard's end or not
         if ( (d_syntax_is_directive_start(&_b->tokens[at])) &&
              (_b->pp[at] == 0u) )
         {
-            return ( (d_internal_directive_is(_b, at, endif)) &&
-                     (d_internal_past_comments(_b,
-                          d_internal_extent(_b, at) + 1u) == _b->count) );
+            if (!d_internal_directive_is(_b,
+                                         at,
+                                         endif))
+            {
+                return false;
+            }
+
+            const uint32_t after = d_internal_extent(_b,
+                                                     at) + 1u;
+
+            return (d_internal_past_comments(_b,
+                                             after) == _b->count);
         }
     }
 
     return false;
 }
 
-
 /**
  * @brief Counts, for every token, the preprocessor conditionals open around it.
  *
- * A conditional's own `#if`, `#else` and `#endif` lines stand outside it.
- *
  * @param[in,out] _b  the recognition in progress.
+ *
+ * A conditional's own `#if`, `#else` and `#endif` lines stand outside it.
  */
-static
-void d_internal_pp_depths(
+static void
+d_internal_pp_depths(
     struct dj_internal_build* _b
 )
 {
     unsigned depth = 0u;
 
+    // each token, a directive's line at a time
     for (uint32_t at = 0u; at < _b->count; )
     {
         const struct dj_token* const token = &_b->tokens[at];
 
+        // a token outside any directive takes the depth as it stands
         if (!d_syntax_is_directive_start(token))
         {
             _b->pp[at] = (uint8_t)((depth > 255u) ? 255u : depth);
@@ -2704,8 +3299,8 @@ void d_internal_pp_depths(
              ((_b->tokens[at + 1u].flags & D_TOKEN_FLAG_DIRECTIVE_NAME) != 0u) )
         {
             const struct dj_token* const name = &_b->tokens[at + 1u];
-            const char* const           text = _b->text + name->span.offset;
-            const size_t                size = name->span.length;
+            const char* const            text = _b->text + name->span.offset;
+            const size_t                 size = name->span.length;
 
             static const char* const opening[] =
             {
@@ -2720,21 +3315,28 @@ void d_internal_pp_depths(
                 "endif", NULL
             };
 
-            if (d_internal_spelled(text, size, opening))
+            if (d_internal_spelled(text,
+                                   size,
+                                   opening))
             {
                 next = depth + 1u;
             }
-            else if (d_internal_spelled(text, size, closing))
+            else if (d_internal_spelled(text,
+                                        size,
+                                        closing))
             {
                 own  = (depth > 0u) ? (depth - 1u) : 0u;
                 next = own;
             }
-            else if (d_internal_spelled(text, size, middle))
+            else if (d_internal_spelled(text,
+                                        size,
+                                        middle))
             {
                 own = (depth > 0u) ? (depth - 1u) : 0u;
             }
         }
 
+        // the directive's whole line takes its own depth
         for (uint32_t line = at; line <= last; ++line)
         {
             _b->pp[line] = (uint8_t)((own > 255u) ? 255u : own);
@@ -2750,7 +3352,6 @@ void d_internal_pp_depths(
     return;
 }
 
-
 /**
  * @brief Rebases every token's count of open conditionals past the file's
  *        include guard, if it has one, as an item's `pp_total` is: what the
@@ -2758,12 +3359,14 @@ void d_internal_pp_depths(
  *
  * @param[in,out] _b  the recognition, its walk done.
  */
-static
-void d_internal_pp_rebase(
+static void
+d_internal_pp_rebase(
     struct dj_internal_build* _b
 )
 {
-    for (uint32_t at = 0u; ( (_b->pp) && (at < _b->count) ); ++at)
+    // each depth, counted past the file's include guard
+    for (uint32_t at = 0u; ( (_b->pp) &&
+                             (at < _b->count) ); ++at)
     {
         _b->pp[at] = (_b->pp[at] > _b->file_pp)
                    ? (uint8_t)(_b->pp[at] - _b->file_pp)
@@ -2773,24 +3376,25 @@ void d_internal_pp_rebase(
     return;
 }
 
-
 /**
  * @brief Records how each function's body ends - empty, or with `return` -
  *        once every body has been walked.
  *
  * @param[in,out] _b  the recognition, its walks done.
  */
-static
-void d_internal_body_ends(
+static void
+d_internal_body_ends(
     struct dj_internal_build* _b
 )
 {
     struct dj_syntax_items* const out = _b->out;
 
+    // each function definition with a body
     for (size_t k = 0u; k < out->count; ++k)
     {
         struct dj_syntax_item* const item = &out->items[k];
 
+        // only definitions with bodies
         if ( (item->kind != D_SYNTAX_ITEM_FN_DEF) ||
              (item->body == D_SYNTAX_NONE) )
         {
@@ -2799,6 +3403,7 @@ void d_internal_body_ends(
 
         const uint32_t last = _b->last_item[item->body];
 
+        // a body with no items in it
         if (last == D_SYNTAX_NONE)
         {
             item->flags |= D_SYNTAX_ITEM_FLAG_EMPTY_BODY;
@@ -2813,7 +3418,6 @@ void d_internal_body_ends(
     return;
 }
 
-
 /**
  * @brief Walks the file, then every scope in the order of its opener, so that
  *        an item always exists before the scopes inside it are walked; then
@@ -2822,20 +3426,27 @@ void d_internal_body_ends(
  * @param[in,out] _b  the recognition, its depths counted.
  * @return `true` on success, `false` if memory ran out.
  */
-static
-bool d_internal_walk_all(
+static bool
+d_internal_walk_all(
     struct dj_internal_build* _b
 )
 {
-    bool ok = d_internal_walk(_b, D_SYNTAX_NONE, D_INTERNAL_MODE_FILE);
+    bool ok = d_internal_walk(_b,
+                              D_SYNTAX_NONE,
+                              D_INTERNAL_MODE_FILE);
 
-    for (uint32_t at = 0u; ( (ok) && (at < _b->count) ); ++at)
+    // walk each scope a group opens, while the walk holds
+    for (uint32_t at = 0u; ( (ok) &&
+                             (at < _b->count) ); ++at)
     {
-        if ( (_b->mode[at] != D_INTERNAL_MODE_NONE)          &&
-             (d_syntax_is_opener(_b->tokens[at].kind))        &&
+        // a matched opener that opens a scope
+        if ( (_b->mode[at] != D_INTERNAL_MODE_NONE)    &&
+             (d_syntax_is_opener(_b->tokens[at].kind)) &&
              (_b->groups->match[at] != D_SYNTAX_NONE) )
         {
-            ok = d_internal_walk(_b, at, _b->mode[at]);
+            ok = d_internal_walk(_b,
+                                 at,
+                                 _b->mode[at]);
         }
     }
 
@@ -2848,17 +3459,16 @@ bool d_internal_walk_all(
     return ok;
 }
 
-
 //==============================================================================
 // 6.  PUBLIC INTERFACE
 //==============================================================================
 
-
 /*
 d_syntax_items_build
-  Recognizes the items of a grouped token stream.
+  d_syntax_items_build_with with no options.
 */
-bool d_syntax_items_build(
+bool
+d_syntax_items_build(
     const struct dj_token*         _tokens,
     size_t                         _count,
     const struct dj_syntax_groups* _groups,
@@ -2866,17 +3476,23 @@ bool d_syntax_items_build(
     struct dj_syntax_items*        _out_items
 )
 {
-    return d_syntax_items_build_with(_tokens, _count, _groups, _text, NULL,
+    return d_syntax_items_build_with(_tokens,
+                                     _count,
+                                     _groups,
+                                     _text,
+                                     NULL,
                                      _out_items);
 }
 
-
 /*
 d_syntax_items_build_with
-  Recognizes the items of a grouped token stream, told what tokens cannot
-tell.
+  Its arrays are allocated before the walk, the uint32_t ones sized through
+d_ckd_mul, and d_internal_walk_all runs only when all of them exist. The scratch
+arrays are freed on every path and the output through d_syntax_items_free on
+failure, so a false return leaves nothing allocated.
 */
-bool d_syntax_items_build_with(
+bool
+d_syntax_items_build_with(
     const struct dj_token*          _tokens,
     size_t                          _count,
     const struct dj_syntax_groups*  _groups,
@@ -2885,17 +3501,24 @@ bool d_syntax_items_build_with(
     struct dj_syntax_items*         _out_items
 )
 {
-    struct dj_internal_build build;
-
     // parameter validation first
-    if ( (!_out_items) || (!_groups) || (!_text) ||
-         ((!_tokens) && (_count > 0u)) )
+    if ( (!_out_items) ||
+         (!_groups)    ||
+         (!_text)      ||
+         ( (!_tokens) &&
+           (_count > 0u) ) )
     {
         return false;
     }
 
-    memset(_out_items, 0, sizeof(*_out_items));
-    memset(&build, 0, sizeof(build));
+    struct dj_internal_build build = {0};
+
+    memset(_out_items,
+           0,
+           sizeof(*_out_items));
+    memset(&build,
+           0,
+           sizeof(build));
 
     _out_items->token_count = _count;
 
@@ -2909,7 +3532,9 @@ bool d_syntax_items_build_with(
 
     // the arrays are indexed by 32 bits, and their sizes must fit a size_t
     if ( (_count > (size_t)0xFFFFFFFFu) ||
-         (d_ckd_mul(&wide, _count, sizeof(uint32_t))) )
+         (d_ckd_mul(&wide,
+                    _count,
+                    sizeof(uint32_t))) )
     {
         return false;
     }
@@ -2929,8 +3554,12 @@ bool d_syntax_items_build_with(
     _out_items->pp_of    = malloc(_count);
     build.pp             = _out_items->pp_of;
 
-    bool ok = ( _out_items->item_of && _out_items->level_of &&
-                build.mode && build.owner && build.last_item && build.pp );
+    bool ok = ( (_out_items->item_of)  &&
+                (_out_items->level_of) &&
+                (build.mode)           &&
+                (build.owner)          &&
+                (build.last_item)      &&
+                (build.pp) );
 
     if (ok)
     {
@@ -2961,12 +3590,12 @@ bool d_syntax_items_build_with(
     return ok;
 }
 
-
 /*
 d_syntax_items_free
   Releases a recognition's arrays.  The structure itself is the caller's.
 */
-void d_syntax_items_free(
+void
+d_syntax_items_free(
     struct dj_syntax_items* _items
 )
 {
@@ -2981,19 +3610,21 @@ void d_syntax_items_free(
     free(_items->level_of);
     free(_items->pp_of);
 
-    memset(_items, 0, sizeof(*_items));
+    memset(_items,
+           0,
+           sizeof(*_items));
 
     return;
 }
 
 #endif  // D_INTERNAL_PARSE_HEAP
 
-
 /*
 d_syntax_item_kind_name
-  Spells an item kind as a node type.
+  A static table indexed by kind; a kind past its end spells "item".
 */
-const char* d_syntax_item_kind_name(
+const char*
+d_syntax_item_kind_name(
     unsigned _kind
 )
 {
@@ -3007,12 +3638,13 @@ const char* d_syntax_item_kind_name(
                                                         : "item";
 }
 
-
 /*
 d_syntax_statement_name
-  Spells a statement kind as an attribute value.
+  A static table indexed by statement kind; a kind past its end spells "", as
+kind 0 does.
 */
-const char* d_syntax_statement_name(
+const char*
+d_syntax_statement_name(
     unsigned _statement
 )
 {

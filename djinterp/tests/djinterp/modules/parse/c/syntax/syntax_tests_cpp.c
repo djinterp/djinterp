@@ -3,8 +3,8 @@
 *
 * The syntax items' suite, block "cpp": the items of C++ heads, template
 * arguments, template heads, class heads with base lists, constructors'
-* initializer lists, and the namespace macros a caller names (lane H, 11-05
-* (2); lane F's F22 and F23), and C's, which they leave as they were.
+* initializer lists, and the namespace macros a caller names (the review of
+* 11-05 (2) and the handoff of 11-06), and C's, which they leave as they were.
 *   Each text is lexed as C++ with keywords resolved, grouped and recognized,
 * and the item beginning at a named token checked: its kind, statement, name,
 * parameter count, flags and level.
@@ -13,13 +13,13 @@
 * path:      /tests/djinterp/modules/parse/c/syntax/syntax_tests_cpp.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.06
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./syntax_tests.h"  // corresponding header
 
+
 // the syntax items are built only where parse may allocate
 #if (D_INTERNAL_PARSE_HEAP == 1)
-
 
 /*
 d_tests_syntax_cpp_template_args
@@ -53,7 +53,10 @@ d_tests_syntax_cpp_template_args(void)
           D_SYNTAX_ITEM_FLAG_RETURNS_VOID, 0u, NULL }
     };
 
-    D_TEST_REQUIRE(d_tests_syntax_text(TEXT, true, NULL, EXPECT,
+    D_TEST_REQUIRE(d_tests_syntax_text(TEXT,
+                                       true,
+                                       NULL,
+                                       EXPECT,
                                        sizeof(EXPECT) / sizeof(EXPECT[0])));
 
     return true;
@@ -106,7 +109,10 @@ d_tests_syntax_cpp_template_heads(void)
           D_SYNTAX_ITEM_FLAG_ENDS_RETURN, 0u, 0u, NULL }
     };
 
-    D_TEST_REQUIRE(d_tests_syntax_text(TEXT, true, NULL, EXPECT,
+    D_TEST_REQUIRE(d_tests_syntax_text(TEXT,
+                                       true,
+                                       NULL,
+                                       EXPECT,
                                        sizeof(EXPECT) / sizeof(EXPECT[0])));
 
     return true;
@@ -171,7 +177,10 @@ d_tests_syntax_cpp_class_heads(void)
           NULL }
     };
 
-    D_TEST_REQUIRE(d_tests_syntax_text(TEXT, true, NULL, EXPECT,
+    D_TEST_REQUIRE(d_tests_syntax_text(TEXT,
+                                       true,
+                                       NULL,
+                                       EXPECT,
                                        sizeof(EXPECT) / sizeof(EXPECT[0])));
 
     return true;
@@ -223,7 +232,10 @@ d_tests_syntax_cpp_initializers(void)
           D_SYNTAX_ITEM_FLAG_EMPTY_BODY, 0u, 0u, "m_a" }
     };
 
-    D_TEST_REQUIRE(d_tests_syntax_text(TEXT, true, NULL, EXPECT,
+    D_TEST_REQUIRE(d_tests_syntax_text(TEXT,
+                                       true,
+                                       NULL,
+                                       EXPECT,
                                        sizeof(EXPECT) / sizeof(EXPECT[0])));
 
     return true;
@@ -232,7 +244,8 @@ d_tests_syntax_cpp_initializers(void)
 /*
 d_tests_syntax_cpp_head_macros
   A macro's call between a template head and what it heads, as a C++20
-`requires` is spelled for every level (lane H, 11-10: `net/client.hpp:328`).
+`requires` is spelled for every level (the report of 11-10:
+`net/client.hpp:328`).
   Tests the following:
   - before a class key, the call is the head's: the class is a type with its
     member body, not a function whose body is the class
@@ -291,7 +304,10 @@ d_tests_syntax_cpp_head_macros(void)
           D_SYNTAX_ITEM_FLAG_EMPTY_BODY, 0u, 1u, NULL }
     };
 
-    D_TEST_REQUIRE(d_tests_syntax_text(TEXT, true, NULL, EXPECT,
+    D_TEST_REQUIRE(d_tests_syntax_text(TEXT,
+                                       true,
+                                       NULL,
+                                       EXPECT,
                                        sizeof(EXPECT) / sizeof(EXPECT[0])));
 
     return true;
@@ -348,9 +364,16 @@ d_tests_syntax_cpp_namespaces(void)
           NULL }
     };
 
-    D_TEST_REQUIRE(d_tests_syntax_text(TEXT, true, &OPTIONS, NAMED,
+    D_TEST_REQUIRE(d_tests_syntax_text(TEXT,
+                                       true,
+                                       &OPTIONS,
+                                       NAMED,
                                        sizeof(NAMED) / sizeof(NAMED[0])));
-    D_TEST_REQUIRE(d_tests_syntax_text(TEXT, true, NULL, UNNAMED, 1u));
+    D_TEST_REQUIRE(d_tests_syntax_text(TEXT,
+                                       true,
+                                       NULL,
+                                       UNNAMED,
+                                       1u));
 
     return true;
 }
@@ -379,7 +402,10 @@ d_tests_syntax_cpp_c_unchanged(void)
         { "int", 1u, D_SYNTAX_ITEM_FN_DEF, 0u, "d_g", 2, 0u, 0u, 0u, NULL }
     };
 
-    D_TEST_REQUIRE(d_tests_syntax_text(TEXT, false, NULL, EXPECT,
+    D_TEST_REQUIRE(d_tests_syntax_text(TEXT,
+                                       false,
+                                       NULL,
+                                       EXPECT,
                                        sizeof(EXPECT) / sizeof(EXPECT[0])));
 
     return true;

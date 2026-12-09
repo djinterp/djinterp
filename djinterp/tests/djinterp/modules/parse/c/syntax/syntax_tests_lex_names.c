@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/parse/c/syntax/syntax_tests_lex_names.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.30
-*                                                            revised: 2026.11.30
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 // windows.h's own, as it defines them (wingdi.h, winnt.h, minwindef.h)
@@ -66,18 +66,17 @@ d_tests_syntax_lex_names
 bool
 d_tests_syntax_lex_names(void)
 {
-    D_TEST_REQUIRE( ((int)D_TOKEN_C_ERROR      == (int)D_TOKEN_ERROR) &&
-                    ((int)D_TOKEN_CPP_ERROR    == (int)D_TOKEN_ERROR) &&
-                    ((int)D_TOKEN_C_DOT        == (int)D_TOKEN_DOT) &&
-                    ((int)D_TOKEN_CPP_DOT      == (int)D_TOKEN_DOT) &&
+    D_TEST_REQUIRE( ((int)D_TOKEN_C_ERROR      == (int)D_TOKEN_ERROR)    &&
+                    ((int)D_TOKEN_CPP_ERROR    == (int)D_TOKEN_ERROR)    &&
+                    ((int)D_TOKEN_C_DOT        == (int)D_TOKEN_DOT)      &&
+                    ((int)D_TOKEN_CPP_DOT      == (int)D_TOKEN_DOT)      &&
                     ((int)D_TOKEN_C_KW_CONST   == (int)D_TOKEN_KW_CONST) &&
                     ((int)D_TOKEN_CPP_KW_CONST == (int)D_TOKEN_KW_CONST) );
 
-    D_TEST_REQUIRE(
-        ((int)D_TOKEN_C_KW_RESTRICT   == (int)D_TOKEN_KW_RESTRICT) &&
-        ((int)D_TOKEN_CPP_RAW_STRING  == (int)D_TOKEN_RAW_STRING) &&
-        ((int)D_TOKEN_CPP_SCOPE       == (int)D_TOKEN_SCOPE) &&
-        ((int)D_TOKEN_CPP_KW_DELETE   == (int)D_TOKEN_KW_DELETE) );
+    D_TEST_REQUIRE( ((int)D_TOKEN_C_KW_RESTRICT == (int)D_TOKEN_KW_RESTRICT) &&
+                    ((int)D_TOKEN_CPP_RAW_STRING == (int)D_TOKEN_RAW_STRING) &&
+                    ((int)D_TOKEN_CPP_SCOPE == (int)D_TOKEN_SCOPE)           &&
+                    ((int)D_TOKEN_CPP_KW_DELETE == (int)D_TOKEN_KW_DELETE) );
 
     return true;
 }
