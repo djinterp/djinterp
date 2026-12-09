@@ -129,7 +129,7 @@ void nts_fr_term(
     size_t total
 )
 {
-    if (dst_cap == 0u) {
+    if (dst == NULL || dst_cap == 0u) {
         return;
     }
 

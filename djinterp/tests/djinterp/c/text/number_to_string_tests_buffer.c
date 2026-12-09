@@ -106,6 +106,7 @@ d_tests_number_to_string_measure
   - each function given NULL and 0 returns the length it writes in full, for
     a short value and for INT64_MIN, the longest
   - a buffer given with a capacity of 0 is not written
+  - NULL given with a capacity measures too, and writes nothing
 */
 bool
 d_tests_number_to_string_measure(void)
@@ -128,6 +129,10 @@ d_tests_number_to_string_measure(void)
 
             ok = d_test_suite_require( ( (w->fn(NULL, 0u, values[j], 0u) ==
                                           full) &&
+                                         (w->fn(NULL,
+                                                sizeof(text),
+                                                values[j],
+                                                0u) == full)  &&
                                          (w->fn(untouched,
                                                 0u,
                                                 values[j],
