@@ -1,21 +1,57 @@
 /*******************************************************************************
 * djinterp [c][text]                                       number_to_string_it.h
 *
-* TBA
+* Italian number words: cardinals, ordinal words and abbreviated ordinals for
+* every signed 64-bit value.
+*   The ordinals are masculine and singular: primo, ventunesimo.
+*
+* HOW TO USE
+* ----------
+*   Size a buffer with D_NTS_IT_I64_BUFFER_SIZE and pass it with the value and
+* the flags: nts_it_cardinal_i64(buffer, sizeof(buffer), 21,
+* D_NTS_IT_FLAGS_DEFAULT) writes "ventuno". Each function returns the length the
+* text needs, so a NULL buffer measures it first.
+*
+* OPTIONS
+* -------
+*   Each call's flags: D_NTS_IT_FLAG_GROUP_DOTS; or D_NTS_IT_FLAGS_PROGRAM, for
+* the program's flags, which nts_it_set_program_flags and the djin nts_it set
+* (number_to_string_djin.h).
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_NTS_IT_FLAGS (config/c/text/cfg_number_to_string.h): the flags a
+* program starts with; none unless the build says otherwise.
 *
 *
 * path:      /inc/djinterp/c/text/number_to_string_it.h
 * link(s):   TBA
-* author(s): TBA                                             created: 2026.10.04
-*                                                            revised: 2026.11.25
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  FLAGS AND SIZES
+    ---------------
+    1.  Flags
+    2.  Sizes
+2.  WRITING NUMBERS
+    ---------------
+    1.  Cardinals and ordinals
+3.  THE PROGRAM'S FLAGS
+    -------------------
+    1.  Reading and setting them
+*/
+
 #ifndef DJINTERP_C_TEXT_NUMBER_TO_STRING_IT_H
 #define DJINTERP_C_TEXT_NUMBER_TO_STRING_IT_H 1
 
 // std
-#include <stddef.h>
+#include <stddef.h>  // size_t
 // djinterp
-#include "../../config/c/text/cfg_number_to_string.h"  // the knobs
+#include "../../config/c/text/cfg_number_to_string.h"  // D_CFG_NTS_IT_FLAGS
 // re_std
 #include "../../../re_std/c/cstdint/dstdint.h"  // int64_t
 
@@ -27,84 +63,152 @@
 #if RE_STD_HAS_INT64
 
 #ifdef __cplusplus
-extern "C" {
-#endif
-
-/*
- * Flags controlling Italian formatting.
- *
- * NTS_IT_FLAG_GROUP_DOTS:
- *   Insert '.' as the thousands separator in abbreviated numeric ordinals,
- *   e.g. 1234 -> 1.234°
- */
-enum
+extern "C"
 {
-    NTS_IT_FLAG_GROUP_DOTS = 1u << 0,
+#endif  // __cplusplus
 
-    // the knob's, D_CFG_NTS_IT_FLAGS: none unless the build says otherwise
-    NTS_IT_FLAGS_DEFAULT = D_CFG_NTS_IT_FLAGS
+
+//==============================================================================
+// 1.  FLAGS AND SIZES
+//==============================================================================
+
+
+// 1.1    Flags
+//------------------------------------------------------------------------------
+// 1.1.1
+// dj_nts_it_flag
+//   enum: what a call's flags may combine; the default is the knob's.
+enum dj_nts_it_flag
+{
+    // '.' between the groups of thousands in an abbreviated ordinal: "1.234°".
+    D_NTS_IT_FLAG_GROUP_DOTS = 1u << 0,
+    // the knob's, D_CFG_NTS_IT_FLAGS
+    D_NTS_IT_FLAGS_DEFAULT   = D_CFG_NTS_IT_FLAGS
 };
 
-// passed as flags, takes the program's flags in their place:
-// nts_it_program_flags()
-#define NTS_IT_FLAGS_PROGRAM 0x80000000u
+// 1.1.2
+// D_NTS_IT_FLAGS_PROGRAM
+//   constant: passed as a call's flags, takes the program's in their place
+// (nts_it_program_flags).
+#define D_NTS_IT_FLAGS_PROGRAM 0x80000000u
 
-/*
- * A comfortably safe buffer size for any signed 64-bit Italian cardinal,
- * ordinal word, or abbreviated ordinal produced by this module.
- */
-#define NTS_IT_I64_BUFFER_SIZE 768u
+// 1.2    Sizes
+//------------------------------------------------------------------------------
+// 1.2.1
+// D_NTS_IT_I64_BUFFER_SIZE
+//   constant: a buffer that holds any of this header's texts for a signed
+// 64-bit value, its terminating '\0' included.
+#define D_NTS_IT_I64_BUFFER_SIZE 768u
 
-/*
- * Writes the Italian cardinal form of value into dst.
- * Returns the number of bytes that would have been written, excluding the
- * terminating '\0'. Pass dst = NULL and/or dst_cap = 0 to query length.
+
+//==============================================================================
+// 2.  WRITING NUMBERS
+//==============================================================================
+// each writes its text into _dst, as much as fits in _dst_cap bytes, always
+// terminated when _dst_cap is not 0, and returns the length the whole text
+// needs, its '\0' not counted: a NULL _dst or a _dst_cap of 0 measures it.
+
+
+// 2.1    Cardinals and ordinals
+//------------------------------------------------------------------------------
+/**
+ * @brief Writes the Italian cardinal form of a value.
+ *
+ * @note 21 -> "ventuno".
+ *
+ * @param[out] _dst      the buffer, or NULL to measure only.
+ * @param[in]  _dst_cap  its size in bytes; 0 to measure only.
+ * @param[in]  _value    the value.
+ * @param[in]  _flags    NTS_IT_FLAG_* combined, or D_NTS_IT_FLAGS_PROGRAM.
+ * @return the length of the whole text, its '\0' not counted: _dst_cap or
+ *         more when the text was cut short.
  */
-size_t nts_it_cardinal_i64(
-    char*    dst,
-    size_t   dst_cap,
-    int64_t  value,
-    unsigned flags
+size_t
+nts_it_cardinal_i64(
+    char*    _dst,
+    size_t   _dst_cap,
+    int64_t  _value,
+    unsigned _flags
 );
 
-/*
- * Writes the Italian ordinal word form of value into dst.
- * Masculine singular forms are used: primo, ventunesimo, duemillesimo, etc.
+/**
+ * @brief Writes the Italian ordinal word of a value.
+ *
+ * @note 21 -> "ventunesimo".
+ *       Masculine and singular: primo, ventunesimo, duemillesimo.
+ *
+ * @param[out] _dst      the buffer, or NULL to measure only.
+ * @param[in]  _dst_cap  its size in bytes; 0 to measure only.
+ * @param[in]  _value    the value.
+ * @param[in]  _flags    NTS_IT_FLAG_* combined, or D_NTS_IT_FLAGS_PROGRAM.
+ * @return the length of the whole text, its '\0' not counted: _dst_cap or
+ *         more when the text was cut short.
  */
-size_t nts_it_ordinal_i64(
-    char*    dst,
-    size_t   dst_cap,
-    int64_t  value,
-    unsigned flags
+size_t
+nts_it_ordinal_i64(
+    char*    _dst,
+    size_t   _dst_cap,
+    int64_t  _value,
+    unsigned _flags
 );
 
-/*
- * Writes the abbreviated Italian ordinal form of value into dst.
- * Masculine singular is used: 1 -> 1°, 21 -> 21°.
- * NTS_IT_FLAG_GROUP_DOTS controls grouping in the numeric portion.
+/**
+ * @brief Writes the Italian abbreviated ordinal of a value.
+ *
+ * @note 21 -> "21°".
+ *       Masculine and singular: 1°, 21°.
+ *
+ * @param[out] _dst      the buffer, or NULL to measure only.
+ * @param[in]  _dst_cap  its size in bytes; 0 to measure only.
+ * @param[in]  _value    the value.
+ * @param[in]  _flags    NTS_IT_FLAG_* combined, or D_NTS_IT_FLAGS_PROGRAM.
+ * @return the length of the whole text, its '\0' not counted: _dst_cap or
+ *         more when the text was cut short.
  */
-size_t nts_it_ordinal_abbrev_i64(
-    char*    dst,
-    size_t   dst_cap,
-    int64_t  value,
-    unsigned flags
+size_t
+nts_it_ordinal_abbrev_i64(
+    char*    _dst,
+    size_t   _dst_cap,
+    int64_t  _value,
+    unsigned _flags
 );
 
-/*
- * The program's flags: what NTS_IT_FLAGS_PROGRAM takes. They start as the
- * knob's, D_CFG_NTS_IT_FLAGS; nts_it_set_program_flags sets them, keeping the
- * module's own flags (grouping dots) and dropping the rest, and so does
- * d_nts_apply (number_to_string_djin.h) from the module's djin. Set them
- * before the program starts its threads.
+
+//==============================================================================
+// 3.  THE PROGRAM'S FLAGS
+//==============================================================================
+// the flags D_NTS_IT_FLAGS_PROGRAM stands for. They start as the knob's,
+// D_CFG_NTS_IT_FLAGS; nts_it_set_program_flags sets them, and so does
+// d_nts_apply (number_to_string_djin.h) from the djin nts_it. Set them before
+// the program starts its threads.
+
+
+// 3.1    Reading and setting them
+//------------------------------------------------------------------------------
+/**
+ * @brief The program's flags: what D_NTS_IT_FLAGS_PROGRAM takes.
+ *
+ * @return the flags; D_CFG_NTS_IT_FLAGS's until they are set.
  */
-unsigned nts_it_program_flags(void);
-void     nts_it_set_program_flags(
-    unsigned flags
+unsigned
+nts_it_program_flags(void);
+
+/**
+ * @brief Sets the program's flags: the module's own (grouping dots)
+ *        of _flags; the rest are dropped.
+ *
+ * @warning Not safe while another thread writes a number.
+ *
+ * @param[in] _flags  the flags.
+ */
+void
+nts_it_set_program_flags(
+    unsigned _flags
 );
 
 #ifdef __cplusplus
 }
-#endif
+#endif  // __cplusplus
 
 #endif  // RE_STD_HAS_INT64
 

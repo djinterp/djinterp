@@ -1,460 +1,926 @@
 /*******************************************************************************
 * djinterp [c][text]                                       number_to_string_it.c
 *
-* TBA
+* Italian number words: the word tables, and the writers behind
+* number_to_string_it.h.
+*   Under a million a number is one word, its parts joined with the vowel
+* elisions Italian makes; an ordinal under a million is built from its cardinal
+* and "-esimo".
 *
 *
 * path:      /src/djinterp/c/text/number_to_string_it.c
 * link(s):   TBA
-* author(s): TBA                                             created: 2026.09.20
-*                                                            revised: 2026.11.25
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
+*                                                            revised: 2026.12.05
 *******************************************************************************/
-#include "../../../../inc/djinterp/c/text/number_to_string_it.h"
+#include "../../../../inc/djinterp/c/text/number_to_string_it.h"  // corresponding header
 
 // std
-#include <string.h>
+#include <string.h>  // memcpy, memcmp
+// djinterp
+#include "../../../../inc/djinterp/config/c/text/cfg_number_to_string.h"  // D_CFG_NTS_IT_FLAGS
+// re_std
+#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint64_t
 
-typedef struct nts_it_word
+
+// dj_nts_it_word
+//   struct: a word of the tables below, and its length in bytes.
+struct dj_nts_it_word
 {
-    const char* s;
+    const char*    s;
     unsigned short len;
-} nts_it_word;
-
-#define NTS_IT_WORD(lit) { lit, (unsigned short)(sizeof(lit) - 1u) }
-
-static const nts_it_word g_units_0_19[] =
-{
-    NTS_IT_WORD("zero"),
-    NTS_IT_WORD("uno"),
-    NTS_IT_WORD("due"),
-    NTS_IT_WORD("tre"),
-    NTS_IT_WORD("quattro"),
-    NTS_IT_WORD("cinque"),
-    NTS_IT_WORD("sei"),
-    NTS_IT_WORD("sette"),
-    NTS_IT_WORD("otto"),
-    NTS_IT_WORD("nove"),
-    NTS_IT_WORD("dieci"),
-    NTS_IT_WORD("undici"),
-    NTS_IT_WORD("dodici"),
-    NTS_IT_WORD("tredici"),
-    NTS_IT_WORD("quattordici"),
-    NTS_IT_WORD("quindici"),
-    NTS_IT_WORD("sedici"),
-    NTS_IT_WORD("diciassette"),
-    NTS_IT_WORD("diciotto"),
-    NTS_IT_WORD("diciannove")
 };
 
-static const nts_it_word g_tens[] =
+// D_INTERNAL_NTS_IT_WORD
+//   macro: a table's entry: the literal and its length.
+#define D_INTERNAL_NTS_IT_WORD(lit) { lit, (unsigned short)(sizeof(lit) - 1u) }
+
+static const struct dj_nts_it_word UNITS_0_19[] =
 {
-    NTS_IT_WORD(""),
-    NTS_IT_WORD(""),
-    NTS_IT_WORD("venti"),
-    NTS_IT_WORD("trenta"),
-    NTS_IT_WORD("quaranta"),
-    NTS_IT_WORD("cinquanta"),
-    NTS_IT_WORD("sessanta"),
-    NTS_IT_WORD("settanta"),
-    NTS_IT_WORD("ottanta"),
-    NTS_IT_WORD("novanta")
+    D_INTERNAL_NTS_IT_WORD("zero"),
+    D_INTERNAL_NTS_IT_WORD("uno"),
+    D_INTERNAL_NTS_IT_WORD("due"),
+    D_INTERNAL_NTS_IT_WORD("tre"),
+    D_INTERNAL_NTS_IT_WORD("quattro"),
+    D_INTERNAL_NTS_IT_WORD("cinque"),
+    D_INTERNAL_NTS_IT_WORD("sei"),
+    D_INTERNAL_NTS_IT_WORD("sette"),
+    D_INTERNAL_NTS_IT_WORD("otto"),
+    D_INTERNAL_NTS_IT_WORD("nove"),
+    D_INTERNAL_NTS_IT_WORD("dieci"),
+    D_INTERNAL_NTS_IT_WORD("undici"),
+    D_INTERNAL_NTS_IT_WORD("dodici"),
+    D_INTERNAL_NTS_IT_WORD("tredici"),
+    D_INTERNAL_NTS_IT_WORD("quattordici"),
+    D_INTERNAL_NTS_IT_WORD("quindici"),
+    D_INTERNAL_NTS_IT_WORD("sedici"),
+    D_INTERNAL_NTS_IT_WORD("diciassette"),
+    D_INTERNAL_NTS_IT_WORD("diciotto"),
+    D_INTERNAL_NTS_IT_WORD("diciannove")
 };
 
-static const nts_it_word g_ord_0_10[] =
+static const struct dj_nts_it_word TENS[] =
 {
-    NTS_IT_WORD("zero"),
-    NTS_IT_WORD("primo"),
-    NTS_IT_WORD("secondo"),
-    NTS_IT_WORD("terzo"),
-    NTS_IT_WORD("quarto"),
-    NTS_IT_WORD("quinto"),
-    NTS_IT_WORD("sesto"),
-    NTS_IT_WORD("settimo"),
-    NTS_IT_WORD("ottavo"),
-    NTS_IT_WORD("nono"),
-    NTS_IT_WORD("decimo")
+    D_INTERNAL_NTS_IT_WORD(""),
+    D_INTERNAL_NTS_IT_WORD(""),
+    D_INTERNAL_NTS_IT_WORD("venti"),
+    D_INTERNAL_NTS_IT_WORD("trenta"),
+    D_INTERNAL_NTS_IT_WORD("quaranta"),
+    D_INTERNAL_NTS_IT_WORD("cinquanta"),
+    D_INTERNAL_NTS_IT_WORD("sessanta"),
+    D_INTERNAL_NTS_IT_WORD("settanta"),
+    D_INTERNAL_NTS_IT_WORD("ottanta"),
+    D_INTERNAL_NTS_IT_WORD("novanta")
 };
 
-static const nts_it_word g_big_singular[] =
+static const struct dj_nts_it_word ORD_0_10[] =
 {
-    NTS_IT_WORD(""),
-    NTS_IT_WORD(""),
-    NTS_IT_WORD("milione"),
-    NTS_IT_WORD("miliardo"),
-    NTS_IT_WORD("bilione"),
-    NTS_IT_WORD("biliardo"),
-    NTS_IT_WORD("trilione")
+    D_INTERNAL_NTS_IT_WORD("zero"),
+    D_INTERNAL_NTS_IT_WORD("primo"),
+    D_INTERNAL_NTS_IT_WORD("secondo"),
+    D_INTERNAL_NTS_IT_WORD("terzo"),
+    D_INTERNAL_NTS_IT_WORD("quarto"),
+    D_INTERNAL_NTS_IT_WORD("quinto"),
+    D_INTERNAL_NTS_IT_WORD("sesto"),
+    D_INTERNAL_NTS_IT_WORD("settimo"),
+    D_INTERNAL_NTS_IT_WORD("ottavo"),
+    D_INTERNAL_NTS_IT_WORD("nono"),
+    D_INTERNAL_NTS_IT_WORD("decimo")
 };
 
-static const nts_it_word g_big_plural[] =
+static const struct dj_nts_it_word BIG_SINGULAR[] =
 {
-    NTS_IT_WORD(""),
-    NTS_IT_WORD(""),
-    NTS_IT_WORD("milioni"),
-    NTS_IT_WORD("miliardi"),
-    NTS_IT_WORD("bilioni"),
-    NTS_IT_WORD("biliardi"),
-    NTS_IT_WORD("trilioni")
+    D_INTERNAL_NTS_IT_WORD(""),
+    D_INTERNAL_NTS_IT_WORD(""),
+    D_INTERNAL_NTS_IT_WORD("milione"),
+    D_INTERNAL_NTS_IT_WORD("miliardo"),
+    D_INTERNAL_NTS_IT_WORD("bilione"),
+    D_INTERNAL_NTS_IT_WORD("biliardo"),
+    D_INTERNAL_NTS_IT_WORD("trilione")
 };
 
-static const nts_it_word g_big_ordinals[] =
+static const struct dj_nts_it_word BIG_PLURAL[] =
 {
-    NTS_IT_WORD(""),
-    NTS_IT_WORD("millesimo"),
-    NTS_IT_WORD("milionesimo"),
-    NTS_IT_WORD("miliardesimo"),
-    NTS_IT_WORD("bilionesimo"),
-    NTS_IT_WORD("biliardesimo"),
-    NTS_IT_WORD("trilionesimo")
+    D_INTERNAL_NTS_IT_WORD(""),
+    D_INTERNAL_NTS_IT_WORD(""),
+    D_INTERNAL_NTS_IT_WORD("milioni"),
+    D_INTERNAL_NTS_IT_WORD("miliardi"),
+    D_INTERNAL_NTS_IT_WORD("bilioni"),
+    D_INTERNAL_NTS_IT_WORD("biliardi"),
+    D_INTERNAL_NTS_IT_WORD("trilioni")
 };
 
+static const struct dj_nts_it_word BIG_ORDINALS[] =
+{
+    D_INTERNAL_NTS_IT_WORD(""),
+    D_INTERNAL_NTS_IT_WORD("millesimo"),
+    D_INTERNAL_NTS_IT_WORD("milionesimo"),
+    D_INTERNAL_NTS_IT_WORD("miliardesimo"),
+    D_INTERNAL_NTS_IT_WORD("bilionesimo"),
+    D_INTERNAL_NTS_IT_WORD("biliardesimo"),
+    D_INTERNAL_NTS_IT_WORD("trilionesimo")
+};
+
+/**
+ * @brief Terminates the text: after its last byte, or in the buffer's last byte
+ *        when the text was cut short.
+ *
+ * @param[out] _dst      the buffer, or NULL to measure only.
+ * @param[in]  _dst_cap  its size in bytes.
+ * @param[in]  _total    the text's length, whether it fit or not.
+ *
+ * Nothing is written when there is no buffer, or no room in it: a NULL _dst
+ * or a _dst_cap of 0, either of which is how a caller only measures.
+ */
 static
-void nts_it_term(
-    char*  dst,
-    size_t dst_cap,
-    size_t total
+void
+nts_it_term(
+    char*  _dst,
+    size_t _dst_cap,
+    size_t _total
 )
 {
-    if (dst == NULL || dst_cap == 0u) {
+    if ( (_dst == NULL) ||
+         (_dst_cap == 0u) )
+    {
         return;
     }
 
-    if (total < dst_cap) {
-        dst[total] = '\0';
-    } else {
-        dst[dst_cap - 1u] = '\0';
+    if (_total < _dst_cap)
+    {
+        _dst[_total] = '\0';
     }
+    else
+    {
+        _dst[_dst_cap - 1u] = '\0';
+    }
+
+    return;
 }
 
+/**
+ * @brief Appends bytes: as many as fit, while counting them all.
+ *
+ * @param[out]    _dst      the buffer, or NULL to measure only.
+ * @param[in]     _dst_cap  its size in bytes.
+ * @param[in,out] _total    the text's length so far, advanced by every byte
+ *                          appended, whether it fit or not.
+ * @param[in]     _s        the bytes.
+ * @param[in]     _n        how many.
+ *
+ * Counting what did not fit is what lets a call return the length the whole
+ * text needs.
+ */
 static
-void nts_it_put_mem(
-    char*       dst,
-    size_t      dst_cap,
-    size_t*     total,
-    const char* s,
-    size_t      n
+void
+nts_it_put_mem(
+    char*       _dst,
+    size_t      _dst_cap,
+    size_t*     _total,
+    const char* _s,
+    size_t      _n
 )
 {
-    size_t off = *total;
+    size_t off = *_total;
 
-    if (dst != NULL && off < dst_cap) {
-        size_t avail = dst_cap - off;
-        size_t copy  = (n < avail) ? n : avail;
-        if (copy != 0u) {
-            memcpy(dst + off, s, copy);
+    if ( (_dst != NULL) &&
+         (off < _dst_cap) )
+    {
+        size_t avail = _dst_cap - off;
+        size_t copy  = (_n < avail) ? _n : avail;
+        if (copy != 0u)
+        {
+            memcpy(_dst + off,
+                   _s,
+                   copy);
         }
     }
 
-    *total = off + n;
+    *_total = off + _n;
+
+    return;
 }
 
+/**
+ * @brief Appends a word of the tables.
+ *
+ * @param[out]    _dst      the buffer, or NULL to measure only.
+ * @param[in]     _dst_cap  its size in bytes.
+ * @param[in,out] _total    the text's length so far, advanced by every byte
+ *                          appended, whether it fit or not.
+ * @param[in]     _w        the word, its length counted in bytes.
+ */
 static
-void nts_it_put_word(
-    char*       dst,
-    size_t      dst_cap,
-    size_t*     total,
-    nts_it_word w
+void
+nts_it_put_word(
+    char*                 _dst,
+    size_t                _dst_cap,
+    size_t*               _total,
+    struct dj_nts_it_word _w
 )
 {
-    nts_it_put_mem(dst, dst_cap, total, w.s, w.len);
+    nts_it_put_mem(_dst,
+                   _dst_cap,
+                   _total,
+                   _w.s,
+                   _w.len);
+
+    return;
 }
 
+/**
+ * @brief Appends one byte, if it fits, and counts it either way.
+ *
+ * @param[out]    _dst      the buffer, or NULL to measure only.
+ * @param[in]     _dst_cap  its size in bytes.
+ * @param[in,out] _total    the text's length so far, advanced by every byte
+ *                          appended, whether it fit or not.
+ * @param[in]     _c        the byte.
+ */
 static
-void nts_it_put_char(
-    char*   dst,
-    size_t  dst_cap,
-    size_t* total,
-    char    c
+void
+nts_it_put_char(
+    char*   _dst,
+    size_t  _dst_cap,
+    size_t* _total,
+    char    _c
 )
 {
-    size_t off = *total;
+    size_t off = *_total;
 
-    if (dst != NULL && off < dst_cap) {
-        dst[off] = c;
+    if ( (_dst != NULL) &&
+         (off < _dst_cap) )
+    {
+        _dst[off] = _c;
     }
 
-    *total = off + 1u;
+    *_total = off + 1u;
+
+    return;
 }
 
+/**
+ * @brief Appends a space.
+ *
+ * @param[out]    _dst      the buffer, or NULL to measure only.
+ * @param[in]     _dst_cap  its size in bytes.
+ * @param[in,out] _total    the text's length so far, advanced by every byte
+ *                          appended, whether it fit or not.
+ */
 static
-void nts_it_put_space(
-    char*   dst,
-    size_t  dst_cap,
-    size_t* total
+void
+nts_it_put_space(
+    char*   _dst,
+    size_t  _dst_cap,
+    size_t* _total
 )
 {
-    nts_it_put_char(dst, dst_cap, total, ' ');
+    nts_it_put_char(_dst,
+                    _dst_cap,
+                    _total,
+                    ' ');
+
+    return;
 }
 
+/**
+ * @brief The magnitude of a value, INT64_MIN's included.
+ *
+ * @param[in] _value  the value.
+ * @return the magnitude, 2^63 for INT64_MIN.
+ *
+ * Negated in unsigned arithmetic, where INT64_MIN's magnitude does not
+ * overflow.
+ */
 static
-uint64_t nts_it_abs_i64(
-    int64_t value
+uint64_t
+nts_it_abs_i64(
+    int64_t _value
 )
 {
-    uint64_t u = (uint64_t)value;
-    return (value < 0) ? (UINT64_C(0) - u) : u;
+    uint64_t u = (uint64_t)_value;
+
+    return (_value < 0) ? (UINT64_C(0) - u) : u;
 }
 
+/**
+ * @brief Splits a magnitude into its groups of three digits, up to seven.
+ *
+ * @param[in]  _value   the magnitude.
+ * @param[out] _groups  the groups of three digits, the units' first.
+ * @return how many groups it has, 1 for any magnitude under 1000.
+ */
 static
-unsigned nts_it_split_groups(
-    uint64_t value,
-    unsigned groups[7]
+unsigned
+nts_it_split_groups(
+    uint64_t _value,
+    unsigned _groups[7]
 )
 {
     unsigned count = 0u;
 
-    do {
-        groups[count++] = (unsigned)(value % UINT64_C(1000));
-        value /= UINT64_C(1000);
-    } while (value != 0u && count < 7u);
+    do
+    {
+        _groups[count++] = (unsigned)(_value % UINT64_C(1000));
+        _value /= UINT64_C(1000);
+    } while ( (_value != 0u) &&
+              (count < 7u) );
 
     return count;
 }
 
+/**
+ * @brief Appends a unit, 3 as "tré", the form it takes at the end of a
+ *        compound.
+ *
+ * @param[out]    _dst      the buffer, or NULL to measure only.
+ * @param[in]     _dst_cap  its size in bytes.
+ * @param[in,out] _total    the text's length so far, advanced by every byte
+ *                          appended, whether it fit or not.
+ * @param[in]     _value    the unit, 0 to 19.
+ */
 static
-void nts_it_append_units_with_tre_accent(
-    char*    dst,
-    size_t   dst_cap,
-    size_t*  total,
-    unsigned value
+void
+nts_it_append_units_with_tre_accent(
+    char*    _dst,
+    size_t   _dst_cap,
+    size_t*  _total,
+    unsigned _value
 )
 {
-    if (value == 3u) {
-        nts_it_put_mem(dst, dst_cap, total, "tré", sizeof("tré") - 1u);
-    } else {
-        nts_it_put_word(dst, dst_cap, total, g_units_0_19[value]);
+    if (_value == 3u)
+    {
+        nts_it_put_mem(_dst,
+                       _dst_cap,
+                       _total,
+                       "tré",
+                       sizeof("tré") - 1u);
     }
+    else
+    {
+        nts_it_put_word(_dst,
+                        _dst_cap,
+                        _total,
+                        UNITS_0_19[_value]);
+    }
+
+    return;
 }
 
+/**
+ * @brief Appends the cardinal of a number under 100.
+ *
+ * @param[out]    _dst      the buffer, or NULL to measure only.
+ * @param[in]     _dst_cap  its size in bytes.
+ * @param[in,out] _total    the text's length so far, advanced by every byte
+ *                          appended, whether it fit or not.
+ * @param[in]     _value    the number, 0 to 99.
+ *
+ * The tens lose their last vowel before "uno" and "otto": "ventuno",
+ * "ventotto"; 3 at the end is "tré", "ventitré".
+ */
 static
-void nts_it_write_sub100_cardinal(
-    char*    dst,
-    size_t   dst_cap,
-    size_t*  total,
-    unsigned value
+void
+nts_it_write_sub100_cardinal(
+    char*    _dst,
+    size_t   _dst_cap,
+    size_t*  _total,
+    unsigned _value
 )
 {
     unsigned tens;
     unsigned ones;
-    nts_it_word t;
+    struct dj_nts_it_word t;
 
-    if (value < 20u) {
-        nts_it_put_word(dst, dst_cap, total, g_units_0_19[value]);
+    if (_value < 20u)
+    {
+        nts_it_put_word(_dst,
+                        _dst_cap,
+                        _total,
+                        UNITS_0_19[_value]);
+
         return;
     }
 
-    tens = value / 10u;
-    ones = value % 10u;
-    t    = g_tens[tens];
+    tens = _value / 10u;
+    ones = _value % 10u;
+    t    = TENS[tens];
 
-    if (ones == 1u || ones == 8u) {
-        nts_it_put_mem(dst, dst_cap, total, t.s, t.len - 1u);
-    } else {
-        nts_it_put_word(dst, dst_cap, total, t);
+    if ( (ones == 1u) ||
+         (ones == 8u) )
+    {
+        nts_it_put_mem(_dst,
+                       _dst_cap,
+                       _total,
+                       t.s,
+                       t.len - 1u);
+    }
+    else
+    {
+        nts_it_put_word(_dst,
+                        _dst_cap,
+                        _total,
+                        t);
     }
 
-    if (ones != 0u) {
-        nts_it_append_units_with_tre_accent(dst, dst_cap, total, ones);
+    if (ones != 0u)
+    {
+        nts_it_append_units_with_tre_accent(_dst,
+                                            _dst_cap,
+                                            _total,
+                                            ones);
     }
+
+    return;
 }
 
+/**
+ * @brief Appends the cardinal of a group of three digits, as one word; nothing
+ *        for 0.
+ *
+ * @param[out]    _dst      the buffer, or NULL to measure only.
+ * @param[in]     _dst_cap  its size in bytes.
+ * @param[in,out] _total    the text's length so far, advanced by every byte
+ *                          appended, whether it fit or not.
+ * @param[in]     _value    the group, 0 to 999.
+ */
 static
-void nts_it_write_triplet_cardinal(
-    char*    dst,
-    size_t   dst_cap,
-    size_t*  total,
-    unsigned value
+void
+nts_it_write_triplet_cardinal(
+    char*    _dst,
+    size_t   _dst_cap,
+    size_t*  _total,
+    unsigned _value
 )
 {
     unsigned hundreds;
     unsigned rem;
 
-    if (value == 0u) {
+    if (_value == 0u)
+    {
         return;
     }
 
-    if (value < 100u) {
-        nts_it_write_sub100_cardinal(dst, dst_cap, total, value);
+    if (_value < 100u)
+    {
+        nts_it_write_sub100_cardinal(_dst,
+                                     _dst_cap,
+                                     _total,
+                                     _value);
+
         return;
     }
 
-    hundreds = value / 100u;
-    rem      = value % 100u;
+    hundreds = _value / 100u;
+    rem      = _value % 100u;
 
-    if (hundreds == 1u) {
-        if (rem >= 80u && rem < 90u) {
-            nts_it_put_mem(dst, dst_cap, total, "cent", 4u);
-        } else {
-            nts_it_put_mem(dst, dst_cap, total, "cento", 5u);
+    if (hundreds == 1u)
+    {
+        if ( (rem >= 80u) &&
+             (rem < 90u) )
+        {
+            nts_it_put_mem(_dst,
+                           _dst_cap,
+                           _total,
+                           "cent",
+                           4u);
         }
-    } else {
-        nts_it_put_word(dst, dst_cap, total, g_units_0_19[hundreds]);
-        if (rem >= 80u && rem < 90u) {
-            nts_it_put_mem(dst, dst_cap, total, "cent", 4u);
-        } else {
-            nts_it_put_mem(dst, dst_cap, total, "cento", 5u);
+        else
+        {
+            nts_it_put_mem(_dst,
+                           _dst_cap,
+                           _total,
+                           "cento",
+                           5u);
+        }
+    }
+    else
+    {
+        nts_it_put_word(_dst,
+                        _dst_cap,
+                        _total,
+                        UNITS_0_19[hundreds]);
+        if ( (rem >= 80u) &&
+             (rem < 90u) )
+        {
+            nts_it_put_mem(_dst,
+                           _dst_cap,
+                           _total,
+                           "cent",
+                           4u);
+        }
+        else
+        {
+            nts_it_put_mem(_dst,
+                           _dst_cap,
+                           _total,
+                           "cento",
+                           5u);
         }
     }
 
-    if (rem != 0u) {
-        nts_it_write_sub100_cardinal(dst, dst_cap, total, rem);
+    if (rem != 0u)
+    {
+        nts_it_write_sub100_cardinal(_dst,
+                                     _dst_cap,
+                                     _total,
+                                     rem);
     }
+
+    return;
 }
 
+/**
+ * @brief Appends the cardinal of a number under a million, as one word; nothing
+ *        for 0.
+ *
+ * @param[out]    _dst      the buffer, or NULL to measure only.
+ * @param[in]     _dst_cap  its size in bytes.
+ * @param[in,out] _total    the text's length so far, advanced by every byte
+ *                          appended, whether it fit or not.
+ * @param[in]     _value    the number, 0 to 999,999.
+ *
+ * One thousand is "mille", more are "mila" after their count: "duemila".
+ */
 static
-void nts_it_write_under_million_cardinal(
-    char*    dst,
-    size_t   dst_cap,
-    size_t*  total,
-    unsigned value
+void
+nts_it_write_under_million_cardinal(
+    char*    _dst,
+    size_t   _dst_cap,
+    size_t*  _total,
+    unsigned _value
 )
 {
     unsigned thousands;
     unsigned rem;
 
-    if (value == 0u) {
+    if (_value == 0u)
+    {
         return;
     }
 
-    if (value < 1000u) {
-        nts_it_write_triplet_cardinal(dst, dst_cap, total, value);
+    if (_value < 1000u)
+    {
+        nts_it_write_triplet_cardinal(_dst,
+                                      _dst_cap,
+                                      _total,
+                                      _value);
+
         return;
     }
 
-    thousands = value / 1000u;
-    rem       = value % 1000u;
+    thousands = _value / 1000u;
+    rem       = _value % 1000u;
 
-    if (thousands == 1u) {
-        nts_it_put_mem(dst, dst_cap, total, "mille", 5u);
-    } else {
-        nts_it_write_triplet_cardinal(dst, dst_cap, total, thousands);
-        nts_it_put_mem(dst, dst_cap, total, "mila", 4u);
+    if (thousands == 1u)
+    {
+        nts_it_put_mem(_dst,
+                       _dst_cap,
+                       _total,
+                       "mille",
+                       5u);
+    }
+    else
+    {
+        nts_it_write_triplet_cardinal(_dst,
+                                      _dst_cap,
+                                      _total,
+                                      thousands);
+        nts_it_put_mem(_dst,
+                       _dst_cap,
+                       _total,
+                       "mila",
+                       4u);
     }
 
-    if (rem != 0u) {
-        nts_it_write_triplet_cardinal(dst, dst_cap, total, rem);
+    if (rem != 0u)
+    {
+        nts_it_write_triplet_cardinal(_dst,
+                                      _dst_cap,
+                                      _total,
+                                      rem);
     }
+
+    return;
 }
 
+/**
+ * @brief Writes the cardinal of a number under a million into a buffer of its
+ *        own.
+ *
+ * @param[out] _buf    the buffer.
+ * @param[in]  _cap    its size in bytes.
+ * @param[in]  _value  the number, 0 to 999,999.
+ * @return the cardinal's length, its '\0' not counted.
+ */
 static
-size_t nts_it_build_under_million_cardinal(
-    char*    buf,
-    size_t   cap,
-    unsigned value
+size_t
+nts_it_build_under_million_cardinal(
+    char*    _buf,
+    size_t   _cap,
+    unsigned _value
 )
 {
     size_t total = 0u;
 
-    nts_it_write_under_million_cardinal(buf, cap, &total, value);
-    nts_it_term(buf, cap, total);
+    nts_it_write_under_million_cardinal(_buf,
+                                        _cap,
+                                        &total,
+                                        _value);
+    nts_it_term(_buf,
+                _cap,
+                total);
+
     return total;
 }
 
-
+/**
+ * @brief How much of a cardinal stays before "-esimo": all but its last vowel,
+ *        or all but the "é" of a final "tré".
+ *
+ * @param[in] _s  the cardinal.
+ * @param[in] _n  its length in bytes.
+ * @return the length to keep.
+ */
 static
-size_t nts_it_trim_final_vowel_bytes(
-    const char* s,
-    size_t      n
+size_t
+nts_it_trim_final_vowel_bytes(
+    const char* _s,
+    size_t      _n
 )
 {
-    if (n >= 2u && (unsigned char)s[n - 2u] == 0xC3u && (unsigned char)s[n - 1u] == 0xA9u) {
-        return n - 2u;
+    if ( (_n >= 2u)                            &&
+         ((unsigned char)_s[_n - 2u] == 0xC3u) &&
+         ((unsigned char)_s[_n - 1u] == 0xA9u) )
+    {
+        return _n - 2u;
     }
 
-    if (n != 0u) {
-        char c = s[n - 1u];
-        if (c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u') {
-            return n - 1u;
+    if (_n != 0u)
+    {
+        char c = _s[_n - 1u];
+        if ( (c == 'a') ||
+             (c == 'e') ||
+             (c == 'i') ||
+             (c == 'o') ||
+             (c == 'u') )
+        {
+            return _n - 1u;
         }
     }
 
-    return n;
+    return _n;
 }
 
+/**
+ * @brief Writes the ordinal of a cardinal that ends in a unit, ten or hundred:
+ *        the cardinal less its last vowel, then "esimo".
+ *
+ * @param[out] _dst           the buffer, or NULL to measure only.
+ * @param[in]  _dst_cap       its size in bytes.
+ * @param[in]  _cardinal      the cardinal.
+ * @param[in]  _cardinal_len  its length in bytes.
+ * @return the ordinal's length, its '\0' not counted.
+ *
+ * "tré" keeps its "e" when it ends a compound, "ventitreesimo".
+ */
 static
-size_t nts_it_make_simple_ordinal_from_cardinal(
-    char*       dst,
-    size_t      dst_cap,
-    const char* cardinal,
-    size_t      cardinal_len
+size_t
+nts_it_make_simple_ordinal_from_cardinal(
+    char*       _dst,
+    size_t      _dst_cap,
+    const char* _cardinal,
+    size_t      _cardinal_len
 )
 {
     size_t total = 0u;
     size_t base_len;
 
-    if (cardinal_len == 0u) {
-        nts_it_term(dst, dst_cap, total);
+    if (_cardinal_len == 0u)
+    {
+        nts_it_term(_dst,
+                    _dst_cap,
+                    total);
+
         return total;
     }
 
-    if (cardinal_len >= 2u &&
-        (unsigned char)cardinal[cardinal_len - 2u] == 0xC3u &&
-        (unsigned char)cardinal[cardinal_len - 1u] == 0xA9u) {
-        base_len = cardinal_len - 2u;
-        nts_it_put_mem(dst, dst_cap, &total, cardinal, base_len);
-        nts_it_put_mem(dst, dst_cap, &total, "eesimo", 6u);
-        nts_it_term(dst, dst_cap, total);
+    if ( (_cardinal_len >= 2u)                                   &&
+         ((unsigned char)_cardinal[_cardinal_len - 2u] == 0xC3u) &&
+         ((unsigned char)_cardinal[_cardinal_len - 1u] == 0xA9u) )
+    {
+        base_len = _cardinal_len - 2u;
+        nts_it_put_mem(_dst,
+                       _dst_cap,
+                       &total,
+                       _cardinal,
+                       base_len);
+        nts_it_put_mem(_dst,
+                       _dst_cap,
+                       &total,
+                       "eesimo",
+                       6u);
+        nts_it_term(_dst,
+                    _dst_cap,
+                    total);
+
         return total;
     }
 
-    if (cardinal_len >= 3u &&
-        memcmp(cardinal + (cardinal_len - 3u), "sei", 3u) == 0) {
-        nts_it_put_mem(dst, dst_cap, &total, cardinal, cardinal_len);
-        nts_it_put_mem(dst, dst_cap, &total, "esimo", 5u);
-        nts_it_term(dst, dst_cap, total);
+    if ( (_cardinal_len >= 3u) &&
+         (memcmp(_cardinal + (_cardinal_len - 3u),
+                 "sei",
+                 3u) == 0) )
+    {
+        nts_it_put_mem(_dst,
+                       _dst_cap,
+                       &total,
+                       _cardinal,
+                       _cardinal_len);
+        nts_it_put_mem(_dst,
+                       _dst_cap,
+                       &total,
+                       "esimo",
+                       5u);
+        nts_it_term(_dst,
+                    _dst_cap,
+                    total);
+
         return total;
     }
 
-    base_len = nts_it_trim_final_vowel_bytes(cardinal, cardinal_len);
-    nts_it_put_mem(dst, dst_cap, &total, cardinal, base_len);
-    nts_it_put_mem(dst, dst_cap, &total, "esimo", 5u);
-    nts_it_term(dst, dst_cap, total);
+    base_len = nts_it_trim_final_vowel_bytes(_cardinal,
+                                             _cardinal_len);
+    nts_it_put_mem(_dst,
+                   _dst_cap,
+                   &total,
+                   _cardinal,
+                   base_len);
+    nts_it_put_mem(_dst,
+                   _dst_cap,
+                   &total,
+                   "esimo",
+                   5u);
+    nts_it_term(_dst,
+                _dst_cap,
+                total);
+
     return total;
 }
 
+/**
+ * @brief Writes the ordinal of a number under a million into a buffer of its
+ *        own.
+ *
+ * @param[out] _buf    the buffer.
+ * @param[in]  _cap    its size in bytes.
+ * @param[in]  _value  the number, 0 to 999,999.
+ * @return the ordinal's length, its '\0' not counted.
+ *
+ * Up to 10 the ordinal is its own word, "primo" to "decimo"; a round thousand
+ * is its count and "millesimo"; anything else is built from its cardinal.
+ */
 static
-size_t nts_it_build_under_million_ordinal(
-    char*    buf,
-    size_t   cap,
-    unsigned value
+size_t
+nts_it_build_under_million_ordinal(
+    char*    _buf,
+    size_t   _cap,
+    unsigned _value
 )
 {
     char cardinal[512];
     size_t n;
 
-    if (value <= 10u) {
+    if (_value <= 10u)
+    {
         size_t total = 0u;
-        nts_it_put_word(buf, cap, &total, g_ord_0_10[value]);
-        nts_it_term(buf, cap, total);
+        nts_it_put_word(_buf,
+                        _cap,
+                        &total,
+                        ORD_0_10[_value]);
+        nts_it_term(_buf,
+                    _cap,
+                    total);
+
         return total;
     }
 
-    if ((value % 1000u) == 0u) {
-        unsigned q = value / 1000u;
+    if ((_value % 1000u) == 0u)
+    {
+        unsigned q = _value / 1000u;
         size_t total = 0u;
 
-        if (q == 1u) {
-            nts_it_put_word(buf, cap, &total, g_big_ordinals[1]);
-        } else {
-            n = nts_it_build_under_million_cardinal(cardinal, sizeof(cardinal), q);
-            nts_it_put_mem(buf, cap, &total, cardinal, n);
-            nts_it_put_word(buf, cap, &total, g_big_ordinals[1]);
+        if (q == 1u)
+        {
+            nts_it_put_word(_buf,
+                            _cap,
+                            &total,
+                            BIG_ORDINALS[1]);
+        }
+        else
+        {
+            n = nts_it_build_under_million_cardinal(cardinal,
+                                                    sizeof(cardinal),
+                                                    q);
+            nts_it_put_mem(_buf,
+                           _cap,
+                           &total,
+                           cardinal,
+                           n);
+            nts_it_put_word(_buf,
+                            _cap,
+                            &total,
+                            BIG_ORDINALS[1]);
         }
 
-        nts_it_term(buf, cap, total);
+        nts_it_term(_buf,
+                    _cap,
+                    total);
+
         return total;
     }
 
-    n = nts_it_build_under_million_cardinal(cardinal, sizeof(cardinal), value);
-    return nts_it_make_simple_ordinal_from_cardinal(buf, cap, cardinal, n);
+    n = nts_it_build_under_million_cardinal(cardinal,
+                                            sizeof(cardinal),
+                                            _value);
+
+    return nts_it_make_simple_ordinal_from_cardinal(_buf,
+                                                    _cap,
+                                                    cardinal,
+                                                    n);
 }
 
+/**
+ * @brief Appends a group of a cardinal from the millions up, with its big word:
+ *        "un milione", "due milioni".
+ *
+ * @param[out]    _dst      the buffer, or NULL to measure only.
+ * @param[in]     _dst_cap  its size in bytes.
+ * @param[in,out] _total    the text's length so far, advanced by every byte
+ *                          appended, whether it fit or not.
+ * @param[in]     _group    the group, 1 to 999.
+ * @param[in]     _index    the group's place: 0 for the units, 1 for the
+ *                          thousands, 2 for the millions, and so on.
+ */
 static
-void nts_it_write_positive_cardinal(
-    char*    dst,
-    size_t   dst_cap,
-    size_t*  total,
-    uint64_t mag
+void
+nts_it_put_big_group(
+    char*    _dst,
+    size_t   _dst_cap,
+    size_t*  _total,
+    unsigned _group,
+    unsigned _index
+)
+{
+    if (_group == 1u)
+    {
+        nts_it_put_mem(_dst,
+                       _dst_cap,
+                       _total,
+                       "un ",
+                       3u);
+        nts_it_put_word(_dst,
+                        _dst_cap,
+                        _total,
+                        BIG_SINGULAR[_index]);
+
+        return;
+    }
+
+    nts_it_write_triplet_cardinal(_dst,
+                                  _dst_cap,
+                                  _total,
+                                  _group);
+    nts_it_put_space(_dst,
+                     _dst_cap,
+                     _total);
+    nts_it_put_word(_dst,
+                    _dst_cap,
+                    _total,
+                    BIG_PLURAL[_index]);
+
+    return;
+}
+
+/**
+ * @brief Appends the cardinal of a magnitude.
+ *
+ * @param[out]    _dst      the buffer, or NULL to measure only.
+ * @param[in]     _dst_cap  its size in bytes.
+ * @param[in,out] _total    the text's length so far, advanced by every byte
+ *                          appended, whether it fit or not.
+ * @param[in]     _mag      the magnitude.
+ *
+ * The millions and up are separate words, each group with its big word; the
+ * thousands and units join into one word, "milleduecentotrentaquattro".
+ */
+static
+void
+nts_it_write_positive_cardinal(
+    char*    _dst,
+    size_t   _dst_cap,
+    size_t*  _total,
+    uint64_t _mag
 )
 {
     unsigned groups[7];
@@ -462,295 +928,538 @@ void nts_it_write_positive_cardinal(
     unsigned i;
     int first = 1;
 
-    if (mag == 0u) {
-        nts_it_put_word(dst, dst_cap, total, g_units_0_19[0]);
+    if (_mag == 0u)
+    {
+        nts_it_put_word(_dst,
+                        _dst_cap,
+                        _total,
+                        UNITS_0_19[0]);
+
         return;
     }
 
-    count = nts_it_split_groups(mag, groups);
+    count = nts_it_split_groups(_mag,
+                                groups);
 
-    for (i = count; i-- > 2u;) {
+    for (i = count; i-- > 2u;)
+    {
         unsigned group = groups[i];
 
-        if (group == 0u) {
+        if (group == 0u)
+        {
             continue;
         }
 
-        if (!first) {
-            nts_it_put_space(dst, dst_cap, total);
+        if (!first)
+        {
+            nts_it_put_space(_dst,
+                             _dst_cap,
+                             _total);
         }
+
+        first = 0;
+        nts_it_put_big_group(_dst,
+                             _dst_cap,
+                             _total,
+                             group,
+                             i);
+    }
+
+    if ( (count > 1u) &&
+         (groups[1] != 0u) )
+    {
+        if (!first)
+        {
+            nts_it_put_space(_dst,
+                             _dst_cap,
+                             _total);
+        }
+
         first = 0;
 
-        if (group == 1u) {
-            nts_it_put_mem(dst, dst_cap, total, "un ", 3u);
-            nts_it_put_word(dst, dst_cap, total, g_big_singular[i]);
-        } else {
-            nts_it_write_triplet_cardinal(dst, dst_cap, total, group);
-            nts_it_put_space(dst, dst_cap, total);
-            nts_it_put_word(dst, dst_cap, total, g_big_plural[i]);
+        if (groups[1] == 1u)
+        {
+            nts_it_put_mem(_dst,
+                           _dst_cap,
+                           _total,
+                           "mille",
+                           5u);
+        }
+        else
+        {
+            nts_it_write_triplet_cardinal(_dst,
+                                          _dst_cap,
+                                          _total,
+                                          groups[1]);
+            nts_it_put_mem(_dst,
+                           _dst_cap,
+                           _total,
+                           "mila",
+                           4u);
         }
     }
 
-    if (count > 1u && groups[1] != 0u) {
-        if (!first) {
-            nts_it_put_space(dst, dst_cap, total);
+    if ( (groups[0] != 0u) ||
+         (first) )
+    {
+        if ( (!first)          &&
+             (groups[0] != 0u) &&
+             (groups[1] == 0u) )
+        {
+            nts_it_put_space(_dst,
+                             _dst_cap,
+                             _total);
         }
-        first = 0;
 
-        if (groups[1] == 1u) {
-            nts_it_put_mem(dst, dst_cap, total, "mille", 5u);
-        } else {
-            nts_it_write_triplet_cardinal(dst, dst_cap, total, groups[1]);
-            nts_it_put_mem(dst, dst_cap, total, "mila", 4u);
-        }
+        nts_it_write_triplet_cardinal(_dst,
+                                      _dst_cap,
+                                      _total,
+                                      groups[0]);
     }
 
-    if (groups[0] != 0u || first) {
-        if (!first && groups[0] != 0u && groups[1] == 0u) {
-            nts_it_put_space(dst, dst_cap, total);
-        }
-        nts_it_write_triplet_cardinal(dst, dst_cap, total, groups[0]);
-    }
+    return;
 }
 
-/* A direct recursive ordinal writer for million-plus values. */
+/**
+ * @brief Appends the highest group of an ordinal from the millions up, when
+ *        groups follow it: "un milione", "due milioni".
+ *
+ * @param[out]    _dst      the buffer, or NULL to measure only.
+ * @param[in]     _dst_cap  its size in bytes.
+ * @param[in,out] _total    the text's length so far, advanced by every byte
+ *                          appended, whether it fit or not.
+ * @param[in]     _count    the group, 1 to 999.
+ * @param[in]     _index    the group's place: 0 for the units, 1 for the
+ *                          thousands, 2 for the millions, and so on.
+ */
 static
-void nts_it_write_positive_ordinal_rec(
-    char*    dst,
-    size_t   dst_cap,
-    size_t*  total,
-    uint64_t mag
+void
+nts_it_put_big_count(
+    char*    _dst,
+    size_t   _dst_cap,
+    size_t*  _total,
+    unsigned _count,
+    unsigned _index
+)
+{
+    char   tmp[512];
+    size_t n = 0u;
+
+    if (_count == 1u)
+    {
+        nts_it_put_mem(_dst,
+                       _dst_cap,
+                       _total,
+                       "un ",
+                       3u);
+        nts_it_put_word(_dst,
+                        _dst_cap,
+                        _total,
+                        BIG_SINGULAR[_index]);
+
+        return;
+    }
+
+    n = nts_it_build_under_million_cardinal(tmp,
+                                            sizeof(tmp),
+                                            _count);
+    nts_it_put_mem(_dst,
+                   _dst_cap,
+                   _total,
+                   tmp,
+                   n);
+    nts_it_put_space(_dst,
+                     _dst_cap,
+                     _total);
+    nts_it_put_word(_dst,
+                    _dst_cap,
+                    _total,
+                    BIG_PLURAL[_index]);
+
+    return;
+}
+
+/**
+ * @brief Appends the ordinal of a magnitude.
+ *
+ * @param[out]    _dst      the buffer, or NULL to measure only.
+ * @param[in]     _dst_cap  its size in bytes.
+ * @param[in,out] _total    the text's length so far, advanced by every byte
+ *                          appended, whether it fit or not.
+ * @param[in]     _mag      the magnitude.
+ *
+ * Under a million the ordinal is one word. From the millions, the highest group
+ * stays cardinal, with its big word, and the rest is the ordinal, written again
+ * from here; a round number ends on its big word in the ordinal's form,
+ * "duemilionesimo".
+ */
+static
+void
+nts_it_write_positive_ordinal_rec(
+    char*    _dst,
+    size_t   _dst_cap,
+    size_t*  _total,
+    uint64_t _mag
 )
 {
     unsigned groups[7];
     unsigned count;
     unsigned top;
+    unsigned k;
+    uint64_t base = 1u;
     uint64_t high_value;
     uint64_t low_value;
     char tmp[512];
     size_t n;
 
-    if (mag == 0u) {
-        nts_it_put_word(dst, dst_cap, total, g_ord_0_10[0]);
+    if (_mag == 0u)
+    {
+        nts_it_put_word(_dst,
+                        _dst_cap,
+                        _total,
+                        ORD_0_10[0]);
+
         return;
     }
 
-    if (mag < UINT64_C(1000000)) {
-        n = nts_it_build_under_million_ordinal(tmp, sizeof(tmp), (unsigned)mag);
-        nts_it_put_mem(dst, dst_cap, total, tmp, n);
+    if (_mag < UINT64_C(1000000))
+    {
+        n = nts_it_build_under_million_ordinal(tmp,
+                                               sizeof(tmp),
+                                               (unsigned)_mag);
+        nts_it_put_mem(_dst,
+                       _dst_cap,
+                       _total,
+                       tmp,
+                       n);
+
         return;
     }
 
-    count = nts_it_split_groups(mag, groups);
+    // a million or more: the highest group that is not 0, at least the
+    // millions', with its big word, then the rest
+    count = nts_it_split_groups(_mag,
+                                groups);
     top   = count - 1u;
 
-    while (top > 0u && groups[top] == 0u) {
+    while ( (top > 0u) &&
+            (groups[top] == 0u) )
+    {
         --top;
     }
 
-    if (top <= 1u) {
-        n = nts_it_build_under_million_ordinal(tmp, sizeof(tmp), (unsigned)(mag % UINT64_C(1000000)));
-        nts_it_put_mem(dst, dst_cap, total, tmp, n);
+    for (k = 0u; k < top; ++k)
+    {
+        base *= UINT64_C(1000);
+    }
+
+    high_value = _mag / base;
+    low_value  = _mag % base;
+
+    // nothing below it: the big word is the ordinal, "duemilionesimo"
+    if (low_value == 0u)
+    {
+        if (high_value != 1u)
+        {
+            n = nts_it_build_under_million_cardinal(tmp,
+                                                    sizeof(tmp),
+                                                    (unsigned)high_value);
+            nts_it_put_mem(_dst,
+                           _dst_cap,
+                           _total,
+                           tmp,
+                           n);
+        }
+
+        nts_it_put_word(_dst,
+                        _dst_cap,
+                        _total,
+                        BIG_ORDINALS[top]);
+
         return;
     }
 
-    high_value = 0u;
-    {
-        unsigned i;
-        for (i = top; i-- > 0u;) {
-            high_value = high_value * UINT64_C(1000) + groups[i];
-        }
-        high_value = high_value / UINT64_C(1000);
-    }
+    nts_it_put_big_count(_dst,
+                         _dst_cap,
+                         _total,
+                         (unsigned)high_value,
+                         top);
+    nts_it_put_space(_dst,
+                     _dst_cap,
+                     _total);
+    nts_it_write_positive_ordinal_rec(_dst,
+                                      _dst_cap,
+                                      _total,
+                                      low_value);
 
-    low_value = mag;
-    {
-        uint64_t base = 1u;
-        unsigned k;
-        for (k = 0u; k < top; ++k) {
-            base *= UINT64_C(1000);
-        }
-        high_value = mag / base;
-        low_value  = mag % base;
-
-        if (low_value == 0u) {
-            if (top == 1u) {
-                if (high_value == 1u) {
-                    nts_it_put_word(dst, dst_cap, total, g_big_ordinals[1]);
-                } else {
-                    n = nts_it_build_under_million_cardinal(tmp, sizeof(tmp), (unsigned)high_value);
-                    nts_it_put_mem(dst, dst_cap, total, tmp, n);
-                    nts_it_put_word(dst, dst_cap, total, g_big_ordinals[1]);
-                }
-                return;
-            }
-
-            if (high_value == 1u) {
-                nts_it_put_word(dst, dst_cap, total, g_big_ordinals[top]);
-            } else {
-                n = nts_it_build_under_million_cardinal(tmp, sizeof(tmp), (unsigned)high_value);
-                nts_it_put_mem(dst, dst_cap, total, tmp, n);
-                nts_it_put_word(dst, dst_cap, total, g_big_ordinals[top]);
-            }
-            return;
-        }
-
-        if (high_value == 1u) {
-            nts_it_put_mem(dst, dst_cap, total, "un ", 3u);
-            nts_it_put_word(dst, dst_cap, total, g_big_singular[top]);
-        } else {
-            n = nts_it_build_under_million_cardinal(tmp, sizeof(tmp), (unsigned)high_value);
-            nts_it_put_mem(dst, dst_cap, total, tmp, n);
-            nts_it_put_space(dst, dst_cap, total);
-            nts_it_put_word(dst, dst_cap, total, g_big_plural[top]);
-        }
-
-        nts_it_put_space(dst, dst_cap, total);
-        nts_it_write_positive_ordinal_rec(dst, dst_cap, total, low_value);
-    }
+    return;
 }
 
+/**
+ * @brief Writes the Italian cardinal of a value, with its flags resolved.
+ *
+ * @param[out] _dst      the buffer, or NULL to measure only.
+ * @param[in]  _dst_cap  its size in bytes.
+ * @param[in]  _value    the value.
+ * @param[in]  _flags    the call's flags, the program's already put in their
+ *                       place.
+ * @return the length of the whole text, its '\0' not counted.
+ */
 static
-size_t nts_it_cardinal_i64_raw(
-    char*    dst,
-    size_t   dst_cap,
-    int64_t  value,
-    unsigned flags
+size_t
+nts_it_cardinal_i64_raw(
+    char*    _dst,
+    size_t   _dst_cap,
+    int64_t  _value,
+    unsigned _flags
 )
 {
     size_t total = 0u;
     uint64_t mag;
 
-    (void)flags;
+    (void)_flags;
 
-    if (value < 0) {
-        nts_it_put_mem(dst, dst_cap, &total, "meno ", 5u);
+    if (_value < 0)
+    {
+        nts_it_put_mem(_dst,
+                       _dst_cap,
+                       &total,
+                       "meno ",
+                       5u);
     }
 
-    mag = nts_it_abs_i64(value);
-    nts_it_write_positive_cardinal(dst, dst_cap, &total, mag);
+    mag = nts_it_abs_i64(_value);
+    nts_it_write_positive_cardinal(_dst,
+                                   _dst_cap,
+                                   &total,
+                                   mag);
 
-    nts_it_term(dst, dst_cap, total);
+    nts_it_term(_dst,
+                _dst_cap,
+                total);
+
     return total;
 }
 
+/**
+ * @brief Writes the Italian ordinal word of a value, with its flags resolved.
+ *
+ * @param[out] _dst      the buffer, or NULL to measure only.
+ * @param[in]  _dst_cap  its size in bytes.
+ * @param[in]  _value    the value.
+ * @param[in]  _flags    the call's flags, the program's already put in their
+ *                       place.
+ * @return the length of the whole text, its '\0' not counted.
+ */
 static
-size_t nts_it_ordinal_i64_raw(
-    char*    dst,
-    size_t   dst_cap,
-    int64_t  value,
-    unsigned flags
+size_t
+nts_it_ordinal_i64_raw(
+    char*    _dst,
+    size_t   _dst_cap,
+    int64_t  _value,
+    unsigned _flags
 )
 {
     size_t total = 0u;
     uint64_t mag;
 
-    (void)flags;
+    (void)_flags;
 
-    if (value < 0) {
-        nts_it_put_mem(dst, dst_cap, &total, "meno ", 5u);
+    if (_value < 0)
+    {
+        nts_it_put_mem(_dst,
+                       _dst_cap,
+                       &total,
+                       "meno ",
+                       5u);
     }
 
-    mag = nts_it_abs_i64(value);
-    nts_it_write_positive_ordinal_rec(dst, dst_cap, &total, mag);
+    mag = nts_it_abs_i64(_value);
+    nts_it_write_positive_ordinal_rec(_dst,
+                                      _dst_cap,
+                                      &total,
+                                      mag);
 
-    nts_it_term(dst, dst_cap, total);
+    nts_it_term(_dst,
+                _dst_cap,
+                total);
+
     return total;
 }
 
+/**
+ * @brief Writes the abbreviated Italian ordinal of a value, with its flags
+ *        resolved.
+ *
+ * @param[out] _dst      the buffer, or NULL to measure only.
+ * @param[in]  _dst_cap  its size in bytes.
+ * @param[in]  _value    the value.
+ * @param[in]  _flags    the call's flags, the program's already put in their
+ *                       place.
+ * @return the length of the whole text, its '\0' not counted.
+ */
 static
-size_t nts_it_ordinal_abbrev_i64_raw(
-    char*    dst,
-    size_t   dst_cap,
-    int64_t  value,
-    unsigned flags
+size_t
+nts_it_ordinal_abbrev_i64_raw(
+    char*    _dst,
+    size_t   _dst_cap,
+    int64_t  _value,
+    unsigned _flags
 )
 {
     char digits[32];
     size_t n = 0u;
     size_t total = 0u;
-    uint64_t mag = nts_it_abs_i64(value);
+    uint64_t mag = nts_it_abs_i64(_value);
 
-    if (value < 0) {
-        nts_it_put_mem(dst, dst_cap, &total, "meno ", 5u);
+    if (_value < 0)
+    {
+        nts_it_put_mem(_dst,
+                       _dst_cap,
+                       &total,
+                       "meno ",
+                       5u);
     }
 
-    do {
+    do
+    {
         digits[n++] = (char)('0' + (unsigned)(mag % 10u));
         mag /= 10u;
     } while (mag != 0u);
 
-    while (n != 0u) {
+    while (n != 0u)
+    {
         size_t idx = n - 1u;
-        nts_it_put_char(dst, dst_cap, &total, digits[idx]);
+        nts_it_put_char(_dst,
+                        _dst_cap,
+                        &total,
+                        digits[idx]);
         n = idx;
 
-        if ((flags & NTS_IT_FLAG_GROUP_DOTS) && n != 0u && (n % 3u) == 0u) {
-            nts_it_put_char(dst, dst_cap, &total, '.');
+        if ( (_flags & D_NTS_IT_FLAG_GROUP_DOTS) &&
+             (n != 0u)                         &&
+             ((n % 3u) == 0u) )
+        {
+            nts_it_put_char(_dst,
+                            _dst_cap,
+                            &total,
+                            '.');
         }
     }
 
-    nts_it_put_mem(dst, dst_cap, &total, "°", sizeof("°") - 1u);
-    nts_it_term(dst, dst_cap, total);
+    nts_it_put_mem(_dst,
+                   _dst_cap,
+                   &total,
+                   "°",
+                   sizeof("°") - 1u);
+    nts_it_term(_dst,
+                _dst_cap,
+                total);
+
     return total;
 }
 
-
 // nts_it_program
-//   the program's flags, NTS_IT_FLAGS_PROGRAM's: the knob's until set.
+//   the program's flags, D_NTS_IT_FLAGS_PROGRAM's: the knob's until set.
 static unsigned nts_it_program = (unsigned)D_CFG_NTS_IT_FLAGS;
 
-// NTS_IT_FLAGS_OWN
-//   the flags that are the module's own.
-#define NTS_IT_FLAGS_OWN (unsigned)NTS_IT_FLAG_GROUP_DOTS
+// D_INTERNAL_NTS_IT_FLAGS_OWN
+//   constant: the module's own flags, the ones the program's flags keep.
+#define D_INTERNAL_NTS_IT_FLAGS_OWN (unsigned)D_NTS_IT_FLAG_GROUP_DOTS
 
+/**
+ * @brief A call's flags, or the program's in their place when the call passes
+ *        D_NTS_IT_FLAGS_PROGRAM.
+ *
+ * @param[in] _flags  the call's flags.
+ * @return the flags to write with.
+ */
 static
-unsigned nts_it_flags(
-    unsigned flags
+unsigned
+nts_it_flags(
+    unsigned _flags
 )
 {
-    return (flags & NTS_IT_FLAGS_PROGRAM) ? nts_it_program : flags;
+    return (_flags & D_NTS_IT_FLAGS_PROGRAM) ? nts_it_program : _flags;
 }
 
-unsigned nts_it_program_flags(void)
+/*
+nts_it_program_flags
+  Reads nts_it_program, the file's one copy of them; nothing locks it, as the
+header warns.
+*/
+unsigned
+nts_it_program_flags(void)
 {
     return nts_it_program;
 }
 
-void nts_it_set_program_flags(
-    unsigned flags
+/*
+nts_it_set_program_flags
+  Keeps only the module's own flags, D_INTERNAL_NTS_IT_FLAGS_OWN, so a flag of
+another module, or D_NTS_IT_FLAGS_PROGRAM itself, never reaches nts_it_program.
+*/
+void
+nts_it_set_program_flags(
+    unsigned _flags
 )
 {
-    nts_it_program = flags & NTS_IT_FLAGS_OWN;
+    nts_it_program = _flags & D_INTERNAL_NTS_IT_FLAGS_OWN;
+
+    return;
 }
 
-size_t nts_it_cardinal_i64(
-    char*    dst,
-    size_t   dst_cap,
-    int64_t  value,
-    unsigned flags
+/*
+nts_it_cardinal_i64
+  Resolves D_NTS_IT_FLAGS_PROGRAM, then writes with nts_it_cardinal_i64_raw.
+*/
+size_t
+nts_it_cardinal_i64(
+    char*    _dst,
+    size_t   _dst_cap,
+    int64_t  _value,
+    unsigned _flags
 )
 {
-    return nts_it_cardinal_i64_raw(dst, dst_cap, value, nts_it_flags(flags));
+    return nts_it_cardinal_i64_raw(_dst,
+                                   _dst_cap,
+                                   _value,
+                                   nts_it_flags(_flags));
 }
 
-size_t nts_it_ordinal_i64(
-    char*    dst,
-    size_t   dst_cap,
-    int64_t  value,
-    unsigned flags
+/*
+nts_it_ordinal_i64
+  Resolves D_NTS_IT_FLAGS_PROGRAM, then writes with nts_it_ordinal_i64_raw.
+*/
+size_t
+nts_it_ordinal_i64(
+    char*    _dst,
+    size_t   _dst_cap,
+    int64_t  _value,
+    unsigned _flags
 )
 {
-    return nts_it_ordinal_i64_raw(dst, dst_cap, value, nts_it_flags(flags));
+    return nts_it_ordinal_i64_raw(_dst,
+                                  _dst_cap,
+                                  _value,
+                                  nts_it_flags(_flags));
 }
 
-size_t nts_it_ordinal_abbrev_i64(
-    char*    dst,
-    size_t   dst_cap,
-    int64_t  value,
-    unsigned flags
+/*
+nts_it_ordinal_abbrev_i64
+  Resolves D_NTS_IT_FLAGS_PROGRAM, then writes with
+nts_it_ordinal_abbrev_i64_raw.
+*/
+size_t
+nts_it_ordinal_abbrev_i64(
+    char*    _dst,
+    size_t   _dst_cap,
+    int64_t  _value,
+    unsigned _flags
 )
 {
-    return nts_it_ordinal_abbrev_i64_raw(dst, dst_cap, value,
-                                         nts_it_flags(flags));
+    return nts_it_ordinal_abbrev_i64_raw(_dst,
+                                         _dst_cap,
+                                         _value,
+                                         nts_it_flags(_flags));
 }

@@ -1,21 +1,58 @@
 /*******************************************************************************
 * djinterp [c][text]                                       number_to_string_fr.h
 *
-* TBA
+* French number words: cardinals, ordinal words and abbreviated ordinals for
+* every signed 64-bit value.
+*   The traditional spelling by default: hyphens inside the compounds, and "et"
+* spaced: "vingt et un", "quatre-vingt-un".
+*
+* HOW TO USE
+* ----------
+*   Size a buffer with D_NTS_FR_I64_BUFFER_SIZE and pass it with the value and
+* the flags: nts_fr_cardinal_i64(buffer, sizeof(buffer), 21,
+* D_NTS_FR_FLAGS_DEFAULT) writes "vingt et un". Each function returns the length
+* the text needs, so a NULL buffer measures it first.
+*
+* OPTIONS
+* -------
+*   Each call's flags: D_NTS_FR_FLAG_HYPHENS, D_NTS_FR_FLAG_COMMAS; or
+* D_NTS_FR_FLAGS_PROGRAM, for the program's flags, which
+* nts_fr_set_program_flags and the djin nts_fr set (number_to_string_djin.h).
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_NTS_FR_FLAGS (config/c/text/cfg_number_to_string.h): the flags a
+* program starts with; hyphens unless the build says otherwise.
 *
 *
 * path:      /inc/djinterp/c/text/number_to_string_fr.h
 * link(s):   TBA
-* author(s): TBA                                             created: 2026.10.04
-*                                                            revised: 2026.11.25
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  FLAGS AND SIZES
+    ---------------
+    1.  Flags
+    2.  Sizes
+2.  WRITING NUMBERS
+    ---------------
+    1.  Cardinals and ordinals
+3.  THE PROGRAM'S FLAGS
+    -------------------
+    1.  Reading and setting them
+*/
+
 #ifndef DJINTERP_C_TEXT_NUMBER_TO_STRING_FR_H
 #define DJINTERP_C_TEXT_NUMBER_TO_STRING_FR_H 1
 
 // std
-#include <stddef.h>
+#include <stddef.h>  // size_t
 // djinterp
-#include "../../config/c/text/cfg_number_to_string.h"  // the knobs
+#include "../../config/c/text/cfg_number_to_string.h"  // D_CFG_NTS_FR_FLAGS
 // re_std
 #include "../../../re_std/c/cstdint/dstdint.h"  // int64_t
 
@@ -27,92 +64,155 @@
 #if RE_STD_HAS_INT64
 
 #ifdef __cplusplus
-extern "C" {
-#endif
-
-/*
- * Flags controlling French formatting.
- *
- * NTS_FR_FLAG_HYPHENS:
- *   Use traditional internal hyphenation for compound forms such as
- *   "vingt-trois" and "quatre-vingt-un". The fixed "et" forms remain
- *   space-separated: "vingt et un", "soixante et onze".
- *
- * NTS_FR_FLAG_COMMAS:
- *   Insert ", " between major word segments and "," in abbreviated numeric
- *   ordinals. Disabled by default because standard French usually prefers
- *   simple spacing in these positions.
- */
-enum
+extern "C"
 {
-    NTS_FR_FLAG_HYPHENS = 1u << 0,
-    NTS_FR_FLAG_COMMAS  = 1u << 1,
+#endif  // __cplusplus
 
-    // the knob's, D_CFG_NTS_FR_FLAGS: hyphens unless the build says otherwise
-    NTS_FR_FLAGS_DEFAULT = D_CFG_NTS_FR_FLAGS
+
+//==============================================================================
+// 1.  FLAGS AND SIZES
+//==============================================================================
+
+
+// 1.1    Flags
+//------------------------------------------------------------------------------
+// 1.1.1
+// dj_nts_fr_flag
+//   enum: what a call's flags may combine; the default is the knob's.
+enum dj_nts_fr_flag
+{
+    // hyphens inside the compounds: "vingt-trois", "quatre-vingt-un"; the "et"
+    // forms stay spaced.
+    D_NTS_FR_FLAG_HYPHENS  = 1u << 0,
+    // ", " between the major groups, and "," in an abbreviated ordinal.
+    D_NTS_FR_FLAG_COMMAS   = 1u << 1,
+    // the knob's, D_CFG_NTS_FR_FLAGS
+    D_NTS_FR_FLAGS_DEFAULT = D_CFG_NTS_FR_FLAGS
 };
 
-// passed as flags, takes the program's flags in their place:
-// nts_fr_program_flags()
-#define NTS_FR_FLAGS_PROGRAM 0x80000000u
+// 1.1.2
+// D_NTS_FR_FLAGS_PROGRAM
+//   constant: passed as a call's flags, takes the program's in their place
+// (nts_fr_program_flags).
+#define D_NTS_FR_FLAGS_PROGRAM 0x80000000u
 
-/*
- * A comfortably safe buffer size for any signed 64-bit French cardinal,
- * ordinal word, or abbreviated ordinal produced by this module.
- */
-#define NTS_FR_I64_BUFFER_SIZE 384u
+// 1.2    Sizes
+//------------------------------------------------------------------------------
+// 1.2.1
+// D_NTS_FR_I64_BUFFER_SIZE
+//   constant: a buffer that holds any of this header's texts for a signed
+// 64-bit value, its terminating '\0' included.
+#define D_NTS_FR_I64_BUFFER_SIZE 384u
 
-/*
- * Writes the French cardinal form of value into dst.
- * Returns the number of bytes that would have been written, excluding the
- * terminating '\0'. Pass dst = NULL and/or dst_cap = 0 to query length.
+
+//==============================================================================
+// 2.  WRITING NUMBERS
+//==============================================================================
+// each writes its text into _dst, as much as fits in _dst_cap bytes, always
+// terminated when _dst_cap is not 0, and returns the length the whole text
+// needs, its '\0' not counted: a NULL _dst or a _dst_cap of 0 measures it.
+
+
+// 2.1    Cardinals and ordinals
+//------------------------------------------------------------------------------
+/**
+ * @brief Writes the French cardinal form of a value.
+ *
+ * @note 21 -> "vingt et un".
+ *
+ * @param[out] _dst      the buffer, or NULL to measure only.
+ * @param[in]  _dst_cap  its size in bytes; 0 to measure only.
+ * @param[in]  _value    the value.
+ * @param[in]  _flags    NTS_FR_FLAG_* combined, or D_NTS_FR_FLAGS_PROGRAM.
+ * @return the length of the whole text, its '\0' not counted: _dst_cap or
+ *         more when the text was cut short.
  */
-size_t nts_fr_cardinal_i64(
-    char*    dst,
-    size_t   dst_cap,
-    int64_t  value,
-    unsigned flags
+size_t
+nts_fr_cardinal_i64(
+    char*    _dst,
+    size_t   _dst_cap,
+    int64_t  _value,
+    unsigned _flags
 );
 
-/*
- * Writes the French ordinal word form of value into dst.
- * Masculine singular is used for 1: "premier".
- * Example: 21 -> "vingt et unième"
+/**
+ * @brief Writes the French ordinal word of a value.
+ *
+ * @note 21 -> "vingt et unième".
+ *       1 is "premier"; every other ends in "-ième".
+ *
+ * @param[out] _dst      the buffer, or NULL to measure only.
+ * @param[in]  _dst_cap  its size in bytes; 0 to measure only.
+ * @param[in]  _value    the value.
+ * @param[in]  _flags    NTS_FR_FLAG_* combined, or D_NTS_FR_FLAGS_PROGRAM.
+ * @return the length of the whole text, its '\0' not counted: _dst_cap or
+ *         more when the text was cut short.
  */
-size_t nts_fr_ordinal_i64(
-    char*    dst,
-    size_t   dst_cap,
-    int64_t  value,
-    unsigned flags
+size_t
+nts_fr_ordinal_i64(
+    char*    _dst,
+    size_t   _dst_cap,
+    int64_t  _value,
+    unsigned _flags
 );
 
-/*
- * Writes the abbreviated French ordinal form of value into dst.
- * Masculine singular is used for 1: 1 -> "1er".
- * All other values use the common "e" suffix: 2 -> "2e", 21 -> "21e".
+/**
+ * @brief Writes the French abbreviated ordinal of a value.
+ *
+ * @note 21 -> "21e".
+ *       1 is "1er"; every other takes "e": "2e", "21e".
+ *
+ * @param[out] _dst      the buffer, or NULL to measure only.
+ * @param[in]  _dst_cap  its size in bytes; 0 to measure only.
+ * @param[in]  _value    the value.
+ * @param[in]  _flags    NTS_FR_FLAG_* combined, or D_NTS_FR_FLAGS_PROGRAM.
+ * @return the length of the whole text, its '\0' not counted: _dst_cap or
+ *         more when the text was cut short.
  */
-size_t nts_fr_ordinal_abbrev_i64(
-    char*    dst,
-    size_t   dst_cap,
-    int64_t  value,
-    unsigned flags
+size_t
+nts_fr_ordinal_abbrev_i64(
+    char*    _dst,
+    size_t   _dst_cap,
+    int64_t  _value,
+    unsigned _flags
 );
 
-/*
- * The program's flags: what NTS_FR_FLAGS_PROGRAM takes. They start as the
- * knob's, D_CFG_NTS_FR_FLAGS; nts_fr_set_program_flags sets them, keeping the
- * module's own flags (hyphens and commas) and dropping the rest, and so does
- * d_nts_apply (number_to_string_djin.h) from the module's djin. Set them
- * before the program starts its threads.
+
+//==============================================================================
+// 3.  THE PROGRAM'S FLAGS
+//==============================================================================
+// the flags D_NTS_FR_FLAGS_PROGRAM stands for. They start as the knob's,
+// D_CFG_NTS_FR_FLAGS; nts_fr_set_program_flags sets them, and so does
+// d_nts_apply (number_to_string_djin.h) from the djin nts_fr. Set them before
+// the program starts its threads.
+
+
+// 3.1    Reading and setting them
+//------------------------------------------------------------------------------
+/**
+ * @brief The program's flags: what D_NTS_FR_FLAGS_PROGRAM takes.
+ *
+ * @return the flags; D_CFG_NTS_FR_FLAGS's until they are set.
  */
-unsigned nts_fr_program_flags(void);
-void     nts_fr_set_program_flags(
-    unsigned flags
+unsigned
+nts_fr_program_flags(void);
+
+/**
+ * @brief Sets the program's flags: the module's own (hyphens and commas)
+ *        of _flags; the rest are dropped.
+ *
+ * @warning Not safe while another thread writes a number.
+ *
+ * @param[in] _flags  the flags.
+ */
+void
+nts_fr_set_program_flags(
+    unsigned _flags
 );
 
 #ifdef __cplusplus
 }
-#endif
+#endif  // __cplusplus
 
 #endif  // RE_STD_HAS_INT64
 

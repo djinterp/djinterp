@@ -1,486 +1,850 @@
 /*******************************************************************************
 * djinterp [c][text]                                       number_to_string_es.c
 *
-* TBA
+* Spanish number words: the word tables, and the writers behind
+* number_to_string_es.h.
+*   Long scale with thousands between, as Spanish counts: mil, millón, mil
+* millones, billón. "uno" is cut to "un" before a big word, and a one-word count
+* joins an ordinal's big word.
 *
 *
 * path:      /src/djinterp/c/text/number_to_string_es.c
 * link(s):   TBA
-* author(s): TBA                                             created: 2026.09.20
-*                                                            revised: 2026.11.25
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
+*                                                            revised: 2026.12.05
 *******************************************************************************/
-#include "../../../../inc/djinterp/c/text/number_to_string_es.h"
+#include "../../../../inc/djinterp/c/text/number_to_string_es.h"  // corresponding header
 
 // std
-#include <string.h>
+#include <string.h>  // memcpy
+// djinterp
+#include "../../../../inc/djinterp/config/c/text/cfg_number_to_string.h"  // D_CFG_NTS_ES_FLAGS
+// re_std
+#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint64_t
 
-typedef struct nts_es_word
+
+// dj_nts_es_word
+//   struct: a word of the tables below, and its length in bytes.
+struct dj_nts_es_word
 {
-    const char* s;
+    const char*   s;
     unsigned char len;
-} nts_es_word;
-
-#define NTS_ES_WORD(lit) { lit, (unsigned char)(sizeof(lit) - 1u) }
-
-static const nts_es_word g_cardinal_0_29[] =
-{
-    NTS_ES_WORD("cero"),
-    NTS_ES_WORD("uno"),
-    NTS_ES_WORD("dos"),
-    NTS_ES_WORD("tres"),
-    NTS_ES_WORD("cuatro"),
-    NTS_ES_WORD("cinco"),
-    NTS_ES_WORD("seis"),
-    NTS_ES_WORD("siete"),
-    NTS_ES_WORD("ocho"),
-    NTS_ES_WORD("nueve"),
-    NTS_ES_WORD("diez"),
-    NTS_ES_WORD("once"),
-    NTS_ES_WORD("doce"),
-    NTS_ES_WORD("trece"),
-    NTS_ES_WORD("catorce"),
-    NTS_ES_WORD("quince"),
-    NTS_ES_WORD("dieciséis"),
-    NTS_ES_WORD("diecisiete"),
-    NTS_ES_WORD("dieciocho"),
-    NTS_ES_WORD("diecinueve"),
-    NTS_ES_WORD("veinte"),
-    NTS_ES_WORD("veintiuno"),
-    NTS_ES_WORD("veintidós"),
-    NTS_ES_WORD("veintitrés"),
-    NTS_ES_WORD("veinticuatro"),
-    NTS_ES_WORD("veinticinco"),
-    NTS_ES_WORD("veintiséis"),
-    NTS_ES_WORD("veintisiete"),
-    NTS_ES_WORD("veintiocho"),
-    NTS_ES_WORD("veintinueve")
 };
 
-static const nts_es_word g_cardinal_0_29_apocopated[] =
+// D_INTERNAL_NTS_ES_WORD
+//   macro: a table's entry: the literal and its length.
+#define D_INTERNAL_NTS_ES_WORD(lit) { lit, (unsigned char)(sizeof(lit) - 1u) }
+
+static const struct dj_nts_es_word CARDINAL_0_29[] =
 {
-    NTS_ES_WORD("cero"),
-    NTS_ES_WORD("un"),
-    NTS_ES_WORD("dos"),
-    NTS_ES_WORD("tres"),
-    NTS_ES_WORD("cuatro"),
-    NTS_ES_WORD("cinco"),
-    NTS_ES_WORD("seis"),
-    NTS_ES_WORD("siete"),
-    NTS_ES_WORD("ocho"),
-    NTS_ES_WORD("nueve"),
-    NTS_ES_WORD("diez"),
-    NTS_ES_WORD("once"),
-    NTS_ES_WORD("doce"),
-    NTS_ES_WORD("trece"),
-    NTS_ES_WORD("catorce"),
-    NTS_ES_WORD("quince"),
-    NTS_ES_WORD("dieciséis"),
-    NTS_ES_WORD("diecisiete"),
-    NTS_ES_WORD("dieciocho"),
-    NTS_ES_WORD("diecinueve"),
-    NTS_ES_WORD("veinte"),
-    NTS_ES_WORD("veintiún"),
-    NTS_ES_WORD("veintidós"),
-    NTS_ES_WORD("veintitrés"),
-    NTS_ES_WORD("veinticuatro"),
-    NTS_ES_WORD("veinticinco"),
-    NTS_ES_WORD("veintiséis"),
-    NTS_ES_WORD("veintisiete"),
-    NTS_ES_WORD("veintiocho"),
-    NTS_ES_WORD("veintinueve")
+    D_INTERNAL_NTS_ES_WORD("cero"),
+    D_INTERNAL_NTS_ES_WORD("uno"),
+    D_INTERNAL_NTS_ES_WORD("dos"),
+    D_INTERNAL_NTS_ES_WORD("tres"),
+    D_INTERNAL_NTS_ES_WORD("cuatro"),
+    D_INTERNAL_NTS_ES_WORD("cinco"),
+    D_INTERNAL_NTS_ES_WORD("seis"),
+    D_INTERNAL_NTS_ES_WORD("siete"),
+    D_INTERNAL_NTS_ES_WORD("ocho"),
+    D_INTERNAL_NTS_ES_WORD("nueve"),
+    D_INTERNAL_NTS_ES_WORD("diez"),
+    D_INTERNAL_NTS_ES_WORD("once"),
+    D_INTERNAL_NTS_ES_WORD("doce"),
+    D_INTERNAL_NTS_ES_WORD("trece"),
+    D_INTERNAL_NTS_ES_WORD("catorce"),
+    D_INTERNAL_NTS_ES_WORD("quince"),
+    D_INTERNAL_NTS_ES_WORD("dieciséis"),
+    D_INTERNAL_NTS_ES_WORD("diecisiete"),
+    D_INTERNAL_NTS_ES_WORD("dieciocho"),
+    D_INTERNAL_NTS_ES_WORD("diecinueve"),
+    D_INTERNAL_NTS_ES_WORD("veinte"),
+    D_INTERNAL_NTS_ES_WORD("veintiuno"),
+    D_INTERNAL_NTS_ES_WORD("veintidós"),
+    D_INTERNAL_NTS_ES_WORD("veintitrés"),
+    D_INTERNAL_NTS_ES_WORD("veinticuatro"),
+    D_INTERNAL_NTS_ES_WORD("veinticinco"),
+    D_INTERNAL_NTS_ES_WORD("veintiséis"),
+    D_INTERNAL_NTS_ES_WORD("veintisiete"),
+    D_INTERNAL_NTS_ES_WORD("veintiocho"),
+    D_INTERNAL_NTS_ES_WORD("veintinueve")
 };
 
-static const nts_es_word g_tens[] =
+static const struct dj_nts_es_word CARDINAL_0_29_APOCOPATED[] =
 {
-    NTS_ES_WORD(""),
-    NTS_ES_WORD(""),
-    NTS_ES_WORD("veinte"),
-    NTS_ES_WORD("treinta"),
-    NTS_ES_WORD("cuarenta"),
-    NTS_ES_WORD("cincuenta"),
-    NTS_ES_WORD("sesenta"),
-    NTS_ES_WORD("setenta"),
-    NTS_ES_WORD("ochenta"),
-    NTS_ES_WORD("noventa")
+    D_INTERNAL_NTS_ES_WORD("cero"),
+    D_INTERNAL_NTS_ES_WORD("un"),
+    D_INTERNAL_NTS_ES_WORD("dos"),
+    D_INTERNAL_NTS_ES_WORD("tres"),
+    D_INTERNAL_NTS_ES_WORD("cuatro"),
+    D_INTERNAL_NTS_ES_WORD("cinco"),
+    D_INTERNAL_NTS_ES_WORD("seis"),
+    D_INTERNAL_NTS_ES_WORD("siete"),
+    D_INTERNAL_NTS_ES_WORD("ocho"),
+    D_INTERNAL_NTS_ES_WORD("nueve"),
+    D_INTERNAL_NTS_ES_WORD("diez"),
+    D_INTERNAL_NTS_ES_WORD("once"),
+    D_INTERNAL_NTS_ES_WORD("doce"),
+    D_INTERNAL_NTS_ES_WORD("trece"),
+    D_INTERNAL_NTS_ES_WORD("catorce"),
+    D_INTERNAL_NTS_ES_WORD("quince"),
+    D_INTERNAL_NTS_ES_WORD("dieciséis"),
+    D_INTERNAL_NTS_ES_WORD("diecisiete"),
+    D_INTERNAL_NTS_ES_WORD("dieciocho"),
+    D_INTERNAL_NTS_ES_WORD("diecinueve"),
+    D_INTERNAL_NTS_ES_WORD("veinte"),
+    D_INTERNAL_NTS_ES_WORD("veintiún"),
+    D_INTERNAL_NTS_ES_WORD("veintidós"),
+    D_INTERNAL_NTS_ES_WORD("veintitrés"),
+    D_INTERNAL_NTS_ES_WORD("veinticuatro"),
+    D_INTERNAL_NTS_ES_WORD("veinticinco"),
+    D_INTERNAL_NTS_ES_WORD("veintiséis"),
+    D_INTERNAL_NTS_ES_WORD("veintisiete"),
+    D_INTERNAL_NTS_ES_WORD("veintiocho"),
+    D_INTERNAL_NTS_ES_WORD("veintinueve")
 };
 
-static const nts_es_word g_hundreds[] =
+static const struct dj_nts_es_word TENS[] =
 {
-    NTS_ES_WORD(""),
-    NTS_ES_WORD("ciento"),
-    NTS_ES_WORD("doscientos"),
-    NTS_ES_WORD("trescientos"),
-    NTS_ES_WORD("cuatrocientos"),
-    NTS_ES_WORD("quinientos"),
-    NTS_ES_WORD("seiscientos"),
-    NTS_ES_WORD("setecientos"),
-    NTS_ES_WORD("ochocientos"),
-    NTS_ES_WORD("novecientos")
+    D_INTERNAL_NTS_ES_WORD(""),
+    D_INTERNAL_NTS_ES_WORD(""),
+    D_INTERNAL_NTS_ES_WORD("veinte"),
+    D_INTERNAL_NTS_ES_WORD("treinta"),
+    D_INTERNAL_NTS_ES_WORD("cuarenta"),
+    D_INTERNAL_NTS_ES_WORD("cincuenta"),
+    D_INTERNAL_NTS_ES_WORD("sesenta"),
+    D_INTERNAL_NTS_ES_WORD("setenta"),
+    D_INTERNAL_NTS_ES_WORD("ochenta"),
+    D_INTERNAL_NTS_ES_WORD("noventa")
 };
 
-static const nts_es_word g_ord_0_29[] =
+static const struct dj_nts_es_word HUNDREDS[] =
 {
-    NTS_ES_WORD("cero"),
-    NTS_ES_WORD("primero"),
-    NTS_ES_WORD("segundo"),
-    NTS_ES_WORD("tercero"),
-    NTS_ES_WORD("cuarto"),
-    NTS_ES_WORD("quinto"),
-    NTS_ES_WORD("sexto"),
-    NTS_ES_WORD("séptimo"),
-    NTS_ES_WORD("octavo"),
-    NTS_ES_WORD("noveno"),
-    NTS_ES_WORD("décimo"),
-    NTS_ES_WORD("undécimo"),
-    NTS_ES_WORD("duodécimo"),
-    NTS_ES_WORD("decimotercero"),
-    NTS_ES_WORD("decimocuarto"),
-    NTS_ES_WORD("decimoquinto"),
-    NTS_ES_WORD("decimosexto"),
-    NTS_ES_WORD("decimoséptimo"),
-    NTS_ES_WORD("decimoctavo"),
-    NTS_ES_WORD("decimonoveno"),
-    NTS_ES_WORD("vigésimo"),
-    NTS_ES_WORD("vigésimo primero"),
-    NTS_ES_WORD("vigésimo segundo"),
-    NTS_ES_WORD("vigésimo tercero"),
-    NTS_ES_WORD("vigésimo cuarto"),
-    NTS_ES_WORD("vigésimo quinto"),
-    NTS_ES_WORD("vigésimo sexto"),
-    NTS_ES_WORD("vigésimo séptimo"),
-    NTS_ES_WORD("vigésimo octavo"),
-    NTS_ES_WORD("vigésimo noveno")
+    D_INTERNAL_NTS_ES_WORD(""),
+    D_INTERNAL_NTS_ES_WORD("ciento"),
+    D_INTERNAL_NTS_ES_WORD("doscientos"),
+    D_INTERNAL_NTS_ES_WORD("trescientos"),
+    D_INTERNAL_NTS_ES_WORD("cuatrocientos"),
+    D_INTERNAL_NTS_ES_WORD("quinientos"),
+    D_INTERNAL_NTS_ES_WORD("seiscientos"),
+    D_INTERNAL_NTS_ES_WORD("setecientos"),
+    D_INTERNAL_NTS_ES_WORD("ochocientos"),
+    D_INTERNAL_NTS_ES_WORD("novecientos")
 };
 
-static const nts_es_word g_tens_ordinals[] =
+static const struct dj_nts_es_word ORD_0_29[] =
 {
-    NTS_ES_WORD(""),
-    NTS_ES_WORD(""),
-    NTS_ES_WORD("vigésimo"),
-    NTS_ES_WORD("trigésimo"),
-    NTS_ES_WORD("cuadragésimo"),
-    NTS_ES_WORD("quincuagésimo"),
-    NTS_ES_WORD("sexagésimo"),
-    NTS_ES_WORD("septuagésimo"),
-    NTS_ES_WORD("octogésimo"),
-    NTS_ES_WORD("nonagésimo")
+    D_INTERNAL_NTS_ES_WORD("cero"),
+    D_INTERNAL_NTS_ES_WORD("primero"),
+    D_INTERNAL_NTS_ES_WORD("segundo"),
+    D_INTERNAL_NTS_ES_WORD("tercero"),
+    D_INTERNAL_NTS_ES_WORD("cuarto"),
+    D_INTERNAL_NTS_ES_WORD("quinto"),
+    D_INTERNAL_NTS_ES_WORD("sexto"),
+    D_INTERNAL_NTS_ES_WORD("séptimo"),
+    D_INTERNAL_NTS_ES_WORD("octavo"),
+    D_INTERNAL_NTS_ES_WORD("noveno"),
+    D_INTERNAL_NTS_ES_WORD("décimo"),
+    D_INTERNAL_NTS_ES_WORD("undécimo"),
+    D_INTERNAL_NTS_ES_WORD("duodécimo"),
+    D_INTERNAL_NTS_ES_WORD("decimotercero"),
+    D_INTERNAL_NTS_ES_WORD("decimocuarto"),
+    D_INTERNAL_NTS_ES_WORD("decimoquinto"),
+    D_INTERNAL_NTS_ES_WORD("decimosexto"),
+    D_INTERNAL_NTS_ES_WORD("decimoséptimo"),
+    D_INTERNAL_NTS_ES_WORD("decimoctavo"),
+    D_INTERNAL_NTS_ES_WORD("decimonoveno"),
+    D_INTERNAL_NTS_ES_WORD("vigésimo"),
+    D_INTERNAL_NTS_ES_WORD("vigésimo primero"),
+    D_INTERNAL_NTS_ES_WORD("vigésimo segundo"),
+    D_INTERNAL_NTS_ES_WORD("vigésimo tercero"),
+    D_INTERNAL_NTS_ES_WORD("vigésimo cuarto"),
+    D_INTERNAL_NTS_ES_WORD("vigésimo quinto"),
+    D_INTERNAL_NTS_ES_WORD("vigésimo sexto"),
+    D_INTERNAL_NTS_ES_WORD("vigésimo séptimo"),
+    D_INTERNAL_NTS_ES_WORD("vigésimo octavo"),
+    D_INTERNAL_NTS_ES_WORD("vigésimo noveno")
 };
 
-static const nts_es_word g_hundreds_ordinals[] =
+static const struct dj_nts_es_word TENS_ORDINALS[] =
 {
-    NTS_ES_WORD(""),
-    NTS_ES_WORD("centésimo"),
-    NTS_ES_WORD("ducentésimo"),
-    NTS_ES_WORD("tricentésimo"),
-    NTS_ES_WORD("cuadringentésimo"),
-    NTS_ES_WORD("quingentésimo"),
-    NTS_ES_WORD("sexcentésimo"),
-    NTS_ES_WORD("septingentésimo"),
-    NTS_ES_WORD("octingentésimo"),
-    NTS_ES_WORD("noningentésimo")
+    D_INTERNAL_NTS_ES_WORD(""),
+    D_INTERNAL_NTS_ES_WORD(""),
+    D_INTERNAL_NTS_ES_WORD("vigésimo"),
+    D_INTERNAL_NTS_ES_WORD("trigésimo"),
+    D_INTERNAL_NTS_ES_WORD("cuadragésimo"),
+    D_INTERNAL_NTS_ES_WORD("quincuagésimo"),
+    D_INTERNAL_NTS_ES_WORD("sexagésimo"),
+    D_INTERNAL_NTS_ES_WORD("septuagésimo"),
+    D_INTERNAL_NTS_ES_WORD("octogésimo"),
+    D_INTERNAL_NTS_ES_WORD("nonagésimo")
 };
 
-static const nts_es_word g_magnitude_card_singular[] =
+static const struct dj_nts_es_word HUNDREDS_ORDINALS[] =
 {
-    NTS_ES_WORD(""),
-    NTS_ES_WORD("mil"),
-    NTS_ES_WORD("millón"),
-    NTS_ES_WORD("mil millones"),
-    NTS_ES_WORD("billón"),
-    NTS_ES_WORD("mil billones"),
-    NTS_ES_WORD("trillón")
+    D_INTERNAL_NTS_ES_WORD(""),
+    D_INTERNAL_NTS_ES_WORD("centésimo"),
+    D_INTERNAL_NTS_ES_WORD("ducentésimo"),
+    D_INTERNAL_NTS_ES_WORD("tricentésimo"),
+    D_INTERNAL_NTS_ES_WORD("cuadringentésimo"),
+    D_INTERNAL_NTS_ES_WORD("quingentésimo"),
+    D_INTERNAL_NTS_ES_WORD("sexcentésimo"),
+    D_INTERNAL_NTS_ES_WORD("septingentésimo"),
+    D_INTERNAL_NTS_ES_WORD("octingentésimo"),
+    D_INTERNAL_NTS_ES_WORD("noningentésimo")
 };
 
-static const nts_es_word g_magnitude_card_plural[] =
+static const struct dj_nts_es_word MAGNITUDE_CARD_SINGULAR[] =
 {
-    NTS_ES_WORD(""),
-    NTS_ES_WORD("mil"),
-    NTS_ES_WORD("millones"),
-    NTS_ES_WORD("mil millones"),
-    NTS_ES_WORD("billones"),
-    NTS_ES_WORD("mil billones"),
-    NTS_ES_WORD("trillones")
+    D_INTERNAL_NTS_ES_WORD(""),
+    D_INTERNAL_NTS_ES_WORD("mil"),
+    D_INTERNAL_NTS_ES_WORD("millón"),
+    D_INTERNAL_NTS_ES_WORD("mil millones"),
+    D_INTERNAL_NTS_ES_WORD("billón"),
+    D_INTERNAL_NTS_ES_WORD("mil billones"),
+    D_INTERNAL_NTS_ES_WORD("trillón")
 };
 
-static const nts_es_word g_magnitude_ordinals[] =
+static const struct dj_nts_es_word MAGNITUDE_CARD_PLURAL[] =
 {
-    NTS_ES_WORD(""),
-    NTS_ES_WORD("milésimo"),
-    NTS_ES_WORD("millonésimo"),
-    NTS_ES_WORD("milmillonésimo"),
-    NTS_ES_WORD("billonésimo"),
-    NTS_ES_WORD("milbillonésimo"),
-    NTS_ES_WORD("trillonésimo")
+    D_INTERNAL_NTS_ES_WORD(""),
+    D_INTERNAL_NTS_ES_WORD("mil"),
+    D_INTERNAL_NTS_ES_WORD("millones"),
+    D_INTERNAL_NTS_ES_WORD("mil millones"),
+    D_INTERNAL_NTS_ES_WORD("billones"),
+    D_INTERNAL_NTS_ES_WORD("mil billones"),
+    D_INTERNAL_NTS_ES_WORD("trillones")
 };
 
+static const struct dj_nts_es_word MAGNITUDE_ORDINALS[] =
+{
+    D_INTERNAL_NTS_ES_WORD(""),
+    D_INTERNAL_NTS_ES_WORD("milésimo"),
+    D_INTERNAL_NTS_ES_WORD("millonésimo"),
+    D_INTERNAL_NTS_ES_WORD("milmillonésimo"),
+    D_INTERNAL_NTS_ES_WORD("billonésimo"),
+    D_INTERNAL_NTS_ES_WORD("milbillonésimo"),
+    D_INTERNAL_NTS_ES_WORD("trillonésimo")
+};
+
+/**
+ * @brief Terminates the text: after its last byte, or in the buffer's last byte
+ *        when the text was cut short.
+ *
+ * @param[out] _dst      the buffer, or NULL to measure only.
+ * @param[in]  _dst_cap  its size in bytes.
+ * @param[in]  _total    the text's length, whether it fit or not.
+ *
+ * Nothing is written when there is no buffer, or no room in it: a NULL _dst
+ * or a _dst_cap of 0, either of which is how a caller only measures.
+ */
 static
-void nts_es_term(
-    char*  dst,
-    size_t dst_cap,
-    size_t total
+void
+nts_es_term(
+    char*  _dst,
+    size_t _dst_cap,
+    size_t _total
 )
 {
-    if (dst == NULL || dst_cap == 0u) {
+    if ( (_dst == NULL) ||
+         (_dst_cap == 0u) )
+    {
         return;
     }
 
-    if (total < dst_cap) {
-        dst[total] = '\0';
-    } else {
-        dst[dst_cap - 1u] = '\0';
+    if (_total < _dst_cap)
+    {
+        _dst[_total] = '\0';
     }
+    else
+    {
+        _dst[_dst_cap - 1u] = '\0';
+    }
+
+    return;
 }
 
+/**
+ * @brief Appends bytes: as many as fit, while counting them all.
+ *
+ * @param[out]    _dst      the buffer, or NULL to measure only.
+ * @param[in]     _dst_cap  its size in bytes.
+ * @param[in,out] _total    the text's length so far, advanced by every byte
+ *                          appended, whether it fit or not.
+ * @param[in]     _s        the bytes.
+ * @param[in]     _n        how many.
+ *
+ * Counting what did not fit is what lets a call return the length the whole
+ * text needs.
+ */
 static
-void nts_es_put_mem(
-    char*       dst,
-    size_t      dst_cap,
-    size_t*     total,
-    const char* s,
-    size_t      n
+void
+nts_es_put_mem(
+    char*       _dst,
+    size_t      _dst_cap,
+    size_t*     _total,
+    const char* _s,
+    size_t      _n
 )
 {
-    size_t off = *total;
+    size_t off = *_total;
 
-    if (dst != NULL && off < dst_cap) {
-        size_t avail = dst_cap - off;
-        size_t copy  = (n < avail) ? n : avail;
-        if (copy != 0u) {
-            memcpy(dst + off, s, copy);
+    if ( (_dst != NULL) &&
+         (off < _dst_cap) )
+    {
+        size_t avail = _dst_cap - off;
+        size_t copy  = (_n < avail) ? _n : avail;
+        if (copy != 0u)
+        {
+            memcpy(_dst + off,
+                   _s,
+                   copy);
         }
     }
 
-    *total = off + n;
+    *_total = off + _n;
+
+    return;
 }
 
+/**
+ * @brief Appends a word of the tables.
+ *
+ * @param[out]    _dst      the buffer, or NULL to measure only.
+ * @param[in]     _dst_cap  its size in bytes.
+ * @param[in,out] _total    the text's length so far, advanced by every byte
+ *                          appended, whether it fit or not.
+ * @param[in]     _w        the word, its length counted in bytes.
+ */
 static
-void nts_es_put_word(
-    char*       dst,
-    size_t      dst_cap,
-    size_t*     total,
-    nts_es_word w
+void
+nts_es_put_word(
+    char*                 _dst,
+    size_t                _dst_cap,
+    size_t*               _total,
+    struct dj_nts_es_word _w
 )
 {
-    nts_es_put_mem(dst, dst_cap, total, w.s, w.len);
+    nts_es_put_mem(_dst,
+                   _dst_cap,
+                   _total,
+                   _w.s,
+                   _w.len);
+
+    return;
 }
 
+/**
+ * @brief Appends one byte, if it fits, and counts it either way.
+ *
+ * @param[out]    _dst      the buffer, or NULL to measure only.
+ * @param[in]     _dst_cap  its size in bytes.
+ * @param[in,out] _total    the text's length so far, advanced by every byte
+ *                          appended, whether it fit or not.
+ * @param[in]     _c        the byte.
+ */
 static
-void nts_es_put_char(
-    char*   dst,
-    size_t  dst_cap,
-    size_t* total,
-    char    c
+void
+nts_es_put_char(
+    char*   _dst,
+    size_t  _dst_cap,
+    size_t* _total,
+    char    _c
 )
 {
-    size_t off = *total;
+    size_t off = *_total;
 
-    if (dst != NULL && off < dst_cap) {
-        dst[off] = c;
+    if ( (_dst != NULL) &&
+         (off < _dst_cap) )
+    {
+        _dst[off] = _c;
     }
 
-    *total = off + 1u;
+    *_total = off + 1u;
+
+    return;
 }
 
+/**
+ * @brief Appends a space.
+ *
+ * @param[out]    _dst      the buffer, or NULL to measure only.
+ * @param[in]     _dst_cap  its size in bytes.
+ * @param[in,out] _total    the text's length so far, advanced by every byte
+ *                          appended, whether it fit or not.
+ */
 static
-void nts_es_put_space(
-    char*   dst,
-    size_t  dst_cap,
-    size_t* total
+void
+nts_es_put_space(
+    char*   _dst,
+    size_t  _dst_cap,
+    size_t* _total
 )
 {
-    nts_es_put_char(dst, dst_cap, total, ' ');
+    nts_es_put_char(_dst,
+                    _dst_cap,
+                    _total,
+                    ' ');
+
+    return;
 }
 
+/**
+ * @brief The magnitude of a value, INT64_MIN's included.
+ *
+ * @param[in] _value  the value.
+ * @return the magnitude, 2^63 for INT64_MIN.
+ *
+ * Negated in unsigned arithmetic, where INT64_MIN's magnitude does not
+ * overflow.
+ */
 static
-uint64_t nts_es_abs_i64(
-    int64_t value
+uint64_t
+nts_es_abs_i64(
+    int64_t _value
 )
 {
-    uint64_t u = (uint64_t)value;
-    return (value < 0) ? (UINT64_C(0) - u) : u;
+    uint64_t u = (uint64_t)_value;
+
+    return (_value < 0) ? (UINT64_C(0) - u) : u;
 }
 
+/**
+ * @brief Whether a group's cardinal is one word, as "dos" and "veintiún" are
+ *        and "treinta y uno" is not.
+ *
+ * @param[in] _value  the group, 0 to 999.
+ * @return 1 if it is one word, 0 if not, or if it is 0.
+ *
+ * One word up to 29, then the round tens, then the round hundreds: such a count
+ * joins the big word of an ordinal, "dosmilésimo".
+ */
 static
-int nts_es_triplet_is_univerbal(
-    unsigned value
+int
+nts_es_triplet_is_univerbal(
+    unsigned _value
 )
 {
-    if (value == 0u) {
+    if (_value == 0u)
+    {
         return 0;
     }
 
-    if (value <= 29u) {
+    if (_value <= 29u)
+    {
         return 1;
     }
 
-    if (value < 100u) {
-        return (value % 10u) == 0u;
+    if (_value < 100u)
+    {
+        return (_value % 10u) == 0u;
     }
 
-    return (value % 100u) == 0u;
+    return (_value % 100u) == 0u;
 }
 
+/**
+ * @brief Appends the cardinal of a number under 100.
+ *
+ * @param[out]    _dst      the buffer, or NULL to measure only.
+ * @param[in]     _dst_cap  its size in bytes.
+ * @param[in,out] _total    the text's length so far, advanced by every byte
+ *                          appended, whether it fit or not.
+ * @param[in]     _value    the number, 0 to 99.
+ * @param[in]     _apocope  whether "uno" is cut to "un", as before a noun or a
+ *                          big word.
+ *
+ * Up to 29 a number is one word of the table; past it, the tens, " y " and the
+ * unit.
+ */
 static
-void nts_es_parse_sub100_cardinal(
-    char*    dst,
-    size_t   dst_cap,
-    size_t*  total,
-    unsigned value,
-    int      apocope
+void
+nts_es_parse_sub100_cardinal(
+    char*    _dst,
+    size_t   _dst_cap,
+    size_t*  _total,
+    unsigned _value,
+    int      _apocope
 )
 {
     unsigned tens;
     unsigned ones;
 
-    if (value <= 29u) {
-        nts_es_put_word(dst, dst_cap, total, apocope ? g_cardinal_0_29_apocopated[value] : g_cardinal_0_29[value]);
+    if (_value <= 29u)
+    {
+        nts_es_put_word(
+            _dst,
+            _dst_cap,
+            _total,
+            _apocope ? CARDINAL_0_29_APOCOPATED[_value]
+                     : CARDINAL_0_29[_value]);
+
         return;
     }
 
-    tens = value / 10u;
-    ones = value % 10u;
+    tens = _value / 10u;
+    ones = _value % 10u;
 
-    nts_es_put_word(dst, dst_cap, total, g_tens[tens]);
-    if (ones == 0u) {
+    nts_es_put_word(_dst,
+                    _dst_cap,
+                    _total,
+                    TENS[tens]);
+    if (ones == 0u)
+    {
         return;
     }
 
-    nts_es_put_mem(dst, dst_cap, total, " y ", 3u);
-    if (apocope && ones == 1u) {
-        nts_es_put_word(dst, dst_cap, total, g_cardinal_0_29_apocopated[1]);
-    } else {
-        nts_es_put_word(dst, dst_cap, total, g_cardinal_0_29[ones]);
+    nts_es_put_mem(_dst,
+                   _dst_cap,
+                   _total,
+                   " y ",
+                   3u);
+    if ( (_apocope) &&
+         (ones == 1u) )
+    {
+        nts_es_put_word(_dst,
+                        _dst_cap,
+                        _total,
+                        CARDINAL_0_29_APOCOPATED[1]);
     }
+    else
+    {
+        nts_es_put_word(_dst,
+                        _dst_cap,
+                        _total,
+                        CARDINAL_0_29[ones]);
+    }
+
+    return;
 }
 
+/**
+ * @brief Appends the cardinal of a group of three digits; nothing for 0.
+ *
+ * @param[out]    _dst      the buffer, or NULL to measure only.
+ * @param[in]     _dst_cap  its size in bytes.
+ * @param[in,out] _total    the text's length so far, advanced by every byte
+ *                          appended, whether it fit or not.
+ * @param[in]     _value    the group, 0 to 999.
+ * @param[in]     _apocope  whether "uno" is cut to "un".
+ *
+ * 100 alone is "cien"; with more after it, "ciento".
+ */
 static
-void nts_es_parse_triplet_cardinal(
-    char*    dst,
-    size_t   dst_cap,
-    size_t*  total,
-    unsigned value,
-    int      apocope
+void
+nts_es_parse_triplet_cardinal(
+    char*    _dst,
+    size_t   _dst_cap,
+    size_t*  _total,
+    unsigned _value,
+    int      _apocope
 )
 {
     unsigned hundreds;
     unsigned rem;
 
-    if (value == 0u) {
+    if (_value == 0u)
+    {
         return;
     }
 
-    if (value == 100u) {
-        nts_es_put_mem(dst, dst_cap, total, "cien", 4u);
+    if (_value == 100u)
+    {
+        nts_es_put_mem(_dst,
+                       _dst_cap,
+                       _total,
+                       "cien",
+                       4u);
+
         return;
     }
 
-    hundreds = value / 100u;
-    rem      = value % 100u;
+    hundreds = _value / 100u;
+    rem      = _value % 100u;
 
-    if (hundreds != 0u) {
-        nts_es_put_word(dst, dst_cap, total, g_hundreds[hundreds]);
-        if (rem != 0u) {
-            nts_es_put_space(dst, dst_cap, total);
+    if (hundreds != 0u)
+    {
+        nts_es_put_word(_dst,
+                        _dst_cap,
+                        _total,
+                        HUNDREDS[hundreds]);
+        if (rem != 0u)
+        {
+            nts_es_put_space(_dst,
+                             _dst_cap,
+                             _total);
         }
     }
 
-    if (rem != 0u) {
-        nts_es_parse_sub100_cardinal(dst, dst_cap, total, rem, apocope);
+    if (rem != 0u)
+    {
+        nts_es_parse_sub100_cardinal(_dst,
+                                     _dst_cap,
+                                     _total,
+                                     rem,
+                                     _apocope);
     }
+
+    return;
 }
 
+/**
+ * @brief Appends the ordinal of a number under 100.
+ *
+ * @param[out]    _dst      the buffer, or NULL to measure only.
+ * @param[in]     _dst_cap  its size in bytes.
+ * @param[in,out] _total    the text's length so far, advanced by every byte
+ *                          appended, whether it fit or not.
+ * @param[in]     _value    the number, 0 to 99.
+ */
 static
-void nts_es_parse_sub100_ordinal(
-    char*    dst,
-    size_t   dst_cap,
-    size_t*  total,
-    unsigned value
+void
+nts_es_parse_sub100_ordinal(
+    char*    _dst,
+    size_t   _dst_cap,
+    size_t*  _total,
+    unsigned _value
 )
 {
     unsigned tens;
     unsigned ones;
 
-    if (value <= 29u) {
-        nts_es_put_word(dst, dst_cap, total, g_ord_0_29[value]);
+    if (_value <= 29u)
+    {
+        nts_es_put_word(_dst,
+                        _dst_cap,
+                        _total,
+                        ORD_0_29[_value]);
+
         return;
     }
 
-    tens = value / 10u;
-    ones = value % 10u;
+    tens = _value / 10u;
+    ones = _value % 10u;
 
-    nts_es_put_word(dst, dst_cap, total, g_tens_ordinals[tens]);
-    if (ones == 0u) {
+    nts_es_put_word(_dst,
+                    _dst_cap,
+                    _total,
+                    TENS_ORDINALS[tens]);
+    if (ones == 0u)
+    {
         return;
     }
 
-    nts_es_put_space(dst, dst_cap, total);
-    nts_es_put_word(dst, dst_cap, total, g_ord_0_29[ones]);
+    nts_es_put_space(_dst,
+                     _dst_cap,
+                     _total);
+    nts_es_put_word(_dst,
+                    _dst_cap,
+                    _total,
+                    ORD_0_29[ones]);
+
+    return;
 }
 
+/**
+ * @brief Appends the ordinal of a group of three digits; nothing for 0.
+ *
+ * @param[out]    _dst      the buffer, or NULL to measure only.
+ * @param[in]     _dst_cap  its size in bytes.
+ * @param[in,out] _total    the text's length so far, advanced by every byte
+ *                          appended, whether it fit or not.
+ * @param[in]     _value    the group, 0 to 999.
+ */
 static
-void nts_es_parse_triplet_ordinal(
-    char*    dst,
-    size_t   dst_cap,
-    size_t*  total,
-    unsigned value
+void
+nts_es_parse_triplet_ordinal(
+    char*    _dst,
+    size_t   _dst_cap,
+    size_t*  _total,
+    unsigned _value
 )
 {
     unsigned hundreds;
     unsigned rem;
 
-    if (value == 0u) {
+    if (_value == 0u)
+    {
         return;
     }
 
-    if (value < 100u) {
-        nts_es_parse_sub100_ordinal(dst, dst_cap, total, value);
+    if (_value < 100u)
+    {
+        nts_es_parse_sub100_ordinal(_dst,
+                                    _dst_cap,
+                                    _total,
+                                    _value);
+
         return;
     }
 
-    hundreds = value / 100u;
-    rem      = value % 100u;
+    hundreds = _value / 100u;
+    rem      = _value % 100u;
 
-    nts_es_put_word(dst, dst_cap, total, g_hundreds_ordinals[hundreds]);
-    if (rem == 0u) {
+    nts_es_put_word(_dst,
+                    _dst_cap,
+                    _total,
+                    HUNDREDS_ORDINALS[hundreds]);
+    if (rem == 0u)
+    {
         return;
     }
 
-    nts_es_put_space(dst, dst_cap, total);
-    nts_es_parse_sub100_ordinal(dst, dst_cap, total, rem);
+    nts_es_put_space(_dst,
+                     _dst_cap,
+                     _total);
+    nts_es_parse_sub100_ordinal(_dst,
+                                _dst_cap,
+                                _total,
+                                rem);
+
+    return;
 }
 
+/**
+ * @brief Appends what comes between two groups of a cardinal: a space.
+ *
+ * @param[out]    _dst      the buffer, or NULL to measure only.
+ * @param[in]     _dst_cap  its size in bytes.
+ * @param[in,out] _total    the text's length so far, advanced by every byte
+ *                          appended, whether it fit or not.
+ */
 static
-void nts_es_put_group_separator(
-    char*   dst,
-    size_t  dst_cap,
-    size_t* total
+void
+nts_es_put_group_separator(
+    char*   _dst,
+    size_t  _dst_cap,
+    size_t* _total
 )
 {
-    nts_es_put_space(dst, dst_cap, total);
+    nts_es_put_space(_dst,
+                     _dst_cap,
+                     _total);
+
+    return;
 }
 
+/**
+ * @brief Splits a magnitude into its groups of three digits, up to seven.
+ *
+ * @param[in]  _value   the magnitude.
+ * @param[out] _groups  the groups of three digits, the units' first.
+ * @return how many groups it has, 1 for any magnitude under 1000.
+ */
 static
-unsigned nts_es_split_groups(
-    uint64_t value,
-    unsigned groups[7]
+unsigned
+nts_es_split_groups(
+    uint64_t _value,
+    unsigned _groups[7]
 )
 {
     unsigned count = 0u;
 
-    do {
-        groups[count++] = (unsigned)(value % UINT64_C(1000));
-        value /= UINT64_C(1000);
-    } while (value != 0u && count < 7u);
+    do
+    {
+        _groups[count++] = (unsigned)(_value % UINT64_C(1000));
+        _value /= UINT64_C(1000);
+    } while ( (_value != 0u) &&
+              (count < 7u) );
 
     return count;
 }
 
+/**
+ * @brief Appends a group of a cardinal with its big word.
+ *
+ * @param[out]    _dst      the buffer, or NULL to measure only.
+ * @param[in]     _dst_cap  its size in bytes.
+ * @param[in,out] _total    the text's length so far, advanced by every byte
+ *                          appended, whether it fit or not.
+ * @param[in]     _group    the group, 1 to 999.
+ * @param[in]     _index    the group's place: 0 for the units, 1 for the
+ *                          thousands, 2 for the millions, and so on.
+ *
+ * Spanish counts in long scale with thousands between: mil, millón, mil
+ * millones, billón. The singular big words take "un" except the thousands;
+ * "uno" is cut to "un" before every big word.
+ */
 static
-size_t nts_es_cardinal_i64_raw(
-    char*    dst,
-    size_t   dst_cap,
-    int64_t  value,
-    unsigned flags
+void
+nts_es_put_cardinal_group(
+    char*    _dst,
+    size_t   _dst_cap,
+    size_t*  _total,
+    unsigned _group,
+    unsigned _index
+)
+{
+    if (_index > 6u)
+    {
+        return;
+    }
+
+    if (_index == 0u)
+    {
+        nts_es_parse_triplet_cardinal(_dst,
+                                      _dst_cap,
+                                      _total,
+                                      _group,
+                                      0);
+
+        return;
+    }
+
+    if (_group == 1u)
+    {
+        // millón, billón and trillón take "un"; the thousands do not
+        if ( (_index == 2u) ||
+             (_index == 4u) ||
+             (_index == 6u) )
+        {
+            nts_es_put_mem(_dst,
+                           _dst_cap,
+                           _total,
+                           "un ",
+                           3u);
+        }
+
+        nts_es_put_word(_dst,
+                        _dst_cap,
+                        _total,
+                        MAGNITUDE_CARD_SINGULAR[_index]);
+
+        return;
+    }
+
+    nts_es_parse_triplet_cardinal(_dst,
+                                  _dst_cap,
+                                  _total,
+                                  _group,
+                                  1);
+    nts_es_put_space(_dst,
+                     _dst_cap,
+                     _total);
+    nts_es_put_word(_dst,
+                    _dst_cap,
+                    _total,
+                    MAGNITUDE_CARD_PLURAL[_index]);
+
+    return;
+}
+
+/**
+ * @brief Writes the Spanish cardinal of a value, with its flags resolved.
+ *
+ * @param[out] _dst      the buffer, or NULL to measure only.
+ * @param[in]  _dst_cap  its size in bytes.
+ * @param[in]  _value    the value.
+ * @param[in]  _flags    the call's flags, the program's already put in their
+ *                       place.
+ * @return the length of the whole text, its '\0' not counted.
+ */
+static
+size_t
+nts_es_cardinal_i64_raw(
+    char*    _dst,
+    size_t   _dst_cap,
+    int64_t  _value,
+    unsigned _flags
 )
 {
     unsigned groups[7];
@@ -490,86 +854,142 @@ size_t nts_es_cardinal_i64_raw(
     int first = 1;
     uint64_t mag;
 
-    (void)flags;
+    (void)_flags;
 
-    if (value < 0) {
-        nts_es_put_mem(dst, dst_cap, &total, "menos ", 6u);
+    if (_value < 0)
+    {
+        nts_es_put_mem(_dst,
+                       _dst_cap,
+                       &total,
+                       "menos ",
+                       6u);
     }
 
-    mag = nts_es_abs_i64(value);
-    if (mag == 0u) {
-        nts_es_put_word(dst, dst_cap, &total, g_cardinal_0_29[0]);
-        nts_es_term(dst, dst_cap, total);
+    mag = nts_es_abs_i64(_value);
+    if (mag == 0u)
+    {
+        nts_es_put_word(_dst,
+                        _dst_cap,
+                        &total,
+                        CARDINAL_0_29[0]);
+        nts_es_term(_dst,
+                    _dst_cap,
+                    total);
+
         return total;
     }
 
-    count = nts_es_split_groups(mag, groups);
-    for (i = count; i-- > 0u;) {
+    count = nts_es_split_groups(mag,
+                                groups);
+    for (i = count; i-- > 0u;)
+    {
         unsigned group = groups[i];
 
-        if (group == 0u) {
+        if (group == 0u)
+        {
             continue;
         }
 
-        if (!first) {
-            nts_es_put_group_separator(dst, dst_cap, &total);
+        if (!first)
+        {
+            nts_es_put_group_separator(_dst,
+                                       _dst_cap,
+                                       &total);
         }
+
         first = 0;
 
-        switch (i) {
-            case 0u:
-                nts_es_parse_triplet_cardinal(dst, dst_cap, &total, group, 0);
-                break;
-
-            case 1u:
-                if (group == 1u) {
-                    nts_es_put_word(dst, dst_cap, &total, g_magnitude_card_singular[1]);
-                } else {
-                    nts_es_parse_triplet_cardinal(dst, dst_cap, &total, group, 1);
-                    nts_es_put_space(dst, dst_cap, &total);
-                    nts_es_put_word(dst, dst_cap, &total, g_magnitude_card_plural[1]);
-                }
-                break;
-
-            case 2u:
-            case 4u:
-            case 6u:
-                if (group == 1u) {
-                    nts_es_put_mem(dst, dst_cap, &total, "un ", 3u);
-                    nts_es_put_word(dst, dst_cap, &total, g_magnitude_card_singular[i]);
-                } else {
-                    nts_es_parse_triplet_cardinal(dst, dst_cap, &total, group, 1);
-                    nts_es_put_space(dst, dst_cap, &total);
-                    nts_es_put_word(dst, dst_cap, &total, g_magnitude_card_plural[i]);
-                }
-                break;
-
-            case 3u:
-            case 5u:
-                if (group == 1u) {
-                    nts_es_put_word(dst, dst_cap, &total, g_magnitude_card_singular[i]);
-                } else {
-                    nts_es_parse_triplet_cardinal(dst, dst_cap, &total, group, 1);
-                    nts_es_put_space(dst, dst_cap, &total);
-                    nts_es_put_word(dst, dst_cap, &total, g_magnitude_card_plural[i]);
-                }
-                break;
-
-            default:
-                break;
-        }
+        nts_es_put_cardinal_group(_dst,
+                                  _dst_cap,
+                                  &total,
+                                  group,
+                                  i);
     }
 
-    nts_es_term(dst, dst_cap, total);
+    nts_es_term(_dst,
+                _dst_cap,
+                total);
+
     return total;
 }
 
+/**
+ * @brief Appends a group of an ordinal with its big word in the ordinal's form;
+ *        the units' group as an ordinal in full.
+ *
+ * @param[out]    _dst      the buffer, or NULL to measure only.
+ * @param[in]     _dst_cap  its size in bytes.
+ * @param[in,out] _total    the text's length so far, advanced by every byte
+ *                          appended, whether it fit or not.
+ * @param[in]     _group    the group, 1 to 999.
+ * @param[in]     _index    the group's place: 0 for the units, 1 for the
+ *                          thousands, 2 for the millions, and so on.
+ *
+ * A count of one word joins the big word, "dosmilésimo"; a longer one stands
+ * apart, "treinta y dos milésimo".
+ */
 static
-size_t nts_es_ordinal_i64_raw(
-    char*    dst,
-    size_t   dst_cap,
-    int64_t  value,
-    unsigned flags
+void
+nts_es_put_ordinal_group(
+    char*    _dst,
+    size_t   _dst_cap,
+    size_t*  _total,
+    unsigned _group,
+    unsigned _index
+)
+{
+    if (_index == 0u)
+    {
+        nts_es_parse_triplet_ordinal(_dst,
+                                     _dst_cap,
+                                     _total,
+                                     _group);
+
+        return;
+    }
+
+    if (_group != 1u)
+    {
+        nts_es_parse_triplet_cardinal(_dst,
+                                      _dst_cap,
+                                      _total,
+                                      _group,
+                                      1);
+
+        // a one-word count joins the ordinal: "dosmilésimo"
+        if (!nts_es_triplet_is_univerbal(_group))
+        {
+            nts_es_put_space(_dst,
+                             _dst_cap,
+                             _total);
+        }
+    }
+
+    nts_es_put_word(_dst,
+                    _dst_cap,
+                    _total,
+                    MAGNITUDE_ORDINALS[_index]);
+
+    return;
+}
+
+/**
+ * @brief Writes the Spanish ordinal word of a value, with its flags resolved.
+ *
+ * @param[out] _dst      the buffer, or NULL to measure only.
+ * @param[in]  _dst_cap  its size in bytes.
+ * @param[in]  _value    the value.
+ * @param[in]  _flags    the call's flags, the program's already put in their
+ *                       place.
+ * @return the length of the whole text, its '\0' not counted.
+ */
+static
+size_t
+nts_es_ordinal_i64_raw(
+    char*    _dst,
+    size_t   _dst_cap,
+    int64_t  _value,
+    unsigned _flags
 )
 {
     unsigned groups[7];
@@ -579,149 +999,238 @@ size_t nts_es_ordinal_i64_raw(
     int first = 1;
     uint64_t mag;
 
-    (void)flags;
+    (void)_flags;
 
-    if (value < 0) {
-        nts_es_put_mem(dst, dst_cap, &total, "menos ", 6u);
+    if (_value < 0)
+    {
+        nts_es_put_mem(_dst,
+                       _dst_cap,
+                       &total,
+                       "menos ",
+                       6u);
     }
 
-    mag = nts_es_abs_i64(value);
-    if (mag == 0u) {
-        nts_es_put_word(dst, dst_cap, &total, g_ord_0_29[0]);
-        nts_es_term(dst, dst_cap, total);
+    mag = nts_es_abs_i64(_value);
+    if (mag == 0u)
+    {
+        nts_es_put_word(_dst,
+                        _dst_cap,
+                        &total,
+                        ORD_0_29[0]);
+        nts_es_term(_dst,
+                    _dst_cap,
+                    total);
+
         return total;
     }
 
-    count = nts_es_split_groups(mag, groups);
-    for (i = count; i-- > 0u;) {
+    count = nts_es_split_groups(mag,
+                                groups);
+    for (i = count; i-- > 0u;)
+    {
         unsigned group = groups[i];
 
-        if (group == 0u) {
+        if (group == 0u)
+        {
             continue;
         }
 
-        if (!first) {
-            nts_es_put_space(dst, dst_cap, &total);
+        if (!first)
+        {
+            nts_es_put_space(_dst,
+                             _dst_cap,
+                             &total);
         }
+
         first = 0;
 
-        if (i == 0u) {
-            nts_es_parse_triplet_ordinal(dst, dst_cap, &total, group);
-            continue;
-        }
-
-        if (group == 1u) {
-            nts_es_put_word(dst, dst_cap, &total, g_magnitude_ordinals[i]);
-            continue;
-        }
-
-        if (nts_es_triplet_is_univerbal(group)) {
-            nts_es_parse_triplet_cardinal(dst, dst_cap, &total, group, 1);
-            nts_es_put_word(dst, dst_cap, &total, g_magnitude_ordinals[i]);
-        } else {
-            nts_es_parse_triplet_cardinal(dst, dst_cap, &total, group, 1);
-            nts_es_put_space(dst, dst_cap, &total);
-            nts_es_put_word(dst, dst_cap, &total, g_magnitude_ordinals[i]);
-        }
+        nts_es_put_ordinal_group(_dst,
+                                 _dst_cap,
+                                 &total,
+                                 group,
+                                 i);
     }
 
-    nts_es_term(dst, dst_cap, total);
+    nts_es_term(_dst,
+                _dst_cap,
+                total);
+
     return total;
 }
 
+/**
+ * @brief Writes the abbreviated Spanish ordinal of a value, with its flags
+ *        resolved.
+ *
+ * @param[out] _dst      the buffer, or NULL to measure only.
+ * @param[in]  _dst_cap  its size in bytes.
+ * @param[in]  _value    the value.
+ * @param[in]  _flags    the call's flags, the program's already put in their
+ *                       place.
+ * @return the length of the whole text, its '\0' not counted.
+ */
 static
-size_t nts_es_ordinal_abbrev_i64_raw(
-    char*    dst,
-    size_t   dst_cap,
-    int64_t  value,
-    unsigned flags
+size_t
+nts_es_ordinal_abbrev_i64_raw(
+    char*    _dst,
+    size_t   _dst_cap,
+    int64_t  _value,
+    unsigned _flags
 )
 {
     char digits[32];
     size_t n = 0u;
     size_t total = 0u;
-    uint64_t mag = nts_es_abs_i64(value);
+    uint64_t mag = nts_es_abs_i64(_value);
 
-    if (value < 0) {
-        nts_es_put_mem(dst, dst_cap, &total, "menos ", 6u);
+    if (_value < 0)
+    {
+        nts_es_put_mem(_dst,
+                       _dst_cap,
+                       &total,
+                       "menos ",
+                       6u);
     }
 
-    do {
+    do
+    {
         digits[n++] = (char)('0' + (unsigned)(mag % 10u));
         mag /= 10u;
     } while (mag != 0u);
 
-    while (n != 0u) {
+    while (n != 0u)
+    {
         size_t idx = n - 1u;
-        nts_es_put_char(dst, dst_cap, &total, digits[idx]);
+        nts_es_put_char(_dst,
+                        _dst_cap,
+                        &total,
+                        digits[idx]);
         n = idx;
 
-        if ((flags & NTS_ES_FLAG_GROUP_DOTS) && n != 0u && (n % 3u) == 0u) {
-            nts_es_put_char(dst, dst_cap, &total, '.');
+        if ( (_flags & D_NTS_ES_FLAG_GROUP_DOTS) &&
+             (n != 0u)                         &&
+             ((n % 3u) == 0u) )
+        {
+            nts_es_put_char(_dst,
+                            _dst_cap,
+                            &total,
+                            '.');
         }
     }
 
-    nts_es_put_mem(dst, dst_cap, &total, ".º", sizeof(".º") - 1u);
-    nts_es_term(dst, dst_cap, total);
+    nts_es_put_mem(_dst,
+                   _dst_cap,
+                   &total,
+                   ".º",
+                   sizeof(".º") - 1u);
+    nts_es_term(_dst,
+                _dst_cap,
+                total);
+
     return total;
 }
 
-
 // nts_es_program
-//   the program's flags, NTS_ES_FLAGS_PROGRAM's: the knob's until set.
+//   the program's flags, D_NTS_ES_FLAGS_PROGRAM's: the knob's until set.
 static unsigned nts_es_program = (unsigned)D_CFG_NTS_ES_FLAGS;
 
-// NTS_ES_FLAGS_OWN
-//   the flags that are the module's own.
-#define NTS_ES_FLAGS_OWN (unsigned)NTS_ES_FLAG_GROUP_DOTS
+// D_INTERNAL_NTS_ES_FLAGS_OWN
+//   constant: the module's own flags, the ones the program's flags keep.
+#define D_INTERNAL_NTS_ES_FLAGS_OWN (unsigned)D_NTS_ES_FLAG_GROUP_DOTS
 
+/**
+ * @brief A call's flags, or the program's in their place when the call passes
+ *        D_NTS_ES_FLAGS_PROGRAM.
+ *
+ * @param[in] _flags  the call's flags.
+ * @return the flags to write with.
+ */
 static
-unsigned nts_es_flags(
-    unsigned flags
+unsigned
+nts_es_flags(
+    unsigned _flags
 )
 {
-    return (flags & NTS_ES_FLAGS_PROGRAM) ? nts_es_program : flags;
+    return (_flags & D_NTS_ES_FLAGS_PROGRAM) ? nts_es_program : _flags;
 }
 
-unsigned nts_es_program_flags(void)
+/*
+nts_es_program_flags
+  Reads nts_es_program, the file's one copy of them; nothing locks it, as the
+header warns.
+*/
+unsigned
+nts_es_program_flags(void)
 {
     return nts_es_program;
 }
 
-void nts_es_set_program_flags(
-    unsigned flags
+/*
+nts_es_set_program_flags
+  Keeps only the module's own flags, D_INTERNAL_NTS_ES_FLAGS_OWN, so a flag of
+another module, or D_NTS_ES_FLAGS_PROGRAM itself, never reaches nts_es_program.
+*/
+void
+nts_es_set_program_flags(
+    unsigned _flags
 )
 {
-    nts_es_program = flags & NTS_ES_FLAGS_OWN;
+    nts_es_program = _flags & D_INTERNAL_NTS_ES_FLAGS_OWN;
+
+    return;
 }
 
-size_t nts_es_cardinal_i64(
-    char*    dst,
-    size_t   dst_cap,
-    int64_t  value,
-    unsigned flags
+/*
+nts_es_cardinal_i64
+  Resolves D_NTS_ES_FLAGS_PROGRAM, then writes with nts_es_cardinal_i64_raw.
+*/
+size_t
+nts_es_cardinal_i64(
+    char*    _dst,
+    size_t   _dst_cap,
+    int64_t  _value,
+    unsigned _flags
 )
 {
-    return nts_es_cardinal_i64_raw(dst, dst_cap, value, nts_es_flags(flags));
+    return nts_es_cardinal_i64_raw(_dst,
+                                   _dst_cap,
+                                   _value,
+                                   nts_es_flags(_flags));
 }
 
-size_t nts_es_ordinal_i64(
-    char*    dst,
-    size_t   dst_cap,
-    int64_t  value,
-    unsigned flags
+/*
+nts_es_ordinal_i64
+  Resolves D_NTS_ES_FLAGS_PROGRAM, then writes with nts_es_ordinal_i64_raw.
+*/
+size_t
+nts_es_ordinal_i64(
+    char*    _dst,
+    size_t   _dst_cap,
+    int64_t  _value,
+    unsigned _flags
 )
 {
-    return nts_es_ordinal_i64_raw(dst, dst_cap, value, nts_es_flags(flags));
+    return nts_es_ordinal_i64_raw(_dst,
+                                  _dst_cap,
+                                  _value,
+                                  nts_es_flags(_flags));
 }
 
-size_t nts_es_ordinal_abbrev_i64(
-    char*    dst,
-    size_t   dst_cap,
-    int64_t  value,
-    unsigned flags
+/*
+nts_es_ordinal_abbrev_i64
+  Resolves D_NTS_ES_FLAGS_PROGRAM, then writes with
+nts_es_ordinal_abbrev_i64_raw.
+*/
+size_t
+nts_es_ordinal_abbrev_i64(
+    char*    _dst,
+    size_t   _dst_cap,
+    int64_t  _value,
+    unsigned _flags
 )
 {
-    return nts_es_ordinal_abbrev_i64_raw(dst, dst_cap, value,
-                                         nts_es_flags(flags));
+    return nts_es_ordinal_abbrev_i64_raw(_dst,
+                                         _dst_cap,
+                                         _value,
+                                         nts_es_flags(_flags));
 }

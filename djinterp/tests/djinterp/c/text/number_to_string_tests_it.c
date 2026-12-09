@@ -12,6 +12,8 @@
 *                                                            revised: 2026.11.23
 *******************************************************************************/
 #include "./number_to_string_tests.h"  // corresponding header
+// djinterp
+#include "../../../../inc/djinterp/c/text/number_to_string_it.h"  // D_NTS_IT_FLAGS_DEFAULT
 
 
 /*
@@ -26,17 +28,17 @@ d_tests_number_to_string_it_cardinal(void)
 {
     static const struct dj_tests_number_to_string_row rows[] =
     {
-        { 0, NTS_IT_FLAGS_DEFAULT, "zero" },
-        { 21, NTS_IT_FLAGS_DEFAULT, "ventuno" },
-        { 23, NTS_IT_FLAGS_DEFAULT, "ventitré" },
-        { 28, NTS_IT_FLAGS_DEFAULT, "ventotto" },
-        { 108, NTS_IT_FLAGS_DEFAULT, "centootto" },
-        { 180, NTS_IT_FLAGS_DEFAULT, "centottanta" },
-        { 1234, NTS_IT_FLAGS_DEFAULT, "milleduecentotrentaquattro" },
-        { 12345, NTS_IT_FLAGS_DEFAULT, "dodicimilatrecentoquarantacinque" },
-        { 1000000, NTS_IT_FLAGS_DEFAULT, "un milione" },
-        { 2000000, NTS_IT_FLAGS_DEFAULT, "due milioni" },
-        { 1000001, NTS_IT_FLAGS_DEFAULT, "un milione uno" }
+        { 0, D_NTS_IT_FLAGS_DEFAULT, "zero" },
+        { 21, D_NTS_IT_FLAGS_DEFAULT, "ventuno" },
+        { 23, D_NTS_IT_FLAGS_DEFAULT, "ventitré" },
+        { 28, D_NTS_IT_FLAGS_DEFAULT, "ventotto" },
+        { 108, D_NTS_IT_FLAGS_DEFAULT, "centootto" },
+        { 180, D_NTS_IT_FLAGS_DEFAULT, "centottanta" },
+        { 1234, D_NTS_IT_FLAGS_DEFAULT, "milleduecentotrentaquattro" },
+        { 12345, D_NTS_IT_FLAGS_DEFAULT, "dodicimilatrecentoquarantacinque" },
+        { 1000000, D_NTS_IT_FLAGS_DEFAULT, "un milione" },
+        { 2000000, D_NTS_IT_FLAGS_DEFAULT, "due milioni" },
+        { 1000001, D_NTS_IT_FLAGS_DEFAULT, "un milione uno" }
     };
 
     return d_tests_number_to_string_rows(&nts_it_cardinal_i64,
@@ -57,21 +59,21 @@ d_tests_number_to_string_it_ordinal(void)
 {
     static const struct dj_tests_number_to_string_row rows[] =
     {
-        { 1, NTS_IT_FLAGS_DEFAULT, "primo" },
-        { 10, NTS_IT_FLAGS_DEFAULT, "decimo" },
-        { 21, NTS_IT_FLAGS_DEFAULT, "ventunesimo" },
-        { 23, NTS_IT_FLAGS_DEFAULT, "ventitreesimo" },
-        { 26, NTS_IT_FLAGS_DEFAULT, "ventiseiesimo" },
-        { 108, NTS_IT_FLAGS_DEFAULT, "centoottesimo" },
-        { 180, NTS_IT_FLAGS_DEFAULT, "centottantesimo" },
-        { 200, NTS_IT_FLAGS_DEFAULT, "duecentesimo" },
-        { 1000, NTS_IT_FLAGS_DEFAULT, "millesimo" },
-        { 2000, NTS_IT_FLAGS_DEFAULT, "duemillesimo" },
-        { 1234, NTS_IT_FLAGS_DEFAULT, "milleduecentotrentaquattresimo" },
-        { 1000000, NTS_IT_FLAGS_DEFAULT, "milionesimo" },
-        { 2000000, NTS_IT_FLAGS_DEFAULT, "duemilionesimo" },
-        { 1000001, NTS_IT_FLAGS_DEFAULT, "un milione primo" },
-        { 1234567, NTS_IT_FLAGS_DEFAULT,
+        { 1, D_NTS_IT_FLAGS_DEFAULT, "primo" },
+        { 10, D_NTS_IT_FLAGS_DEFAULT, "decimo" },
+        { 21, D_NTS_IT_FLAGS_DEFAULT, "ventunesimo" },
+        { 23, D_NTS_IT_FLAGS_DEFAULT, "ventitreesimo" },
+        { 26, D_NTS_IT_FLAGS_DEFAULT, "ventiseiesimo" },
+        { 108, D_NTS_IT_FLAGS_DEFAULT, "centoottesimo" },
+        { 180, D_NTS_IT_FLAGS_DEFAULT, "centottantesimo" },
+        { 200, D_NTS_IT_FLAGS_DEFAULT, "duecentesimo" },
+        { 1000, D_NTS_IT_FLAGS_DEFAULT, "millesimo" },
+        { 2000, D_NTS_IT_FLAGS_DEFAULT, "duemillesimo" },
+        { 1234, D_NTS_IT_FLAGS_DEFAULT, "milleduecentotrentaquattresimo" },
+        { 1000000, D_NTS_IT_FLAGS_DEFAULT, "milionesimo" },
+        { 2000000, D_NTS_IT_FLAGS_DEFAULT, "duemilionesimo" },
+        { 1000001, D_NTS_IT_FLAGS_DEFAULT, "un milione primo" },
+        { 1234567, D_NTS_IT_FLAGS_DEFAULT,
           "un milione duecentotrentaquattromilacinquecentosessantasettesimo" }
     };
 
@@ -92,10 +94,10 @@ d_tests_number_to_string_it_abbrev(void)
 {
     static const struct dj_tests_number_to_string_row rows[] =
     {
-        { 1, NTS_IT_FLAGS_DEFAULT, "1°" },
-        { 1234, NTS_IT_FLAGS_DEFAULT, "1234°" },
-        { 1234, NTS_IT_FLAG_GROUP_DOTS, "1.234°" },
-        { -1234, NTS_IT_FLAG_GROUP_DOTS, "meno 1.234°" }
+        { 1, D_NTS_IT_FLAGS_DEFAULT, "1°" },
+        { 1234, D_NTS_IT_FLAGS_DEFAULT, "1234°" },
+        { 1234, D_NTS_IT_FLAG_GROUP_DOTS, "1.234°" },
+        { -1234, D_NTS_IT_FLAG_GROUP_DOTS, "meno 1.234°" }
     };
 
     return d_tests_number_to_string_rows(&nts_it_ordinal_abbrev_i64,

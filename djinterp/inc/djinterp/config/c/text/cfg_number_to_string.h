@@ -1,26 +1,43 @@
 /*******************************************************************************
 * djinterp [c][text]                                      cfg_number_to_string.h
 *
-*   Configuration for numbers in words (c/text/number_to_string_*.h): each
+* Configuration for numbers in words (c/text/number_to_string_*.h): each
 * module's default flags, and how a Latin abbreviated ordinal is written past
 * 3999, where the standard numerals end.
+*   The knobs are the last of three layers, the nearest winning. A call
+* chooses with its flags (and, in Latin, with a record of forms); a call that
+* passes a module's D_NTS_*_FLAGS_PROGRAM, or leaves a Latin field 0, takes the
+* program's choice; the program's choice is what nts_*_set_program_* last set,
+* or what the djins of number_to_string_djin.h last applied from a settings
+* file, the environment or the command line; and before either, it is these
+* knobs. Each knob's default is what the module wrote before it had one. The
+* header needs cfg_common.h, for its helpers and D_CFG_TESTING.
 *
-*   targets:  c/text/number_to_string_en.h, _es, _fr, _it, _pt and _la
-*   requires: cfg_common.h (helpers, D_CFG_TESTING)
+* HOW TO USE
+* ----------
+*   Define a knob before the first number words header is included, or on the
+* compiler's command line: -DD_CFG_NTS_EN_FLAGS=3, say, for hyphens and commas
+* without "and". Each is checked here, and a value out of range stops the
+* build with its #error.
 *
-*   THREE LAYERS, THE NEAREST WINNING. A call chooses with its flags (and, in
-* Latin, with an options record); a call that passes a module's
-* NTS_*_FLAGS_PROGRAM, or leaves a Latin field 0, takes the program's choice;
-* the program's choice is what nts_*_set_program_* last set, or what the
-* djins of number_to_string_djin.h last applied from a settings file, the
-* environment or the command line; and before either, it is these knobs.
-* Each knob's default is what the module wrote before it had one.
+* OPTIONS
+* -------
+*   None here: the run-time choices are each module's program flags
+* (number_to_string_*.h) and the djins (number_to_string_djin.h), which start
+* from these knobs.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_NTS_EN_FLAGS, D_CFG_NTS_ES_FLAGS, D_CFG_NTS_FR_FLAGS,
+* D_CFG_NTS_IT_FLAGS, D_CFG_NTS_PT_FLAGS and D_CFG_NTS_LA_FLAGS, each module's
+* flags; D_CFG_NTS_LA_LARGE, D_CFG_NTS_LA_LARGE_FALLBACK and
+* D_CFG_NTS_LA_M_LIMIT, Latin's forms past 3999.
 *
 *
 * path:      /inc/djinterp/config/c/text/cfg_number_to_string.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.25
-*                                                            revised: 2026.11.25
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -64,7 +81,7 @@ TABLE OF CONTENTS
 
 // 1.1    Each module's default flags
 //------------------------------------------------------------------------------
-//   Each is the module's NTS_*_FLAGS_DEFAULT, and the program's flags before a
+//   each is the module's NTS_*_FLAGS_DEFAULT, and the program's flags before a
 // program sets them: the module's flag bits, as a decimal literal.
 
 // 1.1.1
@@ -112,7 +129,7 @@ TABLE OF CONTENTS
 
 // 1.2    Latin past 3999
 //------------------------------------------------------------------------------
-//   An abbreviated Latin ordinal is a Roman numeral and a period, and the
+//   an abbreviated Latin ordinal is a Roman numeral and a period, and the
 // standard numerals end at MMMCMXCIX. Past it, one of five forms: each of the
 // three numeral forms reaches only so far, and past its reach the fallback is
 // written instead.
@@ -166,7 +183,7 @@ TABLE OF CONTENTS
 // D_CFG_NTS_LA_M_LIMIT
 //   knob: the most Ms the repeating form writes, 4 to 700: 4, the clock
 // face's MMMM, by default, so it reaches 4,999. 700 Ms still fit in
-// NTS_LA_I64_BUFFER_SIZE.
+// D_NTS_LA_I64_BUFFER_SIZE.
 #ifndef D_CFG_NTS_LA_M_LIMIT
     #define D_CFG_NTS_LA_M_LIMIT 4
 #endif  // D_CFG_NTS_LA_M_LIMIT

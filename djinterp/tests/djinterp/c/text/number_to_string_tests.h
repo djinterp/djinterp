@@ -14,6 +14,7 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
 *                                                            revised: 2026.11.25
 *******************************************************************************/
+
 /*
 TABLE OF CONTENTS
 =================
@@ -37,8 +38,10 @@ TABLE OF CONTENTS
     ----
     1.  The provider
 */
+
 #ifndef DJINTERP_TESTS_C_TEXT_NUMBER_TO_STRING_TESTS_H
 #define DJINTERP_TESTS_C_TEXT_NUMBER_TO_STRING_TESTS_H 1
+
 // std
 #include <stddef.h>  // size_t
 // djinterp
@@ -50,6 +53,7 @@ TABLE OF CONTENTS
 #include "../../../../inc/djinterp/c/text/number_to_string_it.h"  // nts_it_*
 #include "../../../../inc/djinterp/c/text/number_to_string_la.h"  // nts_la_*
 #include "../../../../inc/djinterp/c/text/number_to_string_pt.h"  // nts_pt_*
+
 D_EXTERN_C_BEGIN
 
 
@@ -83,14 +87,39 @@ struct dj_tests_number_to_string_row
 
 // 1.2    The rows' check
 //------------------------------------------------------------------------------
-bool d_tests_number_to_string_rows(
+/**
+ * @brief Checks a function against a table of rows: each value, written with
+ *        its flags, must give the text expected and its length.
+ *
+ * @param[in] _fn     the function.
+ * @param[in] _rows   the rows.
+ * @param[in] _count  how many rows.
+ * @return true if every row passed, else false.
+ */
+bool
+d_tests_number_to_string_rows(
     dj_tests_number_to_string_fn                _fn,
     const struct dj_tests_number_to_string_row* _rows,
-    size_t                                      _count);
-bool d_tests_number_to_string_text_is(const char* _name,
-                                      const char* _text,
-                                      size_t      _length,
-                                      const char* _expected);
+    size_t                                      _count
+);
+
+/**
+ * @brief Checks a text written and the length returned against the text
+ *        expected, in one comparison.
+ *
+ * @param[in] _name      the check's name.
+ * @param[in] _text      the text written.
+ * @param[in] _length    the length the function returned.
+ * @param[in] _expected  the text expected.
+ * @return true if they agree, else false.
+ */
+bool
+d_tests_number_to_string_text_is(
+    const char* _name,
+    const char* _text,
+    size_t      _length,
+    const char* _expected
+);
 
 
 //==============================================================================
@@ -100,59 +129,231 @@ bool d_tests_number_to_string_text_is(const char* _name,
 
 // 2.1    English
 //------------------------------------------------------------------------------
-bool d_tests_number_to_string_en_cardinal(void);
-bool d_tests_number_to_string_en_ordinal(void);
-bool d_tests_number_to_string_en_abbrev(void);
+/**
+ * @brief Tests nts_cardinal_i64.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_number_to_string_en_cardinal(void);
+
+/**
+ * @brief Tests nts_ordinal_i64.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_number_to_string_en_ordinal(void);
+
+/**
+ * @brief Tests nts_ordinal_abbrev_i64.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_number_to_string_en_abbrev(void);
 
 // 2.2    Spanish
 //------------------------------------------------------------------------------
-bool d_tests_number_to_string_es_cardinal(void);
-bool d_tests_number_to_string_es_ordinal(void);
-bool d_tests_number_to_string_es_abbrev(void);
+/**
+ * @brief Tests nts_es_cardinal_i64.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_number_to_string_es_cardinal(void);
+
+/**
+ * @brief Tests nts_es_ordinal_i64.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_number_to_string_es_ordinal(void);
+
+/**
+ * @brief Tests nts_es_ordinal_abbrev_i64.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_number_to_string_es_abbrev(void);
 
 // 2.3    French
 //------------------------------------------------------------------------------
-bool d_tests_number_to_string_fr_cardinal(void);
-bool d_tests_number_to_string_fr_ordinal(void);
-bool d_tests_number_to_string_fr_abbrev(void);
+/**
+ * @brief Tests nts_fr_cardinal_i64.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_number_to_string_fr_cardinal(void);
+
+/**
+ * @brief Tests nts_fr_ordinal_i64.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_number_to_string_fr_ordinal(void);
+
+/**
+ * @brief Tests nts_fr_ordinal_abbrev_i64.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_number_to_string_fr_abbrev(void);
 
 // 2.4    Italian
 //------------------------------------------------------------------------------
-bool d_tests_number_to_string_it_cardinal(void);
-bool d_tests_number_to_string_it_ordinal(void);
-bool d_tests_number_to_string_it_abbrev(void);
+/**
+ * @brief Tests nts_it_cardinal_i64.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_number_to_string_it_cardinal(void);
+
+/**
+ * @brief Tests nts_it_ordinal_i64.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_number_to_string_it_ordinal(void);
+
+/**
+ * @brief Tests nts_it_ordinal_abbrev_i64.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_number_to_string_it_abbrev(void);
 
 // 2.5    Latin
 //------------------------------------------------------------------------------
-bool d_tests_number_to_string_la_cardinal(void);
-bool d_tests_number_to_string_la_ordinal(void);
-bool d_tests_number_to_string_la_abbrev(void);
+/**
+ * @brief Tests nts_la_cardinal_i64.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_number_to_string_la_cardinal(void);
+
+/**
+ * @brief Tests nts_la_ordinal_i64.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_number_to_string_la_ordinal(void);
+
+/**
+ * @brief Tests nts_la_ordinal_abbrev_i64.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_number_to_string_la_abbrev(void);
 
 // 2.6    Portuguese
 //------------------------------------------------------------------------------
-bool d_tests_number_to_string_pt_cardinal(void);
-bool d_tests_number_to_string_pt_ordinal(void);
-bool d_tests_number_to_string_pt_abbrev(void);
+/**
+ * @brief Tests nts_pt_cardinal_i64.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_number_to_string_pt_cardinal(void);
+
+/**
+ * @brief Tests nts_pt_ordinal_i64.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_number_to_string_pt_ordinal(void);
+
+/**
+ * @brief Tests nts_pt_ordinal_abbrev_i64.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_number_to_string_pt_abbrev(void);
 
 // 2.7    The buffer
 //------------------------------------------------------------------------------
-bool d_tests_number_to_string_measure(void);
-bool d_tests_number_to_string_cut(void);
+/**
+ * @brief Tests measuring.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_number_to_string_measure(void);
+
+/**
+ * @brief Tests a buffer too short.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_number_to_string_cut(void);
 
 // 2.8    The program's flags
 //------------------------------------------------------------------------------
-bool d_tests_number_to_string_knobs(void);
-bool d_tests_number_to_string_program_flags(void);
+/**
+ * @brief Tests each module's knob.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_number_to_string_knobs(void);
+
+/**
+ * @brief Tests D_NTS_*_FLAGS_PROGRAM.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_number_to_string_program_flags(void);
 
 // 2.9    Latin past 3999
 //------------------------------------------------------------------------------
-bool d_tests_number_to_string_la_large_forms(void);
-bool d_tests_number_to_string_la_large_reach(void);
-bool d_tests_number_to_string_la_large_layers(void);
+/**
+ * @brief Tests the five forms past 3999, chosen by flag.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_number_to_string_la_large_forms(void);
+
+/**
+ * @brief Tests past a numeral form's reach.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_number_to_string_la_large_reach(void);
+
+/**
+ * @brief Tests which layer chooses.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_number_to_string_la_large_layers(void);
 
 // 2.10   The djins
 //------------------------------------------------------------------------------
-bool d_tests_number_to_string_djin(void);
+/**
+ * @brief Tests the djins.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_number_to_string_djin(void);
 
 
 //==============================================================================
@@ -286,17 +487,23 @@ static const struct dj_test_case_spec d_tests_number_to_string_djin_rows[] =
 //   constant: the module's blocks.
 static const struct dj_test_block_spec d_tests_number_to_string_blocks[] =
 {
-    D_TESTS_NUMBER_TO_STRING_BLOCK("en", "English",
+    D_TESTS_NUMBER_TO_STRING_BLOCK("en",
+                                   "English",
                                    d_tests_number_to_string_en_rows),
-    D_TESTS_NUMBER_TO_STRING_BLOCK("es", "Spanish",
+    D_TESTS_NUMBER_TO_STRING_BLOCK("es",
+                                   "Spanish",
                                    d_tests_number_to_string_es_rows),
-    D_TESTS_NUMBER_TO_STRING_BLOCK("fr", "French",
+    D_TESTS_NUMBER_TO_STRING_BLOCK("fr",
+                                   "French",
                                    d_tests_number_to_string_fr_rows),
-    D_TESTS_NUMBER_TO_STRING_BLOCK("it", "Italian",
+    D_TESTS_NUMBER_TO_STRING_BLOCK("it",
+                                   "Italian",
                                    d_tests_number_to_string_it_rows),
-    D_TESTS_NUMBER_TO_STRING_BLOCK("la", "Latin",
+    D_TESTS_NUMBER_TO_STRING_BLOCK("la",
+                                   "Latin",
                                    d_tests_number_to_string_la_rows),
-    D_TESTS_NUMBER_TO_STRING_BLOCK("pt", "Portuguese",
+    D_TESTS_NUMBER_TO_STRING_BLOCK("pt",
+                                   "Portuguese",
                                    d_tests_number_to_string_pt_rows),
     D_TESTS_NUMBER_TO_STRING_BLOCK("buffer",
                                    "every function, as snprintf takes a "
@@ -306,9 +513,11 @@ static const struct dj_test_block_spec d_tests_number_to_string_blocks[] =
                                    "each module's knob and the program's "
                                    "flags",
                                    d_tests_number_to_string_program_rows),
-    D_TESTS_NUMBER_TO_STRING_BLOCK("la_large", "Latin past 3999",
+    D_TESTS_NUMBER_TO_STRING_BLOCK("la_large",
+                                   "Latin past 3999",
                                    d_tests_number_to_string_la_large_rows),
-    D_TESTS_NUMBER_TO_STRING_BLOCK("djin", "the six djins",
+    D_TESTS_NUMBER_TO_STRING_BLOCK("djin",
+                                   "the six djins",
                                    d_tests_number_to_string_djin_rows)
 };
 
@@ -323,8 +532,11 @@ static const struct dj_test_module_spec d_tests_number_to_string_module =
         sizeof(d_tests_number_to_string_blocks[0])
 };
 
-// d_tests_number_to_string_spec
-//   function: the suite's provider.
+/**
+ * @brief The suite's provider: the module spec DTest's runner reads.
+ *
+ * @return the module spec.
+ */
 D_STATIC_INLINE
 const struct dj_test_module_spec*
 d_tests_number_to_string_spec(void)

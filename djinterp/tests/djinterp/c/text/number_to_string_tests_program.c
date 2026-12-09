@@ -2,7 +2,7 @@
 * djinterp [c][text]                            number_to_string_tests_program.c
 *
 * The number_to_string suite's program and la_large blocks: each module's
-* knob, its NTS_*_FLAGS_PROGRAM and the program's flags, and Latin's five
+* knob, its D_NTS_*_FLAGS_PROGRAM and the program's flags, and Latin's five
 * forms past 3999, chosen by flag, by record and by the program.
 *
 *
@@ -14,11 +14,22 @@
 #include "./number_to_string_tests.h"  // corresponding header
 // std
 #include <string.h>  // memcmp
+// djinterp
+#include "../../../../inc/djinterp/c/text/number_to_string_en.h"          // nts_cardinal_i64
+#include "../../../../inc/djinterp/config/c/text/cfg_number_to_string.h"  // D_CFG_NTS_EN_FLAGS
+#include "../../../../inc/djinterp/c/text/number_to_string_es.h"          // nts_es_cardinal_i64
+#include "../../../../inc/djinterp/c/text/number_to_string_fr.h"          // nts_fr_cardinal_i64
+#include "../../../../inc/djinterp/c/text/number_to_string_it.h"          // nts_it_cardinal_i64
+#include "../../../../inc/djinterp/c/text/number_to_string_pt.h"          // nts_pt_cardinal_i64
+#include "../../../../inc/djinterp/c/text/number_to_string_la.h"          // nts_la_cardinal_i64
+#include "../../../../inc/djinterp/modules/test/c/test_suite.h"           // d_test_suite_check_text_at
+// re_std
+#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, INT64_MIN
 
 
 // dj_tests_nts_module
 //   struct: a module's three functions, its program flags' calls, its own
-// flags, the knob's value and NTS_*_FLAGS_PROGRAM.
+// flags, the knob's value and D_NTS_*_FLAGS_PROGRAM.
 struct dj_tests_nts_module
 {
     const char*                  name;
@@ -36,42 +47,47 @@ static const struct dj_tests_nts_module d_tests_nts_modules[] =
 {
     { "en", { &nts_cardinal_i64, &nts_ordinal_i64, &nts_ordinal_abbrev_i64 },
       &nts_program_flags, &nts_set_program_flags,
-      NTS_FLAG_HYPHENS | NTS_FLAG_COMMAS | NTS_FLAG_AND,
-      (unsigned)D_CFG_NTS_EN_FLAGS, NTS_FLAGS_PROGRAM },
+      D_NTS_FLAG_HYPHENS | D_NTS_FLAG_COMMAS | D_NTS_FLAG_AND,
+      (unsigned)D_CFG_NTS_EN_FLAGS, D_NTS_FLAGS_PROGRAM },
     { "es", { &nts_es_cardinal_i64, &nts_es_ordinal_i64,
               &nts_es_ordinal_abbrev_i64 },
       &nts_es_program_flags, &nts_es_set_program_flags,
-      NTS_ES_FLAG_GROUP_DOTS, (unsigned)D_CFG_NTS_ES_FLAGS,
-      NTS_ES_FLAGS_PROGRAM },
+      D_NTS_ES_FLAG_GROUP_DOTS, (unsigned)D_CFG_NTS_ES_FLAGS,
+      D_NTS_ES_FLAGS_PROGRAM },
     { "fr", { &nts_fr_cardinal_i64, &nts_fr_ordinal_i64,
               &nts_fr_ordinal_abbrev_i64 },
       &nts_fr_program_flags, &nts_fr_set_program_flags,
-      NTS_FR_FLAG_HYPHENS | NTS_FR_FLAG_COMMAS, (unsigned)D_CFG_NTS_FR_FLAGS,
-      NTS_FR_FLAGS_PROGRAM },
+      D_NTS_FR_FLAG_HYPHENS | D_NTS_FR_FLAG_COMMAS,
+      (unsigned)D_CFG_NTS_FR_FLAGS, D_NTS_FR_FLAGS_PROGRAM },
     { "it", { &nts_it_cardinal_i64, &nts_it_ordinal_i64,
               &nts_it_ordinal_abbrev_i64 },
       &nts_it_program_flags, &nts_it_set_program_flags,
-      NTS_IT_FLAG_GROUP_DOTS, (unsigned)D_CFG_NTS_IT_FLAGS,
-      NTS_IT_FLAGS_PROGRAM },
+      D_NTS_IT_FLAG_GROUP_DOTS, (unsigned)D_CFG_NTS_IT_FLAGS,
+      D_NTS_IT_FLAGS_PROGRAM },
     { "pt", { &nts_pt_cardinal_i64, &nts_pt_ordinal_i64,
               &nts_pt_ordinal_abbrev_i64 },
       &nts_pt_program_flags, &nts_pt_set_program_flags,
-      NTS_PT_FLAG_GROUP_DOTS, (unsigned)D_CFG_NTS_PT_FLAGS,
-      NTS_PT_FLAGS_PROGRAM },
+      D_NTS_PT_FLAG_GROUP_DOTS, (unsigned)D_CFG_NTS_PT_FLAGS,
+      D_NTS_PT_FLAGS_PROGRAM },
     { "la", { &nts_la_cardinal_i64, &nts_la_ordinal_i64,
               &nts_la_ordinal_abbrev_i64 },
       &nts_la_program_flags, &nts_la_set_program_flags,
-      NTS_LA_FLAG_COMMAS | NTS_LA_FLAG_ET, (unsigned)D_CFG_NTS_LA_FLAGS,
-      NTS_LA_FLAGS_PROGRAM }
+      D_NTS_LA_FLAG_COMMAS | D_NTS_LA_FLAG_ET, (unsigned)D_CFG_NTS_LA_FLAGS,
+      D_NTS_LA_FLAGS_PROGRAM }
 };
 
+// D_TESTS_NTS_MODULES
+//   constant: how many modules the table above holds.
 #define D_TESTS_NTS_MODULES                                                    \
     (sizeof(d_tests_nts_modules) / sizeof(d_tests_nts_modules[0]))
 
 // D_TESTS_NTS_IS
 //   macro: whether the n bytes written to text are _expected.
 #define D_TESTS_NTS_IS(_name, _expected)                                       \
-    d_tests_number_to_string_text_is((_name), text, n, (_expected))
+    d_tests_number_to_string_text_is((_name),                                  \
+                                     text,                                     \
+                                     n,                                        \
+                                     (_expected))
 
 // d_tests_nts_values
 //   constant: values whose text every flag can change.
@@ -87,20 +103,20 @@ comparison, named _name.
 */
 bool
 d_tests_number_to_string_text_is(
-    const char*  _name,
-    const char*  _text,
-    size_t       _length,
-    const char*  _expected
+    const char* _name,
+    const char* _text,
+    size_t      _length,
+    const char* _expected
 )
 {
     return d_test_suite_check_text_at(NULL,
                                       _name,
-                                      d_test_text_buffer(_text, _length),
+                                      d_test_text_buffer(_text,
+                                                         _length),
                                       d_test_text_cstr(_expected),
                                       __FILE__,
                                       __LINE__);
 }
-
 
 /*
 d_tests_number_to_string_knobs
@@ -121,38 +137,44 @@ d_tests_number_to_string_knobs(void)
     nts_la_program_large(&large);
 
     ok = d_test_suite_require(
-             ( (NTS_FLAGS_DEFAULT ==
-                (NTS_FLAG_HYPHENS | NTS_FLAG_COMMAS | NTS_FLAG_AND)) &&
-               (NTS_ES_FLAGS_DEFAULT == 0) &&
-               (NTS_FR_FLAGS_DEFAULT == NTS_FR_FLAG_HYPHENS) &&
-               (NTS_IT_FLAGS_DEFAULT == 0) &&
-               (NTS_PT_FLAGS_DEFAULT == 0) &&
-               (NTS_LA_FLAGS_DEFAULT == 0) ),
-             "each default is today's", __FILE__, __LINE__);
-    ok = d_test_suite_require(
-             ( (nts_program_flags() == NTS_FLAGS_DEFAULT) &&
-               (nts_es_program_flags() == (unsigned)NTS_ES_FLAGS_DEFAULT) &&
-               (nts_fr_program_flags() == (unsigned)NTS_FR_FLAGS_DEFAULT) &&
-               (nts_it_program_flags() == (unsigned)NTS_IT_FLAGS_DEFAULT) &&
-               (nts_pt_program_flags() == (unsigned)NTS_PT_FLAGS_DEFAULT) &&
-               (nts_la_program_flags() == (unsigned)NTS_LA_FLAGS_DEFAULT) ),
-             "the program's flags start as the knobs'",
-             __FILE__, __LINE__) && ok;
-    ok = d_test_suite_require( ( (large.form == NTS_LA_LARGE_DIGITS) &&
-                                 (large.fallback == NTS_LA_LARGE_DIGITS) &&
-                                 (large.m_limit == 4u) ),
-                               "Latin's forms start as the knobs'",
-                               __FILE__, __LINE__) && ok;
+             ( (D_NTS_FLAGS_DEFAULT ==
+                (D_NTS_FLAG_HYPHENS | D_NTS_FLAG_COMMAS | D_NTS_FLAG_AND)) &&
+               (D_NTS_ES_FLAGS_DEFAULT == 0) &&
+               (D_NTS_FR_FLAGS_DEFAULT == D_NTS_FR_FLAG_HYPHENS) &&
+               (D_NTS_IT_FLAGS_DEFAULT == 0) &&
+               (D_NTS_PT_FLAGS_DEFAULT == 0) &&
+               (D_NTS_LA_FLAGS_DEFAULT == 0) ),
+             "each default is today's",
+             __FILE__,
+             __LINE__);
+    ok = ( (d_test_suite_require(
+        ( (nts_program_flags() == D_NTS_FLAGS_DEFAULT)                 &&
+          (nts_es_program_flags() == (unsigned)D_NTS_ES_FLAGS_DEFAULT) &&
+          (nts_fr_program_flags() == (unsigned)D_NTS_FR_FLAGS_DEFAULT) &&
+          (nts_it_program_flags() == (unsigned)D_NTS_IT_FLAGS_DEFAULT) &&
+          (nts_pt_program_flags() == (unsigned)D_NTS_PT_FLAGS_DEFAULT) &&
+          (nts_la_program_flags() == (unsigned)D_NTS_LA_FLAGS_DEFAULT) ),
+        "the program's flags start as the knobs'",
+        __FILE__,
+        __LINE__)) &&
+           (ok) );
+    ok = ( (d_test_suite_require(( (large.form == D_NTS_LA_LARGE_DIGITS)     &&
+                                   (large.fallback == D_NTS_LA_LARGE_DIGITS) &&
+                                   (large.m_limit == 4u) ),
+                                 "Latin's forms start as the knobs'",
+                                 __FILE__,
+                                 __LINE__)) &&
+           (ok) );
 
     return ok;
 }
 
 /*
 d_tests_number_to_string_program_flags
-  NTS_*_FLAGS_PROGRAM.
+  D_NTS_*_FLAGS_PROGRAM.
   Tests the following:
   - for every module and every set of its flags, set as the program's, each
-    function given NTS_*_FLAGS_PROGRAM writes what it writes given that set
+    function given D_NTS_*_FLAGS_PROGRAM writes what it writes given that set
   - the setter keeps the module's own flags and drops the rest
   - an anchor: English 1234 with the program's flags none
 */
@@ -192,30 +214,42 @@ d_tests_number_to_string_program_flags(void)
                                                     d_tests_nts_values[v],
                                                     flags);
 
-                    ok = d_test_suite_require( (got == want) &&
-                                               (memcmp(a, b, got) == 0),
-                                               mod->name, __FILE__,
-                                               __LINE__) && ok;
+                    ok = ( (d_test_suite_require(( (got == want) &&
+                                                   (memcmp(a,
+                                                           b,
+                                                           got) == 0) ),
+                                                 mod->name,
+                                                 __FILE__,
+                                                 __LINE__)) &&
+                           (ok) );
                 }
             }
         }
 
         mod->set_program(0xFFFFFFFFu);
-        ok = d_test_suite_require(mod->program() == mod->own,
-                                  "the setter keeps the module's flags",
-                                  __FILE__, __LINE__) && ok;
+        ok = ( (d_test_suite_require(mod->program() == mod->own,
+                                     "the setter keeps the module's flags",
+                                     __FILE__,
+                                     __LINE__)) &&
+               (ok) );
         mod->set_program(mod->knob);
     }
 
-    nts_set_program_flags(NTS_FLAG_NONE);
-    n  = nts_cardinal_i64(a, sizeof(a), 1234, NTS_FLAGS_PROGRAM);
-    ok = d_tests_number_to_string_text_is("program: none", a, n,
-                          "one thousand two hundred thirty four") && ok;
-    nts_set_program_flags(NTS_FLAGS_DEFAULT);
+    nts_set_program_flags(D_NTS_FLAG_NONE);
+    n  = nts_cardinal_i64(a,
+                          sizeof(a),
+                          1234,
+                          D_NTS_FLAGS_PROGRAM);
+    ok = ( (d_tests_number_to_string_text_is(
+                "program: none",
+                a,
+                n,
+                "one thousand two hundred thirty four")) &&
+           (ok) );
+    nts_set_program_flags(D_NTS_FLAGS_DEFAULT);
 
     return ok;
 }
-
 
 /*
 d_tests_number_to_string_la_large_forms
@@ -228,8 +262,12 @@ d_tests_number_to_string_la_large_forms
 bool
 d_tests_number_to_string_la_large_forms(void)
 {
+// D_TESTS_NTS_BAR
+//   macro: a letter with a bar over it, U+0305 after it.
 #define D_TESTS_NTS_BAR(c)  c "\xCC\x85"
-#define D_TESTS_NTS_FORM(f) NTS_LA_FLAG_LARGE(NTS_LA_LARGE_##f)
+// D_TESTS_NTS_FORM
+//   macro: a form past 3999 as a call's flags, by its name.
+#define D_TESTS_NTS_FORM(f) D_NTS_LA_FLAG_LARGE(D_NTS_LA_LARGE_##f)
     static const struct dj_tests_number_to_string_row rows[] =
     {
         { 4000, D_TESTS_NTS_FORM(DIGITS), "4000." },
@@ -286,19 +324,20 @@ d_tests_number_to_string_la_large_reach(void)
 {
     static const struct dj_tests_number_to_string_row rows[] =
     {
-        { 4000000, NTS_LA_FLAG_LARGE(NTS_LA_LARGE_VINCULUM), "4000000." },
-        { 400000, NTS_LA_FLAG_LARGE(NTS_LA_LARGE_APOSTROPHUS), "400000." },
-        { 5000, NTS_LA_FLAG_LARGE(NTS_LA_LARGE_REPEAT), "5000." },
-        { INT64_MIN, NTS_LA_FLAG_LARGE(NTS_LA_LARGE_VINCULUM),
+        { 4000000, D_NTS_LA_FLAG_LARGE(D_NTS_LA_LARGE_VINCULUM), "4000000." },
+        { 400000, D_NTS_LA_FLAG_LARGE(D_NTS_LA_LARGE_APOSTROPHUS), "400000." },
+        { 5000, D_NTS_LA_FLAG_LARGE(D_NTS_LA_LARGE_REPEAT), "5000." },
+        { INT64_MIN, D_NTS_LA_FLAG_LARGE(D_NTS_LA_LARGE_VINCULUM),
           "-9223372036854775808." },
-        { 4000000, NTS_LA_FLAG_LARGE(NTS_LA_LARGE_VINCULUM) |
-                   NTS_LA_FLAG_FALLBACK(NTS_LA_LARGE_REFUSE), "" },
-        { 400000, NTS_LA_FLAG_LARGE(NTS_LA_LARGE_APOSTROPHUS) |
-                  NTS_LA_FLAG_FALLBACK(NTS_LA_LARGE_REFUSE), "" },
-        { INT64_MIN, NTS_LA_FLAG_LARGE(NTS_LA_LARGE_REPEAT) |
-                     NTS_LA_FLAG_FALLBACK(NTS_LA_LARGE_REFUSE), "" }
+        { 4000000, D_NTS_LA_FLAG_LARGE(D_NTS_LA_LARGE_VINCULUM) |
+                   D_NTS_LA_FLAG_FALLBACK(D_NTS_LA_LARGE_REFUSE), "" },
+        { 400000, D_NTS_LA_FLAG_LARGE(D_NTS_LA_LARGE_APOSTROPHUS) |
+                  D_NTS_LA_FLAG_FALLBACK(D_NTS_LA_LARGE_REFUSE), "" },
+        { INT64_MIN, D_NTS_LA_FLAG_LARGE(D_NTS_LA_LARGE_REPEAT) |
+                     D_NTS_LA_FLAG_FALLBACK(D_NTS_LA_LARGE_REFUSE), "" }
     };
-    struct dj_nts_la_large ten = { NTS_LA_LARGE_REPEAT, NTS_LA_LARGE_PROGRAM,
+    struct dj_nts_la_large ten = { D_NTS_LA_LARGE_REPEAT,
+                                   D_NTS_LA_LARGE_PROGRAM,
                                    10u };
     char                   text[D_TESTS_NUMBER_TO_STRING_CAPACITY];
     size_t                 n;
@@ -308,15 +347,34 @@ d_tests_number_to_string_la_large_reach(void)
                                        rows,
                                        sizeof(rows) / sizeof(rows[0]));
 
-    n  = nts_la_ordinal_abbrev_i64_with(text, sizeof(text), 10999, 0u, &ten);
-    ok = D_TESTS_NTS_IS("ten Ms", "MMMMMMMMMMCMXCIX.") && ok;
-    n  = nts_la_ordinal_abbrev_i64_with(text, sizeof(text), 11000, 0u, &ten);
-    ok = D_TESTS_NTS_IS("past ten Ms", "11000.") && ok;
-    ten.fallback = NTS_LA_LARGE_REFUSE;
-    n  = nts_la_ordinal_abbrev_i64_with(text, sizeof(text), 11000, 0u, &ten);
-    ok = d_test_suite_require( (n == 0u) && (text[0] == '\0'),
-                               "past ten Ms, refused", __FILE__,
-                               __LINE__) && ok;
+    n  = nts_la_ordinal_abbrev_i64_with(text,
+                                        sizeof(text),
+                                        10999,
+                                        0u,
+                                        &ten);
+    ok = ( (D_TESTS_NTS_IS("ten Ms",
+                           "MMMMMMMMMMCMXCIX.")) &&
+           (ok) );
+    n  = nts_la_ordinal_abbrev_i64_with(text,
+                                        sizeof(text),
+                                        11000,
+                                        0u,
+                                        &ten);
+    ok = ( (D_TESTS_NTS_IS("past ten Ms",
+                           "11000.")) &&
+           (ok) );
+    ten.fallback = D_NTS_LA_LARGE_REFUSE;
+    n  = nts_la_ordinal_abbrev_i64_with(text,
+                                        sizeof(text),
+                                        11000,
+                                        0u,
+                                        &ten);
+    ok = ( (d_test_suite_require(( (n == 0u) &&
+                                   (text[0] == '\0') ),
+                                 "past ten Ms, refused",
+                                 __FILE__,
+                                 __LINE__)) &&
+           (ok) );
 
     return ok;
 }
@@ -326,7 +384,7 @@ d_tests_number_to_string_la_large_layers
   Which layer chooses.
   Tests the following:
   - the program's form when the call gives none, and when it passes
-    NTS_LA_FLAGS_PROGRAM; the flags' over the program's; the record's over
+    D_NTS_LA_FLAGS_PROGRAM; the flags' over the program's; the record's over
     the flags'
   - a value out of range counts as not given, in a record and in the flags
   - the setter refuses a field out of range and changes nothing; a field
@@ -335,11 +393,11 @@ d_tests_number_to_string_la_large_layers
 bool
 d_tests_number_to_string_la_large_layers(void)
 {
-    struct dj_nts_la_large       program = { NTS_LA_LARGE_REPEAT,
-                                             NTS_LA_LARGE_PROGRAM, 0u };
+    struct dj_nts_la_large       program = { D_NTS_LA_LARGE_REPEAT,
+                                             D_NTS_LA_LARGE_PROGRAM, 0u };
     const struct dj_nts_la_large bad     = { 9, 3, 2u };
-    const struct dj_nts_la_large vinc    = { NTS_LA_LARGE_VINCULUM,
-                                             NTS_LA_LARGE_PROGRAM, 0u };
+    const struct dj_nts_la_large vinc    = { D_NTS_LA_LARGE_VINCULUM,
+                                             D_NTS_LA_LARGE_PROGRAM, 0u };
     struct dj_nts_la_large       now;
     char                         text[D_TESTS_NUMBER_TO_STRING_CAPACITY];
     size_t                       n;
@@ -347,45 +405,77 @@ d_tests_number_to_string_la_large_layers(void)
 
     ok = d_test_suite_require(nts_la_set_program_large(&program) == 1,
                               "the program takes the repeating form",
-                              __FILE__, __LINE__);
+                              __FILE__,
+                              __LINE__);
 
-    n  = nts_la_ordinal_abbrev_i64(text, sizeof(text), 4000, 0u);
-    ok = D_TESTS_NTS_IS("the program's", "MMMM.") && ok;
-    n  = nts_la_ordinal_abbrev_i64(text, sizeof(text), 4000,
-                                   NTS_LA_FLAGS_PROGRAM |
-                                   NTS_LA_FLAG_LARGE(NTS_LA_LARGE_DIGITS));
-    ok = D_TESTS_NTS_IS("FLAGS_PROGRAM takes the program's", "MMMM.") && ok;
-    n  = nts_la_ordinal_abbrev_i64(text, sizeof(text), 4000,
-                                   NTS_LA_FLAG_LARGE(NTS_LA_LARGE_DIGITS));
-    ok = D_TESTS_NTS_IS("the flags' over the program's", "4000.") && ok;
-    n  = nts_la_ordinal_abbrev_i64_with(text, sizeof(text), 4000,
-                                        NTS_LA_FLAG_LARGE(NTS_LA_LARGE_DIGITS),
-                                        &vinc);
-    ok = D_TESTS_NTS_IS("the record's over the flags'",
-                        "I\xCC\x85V\xCC\x85.") && ok;
-    n  = nts_la_ordinal_abbrev_i64_with(text, sizeof(text), 4000,
-                                        NTS_LA_FLAG_LARGE(7), &bad);
-    ok = D_TESTS_NTS_IS("out of range is not given", "MMMM.") && ok;
+    n  = nts_la_ordinal_abbrev_i64(text,
+                                   sizeof(text),
+                                   4000,
+                                   0u);
+    ok = ( (D_TESTS_NTS_IS("the program's",
+                           "MMMM.")) &&
+           (ok) );
+    n  = nts_la_ordinal_abbrev_i64(
+             text,
+             sizeof(text),
+             4000,
+             D_NTS_LA_FLAGS_PROGRAM |
+                 D_NTS_LA_FLAG_LARGE(D_NTS_LA_LARGE_DIGITS));
+    ok = ( (D_TESTS_NTS_IS("FLAGS_PROGRAM takes the program's",
+                           "MMMM.")) &&
+           (ok) );
+    n  = nts_la_ordinal_abbrev_i64(text,
+                                   sizeof(text),
+                                   4000,
+                                   D_NTS_LA_FLAG_LARGE(D_NTS_LA_LARGE_DIGITS));
+    ok = ( (D_TESTS_NTS_IS("the flags' over the program's",
+                           "4000.")) &&
+           (ok) );
+    n  = nts_la_ordinal_abbrev_i64_with(
+             text,
+             sizeof(text),
+             4000,
+             D_NTS_LA_FLAG_LARGE(D_NTS_LA_LARGE_DIGITS),
+             &vinc);
+    ok = ( (D_TESTS_NTS_IS("the record's over the flags'",
+                           "I\xCC\x85V\xCC\x85.")) &&
+           (ok) );
+    n  = nts_la_ordinal_abbrev_i64_with(text,
+                                        sizeof(text),
+                                        4000,
+                                        D_NTS_LA_FLAG_LARGE(7),
+                                        &bad);
+    ok = ( (D_TESTS_NTS_IS("out of range is not given",
+                           "MMMM.")) &&
+           (ok) );
 
-    ok = d_test_suite_require(nts_la_set_program_large(&bad) == 0,
-                              "the setter refuses a field out of range",
-                              __FILE__, __LINE__) && ok;
-    ok = d_test_suite_require(nts_la_set_program_large(NULL) == 0,
-                              "the setter refuses NULL", __FILE__,
-                              __LINE__) && ok;
+    ok = ( (d_test_suite_require(nts_la_set_program_large(&bad) == 0,
+                                 "the setter refuses a field out of range",
+                                 __FILE__,
+                                 __LINE__)) &&
+           (ok) );
+    ok = ( (d_test_suite_require(nts_la_set_program_large(NULL) == 0,
+                                 "the setter refuses NULL",
+                                 __FILE__,
+                                 __LINE__)) &&
+           (ok) );
     nts_la_program_large(&now);
-    ok = d_test_suite_require( (now.form == NTS_LA_LARGE_REPEAT) &&
-                               (now.fallback == NTS_LA_LARGE_DIGITS) &&
-                               (now.m_limit == 4u),
-                               "a refused call changes nothing; 0 keeps",
-                               __FILE__, __LINE__) && ok;
+    ok = ( (d_test_suite_require(( (now.form == D_NTS_LA_LARGE_REPEAT)     &&
+                                   (now.fallback == D_NTS_LA_LARGE_DIGITS) &&
+                                   (now.m_limit == 4u) ),
+                                 "a refused call changes nothing; 0 keeps",
+                                 __FILE__,
+                                 __LINE__)) &&
+           (ok) );
 
-    program.form     = NTS_LA_LARGE_DIGITS;
-    program.fallback = NTS_LA_LARGE_DIGITS;
+    program.form     = D_NTS_LA_LARGE_DIGITS;
+    program.fallback = D_NTS_LA_LARGE_DIGITS;
     program.m_limit  = 4u;
-    ok = d_test_suite_require(nts_la_set_program_large(&program) == 1,
-                              "the program's back to the knobs'",
-                              __FILE__, __LINE__) && ok;
+    ok = ( (d_test_suite_require(nts_la_set_program_large(&program) == 1,
+                                 "the program's back to the knobs'",
+                                 __FILE__,
+                                 __LINE__)) &&
+           (ok) );
 
     return ok;
 }
