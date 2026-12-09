@@ -18,6 +18,13 @@
 *                                                            revised: 2026.11.13
 *******************************************************************************/
 
+/*
+TABLE OF CONTENTS
+=================
+1.  ENTRY POINT
+    -----------
+*/
+
 #ifndef DJINTERP_TESTS_C_TEXT_OSTREAM_TEMPLATE_REFUSE_TESTS_H
 #define DJINTERP_TESTS_C_TEXT_OSTREAM_TEMPLATE_REFUSE_TESTS_H 1
 
@@ -37,7 +44,10 @@ D_EXTERN_C_BEGIN
  *
  * @param[in,out] _suite  the suite; its tests and checks are added to it.
  */
-void d_tests_template_refuse_all(struct dj_test_suite* _suite);
+void
+d_tests_template_refuse_all(
+    struct dj_test_suite* _suite
+);
 
 
 D_EXTERN_C_END
