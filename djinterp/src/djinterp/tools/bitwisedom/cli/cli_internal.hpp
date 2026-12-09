@@ -32,10 +32,10 @@ TABLE OF CONTENTS
 1.  SHEETS IN AND OUT
     -----------------
     1.  Reading one
-         1.  source
+         1.  DSource
          2.  read_source
     2.  Where it goes
-         1.  destination
+         1.  DDestination
          2.  add_destination
          3.  add_sheet
     3.  Writing it
@@ -74,7 +74,7 @@ TABLE OF CONTENTS
     1.  Headings
          1.  READING / CHANGING
     2.  gen
-         1.  gen_request
+         1.  DGenRequest
          2.  add_gen_options
          3.  run_gen
     3.  The commands
@@ -92,12 +92,12 @@ TABLE OF CONTENTS
 #include <string>  // std::string
 #include <vector>  // std::vector
 // djinterp
-#include "djinterp/cpp/djinterp.hpp"            // framework root
-#include "djinterp/tools/cli/cli.hpp"       // the command-line kit
+#include "djinterp/cpp/djinterp.hpp"   // framework root
+#include "djinterp/tools/cli/cli.hpp"  // the command-line kit
 // bitwisedom
-#include "djinterp/tools/bitwisedom/exchange.hpp"  // json_shape
-#include "djinterp/tools/bitwisedom/resolve.hpp"   // resolution
-#include "djinterp/tools/bitwisedom/sheet.hpp"     // sheet, wide
+#include "djinterp/tools/bitwisedom/exchange.hpp"  // DJsonShape
+#include "djinterp/tools/bitwisedom/resolve.hpp"   // DResolution
+#include "djinterp/tools/bitwisedom/sheet.hpp"     // DSheet, DWide
 
 
 namespace bitwisedom
@@ -118,14 +118,14 @@ namespace kit = ::djinterp::cli;
 // 1.1    Reading one
 //------------------------------------------------------------------------------
 // 1.1.1
-// source
+// DSource
 //   struct: a SHEET operand, read: the operand as given, the sheet, the shape
 // its JSON came in, and whether it is a built-in example.
-struct source
+struct DSource
 {
     std::string operand;
-    sheet       doc;
-    json_shape  shape   = json_shape::sheet;
+    DSheet      doc;
+    DJsonShape  shape   = DJsonShape::sheet;
     bool        example = false;
 };
 
@@ -139,67 +139,103 @@ struct source
  * @param[out] _source   the sheet, when it was read.
  * @return `true` if it was read; `false`, having said why at the operand.
  */
-D_NODISCARD bool read_source(
-    kit::program&      _program,
+D_NODISCARD
+bool
+read_source(
+    kit::DProgram&     _program,
     const std::string& _operand,
-    source&            _source
+    DSource&           _source
 );
 
 // 1.2    Where it goes
 //------------------------------------------------------------------------------
 // 1.2.1
-// destination
+// DDestination
 //   struct: where a changed sheet goes, as the kit's edit keeps it: back
 // where it came from, `-o FILE` elsewhere, `-n` nowhere; and `-f`, there
 // even with errors the change gave it.
-struct destination
+struct DDestination
 {
-    kit::edit edit;
-    bool      force = false;
+    kit::DEdit edit;
+    bool       force = false;
 };
 
 // 1.2.2
 // add_destination
-//   definition: a changing command's `-o, --out=FILE` and `-n, --dry-run`,
-// the kit's, and `-f, --force`.
-void add_destination(
-    kit::program& _program,
-    kit::command  _command,
-    destination&  _destination
+/**
+ * @brief Adds a changing command's `-o, --out=FILE` and `-n, --dry-run`, the
+ *        kit's, and `-f, --force`, bound to a destination.
+ *
+ * @note A failure is the program's to say when it runs.
+ *
+ * @param[in,out] _program      the program.
+ * @param[in]     _command      the command.
+ * @param[in,out] _destination  the destination the options are bound to.
+ */
+void
+add_destination(
+    kit::DProgram& _program,
+    kit::command   _command,
+    DDestination&  _destination
 );
 
 // 1.2.3
 // add_sheet
-//   definition: a changing command's SHEET operand, required: the sheet
-// written back where it was read, its name read into `_sheet`, and the
-// operand kept in the destination's edit.
-void add_sheet(
-    kit::program& _program,
-    kit::command  _command,
-    destination&  _destination,
-    std::string&  _sheet
+/**
+ * @brief Adds a changing command's SHEET operand, required: the sheet written
+ *        back where it was read.
+ *
+ * @param[in,out] _program      the program.
+ * @param[in]     _command      the command.
+ * @param[in,out] _destination  the destination, whose edit keeps the operand.
+ * @param[out]    _sheet        receives the sheet's name, which must outlive
+ *                              the parse.
+ */
+void
+add_sheet(
+    kit::DProgram& _program,
+    kit::command   _command,
+    DDestination&  _destination,
+    std::string&   _sheet
 );
 
 // 1.3    Writing it
 //------------------------------------------------------------------------------
 // 1.3.1
 // sheet_text
-//   function: a sheet as the text of a shape: a sheet file, a bitfield, or
-// an export, whose header is written with `_date`.
-D_NODISCARD std::string sheet_text(
-    const sheet&       _sheet,
-    json_shape         _shape,
+/**
+ * @brief Writes a sheet as the text of a shape: a sheet file, a bitfield, or an
+ *        export.
+ *
+ * @param[in] _sheet  the sheet.
+ * @param[in] _shape  the shape.
+ * @param[in] _date   the date an export's header is written with.
+ * @return the text, as the model's writer for the shape writes it.
+ */
+D_NODISCARD
+std::string
+sheet_text(
+    const DSheet&      _sheet,
+    DJsonShape         _shape,
     const std::string& _date
 );
 
 // 1.3.2
 // new_errors
-//   function: how many errors a change gave a sheet: for each row, those it
-// has beyond what it had - so an error reworded, its bits moved, is not
-// one, and one a removed row took with it is not counted against another.
-D_NODISCARD int new_errors(
-    const resolution& _before,
-    const resolution& _after
+/**
+ * @brief Counts the errors a change gave a sheet: for each row, those it has
+ *        beyond what it had.
+ *
+ * @param[in] _before  the resolution before the change.
+ * @param[in] _after   the resolution after it.
+ * @return how many; an error reworded, its bits moved, is not one, and one a
+ *         removed row took with it is not counted against another.
+ */
+D_NODISCARD
+int
+new_errors(
+    const DResolution& _before,
+    const DResolution& _after
 );
 
 // 1.3.3
@@ -222,13 +258,15 @@ D_NODISCARD int new_errors(
  * @return D_CLI_EXIT_OK; D_CLI_EXIT_TROUBLE, said, when it was refused or
  *         could not be written.
  */
-D_NODISCARD int store(
-    kit::program&      _program,
-    kit::command       _command,
-    const source&      _source,
-    const destination& _destination,
-    const std::string& _change,
-    const resolution&  _before
+D_NODISCARD
+int
+store(
+    kit::DProgram&      _program,
+    kit::command        _command,
+    const DSource&      _source,
+    const DDestination& _destination,
+    const std::string&  _change,
+    const DResolution&  _before
 );
 
 
@@ -253,68 +291,135 @@ D_NODISCARD int store(
  *                         error.
  * @return the row's id; 0, the error said, when none or several have it.
  */
-D_NODISCARD int row_named(
-    kit::program&      _program,
+D_NODISCARD
+int
+row_named(
+    kit::DProgram&     _program,
     kit::command       _command,
-    const resolution&  _resolution,
+    const DResolution& _resolution,
     const std::string& _name,
     const std::string& _option
 );
 
 // 2.1.2
 // shown_name
-//   function: a row as a person names it: a symbol by its macro name, a
-// group by its own.
-D_NODISCARD std::string shown_name(
-    const resolved_row& _row
+/**
+ * @brief Names a row as a person names it: a symbol by its macro name, a group
+ *        by its own.
+ *
+ * @param[in] _row  the row.
+ * @return the name.
+ */
+D_NODISCARD
+std::string
+shown_name(
+    const DResolvedRow& _row
 );
 
 // 2.2    Numbers
 //------------------------------------------------------------------------------
 // 2.2.1
 // read_value / read_number
-//   functions: an integer as the grammar writes one (GRAMMAR.html, section 4)
-// - decimal unless 0x, 0o or 0b says otherwise, a leading zero not octal,
-// `_` between digits, `-` before a negative one - of any width, a negative
-// one as its 64-bit two's complement; or held in 64 bits, signed. False,
-// with why for read_value, for anything else.
-D_NODISCARD bool read_value(
+/**
+ * @brief Reads an integer as the grammar writes one (GRAMMAR.html, section 4),
+ *        of any width.
+ *
+ * @param[in]  _text      the text: decimal unless 0x, 0o or 0b says otherwise,
+ *                        a leading zero not octal, `_` between digits, `-`
+ *                        before a negative one.
+ * @param[out] _value     the value; a negative one as its 64-bit two's
+ *                        complement.
+ * @param[out] _negative  whether it was written negative.
+ * @param[out] _error     why the text is not an integer.
+ * @return `true` if the text is an integer.
+ */
+D_NODISCARD
+bool
+read_value(
     const std::string& _text,
-    wide&              _value,
+    DWide&             _value,
     bool&              _negative,
     std::string&       _error
 );
-D_NODISCARD bool read_number(
+
+/**
+ * @brief Reads an integer as read_value does, held in 64 bits, signed.
+ *
+ * @param[in]  _text   the text.
+ * @param[out] _value  the value.
+ * @return `true` if the text is an integer that fits.
+ */
+D_NODISCARD
+bool
+read_number(
     const std::string& _text,
-    i64&               _value
+    DI64&              _value
 );
 
 // 2.3    Words
 //------------------------------------------------------------------------------
 // 2.3.1
 // choice_of / word_list / nearest
-//   functions: a word's place among a choice's words, -1 for none; the
-// words as a list says them, "c or cpp"; and the one of them a mistyped
-// word most likely meant, "" when none is near enough to say.
-D_NODISCARD int choice_of(
+/**
+ * @brief Finds a word's place among a choice's words.
+ *
+ * @param[in] _word   the word, whole.
+ * @param[in] _words  the choice's words.
+ * @return its place; -1 for none.
+ */
+D_NODISCARD
+int
+choice_of(
     const std::string&              _word,
     const std::vector<std::string>& _words
 );
-D_NODISCARD std::string word_list(
+
+/**
+ * @brief Writes words as a list says them: "c or cpp".
+ *
+ * @param[in] _words  the words.
+ * @return the text: each word after the first after ", ", the last after " or
+ *         ".
+ */
+D_NODISCARD
+std::string
+word_list(
     const std::vector<std::string>& _words
 );
-D_NODISCARD std::string nearest(
+
+/**
+ * @brief Finds the word a mistyped one most likely meant.
+ *
+ * @param[in] _word   the word typed.
+ * @param[in] _words  the choice's words.
+ * @return the word at the least edit distance, if no more than a third of the
+ *         word's length (at least 1); else the one word the typed one begins,
+ *         as an abbreviation; else "".
+ */
+D_NODISCARD
+std::string
+nearest(
     const std::string&              _word,
     const std::vector<std::string>& _words
 );
 
 // 2.3.2
 // bad_word
-//   diagnostic: the usage error of an option given a word it does not take
-// - the words it does, and the one meant, where one is near enough - and
-// D_CLI_EXIT_TROUBLE, for the work to return.
-D_NODISCARD int bad_word(
-    kit::program&                   _program,
+/**
+ * @brief Says the usage error of an option given a word it does not take: the
+ *        words it does, and the one meant, where one is near enough.
+ *
+ * @param[in,out] _program  the program.
+ * @param[in]     _command  the command.
+ * @param[in]     _option   the option.
+ * @param[in]     _word     the word given.
+ * @param[in]     _words    the words it takes.
+ * @return D_CLI_EXIT_TROUBLE, for the work to return.
+ */
+D_NODISCARD
+int
+bad_word(
+    kit::DProgram&                  _program,
     kit::command                    _command,
     const std::string&              _option,
     const std::string&              _word,
@@ -323,17 +428,31 @@ D_NODISCARD int bad_word(
 
 // 2.3.3
 // level_words
-//   function: the language levels' words, as the sheet file writes them:
-// c99 ... cpp23, in standard's order.
-D_NODISCARD std::vector<std::string> level_words();
+/**
+ * @brief Lists the language levels' words, as the sheet file writes them: c99
+ *        ... cpp23, in standard's order.
+ *
+ * @return the words: each standard's name in lower case, `+` as `p`.
+ */
+D_NODISCARD
+std::vector<std::string>
+level_words();
 
 // 2.4    Options
 //------------------------------------------------------------------------------
 // 2.4.1
 // given
-//   function: whether an option was given in the last parse, by any of its
-// names: `--emit` for `--emit` and `--no-emit` alike.
-D_NODISCARD bool given(
+/**
+ * @brief Says whether an option was given in the last parse, by any of its
+ *        names: `--emit` for `--emit` and `--no-emit` alike.
+ *
+ * @param[in] _command  the command.
+ * @param[in] _option   one of the option's names.
+ * @return whether it was.
+ */
+D_NODISCARD
+bool
+given(
     kit::command       _command,
     const std::string& _option
 );
@@ -348,29 +467,58 @@ D_NODISCARD bool given(
 //------------------------------------------------------------------------------
 // 3.1.1
 // emit / say
-//   output: text to the program's output, its results' stream; and to its
-// errors' stream, where what is said about the work goes (GRAMMAR.html, R17).
-void emit(
-    kit::program&      _program,
+/**
+ * @brief Writes text to the program's output, its results' stream.
+ *
+ * @param[in,out] _program  the program.
+ * @param[in]     _text     the text.
+ */
+void
+emit(
+    kit::DProgram&     _program,
     const std::string& _text
 );
-void say(
-    kit::program&      _program,
+
+/**
+ * @brief Writes text to the program's errors' stream, where what is said about
+ *        the work goes (GRAMMAR.html, R17).
+ *
+ * @param[in,out] _program  the program.
+ * @param[in]     _text     the text.
+ */
+void
+say(
+    kit::DProgram&     _program,
     const std::string& _text
 );
 
 // 3.1.2
 // table
-//   function: rows of columns as text a person reads: each column as wide as
-// its widest cell, two spaces between, no blanks at a line's end.
-D_NODISCARD std::string table(
+/**
+ * @brief Lays rows of columns out as text a person reads: each column as wide
+ *        as its widest cell, two spaces between, no blanks at a line's end.
+ *
+ * @param[in] _rows  the rows.
+ * @return the text.
+ */
+D_NODISCARD
+std::string
+table(
     const std::vector<std::vector<std::string>>& _rows
 );
 
 // 3.1.3
 // plural
-//   function: a count and its noun, "1 error", "2 errors".
-D_NODISCARD std::string plural(
+/**
+ * @brief Writes a count and its noun: "1 error", "2 errors".
+ *
+ * @param[in] _count  the count.
+ * @param[in] _noun   the noun, singular.
+ * @return the text.
+ */
+D_NODISCARD
+std::string
+plural(
     long        _count,
     const char* _noun
 );
@@ -379,15 +527,33 @@ D_NODISCARD std::string plural(
 //------------------------------------------------------------------------------
 // 3.2.1
 // add_format / json_wanted
-//   definition: `--format=text|json`, the text a person reads or the JSON
-// a script reads; and whether it asked for JSON - false, the usage error
-// said and `_ok` false, for a word it does not take.
-void add_format(
+/**
+ * @brief Adds `--format=text|json`: the text a person reads, or the JSON a
+ *        script reads.
+ *
+ * @param[in]  _command  the command.
+ * @param[out] _format   receives the format; text when not given.
+ */
+void
+add_format(
     kit::command _command,
     std::string& _format
 );
-D_NODISCARD bool json_wanted(
-    kit::program&      _program,
+
+/**
+ * @brief Whether a command's `--format` asked for JSON.
+ *
+ * @param[in,out] _program  the program, which says a usage error.
+ * @param[in]     _command  the command.
+ * @param[in]     _format   the word given.
+ * @param[out]    _ok       `false`, the usage error said, for a word it does
+ *                          not take.
+ * @return `true` for json.
+ */
+D_NODISCARD
+bool
+json_wanted(
+    kit::DProgram&     _program,
     kit::command       _command,
     const std::string& _format,
     bool&              _ok
@@ -397,33 +563,59 @@ D_NODISCARD bool json_wanted(
 //------------------------------------------------------------------------------
 // 3.3.1
 // report_issues
-//   diagnostics: a sheet's issues, each at the sheet and named for its row:
-// `uart.json: warning: UART_CR_EN: ...`. Returns how many are errors.
-int report_issues(
-    kit::program&      _program,
+/**
+ * @brief Says a sheet's issues, each at the sheet and named for its row:
+ *        `uart.json: warning: UART_CR_EN: ...`.
+ *
+ * @param[in,out] _program     the program.
+ * @param[in]     _operand     the sheet's name, as given.
+ * @param[in]     _resolution  the sheet's resolution.
+ * @return how many are errors.
+ */
+int
+report_issues(
+    kit::DProgram&     _program,
     const std::string& _operand,
-    const resolution&  _resolution
+    const DResolution& _resolution
 );
 
 // 3.3.2
 // report_new_issues
-//   diagnostics: the issues a change brought - those the sheet has after it
-// and did not before, as report_issues says them - so that a row removed
-// that an expression named is heard of when it happens.
-void report_new_issues(
-    kit::program&      _program,
+/**
+ * @brief Says the issues a change brought - those the sheet has after it and
+ *        did not before - as report_issues says them.
+ *
+ * @note A row removed that an expression named is heard of when it happens. An
+ *       issue is the same before and after when its row, its severity and its
+ *       words are.
+ *
+ * @param[in,out] _program  the program.
+ * @param[in]     _operand  the sheet's name, as given.
+ * @param[in]     _before   the resolution before the change.
+ * @param[in]     _after    the resolution after it.
+ */
+void
+report_new_issues(
+    kit::DProgram&     _program,
     const std::string& _operand,
-    const resolution&  _before,
-    const resolution&  _after
+    const DResolution& _before,
+    const DResolution& _after
 );
 
 // 3.3.3
 // report_lines
-//   diagnostics: lines of the model's - a read's notes, an import's - each
-// placed where it says it is: `line 3: ...` at line 3 of the file, `line 3,
-// column 7: ...` there.
-void report_lines(
-    kit::program&                   _program,
+/**
+ * @brief Says lines of the model's - a read's notes, an import's - each where
+ *        it says it is: `line 3: ...` at line 3 of the file.
+ *
+ * @param[in,out] _program   the program.
+ * @param[in]     _severity  their severity.
+ * @param[in]     _file      the file.
+ * @param[in]     _lines     the lines.
+ */
+void
+report_lines(
+    kit::DProgram&                  _program,
     int                             _severity,
     const std::string&              _file,
     const std::vector<std::string>& _lines
@@ -433,8 +625,15 @@ void report_lines(
 //------------------------------------------------------------------------------
 // 3.4.1
 // today
-//   function: the local date as a banner writes it, YYYY.MM.DD.
-D_NODISCARD std::string today();
+/**
+ * @brief Says the local date as a banner writes it, YYYY.MM.DD, through dtime's
+ *        d_localtime.
+ *
+ * @return the date.
+ */
+D_NODISCARD
+std::string
+today();
 
 
 //==============================================================================
@@ -447,17 +646,17 @@ D_NODISCARD std::string today();
 // 4.1.1
 // READING / CHANGING
 //   constants: the headings help lists the commands under.
-inline constexpr const char* READING  = "Reading a sheet";
-inline constexpr const char* CHANGING = "Making and changing a sheet";
+inline constexpr const char* reading  = "Reading a sheet";
+inline constexpr const char* changing = "Making and changing a sheet";
 
 // 4.2    gen
 //------------------------------------------------------------------------------
 // 4.2.1
-// gen_request
+// DGenRequest
 //   struct: what `gen` was asked: the sheet, the files to write, the
 // generator's settings over the sheet's, the banner's date, and whether
 // only to check. `example` is bitwisedom-gen's `--example NAME`.
-struct gen_request
+struct DGenRequest
 {
     std::string sheet;
     std::string example;
@@ -476,10 +675,17 @@ struct gen_request
 
 // 4.2.2
 // add_gen_options
-//   definitions: gen's options, as bitwisedom-gen always took them.
-void add_gen_options(
+/**
+ * @brief Adds gen's options, as bitwisedom-gen always took them, each bound to
+ *        a request.
+ *
+ * @param[in]     _command  the command.
+ * @param[in,out] _request  the request they are bound to.
+ */
+void
+add_gen_options(
     kit::command _command,
-    gen_request& _request
+    DGenRequest& _request
 );
 
 // 4.2.3
@@ -493,28 +699,49 @@ void add_gen_options(
  * @return D_CLI_EXIT_OK; D_CLI_EXIT_NO when the sheet has errors, the
  *         header written without them; D_CLI_EXIT_TROUBLE.
  */
-D_NODISCARD int run_gen(
-    kit::program&      _program,
+D_NODISCARD
+int
+run_gen(
+    kit::DProgram&     _program,
     kit::command       _command,
-    const gen_request& _request
+    const DGenRequest& _request
 );
 
 // 4.3    The commands
 //------------------------------------------------------------------------------
 // 4.3.1
 // add_read_commands / add_edit_commands / add_row_commands
-//   definitions: the commands that read a sheet; those that make one or a
-// row - new, import, add, change; and those that rearrange its rows or
-// change the rest of it - duplicate, remove, rename, move, sort, set, get
-// and op - each with its work, in that order.
-void add_read_commands(
-    kit::program& _program
+/**
+ * @brief Adds the commands that read a sheet, each with its work.
+ *
+ * @param[in,out] _program  the program.
+ */
+void
+add_read_commands(
+    kit::DProgram& _program
 );
-void add_edit_commands(
-    kit::program& _program
+
+/**
+ * @brief Adds the commands that make a sheet or a row - new, import, add and
+ *        change - each with its work, in the order the grammar lists them.
+ *
+ * @param[in,out] _program  the program.
+ */
+void
+add_edit_commands(
+    kit::DProgram& _program
 );
-void add_row_commands(
-    kit::program& _program
+
+/**
+ * @brief Adds the commands that rearrange a sheet's rows or change the rest of
+ *        it - duplicate, remove, rename, move, sort, set, get and op - each
+ *        with its work, in the order the grammar lists them.
+ *
+ * @param[in,out] _program  the program.
+ */
+void
+add_row_commands(
+    kit::DProgram& _program
 );
 
 

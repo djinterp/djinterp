@@ -14,7 +14,7 @@
 *   Take a preset, colormap::cool_warm(), yellow_orange_red() or grayscale(), or
 * list stops sorted by position; sample(t) is the colour at a metric t in [0,
 * 1], and sample(t, alpha) the same with an opacity. A config's colors is the
-* colormap its cells, field and path are drawn in, and a field_scale (draw.hpp)
+* colormap its cells, field and path are drawn in, and a DFieldScale (draw.hpp)
 * pairs one with a value range. heat_color(t, alpha) is cool_warm, for a caller
 * without a configuration.
 *
@@ -53,41 +53,51 @@
 #include <utility>  // std::move
 #include <vector>   // std::vector
 // djinterp [ui]
-#include "./types.hpp"  // scalar, rgb, rgba, lerp, channel_t
+#include "./types.hpp"  // DScalar, DRgb, DRgba, lerp, channel_t
 
 
 NS_DJINTERP
 NS_UI
 
-// colormap_stop
+// DColormapStop
 //   struct: one control point of a colormap - the colour at position `at`,
 // in [0, 1].
-struct colormap_stop
+struct DColormapStop
 {
-    scalar at = 0.0;
-    rgb    color;
+    DScalar at = 0.0;
+    DRgb    color;
 };
 
-// colormap
+// DColormap
 //   struct: a colour ramp through `stops`, which must be sorted by position.
 // Metrics below the first stop take its colour and above the last take the
 // last's; a colormap with no stops samples as black.
-struct colormap
+struct DColormap
 {
-    std::vector<colormap_stop> stops;
+    std::vector<DColormapStop> stops;
 
-    // sample
-    //   the colour at the normalised metric _t.
-    D_NODISCARD rgb sample(
-        scalar _t
+    /**
+     * @brief Samples the colour at a normalised metric.
+     *
+     * @param[in] _t  the metric, normalised.
+     * @return the two stops around it mixed linearly; the first's colour below
+     *         the first stop and the last's above the last; black with no
+     *         stops.
+     */
+    D_NODISCARD
+    DRgb sample(
+        DScalar _t
     ) const
     {
         // no stops, no colour
         if (stops.empty())
         {
-            return rgb(0.0f, 0.0f, 0.0f);
+            return DRgb(0.0f,
+                        0.0f,
+                        0.0f);
         }
 
+        // at or below the first stop: its colour
         if (_t <= stops.front().at)
         {
             return stops.front().color;
@@ -96,73 +106,126 @@ struct colormap
         // find the pair of stops around _t
         for (std::size_t i = 1; i < stops.size(); ++i)
         {
+            // the stop at or past _t, and the one before it
             if (_t <= stops[i].at)
             {
-                const colormap_stop& lo   = stops[i - 1];
-                const colormap_stop& hi   = stops[i];
-                const scalar         span = hi.at - lo.at;
-                const scalar         u    =
-                    (span > static_cast<scalar>(0))
+                const DColormapStop& lo   = stops[i - 1];
+                const DColormapStop& hi   = stops[i];
+                const DScalar        span = hi.at - lo.at;
+                const DScalar        u    =
+                    (span > static_cast<DScalar>(0))
                         ? ((_t - lo.at) / span)
-                        : static_cast<scalar>(1);
+                        : static_cast<DScalar>(1);
 
-                return lerp(lo.color, hi.color, static_cast<channel_t>(u));
+                return lerp(lo.color,
+                            hi.color,
+                            static_cast<channel_t>(u));
             }
         }
 
         return stops.back().color;
     }
 
-    // sample
-    //   the colour at _t, with opacity _alpha.
-    D_NODISCARD rgba sample(
-        scalar _t,
-        scalar _alpha
+    /**
+     * @brief Samples the colour at a normalised metric, with an opacity.
+     *
+     * @param[in] _t      the metric, normalised.
+     * @param[in] _alpha  the opacity.
+     * @return the colour.
+     */
+    D_NODISCARD
+    DRgba sample(
+        DScalar _t,
+        DScalar _alpha
     ) const
     {
-        return rgba(sample(_t), static_cast<channel_t>(_alpha));
+        return DRgba(sample(_t),
+                     static_cast<channel_t>(_alpha));
     }
 
-    // cool_warm
-    //   blue through purple to red: the module's original heat ramp.
-    D_NODISCARD static colormap cool_warm()
+    /**
+     * @brief Makes blue through purple to red: the module's original heat ramp.
+     *
+     * @return the colormap.
+     */
+    D_NODISCARD
+    static
+    DColormap cool_warm()
     {
-        return colormap{ { { 0.0, rgb(0.20f, 0.30f, 0.90f) },
-                           { 1.0, rgb(0.90f, 0.25f, 0.20f) } } };
+        return DColormap{ { { 0.0, DRgb(0.20f,
+                                        0.30f,
+                                        0.90f) },
+                            { 1.0, DRgb(0.90f,
+                                        0.25f,
+                                        0.20f) } } };
     }
 
-    // yellow_orange_red
-    //   pale yellow through orange to dark red, for light backgrounds: low
-    // values stay close to the page and high ones stand out.
-    D_NODISCARD static colormap yellow_orange_red()
+    /**
+     * @brief Makes pale yellow through orange to dark red, for light
+     *        backgrounds: low values stay close to the page and high ones stand
+     *        out.
+     *
+     * @return the colormap.
+     */
+    D_NODISCARD
+    static
+    DColormap yellow_orange_red()
     {
-        return colormap{ { { 0.00, rgb(1.000f, 1.000f, 0.698f) },
-                           { 0.25, rgb(0.996f, 0.800f, 0.361f) },
-                           { 0.50, rgb(0.992f, 0.553f, 0.235f) },
-                           { 0.75, rgb(0.941f, 0.231f, 0.125f) },
-                           { 1.00, rgb(0.741f, 0.000f, 0.149f) } } };
+        return DColormap{ { { 0.00, DRgb(1.000f,
+                                         1.000f,
+                                         0.698f) },
+                            { 0.25, DRgb(0.996f,
+                                         0.800f,
+                                         0.361f) },
+                            { 0.50, DRgb(0.992f,
+                                         0.553f,
+                                         0.235f) },
+                            { 0.75, DRgb(0.941f,
+                                         0.231f,
+                                         0.125f) },
+                            { 1.00, DRgb(0.741f,
+                                         0.000f,
+                                         0.149f) } } };
     }
 
-    // grayscale
-    //   black to white.
-    D_NODISCARD static colormap grayscale()
+    /**
+     * @brief Makes black to white.
+     *
+     * @return the colormap.
+     */
+    D_NODISCARD
+    static
+    DColormap grayscale()
     {
-        return colormap{ { { 0.0, rgb(0.0f, 0.0f, 0.0f) },
-                           { 1.0, rgb(1.0f, 1.0f, 1.0f) } } };
+        return DColormap{ { { 0.0, DRgb(0.0f,
+                                        0.0f,
+                                        0.0f) },
+                            { 1.0, DRgb(1.0f,
+                                        1.0f,
+                                        1.0f) } } };
     }
 };
 
 NS_INTERNAL
 
-    // heat_color
-    //   helper: the default ramp (cool_warm) at _t, with opacity _alpha. Kept
-    // for callers without a configuration to hand.
-    D_NODISCARD inline rgba heat_color(
-        scalar _t,
-        scalar _alpha
+    /**
+     * @brief Samples the default ramp, cool_warm, at a normalised metric with
+     *        an opacity: for callers without a configuration to hand.
+     *
+     * @param[in] _t      the metric, normalised.
+     * @param[in] _alpha  the opacity.
+     * @return the colour.
+     */
+    D_NODISCARD
+    inline
+    DRgba
+    heat_color(
+        DScalar _t,
+        DScalar _alpha
     )
     {
-        return colormap::cool_warm().sample(_t, _alpha);
+        return DColormap::cool_warm().sample(_t,
+                                             _alpha);
     }
 
 NS_END  // internal

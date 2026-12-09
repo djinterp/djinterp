@@ -46,13 +46,13 @@
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <string>
-#include <vector>
+#include <cstddef>  // std::size_t
+#include <string>   // std::string
+#include <vector>   // std::vector
 // djinterp
 #include "../../cpp/functional/maybe.hpp"  // maybe<T>
-#include "./types.hpp"                   // vec, aabb3, rgba
-#include "./state.hpp"               // cell_address
+#include "./types.hpp"                     // DVec, DAabb3, DRgba
+#include "./state.hpp"                     // DCellAddress
 // re_std
 #include "../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t
 
@@ -60,78 +60,78 @@
 NS_DJINTERP
 NS_UI
 
-// render_cell
+// DRenderCell
 //   struct: one shape resolved into render space, ready to draw — its LOD
 // `level`, centre `position` (z is 0 in 2-D scenes), edge `size`, resolved
 // `color` (opacity in the alpha channel), highlight flag, a back-reference to
 // the `source` data cell, and that cell's metric `value` (empty when none).
-struct render_cell
+struct DRenderCell
 {
-    re_std::uint32_t  level       = 0;
-    vec<3, scalar> position;
-    scalar         size        = 1.0;
-    rgba           color;
-    bool           highlighted = false;
-    cell_address   source;
-    maybe<scalar>  value;
+    re_std::uint32_t level       = 0;
+    DVec<3, DScalar> position;
+    DScalar          size        = 1.0;
+    DRgba            color;
+    bool             highlighted = false;
+    DCellAddress     source;
+    maybe<DScalar>   value;
 };
 
-// render_path_node
+// DRenderPathNode
 //   struct: one vertex of a drawn path in render space, with its resolved
 // colour.
-struct render_path_node
+struct DRenderPathNode
 {
-    vec<3, scalar> position;
-    rgba           color;
+    DVec<3, DScalar> position;
+    DRgba            color;
 };
 
-// render_path
+// DRenderPath
 //   struct: an optimum path resolved into render space — its vertices plus the
 // resolved stroke thickness and style.
-struct render_path
+struct DRenderPath
 {
-    std::vector<render_path_node> nodes;
-    scalar                        thickness = 1.0;
-    line_style                    style     = line_style::solid;
+    std::vector<DRenderPathNode> nodes;
+    DScalar                      thickness = 1.0;
+    DLineStyle                   style     = DLineStyle::solid;
 };
 
-// scalar_field
+// DScalarField
 //   struct: a dense 2-D grid of scalar values (row-major, `width` by `height`)
 // used by the heatmap lens; the renderer maps values to colour.  `min_value` /
 // `max_value` bound the range for normalisation.
-struct scalar_field
+struct DScalarField
 {
-    re_std::uint32_t       width     = 0;
-    re_std::uint32_t       height    = 0;
-    std::vector<scalar> values;
-    scalar              min_value = 0.0;
-    scalar              max_value = 1.0;
+    re_std::uint32_t     width     = 0;
+    re_std::uint32_t     height    = 0;
+    std::vector<DScalar> values;
+    DScalar              min_value = 0.0;
+    DScalar              max_value = 1.0;
 };
 
-// axis_decoration
+// DAxisDecoration
 //   struct: the rendered label, line, and tick marks for one axis, positioned
 // in render space.
-struct axis_decoration
+struct DAxisDecoration
 {
     std::size_t              axis_index = 0;
     std::string              label;
-    std::vector<scalar>      tick_positions;
+    std::vector<DScalar>     tick_positions;
     std::vector<std::string> tick_labels;
 };
 
-// scene
+// DScene
 //   struct: the shared intermediate representation a lens produces and a
 // renderer consumes — the complete, render-space description of one frame.
 // `dimensions` is 1, 2, or 3; `bounds` is the axis-aligned extent of the
 // rendered volume.
-struct scene
+struct DScene
 {
-    re_std::uint32_t                dimensions = 3;
-    std::vector<render_cell>     cells;
-    render_path                  path;
-    maybe<scalar_field>          field;
-    std::vector<axis_decoration> axes;
-    aabb3<scalar>                bounds = aabb3<scalar>::empty();
+    re_std::uint32_t             dimensions = 3;
+    std::vector<DRenderCell>     cells;
+    DRenderPath                  path;
+    maybe<DScalarField>          field;
+    std::vector<DAxisDecoration> axes;
+    DAabb3<DScalar>              bounds     = DAabb3<DScalar>::empty();
 };
 
 NS_END  // ui

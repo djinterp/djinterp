@@ -30,16 +30,16 @@
 *
 * HOW TO USE
 * ----------
-*   Make a c_env at the sheet's c_settings, define each macro in order - the
+*   Make a DCEnv at the sheet's DCSettings, define each macro in order - the
 * sheet's environment text and its macro rows among them - then evaluate a text
-* as an integer constant expression, with a c_scope for the names beyond the
-* macros, or as an #if condition: each answers a c_result, its value and type or
+* as an integer constant expression, with a DCScope for the names beyond the
+* macros, or as an #if condition: each answers a DCResult, its value and type or
 * why there is none, with its diagnostics. expand shows an expansion, lint
 * checks a definition, and constant_value types a literal as C does.
 *
 * OPTIONS
 * -------
-*   The language, level and data model (c_settings) and whether the standard
+*   The language, level and data model (DCSettings) and whether the standard
 * headers' definitions come first, when the environment is made; the scope at
 * each evaluation.
 *
@@ -60,17 +60,29 @@ TABLE OF CONTENTS
 =================
 1.  VALUES
     ------
-    1.  c_type
-    2.  c_value
+    1.  DCType
+         1.  DCType
+    2.  DCValue
+         1.  DCValue
     3.  Diagnostics and results
+         1.  DCLevel
+         2.  DCProblem
+         3.  DCDiagnostic
+         4.  DCResult
 2.  MACROS
     ------
-    1.  c_macro
-    2.  c_settings and c_scope
+    1.  DCMacro
+         1.  DCMacro
+    2.  DCSettings and DCScope
+         1.  DCSettings
+         2.  DCLookup
+         3.  DCScope
 3.  THE ENVIRONMENT
     ---------------
-    1.  c_env
+    1.  DCEnv
+         1.  DCEnv
     2.  Directives
+         1.  DCBranches
 4.  NAMES
     -----
     1.  Suggestions
@@ -95,9 +107,9 @@ TABLE OF CONTENTS
 // djinterp
 #include "djinterp/cpp/djinterp.hpp"  // framework root
 // bitwisedom
-#include "./bits.hpp"   // u64, i64
-#include "./clex.hpp"   // c_token
-#include "./sheet.hpp"  // standard, data_model
+#include "./bits.hpp"   // DU64, DI64
+#include "./clex.hpp"   // DCToken
+#include "./sheet.hpp"  // DStandard, DDataModel
 
 
 namespace bitwisedom
@@ -109,24 +121,31 @@ namespace bitwisedom
 //==============================================================================
 
 
-// 1.1    c_type
+// 1.1    DCType
 //------------------------------------------------------------------------------
 // 1.1.1
-// c_type
+// DCType
 //   struct: an integer type. `rank` orders the standard types - 0 bool, 1
 // char, 2 short, 3 int, 4 long, 5 long long - and with the signedness and
 // the width (the data model's) is all arithmetic needs. `name` is how the
 // type was spelled, kept for messages: a uint64_t says uint64_t, not
 // unsigned long long.
-struct c_type
+struct DCType
 {
     int         rank      = 3;
     bool        is_signed = true;
     int         bits      = 32;
     std::string name      = "int";
 
-    D_NODISCARD bool same(
-        const c_type& _other
+    /**
+     * @brief Says whether two types are the same: the same rank and signedness.
+     *
+     * @param[in] _other  the other type.
+     * @return whether they are.
+     */
+    D_NODISCARD
+    bool same(
+        const DCType& _other
     ) const
     {
         return ( (rank == _other.rank) &&
@@ -134,39 +153,52 @@ struct c_type
     }
 };
 
-// 1.2    c_value
+// 1.2    DCValue
 //------------------------------------------------------------------------------
 // 1.2.1
-// c_value
+// DCValue
 //   struct: a typed integer. `bits` holds the value in two's complement,
 // sign-extended to 64 bits when the type is signed and zero-extended when it
-// is not, so a signed value reads back with signed() and an unsigned one
+// is not, so a signed value reads back with as_signed() and an unsigned one
 // directly.
-struct c_value
+struct DCValue
 {
-    c_type type;
-    u64    bits = 0;
+    DCType type;
+    DU64   bits = 0;
 
-    D_NODISCARD i64 as_signed() const
+    /**
+     * @brief Reads the value as a signed 64-bit integer.
+     *
+     * @return the value.
+     */
+    D_NODISCARD
+    DI64 as_signed() const
     {
-        return static_cast<i64>(bits);
+        return static_cast<DI64>(bits);
     }
 
-    D_NODISCARD bool negative() const
+    /**
+     * @brief Says whether the value is negative: of a signed type, with its
+     *        sign bit set.
+     *
+     * @return whether it is.
+     */
+    D_NODISCARD
+    bool negative() const
     {
         return ( (type.is_signed) &&
-                 (static_cast<i64>(bits) < 0) );
+                 (static_cast<DI64>(bits) < 0) );
     }
 };
 
 // 1.3    Diagnostics and results
 //------------------------------------------------------------------------------
 // 1.3.1
-// c_level
+// DCLevel
 //   enum: how much a diagnostic matters. A note is information - an
 // implementation-defined conversion, say; a warning is a problem the C
 // itself has, undefined behaviour above all; an error stops evaluation.
-enum class c_level : int
+enum class DCLevel : int
 {
     note = 0,
     warning,
@@ -174,10 +206,10 @@ enum class c_level : int
 };
 
 // 1.3.2
-// c_problem
+// DCProblem
 //   enum: what kind of problem a diagnostic reports, for a caller that
 // weighs some kinds differently.
-enum class c_problem : int
+enum class DCProblem : int
 {
     none = 0,
     syntax,          // the text is not an expression
@@ -191,45 +223,54 @@ enum class c_problem : int
 };
 
 // 1.3.3
-// c_diagnostic
+// DCDiagnostic
 //   struct: one thing evaluation found. `chain` is the invocations it was
 // found inside, innermost first, each as it was written -
 // "D_BYTE_BIT_R(3, 0)"; `column` is where it stands in the evaluated text,
 // when it stands there at all (0 otherwise).
-struct c_diagnostic
+struct DCDiagnostic
 {
-    c_level                  level   = c_level::error;
-    c_problem                problem = c_problem::none;
+    DCLevel                  level   = DCLevel::error;
+    DCProblem                problem = DCProblem::none;
     std::string              message;
     std::vector<std::string> chain;
     int                      line    = 0;
     int                      column  = 0;
 
-    // text
-    //   the message, prefixed with the chain: "A(1) in B: message".
-    D_NODISCARD std::string text() const;
+    /**
+     * @brief The message, prefixed with the chain of macros it came through.
+     *
+     * @return the text: "A(1) in B: message".
+     */
+    D_NODISCARD
+    std::string text() const;
 };
 
 // 1.3.4
-// c_result
+// DCResult
 //   struct: what evaluating a text came to. `ok` means a value was found;
 // it may still carry notes and warnings. `undefined_behaviour` means the
 // evaluation met undefined behaviour, and then there is no value.
 // `expansion` is the text after macro expansion; `unknown` every name left
 // that nothing defines.
-struct c_result
+struct DCResult
 {
     bool                      ok                  = false;
-    c_value                   value;
+    DCValue                   value;
     bool                      undefined_behaviour = false;
-    std::vector<c_diagnostic> diagnostics;
+    std::vector<DCDiagnostic> diagnostics;
     std::string               expansion;
     std::vector<std::string>  unknown;
 
-    // first
-    //   the first diagnostic of a level or above, or nullptr.
-    D_NODISCARD const c_diagnostic* first(
-        c_level _level
+    /**
+     * @brief The first diagnostic of a level or above.
+     *
+     * @param[in] _level  the least level.
+     * @return the diagnostic, or `nullptr` when there is none.
+     */
+    D_NODISCARD
+    const DCDiagnostic* first(
+        DCLevel _level
     ) const;
 };
 
@@ -239,15 +280,15 @@ struct c_result
 //==============================================================================
 
 
-// 2.1    c_macro
+// 2.1    DCMacro
 //------------------------------------------------------------------------------
 // 2.1.1
-// c_macro
+// DCMacro
 //   struct: one definition. `params` excludes the ellipsis; a variadic
 // macro has `variadic` set and reaches its extra arguments as __VA_ARGS__
 // (or, written `name...`, by that name). `body` is the replacement as
 // written. `origin` says where the definition came from, for messages.
-struct c_macro
+struct DCMacro
 {
     std::string              name;
     bool                     function_like = false;
@@ -258,48 +299,69 @@ struct c_macro
     std::string              origin;
 
     // the body's tokens, read once at definition
-    std::vector<c_token>     tokens;
+    std::vector<DCToken>     tokens;
 };
 
-// parameters - a parameter list's text ("_bits, _value", "fmt, ...") read
-// into a macro; false and why when it is not one
-D_NODISCARD bool read_params(
+/**
+ * @brief Reads a parameter list's text ("_bits, _value", "fmt, ...") into a
+ *        macro.
+ *
+ * @param[in]     _text   the text; empty for no parameters.
+ * @param[in,out] _macro  the macro, made function-like only by a list read
+ *                        whole.
+ * @param[out]    _error  receives why, when it is no list.
+ * @return whether it is one: an empty name between commas, ... before the last,
+ *         a name that is no identifier and a name given twice are refused.
+ */
+D_NODISCARD
+bool
+read_params(
     const std::string& _text,
-    c_macro&           _macro,
+    DCMacro&           _macro,
     std::string&       _error
 );
-D_NODISCARD std::string params_text(
-    const c_macro& _macro
+
+/**
+ * @brief Writes a macro's parameters as a list's text.
+ *
+ * @param[in] _macro  the macro.
+ * @return the names joined with commas, the variadic part as ... or as its name
+ *         followed by ...
+ */
+D_NODISCARD
+std::string
+params_text(
+    const DCMacro& _macro
 );
 
-// 2.2    c_settings and c_scope
+// 2.2    DCSettings and DCScope
 //------------------------------------------------------------------------------
 // 2.2.1
-// c_settings
+// DCSettings
 //   struct: the language, its level and the target's data model.
-struct c_settings
+struct DCSettings
 {
-    standard   level = standard::c99;
-    data_model model = data_model::llp64;
+    DStandard  level = DStandard::c99;
+    DDataModel model = DDataModel::llp64;
 };
 
 // 2.2.2
-// c_lookup
+// DCLookup
 //   type: a name the environment has no macro for, offered to its owner. On
 // success it sets the value and returns true; on failure it returns false,
 // with an error when the name is known but has no value (a cycle, a row in
 // error) and none when the name is not known at all.
-using c_lookup = std::function<bool(const std::string& _name,
-                                    c_value&           _value,
+using DCLookup = std::function<bool(const std::string& _name,
+                                    DCValue&           _value,
                                     std::string&       _error)>;
 
 // 2.2.3
-// c_scope
+// DCScope
 //   struct: what an evaluation may look up beyond the macros: the lookup,
 // and the names it knows, for suggestions when a name is misspelled.
-struct c_scope
+struct DCScope
 {
-    c_lookup                 lookup;
+    DCLookup                 lookup;
     std::vector<std::string> names;
 };
 
@@ -309,12 +371,12 @@ struct c_scope
 //==============================================================================
 
 
-// 3.1    c_env
+// 3.1    DCEnv
 //------------------------------------------------------------------------------
 // 3.1.1
-// c_env
+// DCEnv
 //   class: a table of macros at a language, level and data model.
-class c_env
+class DCEnv
 {
 public:
     /**
@@ -327,12 +389,18 @@ public:
      *                       and __STDC_VERSION__ or __cplusplus.
      */
     explicit
-    c_env(
-        const c_settings& _settings,
+    DCEnv(
+        const DCSettings& _settings,
         bool              _standard = true
     );
 
-    D_NODISCARD const c_settings& settings() const;
+    /**
+     * @brief The language, level and data model the environment was made with.
+     *
+     * @return the settings, as given.
+     */
+    D_NODISCARD
+    const DCSettings& settings() const;
 
     /**
      * @brief Defines a macro, replacing any definition of the same name.
@@ -344,20 +412,50 @@ public:
      * @return `true` if it was defined; an ill-formed definition is not.
      */
     bool define(
-        c_macro      _macro,
+        DCMacro      _macro,
         std::string& _error
     );
+
+    /**
+     * @brief Removes a macro's definition.
+     *
+     * @param[in] _name  the macro's name.
+     * @return `true` if the name was defined.
+     */
     bool undefine(
         const std::string& _name
     );
 
-    D_NODISCARD const c_macro* find(
+    /**
+     * @brief The definition of a macro.
+     *
+     * @param[in] _name  the macro's name.
+     * @return the definition, or `nullptr` when the name is not defined.
+     */
+    D_NODISCARD
+    const DCMacro* find(
         const std::string& _name
     ) const;
-    D_NODISCARD bool is_standard(
+
+    /**
+     * @brief Says whether a macro is one of the standard headers' or the
+     *        compiler's.
+     *
+     * @param[in] _name  the macro's name.
+     * @return whether it is.
+     */
+    D_NODISCARD
+    bool is_standard(
         const std::string& _name
     ) const;
-    D_NODISCARD std::vector<std::string> names() const;
+
+    /**
+     * @brief Lists every name defined, in the table's order.
+     *
+     * @return the names.
+     */
+    D_NODISCARD
+    std::vector<std::string> names() const;
 
     /**
      * @brief Evaluates a text as an integer constant expression.
@@ -366,9 +464,10 @@ public:
      * @param[in] _scope  the names beyond the macros.
      * @return the value and its type, or why there is none.
      */
-    D_NODISCARD c_result evaluate(
+    D_NODISCARD
+    DCResult evaluate(
         std::string_view _text,
-        const c_scope&   _scope
+        const DCScope&   _scope
     ) const;
 
     /**
@@ -382,12 +481,19 @@ public:
      * @param[in] _text  the condition.
      * @return the value, or why there is none.
      */
-    D_NODISCARD c_result condition(
+    D_NODISCARD
+    DCResult condition(
         std::string_view _text
     ) const;
 
-    // expansion alone - the text with every macro replaced, for display
-    D_NODISCARD std::string expand(
+    /**
+     * @brief Expands a text alone, every macro replaced, for display.
+     *
+     * @param[in] _text  the text.
+     * @return the tokens spelled; the diagnostics dropped.
+     */
+    D_NODISCARD
+    std::string expand(
         std::string_view _text
     ) const;
 
@@ -404,33 +510,53 @@ public:
      * @param[in] _scope  the names beyond the macros.
      * @return the diagnostics, warnings and notes.
      */
-    D_NODISCARD std::vector<c_diagnostic> lint(
-        const c_macro& _macro,
-        const c_scope& _scope
+    D_NODISCARD
+    std::vector<DCDiagnostic> lint(
+        const DCMacro& _macro,
+        const DCScope& _scope
     ) const;
 
 private:
-    c_settings                    m_settings;
-    std::map<std::string, c_macro> m_macros;
-    std::vector<std::string>      m_standard;
+    DCSettings                     m_settings;
+    std::map<std::string, DCMacro> m_macros;
+    std::vector<std::string>       m_standard;
 };
 
 // 3.2    Directives
 //------------------------------------------------------------------------------
 // 3.2.1
-// c_branches
+// DCBranches
 //   class: the conditionals a walk over a text is inside, and whether the
 // branch it is in is taken. A condition that rests on a name nothing
 // defines - one not reserved to the implementation, which would be a
 // compiler's own - is taken as true, and a note says so: an environment
 // is for evaluating, and the other headers a compiler would have read are
 // not here.
-class c_branches
+class DCBranches
 {
+private:
+    // DFrame
+    //   struct: one conditional the walk is inside: whether the branch around
+    // it is live (outer), whether the branch the walk is in is taken, and
+    // whether a branch of it has been taken already (done), so a later #elif or
+    // #else is not.
+    struct DFrame
+    {
+        bool outer = true;
+        bool taken = false;
+        bool done  = false;
+    };
+
 public:
+    /**
+     * @brief Starts a walk outside every conditional.
+     *
+     * @param[in] _env  the environment conditions are evaluated in; it must
+     *                  outlive the walk.
+     */
     explicit
-    c_branches(
-        const c_env& _env
+    DCBranches(
+        const DCEnv& _env
     );
 
     /**
@@ -444,40 +570,77 @@ public:
      *         #elifndef, #else or #endif.
      */
     bool feed(
-        const std::vector<c_token>& _line,
+        const std::vector<DCToken>& _line,
         int                         _number,
         std::vector<std::string>&   _notes
     );
 
-    D_NODISCARD bool live() const;
-    D_NODISCARD std::size_t depth() const;
+    /**
+     * @brief Says whether the walk is in a taken branch of every conditional it
+     *        is inside.
+     *
+     * @return whether it is; true outside every conditional.
+     */
+    D_NODISCARD
+    bool live() const;
+
+    /**
+     * @brief Says how many conditionals the walk is inside.
+     *
+     * @return how many are open.
+     */
+    D_NODISCARD
+    std::size_t depth() const;
 
 private:
-    struct frame
-    {
-        bool outer = true;
-        bool taken = false;
-        bool done  = false;
-    };
-
-    const c_env&       m_env;
-    std::vector<frame> m_stack;
-
-    bool decide(
-        const std::vector<c_token>& _line,
+    /**
+     * @brief Decides whether a #if's or an #elif's condition holds.
+     *
+     * @param[in]     _line    the directive's tokens.
+     * @param[in]     _number  its line.
+     * @param[in,out] _notes   what was assumed goes here.
+     * @return true or false; a condition resting on a name nothing defines is
+     *         assumed true, and noted.
+     */
+    bool m_decide(
+        const std::vector<DCToken>& _line,
         int                         _number,
         std::vector<std::string>&   _notes
     ) const;
+
+    const DCEnv&        m_env;
+    std::vector<DFrame> m_stack;
 };
 
-// directives - a text's directive lines (the line, and the tokens after
-// the `#`), and a #define's read into a macro, with where its body begins
-D_NODISCARD std::vector<std::pair<int, std::vector<c_token>>> directive_lines(
-    const std::vector<c_token>& _tokens
+/**
+ * @brief Finds a text's directive lines.
+ *
+ * @param[in] _tokens  the text's tokens.
+ * @return for each `#` that starts a line, the line it is on and the tokens of
+ *         the same directive after it.
+ */
+D_NODISCARD
+std::vector<std::pair<int, std::vector<DCToken>>>
+directive_lines(
+    const std::vector<DCToken>& _tokens
 );
-D_NODISCARD bool read_define(
-    const std::vector<c_token>& _line,
-    c_macro&                    _macro,
+
+/**
+ * @brief Reads a #define's tokens, after the `#`, into a macro: its name, then
+ *        - when a '(' follows the name with no space between - its parameters,
+ *        then its body.
+ *
+ * @param[in]  _line   the directive's tokens.
+ * @param[out] _macro  receives the macro.
+ * @param[out] _body   receives where its body begins.
+ * @param[out] _error  receives why, when it is no definition.
+ * @return whether it was read.
+ */
+D_NODISCARD
+bool
+read_define(
+    const std::vector<DCToken>& _line,
+    DCMacro&                    _macro,
     std::size_t&                _body,
     std::string&                _error
 );
@@ -497,8 +660,9 @@ D_NODISCARD bool read_define(
  *                        each with its line.
  * @return how many definitions were made.
  */
-int run_directives(
-    c_env&                    _env,
+int
+run_directives(
+    DCEnv&                    _env,
     std::string_view          _text,
     std::vector<std::string>& _notes
 );
@@ -523,14 +687,23 @@ int run_directives(
  * @param[in] _candidates  the names that are defined.
  * @return the best one or two, or none.
  */
-D_NODISCARD std::vector<std::string> suggest(
+D_NODISCARD
+std::vector<std::string>
+suggest(
     const std::string&              _name,
     const std::vector<std::string>& _candidates
 );
 
-// type names - a C type as written, and the standard types' names
-D_NODISCARD std::string type_text(
-    const c_type& _type
+/**
+ * @brief Writes a C type as written.
+ *
+ * @param[in] _type  the type.
+ * @return the type's name, as the evaluation gave it.
+ */
+D_NODISCARD
+std::string
+type_text(
+    const DCType& _type
 );
 
 /**
@@ -545,12 +718,14 @@ D_NODISCARD std::string type_text(
  * @param[in] _settings  the language, level and data model.
  * @return the value, with the type C gives it.
  */
-D_NODISCARD c_value constant_value(
-    u64               _value,
+D_NODISCARD
+DCValue
+constant_value(
+    DU64              _value,
     bool              _negative,
     bool              _decimal,
-    int_suffix        _suffix,
-    const c_settings& _settings
+    DIntSuffix        _suffix,
+    const DCSettings& _settings
 );
 
 

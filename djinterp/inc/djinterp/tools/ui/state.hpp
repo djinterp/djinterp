@@ -3,21 +3,21 @@
 *
 *   The UI-framework-agnostic state / value model (roadmap phase 1a).  Describes
 * the n-dimensional discrete state space (its `axis`es), addresses a cell of the
-* multi-resolution grid (`cell_address`), and carries the optimum `path` through
-* the space at each frame.  `state_source` is the abstract provider every
-* frontend and lens reads from; `in_memory_state_source` is a simple concrete
+* multi-resolution grid (`DCellAddress`), and carries the optimum `path` through
+* the space at each frame.  `DStateSource` is the abstract provider every
+* frontend and lens reads from; `DInMemoryStateSource` is a simple concrete
 * implementation.
 *
 * HOW TO USE
 * ----------
 *   Describe the space as axes: each continuous, over [min, max], or discrete,
-* its labels its values. A cell_address names a cell by its level, 0 being the
+* its labels its values. A DCellAddress names a cell by its level, 0 being the
 * whole space, and one index per axis at that level.
-*   Everything is read through a state_source. For a large or streaming source,
+*   Everything is read through a DStateSource. For a large or streaming source,
 * implement its five calls: axis_count, axis_at, frame_count, current_path at a
 * frame, and value_at a cell and frame, nothing where the cell has no value. For
-* data already in hand, give in_memory_state_source the axes, one path per frame
-* and a value_fn. visit_source (sources/) is a ready one for counts over time.
+* data already in hand, give DInMemoryStateSource the axes, one path per frame
+* and a value_fn. DVisitSource (sources/) is a ready one for counts over time.
 *
 * OPTIONS
 * -------
@@ -49,13 +49,13 @@
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <functional>
-#include <string>
-#include <vector>
+#include <cstddef>     // std::size_t
+#include <functional>  // std::function
+#include <string>      // std::string
+#include <vector>      // std::vector
 // djinterp
 #include "../../cpp/functional/maybe.hpp"  // maybe<T>, just, nothing<T>
-#include "./types.hpp"
+#include "./types.hpp"                     // DScalar
 // re_std
 #include "../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t
 
@@ -63,149 +63,242 @@
 NS_DJINTERP
 NS_UI
 
-// axis_kind
+// DAxisKind
 //   enum: whether an axis spans a continuous range or a discrete set of
 // ordinal values.
-enum class axis_kind
+enum class DAxisKind
 {
     continuous,
     discrete
 };
 
-// axis
+// DAxis
 //   struct: one dimension of the state space.  For a `continuous` axis the
 // span is the closed interval [min, max]; for a `discrete` axis the values are
 // the entries of `labels` (and `min` / `max` are unused).  `name` labels the
 // axis in the UI.
-struct axis
+struct DAxis
 {
     std::string              name;
-    axis_kind                kind = axis_kind::continuous;
-    scalar                   min  = 0.0;
-    scalar                   max  = 1.0;
+    DAxisKind                kind = DAxisKind::continuous;
+    DScalar                  min  = 0.0;
+    DScalar                  max  = 1.0;
     std::vector<std::string> labels;
 
-    D_NODISCARD std::size_t count() const
+    /**
+     * @brief Says how many labels a discrete axis has.
+     *
+     * @return how many.
+     */
+    D_NODISCARD
+    std::size_t count() const
     {
         return labels.size();
     }
 };
 
-// cell_address
+// DCellAddress
 //   struct: identifies one cell of the multi-resolution grid: the LOD `level`
 // (0 = the single root cell) and the per-axis `indices` of the cell within
 // that level.  `indices.size()` equals the number of axes.
-struct cell_address
+struct DCellAddress
 {
-    re_std::uint32_t            level = 0;
+    re_std::uint32_t         level = 0;
     std::vector<std::size_t> indices;
 };
 
-// path_node
+// DPathNode
 //   struct: a single vertex of an optimum path — its position in the
 // n-dimensional state space (`coords`, one per axis) and an optional scalar
 // metric carried at that vertex.
-struct path_node
+struct DPathNode
 {
-    std::vector<scalar> coords;
-    maybe<scalar>       value;
+    std::vector<DScalar> coords;
+    maybe<DScalar>       value;
 };
 
-// path
+// DPath
 //   struct: an ordered sequence of vertices describing one optimum path
 // through the state space at a single frame.
-struct path
+struct DPath
 {
-    std::vector<path_node> nodes;
+    std::vector<DPathNode> nodes;
 };
 
-// state_source
+// DStateSource
 //   class: the abstract, UI-framework-agnostic provider of everything a
 // visualization reads — the axes that define the space, the number of frames
 // over time, the optimum path at each frame, and the scalar metric at any
 // cell.  Frontends and lenses depend only on this interface, never on a
 // concrete data store.
-class state_source
+class DStateSource
 {
 public:
     virtual
-    ~state_source() = default;
+    ~DStateSource() = default;
 
-    D_NODISCARD virtual std::size_t axis_count() const = 0;
-    D_NODISCARD virtual std::size_t frame_count() const = 0;
+    /**
+     * @brief Says how many axes the space has.
+     *
+     * @return how many.
+     */
+    D_NODISCARD
+    virtual
+    std::size_t axis_count() const = 0;
 
-    D_NODISCARD virtual const axis& axis_at(
+    /**
+     * @brief Says how many frames there are.
+     *
+     * @return how many.
+     */
+    D_NODISCARD
+    virtual
+    std::size_t frame_count() const = 0;
+
+    /**
+     * @brief An axis, by its index.
+     *
+     * @param[in] _index  the index, from 0.
+     * @return the axis.
+     */
+    D_NODISCARD
+    virtual
+    const DAxis& axis_at(
         std::size_t _index
     ) const = 0;
 
-    D_NODISCARD virtual maybe<scalar> value_at(
-        const cell_address& _cell,
+    /**
+     * @brief The scalar metric at a cell, at a frame.
+     *
+     * @param[in] _cell   the cell.
+     * @param[in] _frame  the frame, from 0 to `frame_count() - 1`.
+     * @return the metric, or nothing where the source has none for the cell.
+     */
+    D_NODISCARD
+    virtual
+    maybe<DScalar> value_at(
+        const DCellAddress& _cell,
         std::size_t         _frame
     ) const = 0;
 
-    D_NODISCARD virtual const path& current_path(
+    /**
+     * @brief The optimum path at a frame.
+     *
+     * @param[in] _frame  the frame, from 0.
+     * @return the path.
+     */
+    D_NODISCARD
+    virtual
+    const DPath& current_path(
         std::size_t _frame
     ) const = 0;
 };
 
-// in_memory_state_source
-//   class: a simple `state_source` backed by stored axes and per-frame paths,
+// DInMemoryStateSource
+//   class: a simple `DStateSource` backed by stored axes and per-frame paths,
 // with cell values supplied on demand by a caller-provided function.  Suitable
 // for small problems and for driving the module from already-materialised
-// data; large or streaming sources should implement `state_source` directly.
+// data; large or streaming sources should implement `DStateSource` directly.
 // (Per the style guide these bodies would normally move to a .cpp; they are
 // inlined here to keep the phase 1 core header-only.)
-class in_memory_state_source : public state_source
+class DInMemoryStateSource : public DStateSource
 {
 public:
     // value_fn
     //   type: the on-demand value provider — maps a cell address and frame
     // index to an optional scalar metric.
     using value_fn =
-        std::function<maybe<scalar>(const cell_address&, std::size_t)>;
+        std::function<maybe<DScalar>(const DCellAddress&, std::size_t)>;
 
-    in_memory_state_source(
-        std::vector<axis> _axes,
-        std::vector<path> _frames,
-        value_fn          _values
+    /**
+     * @brief A source over stored axes and per-frame paths, with each cell's
+     *        value from a function.
+     *
+     * @param[in] _axes    the axes, taken.
+     * @param[in] _frames  the optimum path at each frame, taken.
+     * @param[in] _values  what gives a cell's value at a frame, taken; empty
+     *                     for none.
+     */
+    DInMemoryStateSource(
+        std::vector<DAxis> _axes,
+        std::vector<DPath> _frames,
+        value_fn           _values
     )
-        : m_axes(static_cast<std::vector<axis>&&>(_axes)),
-          m_frames(static_cast<std::vector<path>&&>(_frames)),
+        : m_axes(static_cast<std::vector<DAxis>&&>(_axes)),
+          m_frames(static_cast<std::vector<DPath>&&>(_frames)),
           m_values(static_cast<value_fn&&>(_values))
     {}
 
-    D_NODISCARD std::size_t axis_count() const override
+    /**
+     * @brief Says how many axes are stored (DStateSource).
+     *
+     * @return how many.
+     */
+    D_NODISCARD
+    std::size_t axis_count() const override
     {
         return m_axes.size();
     }
 
-    D_NODISCARD std::size_t frame_count() const override
+    /**
+     * @brief Says how many frames are stored (DStateSource).
+     *
+     * @return how many.
+     */
+    D_NODISCARD
+    std::size_t frame_count() const override
     {
         return m_frames.size();
     }
 
-    D_NODISCARD const axis& axis_at(
+    /**
+     * @brief A stored axis, by its index (DStateSource); the index is not
+     *        checked.
+     *
+     * @param[in] _index  the index, from 0.
+     * @return the axis.
+     */
+    D_NODISCARD
+    const DAxis& axis_at(
         std::size_t _index
     ) const override
     {
         return m_axes[_index];
     }
 
-    D_NODISCARD maybe<scalar> value_at(
-        const cell_address& _cell,
+    /**
+     * @brief The metric stored at a cell, at a frame (DStateSource); the frame
+     *        is not checked.
+     *
+     * @param[in] _cell   the cell.
+     * @param[in] _frame  the frame.
+     * @return the metric, or nothing where none is stored for the cell.
+     */
+    D_NODISCARD
+    maybe<DScalar> value_at(
+        const DCellAddress& _cell,
         std::size_t         _frame
     ) const override
     {
         // with no provider there is no value to report
         if (!m_values)
         {
-            return nothing<scalar>();
+            return nothing<DScalar>();
         }
 
-        return m_values(_cell, _frame);
+        return m_values(_cell,
+                        _frame);
     }
 
-    D_NODISCARD const path& current_path(
+    /**
+     * @brief The path stored for a frame (DStateSource); the frame is not
+     *        checked.
+     *
+     * @param[in] _frame  the frame.
+     * @return the path.
+     */
+    D_NODISCARD
+    const DPath& current_path(
         std::size_t _frame
     ) const override
     {
@@ -213,9 +306,9 @@ public:
     }
 
 private:
-    std::vector<axis> m_axes;
-    std::vector<path> m_frames;
-    value_fn          m_values;
+    std::vector<DAxis> m_axes;
+    std::vector<DPath> m_frames;
+    value_fn           m_values;
 };
 
 NS_END  // ui

@@ -20,8 +20,14 @@
 namespace bitwisedom
 {
 
-void history::record(
-    const sheet&       _before,
+/*
+DHistory::record
+  A new step empties the redo stack. Edits made under one key are one step, so
+only the first of them is kept; the oldest step goes once there are more than
+HISTORY_LIMIT.
+*/
+void DHistory::record(
+    const DSheet&      _before,
     const std::string& _key
 )
 {
@@ -38,6 +44,7 @@ void history::record(
     m_undo.push_back(_before);
     m_key = _key;
 
+    // past the limit: the oldest step goes
     if (m_undo.size() > HISTORY_LIMIT)
     {
         m_undo.erase(m_undo.begin());
@@ -46,10 +53,16 @@ void history::record(
     return;
 }
 
-bool history::undo(
-    sheet& _current
+/*
+DHistory::undo
+  The current sheet goes onto the redo stack, moved, and the last step comes
+back in its place.
+*/
+bool DHistory::undo(
+    DSheet& _current
 )
 {
+    // nothing to undo
     if (m_undo.empty())
     {
         return false;
@@ -63,10 +76,16 @@ bool history::undo(
     return true;
 }
 
-bool history::redo(
-    sheet& _current
+/*
+DHistory::redo
+  The mirror of undo: the current sheet goes onto the undo stack, and the last
+step undone comes back.
+*/
+bool DHistory::redo(
+    DSheet& _current
 )
 {
+    // nothing to redo
     if (m_redo.empty())
     {
         return false;
@@ -80,14 +99,22 @@ bool history::redo(
     return true;
 }
 
-void history::seal()
+/*
+DHistory::seal
+  Forgets the key, so the next edit is a step of its own.
+*/
+void DHistory::seal()
 {
     m_key.clear();
 
     return;
 }
 
-void history::clear()
+/*
+DHistory::clear
+  Both stacks, and the key.
+*/
+void DHistory::clear()
 {
     m_undo.clear();
     m_redo.clear();
@@ -96,22 +123,33 @@ void history::clear()
     return;
 }
 
-bool history::can_undo() const
+/*
+DHistory::can_undo
+  Whether the undo stack holds a step.
+*/
+bool DHistory::can_undo() const
 {
     return !m_undo.empty();
 }
 
-bool history::can_redo() const
+/*
+DHistory::can_redo
+  Whether the redo stack holds a step.
+*/
+bool DHistory::can_redo() const
 {
     return !m_redo.empty();
 }
 
-std::size_t history::depth() const
+/*
+DHistory::depth
+  The undo stack's size.
+*/
+std::size_t DHistory::depth() const
 {
     return m_undo.size();
 }
 
 }  // namespace bitwisedom
-
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER

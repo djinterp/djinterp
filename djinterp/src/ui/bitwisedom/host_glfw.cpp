@@ -42,7 +42,7 @@
 // glfw
 #include <GLFW/glfw3.h>  // glfw*, and the system's GL 1.1 header
 // djinterp
-#include <djinterp/tools/cli/cli.hpp>  // program, severity, exit statuses
+#include <djinterp/tools/cli/cli.hpp>  // DProgram, DSeverity, exit statuses
 // bitwisedom
 #include "../../../inc/ui/bitwisedom/app.hpp"    // app, preferences_path
 #include "../../../inc/ui/bitwisedom/theme.hpp"  // dpi_scale
@@ -78,8 +78,8 @@ const char* const CONTEXT_NAME   = "OpenGL 3.0";
 // rest as warnings.
 struct glfw_voice
 {
-    const kit::program* program = nullptr;
-    std::string         last;
+    const kit::DProgram* program = nullptr;
+    std::string          last;
 };
 
 glfw_voice& voice()
@@ -106,7 +106,7 @@ void report_glfw_error(
 
     if (said.program != nullptr)
     {
-        said.program->report(kit::severity::warning,
+        said.program->report(kit::DSeverity::warning,
                              said.last);
     }
 
@@ -118,12 +118,12 @@ cannot_open
   The window could not be opened: said, with what GLFW said last; trouble.
 */
 int cannot_open(
-    const kit::program& _program
+    const kit::DProgram& _program
 )
 {
     const std::string& last = voice().last;
 
-    _program.report(kit::severity::error,
+    _program.report(kit::DSeverity::error,
                     last.empty() ? std::string("cannot open the window")
                                  : "cannot open the window: " + last);
 
@@ -331,7 +331,7 @@ photograph
 or not, and said as the kit says a file it could not write.
 */
 int photograph(
-    const kit::program&   _program,
+    const kit::DProgram&  _program,
     const window_options& _options,
     int                   _width,
     int                   _height
@@ -363,7 +363,7 @@ by the user, by the app quitting, or by the screenshot, the last frame. The
 app's session and settings are kept unless a screenshot is taken.
 */
 int run_frames(
-    const kit::program&   _program,
+    const kit::DProgram&  _program,
     GLFWwindow*           _window,
     const window_options& _options
 )
@@ -462,7 +462,7 @@ run_window
 run, and everything let go in the order it was made.
 */
 int bitwisedom::gui::run_window(
-    kit::program&         _program,
+    kit::DProgram&        _program,
     const window_options& _options
 )
 {

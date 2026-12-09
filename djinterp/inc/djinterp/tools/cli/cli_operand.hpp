@@ -52,7 +52,7 @@ TABLE OF CONTENTS
 #include "../../cpp/djinterp.hpp"                         // framework root
 #include "../../modules/parse/cpp/cli/arg_parser/arg_parser.hpp"  // DCString, status
 #include "./c/cli_operand.h"                          // the C call
-#include "./cli_program.hpp"                          // program
+#include "./cli_program.hpp"                          // DProgram
 
 
 namespace djinterp
@@ -84,12 +84,13 @@ namespace cli
  * @return the C call's status: ok, or the want of memory, said; std::bad_alloc,
  *         as std::string throws it, when the name cannot be held.
  */
-cli::status named_operand(
-    const program& _program,
-    DCString       _word,
-    DCString       _prefix,
-    DCString       _what,
-    std::string&   _name
+cli::status
+named_operand(
+    const DProgram& _program,
+    DCString        _word,
+    DCString        _prefix,
+    DCString        _what,
+    std::string&    _name
 );
 
 
@@ -100,15 +101,19 @@ cli::status named_operand(
 
 // 2.1    Named operands
 //------------------------------------------------------------------------------
-// named_operand
-//   The C call on the program's record; the name copied from the word.
+/*
+named_operand
+  The C call, d_cli_named_operand, on the program's record; the name copied from
+the word.
+*/
 inline
-cli::status named_operand(
-    const program& _program,
-    DCString       _word,
-    DCString       _prefix,
-    DCString       _what,
-    std::string&   _name
+cli::status
+named_operand(
+    const DProgram& _program,
+    DCString        _word,
+    DCString        _prefix,
+    DCString        _what,
+    std::string&    _name
 )
 {
     const char* name   = D_NULLPTR;

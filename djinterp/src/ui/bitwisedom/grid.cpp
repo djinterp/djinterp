@@ -121,7 +121,7 @@ struct band
     int         user      = -1;   // the sheet's segment, or -1: automatic
     bool        collapsed = false;
     std::string name;
-    rgba        colour    = 0;
+    DRgba       colour    = 0;
 };
 
 // row_kind_shown
@@ -144,9 +144,9 @@ enum class shown
 struct grid_row
 {
     shown               kind     = shown::sheet;
-    const resolved_row* resolved = nullptr;
-    const row*          source   = nullptr;
-    const special_row*  special  = nullptr;
+    const DResolvedRow* resolved = nullptr;
+    const DRow*         source   = nullptr;
+    const DSpecialRow*  special  = nullptr;
     int                 depth    = 0;
     int                 scope    = 0;
 };
@@ -298,7 +298,7 @@ const char* const SORT_WORDS[SORT_KEY_COUNT] = {
     "the sheet", "symbol name", "name", "short name", "value", "lowest bit",
     "width", "kind", "note" };
 
-// values in each form, as value_form numbers them - "value" for the way
+// values in each form, as DValueForm numbers them - "value" for the way
 // the header writes them - and how its tooltip names each form.
 const char* const FORM_LABELS[VALUE_FORM_COUNT] = {
     "value", "hex", "dec", "bin", "shift", "bits" };
@@ -679,9 +679,9 @@ among the group's rows, at any depth - the rows after it in the
 resolution's depth-first order, until one no deeper than it.
 */
 tally count_within(
-    const resolution& _res,
-    int               _scope,
-    int               _width
+    const DResolution& _res,
+    int                _scope,
+    int                _width
 )
 {
     tally out;
@@ -697,19 +697,19 @@ tally count_within(
 
     const std::size_t from  = found->second;
     const int         depth = _res.rows[from].depth;
-    wide              any;
+    DWide             any;
 
     for (std::size_t i = from + 1;
          ( (i < _res.rows.size()) &&
            (_res.rows[i].depth > depth) );
          ++i)
     {
-        const resolved_row& each = _res.rows[i];
+        const DResolvedRow& each = _res.rows[i];
 
-        if ( (each.kind != row_kind::symbol) ||
+        if ( (each.kind != DRowKind::symbol) ||
              (!each.has_value)               ||
-             ( (each.def != def_kind::bit) &&
-               (each.def != def_kind::range) ) )
+             ( (each.def != DDefKind::bit) &&
+               (each.def != DDefKind::range) ) )
         {
             continue;
         }
@@ -734,9 +734,9 @@ tally count_within(
 //   whether a value has a bit set in [_lsb, _msb], and how many: what a
 // column shows of a row, in a sheet of any width.
 bool any_in(
-    const wide& _value,
-    int         _lsb,
-    int         _msb
+    const DWide& _value,
+    int          _lsb,
+    int          _msb
 )
 {
     const int first = _value.next(_lsb);
@@ -746,9 +746,9 @@ bool any_in(
 }
 
 int count_in(
-    const wide& _value,
-    int         _lsb,
-    int         _msb
+    const DWide& _value,
+    int          _lsb,
+    int          _msb
 )
 {
     int count = 0;
@@ -766,40 +766,40 @@ int count_in(
 // bit_label
 //   a bit's number as the sheet's numbering names it.
 int bit_label(
-    const sheet& _sheet,
-    int          _bit
+    const DSheet& _sheet,
+    int           _bit
 )
 {
-    return (_sheet.bits == numbering::lsb0) ? _bit
+    return (_sheet.bits == DNumbering::lsb0) ? _bit
                                             : (_sheet.width - 1 - _bit);
 }
 
 // byte_label
 //   the byte a bit is in, as the sheet's byte numbering names it.
 int byte_label(
-    const sheet& _sheet,
-    int          _bit
+    const DSheet& _sheet,
+    int           _bit
 )
 {
-    return (_sheet.bytes == byte_order::little)
+    return (_sheet.bytes == DByteOrder::little)
                ? (_bit / 8)
                : ((_sheet.width - 1 - _bit) / 8);
 }
 
 // kind_colour
 //   the colour a definition kind is drawn in, in the "kind" colour mode.
-rgba kind_colour(
-    def_kind _kind
+DRgba kind_colour(
+    DDefKind _kind
 )
 {
     switch (_kind)
     {
-        case def_kind::bit:         return 0x4C8DFFFFu;
-        case def_kind::range:       return 0x2EC4B6FFu;
-        case def_kind::field_value: return 0xF2A541FFu;
-        case def_kind::literal:     return 0xB388EBFFu;
-        case def_kind::expression:  return 0xF25F5CFFu;
-        case def_kind::macro:       return 0x8D99AEFFu;
+        case DDefKind::bit:         return 0x4C8DFFFFu;
+        case DDefKind::range:       return 0x2EC4B6FFu;
+        case DDefKind::field_value: return 0xF2A541FFu;
+        case DDefKind::literal:     return 0xB388EBFFu;
+        case DDefKind::expression:  return 0xF25F5CFFu;
+        case DDefKind::macro:       return 0x8D99AEFFu;
     }
 
     return 0x808080FFu;
@@ -807,13 +807,13 @@ rgba kind_colour(
 
 // set_colour
 //   the colour a row's set bits are drawn in.
-rgba set_colour(
+DRgba set_colour(
     const model&        _model,
-    const resolved_row& _row
+    const DResolvedRow& _row
 )
 {
-    const colour_settings& colours = _model.shown.colours;
-    const row* source = find_row(_model.doc, _row.id);
+    const DColourSettings& colours = _model.shown.colours;
+    const DRow* source = find_row(_model.doc, _row.id);
     if ((source != nullptr) && (source->transparent))
     {
         return 0;
@@ -821,20 +821,20 @@ rgba set_colour(
 
     switch (colours.mode)
     {
-        case colour_mode::group:
+        case DColourMode::group:
         {
-            const resolved_row* parent = _model.res.find(_row.parent);
+            const DResolvedRow* parent = _model.res.find(_row.parent);
 
             return (parent != nullptr) ? parent->colour : _row.colour;
         }
 
-        case colour_mode::kind:
+        case DColourMode::kind:
             return kind_colour(_row.def);
 
-        case colour_mode::accent:
+        case DColourMode::accent:
             return colours.accent;
 
-        case colour_mode::row:
+        case DColourMode::row:
             break;
     }
 
@@ -984,21 +984,21 @@ std::string fit_tail(
 //   a value as the value column writes it: in its row's radix, with the
 // radix's C prefix.
 std::string shown_value(
-    u64   _value,
-    radix _radix,
-    int   _width
+    DU64   _value,
+    DRadix _radix,
+    int    _width
 )
 {
     switch (_radix)
     {
-        case radix::dec:
+        case DRadix::dec:
             return format_dec(_value);
 
-        case radix::oct:
+        case DRadix::oct:
             return (_value == 0) ? "0"
                                  : "0" + group_digits(format_oct(_value), 3);
 
-        case radix::bin:
+        case DRadix::bin:
             return "0b" + format_bin(_value, _width, 8, ' ');
 
         default:
@@ -1014,9 +1014,9 @@ std::string shown_value(
 // narrow form where it fits an integer, else as its runs - a wide sheet's
 // hex is mostly zeros, and says less than where its bits are.
 std::string shown_wide(
-    const wide& _value,
-    radix       _radix,
-    int         _width
+    const DWide& _value,
+    DRadix       _radix,
+    int          _width
 )
 {
     if (!is_wide(_width))
@@ -1032,21 +1032,21 @@ std::string shown_wide(
 // binary only within an integer's width - a wider sheet writes them in
 // hex.
 bool form_fits(
-    value_form _form,
+    DValueForm _form,
     int        _width
 )
 {
     return ( (!is_wide(_width))              ||
-             ( (_form != value_form::dec) &&
-               (_form != value_form::bin) ) );
+             ( (_form != DValueForm::dec) &&
+               (_form != DValueForm::bin) ) );
 }
 
 // next_form
 //   the form a press on the value button takes after _form: the next one,
 // round again after the last, past any a sheet _width bits wide does not
 // write.
-value_form next_form(
-    value_form _form,
+DValueForm next_form(
+    DValueForm _form,
     int        _width
 )
 {
@@ -1056,13 +1056,13 @@ value_form next_form(
     {
         at = (at + 1) % VALUE_FORM_COUNT;
 
-        if (form_fits(static_cast<value_form>(at), _width))
+        if (form_fits(static_cast<DValueForm>(at), _width))
         {
-            return static_cast<value_form>(at);
+            return static_cast<DValueForm>(at);
         }
     }
 
-    return value_form::written;
+    return DValueForm::written;
 }
 
 // draw_line
@@ -1074,7 +1074,7 @@ void draw_line(
     ImDrawList*      _list,
     ImVec2           _a,
     ImVec2           _b,
-    const line_spec& _spec
+    const DLineSpec& _spec
 )
 {
     const ImU32 colour = to_u32(_spec.colour);
@@ -1131,7 +1131,7 @@ void draw_line(
         return;
     }
 
-    if (_spec.style == line_style::solid)
+    if (_spec.style == DLineStyle::solid)
     {
         _list->AddLine(ImVec2(_a.x + ux * first, _a.y + uy * first),
                        ImVec2(_a.x + ux * last, _a.y + uy * last),
@@ -1141,10 +1141,10 @@ void draw_line(
         return;
     }
 
-    const float on     = (_spec.style == line_style::dashed)
+    const float on     = (_spec.style == DLineStyle::dashed)
                              ? 5.0f
                              : std::max(1.0f, _spec.thickness);
-    const float gap    = (_spec.style == line_style::dashed) ? 4.0f : 3.0f;
+    const float gap    = (_spec.style == DLineStyle::dashed) ? 4.0f : 3.0f;
     const float period = on + gap;
 
     // a dash or dot at a time along the line, from the first one shown;
@@ -1178,7 +1178,7 @@ struct band_index
 //   the band a bit lies in: the first of the sheet's segments that holds
 // it, else the automatic one, else none (-1).
 int band_for(
-    const sheet&       _sheet,
+    const DSheet&      _sheet,
     std::vector<band>& _bands,
     band_index&        _index,
     int                _bit
@@ -1186,7 +1186,7 @@ int band_for(
 {
     for (std::size_t i = 0; i < _sheet.segments.size(); ++i)
     {
-        const column_segment& each = _sheet.segments[i];
+        const DColumnSegment& each = _sheet.segments[i];
         const int             low  = std::min(each.lsb, each.msb);
         const int             high = std::max(each.lsb, each.msb);
 
@@ -1246,12 +1246,12 @@ int band_for(
     made.lsb  = low;
     made.msb  = high;
     made.name = (every == 8)
-                    ? "byte " + format_dec(static_cast<u64>(
+                    ? "byte " + format_dec(static_cast<DU64>(
                                     byte_label(_sheet, low)))
-                    : format_dec(static_cast<u64>(bit_label(_sheet, high))) +
+                    : format_dec(static_cast<DU64>(bit_label(_sheet, high))) +
                           ":" +
-                          format_dec(static_cast<u64>(bit_label(_sheet,
-                                                                low)));
+                          format_dec(static_cast<DU64>(bit_label(_sheet,
+                                                                 low)));
     _bands.push_back(made);
 
     return static_cast<int>(_bands.size()) - 1;
@@ -1274,8 +1274,8 @@ int adding_into(
     }
 
     const int           first  = _model.ui.selection.front();
-    const row*          chosen = find_row(_model.doc, first);
-    const resolved_row* shown  = _model.res.find(first);
+    const DRow*         chosen = find_row(_model.doc, first);
+    const DResolvedRow* shown  = _model.res.find(first);
 
     if ( (chosen == nullptr) ||
          (shown == nullptr) )
@@ -1298,8 +1298,8 @@ layout lay_out(
     float        _room
 )
 {
-    const sheet&         doc  = _model.doc;
-    const grid_settings& grid = doc.grid;
+    const DSheet&        doc  = _model.doc;
+    const DGridSettings& grid = doc.grid;
     layout               out;
     const float          line = ImGui::GetTextLineHeight();
 
@@ -1324,16 +1324,16 @@ layout lay_out(
     // anchored to the bottom of the grid (not above the symbols).
     // the bits something shown uses - worked out only when unused runs
     // are abbreviated, which is all it is for
-    wide            used = grid.show_probe ? doc.probe : wide();
-    const row_index rows(doc);
+    DWide           used = grid.show_probe ? doc.probe : DWide();
+    const DRowIndex rows(doc);
 
     // the rows in the order they are shown: the sheet's, or sorted
-    const std::vector<const resolved_row*> all = shown_rows(_model);
+    const std::vector<const DResolvedRow*> all = shown_rows(_model);
 
     // the group or range a name typed into the grid goes into, and the row
     // its field follows: the last of its rows in view, or itself
     const int           holder  = adding_into(_model);
-    const resolved_row* holding = nullptr;
+    const DResolvedRow* holding = nullptr;
     int                 after   = 0;
 
     if (holder != 0)
@@ -1369,14 +1369,14 @@ layout lay_out(
     // the special rows shown - of the kinds shown - in their order; those
     // among the rows by where they go: before a row, or at the end of a
     // group's or range's rows, or of the sheet's, 0
-    std::vector<const special_row*>      pinned_top;
-    std::vector<const special_row*>      pinned_bottom;
-    std::multimap<int, const special_row*> before_row;
-    std::multimap<int, const special_row*> ending;
+    std::vector<const DSpecialRow*>      pinned_top;
+    std::vector<const DSpecialRow*>      pinned_bottom;
+    std::multimap<int, const DSpecialRow*> before_row;
+    std::multimap<int, const DSpecialRow*> ending;
 
-    for (const special_row& each : grid.specials)
+    for (const DSpecialRow& each : grid.specials)
     {
-        const bool on = (each.kind == special_kind::probe) ? grid.show_probe
+        const bool on = (each.kind == DSpecialKind::probe) ? grid.show_probe
                                                            : grid.show_usage;
 
         if (!on)
@@ -1384,11 +1384,11 @@ layout lay_out(
             continue;
         }
 
-        if (each.place == special_place::top)
+        if (each.place == DSpecialPlace::top)
         {
             pinned_top.push_back(&each);
         }
-        else if (each.place == special_place::bottom)
+        else if (each.place == DSpecialPlace::bottom)
         {
             pinned_bottom.push_back(&each);
         }
@@ -1399,7 +1399,7 @@ layout lay_out(
         }
         else
         {
-            const row* container = (each.parent != 0)
+            const DRow* container = (each.parent != 0)
                                        ? rows.find(each.parent)
                                        : nullptr;
 
@@ -1412,13 +1412,13 @@ layout lay_out(
     // special
     //   a special row's grid row: indented to the rows it is among, and a
     // usage row counting its scope's.
-    auto special = [&out, &_model, &doc](const special_row* _each,
+    auto special = [&out, &_model, &doc](const DSpecialRow* _each,
                                          int                _depth,
                                          int                _scope)
     {
         grid_row made;
 
-        made.kind    = (_each->kind == special_kind::probe) ? shown::probe
+        made.kind    = (_each->kind == DSpecialKind::probe) ? shown::probe
                                                             : shown::usage;
         made.special = _each;
         made.depth   = _depth;
@@ -1426,7 +1426,7 @@ layout lay_out(
         out.rows.push_back(made);
 
         if ( (_scope != 0) &&
-             (_each->kind == special_kind::usage) &&
+             (_each->kind == DSpecialKind::usage) &&
              (out.subtotals.find(_scope) == out.subtotals.end()) )
         {
             out.subtotals[_scope] = count_within(_model.res, _scope,
@@ -1436,7 +1436,7 @@ layout lay_out(
         return;
     };
 
-    for (const special_row* each : pinned_top)
+    for (const DSpecialRow* each : pinned_top)
     {
         special(each, 0, 0);
     }
@@ -1480,9 +1480,9 @@ layout lay_out(
         return;
     };
 
-    for (const resolved_row* shown_row : all)
+    for (const DResolvedRow* shown_row : all)
     {
-        const resolved_row& each = *shown_row;
+        const DResolvedRow& each = *shown_row;
 
         if (!each.visible)
         {
@@ -1499,7 +1499,7 @@ layout lay_out(
             special(it->second, each.depth, each.parent);
         }
 
-        const row* source = rows.find(each.id);
+        const DRow* source = rows.find(each.id);
 
         out.rows.push_back(grid_row{ shown::sheet,
                                      &each,
@@ -1531,7 +1531,7 @@ layout lay_out(
         // a value's whole field counts as used
         if (each.span_width > 0)
         {
-            used |= wide::run(each.span_lsb, each.span_width);
+            used |= DWide::run(each.span_lsb, each.span_width);
         }
     }
 
@@ -1550,7 +1550,7 @@ layout lay_out(
     out.tree_end = out.rows.size();
     out.rows.push_back(grid_row{ shown::add, nullptr, nullptr });
 
-    for (const special_row* each : pinned_bottom)
+    for (const DSpecialRow* each : pinned_bottom)
     {
         special(each, 0, 0);
     }
@@ -1676,8 +1676,8 @@ layout lay_out(
             const int         digits = (each.msb - each.lsb + 4) / 4;
             const std::string widest(static_cast<std::size_t>(digits), 'F');
             const std::string span   =
-                format_dec(static_cast<u64>(each.msb)) + ":" +
-                format_dec(static_cast<u64>(each.lsb));
+                format_dec(static_cast<DU64>(each.msb)) + ":" +
+                format_dec(static_cast<DU64>(each.lsb));
             const float       ruler  =
                 ImGui::CalcTextSize(span.c_str()).x * 0.82f + 10.0f;
 
@@ -1709,7 +1709,7 @@ layout lay_out(
     if ( (spare >= 1.0f)   &&
          (natural > 0.0f) )
     {
-        if (grid.fill == grid_fill::cells)
+        if (grid.fill == DGridFill::cells)
         {
             const float most   = std::max(plain, SQUARE_MOST * scale);
             const float widest = std::max(natural,
@@ -1733,7 +1733,7 @@ layout lay_out(
 
             out.cell_w = std::floor(out.cell_w * target / natural);
         }
-        else if (grid.fill == grid_fill::names)
+        else if (grid.fill == DGridFill::names)
         {
             out.name_w += spare;
         }
@@ -1814,7 +1814,7 @@ int column_at(
 std::string cell_text(
     const model&  _model,
     const column& _column,
-    const wide&   _value
+    const DWide&  _value
 )
 {
     if (_column.unused)
@@ -1826,23 +1826,23 @@ std::string cell_text(
 
     switch (_model.doc.grid.collapsed)
     {
-        case collapsed_style::hex:
+        case DCollapsedStyle::hex:
             return format_hex(_value.slice(_column.lsb, span),
                               (span + 3) / 4,
                               true);
 
-        case collapsed_style::dots:
+        case DCollapsedStyle::dots:
             return any_in(_value, _column.lsb, _column.msb) ? "*" : "";
 
-        case collapsed_style::count:
+        case DCollapsedStyle::count:
         {
             const int set = count_in(_value, _column.lsb, _column.msb);
 
-            return (set > 0) ? format_dec(static_cast<u64>(set))
+            return (set > 0) ? format_dec(static_cast<DU64>(set))
                              : "";
         }
 
-        case collapsed_style::blank:
+        case DCollapsedStyle::blank:
             break;
     }
 
@@ -1854,7 +1854,7 @@ std::string cell_text(
 bool preview_after(
     const model& _model,
     int          _id,
-    wide&        _after
+    DWide&       _after
 )
 {
     // the preview shows while the operations window is in view
@@ -1865,7 +1865,7 @@ bool preview_after(
         return false;
     }
 
-    for (const op_row& each : _model.preview.rows)
+    for (const DOpRow& each : _model.preview.rows)
     {
         if (each.id == _id)
         {
@@ -1903,9 +1903,9 @@ private:
     model&                 m;
     imgui_frame&           f;
     const layout&          l;
-    const sheet&           doc;
-    const grid_settings&   grid;
-    const colour_settings& colours;
+    const DSheet&          doc;
+    const DGridSettings&   grid;
+    const DColourSettings& colours;
     ImDrawList*            list;
     ImVec2                 origin;     // the content's top-left, scrolled
     ImVec2                 view_min;   // the visible area
@@ -2022,7 +2022,7 @@ private:
             return "probe";
         }
 
-        const resolved_row* scope = (_row.scope != 0) ? m.res.find(_row.scope)
+        const DResolvedRow* scope = (_row.scope != 0) ? m.res.find(_row.scope)
                                                       : nullptr;
 
         return (scope == nullptr) ? std::string("allocated")
@@ -2085,33 +2085,33 @@ private:
         ImVec2 _point
     ) const;
     float name_left(
-        const resolved_row& _row
+        const DResolvedRow& _row
     ) const;
     float child_left(
-        const resolved_row& _holder
+        const DResolvedRow& _holder
     ) const;
     std::string shown_name(
-        const resolved_row& _row
+        const DResolvedRow& _row
     ) const;
     std::string value_text(
-        const resolved_row& _row
+        const DResolvedRow& _row
     ) const;
     int names_by() const;
     bool by_value(
-        const resolved_row& _row
+        const DResolvedRow& _row
     ) const;
-    value_form shown_form() const;
+    DValueForm shown_form() const;
     std::string listed_value(
-        const resolved_row& _row
+        const DResolvedRow& _row
     ) const;
     std::string set_bits(
-        const wide& _bits
+        const DWide& _bits
     ) const;
     std::string listed(
-        const resolved_row& _row
+        const DResolvedRow& _row
     ) const;
     float label_width(
-        const resolved_row& _row
+        const DResolvedRow& _row
     ) const;
     std::string value_tip() const;
     std::string probe_text() const;
@@ -2127,7 +2127,7 @@ private:
     ImU32 row_ground(
         const grid_row& _row
     ) const;
-    std::vector<const display_rule*> rules_for(
+    std::vector<const DDisplayRule*> rules_for(
         const grid_row& _row
     ) const;
     float add_width() const;
@@ -2181,7 +2181,7 @@ private:
         ImVec2      _mouse
     );
     std::string definition(
-        const resolved_row& _row
+        const DResolvedRow& _row
     ) const;
     void remember() const;
 
@@ -2330,7 +2330,7 @@ spot painter::at(
 //   where a row's name begins: past its indent, a group's arrow, and its
 // colour chip.
 float painter::name_left(
-    const resolved_row& _row
+    const DResolvedRow& _row
 ) const
 {
     const float line = ImGui::GetTextLineHeight();
@@ -2338,7 +2338,7 @@ float painter::name_left(
                        static_cast<float>(_row.depth) * ui_scale() *
                            grid.indent;
 
-    const row* source = find_row(doc, _row.id);
+    const DRow* source = find_row(doc, _row.id);
     if ((source != nullptr) && can_contain(*source))
     {
         x += line * 0.32f * 2.0f + 6.0f;
@@ -2351,7 +2351,7 @@ float painter::name_left(
 //   where the "Add child..." field under a group's or a range's rows
 // begins: where a symbol's name one level deeper does.
 float painter::child_left(
-    const resolved_row& _holder
+    const DResolvedRow& _holder
 ) const
 {
     const float line = ImGui::GetTextLineHeight();
@@ -2364,11 +2364,11 @@ float painter::child_left(
 // painter::shown_name
 //   a row's name as the name column writes it, before it is fitted.
 std::string painter::shown_name(
-    const resolved_row& _row
+    const DResolvedRow& _row
 ) const
 {
     const std::string name =
-        (_row.kind == row_kind::group)
+        (_row.kind == DRowKind::group)
             ? (_row.local.empty() ? std::string("group") : _row.local)
             : (grid.full_names ? _row.full : _row.local);
 
@@ -2378,16 +2378,16 @@ std::string painter::shown_name(
 // painter::value_text
 //   a row's value as the value column writes it, before it is fitted.
 std::string painter::value_text(
-    const resolved_row& _row
+    const DResolvedRow& _row
 ) const
 {
-    if ( (_row.def == def_kind::field_value) &&
-         (_row.kind == row_kind::symbol) )
+    if ( (_row.def == DDefKind::field_value) &&
+         (_row.kind == DRowKind::symbol) )
     {
         return "= " + format_signed(_row.number);
     }
 
-    if ( (_row.def == def_kind::literal) &&
+    if ( (_row.def == DDefKind::literal) &&
          (_row.negative) &&
          (!is_wide(doc.width)) )
     {
@@ -2395,8 +2395,8 @@ std::string painter::value_text(
     }
 
     // a wide sheet's macro is C's integer
-    if ( (_row.def == def_kind::macro) &&
-         (_row.kind == row_kind::symbol) &&
+    if ( (_row.def == DDefKind::macro) &&
+         (_row.kind == DRowKind::symbol) &&
          (is_wide(doc.width)) )
     {
         return "0x" + group_digits(format_hex(_row.value, 0, true), 2);
@@ -2423,22 +2423,22 @@ int painter::names_by() const
 // by value, a symbol's that has one. A group is no symbol, and keeps its
 // name, as it does by symbol name.
 bool painter::by_value(
-    const resolved_row& _row
+    const DResolvedRow& _row
 ) const
 {
     return ( (grid.names_by_value)              &&
-             (_row.kind != row_kind::group)     &&
+             (_row.kind != DRowKind::group)     &&
              (_row.has_value) );
 }
 
 // painter::shown_form
 //   the form the name column writes values in: the sheet's, or hex for a
 // form a sheet as wide as this one does not write.
-value_form painter::shown_form() const
+DValueForm painter::shown_form() const
 {
     return form_fits(grid.names_value_form, doc.width)
                ? grid.names_value_form
-               : value_form::hex;
+               : DValueForm::hex;
 }
 
 /*
@@ -2452,25 +2452,25 @@ to the field's lowest bit - the way the header writes masks; or as the
 bits it sets.
 */
 std::string painter::listed_value(
-    const resolved_row& _row
+    const DResolvedRow& _row
 ) const
 {
-    const wide& bits   = _row.bits;
-    const bool  narrow = !is_wide(doc.width);
+    const DWide& bits   = _row.bits;
+    const bool   narrow = !is_wide(doc.width);
 
     switch (shown_form())
     {
-        case value_form::written:
+        case DValueForm::written:
             break;
 
-        case value_form::hex:
-            return narrow ? shown_value(bits.low(), radix::hex, doc.width)
+        case DValueForm::hex:
+            return narrow ? shown_value(bits.low(), DRadix::hex, doc.width)
                           : "0x" + group_digits(format_hex(bits, 0, true), 2);
 
-        case value_form::dec:
+        case DValueForm::dec:
             return format_dec(bits.low());
 
-        case value_form::bin:
+        case DValueForm::bin:
         {
             const int highest = bits.highest();
 
@@ -2482,10 +2482,10 @@ std::string painter::listed_value(
                                            ' ');
         }
 
-        case value_form::shift:
+        case DValueForm::shift:
         {
-            const bool field = ( (_row.def == def_kind::field_value) &&
-                                 (_row.kind == row_kind::symbol) );
+            const bool field = ( (_row.def == DDefKind::field_value) &&
+                                 (_row.kind == DRowKind::symbol) );
             const int  lsb   = field ? _row.span_lsb : bits.lowest();
 
             if (lsb < 0)
@@ -2493,16 +2493,16 @@ std::string painter::listed_value(
                 return "0";
             }
 
-            const wide        run  = shift_right(bits, lsb);
+            const DWide       run  = shift_right(bits, lsb);
             const std::string what =
-                (run == wide(1u)) ? std::string("1")
-              : run.fits(64)      ? "0x" + format_hex(run.low(), 1, true)
-                                  : "0x" + format_hex(run, 0, true);
+                (run == DWide(1u)) ? std::string("1")
+              : run.fits(64)       ? "0x" + format_hex(run.low(), 1, true)
+                                   : "0x" + format_hex(run, 0, true);
 
-            return what + " << " + format_dec(static_cast<u64>(lsb));
+            return what + " << " + format_dec(static_cast<DU64>(lsb));
         }
 
-        case value_form::bits:
+        case DValueForm::bits:
             return set_bits(bits);
     }
 
@@ -2516,7 +2516,7 @@ numbering as the ruler names a run: "bit 4", "bits 5:4", "bits 31:28, 7";
 past RUNS_MOST runs, how many more there are; "no bits" for none.
 */
 std::string painter::set_bits(
-    const wide& _bits
+    const DWide& _bits
 ) const
 {
     // the runs, lowest first: each one's lowest and highest bit
@@ -2550,19 +2550,19 @@ std::string painter::set_bits(
     {
         if (named == static_cast<std::size_t>(RUNS_MOST))
         {
-            out += ", +" + format_dec(static_cast<u64>(runs.size() - named)) +
+            out += ", +" + format_dec(static_cast<DU64>(runs.size() - named)) +
                    " more";
 
             break;
         }
 
         out += (named > 0) ? ", " : "";
-        out += format_dec(static_cast<u64>(bit_label(doc, at->second)));
+        out += format_dec(static_cast<DU64>(bit_label(doc, at->second)));
 
         if (at->second != at->first)
         {
-            out += ":" + format_dec(static_cast<u64>(bit_label(doc,
-                                                               at->first)));
+            out += ":" + format_dec(static_cast<DU64>(bit_label(doc,
+                                                                at->first)));
         }
 
         ++named;
@@ -2575,7 +2575,7 @@ std::string painter::set_bits(
 //   what the name column writes for a row of the sheet's, before it is
 // fitted: its value, by value, else its name.
 std::string painter::listed(
-    const resolved_row& _row
+    const DResolvedRow& _row
 ) const
 {
     return by_value(_row) ? listed_value(_row)
@@ -2586,7 +2586,7 @@ std::string painter::listed(
 //   how wide the name column writes a row, past where its name begins: its
 // value in the monospace font, by value, else its name.
 float painter::label_width(
-    const resolved_row& _row
+    const DResolvedRow& _row
 ) const
 {
     if (!by_value(_row))
@@ -2609,7 +2609,7 @@ float painter::label_width(
 // after, how they are written, and how the next press writes them.
 std::string painter::value_tip() const
 {
-    const value_form form = shown_form();
+    const DValueForm form = shown_form();
     const std::string way =
         FORM_WAYS[static_cast<std::size_t>(form)];
 
@@ -2628,12 +2628,12 @@ std::string painter::value_tip() const
 //   the probe's value as the value column writes it.
 std::string painter::probe_text() const
 {
-    wide probe = doc.probe;
+    DWide probe = doc.probe;
 
     probe.trim(doc.width);
 
     return shown_wide(probe,
-                      (doc.gen.base == radix::inherit) ? radix::hex
+                      (doc.gen.base == DRadix::inherit) ? DRadix::hex
                                                        : doc.gen.base,
                       doc.width);
 }
@@ -2713,9 +2713,9 @@ float painter::fit_values() const
     ImGui::PopFont();
 
     // the usage row's summary, in the interface's font
-    const std::string summary = format_dec(static_cast<u64>(doc.width)) +
+    const std::string summary = format_dec(static_cast<DU64>(doc.width)) +
                                 " of " +
-                                format_dec(static_cast<u64>(doc.width));
+                                format_dec(static_cast<DU64>(doc.width));
 
     return std::max(widest,
                     ImGui::CalcTextSize(summary.c_str()).x + 12.0f);
@@ -2767,10 +2767,10 @@ bool painter::text_row(
         return false;
     }
 
-    const resolved_row& r = *_row.resolved;
+    const DResolvedRow& r = *_row.resolved;
 
-    if ( (r.kind == row_kind::symbol) &&
-         (r.def == def_kind::macro)   &&
+    if ( (r.kind == DRowKind::symbol) &&
+         (r.def == DDefKind::macro)   &&
          ( (function_like(*_row.source)) ||
            (!r.has_value) ) )
     {
@@ -2799,7 +2799,7 @@ ImU32 painter::row_ground(
         return panel;
     }
 
-    const resolved_row& r = *_row.resolved;
+    const DResolvedRow& r = *_row.resolved;
 
     if (is_selected(m, r.id))
     {
@@ -2811,7 +2811,7 @@ ImU32 painter::row_ground(
         return composite(to_u32(colours.hover), panel);
     }
 
-    if (r.kind == row_kind::group)
+    if (r.kind == DRowKind::group)
     {
         return composite(to_u32(with_alpha(colours.hover,
                                            channel(colours.hover, 3) *
@@ -2872,7 +2872,7 @@ void painter::rows_background()
                                 to_u32(colours.hover));
         }
         else if ( (each.kind == shown::sheet) &&
-                  (each.resolved->kind == row_kind::group) )
+                  (each.resolved->kind == DRowKind::group) )
         {
             list->AddRectFilled(ImVec2(view_min.x, top),
                                 ImVec2(right, top + l.row_h),
@@ -2890,7 +2890,7 @@ painter::rules_for
   The display rules over a row of the sheet's, in order - those over its
 groups too: what its cells are each asked of. None for any other row.
 */
-std::vector<const display_rule*> painter::rules_for(
+std::vector<const DDisplayRule*> painter::rules_for(
     const grid_row& _row
 ) const
 {
@@ -2901,7 +2901,7 @@ std::vector<const display_rule*> painter::rules_for(
     }
 
     std::vector<int>    lineage;
-    const resolved_row* at = _row.resolved;
+    const DResolvedRow* at = _row.resolved;
 
     while (at != nullptr)
     {
@@ -2938,16 +2938,16 @@ void painter::row_cells(
     const float round  = grid.show_cell_boxes ? grid.rounding : 0.0f;
     const ImU32 empty  = to_u32(colours.empty_cell);
 
-    wide        value;
-    int         tint_low  = 0;   // the field a range or a value lives in
-    int         tint_high = -1;
-    const wide  none;
-    const wide* overlap   = &none;
-    rgba        colour    = colours.accent;
-    bool        has       = false;
-    bool        union_of  = false;
-    wide        after;
-    bool        ghost     = false;
+    DWide        value;
+    int          tint_low  = 0;   // the field a range or a value lives in
+    int          tint_high = -1;
+    const DWide  none;
+    const DWide* overlap   = &none;
+    DRgba        colour    = colours.accent;
+    bool         has       = false;
+    bool         union_of  = false;
+    DWide        after;
+    bool         ghost     = false;
 
     switch (_row.kind)
     {
@@ -2976,13 +2976,13 @@ void painter::row_cells(
 
         case shown::sheet:
         {
-            const resolved_row& r = *_row.resolved;
+            const DResolvedRow& r = *_row.resolved;
 
             value     = r.bits;
             has       = r.has_value;
             colour    = set_colour(m, r);
             overlap   = &r.overlap;
-            union_of  = (r.kind == row_kind::group);
+            union_of  = (r.kind == DRowKind::group);
             tint_low  = r.span_lsb;
             tint_high = (r.span_width > 0) ? (r.span_lsb + r.span_width - 1)
                                            : -1;
@@ -2999,8 +2999,8 @@ void painter::row_cells(
 
     // what its cells show: the grid's own settings - a utility row keeps
     // its colour - and, in a row of the sheet's, the rules over it
-    const std::vector<const display_rule*> ruled = rules_for(_row);
-    cell_shows                             plain;
+    const std::vector<const DDisplayRule*> ruled = rules_for(_row);
+    DCellShows                             plain;
 
     plain.digits = grid.show_digits;
     plain.names  = grid.show_labels;
@@ -3014,8 +3014,8 @@ void painter::row_cells(
     const ImU32 plain_set = faint(text_colour(),
                                   union_of ? PLAIN_SET * 0.6f : PLAIN_SET);
     const bool  a_range   = ( (_row.kind == shown::sheet) &&
-                              (_row.resolved->kind == row_kind::symbol) &&
-                              (_row.resolved->def == def_kind::range) );
+                              (_row.resolved->kind == DRowKind::symbol) &&
+                              (_row.resolved->def == DDefKind::range) );
 
     // a row with no bits writes no digits in its cells: it has no zeros
     const bool  blank  = text_row(_row);
@@ -3031,10 +3031,10 @@ void painter::row_cells(
     if ( (!blank)                                    &&
          (_row.kind == shown::sheet)                 &&
          (_row.resolved->span_width > 1)             &&
-         ( (_row.resolved->def == def_kind::range) ||
-           (_row.resolved->def == def_kind::field_value) ) )
+         ( (_row.resolved->def == DDefKind::range) ||
+           (_row.resolved->def == DDefKind::field_value) ) )
     {
-        const resolved_row& r             = *_row.resolved;
+        const DResolvedRow& r             = *_row.resolved;
         const int           high          = r.span_lsb + r.span_width - 1;
         int                 named_bits    = plain.names ? r.span_width : 0;
         int                 coloured_bits = plain.colour ? r.span_width : 0;
@@ -3046,7 +3046,7 @@ void painter::row_cells(
 
             for (int bit = r.span_lsb; bit <= high; ++bit)
             {
-                const cell_shows here = shown_at(grid, ruled, bit, bit);
+                const DCellShows here = shown_at(grid, ruled, bit, bit);
 
                 named_bits    += here.names ? 1 : 0;
                 coloured_bits += here.colour ? 1 : 0;
@@ -3101,7 +3101,7 @@ void painter::row_cells(
 
             if (most > 0)
             {
-                centred_text(min, max, format_dec(static_cast<u64>(most)),
+                centred_text(min, max, format_dec(static_cast<DU64>(most)),
                              ink_on(composite(heat, ground), text));
             }
 
@@ -3110,7 +3110,7 @@ void painter::row_cells(
 
         // what the cell's text will lie on, built up as its fills are laid
         ImU32            beneath = boxed;
-        const cell_shows here    = ruled.empty()
+        const DCellShows here    = ruled.empty()
                                        ? plain
                                        : shown_at(grid, ruled, each.lsb,
                                                   each.msb);
@@ -3217,7 +3217,7 @@ void painter::row_cells(
     // a range's name, or a value's number, across its span
     if (labelled)
     {
-        const resolved_row& r     = *_row.resolved;
+        const DResolvedRow& r     = *_row.resolved;
         float               left  = 1.0e9f;
         float               right = -1.0e9f;
         const int           high  = r.span_lsb + r.span_width - 1;
@@ -3235,7 +3235,7 @@ void painter::row_cells(
         }
 
         const std::string named =
-            (r.def == def_kind::range)
+            (r.def == DDefKind::range)
                 ? fit(grid.full_names ? r.full : r.local,
                       _row.source->short_name,
                       right - left - 8.0f)
@@ -3282,7 +3282,7 @@ void painter::row_note(
     const grid_row& _row
 )
 {
-    const resolved_row& r      = *_row.resolved;
+    const DResolvedRow& r      = *_row.resolved;
     const bool          broken = !r.error.empty();
     std::string         note;
 
@@ -3425,8 +3425,8 @@ void painter::row_label(
         if (l.value_w > 0.0f)
         {
             const std::string summary =
-                format_dec(static_cast<u64>(allocated_of(_row))) +
-                " of " + format_dec(static_cast<u64>(doc.width));
+                format_dec(static_cast<DU64>(allocated_of(_row))) +
+                " of " + format_dec(static_cast<DU64>(doc.width));
 
             list->AddText(ImVec2(value_x() + 4.0f, text),
                           muted_colour(),
@@ -3436,7 +3436,7 @@ void painter::row_label(
         return;
     }
 
-    const resolved_row& r      = *_row.resolved;
+    const DResolvedRow& r      = *_row.resolved;
     const float         indent = left + static_cast<float>(r.depth) *
                                             ui_scale() * grid.indent;
     const float         x      = name_left(r);
@@ -3497,10 +3497,10 @@ void painter::row_label(
         const float room   = name_x() + l.name_w - x - 6.0f;
         const bool  valued = by_value(r);
         const bool  lined  = ( (valued) &&
-                               (shown_form() != value_form::written) );
+                               (shown_form() != DValueForm::written) );
         const bool  faded  = ( (!valued)                     &&
                                (grid.names_by_value)         &&
-                               (r.kind != row_kind::group) );
+                               (r.kind != DRowKind::group) );
 
         written[_index] = listed(r);
 
@@ -3546,7 +3546,7 @@ void painter::row_label(
 
     list->AddText(ImVec2(value_x() + l.value_w - size.x - 6.0f,
                          text),
-                  (r.kind == row_kind::group) ? faint(ink, muted_alpha())
+                  (r.kind == DRowKind::group) ? faint(ink, muted_alpha())
                                               : ink,
                   fitted.c_str());
     ImGui::PopFont();
@@ -3602,7 +3602,7 @@ void painter::lines()
     // after the lines, over them.
     auto vertical = [&](float            _x,
                         float            _from,
-                        const line_spec& _spec)
+                        const DLineSpec& _spec)
     {
         for (std::size_t i = 0; i < runs.size(); ++i)
         {
@@ -3669,7 +3669,7 @@ void painter::lines()
 
         const grid_row& each  = l.rows[i];
         const bool      group = ( (each.kind == shown::sheet) &&
-                                  (each.resolved->kind == row_kind::group) );
+                                  (each.resolved->kind == DRowKind::group) );
 
         if ( (group) &&
              (grid.groups.show) )
@@ -3880,7 +3880,7 @@ void painter::header()
         if (which >= 0)
         {
             const band&  each = l.bands[static_cast<std::size_t>(which)];
-            const rgba   tone = (each.colour != 0) ? each.colour
+            const DRgba  tone = (each.colour != 0) ? each.colour
                                                    : colours.accent;
             const ImVec2 min(cells_x(l.columns[i].x) + 1.0f, top + 2.0f);
             const ImVec2 max(cells_x(l.columns[end - 1].x +
@@ -3925,7 +3925,7 @@ void painter::header()
         ImGui::PushFont(nullptr, font_base() * 0.82f);
 
         const float widest =
-            ImGui::CalcTextSize(format_dec(static_cast<u64>(
+            ImGui::CalcTextSize(format_dec(static_cast<DU64>(
                                     std::max(bit_label(doc, 0),
                                              bit_label(doc,
                                                        doc.width - 1))))
@@ -3959,19 +3959,19 @@ void painter::header()
             if ( (each.collapsed) ||
                  (each.unused) )
             {
-                label = format_dec(static_cast<u64>(
+                label = format_dec(static_cast<DU64>(
                             bit_label(doc, doc.msb_left ? each.msb
                                                         : each.lsb))) +
                         ":" +
-                        format_dec(static_cast<u64>(
+                        format_dec(static_cast<DU64>(
                             bit_label(doc, doc.msb_left ? each.lsb
                                                         : each.msb)));
                 label = fit(label, "", each.w - 2.0f);
             }
             else if ((bit_label(doc, each.lsb) % every) == 0)
             {
-                label = format_dec(static_cast<u64>(bit_label(doc,
-                                                              each.lsb)));
+                label = format_dec(static_cast<DU64>(bit_label(doc,
+                                                               each.lsb)));
             }
 
             ImGui::PushFont(nullptr, font_base() * 0.82f);
@@ -4014,7 +4014,7 @@ void painter::header()
 
         // sorted: an arrow at the column's right end, up for first to last
         // and down for the last first, and the key, where there is room
-        if (grid.sort_by != sort_key::sheet)
+        if (grid.sort_by != DSortKey::sheet)
         {
             const char* key   = SORT_WORDS[static_cast<std::size_t>(
                                     grid.sort_by)];
@@ -4110,9 +4110,9 @@ void painter::tooltip(
          (_column.unused) )
     {
         text = "bits " +
-               format_dec(static_cast<u64>(bit_label(doc, _column.lsb))) +
+               format_dec(static_cast<DU64>(bit_label(doc, _column.lsb))) +
                ".." +
-               format_dec(static_cast<u64>(bit_label(doc, _column.msb))) +
+               format_dec(static_cast<DU64>(bit_label(doc, _column.msb))) +
                (_column.unused ? " -- unused, abbreviated"
                                : " -- a collapsed segment");
     }
@@ -4120,19 +4120,19 @@ void painter::tooltip(
     {
         const int bit = _column.lsb;
 
-        text = "bit " + format_dec(static_cast<u64>(bit_label(doc, bit))) +
+        text = "bit " + format_dec(static_cast<DU64>(bit_label(doc, bit))) +
                "  (byte " +
-               format_dec(static_cast<u64>(byte_label(doc, bit))) + ")";
+               format_dec(static_cast<DU64>(byte_label(doc, bit))) + ")";
 
         // who claims this bit
         std::string claims;
 
-        for (const resolved_row& each : m.res.rows)
+        for (const DResolvedRow& each : m.res.rows)
         {
-            if ( (each.kind == row_kind::symbol)          &&
+            if ( (each.kind == DRowKind::symbol)          &&
                  (each.has_value)                         &&
-                 ( (each.def == def_kind::bit) ||
-                   (each.def == def_kind::range) )        &&
+                 ( (each.def == DDefKind::bit) ||
+                   (each.def == DDefKind::range) )        &&
                  (each.bits.test(bit)) )
             {
                 claims += (claims.empty() ? "" : ", ") + each.full;
@@ -4148,7 +4148,7 @@ void painter::tooltip(
     if ( (_row.kind == shown::sheet) &&
          (_row.resolved->has_value) )
     {
-        const resolved_row& r = *_row.resolved;
+        const DResolvedRow& r = *_row.resolved;
 
         text += "\n" + r.full + " = " +
                 (is_wide(doc.width)
@@ -4182,57 +4182,57 @@ painter::definition
 and field, a literal, an expression or a macro.
 */
 std::string painter::definition(
-    const resolved_row& _row
+    const DResolvedRow& _row
 ) const
 {
-    if (_row.kind == row_kind::group)
+    if (_row.kind == DRowKind::group)
     {
-        return "a group of " + format_dec(static_cast<u64>(_row.children)) +
+        return "a group of " + format_dec(static_cast<DU64>(_row.children)) +
                ((_row.children == 1) ? " row" : " rows");
     }
 
-    const row* source = find_row(doc, _row.id);
-    const int  low    = _row.span_lsb;
-    const int  high   = _row.span_lsb + _row.span_width - 1;
+    const DRow* source = find_row(doc, _row.id);
+    const int   low    = _row.span_lsb;
+    const int   high   = _row.span_lsb + _row.span_width - 1;
 
     // bits
     //   a span by the sheet's numbering, high first.
     auto bits = [this, low, high]()
     {
         return (low == high)
-                   ? "bit " + format_dec(static_cast<u64>(
+                   ? "bit " + format_dec(static_cast<DU64>(
                                   bit_label(doc, low)))
-                   : "bits " + format_dec(static_cast<u64>(
+                   : "bits " + format_dec(static_cast<DU64>(
                                    bit_label(doc, high))) + ".." +
-                         format_dec(static_cast<u64>(bit_label(doc, low))) +
-                         " (" + format_dec(static_cast<u64>(high - low + 1)) +
+                         format_dec(static_cast<DU64>(bit_label(doc, low))) +
+                         " (" + format_dec(static_cast<DU64>(high - low + 1)) +
                          " bits)";
     };
 
     switch (_row.def)
     {
-        case def_kind::bit:
+        case DDefKind::bit:
             return (low >= 0) ? "a bit: " + bits() : "a bit";
 
-        case def_kind::range:
+        case DDefKind::range:
             return (low >= 0) ? "a range: " + bits() : "a range";
 
-        case def_kind::field_value:
+        case DDefKind::field_value:
         {
-            const resolved_row* field = m.res.find(_row.field);
+            const DResolvedRow* field = m.res.find(_row.field);
 
             return "the value " + format_signed(_row.number) + " in " +
                    ((field != nullptr) ? field->full : bits());
         }
 
-        case def_kind::literal:
+        case DDefKind::literal:
             return _row.negative ? "a literal, negative" : "a literal";
 
-        case def_kind::expression:
+        case DDefKind::expression:
             return "an expression: " +
                    ((source != nullptr) ? source->expr : std::string());
 
-        case def_kind::macro:
+        case DDefKind::macro:
             return "a macro" +
                    ( (source != nullptr) &&
                      ( (source->callable) ||
@@ -4296,7 +4296,7 @@ void painter::pinned_tooltip(
 
     if (_row.kind == shown::usage)
     {
-        const resolved_row* scope = (_row.scope != 0)
+        const DResolvedRow* scope = (_row.scope != 0)
                                         ? m.res.find(_row.scope)
                                         : nullptr;
 
@@ -4311,7 +4311,7 @@ void painter::pinned_tooltip(
         return;
     }
 
-    const resolved_row& r = *_row.resolved;
+    const DResolvedRow& r = *_row.resolved;
 
     if (_under.name)
     {
@@ -4368,7 +4368,7 @@ void painter::pinned_tooltip(
     else
     {
         // the value in every base
-        const u64 value = r.value & width_mask(doc.width);
+        const DU64 value = r.value & width_mask(doc.width);
 
         ImGui::Text("hex      0x%s", group_digits(
             format_hex(value, (doc.width + 3) / 4, true), 2).c_str());
@@ -4437,7 +4437,7 @@ void painter::heading_tooltip(
         if (rested(2000000L))
         {
             const std::string order =
-                (grid.sort_by == sort_key::sheet)
+                (grid.sort_by == DSortKey::sheet)
                     ? std::string("the rows in the sheet's own order")
                     : std::string("each group's rows sorted by ") +
                           SORT_WORDS[static_cast<std::size_t>(grid.sort_by)] +
@@ -4476,9 +4476,9 @@ void painter::heading_tooltip(
                        int _high)
     {
         return "bits " +
-               format_dec(static_cast<u64>(bit_label(doc, _high))) + ".." +
-               format_dec(static_cast<u64>(bit_label(doc, _low))) + " (" +
-               format_dec(static_cast<u64>(_high - _low + 1)) + " bits)";
+               format_dec(static_cast<DU64>(bit_label(doc, _high))) + ".." +
+               format_dec(static_cast<DU64>(bit_label(doc, _low))) + " (" +
+               format_dec(static_cast<DU64>(_high - _low + 1)) + " bits)";
     };
 
     if ( (_under.band) &&
@@ -4512,10 +4512,10 @@ void painter::heading_tooltip(
     }
     else
     {
-        text = "bit " + format_dec(static_cast<u64>(bit_label(doc,
-                                                              each.lsb))) +
+        text = "bit " + format_dec(static_cast<DU64>(bit_label(doc,
+                                                               each.lsb))) +
                ", in byte " +
-               format_dec(static_cast<u64>(byte_label(doc, each.lsb)));
+               format_dec(static_cast<DU64>(byte_label(doc, each.lsb)));
     }
 
     text += "\ndrag a boundary to size every cell; double-click one to "
@@ -4651,11 +4651,11 @@ void painter::row_drag()
          (ImGui::BeginDragDropSource(ImGuiDragDropFlags_None)) )
     {
         const long         value = carried;
-        const special_row* one   = find_special(grid, carried);
+        const DSpecialRow* one   = find_special(grid, carried);
 
         ImGui::SetDragDropPayload(SPECIAL_DRAG, &value, sizeof(value));
         ImGui::TextUnformatted( ( (one != nullptr) &&
-                                  (one->kind == special_kind::usage) )
+                                  (one->kind == DSpecialKind::usage) )
                                     ? "allocated"
                                     : "probe");
         ImGui::EndDragDropSource();
@@ -4665,7 +4665,7 @@ void painter::row_drag()
          (ImGui::BeginDragDropSource(ImGuiDragDropFlags_None)) )
     {
         const long          value = named;
-        const resolved_row* shown = m.res.find(named);
+        const DResolvedRow* shown = m.res.find(named);
 
         ImGui::SetDragDropPayload(ROW_DRAG, &value, sizeof(value));
         ImGui::TextUnformatted((shown != nullptr) ? shown->full.c_str()
@@ -4775,7 +4775,7 @@ void painter::drop_special(
 )
 {
     const ImU32   lit    = ImGui::GetColorU32(ImGuiCol_DragDropTarget);
-    special_place place  = special_place::bottom;
+    DSpecialPlace place  = DSpecialPlace::bottom;
     int           parent = 0;
     int           before = 0;
     int           ahead  = 0;
@@ -4820,7 +4820,7 @@ void painter::drop_special(
                                     (ImGui::GetMousePos().y >=
                                      top + l.row_h * 0.25f) );
 
-                place  = special_place::tree;
+                place  = DSpecialPlace::tree;
                 parent = into ? each.resolved->id : each.resolved->parent;
                 before = into ? 0 : each.resolved->id;
                 line   = top;
@@ -4846,13 +4846,13 @@ void painter::drop_special(
                 break;
 
             case shown::add:
-                place = special_place::tree;
+                place = DSpecialPlace::tree;
                 line  = top;
 
                 break;
 
             case shown::child:
-                place  = special_place::tree;
+                place  = DSpecialPlace::tree;
                 parent = each.resolved->id;
                 line   = top + l.row_h;
 
@@ -4908,7 +4908,7 @@ void painter::child_field()
             continue;
         }
 
-        const resolved_row& holder = *l.rows[i].resolved;
+        const DResolvedRow& holder = *l.rows[i].resolved;
         const float         top    = row_y(i);
         const float         left   = child_left(holder) -
                                      ImGui::GetStyle().FramePadding.x;
@@ -5104,7 +5104,7 @@ void painter::respond()
         {
             option_set payload;
 
-            widen.width = grid_settings{}.cell_width;
+            widen.width = DGridSettings{}.cell_width;
             widen.last  = widen.width;
             payload.set("target", std::string("cells"));
             payload.set("value", static_cast<double>(widen.width));
@@ -5306,7 +5306,7 @@ void painter::respond()
                 return;
             }
 
-            const resolved_row& r     = *each.resolved;
+            const DResolvedRow& r     = *each.resolved;
             const float         arrow = name_x() + 6.0f +
                                         static_cast<float>(r.depth) *
                                             ui_scale() * grid.indent +
@@ -5373,7 +5373,7 @@ void painter::respond()
             return;
         }
 
-        const resolved_row& r = *each.resolved;
+        const DResolvedRow& r = *each.resolved;
 
         drag.active = true;
         drag.row    = r.id;
@@ -5879,7 +5879,7 @@ std::vector<nav_column> painter::nav_columns() const
     return out;
 }
 
-// painter::row_key / row_index / column_index
+// painter::row_key / DRowIndex / column_index
 //   a row as the cursor names it - a row of the sheet's by its id, a probe
 // or usage row by special_cursor, 0 for any other - and back to its place
 // among the layout's rows; and the layout's column a bit is shown in: -1
@@ -6835,7 +6835,7 @@ void painter::go(
         if (each.kind == shown::sheet)
         {
             covered += (covered.empty() ? "" : ",") +
-                       format_dec(static_cast<u64>(each.resolved->id));
+                       format_dec(static_cast<DU64>(each.resolved->id));
         }
     }
 
@@ -7016,7 +7016,7 @@ void painter::cursor_mark()
     // thicker than a range's outline, and over the cell's own edge, so it
     // reads among the range's cells
     const float thick  = std::max(2.0f, std::floor(3.0f * ui_scale()));
-    const rgba  accent = colours.accent;
+    const DRgba accent = colours.accent;
     const ImU32 ink    = keyboard
                              ? to_u32(accent)
                              : to_u32(with_alpha(accent,
@@ -7103,10 +7103,10 @@ void painter::remember() const
             seen.labels[at] = special_label(each);
             seen.notes[at]  = (each.kind == shown::probe)
                                   ? probe_text()
-                                  : format_dec(static_cast<u64>(
+                                  : format_dec(static_cast<DU64>(
                                         allocated_of(each))) +
                                         " of " +
-                                        format_dec(static_cast<u64>(
+                                        format_dec(static_cast<DU64>(
                                             doc.width));
         }
         seen.names.push_back(sheet_row ? name_left(*each.resolved)

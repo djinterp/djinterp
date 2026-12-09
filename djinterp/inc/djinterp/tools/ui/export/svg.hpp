@@ -2,7 +2,7 @@
 * djinterp [cpp][tools]                                                  svg.hpp
 *
 * SVG export.
-*   Writes a draw_list as a standalone SVG document - rectangles, then faces,
+*   Writes a DDrawList as a standalone SVG document - rectangles, then faces,
 * segments and labels, in the order a live frontend paints them - so any view
 * the draw layer produces can be saved to a file without a window. field_svg
 * lays a field panel out with layout_field and writes it in one step, measuring
@@ -14,16 +14,16 @@
 *
 * HOW TO USE
 * ----------
-*   to_svg(list, size, options) writes any draw_list as a standalone SVG
+*   to_svg(list, size, options) writes any DDrawList as a standalone SVG
 * document of size pixels; field_svg(scene, size, scale, style, overlay,
 * options) lays out a field panel and writes it in one call. Each returns the
 * document as a string, for the caller to save.
 *
 * OPTIONS
 * -------
-*   svg_options: the background (left out at zero alpha), the font family
+*   DSvgOptions: the background (left out at zero alpha), the font family
 * (monospace) and size (12), and a title. svg_text_metrics(options) is the
-* text_metrics that font implies, for a layout made elsewhere and written here.
+* DTextMetrics that font implies, for a layout made elsewhere and written here.
 *
 * CONFIGURATION
 * -------------
@@ -53,44 +53,59 @@
 #include <cstdio>  // std::snprintf
 #include <string>  // std::string
 // djinterp [ui]
-#include "../draw.hpp"   // draw_list, layout_field, field_scale, field_style
-#include "../scene.hpp"  // scene
-#include "../types.hpp"  // scalar, vec, rgba
+#include "../draw.hpp"   // DDrawList, layout_field, DFieldScale, DFieldStyle
+#include "../scene.hpp"  // DScene
+#include "../types.hpp"  // DScalar, DVec, DRgba
 
 
 NS_DJINTERP
 NS_UI
 
-// svg_options
+// DSvgOptions
 //   struct: document-wide settings. A background with zero alpha is omitted.
-struct svg_options
+struct DSvgOptions
 {
-    rgba        background  = rgba(1.0f, 1.0f, 1.0f, 1.0f);
+    DRgba       background  = DRgba(1.0f,
+                                    1.0f,
+                                    1.0f,
+                                    1.0f);
     std::string font_family = "monospace";
-    scalar      font_size   = 12.0;
+    DScalar     font_size   = 12.0;
     std::string title;
 };
 
 NS_INTERNAL
 
-    // svg_number
-    //   helper: a coordinate with at most two decimals, trailing zeros cut.
-    D_NODISCARD inline std::string svg_number(
-        scalar _v
+    /**
+     * @brief Writes a coordinate with at most two decimals, trailing zeros cut.
+     *
+     * @param[in] _v  the coordinate.
+     * @return the text.
+     */
+    D_NODISCARD
+    inline
+    std::string
+    svg_number(
+        DScalar _v
     )
     {
         char text[32];
-        std::snprintf(text, sizeof(text), "%.2f", static_cast<double>(_v));
+        std::snprintf(text,
+                      sizeof(text),
+                      "%.2f",
+                      static_cast<double>(_v));
 
         std::string out = text;
 
         // "12.50" -> "12.5", "3.00" -> "3"
         while ( (out.find('.') != std::string::npos) &&
-                ( (out.back() == '0') || (out.back() == '.') ) )
+                ( (out.back() == '0') ||
+                  (out.back() == '.') ) )
         {
             const bool point = (out.back() == '.');
             out.pop_back();
 
+            // the point went with the last zero: no more to cut
             if (point)
             {
                 break;
@@ -100,9 +115,16 @@ NS_INTERNAL
         return (out == "-0") ? std::string("0") : out;
     }
 
-    // svg_channel
-    //   helper: a colour channel as 0-255.
-    D_NODISCARD inline int svg_channel(
+    /**
+     * @brief Scales a colour channel to 0 to 255.
+     *
+     * @param[in] _c  the channel.
+     * @return the channel, as 0 to 255.
+     */
+    D_NODISCARD
+    inline
+    int
+    svg_channel(
         channel_t _c
     )
     {
@@ -111,40 +133,63 @@ NS_INTERNAL
         return static_cast<int>((c * 255.0f) + 0.5f);
     }
 
-    // svg_paint
-    //   helper: ` <attribute>="#rrggbb"`, plus `<attribute>-opacity` when the
-    // colour is not opaque.
-    D_NODISCARD inline std::string svg_paint(
-        const char* _attribute,
-        const rgba& _c
+    /**
+     * @brief Writes a paint attribute: ` <attribute>="#rrggbb"`, with
+     *        `<attribute>-opacity` when the colour is not opaque.
+     *
+     * @param[in] _attribute  the attribute's name.
+     * @param[in] _c          the colour.
+     * @return the text.
+     */
+    D_NODISCARD
+    inline
+    std::string
+    svg_paint(
+        const char*  _attribute,
+        const DRgba& _c
     )
     {
         char text[64];
-        std::snprintf(text, sizeof(text), " %s=\"#%02x%02x%02x\"", _attribute,
-                      svg_channel(_c.r), svg_channel(_c.g), svg_channel(_c.b));
+        std::snprintf(text,
+                      sizeof(text),
+                      " %s=\"#%02x%02x%02x\"",
+                      _attribute,
+                      svg_channel(_c.r),
+                      svg_channel(_c.g),
+                      svg_channel(_c.b));
 
         std::string out = text;
 
+        // a colour that is not opaque: its opacity too
         if (_c.a < 1.0f)
         {
             out += std::string(" ") + _attribute + "-opacity=\"" +
-                   svg_number(static_cast<scalar>(_c.a)) + "\"";
+                   svg_number(static_cast<DScalar>(_c.a)) + "\"";
         }
 
         return out;
     }
 
-    // svg_escape
-    //   helper: text safe inside an SVG element or attribute.
-    D_NODISCARD inline std::string svg_escape(
+    /**
+     * @brief Makes text safe inside an SVG element or attribute.
+     *
+     * @param[in] _text  the text.
+     * @return the text, escaped.
+     */
+    D_NODISCARD
+    inline
+    std::string
+    svg_escape(
         const std::string& _text
     )
     {
         std::string out;
         out.reserve(_text.size());
 
+        // each character, escaped where it must be
         for (const char c : _text)
         {
+            // the characters XML gives a meaning to
             switch (c)
             {
                 case '&':  out += "&amp;";  break;
@@ -161,12 +206,21 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// to_svg
-//   _list as a complete SVG document of _size pixels.
-D_NODISCARD inline std::string to_svg(
-    const draw_list&      _list,
-    const vec<2, scalar>& _size,
-    const svg_options&    _options = svg_options()
+/**
+ * @brief Writes a draw list as a complete SVG document.
+ *
+ * @param[in] _list     the draw list.
+ * @param[in] _size     the document's size, in pixels.
+ * @param[in] _options  the background, the font and the title.
+ * @return the document.
+ */
+D_NODISCARD
+inline
+std::string
+to_svg(
+    const DDrawList&        _list,
+    const DVec<2, DScalar>& _size,
+    const DSvgOptions&      _options = DSvgOptions()
 )
 {
     using internal::svg_number;
@@ -179,6 +233,7 @@ D_NODISCARD inline std::string to_svg(
            "\" viewBox=\"0 0 " + svg_number(_size[0]) + " " +
            svg_number(_size[1]) + "\">\n";
 
+    // a title, when there is one
     if (!_options.title.empty())
     {
         out += "<title>" + internal::svg_escape(_options.title) +
@@ -190,13 +245,15 @@ D_NODISCARD inline std::string to_svg(
     {
         out += "<rect x=\"0\" y=\"0\" width=\"" + svg_number(_size[0]) +
                "\" height=\"" + svg_number(_size[1]) + "\"" +
-               svg_paint("fill", _options.background) + "/>\n";
+               svg_paint("fill",
+                         _options.background) + "/>\n";
     }
 
-    for (const draw_rect& r : _list.rects)
+    // each rectangle
+    for (const DDrawRect& r : _list.rects)
     {
-        const scalar w = r.max[0] - r.min[0];
-        const scalar h = r.max[1] - r.min[1];
+        const DScalar w = r.max[0] - r.min[0];
+        const DScalar h = r.max[1] - r.min[1];
 
         // a rectangle with no area draws nothing
         if ( (w <= 0.0) ||
@@ -208,42 +265,49 @@ D_NODISCARD inline std::string to_svg(
         out += "<rect x=\"" + svg_number(r.min[0]) + "\" y=\"" +
                svg_number(r.min[1]) + "\" width=\"" + svg_number(w) +
                "\" height=\"" + svg_number(h) + "\"" +
-               svg_paint("fill", r.color) + "/>\n";
+               svg_paint("fill",
+                         r.color) + "/>\n";
     }
 
-    for (const draw_quad& q : _list.quads)
+    // each quad, as a polygon
+    for (const DDrawQuad& q : _list.quads)
     {
         out += "<polygon points=\"" +
                svg_number(q.a[0]) + "," + svg_number(q.a[1]) + " " +
                svg_number(q.b[0]) + "," + svg_number(q.b[1]) + " " +
                svg_number(q.c[0]) + "," + svg_number(q.c[1]) + " " +
                svg_number(q.d[0]) + "," + svg_number(q.d[1]) + "\"" +
-               svg_paint("fill", q.color) + "/>\n";
+               svg_paint("fill",
+                         q.color) + "/>\n";
     }
 
-    for (const draw_segment& s : _list.segments)
+    // each segment, as a line
+    for (const DDrawSegment& s : _list.segments)
     {
-        const scalar width = (s.thickness > 0.0) ? s.thickness : 1.0;
+        const DScalar width = (s.thickness > 0.0) ? s.thickness : 1.0;
 
         out += "<line x1=\"" + svg_number(s.a[0]) + "\" y1=\"" +
                svg_number(s.a[1]) + "\" x2=\"" + svg_number(s.b[0]) +
                "\" y2=\"" + svg_number(s.b[1]) + "\" stroke-width=\"" +
                svg_number(width) + "\" stroke-linecap=\"round\"" +
-               svg_paint("stroke", s.color) + "/>\n";
+               svg_paint("stroke",
+                         s.color) + "/>\n";
     }
 
     // labels hang from their top-left corner: the baseline sits most of a
     // font size below it
-    const scalar baseline = _options.font_size * 0.9;
+    const DScalar baseline = _options.font_size * 0.9;
 
-    for (const draw_label& l : _list.labels)
+    // each label, as text
+    for (const DDrawLabel& l : _list.labels)
     {
         out += "<text x=\"" + svg_number(l.position[0]) + "\" y=\"" +
                svg_number(l.position[1] + baseline) +
                "\" xml:space=\"preserve\" font-family=\"" +
                internal::svg_escape(_options.font_family) +
                "\" font-size=\"" + svg_number(_options.font_size) + "\"" +
-               svg_paint("fill", l.color) + ">" +
+               svg_paint("fill",
+                         l.color) + ">" +
                internal::svg_escape(l.text) + "</text>\n";
     }
 
@@ -252,45 +316,66 @@ D_NODISCARD inline std::string to_svg(
     return out;
 }
 
-// svg_text_metrics
-//   the text metrics to_svg's font implies: a line is 1.25 font sizes, and a
-// monospace character 0.6 of one.
-D_NODISCARD inline text_metrics svg_text_metrics(
-    const svg_options& _options
+/**
+ * @brief Makes the text metrics to_svg's font implies: a line is 1.25 font
+ *        sizes, and a monospace character 0.6 of one.
+ *
+ * @param[in] _options  the options, which give the font size.
+ * @return the metrics.
+ */
+D_NODISCARD
+inline
+DTextMetrics
+svg_text_metrics(
+    const DSvgOptions& _options
 )
 {
-    const scalar size = _options.font_size;
+    const DScalar size = _options.font_size;
 
-    text_metrics out;
+    DTextMetrics out;
     out.line_height = size * 1.25;
     out.width       = [size](const std::string& _text)
     {
-        return size * 0.6 * static_cast<scalar>(_text.size());
+        return size * 0.6 * static_cast<DScalar>(_text.size());
     };
 
     return out;
 }
 
-// field_svg
-//   _scene's field panel (layout_field) as a complete SVG document of _size
-// pixels.
-D_NODISCARD inline std::string field_svg(
-    const scene&          _scene,
-    const vec<2, scalar>& _size,
-    const field_scale&    _scale,
-    const field_style&    _style = field_style(),
-    const field_overlay&  _overlay = field_overlay(),
-    const svg_options&    _options = svg_options()
+/**
+ * @brief Writes a scene's field panel, as layout_field lays it out, as a
+ *        complete SVG document.
+ *
+ * @param[in] _scene    the scene.
+ * @param[in] _size     the document's size, in pixels.
+ * @param[in] _scale    the colours, and the range of values they span.
+ * @param[in] _style    the panel's look.
+ * @param[in] _overlay  the marks and the trail drawn over the cells.
+ * @param[in] _options  the background, the font and the title.
+ * @return the document.
+ */
+D_NODISCARD
+inline
+std::string
+field_svg(
+    const DScene&           _scene,
+    const DVec<2, DScalar>& _size,
+    const DFieldScale&      _scale,
+    const DFieldStyle&      _style = DFieldStyle(),
+    const DFieldOverlay&    _overlay = DFieldOverlay(),
+    const DSvgOptions&      _options = DSvgOptions()
 )
 {
-    const field_layout layout = layout_field(_scene,
+    const DFieldLayout layout = layout_field(_scene,
                                              _size,
                                              _scale,
                                              _style,
                                              svg_text_metrics(_options),
                                              _overlay);
 
-    return to_svg(layout.list, _size, _options);
+    return to_svg(layout.list,
+                  _size,
+                  _options);
 }
 
 NS_END  // ui

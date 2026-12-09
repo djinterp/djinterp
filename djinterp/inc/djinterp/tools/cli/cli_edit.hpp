@@ -9,7 +9,7 @@
 * definitions put it; then, after the parse, where the result goes, whether
 * `-n` was given, and the result written there, whole or not at all. The
 * rule is the program's: by default (A) the file is written back where it
-* was read, and a program made with program_flags::edits_to_output (B)
+* was read, and a program made with DProgramFlags::edits_to_output (B)
 * writes standard output unless given `-i`.
 *
 * HOW TO USE
@@ -27,7 +27,7 @@
 *
 * CONFIGURATION
 * -------------
-*   program_flags::edits_to_output, a program's flag (cli_program.hpp), chooses
+*   DProgramFlags::edits_to_output, a program's flag (cli_program.hpp), chooses
 * between the two defaults; nothing at build time.
 *
 *
@@ -43,11 +43,11 @@ TABLE OF CONTENTS
 1.  VOCABULARY
     ----------
     1.  Where the result goes
-         1.  edit_place
+         1.  DEditPlace
 2.  THE EDIT
     --------
     1.  The class
-         1.  edit
+         1.  DEdit
 3.  DEFINITIONS
     -----------
     1.  Making
@@ -65,9 +65,9 @@ TABLE OF CONTENTS
 #include "../../modules/parse/cpp/cli/arg_parser/arg_parser.hpp"  // command, option,
                                                       // DCString, text,
                                                       // status
-#include "./c/cli_edit.h"                             // dj_cli_edit, the C
+#include "./c/cli_edit.h"  // dj_cli_edit, the C
                                                       // calls
-#include "./cli_program.hpp"                          // program
+#include "./cli_program.hpp"  // DProgram
 
 
 namespace djinterp
@@ -83,11 +83,13 @@ namespace cli
 // 1.1    Where the result goes
 //------------------------------------------------------------------------------
 // 1.1.1
-// edit_place
+// DEditPlace
 //   enum: the dj_cli_edit_place values: back over the file read; to the file
 // `-o` names; or to standard output.
-struct edit_place
+struct DEditPlace
 {
+    // value
+    //   enum: the places, as dj_cli_edit_place numbers them.
     enum value
     {
         back   = D_CLI_EDIT_BACK,
@@ -105,16 +107,18 @@ struct edit_place
 // 2.1    The class
 //------------------------------------------------------------------------------
 // 2.1.1
-// edit
+// DEdit
 //   class: what a command that changes a file was given, and where its result
 // goes. Every member that names a C call does what the call's contract says
 // (cli_edit.h); record() is the record those calls take. A copy refers to
 // the same options.
-class edit
+class DEdit
 {
 public:
-    // making: nothing added (D_CLI_EDIT_INIT)
-    edit() D_NOEXCEPT;
+    /**
+     * @brief Makes an edit with nothing added (D_CLI_EDIT_INIT).
+     */
+    DEdit() D_NOEXCEPT;
 
     /**
      * @brief Adds the command's operand, the file it changes, required;
@@ -128,11 +132,12 @@ public:
      *         program's run then saying why.
      */
     cli::option add_operand(
-        program&     _program,
+        DProgram&    _program,
         cli::command _command,
         DCString     _name,
         DCString     _what
     ) D_NOEXCEPT;
+
     /**
      * @brief Adds the command's operand, as above, bound to the string the
      *        file's name is read into, as CLI11's add_option(name,
@@ -146,27 +151,46 @@ public:
      * @return the operand, or a NULL handle, as above.
      */
     cli::option add_operand(
-        program&     _program,
+        DProgram&    _program,
         cli::command _command,
         DCString     _name,
         DCString     _what,
         std::string& _file
     );
 
-    // the options for where the result goes - `-o FILE` and `-n`, and for
-    // B `-i` - added where the command's other options are:
-    // d_cli_edit_add_options
+    /**
+     * @brief Adds the command's options for where its result goes - `-o FILE`
+     *        and `-n`, and for B `-i` - where the command's other options are
+     *        added; d_cli_edit_add_options.
+     *
+     * @param[in,out] _program  the program, whose flags choose the rule; the
+     *                          want of memory is kept in its status.
+     * @param[in]     _command  the command.
+     * @param[in]     _what     what the command changes, as its help names it.
+     * @return the C call's status: ok; or the first failure.
+     */
     cli::status add_options(
-        program&     _program,
+        DProgram&    _program,
         cli::command _command,
         DCString     _what
     ) D_NOEXCEPT;
 
-    // after a parse: where the result goes, `-n` aside; whether `-n` was
-    // given - d_cli_edit_target, d_cli_edit_dry_run
-    edit_place::value target(
-        const program& _program
+    /**
+     * @brief Says, after a parse, where the result goes, `-n` aside;
+     *        d_cli_edit_target.
+     *
+     * @param[in] _program  the program.
+     * @return the place.
+     */
+    DEditPlace::value target(
+        const DProgram& _program
     ) const D_NOEXCEPT;
+
+    /**
+     * @brief Says, after a parse, whether `-n` was given; d_cli_edit_dry_run.
+     *
+     * @return whether it was.
+     */
     bool dry_run() const D_NOEXCEPT;
 
     /**
@@ -176,16 +200,26 @@ public:
      *
      * @param[in] _program  the program, which says a failure.
      * @param[in] _data     the bytes; a std::string converts.
-     * @return exit_status::ok, or exit_status::trouble, said, the file as it
+     * @return DExitStatus::ok, or DExitStatus::trouble, said, the file as it
      *         was.
      */
     int write(
-        const program& _program,
-        const text&    _data
+        const DProgram& _program,
+        const text&     _data
     ) const D_NOEXCEPT;
 
-    // the record, for the C calls
+    /**
+     * @brief The record, for the C calls.
+     *
+     * @return the record.
+     */
     ::dj_cli_edit& record() D_NOEXCEPT;
+
+    /**
+     * @brief The record, for the C calls.
+     *
+     * @return the record.
+     */
     const ::dj_cli_edit& record() const D_NOEXCEPT;
 
 private:
@@ -200,11 +234,13 @@ private:
 
 // 3.1    Making
 //------------------------------------------------------------------------------
-// edit::edit
-//   D_CLI_EDIT_INIT, field by field, as C++98 initializes no member with a
-// braced list.
+/*
+DEdit
+  D_CLI_EDIT_INIT, field by field, as C++98 initializes no member with a braced
+list.
+*/
 inline
-edit::edit() D_NOEXCEPT
+DEdit::DEdit() D_NOEXCEPT
 {
     m_edit.operand  = D_NULLPTR;
     m_edit.out      = D_NULLPTR;
@@ -214,11 +250,13 @@ edit::edit() D_NOEXCEPT
 
 // 3.2    Defining
 //------------------------------------------------------------------------------
-// edit::add_operand / add_options
-//   The C calls on the program's record; the bound operand binds once made.
+/*
+DEdit::add_operand
+  The C call, d_cli_edit_add_operand, on the program's record.
+*/
 inline
-cli::option edit::add_operand(
-    program&     _program,
+cli::option DEdit::add_operand(
+    DProgram&    _program,
     cli::command _command,
     DCString     _name,
     DCString     _what
@@ -231,9 +269,13 @@ cli::option edit::add_operand(
                                               _what.get()));
 }
 
+/*
+DEdit::add_operand
+  As the first, the operand then bound to the string once it is made.
+*/
 inline
-cli::option edit::add_operand(
-    program&     _program,
+cli::option DEdit::add_operand(
+    DProgram&    _program,
     cli::command _command,
     DCString     _name,
     DCString     _what,
@@ -254,9 +296,13 @@ cli::option edit::add_operand(
     return operand;
 }
 
+/*
+DEdit::add_options
+  The C call: d_cli_edit_add_options, on the program's record.
+*/
 inline
-cli::status edit::add_options(
-    program&     _program,
+cli::status DEdit::add_options(
+    DProgram&    _program,
     cli::command _command,
     DCString     _what
 ) D_NOEXCEPT
@@ -269,28 +315,38 @@ cli::status edit::add_options(
 
 // 3.3    Writing
 //------------------------------------------------------------------------------
-// edit::target / dry_run / write / record
-//   The C calls on the record.
+/*
+DEdit::target
+  The C call: d_cli_edit_target, on the record.
+*/
 inline
-edit_place::value edit::target(
-    const program& _program
+DEditPlace::value DEdit::target(
+    const DProgram& _program
 ) const D_NOEXCEPT
 {
-    return static_cast<edit_place::value>(
+    return static_cast<DEditPlace::value>(
                d_cli_edit_target(&_program.kit(),
                                  &m_edit));
 }
 
+/*
+DEdit::dry_run
+  The C call: d_cli_edit_dry_run, on the record.
+*/
 inline
-bool edit::dry_run() const D_NOEXCEPT
+bool DEdit::dry_run() const D_NOEXCEPT
 {
     return d_cli_edit_dry_run(&m_edit);
 }
 
+/*
+DEdit::write
+  The C call: d_cli_edit_write, on the record.
+*/
 inline
-int edit::write(
-    const program& _program,
-    const text&    _data
+int DEdit::write(
+    const DProgram& _program,
+    const text&     _data
 ) const D_NOEXCEPT
 {
     return d_cli_edit_write(&_program.kit(),
@@ -299,14 +355,22 @@ int edit::write(
                             _data.size());
 }
 
+/*
+DEdit::record
+  The record itself.
+*/
 inline
-::dj_cli_edit& edit::record() D_NOEXCEPT
+::dj_cli_edit& DEdit::record() D_NOEXCEPT
 {
     return m_edit;
 }
 
+/*
+DEdit::record
+  The record itself, to read.
+*/
 inline
-const ::dj_cli_edit& edit::record() const D_NOEXCEPT
+const ::dj_cli_edit& DEdit::record() const D_NOEXCEPT
 {
     return m_edit;
 }

@@ -49,7 +49,7 @@
 #include <imgui_impl_dx11.h>   // the Direct3D 11 renderer backend
 #include <imgui_impl_win32.h>  // the Win32 platform backend
 // djinterp
-#include <djinterp/tools/cli/cli.hpp>  // program, severity, exit statuses
+#include <djinterp/tools/cli/cli.hpp>  // DProgram, DSeverity, exit statuses
 // bitwisedom
 #include "../../../inc/ui/bitwisedom/app.hpp"    // app, preferences_path
 #include "../../../inc/ui/bitwisedom/theme.hpp"  // dpi_scale
@@ -352,9 +352,9 @@ cannot_open
 trouble.
 */
 int cannot_open(
-    const kit::program& _program,
-    const char*         _what,
-    unsigned long       _code
+    const kit::DProgram& _program,
+    const char*          _what,
+    unsigned long        _code
 )
 {
     char words[96];
@@ -364,7 +364,7 @@ int cannot_open(
                         "cannot open the window: %s (0x%08lx)",
                         _what,
                         _code);
-    _program.report(kit::severity::error,
+    _program.report(kit::DSeverity::error,
                     words);
 
     return D_CLI_EXIT_TROUBLE;
@@ -378,7 +378,7 @@ said, when either cannot be made.
 */
 HWND
 open_window(
-    const kit::program&   _program,
+    const kit::DProgram&  _program,
     const window_options& _options,
     HINSTANCE             _module,
     float                 _scale
@@ -605,7 +605,7 @@ primary monitor's - the class registered, the window opened and run, and
 everything let go in the order it was made.
 */
 int bitwisedom::gui::run_window(
-    kit::program&         _program,
+    kit::DProgram&        _program,
     const window_options& _options
 )
 {

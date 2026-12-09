@@ -126,7 +126,7 @@ ImVec4 alpha(
 
 
 ImU32 to_u32(
-    rgba _colour
+    DRgba _colour
 )
 {
     return IM_COL32((_colour >> 24) & 0xFFu,
@@ -136,7 +136,7 @@ ImU32 to_u32(
 }
 
 ImVec4 to_vec4(
-    rgba _colour
+    DRgba _colour
 )
 {
     return ImVec4(channel(_colour, 0),
@@ -162,7 +162,7 @@ ImU32 mix(
 }
 
 bool is_light(
-    const colour_settings& _colours
+    const DColourSettings& _colours
 )
 {
     return (_colours.theme == 1);
@@ -244,7 +244,7 @@ the ink the ground takes, which keeps its hue as long as it can. No colour,
 as a row with no fill has, is the theme's text.
 */
 ImU32 legible(
-    rgba  _colour,
+    DRgba _colour,
     ImU32 _ground,
     ImU32 _text
 )
@@ -329,12 +329,12 @@ derived from the accent, so changing the accent recolours the whole window
 consistently.
 */
 void apply_style(
-    const look& _look,
-    int         _scheme
+    const DLook& _look,
+    int          _scheme
 )
 {
-    const colour_settings& colours  = _look.colours;
-    const scheme_colours   surfaces = scheme_for(colours.theme, _scheme);
+    const DColourSettings& colours  = _look.colours;
+    const DSchemeColours   surfaces = scheme_for(colours.theme, _scheme);
     ImGuiStyle&            style    = ImGui::GetStyle();
     const bool             light    = is_light(colours);
     const ImVec4           accent   = to_vec4(colours.accent);

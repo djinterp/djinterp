@@ -2,7 +2,7 @@
 * djinterp [cpp][tools]                                                imgui.hpp
 *
 *   The Dear ImGui binding: the interactive frontend.  It translates the
-* framework-agnostic draw_list (draw.hpp) into ImGui draw-list calls and offers
+* framework-agnostic DDrawList (draw.hpp) into ImGui draw-list calls and offers
 * two panels.  draw_scene() owns a canvas, drives an orbit camera from the mouse
 * (drag to orbit, right-drag to pan, wheel to zoom) and draws the projected
 * scene; the camera frames the scene the first time it is drawn.  draw_field()
@@ -23,7 +23,7 @@
 *
 * HOW TO USE
 * ----------
-*   A viewer holds the camera; draw_scene() draws a draw_list (draw.hpp)
+*   A viewer holds the camera; draw_scene() draws a DDrawList (draw.hpp)
 * on its canvas and moves the camera from the mouse, and the two panels show
 * what the scene holds and what lies under the cursor.
 *
@@ -56,12 +56,12 @@
 // imgui
 #include "imgui.h"  // ImGui, ImDrawList, ImVec2, IM_COL32
 // djinterp [ui]
-#include "../../djinterp/tools/ui/config.hpp"  // config
-#include "../../djinterp/tools/ui/draw.hpp"    // draw_list, project_scene,
+#include "../../djinterp/tools/ui/config.hpp"  // DConfig
+#include "../../djinterp/tools/ui/draw.hpp"    // DDrawList, project_scene,
                                                // layout_field, pick_cell
-#include "../../djinterp/tools/ui/scene.hpp"   // scene
-#include "../../djinterp/tools/ui/types.hpp"   // scalar, vec, camera,
-                                               // viewport
+#include "../../djinterp/tools/ui/scene.hpp"   // DScene
+#include "../../djinterp/tools/ui/types.hpp"   // DScalar, DVec, DCamera,
+                                               // DViewport
 // re_std
 #include "../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t
 
@@ -74,23 +74,23 @@ NS_INTERNAL
     // color_channel
     //   helper: converts a normalised colour channel to 0-255.
     D_NODISCARD inline int color_channel(
-        scalar _v
+        DScalar _v
     )
     {
-        scalar v = _v;
+        DScalar v = _v;
 
-        if (v < static_cast<scalar>(0))
+        if (v < static_cast<DScalar>(0))
         {
-            v = static_cast<scalar>(0);
+            v = static_cast<DScalar>(0);
         }
 
-        if (v > static_cast<scalar>(1))
+        if (v > static_cast<DScalar>(1))
         {
-            v = static_cast<scalar>(1);
+            v = static_cast<DScalar>(1);
         }
 
-        return static_cast<int>(v * static_cast<scalar>(255) +
-                                static_cast<scalar>(0.5));
+        return static_cast<int>(v * static_cast<DScalar>(255) +
+                                static_cast<DScalar>(0.5));
     }
 
     // canvas
@@ -112,7 +112,7 @@ NS_END  // internal
 // to_imu32
 //   packs an rgba colour into ImGui's 32-bit colour.
 D_NODISCARD inline ImU32 to_imu32(
-    const rgba& _c
+    const DRgba& _c
 )
 {
     return IM_COL32(internal::color_channel(_c.r),
@@ -122,11 +122,11 @@ D_NODISCARD inline ImU32 to_imu32(
 }
 
 // render_draw_list
-//   draws a draw_list into the ImGui draw list _dl, offsetting every point by
+//   draws a DDrawList into the ImGui draw list _dl, offsetting every point by
 // the canvas origin _origin.
 inline
 void render_draw_list(
-    const draw_list& _list,
+    const DDrawList& _list,
     ImDrawList*      _dl,
     const ImVec2&    _origin
 )
@@ -134,7 +134,7 @@ void render_draw_list(
     // filled rectangles first, as a backdrop
     for (std::size_t i = 0; i < _list.rects.size(); ++i)
     {
-        const draw_rect& r = _list.rects[i];
+        const DDrawRect& r = _list.rects[i];
 
         ImVec2 p0(_origin.x + static_cast<float>(r.min[0]),
                   _origin.y + static_cast<float>(r.min[1]));
@@ -147,7 +147,7 @@ void render_draw_list(
     // translucent filled quads (shape faces), back to front
     for (std::size_t i = 0; i < _list.quads.size(); ++i)
     {
-        const draw_quad& q = _list.quads[i];
+        const DDrawQuad& q = _list.quads[i];
 
         ImVec2 p0(_origin.x + static_cast<float>(q.a[0]),
                   _origin.y + static_cast<float>(q.a[1]));
@@ -164,7 +164,7 @@ void render_draw_list(
     // stroked segments over them
     for (std::size_t i = 0; i < _list.segments.size(); ++i)
     {
-        const draw_segment& seg = _list.segments[i];
+        const DDrawSegment& seg = _list.segments[i];
 
         ImVec2 p0(_origin.x + static_cast<float>(seg.a[0]),
                   _origin.y + static_cast<float>(seg.a[1]));
@@ -180,7 +180,7 @@ void render_draw_list(
     // text labels on top
     for (std::size_t i = 0; i < _list.labels.size(); ++i)
     {
-        const draw_label& lab = _list.labels[i];
+        const DDrawLabel& lab = _list.labels[i];
 
         ImVec2 p(_origin.x + static_cast<float>(lab.position[0]),
                  _origin.y + static_cast<float>(lab.position[1]));
@@ -193,13 +193,13 @@ void render_draw_list(
 
 // imgui_text_metrics
 //   the current font's metrics, for layout_field.
-D_NODISCARD inline text_metrics imgui_text_metrics()
+D_NODISCARD inline DTextMetrics imgui_text_metrics()
 {
-    text_metrics out;
-    out.line_height = static_cast<scalar>(ImGui::GetTextLineHeight());
+    DTextMetrics out;
+    out.line_height = static_cast<DScalar>(ImGui::GetTextLineHeight());
     out.width       = [](const std::string& _text)
     {
-        return static_cast<scalar>(ImGui::CalcTextSize(_text.c_str()).x);
+        return static_cast<DScalar>(ImGui::CalcTextSize(_text.c_str()).x);
     };
 
     return out;
@@ -212,10 +212,10 @@ D_NODISCARD inline text_metrics imgui_text_metrics()
 // frames; clear `framed` to frame the camera again.
 struct viewer
 {
-    camera<scalar> cam;
-    std::size_t    hovered  = no_cell;
-    std::size_t    selected = no_cell;
-    bool           framed   = false;
+    DCamera<DScalar> cam;
+    std::size_t      hovered  = no_cell;
+    std::size_t      selected = no_cell;
+    bool             framed   = false;
 };
 
 NS_INTERNAL
@@ -229,16 +229,16 @@ NS_INTERNAL
         bool    _active
     )
     {
-        const scalar orbit_rate = static_cast<scalar>(0.01);
-        const scalar pan_rate   = static_cast<scalar>(0.002);
-        const scalar zoom_in    = static_cast<scalar>(0.90);
-        const scalar zoom_out   = static_cast<scalar>(1.10);
-        ImGuiIO&     io         = ImGui::GetIO();
+        const DScalar orbit_rate = static_cast<DScalar>(0.01);
+        const DScalar pan_rate   = static_cast<DScalar>(0.002);
+        const DScalar zoom_in    = static_cast<DScalar>(0.90);
+        const DScalar zoom_out   = static_cast<DScalar>(1.10);
+        ImGuiIO&      io         = ImGui::GetIO();
 
         if (_active)
         {
-            scalar dx = static_cast<scalar>(io.MouseDelta.x);
-            scalar dy = static_cast<scalar>(io.MouseDelta.y);
+            DScalar dx = static_cast<DScalar>(io.MouseDelta.x);
+            DScalar dy = static_cast<DScalar>(io.MouseDelta.y);
 
             if (io.MouseDown[0])
             {
@@ -265,12 +265,12 @@ NS_INTERNAL
     // left release that wasn't a drag selects it (or clears the selection,
     // over empty space).
     inline void scene_pick(
-        const scene&            _scene,
-        viewer&                 _view,
-        const viewport<scalar>& _vp,
-        const ImVec2&           _origin,
-        bool                    _hovered,
-        bool                    _active
+        const DScene&             _scene,
+        viewer&                   _view,
+        const DViewport<DScalar>& _vp,
+        const ImVec2&             _origin,
+        bool                      _hovered,
+        bool                      _active
     )
     {
         const float click_eps = 4.0f;  // a release within this is a click
@@ -280,9 +280,9 @@ NS_INTERNAL
 
         if (_hovered && !_active)
         {
-            vec<2, scalar> screen(
-                static_cast<scalar>(io.MousePos.x - _origin.x),
-                static_cast<scalar>(io.MousePos.y - _origin.y));
+            DVec<2, DScalar> screen(
+                static_cast<DScalar>(io.MousePos.x - _origin.x),
+                static_cast<DScalar>(io.MousePos.y - _origin.y));
 
             _view.hovered = pick_cell(_scene, _view.cam, _vp, screen);
         }
@@ -306,8 +306,8 @@ NS_INTERNAL
     //   helper: the tooltip over the hovered cell _hovered, if any: its level,
     // its index and its value.
     inline void scene_tooltip(
-        const scene& _scene,
-        std::size_t  _hovered
+        const DScene& _scene,
+        std::size_t   _hovered
     )
     {
         if ( (_hovered == no_cell) ||
@@ -316,7 +316,7 @@ NS_INTERNAL
             return;
         }
 
-        const render_cell& hc    = _scene.cells[_hovered];
+        const DRenderCell& hc    = _scene.cells[_hovered];
         std::string        index = "[";
 
         for (std::size_t k = 0; k < hc.source.indices.size(); ++k)
@@ -360,9 +360,9 @@ NS_END  // internal
 // selection).  _view carries the hovered and selected cell indices.
 inline
 void draw_scene(
-    const scene&  _scene,
-    viewer&       _view,
-    const config& _config
+    const DScene&  _scene,
+    viewer&        _view,
+    const DConfig& _config
 )
 {
     const ImVec2 origin = ImGui::GetCursorScreenPos();
@@ -377,8 +377,8 @@ void draw_scene(
     const bool hovered = ImGui::IsItemHovered();
     const bool active  = ImGui::IsItemActive();
 
-    viewport<scalar> vp(static_cast<scalar>(size.x),
-                        static_cast<scalar>(size.y));
+    DViewport<DScalar> vp(static_cast<DScalar>(size.x),
+                          static_cast<DScalar>(size.y));
     _view.cam.set_viewport(vp);
 
     // the first draw aims the camera at the whole scene
@@ -398,7 +398,7 @@ void draw_scene(
     dl->PushClipRect(origin, canvas_end, true);
     dl->AddRectFilled(origin, canvas_end, IM_COL32(20, 22, 28, 255));
 
-    draw_list list =
+    DDrawList list =
         project_scene(_scene, _view.cam, vp, _config,
                       _view.hovered, _view.selected);
     render_draw_list(list, dl, origin);
@@ -414,10 +414,10 @@ void draw_scene(
 //   draw_scene in a window of its own, titled _label.
 inline
 void show_scene(
-    const char*   _label,
-    const scene&  _scene,
-    viewer&       _view,
-    const config& _config
+    const char*    _label,
+    const DScene&  _scene,
+    viewer&        _view,
+    const DConfig& _config
 )
 {
     ImGui::Begin(_label);
@@ -432,7 +432,7 @@ void show_scene(
 // if any, and whether that cell was clicked this frame.
 struct field_hit
 {
-    maybe<field_cell> hovered;
+    maybe<DFieldCell> hovered;
     bool              clicked = false;
 };
 
@@ -444,10 +444,10 @@ struct field_hit
 // so a caller can add its own tooltip or act on the click instead.
 inline
 field_hit draw_field(
-    const scene&         _scene,
-    const field_scale&   _scale,
-    const field_style&   _style = field_style(),
-    const field_overlay& _overlay = field_overlay()
+    const DScene&        _scene,
+    const DFieldScale&   _scale,
+    const DFieldStyle&   _style = DFieldStyle(),
+    const DFieldOverlay& _overlay = DFieldOverlay()
 )
 {
     const ImVec2 origin = ImGui::GetCursorScreenPos();
@@ -458,10 +458,10 @@ field_hit draw_field(
     const bool hovered = ImGui::IsItemHovered();
     const bool clicked = ImGui::IsItemClicked();
 
-    const field_layout layout =
+    const DFieldLayout layout =
         layout_field(_scene,
-                     vec<2, scalar>(static_cast<scalar>(size.x),
-                                    static_cast<scalar>(size.y)),
+                     DVec<2, DScalar>(static_cast<DScalar>(size.x),
+                                      static_cast<DScalar>(size.y)),
                      _scale,
                      _style,
                      imgui_text_metrics(),
@@ -479,21 +479,21 @@ field_hit draw_field(
     if ( (hovered) &&
          (_scene.field.has_value()) )
     {
-        const scalar_field& field = _scene.field.value();
+        const DScalarField& field = _scene.field.value();
         const ImVec2        mouse = ImGui::GetIO().MousePos;
 
         hit.hovered = pick_field(
             field,
             layout.grid_size,
-            vec<2, scalar>(static_cast<scalar>(mouse.x - origin.x) -
+            DVec<2, DScalar>(static_cast<DScalar>(mouse.x - origin.x) -
                                layout.grid_min[0],
-                           static_cast<scalar>(mouse.y - origin.y) -
+                             static_cast<DScalar>(mouse.y - origin.y) -
                                layout.grid_min[1]));
 
         if (hit.hovered.has_value())
         {
-            const field_cell cell = hit.hovered.value();
-            const draw_rect  r    = field_cell_rect(field, layout.grid_size,
+            const DFieldCell cell = hit.hovered.value();
+            const DDrawRect  r    = field_cell_rect(field, layout.grid_size,
                                                     cell);
             const ImVec2 lo(origin.x + static_cast<float>(layout.grid_min[0] +
                                                           r.min[0]),
@@ -509,9 +509,9 @@ field_hit draw_field(
 
             if (_style.tooltip)
             {
-                const scalar v =
+                const DScalar v =
                     field.values[(cell.row * field.width) + cell.col];
-                const auto tick = [&_scene](std::size_t    _axis,
+                const auto tick = [&_scene](std::size_t      _axis,
                                             re_std::uint32_t _i)
                 {
                     return ( (_axis < _scene.axes.size()) &&
@@ -549,8 +549,8 @@ field_hit draw_field(
 // value range and the default style.
 inline
 void show_field(
-    const char*  _label,
-    const scene& _scene
+    const char*   _label,
+    const DScene& _scene
 )
 {
     ImGui::Begin(_label);

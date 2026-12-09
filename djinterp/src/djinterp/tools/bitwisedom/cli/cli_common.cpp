@@ -41,10 +41,10 @@
 #include <map>        // std::map
 #include <utility>    // std::move
 // bitwisedom
-#include <djinterp/tools/bitwisedom/bits.hpp>      // parse_wide
-#include <djinterp/tools/bitwisedom/cimport.hpp>   // looks_like_sheet,
+#include <djinterp/tools/bitwisedom/bits.hpp>     // parse_wide
+#include <djinterp/tools/bitwisedom/cimport.hpp>  // looks_like_sheet,
                                                    // import_code
-#include <djinterp/tools/bitwisedom/cli.hpp>       // window_sheet_of,
+#include <djinterp/tools/bitwisedom/cli.hpp>  // window_sheet_of,
                                                    // window_sheet_opens
 #include <djinterp/tools/bitwisedom/codegen.hpp>   // generate, standard_name
 #include <djinterp/tools/bitwisedom/examples.hpp>  // example_names
@@ -77,29 +77,45 @@ const char* const EXAMPLE_WHAT   = "the built-in example";
 //   constant: --format's words.
 const std::vector<std::string> FORMATS = { "text", "json" };
 
-// errors_by_row
-//   how many errors each row has, by its id; the sheet's own under 0.
-std::map<int, int> errors_by_row(
-    const resolution& _resolution
+/**
+ * @brief Counts the errors each row has.
+ *
+ * @param[in] _resolution  the sheet's resolution.
+ * @return the counts, by id; the sheet's own under 0.
+ *
+ * how many errors each row has, by its id; the sheet's own under 0.
+ */
+std::map<int, int>
+errors_by_row(
+    const DResolution& _resolution
 )
 {
     std::map<int, int> out;
 
-    for (const issue& each : _resolution.issues)
+    // each issue, counted against its row when an error
+    for (const DIssue& each : _resolution.issues)
     {
-        out[each.row] += (each.level == severity::error) ? 1 : 0;
+        out[each.row] += (each.level == DSeverity::error) ? 1 : 0;
     }
 
     return out;
 }
 
-// write_to
-//   text to a sink, when it has a writer and there is text.
-void write_to(
+/**
+ * @brief Writes text to a sink, when it has a writer and there is text.
+ *
+ * @param[in] _sink  the sink.
+ * @param[in] _text  the text.
+ *
+ * text to a sink, when it has a writer and there is text.
+ */
+void
+write_to(
     const ::dj_pack_sink& _sink,
     const std::string&    _text
 )
 {
+    // a sink to write to, and something to write
     if ( (_sink.write != nullptr) &&
          (!_text.empty()) )
     {
@@ -111,10 +127,19 @@ void write_to(
     return;
 }
 
-// distance
-//   the edits - a letter put in, taken out or changed - from one word to
-// another, as the parser's suggestions count them.
-std::size_t distance(
+/**
+ * @brief Counts the edits - a letter put in, taken out or changed - from one
+ *        word to another, as the parser's suggestions count them.
+ *
+ * @param[in] _from  one word.
+ * @param[in] _to    the other.
+ * @return how many.
+ *
+ * the edits - a letter put in, taken out or changed - from one word to another,
+ * as the parser's suggestions count them.
+ */
+std::size_t
+distance(
     const std::string& _from,
     const std::string& _to
 )
@@ -122,15 +147,18 @@ std::size_t distance(
     std::vector<std::size_t> above(_to.size() + 1u);
     std::vector<std::size_t> here(_to.size() + 1u);
 
+    // the first row: the distance from nothing
     for (std::size_t j = 0; j <= _to.size(); ++j)
     {
         above[j] = j;
     }
 
+    // each character of the first word
     for (std::size_t i = 1; i <= _from.size(); ++i)
     {
         here[0] = i;
 
+        // each of the second
         for (std::size_t j = 1; j <= _to.size(); ++j)
         {
             const std::size_t change = above[j - 1u] +
@@ -148,13 +176,21 @@ std::size_t distance(
     return above[_to.size()];
 }
 
-/*
-place_of
-  A line of the model's that begins with where it is - "line 3: ...",
-"line 3, column 7: ..." - split into the place and the rest; a line that
-does not keeps its whole text, at no place.
-*/
-std::string place_of(
+/**
+ * @brief Splits a line of the model's that begins with where it is into the
+ *        place and the rest.
+ *
+ * @param[in]  _line    the line.
+ * @param[out] _row     receives its line; 0 for none.
+ * @param[out] _column  receives its column; 0 for none.
+ * @return the rest; a line that does not begin so, whole.
+ *
+ * A line of the model's that begins with where it is - "line 3: ...", "line 3,
+ * column 7: ..." - split into the place and the rest; a line that does not
+ * keeps its whole text, at no place.
+ */
+std::string
+place_of(
     const std::string& _line,
     long&              _row,
     long&              _column
@@ -166,7 +202,9 @@ std::string place_of(
     const std::string head = "line ";
 
     // no place
-    if (_line.compare(0, head.size(), head) != 0)
+    if (_line.compare(0,
+                      head.size(),
+                      head) != 0)
     {
         return _line;
     }
@@ -174,6 +212,7 @@ std::string place_of(
     std::size_t at  = head.size();
     long        row = 0;
 
+    // the row's digits
     while ( (at < _line.size()) &&
             (std::isdigit(static_cast<unsigned char>(_line[at]))) )
     {
@@ -183,10 +222,13 @@ std::string place_of(
     long column = 0;
 
     // a column after the line
-    if (_line.compare(at, 9, ", column ") == 0)
+    if (_line.compare(at,
+                      9,
+                      ", column ") == 0)
     {
         at += 9u;
 
+        // the column's digits
         while ( (at < _line.size()) &&
                 (std::isdigit(static_cast<unsigned char>(_line[at]))) )
         {
@@ -196,7 +238,9 @@ std::string place_of(
 
     // the colon that ends the place
     if ( (row <= 0) ||
-         (_line.compare(at, 2, ": ") != 0) )
+         (_line.compare(at,
+                        2,
+                        ": ") != 0) )
     {
         return _line;
     }
@@ -207,28 +251,46 @@ std::string place_of(
     return _line.substr(at + 2u);
 }
 
-// digit_of
-//   a digit's value in a base, -1 when it is none of that base's.
-int digit_of(
+/**
+ * @brief Says a digit's value in a base.
+ *
+ * @param[in] _digit  the digit.
+ * @param[in] _base   the base.
+ * @return the value; -1 when it is none of that base's.
+ *
+ * a digit's value in a base, -1 when it is none of that base's.
+ */
+int
+digit_of(
     char _digit,
     int  _base
 )
 {
     const int lower = std::tolower(static_cast<unsigned char>(_digit));
-    const int value = ( (lower >= '0') && (lower <= '9') ) ? (lower - '0')
-                    : ( (lower >= 'a') && (lower <= 'z') ) ? (lower - 'a' +
+    const int value = ( (lower >= '0') &&
+                        (lower <= '9') ) ? (lower - '0')
+                    : ( (lower >= 'a') &&
+                        (lower <= 'z') ) ? (lower - 'a' +
                                                               10)
                                                            : 99;
 
     return (value < _base) ? value : -1;
 }
 
-/*
-base_of
-  Where an integer's digits start, past its sign and its base's prefix, and
-the base, with the prefix the model's reader takes for it.
-*/
-std::size_t base_of(
+/**
+ * @brief Finds where an integer's digits start, past its sign and its base's
+ *        prefix.
+ *
+ * @param[in]  _text    the integer, as written.
+ * @param[out] _base    receives its base.
+ * @param[out] _prefix  receives the prefix the model's reader takes for it.
+ * @return where they start.
+ *
+ * Where an integer's digits start, past its sign and its base's prefix, and the
+ * base, with the prefix the model's reader takes for it.
+ */
+std::size_t
+base_of(
     const std::string& _text,
     int&               _base,
     std::string&       _prefix
@@ -252,18 +314,26 @@ std::size_t base_of(
                                                                          : 10;
         _prefix = (_base == 16) ? "0x" : (_base == 8) ? "0o"
                 : (_base == 2)  ? "0b" : "";
-        at     += (_base != 10) ? 2u : 0u;
+        at      += (_base != 10) ? 2u : 0u;
     }
 
     return at;
 }
 
-/*
-digits_of
-  An integer's digits from `_at`, each of the base, a `_` only between two;
-false, with why, at the first that is not.
-*/
-bool digits_of(
+/**
+ * @brief An integer's digits, from a place in its text, each of the base.
+ *
+ * @param[in]  _text    the text.
+ * @param[in]  _at      where the digits begin.
+ * @param[in]  _base    the base: 2, 8, 10 or 16.
+ * @param[out] _digits  the digits, without their `_`s.
+ * @param[out] _error   why, at the first character that is not a digit or a `_`
+ *                      between two.
+ * @return `true` if every character from `_at` is a digit of the base, a `_`
+ *         only between two.
+ */
+bool
+digits_of(
     const std::string& _text,
     std::size_t        _at,
     int                _base,
@@ -271,16 +341,20 @@ bool digits_of(
     std::string&       _error
 )
 {
+    // each character from `_at`
     for (std::size_t at = _at; at < _text.size(); ++at)
     {
-        const char each = _text[at];
-        const bool apart = ( (each == '_')                         &&
-                             (!_digits.empty())                    &&
-                             (at + 1u < _text.size())              &&
-                             (digit_of(_text[at + 1u], _base) >= 0) );
+        const char each  = _text[at];
+        const bool apart = ( (each == '_')            &&
+                             (!_digits.empty())       &&
+                             (at + 1u < _text.size()) &&
+                             (digit_of(_text[at + 1u],
+                                       _base) >= 0) );
 
+        // a digit of the base
         if ( (each != '_') &&
-             (digit_of(each, _base) >= 0) )
+             (digit_of(each,
+                       _base) >= 0) )
         {
             _digits += each;
 
@@ -291,12 +365,14 @@ bool digits_of(
                : (each == '_')
                  ? "'" + _text + "' has a '_' that is not between two digits"
                  : "'" + _text + "' is not a number: '" +
-                   std::string(1u, each) + "' is not a " +
+                   std::string(1u,
+                               each) + "' is not a " +
                    ( (_base == 16) ? "hexadecimal"
                    : (_base == 8)  ? "octal"
                    : (_base == 2)  ? "binary"
                                    : "decimal" ) + " digit";
 
+        // a `_` not between two digits
         if (!apart)
         {
             return false;
@@ -306,18 +382,28 @@ bool digits_of(
     return true;
 }
 
-/*
-which_rows
-  The rows a name is several rows' own name of, by their macro names, the
-first three, as a usage error lists them.
-*/
-std::string which_rows(
-    const std::vector<const resolved_row*>& _named
+/**
+ * @brief Lists the rows a name is several rows' own name of, by their macro
+ *        names, the first three, as a usage error lists them.
+ *
+ * @param[in] _named  the rows.
+ * @return the text.
+ *
+ * The rows a name is several rows' own name of, by their macro names, the first
+ * three, as a usage error lists them.
+ */
+std::string
+which_rows(
+    const std::vector<const DResolvedRow*>& _named
 )
 {
     std::string which;
 
-    for (std::size_t i = 0; ( (i < _named.size()) && (i < 3u) ); ++i)
+    // the first three rows' names
+    for (std::size_t i = 0;
+         ( (i < _named.size()) &&
+           (i < 3u) );
+         ++i)
     {
         which += (i == 0u) ? "" : ", ";
         which += shown_name(*_named[i]);
@@ -326,15 +412,23 @@ std::string which_rows(
     return which + ((_named.size() > 3u) ? " and more" : "");
 }
 
-/*
-example_place
-  An example's place in the list, by name, checked against it, since
-make_example gives the first for a name it does not know: one it does not
-know said, with the nearest, and where the examples are listed - by
-bitwisedom-gen's own option, for its users - and -1.
-*/
-int example_place(
-    kit::program&      _program,
+/**
+ * @brief Finds an example's place in the list, by name, checked against it,
+ *        since make_example gives the first for a name it does not know.
+ *
+ * @param[in,out] _program  the program, which says a failure.
+ * @param[in]     _name     the example's name.
+ * @return the place; -1, said with the nearest and where the examples are
+ *         listed, for a name it does not know.
+ *
+ * An example's place in the list, by name, checked against it, since
+ * make_example gives the first for a name it does not know: one it does not
+ * know said, with the nearest, and where the examples are listed - by
+ * bitwisedom-gen's own option, for its users - and -1.
+ */
+int
+example_place(
+    kit::DProgram&     _program,
     const std::string& _name
 )
 {
@@ -343,23 +437,26 @@ int example_place(
     const int                      place   = choice_of(_name,
                                                        names);
 
+    // the example is known
     if (place >= 0)
     {
         return place;
     }
 
-    const std::string near = nearest(_name, names);
+    const std::string near = nearest(_name,
+                                     names);
 
-    _program.report(kit::severity::error,
+    _program.report(kit::DSeverity::error,
                     "'" + _name + "' is not a built-in example");
 
+    // one is near enough: said
     if (!near.empty())
     {
-        _program.report(kit::severity::note,
+        _program.report(kit::DSeverity::note,
                         "did you mean 'example:" + near + "'?");
     }
 
-    _program.report(kit::severity::note,
+    _program.report(kit::DSeverity::note,
                     (program == BITWISEDOM_PROGRAM)
                         ? "'bitwisedom examples' lists them"
                         : "'" + program + " --list-examples' lists them");
@@ -367,17 +464,24 @@ int example_place(
     return -1;
 }
 
-/*
-read_example
-  An example by name, once example_place knows it.
-*/
-bool read_example(
-    kit::program&      _program,
+/**
+ * @brief Reads an example by its name, once example_place knows it.
+ *
+ * @param[in,out] _program  the program, which says the error.
+ * @param[in]     _name     the example's name.
+ * @param[out]    _source   the example's sheet, marked an example.
+ * @return `true` if the example was known; `false`, the error said, if not.
+ */
+bool
+read_example(
+    kit::DProgram&     _program,
     const std::string& _name,
-    source&            _source
+    DSource&           _source
 )
 {
-    if (example_place(_program, _name) < 0)
+    // no example of the name
+    if (example_place(_program,
+                      _name) < 0)
     {
         return false;
     }
@@ -390,20 +494,20 @@ bool read_example(
 
 }  // anonymous namespace
 
-
 /*
 read_source
   An example by name, read as the kit reads a named operand - a file of
 its name said; otherwise the file, read whole, then any of the three
 shapes, its notes and its error placed in it.
 */
-bool read_source(
-    kit::program&      _program,
+bool
+read_source(
+    kit::DProgram&     _program,
     const std::string& _operand,
-    source&            _source
+    DSource&           _source
 )
 {
-    _source         = source();
+    _source         = DSource();
     _source.operand = _operand;
 
     std::string name;
@@ -440,10 +544,10 @@ bool read_source(
         return false;
     }
 
-    json_read read = read_json_sheet(text);
+    DJsonRead read = read_json_sheet(text);
 
     report_lines(_program,
-                 static_cast<int>(kit::severity::note),
+                 static_cast<int>(kit::DSeverity::note),
                  _operand,
                  read.notes);
 
@@ -451,9 +555,10 @@ bool read_source(
     if (!read.ok)
     {
         report_lines(_program,
-                     static_cast<int>(kit::severity::error),
+                     static_cast<int>(kit::DSeverity::error),
                      _operand,
-                     std::vector<std::string>(1u, read.error));
+                     std::vector<std::string>(1u,
+                                              read.error));
 
         return false;
     }
@@ -469,10 +574,11 @@ add_destination
   The kit's two options, then `-f`, bound to the destination; a failure is
 the program's to say when it runs.
 */
-void add_destination(
-    kit::program& _program,
-    kit::command  _command,
-    destination&  _destination
+void
+add_destination(
+    kit::DProgram& _program,
+    kit::command   _command,
+    DDestination&  _destination
 )
 {
     (void)_destination.edit.add_options(_program,
@@ -490,11 +596,12 @@ add_sheet
   The operand, as every changing command takes it: the kit's, its help
 naming the sheet.
 */
-void add_sheet(
-    kit::program& _program,
-    kit::command  _command,
-    destination&  _destination,
-    std::string&  _sheet
+void
+add_sheet(
+    kit::DProgram& _program,
+    kit::command   _command,
+    DDestination&  _destination,
+    std::string&   _sheet
 )
 {
     (void)_destination.edit.add_operand(_program,
@@ -511,20 +618,22 @@ sheet_text
   The model's writer for the shape; an export with its header, as the
 generator writes it on the date given.
 */
-std::string sheet_text(
-    const sheet&       _sheet,
-    json_shape         _shape,
+std::string
+sheet_text(
+    const DSheet&      _sheet,
+    DJsonShape         _shape,
     const std::string& _date
 )
 {
+    // each shape's writer
     switch (_shape)
     {
-        case json_shape::bitfield:
+        case DJsonShape::bitfield:
             return write_bitfield(_sheet);
 
-        case json_shape::everything:
+        case DJsonShape::everything:
         {
-            const resolution resolved = resolve(_sheet);
+            const DResolution resolved = resolve(_sheet);
 
             return write_export(_sheet,
                                 resolved,
@@ -533,7 +642,7 @@ std::string sheet_text(
                                          _date));
         }
 
-        case json_shape::sheet:
+        case DJsonShape::sheet:
             break;
     }
 
@@ -544,14 +653,16 @@ std::string sheet_text(
 new_errors
   Each row's errors after, less those it had before, where it has more.
 */
-int new_errors(
-    const resolution& _before,
-    const resolution& _after
+int
+new_errors(
+    const DResolution& _before,
+    const DResolution& _after
 )
 {
     const std::map<int, int> had   = errors_by_row(_before);
     int                      added = 0;
 
+    // each row's errors, beyond what it had
     for (const auto& each : errors_by_row(_after))
     {
         const auto old = had.find(each.first);
@@ -571,17 +682,18 @@ otherwise, which an example has no such place for - written whole by the
 kit; refused when it gives the sheet errors and was not forced; the change
 said once it is done, or, in a dry run, instead.
 */
-int store(
-    kit::program&      _program,
-    kit::command       _command,
-    const source&      _source,
-    const destination& _destination,
-    const std::string& _change,
-    const resolution&  _before
+int
+store(
+    kit::DProgram&      _program,
+    kit::command        _command,
+    const DSource&      _source,
+    const DDestination& _destination,
+    const std::string&  _change,
+    const DResolution&  _before
 )
 {
     // a built-in example, with nowhere to go back to
-    if ( (_destination.edit.target(_program) == kit::edit_place::back) &&
+    if ( (_destination.edit.target(_program) == kit::DEditPlace::back) &&
          (_source.example) )
     {
         return _program.usage_error(_command,
@@ -589,9 +701,9 @@ int store(
                                     "-o FILE to write it, changed");
     }
 
-    const resolution after = resolve(_source.doc);
-    const int        worse = new_errors(_before,
-                                        after);
+    const DResolution after = resolve(_source.doc);
+    const int         worse = new_errors(_before,
+                                         after);
 
     // what the change brought
     report_new_issues(_program,
@@ -603,9 +715,10 @@ int store(
     if ( (worse > 0) &&
          (!_destination.force) )
     {
-        _program.report(kit::severity::error,
+        _program.report(kit::DSeverity::error,
                         "nothing was written: it would give the sheet " +
-                        plural(worse, "new error") +
+                        plural(worse,
+                               "new error") +
                         "; --force writes it anyway");
 
         return D_CLI_EXIT_TROUBLE;
@@ -614,7 +727,7 @@ int store(
     // nothing written
     if (_destination.edit.dry_run())
     {
-        _program.report(kit::severity::note,
+        _program.report(kit::DSeverity::note,
                         _change + " (a dry run: nothing was written)");
 
         return D_CLI_EXIT_OK;
@@ -643,10 +756,11 @@ row_named
 name, which must be one row's - a command line refuses to guess, where a
 row's expression would take the nearest sibling's.
 */
-int row_named(
-    kit::program&      _program,
+int
+row_named(
+    kit::DProgram&     _program,
     kit::command       _command,
-    const resolution&  _resolution,
+    const DResolution& _resolution,
     const std::string& _name,
     const std::string& _option
 )
@@ -659,11 +773,13 @@ int row_named(
         return exact->second;
     }
 
-    std::vector<const resolved_row*> named;
+    std::vector<const DResolvedRow*> named;
     std::vector<std::string>         known;
 
-    for (const resolved_row& each : _resolution.rows)
+    // each row of the name
+    for (const DResolvedRow& each : _resolution.rows)
     {
+        // named so
         if (each.local == _name)
         {
             named.push_back(&each);
@@ -671,7 +787,8 @@ int row_named(
 
         known.push_back(each.local);
 
-        if (each.kind == row_kind::symbol)
+        // a symbol: its name is one that is known
+        if (each.kind == DRowKind::symbol)
         {
             known.push_back(each.full);
         }
@@ -685,6 +802,7 @@ int row_named(
 
     const std::string place = (!_option.empty()) ? (_option + ": ") : "";
 
+    // more than one row of the name
     if (named.size() > 1u)
     {
         (void)_program.usage_error(_command,
@@ -696,7 +814,8 @@ int row_named(
         return 0;
     }
 
-    const std::string near = nearest(_name, known);
+    const std::string near = nearest(_name,
+                                     known);
 
     (void)_program.usage_error(_command,
                                place + "no row is named '" + _name + "'" +
@@ -711,11 +830,12 @@ int row_named(
 shown_name
   A symbol by the name the header defines, a group by its own.
 */
-std::string shown_name(
-    const resolved_row& _row
+std::string
+shown_name(
+    const DResolvedRow& _row
 )
 {
-    return (_row.kind == row_kind::symbol) ? _row.full
+    return (_row.kind == DRowKind::symbol) ? _row.full
                                            : _row.local;
 }
 
@@ -726,23 +846,30 @@ digits, its separators - then given to the model's reader in a form it
 reads the same way: hexadecimal, octal and binary with their prefixes, and
 decimal with its leading zeros gone, which C would read as octal.
 */
-bool read_value(
+bool
+read_value(
     const std::string& _text,
-    wide&              _value,
+    DWide&             _value,
     bool&              _negative,
     std::string&       _error
 )
 {
-    int               base   = 10;
+    int               base = 10;
     std::string       prefix;
     std::string       digits;
-    const std::size_t at     = base_of(_text, base, prefix);
+    const std::size_t at   = base_of(_text,
+                                     base,
+                                     prefix);
 
     _negative = ( (!_text.empty()) &&
                   (_text[0] == '-') );
 
     // the base read first: an argument's order is the compiler's to choose
-    if (!digits_of(_text, at, base, digits, _error))
+    if (!digits_of(_text,
+                   at,
+                   base,
+                   digits,
+                   _error))
     {
         return false;
     }
@@ -764,9 +891,10 @@ bool read_value(
                                               : digits.substr(first);
     }
 
-    const parsed_wide read = parse_wide((_negative ? "-" : "") + prefix +
+    const DParsedWide read = parse_wide((_negative ? "-" : "") + prefix +
                                         digits);
 
+    // not an integer
     if (!read.ok)
     {
         _error = "'" + _text + "': " + read.error;
@@ -783,12 +911,13 @@ bool read_value(
 read_number
   read_value, then held to what 64 bits hold as a signed number.
 */
-bool read_number(
+bool
+read_number(
     const std::string& _text,
-    i64&               _value
+    DI64&              _value
 )
 {
-    wide        value;
+    DWide       value;
     bool        negative = false;
     std::string error;
 
@@ -809,23 +938,25 @@ bool read_number(
         return false;
     }
 
-    _value = static_cast<i64>(value.low());
+    _value = static_cast<DI64>(value.low());
 
     return true;
 }
 
 /*
-choice_of / word_list / nearest
-  A search; a join; and the parser's own rule for a suggestion: no more
-edits than a third of the word, and at least one.
+choice_of
+  A walk along the words, for the first that is the word given whole.
 */
-int choice_of(
+int
+choice_of(
     const std::string&              _word,
     const std::vector<std::string>& _words
 )
 {
+    // each word
     for (std::size_t i = 0; i < _words.size(); ++i)
     {
+        // the word given
         if (_words[i] == _word)
         {
             return static_cast<int>(i);
@@ -835,12 +966,18 @@ int choice_of(
     return -1;
 }
 
-std::string word_list(
+/*
+word_list
+  Each word after the first after ", ", the last after " or ".
+*/
+std::string
+word_list(
     const std::vector<std::string>& _words
 )
 {
     std::string out;
 
+    // each word, joined
     for (std::size_t i = 0; i < _words.size(); ++i)
     {
         out += (i == 0u)                    ? ""
@@ -852,22 +989,32 @@ std::string word_list(
     return out;
 }
 
-std::string nearest(
+/*
+nearest
+  The word at the least edit distance, if that is no more than a third of the
+word's length (at least 1); failing that, the one word the mistyped one begins,
+as an abbreviation would; failing that, none.
+*/
+std::string
+nearest(
     const std::string&              _word,
     const std::vector<std::string>& _words
 )
 {
-    const std::size_t most     = std::max<std::size_t>(1u,
-                                                       _word.size() / 3u);
-    std::size_t       best     = most + 1u;
+    const std::size_t most   = std::max<std::size_t>(1u,
+                                                     _word.size() / 3u);
+    std::size_t       best   = most + 1u;
     std::string       found;
     std::string       begun;
-    std::size_t       begins   = 0u;
+    std::size_t       begins = 0u;
 
+    // each word, by its distance
     for (const std::string& each : _words)
     {
-        const std::size_t edits = distance(_word, each);
+        const std::size_t edits = distance(_word,
+                                           each);
 
+        // nearer than the best so far
         if (edits < best)
         {
             best  = edits;
@@ -876,9 +1023,11 @@ std::string nearest(
 
         // a word the mistyped one begins, as an abbreviation would
         if ( (!_word.empty()) &&
-             (each.compare(0, _word.size(), _word) == 0) )
+             (each.compare(0,
+                           _word.size(),
+                           _word) == 0) )
         {
-            begun   = each;
+            begun  = each;
             begins += 1u;
         }
     }
@@ -892,8 +1041,9 @@ std::string nearest(
 bad_word
   The words the option takes, and the nearest, in one usage error.
 */
-int bad_word(
-    kit::program&                   _program,
+int
+bad_word(
+    kit::DProgram&                  _program,
     kit::command                    _command,
     const std::string&              _option,
     const std::string&              _word,
@@ -915,15 +1065,18 @@ int bad_word(
 level_words
   Each standard's name in lower case, `+` as `p`: C++17 is cpp17.
 */
-std::vector<std::string> level_words()
+std::vector<std::string>
+level_words()
 {
     std::vector<std::string> out;
 
+    // each language level
     for (int i = 0; i < STANDARD_COUNT; ++i)
     {
         std::string word;
 
-        for (const char* at = standard_name(static_cast<standard>(i));
+        // its name, `+` spelled `p`
+        for (const char* at = standard_name(static_cast<DStandard>(i));
              *at != '\0';
              ++at)
         {
@@ -943,7 +1096,8 @@ std::vector<std::string> level_words()
 given
   The parser's count of the option, by whichever name finds it.
 */
-bool given(
+bool
+given(
     kit::command       _command,
     const std::string& _option
 )
@@ -956,35 +1110,45 @@ table
   Each column as wide as its widest cell; the last cell of a line is left as
 it is, and a line's trailing blanks go.
 */
-std::string table(
+std::string
+table(
     const std::vector<std::vector<std::string>>& _rows
 )
 {
     std::vector<std::size_t> widths;
 
+    // each row, for the columns' widths
     for (const std::vector<std::string>& each : _rows)
     {
-        widths.resize(std::max(widths.size(), each.size()), 0u);
+        widths.resize(std::max(widths.size(),
+                               each.size()),
+                      0u);
 
+        // each column's widest cell
         for (std::size_t i = 0; i < each.size(); ++i)
         {
-            widths[i] = std::max(widths[i], each[i].size());
+            widths[i] = std::max(widths[i],
+                                 each[i].size());
         }
     }
 
     std::string out;
 
+    // each row, as a line
     for (const std::vector<std::string>& each : _rows)
     {
         std::string line;
 
+        // each cell
         for (std::size_t i = 0; i < each.size(); ++i)
         {
             line += each[i];
 
+            // a cell before another: padded to its column's width
             if (i + 1u < each.size())
             {
-                line += std::string(widths[i] - each[i].size() + 2u, ' ');
+                line += std::string(widths[i] - each[i].size() + 2u,
+                                    ' ');
             }
         }
 
@@ -1000,7 +1164,8 @@ std::string table(
 plural
   The noun with an s for every count but one.
 */
-std::string plural(
+std::string
+plural(
     long        _count,
     const char* _noun
 )
@@ -1014,8 +1179,9 @@ emit
   The program's output sink, which is standard output unless a test gave
 the program another.
 */
-void emit(
-    kit::program&      _program,
+void
+emit(
+    kit::DProgram&     _program,
     const std::string& _text
 )
 {
@@ -1029,8 +1195,9 @@ void emit(
 say
   The program's error sink, as emit writes its output's.
 */
-void say(
-    kit::program&      _program,
+void
+say(
+    kit::DProgram&     _program,
     const std::string& _text
 )
 {
@@ -1041,10 +1208,11 @@ void say(
 }
 
 /*
-add_format / json_wanted
-  One option, --format; and its word looked up, a usage error for any other.
+add_format
+  One option, --format, of type FORMAT, text when not given.
 */
-void add_format(
+void
+add_format(
     kit::command _command,
     std::string& _format
 )
@@ -1058,8 +1226,14 @@ void add_format(
     return;
 }
 
-bool json_wanted(
-    kit::program&      _program,
+/*
+json_wanted
+  The word looked up among FORMATS, text and json; a word that is neither is
+said as bad_word says one.
+*/
+bool
+json_wanted(
+    kit::DProgram&     _program,
     kit::command       _command,
     const std::string& _format,
     bool&              _ok
@@ -1070,6 +1244,7 @@ bool json_wanted(
 
     _ok = (index >= 0);
 
+    // a word it does not take
     if (!_ok)
     {
         (void)bad_word(_program,
@@ -1087,33 +1262,35 @@ report_issues
   Each issue at the sheet, named for its row - a symbol by its macro name,
 a group by its own - with the kit's severity for the model's.
 */
-int report_issues(
-    kit::program&      _program,
+int
+report_issues(
+    kit::DProgram&     _program,
     const std::string& _operand,
-    const resolution&  _resolution
+    const DResolution& _resolution
 )
 {
     int errors = 0;
 
-    for (const issue& each : _resolution.issues)
+    // each issue, said at the sheet, named for its row
+    for (const DIssue& each : _resolution.issues)
     {
-        const resolved_row* where = _resolution.find(each.row);
-        const std::string   named = (where == nullptr)
-                                    ? std::string()
-                                    : ( (where->kind == row_kind::symbol)
-                                        ? where->full
-                                        : where->local ) + ": ";
-        const kit::severity::value level =
-            (each.level == severity::error)   ? kit::severity::error
-          : (each.level == severity::warning) ? kit::severity::warning
-                                              : kit::severity::note;
+        const DResolvedRow* where = _resolution.find(each.row);
+        const std::string named = (where == nullptr)
+                                  ? std::string()
+                                  : ( (where->kind == DRowKind::symbol)
+                                      ? where->full
+                                      : where->local ) + ": ";
+        const kit::DSeverity::value level =
+            (each.level == DSeverity::error)   ? kit::DSeverity::error
+          : (each.level == DSeverity::warning) ? kit::DSeverity::warning
+                                              : kit::DSeverity::note;
 
         _program.report_at(level,
                            _operand,
                            0L,
                            0L,
                            named + each.message);
-        errors += (each.level == severity::error) ? 1 : 0;
+        errors += (each.level == DSeverity::error) ? 1 : 0;
     }
 
     return errors;
@@ -1125,29 +1302,33 @@ report_new_issues
 words are; ids survive every edit but a row's removal, so a moved or
 renamed row's old issues are not new.
 */
-void report_new_issues(
-    kit::program&      _program,
+void
+report_new_issues(
+    kit::DProgram&     _program,
     const std::string& _operand,
-    const resolution&  _before,
-    const resolution&  _after
+    const DResolution& _before,
+    const DResolution& _after
 )
 {
-    resolution fresh = _after;
+    DResolution fresh = _after;
 
     fresh.issues.clear();
 
-    for (const issue& each : _after.issues)
+    // each issue after the change
+    for (const DIssue& each : _after.issues)
     {
         bool seen = false;
 
-        for (const issue& old : _before.issues)
+        // had before it?
+        for (const DIssue& old : _before.issues)
         {
-            seen = (seen) ||
-                   ( (old.row == each.row)         &&
-                     (old.level == each.level)     &&
-                     (old.message == each.message) );
+            seen = ( (seen) ||
+                     ( (old.row == each.row)     &&
+                       (old.level == each.level) &&
+                       (old.message == each.message) ) );
         }
 
+        // a new one
         if (!seen)
         {
             fresh.issues.push_back(each);
@@ -1165,13 +1346,15 @@ void report_new_issues(
 report_lines
   Each line at its place in the file, where it gives one.
 */
-void report_lines(
-    kit::program&                   _program,
+void
+report_lines(
+    kit::DProgram&                  _program,
     int                             _severity,
     const std::string&              _file,
     const std::vector<std::string>& _lines
 )
 {
+    // each line, placed where it says it is
     for (const std::string& each : _lines)
     {
         long              row    = 0;
@@ -1180,7 +1363,7 @@ void report_lines(
                                             row,
                                             column);
 
-        _program.report_at(static_cast<kit::severity::value>(_severity),
+        _program.report_at(static_cast<kit::DSeverity::value>(_severity),
                            _file,
                            row,
                            column,
@@ -1196,12 +1379,15 @@ today
 localtime is not safe to stand in for; a build that must write the same
 bytes every day gives the date itself.
 */
-std::string today()
+std::string
+today()
 {
     const std::time_t now   = std::time(nullptr);
     std::tm           held  = std::tm();
-    const std::tm*    local = d_localtime(&now, &held);
-    char              text[48];
+    const std::tm*    local = d_localtime(&now,
+                                          &held);
+    // filled before it is read
+    char text[48];
 
     // no local time to be had
     if (local == nullptr)
@@ -1221,7 +1407,6 @@ std::string today()
 
 }  // namespace cmd
 
-
 /*
 window_sheet_of
   read_source's rules for what an operand is, kept here beside them: an
@@ -1229,16 +1414,17 @@ example by its place, checked as read_source checks one; a file read once,
 to know that the window can read it, and said as read_source says one it
 cannot; and `-` refused, since a window has no standard input to read.
 */
-bool window_sheet_of(
-    cmd::kit::program& _program,
-    const std::string& _operand,
-    window_sheet&      _sheet
+bool
+window_sheet_of(
+    cmd::kit::DProgram& _program,
+    const std::string&  _operand,
+    DWindowSheet&       _sheet
 )
 {
     std::string name;
     std::string text;
 
-    _sheet = window_sheet();
+    _sheet = DWindowSheet();
 
     // standard input, which the window cannot read
     if (cmd::kit::is_standard(_operand))
@@ -1293,22 +1479,23 @@ anything else as a file to open - and what the window will not open said:
 read as File > Open reads it, a sheet's JSON by read_json_sheet, anything
 else imported as code.
 */
-bool window_sheet_opens(
-    cmd::kit::program& _program,
-    const std::string& _operand,
-    window_sheet&      _sheet
+bool
+window_sheet_opens(
+    cmd::kit::DProgram& _program,
+    const std::string&  _operand,
+    DWindowSheet&       _sheet
 )
 {
     std::string name;
     std::string text;
 
-    _sheet      = window_sheet();
+    _sheet      = DWindowSheet();
     _sheet.path = _operand;
 
     // standard input, which the window cannot read
     if (cmd::kit::is_standard(_operand))
     {
-        _program.report(cmd::kit::severity::error,
+        _program.report(cmd::kit::DSeverity::error,
                         "'-' is standard input; the window opens sheet "
                         "files and examples");
 
@@ -1340,6 +1527,7 @@ bool window_sheet_opens(
     const int failed = cmd::kit::read_file(_operand,
                                            text);
 
+    // the file could not be read
     if (failed != 0)
     {
         (void)_program.file_error("read",
@@ -1352,10 +1540,10 @@ bool window_sheet_opens(
     // JSON, as a sheet, a bitfield or an export; else code to import
     if (looks_like_sheet(text))
     {
-        const json_read read = read_json_sheet(text);
+        const DJsonRead read = read_json_sheet(text);
 
         cmd::report_lines(_program,
-                          static_cast<int>(cmd::kit::severity::error),
+                          static_cast<int>(cmd::kit::DSeverity::error),
                           _operand,
                           read.ok ? std::vector<std::string>()
                                   : std::vector<std::string>(1u,
@@ -1364,11 +1552,11 @@ bool window_sheet_opens(
         return read.ok;
     }
 
-    const imported in = import_code(text,
-                                    import_options());
+    const DImported in = import_code(text,
+                                     DImportOptions());
 
     cmd::report_lines(_program,
-                      static_cast<int>(cmd::kit::severity::error),
+                      static_cast<int>(cmd::kit::DSeverity::error),
                       _operand,
                       in.ok ? std::vector<std::string>()
                             : std::vector<std::string>(
@@ -1377,7 +1565,6 @@ bool window_sheet_opens(
 
     return in.ok;
 }
-
 
 //------------------------------------------------------------------------------
 // the djin
@@ -1426,87 +1613,132 @@ const struct dj_option_env_var DJIN_ROWS[] =
                      "report it and open the rest, or refuse it")
 };
 
-// djin_storage, djin
-//   the djin's frame, the storage it points into, and whether it is made.
-D_OPTION_ENV_DECLARE(djin_storage, 8u, 2u, 64u);
+// DDjinStorage
+//   type: the storage the djin's frame points into, as D_OPTION_ENV_DECLARE
+// makes it.
+D_OPTION_ENV_DECLARE(DDjinStorage, 8u, 2u, 64u);
 
-struct djin_frame
+// DDjinFrame
+//   struct: the djin's frame, its storage, and whether it is made.
+struct DDjinFrame
 {
     struct dj_option_env frame;
-    djin_storage         storage;
+    DDjinStorage         storage;
     bool                 made = false;
 };
 
-djin_frame& djin()
+/**
+ * @brief The one frame of the djin, made on its first use.
+ *
+ * @return the frame.
+ *
+ * The one frame, made on its first use.
+ */
+DDjinFrame&
+djin()
 {
-    static djin_frame frame;
+    static DDjinFrame frame;
 
     return frame;
 }
 
-/*
-setting_of
-  A row of the djin's, as the registry holds it; `_knob` where the djin is
-not registered, or the row not there.
-*/
-int setting_of(
+/**
+ * @brief Reads a row of the djin's, as the registry holds it.
+ *
+ * @param[in] _row   the row's name.
+ * @param[in] _knob  the build's knob.
+ * @return its value; `_knob` where the djin is not registered, or the row not
+ *         there.
+ *
+ * A row of the djin's, as the registry holds it; `_knob` where the djin is not
+ * registered, or the row not there.
+ */
+int
+setting_of(
     const char* _row,
     int         _knob
 )
 {
-    const struct dj_option_env* const frame = d_option_env_registry_find(
-        d_option_env_registry(), DJIN_NAME, std::strlen(DJIN_NAME));
+    const struct dj_option_env* const frame =
+        d_option_env_registry_find(d_option_env_registry(),
+                                   DJIN_NAME,
+                                   std::strlen(DJIN_NAME));
     const struct dj_option_result     found = (frame != nullptr)
-        ? d_option_env_find(frame, _row, std::strlen(_row))
+        ? d_option_env_find(frame,
+                            _row,
+                            std::strlen(_row))
         : d_option_fail(static_cast<int32_t>(D_OPTION_STATUS_KEY_ABSENT));
 
     return found.is_ok
            ? static_cast<int>(d_option_env_int(
-                 frame, D_OPTION_ENV_GLOBAL,
-                 static_cast<uint32_t>(found.payload.value)))
+                                  frame,
+                                  D_OPTION_ENV_GLOBAL,
+                                  static_cast<uint32_t>(found.payload.value)))
            : _knob;
 }
 
 }  // anonymous namespace
 
-bool register_djin()
+/*
+register_djin
+  One a module or an earlier call registered is kept. Otherwise the frame is
+made once, its rows declared from DJIN_ROWS, and added to the registry.
+*/
+bool
+register_djin()
 {
     struct dj_option_env_registry* const registry = d_option_env_registry();
-    djin_frame&                          made     = djin();
+    DDjinFrame&                          made     = djin();
 
     // one a module or an earlier call registered, kept
-    if (d_option_env_registry_find(registry, DJIN_NAME,
+    if (d_option_env_registry_find(registry,
+                                   DJIN_NAME,
                                    std::strlen(DJIN_NAME)) != nullptr)
     {
         return true;
     }
 
+    // the frame not yet made
     if (!made.made)
     {
         made.made =
             ( (D_OPTION_ENV_VIEW(&made.frame, made.storage).is_ok) &&
-              (d_option_env_set_name(&made.frame, DJIN_NAME).is_ok) &&
+              (d_option_env_set_name(&made.frame,
+                                     DJIN_NAME).is_ok)             &&
               (d_option_env_declare_all(
-                   &made.frame, DJIN_ROWS,
+                   &made.frame,
+                   DJIN_ROWS,
                    static_cast<uint32_t>(sizeof(DJIN_ROWS) /
                                          sizeof(DJIN_ROWS[0]))).is_ok) );
     }
 
     return ( (made.made) &&
-             (d_option_env_registry_add(registry, &made.frame).is_ok) );
+             (d_option_env_registry_add(registry,
+                                        &made.frame).is_ok) );
 }
 
-int keys_setting()
+/*
+keys_setting
+  The djin's `keys` row, or the knob D_INTERNAL_BITWISEDOM_KEYS.
+*/
+int
+keys_setting()
 {
-    return setting_of("keys", D_INTERNAL_BITWISEDOM_KEYS);
+    return setting_of("keys",
+                      D_INTERNAL_BITWISEDOM_KEYS);
 }
 
-int sheets_setting()
+/*
+sheets_setting
+  The djin's `sheets` row, or the knob D_INTERNAL_BITWISEDOM_GUI_SHEETS.
+*/
+int
+sheets_setting()
 {
-    return setting_of("sheets", D_INTERNAL_BITWISEDOM_GUI_SHEETS);
+    return setting_of("sheets",
+                      D_INTERNAL_BITWISEDOM_GUI_SHEETS);
 }
 
 }  // namespace bitwisedom
-
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER

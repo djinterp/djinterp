@@ -50,6 +50,7 @@ TABLE OF CONTENTS
 1.  RESULTS
     -------
     1.  generated
+         1.  DGenerated
 2.  OPERATIONS
     ----------
     1.  generate
@@ -69,8 +70,8 @@ TABLE OF CONTENTS
 // djinterp
 #include "djinterp/cpp/djinterp.hpp"  // framework root
 // bitwisedom
-#include "./resolve.hpp"  // resolution
-#include "./sheet.hpp"    // sheet, gen_settings
+#include "./resolve.hpp"  // DResolution
+#include "./sheet.hpp"    // DSheet, DGenSettings
 
 
 namespace bitwisedom
@@ -85,10 +86,10 @@ namespace bitwisedom
 // 1.1    generated
 //------------------------------------------------------------------------------
 // 1.1.1
-// generated
+// DGenerated
 //   struct: a generated header, and what the generator had to say about it.
 // `skipped` counts symbols left out because they are in error.
-struct generated
+struct DGenerated
 {
     std::string              text;
     std::vector<std::string> notes;
@@ -113,9 +114,11 @@ struct generated
  * @return the header's text and the generator's notes. Symbols in error,
  *         and rows not marked for emission, are left out.
  */
-D_NODISCARD generated generate(
-    const sheet&       _sheet,
-    const resolution&  _resolution,
+D_NODISCARD
+DGenerated
+generate(
+    const DSheet&      _sheet,
+    const DResolution& _resolution,
     const std::string& _date
 );
 
@@ -132,26 +135,62 @@ D_NODISCARD generated generate(
  * @param[in] _rows        the rows; a group stands for everything in it.
  * @return the code and the generator's notes.
  */
-D_NODISCARD generated generate_code(
-    const sheet&            _sheet,
-    const resolution&       _resolution,
+D_NODISCARD
+DGenerated
+generate_code(
+    const DSheet&           _sheet,
+    const DResolution&      _resolution,
     const std::vector<int>& _rows
 );
 
 // 2.2    Literals and names
 //------------------------------------------------------------------------------
-// levels - what a language level may spell
-D_NODISCARD const char* standard_name(
-    standard _level
+/**
+ * @brief Names a language level.
+ *
+ * @param[in] _level  the level.
+ * @return the name.
+ */
+D_NODISCARD
+const char*
+standard_name(
+    DStandard _level
 );
-D_NODISCARD bool is_cpp(
-    standard _level
+
+/**
+ * @brief Says whether a level is C++'s.
+ *
+ * @param[in] _level  the level.
+ * @return whether it is.
+ */
+D_NODISCARD
+bool
+is_cpp(
+    DStandard _level
 );
-D_NODISCARD bool has_binary_literals(
-    standard _level
+
+/**
+ * @brief Says whether a level spells binary literals: C23, and C++14 on.
+ *
+ * @param[in] _level  the level.
+ * @return whether it does.
+ */
+D_NODISCARD
+bool
+has_binary_literals(
+    DStandard _level
 );
-D_NODISCARD bool has_long_long(
-    standard _level
+
+/**
+ * @brief Says whether a level has long long: every level but C++98.
+ *
+ * @param[in] _level  the level.
+ * @return whether it does.
+ */
+D_NODISCARD
+bool
+has_long_long(
+    DStandard _level
 );
 
 /**
@@ -168,16 +207,29 @@ D_NODISCARD bool has_long_long(
  *                     fewer than the value needs.
  * @return the literal, prefix and suffix included.
  */
-D_NODISCARD std::string format_literal(
-    u64          _value,
-    int          _width,
-    radix        _radix,
-    int_suffix   _suffix,
-    const sheet& _sheet,
-    bool         _pad,
-    int          _digits = 0
+D_NODISCARD
+std::string
+format_literal(
+    DU64          _value,
+    int           _width,
+    DRadix        _radix,
+    DIntSuffix    _suffix,
+    const DSheet& _sheet,
+    bool          _pad,
+    int           _digits = 0
 );
-D_NODISCARD std::string derive_guard(
+
+/**
+ * @brief Makes a header guard from a file's name.
+ *
+ * @param[in] _file_name  the file's name.
+ * @return the guard: letters and digits upper-cased, every other run one
+ *         underscore, none at the end; one that would start with a digit, or be
+ *         empty, after BITWISEDOM_.
+ */
+D_NODISCARD
+std::string
+derive_guard(
     const std::string& _file_name
 );
 
@@ -193,17 +245,27 @@ D_NODISCARD std::string derive_guard(
  * @param[in] _sheet  the sheet.
  * @return the prefix.
  */
-D_NODISCARD std::string bitset_prefix(
-    const sheet& _sheet
+D_NODISCARD
+std::string
+bitset_prefix(
+    const DSheet& _sheet
 );
 
 /**
- * @brief Emit one elementary #define per resolvable symbol.
- *        This is the initial, deliberately plain .h/.hpp export.
+ * @brief Writes one elementary #define per resolvable symbol: the initial,
+ *        deliberately plain .h/.hpp export.
+ *
+ * @param[in] _sheet     the sheet.
+ * @param[in] _resolved  its resolution.
+ * @return the text: a #define a symbol on one line, a function-like macro with
+ *         its parameters; a symbol in error, or with nothing to define it as,
+ *         passed over.
  */
-D_NODISCARD std::string generate_simple_defines(
-    const sheet&      _sheet,
-    const resolution& _resolved
+D_NODISCARD
+std::string
+generate_simple_defines(
+    const DSheet&      _sheet,
+    const DResolution& _resolved
 );
 
 

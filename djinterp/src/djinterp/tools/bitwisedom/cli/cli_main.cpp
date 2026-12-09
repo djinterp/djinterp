@@ -53,36 +53,51 @@ const char* const DESCRIPTION =
 //   constant: the heading help lists the window's command under.
 const char* const WINDOW = "The window";
 
-// front_request
+// DFrontRequest
 //   struct: what bitwisedom-gen was asked: gen's request, and its two other
 // jobs.
-struct front_request
+struct DFrontRequest
 {
-    gen_request              gen;
+    DGenRequest              gen;
     bool                     list = false;
     std::vector<std::string> save;
 };
 
-/*
-front_job
-  Which of its jobs bitwisedom-gen was given - one, or a usage error, said:
-the examples listed, 0; one saved, 1; a sheet's header, 2.
-*/
-int front_job(
-    kit::program&        _program,
+/**
+ * @brief Says which of its jobs bitwisedom-gen was given: one, or a usage
+ *        error.
+ *
+ * @param[in,out] _program  the program, which says a failure.
+ * @param[in]     _command  the command.
+ * @param[in]     _request  the request, as parsed.
+ * @param[out]    _job      receives the job: the examples listed, 0; one saved,
+ *                          1; a sheet's header, 2.
+ * @return D_CLI_EXIT_OK; or D_CLI_EXIT_TROUBLE, said.
+ *
+ * Which of its jobs bitwisedom-gen was given - one, or a usage error, said: the
+ * examples listed, 0; one saved, 1; a sheet's header, 2.
+ */
+int
+front_job(
+    kit::DProgram&       _program,
     kit::command         _command,
-    const front_request& _request,
+    const DFrontRequest& _request,
     int&                 _job
 )
 {
-    const bool sheet   = given(_command, "SHEET");
-    const bool example = given(_command, "--example");
-    const bool save    = given(_command, "--save-example");
+    const bool sheet   = given(_command,
+                               "SHEET");
+    const bool example = given(_command,
+                               "--example");
+    const bool save    = given(_command,
+                               "--save-example");
     const int  jobs    = (_request.list ? 1 : 0) + (save ? 1 : 0) +
-                         ( (sheet || example) ? 1 : 0 );
+                         ( ( (sheet) ||
+                             (example) ) ? 1 : 0 );
 
     _job = _request.list ? 0 : save ? 1 : 2;
 
+    // more than one job
     if (jobs > 1)
     {
         return _program.usage_error(_command,
@@ -91,6 +106,7 @@ int front_job(
                                     "sheet");
     }
 
+    // --save-example without its NAME and FILE
     if ( (save) &&
          (_request.save.size() != 2u) )
     {
@@ -100,29 +116,42 @@ int front_job(
     }
 
     // one sheet: a file, or an example
-    return ( (jobs == 1) && ((!sheet) || (!example)) )
+    return ( (jobs == 1) &&
+             ( (!sheet) ||
+               (!example) ) )
            ? D_CLI_EXIT_OK
            : _program.usage_error(_command,
                                   "name one sheet: a file, or --example "
                                   "NAME");
 }
 
-/*
-run_front
-  bitwisedom-gen's work: the examples listed, one saved, or gen's work on
-the sheet or the example named - exactly one of those, as it always
-required.
-*/
-int run_front(
-    kit::program&        _program,
+/**
+ * @brief Runs bitwisedom-gen's work: the examples listed, one saved, or gen's
+ *        work on the sheet or the example named.
+ *
+ * @param[in,out] _program  the program, which says a failure.
+ * @param[in]     _command  the command.
+ * @param[in]     _request  the request, as parsed.
+ * @return the work's status.
+ *
+ * bitwisedom-gen's work: the examples listed, one saved, or gen's work on the
+ * sheet or the example named - exactly one of those, as it always required.
+ */
+int
+run_front(
+    kit::DProgram&       _program,
     kit::command         _command,
-    const front_request& _request
+    const DFrontRequest& _request
 )
 {
     int       job    = 2;
-    const int status = front_job(_program, _command, _request, job);
-    source    read;
+    const int status = front_job(_program,
+                                 _command,
+                                 _request,
+                                 job);
+    DSource   read;
 
+    // not one job: its usage error
     if (status != D_CLI_EXIT_OK)
     {
         return status;
@@ -133,12 +162,14 @@ int run_front(
     {
         std::string text;
 
-        for (const example_info& each : example_list())
+        // each example's name, a line each
+        for (const DExampleInfo& each : example_list())
         {
             text += each.name + "\n";
         }
 
-        emit(_program, text);
+        emit(_program,
+             text);
 
         return D_CLI_EXIT_OK;
     }
@@ -147,7 +178,8 @@ int run_front(
     if (job == 1)
     {
         const int failed = read_source(_program,
-                                       "example:" + _request.save[0], read)
+                                       "example:" + _request.save[0],
+                                       read)
                            ? kit::write_file(_request.save[1],
                                              save_sheet(read.doc))
                            : -1;
@@ -159,32 +191,34 @@ int run_front(
                                                     failed);
     }
 
-    return run_gen(_program, _command, _request.gen);
+    return run_gen(_program,
+                   _command,
+                   _request.gen);
 }
 
 }  // anonymous namespace
-
 
 /*
 run_cli
   The program, its commands, and the window's command, whose module is
 found and loaded only when it is run.
 */
-int run_cli(
+int
+run_cli(
     int                _argc,
     const char* const* _argv
 )
 {
-    kit::program program(BITWISEDOM_PROGRAM,
-                         BITWISEDOM_VERSION,
-                         DESCRIPTION,
-                         kit::program_flags::commands);
+    kit::DProgram program(BITWISEDOM_PROGRAM,
+                          BITWISEDOM_VERSION,
+                          DESCRIPTION,
+                          kit::DProgramFlags::commands);
 
     // the djin before the first parse, which reads its settings; without
     // it, the knobs stand, and that is said
     if (!register_djin())
     {
-        program.report(kit::severity::warning,
+        program.report(kit::DSeverity::warning,
                        "bitwisedom's settings could not be registered: "
                        "the build's defaults stand");
     }
@@ -197,23 +231,25 @@ int run_cli(
                        "was left")
         .group(WINDOW);
 
-    return program.run(_argc, _argv);
+    return program.run(_argc,
+                       _argv);
 }
 
 /*
 run_gen_front
   bitwisedom-gen: one command's program, whose root does gen's work.
 */
-int run_gen_front(
+int
+run_gen_front(
     int                _argc,
     const char* const* _argv
 )
 {
-    kit::program program("bitwisedom-gen",
-                         BITWISEDOM_VERSION,
-                         "write a sheet's header, in C or C++: bitwisedom "
-                         "gen, as build scripts have always called it");
-    const auto   request = std::make_shared<front_request>();
+    kit::DProgram program("bitwisedom-gen",
+                          BITWISEDOM_VERSION,
+                          "write a sheet's header, in C or C++: bitwisedom "
+                          "gen, as build scripts have always called it");
+    const auto   request = std::make_shared<DFrontRequest>();
     kit::command root(program);
 
     root.add_option("SHEET",
@@ -224,7 +260,8 @@ int run_gen_front(
                     request->gen.example,
                     "a built-in example's sheet instead")
         .type_name("NAME");
-    add_gen_options(root, request->gen);
+    add_gen_options(root,
+                    request->gen);
     root.add_flag("--list-examples",
                   request->list,
                   "list the built-in examples, and exit")
@@ -237,15 +274,17 @@ int run_gen_front(
         .expected(2)
         .group("Examples");
     program.set_main(
-        [request](kit::program& _p, kit::command _c)
+        [request](kit::DProgram& _p, kit::command _c)
         {
-            return run_front(_p, _c, *request);
+            return run_front(_p,
+                             _c,
+                             *request);
         });
 
-    return program.run(_argc, _argv);
+    return program.run(_argc,
+                       _argv);
 }
 
 }  // namespace bitwisedom
-
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER

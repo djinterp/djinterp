@@ -47,16 +47,16 @@
 // djinterp
 #include "djinterp/cpp/djinterp.hpp"  // framework root
 // bitwisedom
-#include "./sheet.hpp"  // sheet
+#include "./sheet.hpp"  // DSheet
 
 
 namespace bitwisedom
 {
 
-// example_info
+// DExampleInfo
 //   struct: one built-in example: its name, the title the File menu shows,
 // the shelf it sits on there, and its width in bits.
-struct example_info
+struct DExampleInfo
 {
     std::string name;
     std::string title;
@@ -64,11 +64,34 @@ struct example_info
     int         width = 0;
 };
 
-// examples - every one, in order; the names alone; and a sheet by name
-// (an unknown name gives the first)
-D_NODISCARD const std::vector<example_info>& example_list();
-D_NODISCARD std::vector<std::string> example_names();
-D_NODISCARD sheet make_example(
+/**
+ * @brief Lists every example, in order: each one's description, with the width
+ *        its sheet has; made the first time it is asked for.
+ *
+ * @return the list.
+ */
+D_NODISCARD
+const std::vector<DExampleInfo>&
+example_list();
+
+/**
+ * @brief Lists the examples' names, in the list's order.
+ *
+ * @return the names.
+ */
+D_NODISCARD
+std::vector<std::string>
+example_names();
+
+/**
+ * @brief Makes an example's sheet afresh.
+ *
+ * @param[in] _name  the example's name.
+ * @return the sheet; uart_cr's for a name no example has.
+ */
+D_NODISCARD
+DSheet
+make_example(
     const std::string& _name
 );
 

@@ -19,7 +19,7 @@
 *
 * OPTIONS
 * -------
-*   lod_scheme: base_resolution, the cells along each axis at level 0 (1);
+*   DLodScheme: base_resolution, the cells along each axis at level 0 (1);
 * branching, the factor to each next level, one entry per level, and
 * default_branching (2) past its end. divisions_at(level) and
 * branching_at(level) read it. window_radius is 1 unless given.
@@ -49,10 +49,10 @@
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <vector>
+#include <cstddef>  // std::size_t
+#include <vector>   // std::vector
 // djinterp [ui]
-#include "./types.hpp"      // scalar, NS_UI
+#include "./types.hpp"  // DScalar, NS_UI
 // re_std
 #include "../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t
 
@@ -60,27 +60,33 @@
 NS_DJINTERP
 NS_UI
 
-// lod_scheme
+// DLodScheme
 //   struct: how each level subdivides.  divisions_at(level) is the number of
 // cells along each axis at that level: `base_resolution` at level 0, multiplied
 // by the per-level branching factor at each deeper level.  `branching` supplies
 // the factor for each level; `default_branching` covers levels beyond it.
-struct lod_scheme
+struct DLodScheme
 {
-    // ---- data ---------------------------------------------------------------
-
-    std::size_t                base_resolution   = 1;
-    std::size_t                default_branching = 2;
+    // data
+    std::size_t                   base_resolution   = 1;
+    std::size_t                   default_branching = 2;
     std::vector<re_std::uint32_t> branching;
 
-    // ---- queries ------------------------------------------------------------
+    // queries
 
-    // branching_at
-    //   the subdivision factor applied to reach the level below _level.
-    D_NODISCARD std::size_t branching_at(
+    /**
+     * @brief Says the factor a level is subdivided by to reach the level below
+     *        it.
+     *
+     * @param[in] _level  the level.
+     * @return the factor; default_branching where the scheme gives none, or 0.
+     */
+    D_NODISCARD
+    std::size_t branching_at(
         std::size_t _level
     ) const
     {
+        // the scheme gives the level a factor
         if (_level < branching.size())
         {
             std::size_t b = static_cast<std::size_t>(branching[_level]);
@@ -91,14 +97,20 @@ struct lod_scheme
         return default_branching;
     }
 
-    // divisions_at
-    //   the number of cells along each axis at _level.
-    D_NODISCARD std::size_t divisions_at(
+    /**
+     * @brief Says how many cells a level has along each axis.
+     *
+     * @param[in] _level  the level.
+     * @return how many.
+     */
+    D_NODISCARD
+    std::size_t divisions_at(
         std::size_t _level
     ) const
     {
         std::size_t d = (base_resolution == 0) ? 1 : base_resolution;
 
+        // each level down multiplies the cells
         for (std::size_t k = 0; k < _level; ++k)
         {
             d *= branching_at(k);
@@ -108,44 +120,134 @@ struct lod_scheme
     }
 };
 
-// lod_cell
+// DLodCell
 //   struct: one cell of the multi-resolution layout in normalised axis space.
 // `level` and `indices` address it within its level; `center` is its centre in
 // [0, 1] per displayed axis; `size` is its fractional edge (1 / divisions).
-struct lod_cell
+struct DLodCell
 {
-    re_std::uint32_t            level = 0;
+    re_std::uint32_t         level = 0;
     std::vector<std::size_t> indices;
-    std::vector<scalar>      center;
-    scalar                   size = 1.0;
+    std::vector<DScalar>     center;
+    DScalar                  size  = 1.0;
 };
 
-// generate_lod_cells
-//   builds the focus-plus-context cell set over _dim displayed axes.  The
-// coarsest level (0) fills the space; every finer level adds a window of
-// _window_radius cells out from the focus, so detail concentrates near the
-// focus while the coarse context remains.  _focus is the focus position in
-// normalised [0, 1] per axis.  Cells from different levels overlap (they nest),
-// which is intended for wireframe rendering.
-D_NODISCARD inline std::vector<lod_cell> generate_lod_cells(
-    std::size_t                _dim,
-    const std::vector<scalar>& _focus,
-    const lod_scheme&          _scheme,
-    std::size_t                _visible_levels,
-    std::size_t                _window_radius = 1
+NS_INTERNAL
+
+    /**
+     * @brief Finds the window of cells a level shows on one axis.
+     *
+     * @note The whole grid at level 0; else the cells within the radius of the
+     *       one the focus falls in, the window held to the grid.
+     *
+     * @param[in]  _level          the level.
+     * @param[in]  _divisions      how many cells it has along the axis.
+     * @param[in]  _focus          the focus, held to [0, 1].
+     * @param[in]  _window_radius  how many cells either side of the focus are
+     *                             shown.
+     * @param[out] _lo             receives the window's first cell.
+     * @param[out] _hi             receives its last.
+     */
+    inline
+    void
+    lod_window(
+        std::size_t  _level,
+        std::size_t  _divisions,
+        DScalar      _focus,
+        std::size_t  _window_radius,
+        std::size_t& _lo,
+        std::size_t& _hi
+    )
+    {
+        // level 0: the whole grid
+        if (_level == 0)
+        {
+            _lo = 0;
+            _hi = _divisions - 1;
+
+            return;
+        }
+
+        DScalar f = _focus;
+
+        // below 0: held at 0
+        if (f < static_cast<DScalar>(0))
+        {
+            f = static_cast<DScalar>(0);
+        }
+
+        // above 1: held at 1
+        if (f > static_cast<DScalar>(1))
+        {
+            f = static_cast<DScalar>(1);
+        }
+
+        std::size_t fc =
+            static_cast<std::size_t>(f * static_cast<DScalar>(_divisions));
+
+        // at 1: the last cell
+        if (fc >= _divisions)
+        {
+            fc = _divisions - 1;
+        }
+
+        _lo = (fc > _window_radius) ? (fc - _window_radius) : 0;
+        _hi = fc + _window_radius;
+
+        // the window held to the grid
+        if (_hi >= _divisions)
+        {
+            _hi = _divisions - 1;
+        }
+
+        return;
+    }
+
+NS_END  // internal
+
+/**
+ * @brief Builds the focus-plus-context cell set over the displayed axes.
+ *
+ * @param[in] _dim             how many axes are displayed.
+ * @param[in] _focus           the focus, normalised to [0, 1] on each axis; 0.5
+ *                             on an axis it does not reach.
+ * @param[in] _scheme          how each level is subdivided.
+ * @param[in] _visible_levels  how many levels, from the coarsest.
+ * @param[in] _window_radius   how many cells out from the focus a finer level
+ *                             reaches.
+ * @return the cells, coarsest level first; none with no axes or no levels.
+ *
+ * The coarsest level, 0, fills the space; every finer level adds a window of
+ * cells around the focus, so detail concentrates near it while the coarse
+ * context remains. Cells of different levels overlap, since they nest, as
+ * wireframe rendering wants.
+ */
+D_NODISCARD
+inline
+std::vector<DLodCell>
+generate_lod_cells(
+    std::size_t                 _dim,
+    const std::vector<DScalar>& _focus,
+    const DLodScheme&           _scheme,
+    std::size_t                 _visible_levels,
+    std::size_t                 _window_radius = 1
 )
 {
-    std::vector<lod_cell> out;
+    std::vector<DLodCell> out;
 
-    if ((_dim == 0) || (_visible_levels == 0))
+    // no axes, or no levels: no cells
+    if ( (_dim == 0) ||
+         (_visible_levels == 0) )
     {
         return out;
     }
 
+    // each level, coarsest first
     for (std::size_t level = 0; level < _visible_levels; ++level)
     {
         std::size_t divisions = _scheme.divisions_at(level);
 
+        // a level is at least one cell
         if (divisions == 0)
         {
             divisions = 1;
@@ -156,79 +258,57 @@ D_NODISCARD inline std::vector<lod_cell> generate_lod_cells(
         std::vector<std::size_t> lo(_dim);
         std::vector<std::size_t> hi(_dim);
 
+        // each axis's window
         for (std::size_t a = 0; a < _dim; ++a)
         {
-            if (level == 0)
-            {
-                lo[a] = 0;
-                hi[a] = divisions - 1;
+            DScalar focus = (a < _focus.size()) ? _focus[a]
+                                                : static_cast<DScalar>(0.5);
 
-                continue;
-            }
-
-            scalar f = (a < _focus.size()) ? _focus[a]
-                                           : static_cast<scalar>(0.5);
-
-            if (f < static_cast<scalar>(0))
-            {
-                f = static_cast<scalar>(0);
-            }
-
-            if (f > static_cast<scalar>(1))
-            {
-                f = static_cast<scalar>(1);
-            }
-
-            std::size_t fc =
-                static_cast<std::size_t>(f * static_cast<scalar>(divisions));
-
-            if (fc >= divisions)
-            {
-                fc = divisions - 1;
-            }
-
-            lo[a] = (fc > _window_radius) ? (fc - _window_radius) : 0;
-            hi[a] = fc + _window_radius;
-
-            if (hi[a] >= divisions)
-            {
-                hi[a] = divisions - 1;
-            }
+            internal::lod_window(level,
+                                 divisions,
+                                 focus,
+                                 _window_radius,
+                                 lo[a],
+                                 hi[a]);
         }
 
         // iterate the index box across all axes
         std::vector<std::size_t> counts(_dim);
         std::size_t              total = 1;
 
+        // how many cells the window has on each axis, and in all
         for (std::size_t a = 0; a < _dim; ++a)
         {
             counts[a] = hi[a] - lo[a] + 1;
-            total    *= counts[a];
+            total     *= counts[a];
         }
 
+        // each cell of the window
         for (std::size_t n = 0; n < total; ++n)
         {
-            lod_cell cell;
+            DLodCell cell;
 
             cell.level = static_cast<re_std::uint32_t>(level);
             cell.indices.resize(_dim);
             cell.center.resize(_dim);
-            cell.size = static_cast<scalar>(1) / static_cast<scalar>(divisions);
+            cell.size = static_cast<DScalar>(1)
+                        / static_cast<DScalar>(divisions);
 
             std::size_t rem = n;
 
+            // the cell's index and centre on each axis
             for (std::size_t a = 0; a < _dim; ++a)
             {
                 std::size_t idx = lo[a] + (rem % counts[a]);
-                rem            /= counts[a];
+                rem /= counts[a];
 
                 cell.indices[a] = idx;
                 cell.center[a]  =
-                    (static_cast<scalar>(idx) + static_cast<scalar>(0.5)) /
-                    static_cast<scalar>(divisions);
+                    (static_cast<DScalar>(idx) + static_cast<DScalar>(0.5)) /
+                    static_cast<DScalar>(divisions);
             }
 
-            out.push_back(static_cast<lod_cell&&>(cell));
+            out.push_back(static_cast<DLodCell&&>(cell));
         }
     }
 

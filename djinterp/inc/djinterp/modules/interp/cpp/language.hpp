@@ -66,18 +66,21 @@ TABLE OF CONTENTS
 =================
 1.  VOCABULARY
     ----------
-    1.  token_class
-    2.  op_id
+    1.  Vocabulary
+         1.  DTokenClass
+         2.  DOpId
 2.  RECORDS
     -------
-    1.  token
-    2.  diagnostic
-    3.  script
+    1.  Records
+         1.  DToken
+         2.  DDiagnostic
+         3.  DScript
 3.  READING
     -------
-    1.  parse_line
-    2.  parse_argv
-    3.  is_number
+    1.  Reading
+         1.  parse_line
+         2.  parse_argv
+         3.  is_number
 */
 
 #ifndef DJINTERP_INTERP_LANGUAGE_HPP
@@ -94,7 +97,7 @@ TABLE OF CONTENTS
 #include <string>   // std::string
 #include <vector>   // std::vector
 // djinterp
-#include "../../../cpp/djinterp.hpp" // framework root
+#include "../../../cpp/djinterp.hpp"  // framework root
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t
 
@@ -109,10 +112,13 @@ NS_INTERP
 // 1.  VOCABULARY
 //==============================================================================
 
-// 1.1
-// token_class
+
+// 1.1    Vocabulary
+//------------------------------------------------------------------------------
+// 1.1.1
+// DTokenClass
 //   enum: the language's token classes, core v2's `cls`; 0 is the end.
-enum token_class
+enum DTokenClass
 {
     token_end      = 0,
     token_word     = 1,   // a verb or an argument
@@ -137,10 +143,10 @@ enum token_class
     token_string   = 20   // a word that is wholly one quoted part
 };
 
-// 1.2
-// op_id
+// 1.1.2
+// DOpId
 //   enum: the term's operators, core v2's ids; 0 is none.
-enum op_id
+enum DOpId
 {
     op_seq   = 1,   // ; and newline, flattened, at 10
     op_pipe  = 2,   // |, flattened, at 20
@@ -163,14 +169,17 @@ enum op_id
 // 2.  RECORDS
 //==============================================================================
 
-// 2.1
-// token
+
+// 2.1    Records
+//------------------------------------------------------------------------------
+// 2.1.1
+// DToken
 //   struct: one token: its class, its text as the command is to see it -
 // quotes taken off, escapes read - and its span in the source; whether a
 // blank, or a line, came before it.
-struct token
+struct DToken
 {
-    token_class      cls;
+    DTokenClass      cls;
     std::string      text;
     re_std::uint32_t offset;
     re_std::uint32_t length;
@@ -178,51 +187,117 @@ struct token
     bool             line_before;
 };
 
-// 2.2
-// diagnostic
+// 2.1.2
+// DDiagnostic
 //   struct: an error found reading: its words, and its span in the source.
-struct diagnostic
+struct DDiagnostic
 {
     std::string      message;
     re_std::uint32_t offset;
     re_std::uint32_t length;
 };
 
-// 2.3
-// script
+// 2.1.3
+// DScript
 //   class: a text read: its tokens, the term core v2 made of them, and the
 // errors; a script with errors has no root to evaluate. Copies share the
 // term, which is never changed once read.
-class script
+class DScript
 {
-public:
-    script();
+private:
+    struct DHeld;
 
-    // whether it was read without an error, and so has a root
+public:
+    /**
+     * @brief Makes a script read from nothing: no tokens, and no root.
+     *
+     * @note It holds an empty term of its own, shared by its copies.
+     */
+    DScript();
+
+    /**
+     * @brief Says whether the script was read without an error, and so has a
+     *        root.
+     *
+     * @return whether it was.
+     */
     bool ok() const;
-    // the errors, the reader's and the parser's, in the order found
-    const std::vector<diagnostic>& errors() const;
-    // the tokens, the end not among them
-    const std::vector<token>& tokens() const;
-    // the text it was read from: a line, or the words joined by a space
+
+    /**
+     * @brief The errors, the reader's and the parser's, in the order found.
+     *
+     * @return the errors.
+     */
+    const std::vector<DDiagnostic>& errors() const;
+
+    /**
+     * @brief The tokens, the end not among them.
+     *
+     * @return the tokens.
+     */
+    const std::vector<DToken>& tokens() const;
+
+    /**
+     * @brief The text the script was read from: a line, or the words joined by
+     *        a space.
+     *
+     * @return the text.
+     */
     const std::string& text() const;
-    // the term, and its root; NULL and none for a script with errors
+
+    /**
+     * @brief The term.
+     *
+     * @return the term; NULL for a script with errors.
+     */
     const struct dj_parse_expr_term* term() const;
+
+    /**
+     * @brief The term's root.
+     *
+     * @return the root; none for a script with errors.
+     */
     re_std::uint32_t root() const;
-    // a leaf's word: the text of the token it was made from
-    const std::string& word(re_std::uint32_t _node) const;
-    // the term as an s-expression: seq(pipe(cmd(ls, -l), cmd(wc)), cmd(x)),
-    // and(cmd(a), ==(cmd(b), "x"), not(2)): a STRING literal in quotes
+
+    /**
+     * @brief A leaf's word: the text of the token it was made from.
+     *
+     * @param[in] _node  the leaf.
+     * @return the word; an empty word for a node that is no leaf of the term.
+     */
+    const std::string& word(
+        re_std::uint32_t _node
+    ) const;
+
+    /**
+     * @brief Writes the term as an s-expression: seq(pipe(cmd(ls, -l),
+     *        cmd(wc)), cmd(x)), and(cmd(a), ==(cmd(b), "x"), not(2)), a STRING
+     *        literal in quotes.
+     *
+     * @return the text, as sexpr_of writes it from the root; nothing for a
+     *         script with errors.
+     */
     std::string sexpr() const;
 
 private:
-    friend script parse_tokens(std::vector<token>&& _tokens,
-                               std::string&&        _text,
-                               std::vector<diagnostic>&& _errors);
+    /**
+     * @brief Makes a script from its tokens: the reader's last step.
+     *
+     * @param[in,out] _tokens  the tidied tokens, moved in.
+     * @param[in,out] _text    the text, moved in.
+     * @param[in,out] _errors  the reader's errors, moved in.
+     * @return the script: the term the C parser makes, and its errors after the
+     *         reader's, kept with the tokens and the text.
+     */
+    friend
+    DScript
+    parse_tokens(
+        std::vector<DToken>&&      _tokens,
+        std::string&&              _text,
+        std::vector<DDiagnostic>&& _errors
+    );
 
-    struct held;
-
-    std::shared_ptr<held> m_held;
+    std::shared_ptr<DHeld> m_held;
 };
 
 
@@ -230,29 +305,66 @@ private:
 // 3.  READING
 //==============================================================================
 
-// 3.1
+
+// 3.1    Reading
+//------------------------------------------------------------------------------
+// 3.1.1
 // parse_line
-//   reading: a text, a line or a script of lines, lexed by the grammar's
-// section I, then parsed.
-script parse_line(const std::string& _text);
+/**
+ * @brief Reads a text, a line or a script of lines: lexed by the grammar's
+ *        section I, then parsed.
+ *
+ * @param[in] _text  the text.
+ * @return the script, with any errors; one with errors has no root.
+ */
+DScript
+parse_line(
+    const std::string& _text
+);
 
-// 3.2
+// 3.1.2
 // parse_argv
-//   reading: a command line the shell has split, a token a word.
-script parse_argv(const std::vector<std::string>& _words);
+/**
+ * @brief Reads a command line the shell has split, each word a token.
+ *
+ * @param[in] _words  the words.
+ * @return the script, with any errors; one with errors has no root.
+ */
+DScript
+parse_argv(
+    const std::vector<std::string>& _words
+);
 
-// 3.3
+// 3.1.3
 // is_number
-//   query: whether a word is wholly a number, as the grammar's NUMBER is:
-// an optional '-', digits, and a fraction's '.' and digits.
-bool is_number(const std::string& _word);
+/**
+ * @brief Says whether a word is wholly a number, as the grammar's NUMBER is: an
+ *        optional '-', digits, and a fraction's '.' and digits.
+ *
+ * @param[in] _word  the word.
+ * @return whether it is; '.' takes digits only where a digit follows it.
+ */
+bool
+is_number(
+    const std::string& _word
+);
 
-// parse_tokens
-//   reading: tokens already lexed, from `_text`, the reader's errors with
-// them; what parse_line and parse_argv end with.
-script parse_tokens(std::vector<token>&&      _tokens,
-                    std::string&&             _text,
-                    std::vector<diagnostic>&& _errors);
+/**
+ * @brief Reads tokens already lexed into a script: what parse_line and
+ *        parse_argv end with.
+ *
+ * @param[in] _tokens  the tokens, taken; the end not among them.
+ * @param[in] _text    the text they were lexed from, taken.
+ * @param[in] _errors  the reader's errors, taken.
+ * @return the script, with the reader's errors and the parser's; one with
+ *         errors has no root.
+ */
+DScript
+parse_tokens(
+    std::vector<DToken>&&      _tokens,
+    std::string&&              _text,
+    std::vector<DDiagnostic>&& _errors
+);
 
 
 NS_END  // interp

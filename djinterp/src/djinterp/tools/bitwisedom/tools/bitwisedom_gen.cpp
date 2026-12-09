@@ -40,7 +40,18 @@
 #include <djinterp/tools/bitwisedom/cli.hpp>  // run_gen_front
 
 
-int main(
+/**
+ * @brief Runs bitwisedom-gen: everything is run_gen_front's.
+ *
+ * @param[in]     _argc  the argument count.
+ * @param[in,out] _argv  the arguments.
+ * @return its exit status.
+ *
+ * Everything is run_gen_front's: the arguments go to it, and its exit status is
+ * the program's.
+ */
+int
+main(
     int    _argc,
     char** _argv
 )

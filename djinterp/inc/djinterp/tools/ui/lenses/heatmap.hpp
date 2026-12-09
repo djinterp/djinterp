@@ -1,9 +1,9 @@
 /*******************************************************************************
 * djinterp [cpp][tools]                                              heatmap.hpp
 *
-*   The heatmap lens (lens_mode::heatmap): the value mapping from the state
+*   The heatmap lens (DLensMode::heatmap): the value mapping from the state
 * space onto a scene.  It samples the cell metric over a grid of up to two axes
-* into a dense scalar_field (which an image renderer draws directly) and also
+* into a dense DScalarField (which an image renderer draws directly) and also
 * emits one value-coloured cell per present sample (which a 3D renderer draws as
 * a coloured plane), then draws the optimum path.  Where the slice lens shows
 * structure, the heatmap lens shows the value landscape.
@@ -13,7 +13,7 @@
 *
 * HOW TO USE
 * ----------
-*   heatmap_lens().build(state, config, frame) samples each cell's value over up
+*   DHeatmapLens().build(state, config, frame) samples each cell's value over up
 * to two display axes into the scene's field, adds one coloured cell per present
 * sample, and draws the frame's path. It keeps no state, so one instance serves
 * any number of builds. Draw its field with layout_field or field_svg, its cells
@@ -50,13 +50,13 @@
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <limits>
-#include <memory>
-#include <vector>
+#include <cstddef>  // std::size_t
+#include <limits>   // std::numeric_limits
+#include <memory>   // std::unique_ptr
+#include <vector>   // std::vector
 // djinterp [ui]
-#include "../lens.hpp"               // lens, lens_error, result, ok, err
-#include "../coordinate_mapper.hpp"  // coordinate_mapper and its factory
+#include "../lens.hpp"               // DLens, DLensError, result, ok, err
+#include "../coordinate_mapper.hpp"  // DCoordinateMapper and its factory
 #include "./common.hpp"              // shared lens helpers (internal::)
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t
@@ -65,241 +65,342 @@
 NS_DJINTERP
 NS_UI
 
-// heatmap_lens
+// DHeatmapLens
 //   class: maps the state space onto a scene by sampling the cell metric over
-// up to two axes, producing a dense scalar_field and value-coloured cells.
+// up to two axes, producing a dense DScalarField and value-coloured cells.
 // Stateless; one instance may serve any number of build() calls.
-class heatmap_lens final : public lens
+class DHeatmapLens final : public DLens
 {
-    public:
+private:
+    // DGrid
+    //   struct: the grid a heatmap samples: the space's axis count, the axis
+    // shown across and the one shown down (the same axis when only one is
+    // shown), and how many cells lie along each.
+    struct DGrid
+    {
+        std::size_t axis_n = 0;
+        std::size_t w_axis = 0;
+        std::size_t h_axis = 0;
+        std::size_t width  = 0;
+        std::size_t height = 1;
+        bool        two_d  = false;
+    };
 
-        D_NODISCARD lens_mode mode() const override
+public:
+    /**
+     * @brief Says the lens's mode: a heatmap (DLens).
+     *
+     * @return the mode.
+     */
+    D_NODISCARD
+    DLensMode mode() const override
+    {
+        return DLensMode::heatmap;
+    }
+
+    /**
+     * @brief Builds a heatmap of the metric over one or two displayed axes,
+     *        coloured by the configuration's colormap, with the path over it
+     *        (DLens).
+     *
+     * @param[in] _state   the state space.
+     * @param[in] _config  the visualization's settings.
+     * @param[in] _frame   the frame, from 0.
+     * @return the scene, or the reason it could not be built.
+     */
+    D_NODISCARD
+    result<DScene, DLensError> build(
+        const DStateSource& _state,
+        const DConfig&      _config,
+        std::size_t         _frame
+    ) const override
+    {
+        result<std::vector<std::size_t>, DLensError> checked =
+            internal::checked_display_axes(_state,
+                                           _config,
+                                           _frame,
+                                           m_max_display_axes);
+
+        // nothing to lay out, or no such frame
+        if (checked.is_err())
         {
-            return lens_mode::heatmap;
+            return err<DScene, DLensError>(checked.error());
         }
 
-        D_NODISCARD result<scene, lens_error> build(
-            const state_source& _state,
-            const config&       _config,
-            std::size_t         _frame
-        ) const override
+        const std::vector<std::size_t>& display = checked.value();
+
+        // set up
+        std::unique_ptr<DCoordinateMapper> mapper =
+            make_coordinate_mapper(_config.layout.coords);
+
+        DScalar spacing = _config.layout.spacing;
+        DGrid   grid;
+
+        grid.axis_n = _state.axis_count();
+        grid.two_d  = (display.size() >= 2);
+        grid.w_axis = display[0];
+        grid.h_axis = grid.two_d ? display[1] : display[0];
+        grid.width  = internal::axis_divisions(_state.axis_at(grid.w_axis),
+                                               m_default_divisions);
+        grid.height = grid.two_d
+            ? internal::axis_divisions(_state.axis_at(grid.h_axis),
+                                       m_default_divisions)
+            : static_cast<std::size_t>(1);
+
+        DScene out;
+        out.dimensions = static_cast<re_std::uint32_t>(display.size());
+
+        DScalarField field = m_sample(_state,
+                                      grid,
+                                      _frame);
+
+        m_add_cells(out,
+                    field,
+                    _state,
+                    grid,
+                    *mapper,
+                    _config);
+        out.field = just(static_cast<DScalarField&&>(field));
+
+        // path
+        internal::build_path(out,
+                             _state.current_path(_frame),
+                             display,
+                             *mapper,
+                             _config,
+                             spacing,
+                             _state);
+
+        // axis decorations
+        if ( (_config.axes.show_labels) ||
+             (_config.axes.show_scales) )
         {
-            std::size_t axis_n = _state.axis_count();
+            out.axes.push_back(
+                internal::make_decoration(_state.axis_at(grid.w_axis),
+                                          grid.w_axis,
+                                          grid.width,
+                                          spacing,
+                                          _config));
 
-            // ---- validate ---------------------------------------------------
-
-            if (axis_n == 0)
-            {
-                return err<scene, lens_error>(lens_error::no_axes);
-            }
-
-            if (_frame >= _state.frame_count())
-            {
-                return err<scene, lens_error>(lens_error::frame_out_of_range);
-            }
-
-            if (_config.lens.axes.size() > max_display_axes)
-            {
-                return err<scene, lens_error>(lens_error::too_many_axes);
-            }
-
-            std::vector<std::size_t> display =
-                internal::resolve_display_axes(_config.lens.axes,
-                                               axis_n,
-                                               max_display_axes);
-
-            if (display.empty())
-            {
-                return err<scene, lens_error>(lens_error::too_few_axes);
-            }
-
-            // ---- set up -----------------------------------------------------
-
-            std::unique_ptr<coordinate_mapper> mapper =
-                make_coordinate_mapper(_config.layout.coords);
-
-            scalar spacing = _config.layout.spacing;
-
-            bool        two_d  = (display.size() >= 2);
-            std::size_t w_axis = display[0];
-            std::size_t h_axis = two_d ? display[1] : display[0];
-
-            std::size_t width  =
-                internal::axis_divisions(_state.axis_at(w_axis),
-                                         default_divisions);
-            std::size_t height = two_d
-                ? internal::axis_divisions(_state.axis_at(h_axis),
-                                           default_divisions)
-                : static_cast<std::size_t>(1);
-
-            scene out;
-            out.dimensions = static_cast<re_std::uint32_t>(display.size());
-
-            // ---- sample the field -------------------------------------------
-
-            scalar_field field;
-
-            field.width  = static_cast<re_std::uint32_t>(width);
-            field.height = static_cast<re_std::uint32_t>(height);
-
-            scalar nan = std::numeric_limits<scalar>::quiet_NaN();
-
-            field.values.assign(width * height, nan);
-
-            bool   any  = false;
-            scalar vmin = static_cast<scalar>(0);
-            scalar vmax = static_cast<scalar>(0);
-
-            for (std::size_t j = 0; j < height; ++j)
-            {
-                for (std::size_t i = 0; i < width; ++i)
-                {
-                    cell_address addr;
-
-                    addr.level = 0;
-                    addr.indices.assign(axis_n, 0);
-                    addr.indices[w_axis] = i;
-
-                    if (two_d)
-                    {
-                        addr.indices[h_axis] = j;
-                    }
-
-                    maybe<scalar> v = _state.value_at(addr, _frame);
-
-                    if (!v.has_value())
-                    {
-                        continue;
-                    }
-
-                    scalar val = v.value();
-
-                    field.values[j * width + i] = val;
-
-                    if (!any)
-                    {
-                        vmin = val;
-                        vmax = val;
-                        any  = true;
-                    }
-                    else
-                    {
-                        if (val < vmin)
-                        {
-                            vmin = val;
-                        }
-
-                        if (val > vmax)
-                        {
-                            vmax = val;
-                        }
-                    }
-                }
-            }
-
-            field.min_value = any ? vmin : static_cast<scalar>(0);
-            field.max_value = any ? vmax : static_cast<scalar>(1);
-
-            scalar span = field.max_value - field.min_value;
-
-            // ---- value-coloured cells ---------------------------------------
-
-            for (std::size_t j = 0; j < height; ++j)
-            {
-                for (std::size_t i = 0; i < width; ++i)
-                {
-                    scalar val = field.values[j * width + i];
-
-                    // NaN marks an absent sample: no cell
-                    if (val != val)
-                    {
-                        continue;
-                    }
-
-                    vec<3, scalar> coords;
-
-                    const axis& wa = _state.axis_at(w_axis);
-
-                    coords[0] = internal::place(
-                        wa,
-                        internal::grid_value(wa, i, width),
-                        spacing);
-
-                    if (two_d)
-                    {
-                        const axis& ha = _state.axis_at(h_axis);
-
-                        coords[1] = internal::place(
-                            ha,
-                            internal::grid_value(ha, j, height),
-                            spacing);
-                    }
-
-                    vec<3, scalar> pos = mapper->to_cartesian(coords);
-
-                    scalar t = (span > static_cast<scalar>(0))
-                                   ? (val - field.min_value) / span
-                                   : static_cast<scalar>(0.5);
-
-                    render_cell cell;
-
-                    cell.level        = 0;
-                    cell.position     = pos;
-                    cell.size         = static_cast<scalar>(1);
-                    cell.color        =
-                        _config.colors.sample(t, _config.shape.color.a);
-                    cell.highlighted  = false;
-                    cell.value        = just(val);
-                    cell.source.level = 0;
-                    cell.source.indices.assign(axis_n, 0);
-                    cell.source.indices[w_axis] = i;
-
-                    if (two_d)
-                    {
-                        cell.source.indices[h_axis] = j;
-                    }
-
-                    out.bounds.include(to_point(pos));
-                    out.cells.push_back(static_cast<render_cell&&>(cell));
-                }
-            }
-
-            out.field = just(static_cast<scalar_field&&>(field));
-
-            // ---- path -------------------------------------------------------
-
-            internal::build_path(out,
-                                 _state.current_path(_frame),
-                                 display,
-                                 *mapper,
-                                 _config,
-                                 spacing,
-                                 _state);
-
-            // ---- axis decorations -------------------------------------------
-
-            if (_config.axes.show_labels || _config.axes.show_scales)
+            // the second axis's decoration, where there is one
+            if (grid.two_d)
             {
                 out.axes.push_back(
-                    internal::make_decoration(_state.axis_at(w_axis),
-                                              w_axis, width, spacing, _config));
-
-                if (two_d)
-                {
-                    out.axes.push_back(
-                        internal::make_decoration(_state.axis_at(h_axis),
-                                                  h_axis, height, spacing,
-                                                  _config));
-                }
+                    internal::make_decoration(_state.axis_at(grid.h_axis),
+                                              grid.h_axis,
+                                              grid.height,
+                                              spacing,
+                                              _config));
             }
-
-            return ok<scene, lens_error>(static_cast<scene&&>(out));
         }
 
-    private:
+        return ok<DScene, DLensError>(static_cast<DScene&&>(out));
+    }
 
-        static constexpr std::size_t max_display_axes  = 2;
-        static constexpr std::size_t default_divisions = 8;
+private:
+    /**
+     * @brief Makes a cell's address at full resolution.
+     *
+     * @param[in] _grid  the grid.
+     * @param[in] _i     its index on the axis across.
+     * @param[in] _j     its index on the axis down, where there is one.
+     * @return the address, every other axis at 0.
+     */
+    static
+    DCellAddress m_address(
+        const DGrid& _grid,
+        std::size_t  _i,
+        std::size_t  _j
+    )
+    {
+        DCellAddress addr;
+
+        addr.level = 0;
+        addr.indices.assign(_grid.axis_n,
+                            0);
+        addr.indices[_grid.w_axis] = _i;
+
+        // the second axis, where there is one
+        if (_grid.two_d)
+        {
+            addr.indices[_grid.h_axis] = _j;
+        }
+
+        return addr;
+    }
+
+    /**
+     * @brief Samples the metric over the grid.
+     *
+     * @param[in] _state  the state space.
+     * @param[in] _grid   the grid.
+     * @param[in] _frame  the frame.
+     * @return the field: NaN where a cell has no value, and the range of the
+     *         values present, 0 to 1 when there are none.
+     */
+    static
+    DScalarField m_sample(
+        const DStateSource& _state,
+        const DGrid&        _grid,
+        std::size_t         _frame
+    )
+    {
+        DScalarField field;
+
+        field.width  = static_cast<re_std::uint32_t>(_grid.width);
+        field.height = static_cast<re_std::uint32_t>(_grid.height);
+
+        DScalar nan = std::numeric_limits<DScalar>::quiet_NaN();
+
+        field.values.assign(_grid.width * _grid.height,
+                            nan);
+
+        bool    any  = false;
+        DScalar vmin = static_cast<DScalar>(0);
+        DScalar vmax = static_cast<DScalar>(0);
+
+        // each row of the grid
+        for (std::size_t j = 0; j < _grid.height; ++j)
+        {
+            // each cell of the row
+            for (std::size_t i = 0; i < _grid.width; ++i)
+            {
+                maybe<DScalar> v = _state.value_at(m_address(_grid,
+                                                             i,
+                                                             j),
+                                                   _frame);
+
+                // no value here: the cell stays absent
+                if (!v.has_value())
+                {
+                    continue;
+                }
+
+                DScalar val = v.value();
+
+                field.values[j * _grid.width + i] = val;
+
+                // the first value: the range so far
+                if (!any)
+                {
+                    vmin = val;
+                    vmax = val;
+                    any  = true;
+                }
+                else
+                {
+                    // a new low
+                    if (val < vmin)
+                    {
+                        vmin = val;
+                    }
+
+                    // a new high
+                    if (val > vmax)
+                    {
+                        vmax = val;
+                    }
+                }
+            }
+        }
+
+        field.min_value = any ? vmin : static_cast<DScalar>(0);
+        field.max_value = any ? vmax : static_cast<DScalar>(1);
+
+        return field;
+    }
+
+    /**
+     * @brief Adds one cell per present sample, placed by its grid position and
+     *        coloured by where its value falls in the field's range.
+     *
+     * @param[in,out] _out     the scene.
+     * @param[in]     _field   the field.
+     * @param[in]     _state   the state space.
+     * @param[in]     _grid    the grid.
+     * @param[in]     _mapper  the coordinate mapper.
+     * @param[in]     _config  the visualization's settings.
+     */
+    static
+    void m_add_cells(
+        DScene&                  _out,
+        const DScalarField&      _field,
+        const DStateSource&      _state,
+        const DGrid&             _grid,
+        const DCoordinateMapper& _mapper,
+        const DConfig&           _config
+    )
+    {
+        DScalar span    = _field.max_value - _field.min_value;
+        DScalar spacing = _config.layout.spacing;
+
+        // each row of the grid
+        for (std::size_t j = 0; j < _grid.height; ++j)
+        {
+            // each sampled cell, coloured by where its value falls in the range
+            for (std::size_t i = 0; i < _grid.width; ++i)
+            {
+                DScalar val = _field.values[j * _grid.width + i];
+
+                // NaN marks an absent sample: no cell
+                if (val != val)
+                {
+                    continue;
+                }
+
+                DVec<3, DScalar> coords;
+
+                const DAxis& wa = _state.axis_at(_grid.w_axis);
+
+                coords[0] = internal::place(wa,
+                                            internal::grid_value(wa,
+                                                                 i,
+                                                                 _grid.width),
+                                            spacing);
+
+                // the second axis's place, where there is one
+                if (_grid.two_d)
+                {
+                    const DAxis& ha = _state.axis_at(_grid.h_axis);
+
+                    coords[1] = internal::place(
+                        ha,
+                        internal::grid_value(ha,
+                                             j,
+                                             _grid.height),
+                        spacing);
+                }
+
+                DVec<3, DScalar> pos = _mapper.to_cartesian(coords);
+
+                DScalar t = (span > static_cast<DScalar>(0))
+                               ? (val - _field.min_value) / span
+                               : static_cast<DScalar>(0.5);
+
+                DRenderCell cell;
+
+                cell.level       = 0;
+                cell.position    = pos;
+                cell.size        = static_cast<DScalar>(1);
+                cell.color       =
+                    _config.colors.sample(t,
+                                          _config.shape.color.a);
+                cell.highlighted = false;
+                cell.value       = just(val);
+                cell.source      = m_address(_grid,
+                                             i,
+                                             j);
+
+                _out.bounds.include(to_point(pos));
+                _out.cells.push_back(static_cast<DRenderCell&&>(cell));
+            }
+        }
+
+        return;
+    }
+
+    static constexpr std::size_t m_max_display_axes  = 2;
+    static constexpr std::size_t m_default_divisions = 8;
 };
 
 NS_END  // ui

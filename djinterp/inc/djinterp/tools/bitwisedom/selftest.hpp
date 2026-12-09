@@ -38,7 +38,8 @@ TABLE OF CONTENTS
 =================
 1.  SELF-TESTS
     ----------
-    1.  self_test
+    1.  Self-tests
+         1.  self_test
 */
 
 #ifndef DJINTERP_TOOLS_BITWISEDOM_SELFTEST_HPP
@@ -53,8 +54,8 @@ TABLE OF CONTENTS
 // djinterp
 #include "djinterp/cpp/djinterp.hpp"  // framework root
 // bitwisedom
-#include "./resolve.hpp"  // resolution
-#include "./sheet.hpp"    // sheet
+#include "./resolve.hpp"  // DResolution
+#include "./sheet.hpp"    // DSheet
 
 
 namespace bitwisedom
@@ -66,6 +67,8 @@ namespace bitwisedom
 //==============================================================================
 
 
+// 1.1    Self-tests
+//------------------------------------------------------------------------------
 // 1.1.1
 // self_test
 /**
@@ -83,9 +86,11 @@ namespace bitwisedom
  *                         includes it.
  * @return the self-test's text.
  */
-D_NODISCARD std::string self_test(
-    const sheet&       _sheet,
-    const resolution&  _resolution,
+D_NODISCARD
+std::string
+self_test(
+    const DSheet&      _sheet,
+    const DResolution& _resolution,
     const std::string& _header
 );
 

@@ -27,7 +27,7 @@
 #include <cmath>      // std::lround
 #include <utility>    // std::move
 // bitwisedom
-#include <djinterp/tools/bitwisedom/json.hpp>      // json_value
+#include <djinterp/tools/bitwisedom/json.hpp>      // DJsonValue
 #include "../../../inc/ui/bitwisedom/elements.hpp"  // tab_row_places
 
 
@@ -49,7 +49,7 @@ model's write takes, each part the payload leaves out the setting's own,
 as it was.
 */
 setting windowed(
-    const sheet_setting& _model
+    const DSheetSetting& _model
 )
 {
     setting made;
@@ -66,8 +66,8 @@ setting windowed(
 
     switch (_model.kind)
     {
-        case setting_kind::flag:
-            made.write = [&_model](sheet& _sheet, const option_set& _payload)
+        case DSettingKind::flag:
+            made.write = [&_model](DSheet& _sheet, const option_set& _payload)
             {
                 const bool held = (_model.read(_sheet) != 0.0);
 
@@ -76,9 +76,9 @@ setting windowed(
             };
             break;
 
-        case setting_kind::integer:
-        case setting_kind::choice:
-            made.write = [&_model](sheet& _sheet, const option_set& _payload)
+        case DSettingKind::integer:
+        case DSettingKind::choice:
+            made.write = [&_model](DSheet& _sheet, const option_set& _payload)
             {
                 const long held = std::lround(_model.read(_sheet));
 
@@ -88,8 +88,8 @@ setting windowed(
             };
             break;
 
-        case setting_kind::real:
-            made.write = [&_model](sheet& _sheet, const option_set& _payload)
+        case DSettingKind::real:
+            made.write = [&_model](DSheet& _sheet, const option_set& _payload)
             {
                 _model.write(_sheet,
                              _payload.as_double("value",
@@ -97,11 +97,11 @@ setting windowed(
             };
             break;
 
-        case setting_kind::colour:
-            made.write = [&_model](sheet& _sheet, const option_set& _payload)
+        case DSettingKind::colour:
+            made.write = [&_model](DSheet& _sheet, const option_set& _payload)
             {
-                const rgba held = static_cast<rgba>(_model.read(_sheet));
-                const rgba made_colour = make_rgba(
+                const DRgba held = static_cast<DRgba>(_model.read(_sheet));
+                const DRgba made_colour = make_rgba(
                     static_cast<float>(_payload.as_double("r",
                                                           channel(held, 0))),
                     static_cast<float>(_payload.as_double("g",
@@ -116,8 +116,8 @@ setting windowed(
             };
             break;
 
-        case setting_kind::text:
-            made.write = [&_model](sheet& _sheet, const option_set& _payload)
+        case DSettingKind::text:
+            made.write = [&_model](DSheet& _sheet, const option_set& _payload)
             {
                 _model.write_text(_sheet,
                                   _payload.as_string("value",
@@ -138,7 +138,7 @@ std::vector<setting> make_settings()
 
     // the model's entries live as long as the program, so a write may keep
     // a reference to its own
-    for (const sheet_setting& each : sheet_settings())
+    for (const DSheetSetting& each : sheet_settings())
     {
         out.push_back(windowed(each));
     }
@@ -197,7 +197,7 @@ env_setting env_flag(
     env_setting made;
     made.path  = _path;
     made.label = _label;
-    made.kind  = setting_kind::flag;
+    made.kind  = DSettingKind::flag;
     made.help  = _help;
     made.read  = [_reach](const shell_state& _shell)
     {
@@ -229,7 +229,7 @@ env_setting env_choice(
     env_setting made;
     made.path    = _path;
     made.label   = _label;
-    made.kind    = setting_kind::choice;
+    made.kind    = DSettingKind::choice;
     made.high    = static_cast<double>(_choices.size()) - 1.0;
     made.choices = std::move(_choices);
     made.help    = _help;
@@ -397,7 +397,7 @@ std::vector<env_setting> make_environment()
     env_setting rgba_setting;
     rgba_setting.path  = "environment.new_rgba";
     rgba_setting.label = "Colour for new rows";
-    rgba_setting.kind  = setting_kind::colour;
+    rgba_setting.kind  = DSettingKind::colour;
     rgba_setting.help  = "the colour every new row takes, when new rows "
                          "take the colour below";
     rgba_setting.read  = [](const shell_state& _s)
@@ -406,7 +406,7 @@ std::vector<env_setting> make_environment()
     };
     rgba_setting.write = [](shell_state& _s, const option_set& _payload)
     {
-        rgba& field = _s.prefs.colour_rgba;
+        DRgba& field = _s.prefs.colour_rgba;
 
         field = make_rgba(
             static_cast<float>(_payload.as_double("r", channel(field, 0))),
@@ -428,7 +428,7 @@ std::vector<env_setting> make_environment()
 // colour_payload
 //   a packed colour as the payload a color_field posts.
 option_set colour_payload(
-    rgba _colour
+    DRgba _colour
 )
 {
     option_set made;
@@ -443,46 +443,46 @@ option_set colour_payload(
 
 // json_of
 //   a setting's value, read as a number, as a settings file writes it.
-json_value json_of(
-    setting_kind _kind,
+DJsonValue json_of(
+    DSettingKind _kind,
     double       _value
 )
 {
     switch (_kind)
     {
-        case setting_kind::flag:
-            return json_value::boolean(_value != 0.0);
+        case DSettingKind::flag:
+            return DJsonValue::boolean(_value != 0.0);
 
-        case setting_kind::integer:
-        case setting_kind::choice:
-            return json_value::number(static_cast<i64>(std::lround(_value)));
+        case DSettingKind::integer:
+        case DSettingKind::choice:
+            return DJsonValue::number(static_cast<DI64>(std::lround(_value)));
 
-        case setting_kind::real:
-            return json_value::real(_value);
+        case DSettingKind::real:
+            return DJsonValue::real(_value);
 
-        case setting_kind::colour:
-            return json_value::string(rgba_text(static_cast<rgba>(_value)));
+        case DSettingKind::colour:
+            return DJsonValue::string(rgba_text(static_cast<DRgba>(_value)));
 
-        case setting_kind::text:
+        case DSettingKind::text:
             break;
     }
 
-    return json_value();
+    return DJsonValue();
 }
 
 // payload_of
 //   a value a settings file holds as the payload a "set" of a setting of
 // that kind posts; false for a value of another kind.
 bool payload_of(
-    setting_kind      _kind,
-    const json_value& _value,
+    DSettingKind      _kind,
+    const DJsonValue& _value,
     option_set&       _payload
 )
 {
     switch (_kind)
     {
-        case setting_kind::flag:
-            if (_value.type != json_type::boolean)
+        case DSettingKind::flag:
+            if (_value.type != DJsonType::boolean)
             {
                 return false;
             }
@@ -491,9 +491,9 @@ bool payload_of(
 
             return true;
 
-        case setting_kind::integer:
-        case setting_kind::choice:
-            if (_value.type != json_type::number)
+        case DSettingKind::integer:
+        case DSettingKind::choice:
+            if (_value.type != DJsonType::number)
             {
                 return false;
             }
@@ -502,8 +502,8 @@ bool payload_of(
 
             return true;
 
-        case setting_kind::real:
-            if (_value.type != json_type::number)
+        case DSettingKind::real:
+            if (_value.type != DJsonType::number)
             {
                 return false;
             }
@@ -512,11 +512,11 @@ bool payload_of(
 
             return true;
 
-        case setting_kind::colour:
+        case DSettingKind::colour:
         {
-            rgba colour = 0;
+            DRgba colour = 0;
 
-            if ( (_value.type != json_type::string) ||
+            if ( (_value.type != DJsonType::string) ||
                  (!parse_rgba(_value.as_string(""), colour)) )
             {
                 return false;
@@ -527,8 +527,8 @@ bool payload_of(
             return true;
         }
 
-        case setting_kind::text:
-            if (_value.type != json_type::string)
+        case DSettingKind::text:
+            if (_value.type != DJsonType::string)
             {
                 return false;
             }
@@ -598,15 +598,15 @@ bool is_preference(
 
 std::string write_settings(
     const shell_state& _shell,
-    const sheet&       _sheet
+    const DSheet&      _sheet
 )
 {
-    json_value root        = json_value::object();
-    json_value environment = json_value::object();
-    json_value own         = json_value::object();
+    DJsonValue root        = DJsonValue::object();
+    DJsonValue environment = DJsonValue::object();
+    DJsonValue own         = DJsonValue::object();
 
-    root.set("format", json_value::string(SETTINGS_FORMAT));
-    root.set("version", json_value::number(SETTINGS_VERSION));
+    root.set("format", DJsonValue::string(SETTINGS_FORMAT));
+    root.set("version", DJsonValue::number(SETTINGS_VERSION));
 
     for (const env_setting& each : environment_settings())
     {
@@ -621,8 +621,8 @@ std::string write_settings(
         }
 
         own.set(each.path,
-                (each.kind == setting_kind::text)
-                    ? json_value::string(each.read_text(_sheet))
+                (each.kind == DSettingKind::text)
+                    ? DJsonValue::string(each.read_text(_sheet))
                     : json_of(each.kind, each.read(_sheet)));
     }
 
@@ -638,7 +638,7 @@ bool read_settings(
     std::string&                _error
 )
 {
-    json_value root;
+    DJsonValue root;
 
     _values.clear();
 
@@ -647,7 +647,7 @@ bool read_settings(
         return false;
     }
 
-    if ( (root.type != json_type::object) ||
+    if ( (root.type != DJsonType::object) ||
          (root.find("format") == nullptr) ||
          (root.find("format")->as_string("") != SETTINGS_FORMAT) )
     {
@@ -656,7 +656,7 @@ bool read_settings(
         return false;
     }
 
-    const json_value* version = root.find("version");
+    const DJsonValue* version = root.find("version");
 
     if ( (version != nullptr) &&
          (version->as_int(0) > SETTINGS_VERSION) )
@@ -666,13 +666,13 @@ bool read_settings(
         return false;
     }
 
-    const json_value* environment = root.find("environment");
-    const json_value* own         = root.find("sheet");
+    const DJsonValue* environment = root.find("environment");
+    const DJsonValue* own         = root.find("sheet");
 
     if ( (environment != nullptr) &&
-         (environment->type == json_type::object) )
+         (environment->type == DJsonType::object) )
     {
-        for (const json_member& each : environment->members)
+        for (const DJsonMember& each : environment->members)
         {
             const env_setting* found = find_env_setting(each.key);
             setting_value      made;
@@ -688,9 +688,9 @@ bool read_settings(
     }
 
     if ( (own != nullptr) &&
-         (own->type == json_type::object) )
+         (own->type == DJsonType::object) )
     {
-        for (const json_member& each : own->members)
+        for (const DJsonMember& each : own->members)
         {
             const setting* found = find_setting(each.key);
             setting_value  made;

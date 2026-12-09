@@ -15,7 +15,18 @@
 #include <djinterp/tools/bitwisedom/cli.hpp>  // run_cli
 
 
-int main(
+/**
+ * @brief Runs bitwisedom: everything is run_cli's.
+ *
+ * @param[in]     _argc  the argument count.
+ * @param[in,out] _argv  the arguments.
+ * @return its exit status.
+ *
+ * Everything is run_cli's: the arguments go to it, and its exit status is the
+ * program's.
+ */
+int
+main(
     int    _argc,
     char** _argv
 )

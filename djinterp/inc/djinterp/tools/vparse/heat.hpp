@@ -4,7 +4,7 @@
 * Where a run spent its work: the run as a djinterp::ui visit space.
 *   Each trace step happens at an input position, inside some rule's code. The
 * heat space counts those steps per (position, rule) cell over time, in a
-* ui::visit_source the heatmap lens draws; a second source counts arrivals -
+* ui::DVisitSource the heatmap lens draws; a second source counts arrivals -
 * the times the parser came to a cell from somewhere else - which is the
 * direct measure of re-parsing. Cells visited over and over are work a packrat
 * memo table would save.
@@ -93,7 +93,7 @@ struct heat_space
     };
 
     heat_space(
-        std::vector<ui::axis> _axes,
+        std::vector<ui::DAxis> _axes,
         std::size_t           _steps
     )
         : steps(_axes, _steps),
@@ -103,8 +103,8 @@ struct heat_space
     std::size_t              bucket = 1;
     std::vector<std::string> columns;
     std::vector<std::string> rows;
-    ui::visit_source         steps;
-    ui::visit_source         entries;
+    ui::DVisitSource         steps;
+    ui::DVisitSource         entries;
 
     // per trace step: the cell's column and row, -1 for the end-of-input gate
     std::vector<int>         step_col;
@@ -145,13 +145,13 @@ heat_space build_heat(
 // heat_colors
 //   function: the heat ramp on the workbench's paper - faint, then
 // highlighter yellow, then orange, then the ribbon's red.
-ui::colormap heat_colors();
+ui::DColormap heat_colors();
 
 // 2.2.2
 // heat_scene
 //   function: the heatmap lens's scene of _space at trace step _step, counting
 // arrivals when _entries is set and steps otherwise.
-ui::scene heat_scene(
+ui::DScene heat_scene(
     const heat_space& _space,
     bool              _entries,
     std::size_t       _step
@@ -161,7 +161,7 @@ ui::scene heat_scene(
 // heat_overlay
 //   function: what to draw over the map at _step: the call stack as a trail,
 // the machine's cell, and - for a failed run - where it got furthest.
-ui::field_overlay heat_overlay(
+ui::DFieldOverlay heat_overlay(
     const heat_space& _space,
     const run_record& _run,
     std::size_t       _step

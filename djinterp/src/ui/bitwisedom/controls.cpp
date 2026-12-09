@@ -876,8 +876,8 @@ void draw_add_control(
         }
 
         // the one colour: chosen here, it is what every new row takes
-        const rgba packed = static_cast<rgba>(_attrs.as_long("rgba",
-                                                             0x4C8DFFFFL));
+        const DRgba packed = static_cast<DRgba>(_attrs.as_long("rgba",
+                                                               0x4C8DFFFFL));
         float      shade[4] = { channel(packed, 0), channel(packed, 1),
                                 channel(packed, 2), channel(packed, 3) };
 

@@ -52,7 +52,7 @@
 #include <string>   // std::string
 #include <vector>   // std::vector
 // bitwisedom
-#include <djinterp/tools/bitwisedom/sheet.hpp>  // rgba
+#include <djinterp/tools/bitwisedom/sheet.hpp>  // DRgba
 
 
 namespace bitwisedom
@@ -230,7 +230,7 @@ struct preferences
     add_style                add         = add_style::menu;
     int                      add_kind    = 0;
     new_colour               colour      = new_colour::none;
-    rgba                     colour_rgba = 0x4C8DFFFFu;
+    DRgba                    colour_rgba = 0x4C8DFFFFu;
     bool                     restore     = true;
     child_offer              child       = child_offer::both;
     bool                     child_fill  = false;

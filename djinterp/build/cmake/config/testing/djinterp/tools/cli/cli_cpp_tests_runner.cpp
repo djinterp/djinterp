@@ -27,20 +27,26 @@
 #include "../../../../../../../tests/djinterp/tools/cli/cli_tests.hpp"  // the C++ face
 
 
-/*
-main
-  Runs the C++ suite's sections, as one module of one block.
-*/
-int main(
+/**
+ * @brief Runs the C++ suite's sections, as one module of one block.
+ *
+ * @param[in]     _argc  the argument count.
+ * @param[in,out] _argv  the arguments.
+ * @return the suite's status.
+ *
+ * Runs the C++ suite's sections, as one module of one block.
+ */
+int
+main(
     int    _argc,
     char** _argv
 )
 {
-    const dj_test_block_spec blocks[] =
+    const dj_test_block_spec         blocks[]  =
     {
         d_tests_cli_cpp_block
     };
-    const dj_test_module_spec module =
+    const dj_test_module_spec        module    =
     {
         "cli_cpp",
         "the command-line kit's C++ face, called from C++",
@@ -50,9 +56,10 @@ int main(
         NULL
     };
     const dj_test_module_spec* const modules[] = { &module };
-    char*                            words[D_TESTS_CLI_RUNNER_MAX + 1];
-    int                              count     = 0;
-    const char* const                probes    =
+    // filled before it is read
+    char*             words[D_TESTS_CLI_RUNNER_MAX + 1];
+    int               count  = 0;
+    const char* const probes =
         d_tests_cli_take_modules(_argc,
                                  _argv,
                                  words,

@@ -30,15 +30,6 @@
 *                                                            revised: 2026.11.25
 *******************************************************************************/
 
-/*
-TABLE OF CONTENTS
-=================
-1.  READING A LINE
-2.  READING A COMMAND LINE
-3.  VALUES
-4.  RUNNING
-*/
-
 #ifndef DJINTERP_INTERP_SKELETON_TESTS_HPP
 #define DJINTERP_INTERP_SKELETON_TESTS_HPP 1
 
@@ -49,21 +40,94 @@ TABLE OF CONTENTS
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
-// 1.  READING A LINE
-bool d_tests_interp_read_terms();
-bool d_tests_interp_read_words();
-bool d_tests_interp_read_refused();
-bool d_tests_interp_read_logic();
-// 2.  READING A COMMAND LINE
-bool d_tests_interp_read_argv();
-// 3.  VALUES
-bool d_tests_interp_values();
-// 4.  RUNNING
-bool d_tests_interp_run_sequences();
-bool d_tests_interp_run_pipelines();
-bool d_tests_interp_run_trouble();
-bool d_tests_interp_run_logic();
-bool d_tests_interp_run_compare();
+/**
+ * @brief Tests reading a line's terms: commands, `|`, `;`, newlines and
+ *        brackets.
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_interp_read_terms();
+
+/**
+ * @brief Tests reading words: bare and quoted parts, keywords and comments.
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_interp_read_words();
+
+/**
+ * @brief Tests the lines reading refuses.
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_interp_read_refused();
+
+/**
+ * @brief Tests reading the logic: `or`, `and`, `not` and the comparisons.
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_interp_read_logic();
+
+/**
+ * @brief Tests reading a command line the shell split.
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_interp_read_argv();
+
+/**
+ * @brief Tests the values: their tags, equality, text, records and copies.
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_interp_values();
+
+/**
+ * @brief Tests running sequences.
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_interp_run_sequences();
+
+/**
+ * @brief Tests running pipelines.
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_interp_run_pipelines();
+
+/**
+ * @brief Tests trouble while running: what it ends, and what goes on.
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_interp_run_trouble();
+
+/**
+ * @brief Tests running the logic: `and`, `or`, and truth.
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_interp_run_logic();
+
+/**
+ * @brief Tests running the comparisons.
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_interp_run_compare();
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 

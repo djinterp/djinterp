@@ -180,9 +180,9 @@ void refresh(
     const ImU32 ground = ImGui::GetColorU32(ImGuiCol_FrameBg);
     const ImU32 plain  = ImGui::GetColorU32(ImGuiCol_Text);
 
-    for (const resolved_row& each : _model.res.rows)
+    for (const DResolvedRow& each : _model.res.rows)
     {
-        if (each.kind == row_kind::symbol)
+        if (each.kind == DRowKind::symbol)
         {
             state.names[each.full] = legible(each.colour, ground, plain);
         }
@@ -529,7 +529,7 @@ void draw_definitions(
 )
 {
     if (_index >= _model.doc.definitions.size()) return;
-    const definition_source& source  = _model.doc.definitions[_index];
+    const DDefinitionSource& source  = _model.doc.definitions[_index];
     const auto               notes   = line_notes(_model, _index);
     const bool               editing =
         (_model.ui.definition_editing == static_cast<int>(_index));

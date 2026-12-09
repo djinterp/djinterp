@@ -56,7 +56,7 @@
     #include <windows.h>  // GetConsoleProcessList, FreeConsole
 #endif  // _WIN32
 // djinterp
-#include <djinterp/tools/cli/cli.hpp>  // program, command, D_CLI_PLUGIN
+#include <djinterp/tools/cli/cli.hpp>  // DProgram, command, D_CLI_PLUGIN
 #include <djinterp/config/tools/bitwisedom/cfg_bitwisedom.h>  // D_INTERNAL_
                                        // BITWISEDOM_GUI_SHEETS
 // bitwisedom
@@ -417,7 +417,7 @@ as it is met, `_unopened` set; refusing, by the commands' rules, false,
 having said why, at the first the window could not open.
 */
 bool post_sheets(
-    kit::program&                   _program,
+    kit::DProgram&                  _program,
     const std::vector<std::string>& _sheets,
     bool                            _report,
     window_options&                 _options,
@@ -428,7 +428,7 @@ bool post_sheets(
 
     for (const std::string& each : _sheets)
     {
-        bitwisedom::window_sheet sheet;
+        bitwisedom::DWindowSheet sheet;
         uxoxo::event             made;
 
         if (_report)
@@ -504,7 +504,7 @@ window posts first; the size asked; and the window, run - its status, or
 trouble where a sheet it was handed could not be opened.
 */
 int open_window(
-    kit::program&   _program,
+    kit::DProgram&  _program,
     kit::command    _root,
     window_request& _request
 )
@@ -546,7 +546,7 @@ it is that - each a line; a want of memory is kept in the program, which
 its run says.
 */
 void add_window_build(
-    kit::program& _window
+    kit::DProgram& _window
 )
 {
 #if defined(IMGUI_HAS_DOCK)
@@ -576,8 +576,8 @@ int run_gui(
     const char* const*        _argv
 )
 {
-    kit::program window(*_host,
-                        DESCRIPTION);
+    kit::DProgram window(*_host,
+                         DESCRIPTION);
 
     try
     {
@@ -589,7 +589,7 @@ int run_gui(
                     *request);
         add_window_build(window);
         window.set_main(
-            [request](kit::program& _program, kit::command _root)
+            [request](kit::DProgram& _program, kit::command _root)
             {
                 return open_window(_program,
                                    _root,
@@ -599,7 +599,7 @@ int run_gui(
         // bitwisedom's djin, so that this program reads its settings too
         if (!bitwisedom::register_djin())
         {
-            window.report(kit::severity::warning,
+            window.report(kit::DSeverity::warning,
                           "bitwisedom's settings could not be registered: "
                           "the build's defaults stand");
         }
@@ -609,17 +609,17 @@ int run_gui(
     }
     catch (const std::bad_alloc&)
     {
-        window.report(kit::severity::error,
+        window.report(kit::DSeverity::error,
                       "out of memory");
     }
     catch (const std::exception& _exception)
     {
-        window.report(kit::severity::error,
+        window.report(kit::DSeverity::error,
                       _exception.what());
     }
     catch (...)
     {
-        window.report(kit::severity::error,
+        window.report(kit::DSeverity::error,
                       "the window's options could not be made");
     }
 

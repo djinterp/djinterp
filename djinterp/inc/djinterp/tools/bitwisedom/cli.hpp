@@ -58,18 +58,21 @@ TABLE OF CONTENTS
 =================
 1.  THE PROGRAMS
     ------------
-    1.  run_cli
-    2.  run_gen_front
+    1.  The programs
+         1.  run_cli
+         2.  run_gen_front
 2.  THE WINDOW'S SHEETS
     -------------------
-    1.  window_sheet
-    2.  window_sheet_of
-    3.  window_sheet_opens
+    1.  The window's sheets
+         1.  DWindowSheet
+         2.  window_sheet_of
+         3.  window_sheet_opens
 3.  THE DJIN
     --------
-    1.  register_djin
-    2.  keys_setting
-    3.  sheets_setting
+    1.  The djin
+         1.  register_djin
+         2.  keys_setting
+         3.  sheets_setting
 */
 
 #ifndef DJINTERP_TOOLS_BITWISEDOM_CLI_HPP
@@ -90,7 +93,7 @@ namespace djinterp
 namespace cli
 {
 
-class program;
+class DProgram;
 
 }  // namespace cli
 }  // namespace djinterp
@@ -105,6 +108,8 @@ namespace bitwisedom
 //==============================================================================
 
 
+// 1.1    The programs
+//------------------------------------------------------------------------------
 // 1.1.1
 // run_cli
 /**
@@ -115,7 +120,9 @@ namespace bitwisedom
  * @return the status main returns: 0 done, 1 done and the answer is no, 2
  *         trouble (GRAMMAR.html, section 8).
  */
-D_NODISCARD int run_cli(
+D_NODISCARD
+int
+run_cli(
     int                _argc,
     const char* const* _argv
 );
@@ -131,7 +138,9 @@ D_NODISCARD int run_cli(
  * @param[in] _argv  the arguments, `_argv[0]` the program's path.
  * @return the status main returns, as `bitwisedom gen`'s.
  */
-D_NODISCARD int run_gen_front(
+D_NODISCARD
+int
+run_gen_front(
     int                _argc,
     const char* const* _argv
 );
@@ -142,12 +151,14 @@ D_NODISCARD int run_gen_front(
 //==============================================================================
 
 
+// 2.1    The window's sheets
+//------------------------------------------------------------------------------
 // 2.1.1
-// window_sheet
+// DWindowSheet
 //   struct: a SHEET operand as the window opens one: a built-in example, by
 // its place in example_names(), or a file - a sheet, a bitfield, an export,
 // or code to import - by its path.
-struct window_sheet
+struct DWindowSheet
 {
     int         example = -1;
     std::string path;
@@ -167,10 +178,12 @@ struct window_sheet
  * @param[out] _sheet    the example or the file.
  * @return `true` if the window can open it; `false`, having said why.
  */
-D_NODISCARD bool window_sheet_of(
-    ::djinterp::cli::program& _program,
-    const std::string&        _operand,
-    window_sheet&             _sheet
+D_NODISCARD
+bool
+window_sheet_of(
+    ::djinterp::cli::DProgram& _program,
+    const std::string&         _operand,
+    DWindowSheet&              _sheet
 );
 
 // 2.1.3
@@ -191,10 +204,12 @@ D_NODISCARD bool window_sheet_of(
  * @param[out] _sheet    the example, or the file the window is to try.
  * @return `true` if the window will open it; `false`, having said why.
  */
-D_NODISCARD bool window_sheet_opens(
-    ::djinterp::cli::program& _program,
-    const std::string&        _operand,
-    window_sheet&             _sheet
+D_NODISCARD
+bool
+window_sheet_opens(
+    ::djinterp::cli::DProgram& _program,
+    const std::string&         _operand,
+    DWindowSheet&              _sheet
 );
 
 
@@ -203,6 +218,8 @@ D_NODISCARD bool window_sheet_opens(
 //==============================================================================
 
 
+// 3.1    The djin
+//------------------------------------------------------------------------------
 // 3.1.1
 // register_djin
 /**
@@ -218,21 +235,36 @@ D_NODISCARD bool window_sheet_opens(
  *
  * @return `true` if the djin is in the registry.
  */
-D_NODISCARD bool register_djin();
+D_NODISCARD
+bool
+register_djin();
 
 // 3.1.2
 // keys_setting
-//   query: `bitwisedom.keys`, as D_CFG_BITWISEDOM_KEYS_* bits: what `set`
-// and `get` take as a KEY where `--keys` does not say; the knob where the
-// djin is not registered.
-D_NODISCARD int keys_setting();
+/**
+ * @brief Reads `bitwisedom.keys`: what `set` and `get` take as a KEY where
+ *        `--keys` does not say.
+ *
+ * @return D_CFG_BITWISEDOM_KEYS_* bits: the djin's `keys` row, or the knob
+ *         D_INTERNAL_BITWISEDOM_KEYS where the djin is not registered.
+ */
+D_NODISCARD
+int
+keys_setting();
 
 // 3.1.3
 // sheets_setting
-//   query: `bitwisedom.sheets`, one of D_CFG_BITWISEDOM_GUI_SHEETS_*: what
-// the window does with a SHEET it cannot open where `--sheets` does not
-// say; the knob where the djin is not registered.
-D_NODISCARD int sheets_setting();
+/**
+ * @brief Reads `bitwisedom.sheets`: what the window does with a SHEET it cannot
+ *        open where `--sheets` does not say.
+ *
+ * @return one of D_CFG_BITWISEDOM_GUI_SHEETS_*: the djin's `sheets` row, or the
+ *         knob D_INTERNAL_BITWISEDOM_GUI_SHEETS where the djin is not
+ *         registered.
+ */
+D_NODISCARD
+int
+sheets_setting();
 
 
 }  // namespace bitwisedom

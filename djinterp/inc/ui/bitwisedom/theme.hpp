@@ -42,7 +42,7 @@
 // imgui
 #include <imgui.h>  // ImU32, ImVec4, ImFont
 // bitwisedom
-#include <djinterp/tools/bitwisedom/sheet.hpp>  // look, scheme_for, rgba
+#include <djinterp/tools/bitwisedom/sheet.hpp>  // DLook, scheme_for, DRgba
 
 
 namespace bitwisedom
@@ -53,16 +53,16 @@ namespace gui
 // styling - ImGui's colours and metrics for a look and the scheme it was
 // made with
 void apply_style(
-    const look& _look,
-    int         _scheme
+    const DLook& _look,
+    int          _scheme
 );
 
 // colours - a packed colour as ImGui takes one
 ImU32 to_u32(
-    rgba _colour
+    DRgba _colour
 );
 ImVec4 to_vec4(
-    rgba _colour
+    DRgba _colour
 );
 ImU32 mix(
     ImU32 _a,
@@ -70,7 +70,7 @@ ImU32 mix(
     float _t
 );
 bool is_light(
-    const colour_settings& _colours
+    const DColourSettings& _colours
 );
 
 // readable text - composite() lays a colour over an opaque ground, and
@@ -94,7 +94,7 @@ ImU32 ink_on(
     ImU32 _text
 );
 ImU32 legible(
-    rgba  _colour,
+    DRgba _colour,
     ImU32 _ground,
     ImU32 _text
 );

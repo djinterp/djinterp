@@ -29,7 +29,7 @@
 * HOW TO USE
 * ----------
 *   read_json_sheet reads any of the three shapes and says which it was
-* (json_read); write_bitfield and write_export write the two shapes other
+* (DJsonRead); write_bitfield and write_export write the two shapes other
 * programs read. docs/djinterp/tools/bitwisedom/json.html describes each
 * key.
 *
@@ -56,8 +56,8 @@ TABLE OF CONTENTS
 1.  SHAPES
     ------
     1.  Formats
-    2.  json_shape
-    3.  json_read
+    2.  DJsonShape
+    3.  DJsonRead
 2.  READING
     -------
 3.  WRITING
@@ -78,9 +78,9 @@ TABLE OF CONTENTS
 // djinterp
 #include "djinterp/cpp/djinterp.hpp"  // framework root
 // bitwisedom
-#include "./codegen.hpp"  // generated
-#include "./resolve.hpp"  // resolution
-#include "./sheet.hpp"    // sheet
+#include "./codegen.hpp"  // DGenerated
+#include "./resolve.hpp"  // DResolution
+#include "./sheet.hpp"    // DSheet
 
 
 namespace bitwisedom
@@ -102,28 +102,28 @@ const int         BITFIELD_VERSION = 1;
 const char* const EXPORT_FORMAT    = "bitwisedom.export";
 const int         EXPORT_VERSION   = 1;
 
-// 1.2    json_shape
+// 1.2    DJsonShape
 //------------------------------------------------------------------------------
-// json_shape
+// DJsonShape
 //   enum: which of the three a JSON text was.
-enum class json_shape : int
+enum class DJsonShape : int
 {
     sheet = 0,
     bitfield,
     everything
 };
 
-// 1.3    json_read
+// 1.3    DJsonRead
 //------------------------------------------------------------------------------
-// json_read
+// DJsonRead
 //   struct: what came of reading a JSON text as a sheet. `error` says why,
 // and where, when `ok` is false; `notes` what was passed over when it is
 // true.
-struct json_read
+struct DJsonRead
 {
     bool                     ok    = false;
-    json_shape               shape = json_shape::sheet;
-    sheet                    result;
+    DJsonShape               shape = DJsonShape::sheet;
+    DSheet                   result;
     std::string              error;
     std::vector<std::string> notes;
 };
@@ -141,7 +141,9 @@ struct json_read
  *                   or a bitfield.
  * @return the sheet and the shape it came in, or why there is none.
  */
-D_NODISCARD json_read read_json_sheet(
+D_NODISCARD
+DJsonRead
+read_json_sheet(
     std::string_view _text
 );
 
@@ -162,8 +164,10 @@ D_NODISCARD json_read read_json_sheet(
  * @param[in] _sheet  the sheet.
  * @return the JSON text.
  */
-D_NODISCARD std::string write_bitfield(
-    const sheet& _sheet
+D_NODISCARD
+std::string
+write_bitfield(
+    const DSheet& _sheet
 );
 
 /**
@@ -176,10 +180,12 @@ D_NODISCARD std::string write_bitfield(
  *                         notes.
  * @return the JSON text.
  */
-D_NODISCARD std::string write_export(
-    const sheet&      _sheet,
-    const resolution& _resolution,
-    const generated&  _header
+D_NODISCARD
+std::string
+write_export(
+    const DSheet&      _sheet,
+    const DResolution& _resolution,
+    const DGenerated&  _header
 );
 
 

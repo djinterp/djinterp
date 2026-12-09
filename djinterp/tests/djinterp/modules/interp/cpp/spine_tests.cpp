@@ -21,9 +21,9 @@
 *                                                            revised: 2026.11.11
 *******************************************************************************/
 // std
-#include <cstdio>   // std::printf
-#include <string>   // std::string
-#include <vector>   // std::vector
+#include <cstdio>  // std::printf
+#include <string>  // std::string
+#include <vector>  // std::vector
 // djinterp
 #include <djinterp/modules/interp/cpp/spine.hpp>  // the spine
 
@@ -38,31 +38,44 @@ using namespace ::djinterp::interp;
 
 int g_failed = 0;
 
-// expect
-//   function: counts and names a check that failed.
-void expect(
+/**
+ * @brief Counts and names a check that failed.
+ *
+ * @param[in] _held  whether the check held.
+ * @param[in] _what  what it checked.
+ */
+void
+expect(
     bool        _held,
     const char* _what
 )
 {
+    // a failure: said, and counted
     if (!_held)
     {
-        std::printf("    failed: %s\n", _what);
+        std::printf("    failed: %s\n",
+                    _what);
         ++g_failed;
     }
 
     return;
 }
 
-// kinds_of
-//   function: the kinds of a token stream, as a text: W L S T P.
-std::string kinds_of(
-    const std::vector<arg_token>& _tokens
+/**
+ * @brief Writes the kinds of a token stream as a text: W L S T P.
+ *
+ * @param[in] _tokens  the tokens.
+ * @return the text.
+ */
+std::string
+kinds_of(
+    const std::vector<DArgToken>& _tokens
 )
 {
     static const char LETTERS[] = { 'W', 'L', 'S', 'T', 'P' };
     std::string       out;
 
+    // each token's kind, as a letter
     for (std::size_t i = 0; i < _tokens.size(); ++i)
     {
         out.push_back(LETTERS[_tokens[i].kind]);
@@ -71,169 +84,228 @@ std::string kinds_of(
     return out;
 }
 
-/*
-reader_line
-  A line read into tokens: words, long and short options, the terminator,
-and `|`, with quoted spans kept whole and their quotes taken out.
-*/
-void reader_line()
+/**
+ * @brief Tests a line read into tokens.
+ *
+ * A line read into tokens: words, long and short options, the terminator, and
+ * `|`, with quoted spans kept whole and their quotes taken out.
+ */
+void
+reader_line()
 {
-    const std::vector<arg_token> a = read_line("ls -la --color=auto | wc -l");
-    const std::vector<arg_token> b = read_line("echo \"a b\" 'c|d'");
-    const std::vector<arg_token> c = read_line("cmd -- -x --y");
+    const std::vector<DArgToken> a = read_line("ls -la --color=auto | wc -l");
+    const std::vector<DArgToken> b = read_line("echo \"a b\" 'c|d'");
+    const std::vector<DArgToken> c = read_line("cmd -- -x --y");
 
-    expect(kinds_of(a) == "WSLPWS", "options, a pipe and words, by shape");
-    expect( (a[2].name == "color") && a[2].has_value &&
-            (a[2].value == "auto"),
+    expect(kinds_of(a) == "WSLPWS",
+           "options, a pipe and words, by shape");
+    expect(( (a[2].name == "color") &&
+             (a[2].has_value)       &&
+             (a[2].value == "auto") ),
            "--name=value, its name and value apart");
-    expect( (b.size() == 3) && (b[1].name == "a b") && (b[2].name == "c|d"),
+    expect(( (b.size() == 3)      &&
+             (b[1].name == "a b") &&
+             (b[2].name == "c|d") ),
            "quoted spans kept whole, a quoted `|` a character");
-    expect(kinds_of(c) == "WTWW", "after `--`, every word an operand");
-    expect(read_line("  ").empty(), "a blank line, no tokens");
+    expect(kinds_of(c) == "WTWW",
+           "after `--`, every word an operand");
+    expect(read_line("  ").empty(),
+           "a blank line, no tokens");
 
     return;
 }
 
-/*
-reader_argv
-  An argument vector read as words the shell split: a lone `|` is a stage
-separator, and a word keeps its spaces.
-*/
-void reader_argv()
+/**
+ * @brief Tests an argument vector read as words the shell split.
+ *
+ * An argument vector read as words the shell split: a lone `|` is a stage
+ * separator, and a word keeps its spaces.
+ */
+void
+reader_argv()
 {
-    const std::vector<std::string> args = { "a", "-x", "|", "b", "c d" };
-    const std::vector<arg_token>   t    = read_argv(args);
-    char                           p0[] = "prog";
-    char                           p1[] = "x";
-    char                           p2[] = "y";
+    const std::vector<std::string> args   = { "a", "-x", "|", "b", "c d" };
+    const std::vector<DArgToken>   t      = read_argv(args);
+    char                           p0[]   = "prog";
+    char                           p1[]   = "x";
+    char                           p2[]   = "y";
     char*                          argv[] = { p0, p1, p2 };
 
-    expect(kinds_of(t) == "WSPWW", "words, an option and a pipe, by shape");
-    expect(t[4].name == "c d", "a word with a space, one token");
-    expect(from_argv(3, argv) == std::vector<std::string>({ "x", "y" }),
+    expect(kinds_of(t) == "WSPWW",
+           "words, an option and a pipe, by shape");
+    expect(t[4].name == "c d",
+           "a word with a space, one token");
+    expect(from_argv(3,
+                     argv) == std::vector<std::string>({ "x", "y" }),
            "from_argv leaves the program's name out");
 
     return;
 }
 
-/*
-grammar_pipeline
-  Tokens parsed into a pipeline of invocations, each with its verb, flags,
-values and operands; and a line that is not a pipeline refused.
-*/
-void grammar_pipeline()
+/**
+ * @brief Tests tokens parsed into a pipeline of invocations.
+ *
+ * Tokens parsed into a pipeline of invocations, each with its verb, flags,
+ * values and operands; and a line that is not a pipeline refused.
+ */
+void
+grammar_pipeline()
 {
-    result<command_pipeline, cli_status> p =
+    result<DCommandPipeline, DCliStatus> p =
         parse_line("tar -xvf --out=a.tar f1 f2 | gzip --best");
 
-    expect(p.is_ok() && (p.value().size() == 2), "two stages");
+    expect(( (p.is_ok()) &&
+             (p.value().size() == 2) ),
+           "two stages");
 
-    if (p.is_ok() && (p.value().size() == 2))
+    // two stages, parsed
+    if ( (p.is_ok()) &&
+         (p.value().size() == 2) )
     {
-        const command_invocation& first = p.value()[0];
+        const DCommandInvocation& first = p.value()[0];
 
-        expect(first.verb == "tar", "the verb");
-        expect( first.options.has_flag("x") && first.options.has_flag("v") &&
-                first.options.has_flag("f"),
+        expect(first.verb == "tar",
+               "the verb");
+        expect(( (first.options.has_flag("x")) &&
+                 (first.options.has_flag("v")) &&
+                 (first.options.has_flag("f")) ),
                "-xvf, as the spine splits it today: three flags");
-        expect( first.options.value_of("out").has_value() &&
-                (first.options.value_of("out").value() == "a.tar"),
+        expect(( (first.options.value_of("out").has_value()) &&
+                 (first.options.value_of("out").value() == "a.tar") ),
                "--out=a.tar, a value");
-        expect(first.options.operands().size() == 2, "two operands");
-        expect(p.value()[1].options.has_flag("best"), "--best, a flag");
+        expect(first.options.operands().size() == 2,
+               "two operands");
+        expect(p.value()[1].options.has_flag("best"),
+               "--best, a flag");
     }
 
-    expect(parse_line("| a").is_err(), "a pipe before any command, refused");
-    expect(parse_line("a |").is_err(), "a pipe after the last, refused");
-    expect(parse_argv({ "a", "|", "b" }).is_ok(), "an argv pipeline");
+    expect(parse_line("| a").is_err(),
+           "a pipe before any command, refused");
+    expect(parse_line("a |").is_err(),
+           "a pipe after the last, refused");
+    expect(parse_argv({ "a", "|", "b" }).is_ok(),
+           "an argv pipeline");
 
     return;
 }
 
-// registry
-//   function: three commands over an int: `add --n=N` adds N, `twice`
-// doubles, `fail` fails with a status of its own.
-command_registry<int> registry()
+/**
+ * @brief Makes three commands over an int: `add --n=N` adds N, `twice` doubles,
+ *        `fail` fails with a status of its own.
+ *
+ * @return the registry.
+ */
+DCommandRegistry<int>
+registry()
 {
-    command_registry<int> r;
+    DCommandRegistry<int> r;
 
-    r.define("add", [](const parsed_options& _o, const int& _in)
+    r.define("add",
+             [](const DParsedOptions& _o, const int& _in)
              {
                  const maybe<std::string> n = _o.value_of("n");
 
-                 return ok<int, cli_status>(
+                 return ok<int, DCliStatus>(
                      _in + (n.has_value() ? std::stoi(n.value()) : 1));
              })
-     .define("twice", [](const parsed_options&, const int& _in)
+     .define("twice",
+             [](const DParsedOptions&, const int& _in)
              {
-                 return ok<int, cli_status>(_in * 2);
+                 return ok<int, DCliStatus>(_in * 2);
              })
-     .define("fail", [](const parsed_options&, const int&)
+     .define("fail",
+             [](const DParsedOptions&, const int&)
              {
-                 return err<int, cli_status>(DCliStatusUserBase + 1);
+                 return err<int, DCliStatus>(cli_status_user_base + 1);
              });
 
     return r;
 }
 
-/*
-fold_threads
-  The fold threads a value through `|` from the seed, resolving each verb
-in the registry, and stops at the first failure: an unknown command, a
-command that fails, or a line that does not parse.
-*/
-void fold_threads()
+/**
+ * @brief Tests the fold that threads a value through `|`.
+ *
+ * The fold threads a value through `|` from the seed, resolving each verb in
+ * the registry, and stops at the first failure: an unknown command, a command
+ * that fails, or a line that does not parse.
+ */
+void
+fold_threads()
 {
-    const command_registry<int> r = registry();
-    result<int, cli_status>     a = evaluate("add --n=2 | twice | add", r, 1);
-    result<int, cli_status>     b = evaluate("add | nonesuch | add", r, 0);
-    result<int, cli_status>     c = evaluate("add | fail | add", r, 0);
-    result<int, cli_status>     d = evaluate("| add", r, 0);
-    result<int, cli_status>     e =
-        evaluate_argv({ "twice", "|", "twice" }, r, 3);
+    const DCommandRegistry<int> r = registry();
+    result<int, DCliStatus>     a = evaluate("add --n=2 | twice | add",
+                                             r,
+                                             1);
+    result<int, DCliStatus>     b = evaluate("add | nonesuch | add",
+                                             r,
+                                             0);
+    result<int, DCliStatus>     c = evaluate("add | fail | add",
+                                             r,
+                                             0);
+    result<int, DCliStatus>     d = evaluate("| add",
+                                             r,
+                                             0);
+    result<int, DCliStatus>     e =
+        evaluate_argv({ "twice", "|", "twice" },
+                      r,
+                      3);
 
-    expect(a.is_ok() && (a.value() == 7), "((1 + 2) * 2) + 1 is 7");
-    expect( b.is_err() && (b.error() == DCliStatusUnknownCommand),
+    expect(( (a.is_ok()) &&
+             (a.value() == 7) ),
+           "((1 + 2) * 2) + 1 is 7");
+    expect(( (b.is_err()) &&
+             (b.error() == cli_status_unknown_command) ),
            "an unknown command, its status");
-    expect( c.is_err() && (c.error() == DCliStatusUserBase + 1),
+    expect(( (c.is_err()) &&
+             (c.error() == cli_status_user_base + 1) ),
            "a failing command, its own status, the rest not run");
-    expect( d.is_err() && (d.error() == DCliStatusParseError),
+    expect(( (d.is_err()) &&
+             (d.error() == cli_status_parse_error) ),
            "a line that does not parse, the parse's status");
-    expect(e.is_ok() && (e.value() == 12), "an argv pipeline, 3 * 2 * 2");
-    expect( r.contains("twice") && (!r.contains("thrice")) &&
-            (r.size() == 3),
+    expect(( (e.is_ok()) &&
+             (e.value() == 12) ),
+           "an argv pipeline, 3 * 2 * 2");
+    expect(( (r.contains("twice"))   &&
+             (!r.contains("thrice")) &&
+             (r.size() == 3) ),
            "the registry, by name");
 
     return;
 }
 
-/*
-traits_hold
-  The structural traits, and their variable templates where the language
-has them.
-*/
-void traits_hold()
+/**
+ * @brief Tests the structural traits.
+ *
+ * The structural traits, and their variable templates where the language has
+ * them.
+ */
+void
+traits_hold()
 {
-    expect(is_command_spec<command_spec<int>>::value, "a spec is a spec");
-    expect(!is_command_spec<int>::value, "an int is not");
-    expect(is_command_registry<command_registry<int>>::value,
+    expect(is_command_spec<DCommandSpec<int>>::value,
+           "a spec is a spec");
+    expect(!is_command_spec<int>::value,
+           "an int is not");
+    expect(is_command_registry<DCommandRegistry<int>>::value,
            "a registry is a registry");
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-    expect( is_command_spec_v<command_spec<int>> &&
-            (!is_command_registry_v<int>),
+    expect(( (is_command_spec_v<DCommandSpec<int>>) &&
+             (!is_command_registry_v<int>) ),
            "the variable templates agree");
 #endif
 
     return;
 }
 
-struct section
+// DSection
+//   struct: a section of the suite: its name, and the function that runs it.
+struct DSection
 {
     const char* name;
     void      (*run)();
 };
 
-const section SECTIONS[] = {
+const DSection SECTIONS[] = {
     { "reader: a line",          reader_line },
     { "reader: an argv",         reader_argv },
     { "grammar: a pipeline",     grammar_pipeline },
@@ -243,38 +315,58 @@ const section SECTIONS[] = {
 
 }  // namespace
 
-
-int main()
+/**
+ * @brief Runs each section, and says how many passed and failed.
+ *
+ * @return 0 when every section passed, and 1 otherwise.
+ *
+ * Runs each section, counting it passed when it adds no failure, and says how
+ * many passed and failed; the status is 0 when every section passed, and 1
+ * otherwise.
+ */
+int
+main()
 {
     int passed = 0;
     int failed = 0;
 
-    for (const section& each : SECTIONS)
+    // each section
+    for (const DSection& each : SECTIONS)
     {
         const int before = g_failed;
 
         each.run();
 
+        // it added no failure
         if (g_failed == before)
         {
             ++passed;
-            std::printf("[pass] %s\n", each.name);
+            std::printf("[pass] %s\n",
+                        each.name);
         }
         else
         {
             ++failed;
-            std::printf("[FAIL] %s\n", each.name);
+            std::printf("[FAIL] %s\n",
+                        each.name);
         }
     }
 
-    std::printf("passed: %d   failed: %d\n", passed, failed);
+    std::printf("passed: %d   failed: %d\n",
+                passed,
+                failed);
 
     return (failed == 0) ? 0 : 1;
 }
 
 #else
 
-int main()
+/*
+main
+  Below C++11 there is nothing to test: no section ran, and none failed.
+*/
+int
+main()
 {
     std::printf("passed: 0   failed: 0\n");
 

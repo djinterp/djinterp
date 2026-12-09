@@ -47,16 +47,17 @@
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <string>
-#include <vector>
+#include <cstddef>  // std::size_t
+#include <string>   // std::string, std::to_string
+#include <vector>   // std::vector
 // djinterp [ui]
-#include "../state.hpp"
-#include "../config.hpp"
-#include "../scene.hpp"
-#include "../colormap.hpp"
-#include "../coordinate_mapper.hpp"
-#include "../lod.hpp"
+#include "../lens.hpp"               // DLensError, result, ok, err
+#include "../state.hpp"              // DStateSource, DPath, DPathNode
+#include "../config.hpp"             // DConfig
+#include "../scene.hpp"              // DScene, DAxisDecoration, DRenderPathNode
+#include "../colormap.hpp"           // DColormap::sample
+#include "../coordinate_mapper.hpp"  // DCoordinateMapper
+#include "../lod.hpp"                // DLodCell
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // fixed-width integers
 
@@ -66,11 +67,19 @@ NS_UI
 
 NS_INTERNAL
 
-    // resolve_display_axes
-    //   helper: the axes laid out spatially.  An explicit, in-range request is
-    // honoured (deduped, capped at _max_axes); an empty request defaults to the
-    // first axes of the space.
-    D_NODISCARD inline std::vector<std::size_t> resolve_display_axes(
+    /**
+     * @brief Picks the axes laid out in space.
+     *
+     * @param[in] _requested   the axes asked for; empty for none.
+     * @param[in] _axis_count  how many axes the space has.
+     * @param[in] _max_axes    the most laid out.
+     * @return an explicit request's axes that are in range, each once, at most
+     *         `_max_axes` of them; with no request, the space's first axes.
+     */
+    D_NODISCARD
+    inline
+    std::vector<std::size_t>
+    resolve_display_axes(
         const std::vector<std::size_t>& _requested,
         std::size_t                     _axis_count,
         std::size_t                     _max_axes
@@ -78,12 +87,14 @@ NS_INTERNAL
     {
         std::vector<std::size_t> out;
 
+        // no request: the space's first axes
         if (_requested.empty())
         {
             std::size_t take = (_axis_count < _max_axes)
                                    ? _axis_count
                                    : _max_axes;
 
+            // each of them
             for (std::size_t i = 0; i < take; ++i)
             {
                 out.push_back(i);
@@ -92,10 +103,12 @@ NS_INTERNAL
             return out;
         }
 
+        // each requested axis
         for (std::size_t i = 0; i < _requested.size(); ++i)
         {
             std::size_t a = _requested[i];
 
+            // out of range: left out
             if (a >= _axis_count)
             {
                 continue;
@@ -103,15 +116,19 @@ NS_INTERNAL
 
             bool seen = false;
 
+            // already taken?
             for (std::size_t j = 0; j < out.size(); ++j)
             {
+                // taken
                 if (out[j] == a)
                 {
                     seen = true;
                 }
             }
 
-            if (!seen && (out.size() < _max_axes))
+            // new, and room for it
+            if ( (!seen) &&
+                 (out.size() < _max_axes) )
             {
                 out.push_back(a);
             }
@@ -120,15 +137,81 @@ NS_INTERNAL
         return out;
     }
 
-    // axis_divisions
-    //   helper: the number of cells along an axis — its state count when
-    // discrete, a fixed sampling resolution when continuous.
-    D_NODISCARD inline std::size_t axis_divisions(
-        const axis& _axis,
-        std::size_t _default_divisions
+    /**
+     * @brief Finds the axes a lens lays out, for a frame it can build.
+     *
+     * @param[in] _state     the state space.
+     * @param[in] _config    the visualization's settings; its lens.axes are
+     *                       the axes asked for.
+     * @param[in] _frame     the frame, from 0.
+     * @param[in] _max_axes  how many axes the lens shows at most.
+     * @return the axes, as resolve_display_axes gives them; or why there are
+     *         none: the space has no axes, the frame is past its last, more
+     *         axes are asked for than the lens shows, or none asked for is in
+     *         range.
+     */
+    D_NODISCARD
+    inline
+    result<std::vector<std::size_t>, DLensError>
+    checked_display_axes(
+        const DStateSource& _state,
+        const DConfig&      _config,
+        std::size_t         _frame,
+        std::size_t         _max_axes
     )
     {
-        if (_axis.kind == axis_kind::discrete)
+        using DAxes = std::vector<std::size_t>;
+
+        // no axes
+        if (_state.axis_count() == 0)
+        {
+            return err<DAxes, DLensError>(DLensError::no_axes);
+        }
+
+        // no such frame
+        if (_frame >= _state.frame_count())
+        {
+            return err<DAxes, DLensError>(DLensError::frame_out_of_range);
+        }
+
+        // more axes than the lens shows
+        if (_config.lens.axes.size() > _max_axes)
+        {
+            return err<DAxes, DLensError>(DLensError::too_many_axes);
+        }
+
+        DAxes display = resolve_display_axes(_config.lens.axes,
+                                             _state.axis_count(),
+                                             _max_axes);
+
+        // no axis to show
+        if (display.empty())
+        {
+            return err<DAxes, DLensError>(DLensError::too_few_axes);
+        }
+
+        return ok<DAxes, DLensError>(static_cast<DAxes&&>(display));
+    }
+
+    /**
+     * @brief Says how many cells lie along an axis.
+     *
+     * @param[in] _axis               the axis.
+     * @param[in] _default_divisions  a continuous axis's sampling, where it
+     *                                fixes none.
+     * @return a discrete axis's states, or a continuous one's fixed sampling
+     *         resolution.
+     */
+    D_NODISCARD
+    inline
+    std::size_t
+    axis_divisions(
+        const DAxis& _axis,
+        std::size_t  _default_divisions
+    )
+    {
+        // a discrete axis: one cell for each state, at least one
+        if (_axis.kind == DAxisKind::discrete)
         {
             std::size_t n = _axis.count();
 
@@ -138,153 +221,215 @@ NS_INTERNAL
         return _default_divisions;
     }
 
-    // grid_value
-    //   helper: the axis-space coordinate of grid index _index.  Discrete axes
-    // use the index; continuous axes sample [min, max] evenly.
-    D_NODISCARD inline scalar grid_value(
-        const axis& _axis,
-        std::size_t _index,
-        std::size_t _divisions
+    /**
+     * @brief Says the axis-space coordinate of a grid index.
+     *
+     * @param[in] _axis       the axis.
+     * @param[in] _index      the index.
+     * @param[in] _divisions  how many cells lie along it.
+     * @return a discrete axis's index, or a continuous axis's [min, max]
+     *         sampled evenly.
+     */
+    D_NODISCARD
+    inline
+    DScalar
+    grid_value(
+        const DAxis& _axis,
+        std::size_t  _index,
+        std::size_t  _divisions
     )
     {
-        if (_axis.kind == axis_kind::discrete)
+        // a discrete axis: the index itself
+        if (_axis.kind == DAxisKind::discrete)
         {
-            return static_cast<scalar>(_index);
+            return static_cast<DScalar>(_index);
         }
 
+        // a single division: the axis's minimum
         if (_divisions <= 1)
         {
             return _axis.min;
         }
 
-        scalar t = static_cast<scalar>(_index) /
-                   static_cast<scalar>(_divisions - 1);
+        DScalar t = static_cast<DScalar>(_index) /
+                   static_cast<DScalar>(_divisions - 1);
 
         return _axis.min + (_axis.max - _axis.min) * t;
     }
 
-    // place
-    //   helper: maps an axis-space coordinate to a render-space coordinate
-    // along that axis.  Discrete axes are spread by (1 + spacing); continuous
-    // coordinates are used directly.  Applied to grid cells and path vertices
-    // alike, which keeps them registered.
-    D_NODISCARD inline scalar place(
-        const axis& _axis,
-        scalar      _value,
-        scalar      _spacing
+    /**
+     * @brief Places an axis-space coordinate in render space along an axis.
+     *
+     * @note Grid cells and path vertices both go through it, which keeps them
+     *       registered.
+     *
+     * @param[in] _axis     the axis.
+     * @param[in] _value    the coordinate.
+     * @param[in] _spacing  the spacing between a discrete axis's cells.
+     * @return a discrete axis's spread by (1 + spacing), a continuous one's as
+     *         it is.
+     */
+    D_NODISCARD
+    inline
+    DScalar
+    place(
+        const DAxis& _axis,
+        DScalar      _value,
+        DScalar      _spacing
     )
     {
-        if (_axis.kind == axis_kind::discrete)
+        // a discrete axis: spread by the spacing
+        if (_axis.kind == DAxisKind::discrete)
         {
-            return _value * (static_cast<scalar>(1) + _spacing);
+            return _value * (static_cast<DScalar>(1) + _spacing);
         }
 
         return _value;
     }
 
-    // denormalize
-    //   helper: maps a normalised position _p in [0, 1] along an axis to a
-    // render-space coordinate, matching the placed extent of the flat grid.
-    D_NODISCARD inline scalar denormalize(
-        const axis& _axis,
-        scalar      _p,
-        scalar      _spacing
+    /**
+     * @brief Places a normalised position along an axis in render space,
+     *        matching the placed extent of the flat grid.
+     *
+     * @param[in] _axis     the axis.
+     * @param[in] _p        the position, in [0, 1].
+     * @param[in] _spacing  the spacing between a discrete axis's cells.
+     * @return the render-space coordinate.
+     */
+    D_NODISCARD
+    inline
+    DScalar
+    denormalize(
+        const DAxis& _axis,
+        DScalar      _p,
+        DScalar      _spacing
     )
     {
-        if (_axis.kind == axis_kind::discrete)
+        // a discrete axis: across its placed states
+        if (_axis.kind == DAxisKind::discrete)
         {
             std::size_t n = _axis.count();
 
+            // one state or none: at 0
             if (n <= 1)
             {
-                return static_cast<scalar>(0);
+                return static_cast<DScalar>(0);
             }
 
-            return _p * static_cast<scalar>(n - 1) *
-                   (static_cast<scalar>(1) + _spacing);
+            return _p * static_cast<DScalar>(n - 1) *
+                   (static_cast<DScalar>(1) + _spacing);
         }
 
         return _axis.min + _p * (_axis.max - _axis.min);
     }
 
-    // normalize_coord
-    //   helper: maps an axis-space coordinate to a normalised position in
-    // [0, 1] (the inverse direction of the grid sampling, used to locate a
-    // focus point).
-    D_NODISCARD inline scalar normalize_coord(
-        const axis& _axis,
-        scalar      _coord
+    /**
+     * @brief Normalises an axis-space coordinate: the inverse of the grid's
+     *        sampling, which places a focus.
+     *
+     * @param[in] _axis   the axis.
+     * @param[in] _coord  the coordinate.
+     * @return the position, in [0, 1].
+     */
+    D_NODISCARD
+    inline
+    DScalar
+    normalize_coord(
+        const DAxis& _axis,
+        DScalar      _coord
     )
     {
-        scalar p;
+        DScalar p;
 
-        if (_axis.kind == axis_kind::discrete)
+        // a discrete axis: by its states
+        if (_axis.kind == DAxisKind::discrete)
         {
             std::size_t n = _axis.count();
 
             p = (n <= 1)
-                    ? static_cast<scalar>(0)
-                    : _coord / static_cast<scalar>(n - 1);
+                    ? static_cast<DScalar>(0)
+                    : _coord / static_cast<DScalar>(n - 1);
         }
         else
         {
-            scalar span = _axis.max - _axis.min;
+            DScalar span = _axis.max - _axis.min;
 
-            p = (span == static_cast<scalar>(0))
-                    ? static_cast<scalar>(0)
+            p = (span == static_cast<DScalar>(0))
+                    ? static_cast<DScalar>(0)
                     : (_coord - _axis.min) / span;
         }
 
-        if (p < static_cast<scalar>(0))
+        // below 0: held at 0
+        if (p < static_cast<DScalar>(0))
         {
-            p = static_cast<scalar>(0);
+            p = static_cast<DScalar>(0);
         }
 
-        if (p > static_cast<scalar>(1))
+        // above 1: held at 1
+        if (p > static_cast<DScalar>(1))
         {
-            p = static_cast<scalar>(1);
+            p = static_cast<DScalar>(1);
         }
 
         return p;
     }
 
-    // format_scalar
-    //   helper: a plain string form of a coordinate for a tick label.
-    D_NODISCARD inline std::string format_scalar(
-        scalar _value
+    /**
+     * @brief Writes a coordinate as plain text, for a tick label.
+     *
+     * @param[in] _value  the coordinate.
+     * @return the text.
+     */
+    D_NODISCARD
+    inline
+    std::string
+    format_scalar(
+        DScalar _value
     )
     {
         return std::to_string(_value);
     }
 
-    // build_path
-    //   helper: projects the frame's optimum path into the scene's render space
-    // and heat-colours each vertex by its metric, growing the scene bounds to
-    // include the path.
+    /**
+     * @brief Builds the frame's optimum path in the scene's render space, each
+     *        vertex heat-coloured by its metric.
+     *
+     * @param[in,out] _out      the scene, its bounds grown to hold the path.
+     * @param[in]     _path     the path.
+     * @param[in]     _display  the displayed axes, by index.
+     * @param[in]     _mapper   the coordinate mapper.
+     * @param[in]     _config   the configuration.
+     * @param[in]     _spacing  the spacing between a discrete axis's cells.
+     * @param[in]     _state    the state source.
+     */
     inline
-    void build_path(
-        scene&                          _out,
-        const path&                     _path,
+    void
+    build_path(
+        DScene&                         _out,
+        const DPath&                    _path,
         const std::vector<std::size_t>& _display,
-        const coordinate_mapper&        _mapper,
-        const config&                   _config,
-        scalar                          _spacing,
-        const state_source&             _state
+        const DCoordinateMapper&        _mapper,
+        const DConfig&                  _config,
+        DScalar                         _spacing,
+        const DStateSource&             _state
     )
     {
-        bool   any  = false;
-        scalar vmin = static_cast<scalar>(0);
-        scalar vmax = static_cast<scalar>(0);
+        bool    any  = false;
+        DScalar vmin = static_cast<DScalar>(0);
+        DScalar vmax = static_cast<DScalar>(0);
 
+        // the metric's range over the path
         for (std::size_t i = 0; i < _path.nodes.size(); ++i)
         {
+            // no metric here
             if (!_path.nodes[i].value.has_value())
             {
                 continue;
             }
 
-            scalar v = _path.nodes[i].value.value();
+            DScalar v = _path.nodes[i].value.value();
 
+            // the first metric: the range so far
             if (!any)
             {
                 vmin = v;
@@ -293,11 +438,13 @@ NS_INTERNAL
             }
             else
             {
+                // a new low
                 if (v < vmin)
                 {
                     vmin = v;
                 }
 
+                // a new high
                 if (v > vmax)
                 {
                     vmax = v;
@@ -305,42 +452,53 @@ NS_INTERNAL
             }
         }
 
-        scalar span = vmax - vmin;
+        DScalar span = vmax - vmin;
 
+        // each vertex, placed and coloured
         for (std::size_t i = 0; i < _path.nodes.size(); ++i)
         {
-            const path_node& node = _path.nodes[i];
+            const DPathNode& node = _path.nodes[i];
 
-            vec<3, scalar> coords;
+            DVec<3, DScalar> coords;
 
-            for (std::size_t d = 0; (d < _display.size()) && (d < 3); ++d)
+            // its place on each displayed axis, three at most
+            for (std::size_t d = 0;
+                 ( (d < _display.size()) &&
+                   (d < 3) );
+                 ++d)
             {
-                std::size_t ax = _display[d];
-                const axis& a  = _state.axis_at(ax);
+                std::size_t  ax = _display[d];
+                const DAxis& a  = _state.axis_at(ax);
 
-                scalar cv = (ax < node.coords.size())
+                DScalar cv = (ax < node.coords.size())
                                 ? node.coords[ax]
-                                : static_cast<scalar>(0);
+                                : static_cast<DScalar>(0);
 
-                coords[d] = place(a, cv, _spacing);
+                coords[d] = place(a,
+                                  cv,
+                                  _spacing);
             }
 
-            vec<3, scalar> pos = _mapper.to_cartesian(coords);
+            DVec<3, DScalar> pos = _mapper.to_cartesian(coords);
 
-            render_path_node rn;
+            DRenderPathNode rn;
 
             rn.position = pos;
 
-            if (node.value.has_value() && any &&
-                (span > static_cast<scalar>(0)))
+            // a metric to colour by, and a range to place it in
+            if ( (node.value.has_value()) &&
+                 (any)                    &&
+                 (span > static_cast<DScalar>(0)) )
             {
-                scalar t = (node.value.value() - vmin) / span;
+                DScalar t = (node.value.value() - vmin) / span;
 
-                rn.color = _config.colors.sample(t, _config.line.color.a);
+                rn.color = _config.colors.sample(t,
+                                                 _config.line.color.a);
             }
-            else if (node.value.has_value() && any)
+            else if ( (node.value.has_value()) &&
+                      (any) )
             {
-                rn.color = _config.colors.sample(static_cast<scalar>(0.5),
+                rn.color = _config.colors.sample(static_cast<DScalar>(0.5),
                                                  _config.line.color.a);
             }
             else
@@ -349,7 +507,7 @@ NS_INTERNAL
             }
 
             _out.bounds.include(to_point(pos));
-            _out.path.nodes.push_back(static_cast<render_path_node&&>(rn));
+            _out.path.nodes.push_back(static_cast<DRenderPathNode&&>(rn));
         }
 
         _out.path.thickness = _config.line.thickness;
@@ -358,35 +516,54 @@ NS_INTERNAL
         return;
     }
 
-    // make_decoration
-    //   helper: builds the label and ticks for one displayed axis.
-    D_NODISCARD inline axis_decoration make_decoration(
-        const axis&   _axis,
-        std::size_t   _axis_index,
-        std::size_t   _divisions,
-        scalar        _spacing,
-        const config& _config
+    /**
+     * @brief Makes the label and the ticks of one displayed axis.
+     *
+     * @param[in] _axis        the axis.
+     * @param[in] _axis_index  its index among those displayed.
+     * @param[in] _divisions   how many cells lie along it.
+     * @param[in] _spacing     the spacing between a discrete axis's cells.
+     * @param[in] _config      the configuration.
+     * @return the decoration.
+     */
+    D_NODISCARD
+    inline
+    DAxisDecoration
+    make_decoration(
+        const DAxis&   _axis,
+        std::size_t    _axis_index,
+        std::size_t    _divisions,
+        DScalar        _spacing,
+        const DConfig& _config
     )
     {
-        axis_decoration dec;
+        DAxisDecoration dec;
 
         dec.axis_index = _axis_index;
 
+        // the axis's name
         if (_config.axes.show_labels)
         {
             dec.label = _axis.name;
         }
 
+        // a tick at each division
         if (_config.axes.show_scales)
         {
+            // each division
             for (std::size_t i = 0; i < _divisions; ++i)
             {
-                scalar v = grid_value(_axis, i, _divisions);
+                DScalar v = grid_value(_axis,
+                                       i,
+                                       _divisions);
 
-                dec.tick_positions.push_back(place(_axis, v, _spacing));
+                dec.tick_positions.push_back(place(_axis,
+                                                   v,
+                                                   _spacing));
 
-                if ((_axis.kind == axis_kind::discrete) &&
-                    (i < _axis.labels.size()))
+                // a discrete axis's own label, where it has one
+                if ( (_axis.kind == DAxisKind::discrete) &&
+                     (i < _axis.labels.size()) )
                 {
                     dec.tick_labels.push_back(_axis.labels[i]);
                 }
@@ -400,84 +577,163 @@ NS_INTERNAL
         return dec;
     }
 
-    // build_lod_render_cells
-    //   helper: turns LOD cells (normalised) into render cells.  Each cell's
-    // normalised centre is denormalised per axis and mapped into render space;
-    // its edge is scaled by the cell's fractional size against the first
-    // displayed axis's extent.  The scene bounds are grown to the full
-    // displayed extent so the camera frames the whole space, context included.
+    /**
+     * @brief Says the placed extent of the first displayed axis, which a LOD
+     *        cell's edge scales against.
+     *
+     * @param[in] _display  the displayed axes, by index.
+     * @param[in] _state    the state source.
+     * @param[in] _spacing  the spacing between a discrete axis's cells.
+     * @return the extent; 1 when there is no axis, or it has no extent.
+     */
+    D_NODISCARD
     inline
-    void build_lod_render_cells(
-        scene&                          _out,
-        const std::vector<lod_cell>&    _cells,
+    DScalar
+    first_axis_extent(
         const std::vector<std::size_t>& _display,
-        const state_source&             _state,
-        const coordinate_mapper&        _mapper,
-        const config&                   _config,
-        std::size_t                     _frame,
-        std::size_t                     _axis_count
+        const DStateSource&             _state,
+        DScalar                         _spacing
     )
     {
-        scalar      spacing = _config.layout.spacing;
-        std::size_t dim     = _display.size();
-
-        // reference edge for cube sizing: the placed extent of the first axis
-        scalar ref_extent = static_cast<scalar>(1);
-
-        if (dim > 0)
+        // no displayed axis
+        if (_display.empty())
         {
-            const axis& a0 = _state.axis_at(_display[0]);
-
-            scalar lo = denormalize(a0, static_cast<scalar>(0), spacing);
-            scalar hi = denormalize(a0, static_cast<scalar>(1), spacing);
-
-            ref_extent = hi - lo;
-
-            if (ref_extent <= static_cast<scalar>(0))
-            {
-                ref_extent = static_cast<scalar>(1);
-            }
+            return static_cast<DScalar>(1);
         }
 
-        // grow bounds to the full displayed extent (every corner of [0,1]^dim)
+        const DAxis& a0 = _state.axis_at(_display[0]);
+
+        DScalar lo = denormalize(a0,
+                                 static_cast<DScalar>(0),
+                                 _spacing);
+        DScalar hi = denormalize(a0,
+                                 static_cast<DScalar>(1),
+                                 _spacing);
+
+        DScalar extent = hi - lo;
+
+        return (extent <= static_cast<DScalar>(0)) ? static_cast<DScalar>(1)
+                                                   : extent;
+    }
+
+    /**
+     * @brief Grows the scene's bounds to the whole displayed extent - every
+     *        corner of [0, 1] on each displayed axis, mapped into render space
+     *        - so that the camera frames the whole space, context and all.
+     *
+     * @param[in,out] _out      the scene.
+     * @param[in]     _display  the displayed axes, by index.
+     * @param[in]     _state    the state source.
+     * @param[in]     _mapper   the coordinate mapper.
+     * @param[in]     _spacing  the spacing between a discrete axis's cells.
+     */
+    inline
+    void
+    include_displayed_box(
+        DScene&                         _out,
+        const std::vector<std::size_t>& _display,
+        const DStateSource&             _state,
+        const DCoordinateMapper&        _mapper,
+        DScalar                         _spacing
+    )
+    {
+        std::size_t dim     = _display.size();
         std::size_t corners = (static_cast<std::size_t>(1) << dim);
 
+        // each corner of the displayed box, to grow the bounds by
         for (std::size_t m = 0; m < corners; ++m)
         {
-            vec<3, scalar> cc;
+            DVec<3, DScalar> cc;
 
-            for (std::size_t d = 0; (d < dim) && (d < 3); ++d)
+            // the corner's place on each displayed axis
+            for (std::size_t d = 0;
+                 ( (d < dim) &&
+                   (d < 3) );
+                 ++d)
             {
-                scalar p = ((m >> d) & 1u) ? static_cast<scalar>(1)
-                                           : static_cast<scalar>(0);
+                DScalar p = ((m >> d) & 1u) ? static_cast<DScalar>(1)
+                                            : static_cast<DScalar>(0);
 
-                cc[d] = denormalize(_state.axis_at(_display[d]), p, spacing);
+                cc[d] = denormalize(_state.axis_at(_display[d]),
+                                    p,
+                                    _spacing);
             }
 
             _out.bounds.include(to_point(_mapper.to_cartesian(cc)));
         }
 
+        return;
+    }
+
+    /**
+     * @brief Builds LOD cells, which are normalised, as render cells.
+     *
+     * @note Each centre is denormalised on each axis and mapped into render
+     *       space, its edge scaled by the cell's size against the first
+     *       displayed axis's extent.
+     *
+     * @param[in,out] _out         the scene, its bounds grown to the whole
+     *                             displayed extent (include_displayed_box).
+     * @param[in]     _cells       the cells.
+     * @param[in]     _display     the displayed axes, by index.
+     * @param[in]     _state       the state source.
+     * @param[in]     _mapper      the coordinate mapper.
+     * @param[in]     _config      the configuration.
+     * @param[in]     _frame       the frame.
+     * @param[in]     _axis_count  how many axes the space has.
+     */
+    inline
+    void
+    build_lod_render_cells(
+        DScene&                         _out,
+        const std::vector<DLodCell>&    _cells,
+        const std::vector<std::size_t>& _display,
+        const DStateSource&             _state,
+        const DCoordinateMapper&        _mapper,
+        const DConfig&                  _config,
+        std::size_t                     _frame,
+        std::size_t                     _axis_count
+    )
+    {
+        DScalar     spacing    = _config.layout.spacing;
+        std::size_t dim        = _display.size();
+        DScalar     ref_extent = first_axis_extent(_display,
+                                                   _state,
+                                                   spacing);
+
+        include_displayed_box(_out,
+                              _display,
+                              _state,
+                              _mapper,
+                              spacing);
+
         // place each cell
         for (std::size_t c = 0; c < _cells.size(); ++c)
         {
-            const lod_cell& lc = _cells[c];
+            const DLodCell& lc = _cells[c];
 
-            vec<3, scalar> coords;
+            DVec<3, DScalar> coords;
 
-            for (std::size_t d = 0; (d < dim) && (d < 3); ++d)
+            // the cell's centre on each displayed axis
+            for (std::size_t d = 0;
+                 ( (d < dim) &&
+                   (d < 3) );
+                 ++d)
             {
-                const axis& a = _state.axis_at(_display[d]);
+                const DAxis& a = _state.axis_at(_display[d]);
 
-                scalar cn = (d < lc.center.size())
+                DScalar cn = (d < lc.center.size())
                                 ? lc.center[d]
-                                : static_cast<scalar>(0.5);
+                                : static_cast<DScalar>(0.5);
 
-                coords[d] = denormalize(a, cn, spacing);
+                coords[d] = denormalize(a,
+                                        cn,
+                                        spacing);
             }
 
-            vec<3, scalar> pos = _mapper.to_cartesian(coords);
+            DVec<3, DScalar> pos = _mapper.to_cartesian(coords);
 
-            render_cell cell;
+            DRenderCell cell;
 
             cell.level        = lc.level;
             cell.position     = pos;
@@ -485,18 +741,22 @@ NS_INTERNAL
             cell.color        = _config.shape.color;
             cell.highlighted  = false;
             cell.source.level = lc.level;
-            cell.source.indices.assign(_axis_count, 0);
+            cell.source.indices.assign(_axis_count,
+                                       0);
 
+            // where the cell is in the space
             for (std::size_t d = 0;
-                 (d < dim) && (d < lc.indices.size());
+                 ( (d < dim) &&
+                   (d < lc.indices.size()) );
                  ++d)
             {
                 cell.source.indices[_display[d]] = lc.indices[d];
             }
 
-            cell.value = _state.value_at(cell.source, _frame);
+            cell.value = _state.value_at(cell.source,
+                                         _frame);
 
-            _out.cells.push_back(static_cast<render_cell&&>(cell));
+            _out.cells.push_back(static_cast<DRenderCell&&>(cell));
         }
 
         return;

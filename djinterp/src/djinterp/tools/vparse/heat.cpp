@@ -41,12 +41,12 @@ constexpr std::size_t max_columns = 160;
 
 // rgba_of
 //   a 0xRRGGBB colour at opacity _alpha.
-ui::rgba rgba_of(
+ui::DRgba rgba_of(
     unsigned _hex,
     float    _alpha = 1.0f
 )
 {
-    return ui::rgba(static_cast<float>((_hex >> 16) & 0xFF) / 255.0f,
+    return ui::DRgba(static_cast<float>((_hex >> 16) & 0xFF) / 255.0f,
                     static_cast<float>((_hex >> 8) & 0xFF) / 255.0f,
                     static_cast<float>(_hex & 0xFF) / 255.0f,
                     _alpha);
@@ -136,7 +136,7 @@ std::string text_at(
 //   marks, in _overlay, where a failed run got furthest: the innermost rule
 // at the furthest position.
 void add_frontier(
-    ui::field_overlay& _overlay,
+    ui::DFieldOverlay& _overlay,
     const heat_space&  _space,
     const run_record&  _run
 )
@@ -158,7 +158,7 @@ void add_frontier(
     {
         if (_space.rows[r] == rule)
         {
-            ui::field_mark mark;
+            ui::DFieldMark mark;
             mark.cell.col  = static_cast<re_std::uint32_t>(
                 static_cast<std::size_t>(rec.far.offset) / _space.bucket);
             mark.cell.row  = static_cast<re_std::uint32_t>(r);
@@ -192,9 +192,9 @@ heat_space build_heat(
     const std::size_t  bucket    = (positions + max_columns - 1) / max_columns;
     const std::size_t  cols      = (positions + bucket - 1) / bucket;
 
-    ui::axis x;
+    ui::DAxis x;
     x.name = "input position";
-    x.kind = ui::axis_kind::discrete;
+    x.kind = ui::DAxisKind::discrete;
 
     for (std::size_t c = 0; c < cols; ++c)
     {
@@ -215,9 +215,9 @@ heat_space build_heat(
         }
     }
 
-    ui::axis y;
+    ui::DAxis y;
     y.name   = "rule";
-    y.kind   = ui::axis_kind::discrete;
+    y.kind   = ui::DAxisKind::discrete;
     y.labels = std::vector<std::string>(_run.rule_names.rbegin(),
                                         _run.rule_names.rend());
 
@@ -354,9 +354,9 @@ heat_space build_heat(
 heat_colors
   Pale enough at the bottom that a cell visited once still reads as paper.
 */
-ui::colormap heat_colors()
+ui::DColormap heat_colors()
 {
-    ui::colormap out;
+    ui::DColormap out;
     out.stops = { { 0.00, rgba_of(0xEEF3E8).to_rgb() },
                   { 0.30, rgba_of(0xF6D55C).to_rgb() },
                   { 0.65, rgba_of(0xE8833A).to_rgb() },
@@ -371,29 +371,29 @@ heat_scene
 caller, which fixes it over the whole run so the colours hold still while
 the step moves.
 */
-ui::scene heat_scene(
+ui::DScene heat_scene(
     const heat_space& _space,
     bool              _entries,
     std::size_t       _step
 )
 {
-    const ui::visit_source& source = _entries ? _space.entries : _space.steps;
+    const ui::DVisitSource& source = _entries ? _space.entries : _space.steps;
 
     // an empty space draws nothing
     if (source.frame_count() == 0)
     {
-        return ui::scene();
+        return ui::DScene();
     }
 
-    ui::config cfg;
-    cfg.lens.mode = ui::lens_mode::heatmap;
+    ui::DConfig cfg;
+    cfg.lens.mode = ui::DLensMode::heatmap;
     cfg.lens.axes = { 0, 1 };
     cfg.colors    = heat_colors();
 
-    const auto built = ui::heatmap_lens().build(
+    const auto built = ui::DHeatmapLens().build(
         source, cfg, std::min(_step, source.frame_count() - 1));
 
-    return built.is_ok() ? built.value() : ui::scene();
+    return built.is_ok() ? built.value() : ui::DScene();
 }
 
 /*
@@ -402,13 +402,13 @@ heat_overlay
 it began, to the machine's cell; the frontier is marked where the innermost
 rule at the furthest position stood.
 */
-ui::field_overlay heat_overlay(
+ui::DFieldOverlay heat_overlay(
     const heat_space& _space,
     const run_record& _run,
     std::size_t       _step
 )
 {
-    ui::field_overlay out;
+    ui::DFieldOverlay out;
     out.trail_color     = rgba_of(0x1D4E89);
     out.trail_thickness = 2.0;
 
@@ -427,7 +427,7 @@ ui::field_overlay heat_overlay(
 
         if (fr.row >= 0)
         {
-            out.trail.push_back(ui::field_cell{
+            out.trail.push_back(ui::DFieldCell{
                 static_cast<re_std::uint32_t>(fr.col),
                 static_cast<re_std::uint32_t>(fr.row) });
         }
@@ -440,13 +440,13 @@ ui::field_overlay heat_overlay(
     // the machine's own cell ends the trail and is outlined
     if (_space.step_row[k] >= 0)
     {
-        const ui::field_cell here{
+        const ui::DFieldCell here{
             static_cast<re_std::uint32_t>(_space.step_col[k]),
             static_cast<re_std::uint32_t>(_space.step_row[k]) };
 
         out.trail.push_back(here);
 
-        ui::field_mark mark;
+        ui::DFieldMark mark;
         mark.cell      = here;
         mark.color     = rgba_of(0x1F2A36);
         mark.thickness = 2.5;
@@ -478,26 +478,26 @@ std::string heat_svg(
         std::max<std::size_t>(1, _space.columns.size()));
     const double      cell = std::min(28.0, std::max(8.0, 1100.0 / cols));
 
-    ui::field_scale scale;
+    ui::DFieldScale scale;
     scale.colors = heat_colors();
     scale.low    = 1.0;
     scale.high   = std::max(1.0, static_cast<double>(_space.max_entries));
 
-    ui::field_style style;
+    ui::DFieldStyle style;
     style.backdrop = rgba_of(0xFFFFFF);
     style.text     = rgba_of(0x1F2A36);
     style.grid     = rgba_of(0xC9D1C4, 0.35f);
 
-    ui::svg_options options;
+    ui::DSvgOptions options;
     options.background = rgba_of(0xF7F9F4);
     options.title      = "Run " + std::to_string(_run.id) +
                          ": arrivals at each input position and rule";
 
-    const ui::vec<2, double> size(
+    const ui::DVec<2, double> size(
         (cols * cell) + 140.0,
         (static_cast<double>(_space.rows.size()) * 22.0) + 80.0);
 
-    ui::field_overlay overlay;
+    ui::DFieldOverlay overlay;
     add_frontier(overlay, _space, _run);
 
     return ui::field_svg(heat_scene(_space, true, last), size, scale, style,

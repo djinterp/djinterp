@@ -26,62 +26,89 @@ tests_scene_projection
   - picking at a cell's projected centre returns that cell
   - picking empty space returns no_cell
 */
-bool tests_scene_projection()
+bool
+tests_scene_projection()
 {
-    ui::visit_source src({ discrete_axis("x", numbered(3)),
-                           discrete_axis("y", numbered(2)) },
+    ui::DVisitSource src({ discrete_axis("x",
+                                         numbered(3)),
+                           discrete_axis("y",
+                                         numbered(2)) },
                          1);
 
+    // a visit to every cell of a 3 by 2 space
     for (std::size_t x = 0; x < 3; ++x)
     {
+        // each cell of the column
         for (std::size_t y = 0; y < 2; ++y)
         {
-            src.visit({ x, y }, 0);
+            src.visit({ x, y },
+                      0);
         }
     }
 
-    ui::config cfg = heatmap_config();
-    cfg.layout.spacing     = 0.5;
-    cfg.axes.show_lines    = false;
-    cfg.axes.show_scales   = false;
-    cfg.axes.show_labels   = false;
+    ui::DConfig cfg = heatmap_config();
+    cfg.layout.spacing   = 0.5;
+    cfg.axes.show_lines  = false;
+    cfg.axes.show_scales = false;
+    cfg.axes.show_labels = false;
 
-    const ui::scene s = ui::heatmap_lens().build(src, cfg, 0).value();
+    const ui::DScene s = ui::DHeatmapLens().build(src,
+                                                  cfg,
+                                                  0).value();
 
     // straight down the z axis at the plane the heatmap lies in
-    ui::camera<double>         cam;
-    const ui::viewport<double> vp(400.0, 300.0);
+    ui::DCamera<double> cam;
+    const ui::DViewport<double> vp(400.0,
+                                   300.0);
 
     cam.m_yaw   = 0.0;
     cam.m_pitch = 0.0;
     cam.set_viewport(vp);
     cam.frame(s.bounds);
 
-    const ui::draw_list list = ui::project_scene(s, cam, vp, cfg);
+    const ui::DDrawList list = ui::project_scene(s,
+                                                 cam,
+                                                 vp,
+                                                 cfg);
 
+    // a cell for each visited cell, twelve edges each
     if ( (s.cells.size() != 6) ||
          (list.segments.size() != 12 * s.cells.size()) )
     {
         return false;
     }
 
+    // each cell, projected
     for (std::size_t c = 0; c < s.cells.size(); ++c)
     {
-        const ui::vec<3, double> at = cam.project(s.cells[c].position, vp);
+        const ui::DVec<3, double> at = cam.project(s.cells[c].position,
+                                                   vp);
 
-        if ( (at[0] < 0.0) || (at[0] > 400.0) ||
-             (at[1] < 0.0) || (at[1] > 300.0) )
+        // off the screen
+        if ( (at[0] < 0.0)   ||
+             (at[0] > 400.0) ||
+             (at[1] < 0.0)   ||
+             (at[1] > 300.0) )
         {
             return false;
         }
 
-        if (ui::pick_cell(s, cam, vp, ui::vec<2, double>(at[0], at[1])) != c)
+        // the cell's own centre does not pick it
+        if (ui::pick_cell(s,
+                          cam,
+                          vp,
+                          ui::DVec<2, double>(at[0],
+                                              at[1])) != c)
         {
             return false;
         }
     }
 
-    return (ui::pick_cell(s, cam, vp, ui::vec<2, double>(1.0, 1.0)) ==
+    return (ui::pick_cell(s,
+                          cam,
+                          vp,
+                          ui::DVec<2, double>(1.0,
+                                              1.0)) ==
             ui::no_cell);
 }
 

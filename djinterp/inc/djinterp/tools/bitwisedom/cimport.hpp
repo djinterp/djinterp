@@ -27,7 +27,7 @@
 *
 * HOW TO USE
 * ----------
-*   Pass the code to import_code with import_options: the sheet it became comes
+*   Pass the code to import_code with DImportOptions: the sheet it became comes
 * back, with what was left out and why (imported). merge_rows lays an imported
 * sheet's rows into another, replacing a symbol of the same macro name in place
 * and adding the rest (merged). looks_like_sheet tells a sheet's JSON from code
@@ -35,7 +35,7 @@
 *
 * OPTIONS
 * -------
-*   import_options: the level the code is read at, the data model, and the title
+*   DImportOptions: the level the code is read at, the data model, and the title
 * and file name of the sheet it becomes.
 *
 * CONFIGURATION
@@ -55,12 +55,15 @@ TABLE OF CONTENTS
 =================
 1.  IMPORTING
     ---------
-    1.  import_options
+    1.  DImportOptions
+         1.  DImportOptions
     2.  imported
+         1.  DImported
     3.  import_code
 2.  MERGING
     -------
     1.  merged
+         1.  DMerged
     2.  merge_rows
 */
 
@@ -78,7 +81,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "djinterp/cpp/djinterp.hpp"  // framework root
 // bitwisedom
-#include "./sheet.hpp"  // sheet, standard, data_model
+#include "./sheet.hpp"  // DSheet, DStandard, DDataModel
 
 
 namespace bitwisedom
@@ -90,37 +93,38 @@ namespace bitwisedom
 //==============================================================================
 
 
-// 1.1    import_options
+// 1.1    DImportOptions
 //------------------------------------------------------------------------------
 // 1.1.1
-// import_options
+// DImportOptions
 //   struct: how to read the code, and what to call the sheet it becomes.
-struct import_options
+struct DImportOptions
 {
-    standard    level = standard::c99;
-    data_model  model = host_data_model();
-    std::string title;       // empty: "imported"
-    std::string file_name;   // the header the sheet writes; empty: title.h
+    DStandard  level = DStandard::c99;
+    DDataModel model = host_data_model();
+
+    std::string title;      // empty: "imported"
+    std::string file_name;  // the header the sheet writes; empty: title.h
 };
 
 // 1.2    imported
 //------------------------------------------------------------------------------
 // 1.2.1
-// imported
+// DImported
 //   struct: the sheet the code became, and what became of the code: how
 // many definitions were read, as what, and the notes - each with its line
 // - on what was assumed, skipped or wrong. `ok` is false only when the
 // text has no definition at all.
-struct imported
+struct DImported
 {
-    sheet                    result;
+    DSheet                   result;
     std::vector<std::string> notes;
     int                      definitions = 0;
     int                      literals    = 0;
-    int                      allocations = 0;   // bit and range rows
+    int                      allocations = 0;  // bit and range rows
     int                      macros      = 0;
     int                      groups      = 0;
-    int                      skipped     = 0;   // lines of code left out
+    int                      skipped     = 0;  // lines of code left out
     bool                     ok          = false;
 };
 
@@ -134,14 +138,23 @@ struct imported
  * @return the sheet - 32 bits wide, or 64 when a value needs more - and
  *         the report.
  */
-D_NODISCARD imported import_code(
+D_NODISCARD
+DImported
+import_code(
     std::string_view      _text,
-    const import_options& _options
+    const DImportOptions& _options
 );
 
-// sheets or code - whether a file's text is a saved sheet (JSON) rather
-// than code to import
-D_NODISCARD bool looks_like_sheet(
+/**
+ * @brief Says whether a file's text is a saved sheet (JSON) rather than code to
+ *        import.
+ *
+ * @param[in] _text  the file's text.
+ * @return whether it is: a JSON object, after a byte-order mark and blanks.
+ */
+D_NODISCARD
+bool
+looks_like_sheet(
     std::string_view _text
 );
 
@@ -154,10 +167,10 @@ D_NODISCARD bool looks_like_sheet(
 // 2.1    merged
 //------------------------------------------------------------------------------
 // 2.1.1
-// merged
+// DMerged
 //   struct: what a merge did: rows added, rows whose definitions were
 // replaced, the ids of both, and notes.
-struct merged
+struct DMerged
 {
     int                      added   = 0;
     int                      updated = 0;
@@ -183,10 +196,11 @@ struct merged
  * @post   Pointers and references into _into's rows are invalid.
  * @return what was added and replaced.
  */
-merged merge_rows(
-    sheet&       _into,
-    int          _parent,
-    const sheet& _from
+DMerged
+merge_rows(
+    DSheet&       _into,
+    int           _parent,
+    const DSheet& _from
 );
 
 

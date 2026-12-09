@@ -6,7 +6,7 @@
 * segments in screen space: each cell becomes a wireframe cube, and the optimum
 * path becomes a heat-coloured polyline drawn on top.  No windowing or drawing
 * backend is involved - any 2D backend (an immediate-mode GUI, an SVG writer,
-* a raster canvas) renders the same draw_list.  Cells are depth-sorted back to
+* a raster canvas) renders the same DDrawList.  Cells are depth-sorted back to
 * front so translucency composites correctly under a painter's algorithm.
 *   For a scene's scalar field, project_field() lays out the coloured grid,
 * and layout_field() the whole labelled panel - captions, tick labels thinned
@@ -17,25 +17,25 @@
 * HOW TO USE
 * ----------
 *   For a scene's cells, project_scene(scene, camera, viewport, config, hover,
-* selected) gives a draw_list: filled rects and translucent quads under stroked
+* selected) gives a DDrawList: filled rects and translucent quads under stroked
 * segments, then labels, each kind in the order to paint it, back to front.
 * pick_cell(scene, camera, viewport, point) is the cell under a screen point, or
 * no_cell.
 *   For a scene's field, layout_field(scene, canvas, scale, style, text,
 * overlay) lays out the whole labelled panel. project_field draws the grid
 * alone; pick_field is the cell under a point, and field_cell_rect a cell's
-* rectangle, in the same coordinates. Any 2D backend paints a draw_list: an
+* rectangle, in the same coordinates. Any 2D backend paints a DDrawList: an
 * immediate-mode window, svg.hpp's writer, a raster.
 *
 * OPTIONS
 * -------
 *   project_scene reads the config's colours, filling and interaction, and takes
-* the cells to show hovered and selected. field_scale: the colormap and the
-* value range [low, high]; scale_of gives the field's own. field_style: the
+* the cells to show hovered and selected. DFieldScale: the colormap and the
+* value range [low, high]; scale_of gives the field's own. DFieldStyle: the
 * backdrop, text, grid and highlight colours, whether the range and the axis
-* titles show, the tooltip, and the padding. text_metrics: the backend's line
+* titles show, the tooltip, and the padding. DTextMetrics: the backend's line
 * height and string width; without a width, text is measured as a monospace font
-* half as wide as a line is tall. field_overlay: the cells marked, outlined or
+* half as wide as a line is tall. DFieldOverlay: the cells marked, outlined or
 * filled, and a trail through cell centres.
 *
 * CONFIGURATION
@@ -76,73 +76,73 @@
 // re_std
 #include "../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t
 // djinterp [ui]
-#include "./colormap.hpp"  // colormap
-#include "./config.hpp"    // config
-#include "./scene.hpp"     // scene, render_cell, scalar_field
-#include "./types.hpp"     // scalar, vec, rgba, camera, viewport, ray
+#include "./colormap.hpp"  // DColormap
+#include "./config.hpp"    // DConfig
+#include "./scene.hpp"     // DScene, DRenderCell, DScalarField
+#include "./types.hpp"     // DScalar, DVec, DRgba, DCamera, DViewport, DRay
 
 
 NS_DJINTERP
 NS_UI
 
-// draw_segment
+// DDrawSegment
 //   struct: one stroked screen-space line segment with a colour, a stroke
 // thickness, and a depth key (larger is farther) used for back-to-front
 // ordering.
-struct draw_segment
+struct DDrawSegment
 {
-    vec<2, scalar> a;
-    vec<2, scalar> b;
-    rgba           color;
-    scalar         thickness = 1.0;
-    scalar         depth     = 0.0;
+    DVec<2, DScalar> a;
+    DVec<2, DScalar> b;
+    DRgba            color;
+    DScalar          thickness = 1.0;
+    DScalar          depth     = 0.0;
 };
 
-// draw_rect
+// DDrawRect
 //   struct: one filled, axis-aligned screen-space rectangle with a colour.
 // Used for solid fills such as a scalar-field image cell.
-struct draw_rect
+struct DDrawRect
 {
-    vec<2, scalar> min;
-    vec<2, scalar> max;
-    rgba           color;
+    DVec<2, DScalar> min;
+    DVec<2, DScalar> max;
+    DRgba            color;
 };
 
-// draw_quad
+// DDrawQuad
 //   struct: one filled, four-cornered screen-space polygon with a colour and a
 // depth key (larger is farther), used to paint translucent shape faces back to
 // front.  Corners are given in perimeter order.
-struct draw_quad
+struct DDrawQuad
 {
-    vec<2, scalar> a;
-    vec<2, scalar> b;
-    vec<2, scalar> c;
-    vec<2, scalar> d;
-    rgba           color;
-    scalar         depth = 0.0;
+    DVec<2, DScalar> a;
+    DVec<2, DScalar> b;
+    DVec<2, DScalar> c;
+    DVec<2, DScalar> d;
+    DRgba            color;
+    DScalar          depth = 0.0;
 };
 
-// draw_label
+// DDrawLabel
 //   struct: one screen-space text label with a colour.  The agnostic layer
 // only positions it - `position` is the top-left of the text - and the
 // frontend renders the glyphs.
-struct draw_label
+struct DDrawLabel
 {
-    vec<2, scalar> position;
-    std::string    text;
-    rgba           color;
+    DVec<2, DScalar> position;
+    std::string      text;
+    DRgba            color;
 };
 
-// draw_list
+// DDrawList
 //   struct: the flattened 2D content of a scene, ready for any 2D backend:
 // filled `rects` (backdrop) and `quads` (translucent faces, back to front)
 // underneath stroked `segments`, with `labels` (text) drawn last on top.
-struct draw_list
+struct DDrawList
 {
-    std::vector<draw_rect>    rects;
-    std::vector<draw_quad>    quads;
-    std::vector<draw_segment> segments;
-    std::vector<draw_label>   labels;
+    std::vector<DDrawRect>    rects;
+    std::vector<DDrawQuad>    quads;
+    std::vector<DDrawSegment> segments;
+    std::vector<DDrawLabel>   labels;
 };
 
 // no_cell
@@ -151,203 +151,397 @@ constexpr std::size_t no_cell = static_cast<std::size_t>(-1);
 
 NS_INTERNAL
 
-    // project_point
-    //   helper: projects a world point to screen space (x, y in pixels, z the
-    // depth key).
+    /**
+     * @brief Projects a world point to the screen.
+     *
+     * @param[in] _camera    the camera.
+     * @param[in] _viewport  the viewport.
+     * @param[in] _world     the point.
+     * @return x and y in pixels, z the depth key.
+     */
     inline
-    vec<3, scalar> project_point(
-        const camera<scalar>&   _camera,
-        const viewport<scalar>& _viewport,
-        const vec<3, scalar>&   _world
+    DVec<3, DScalar>
+    project_point(
+        const DCamera<DScalar>&   _camera,
+        const DViewport<DScalar>& _viewport,
+        const DVec<3, DScalar>&   _world
     )
     {
-        return _camera.project(_world, _viewport);
+        return _camera.project(_world,
+                               _viewport);
     }
 
-    // average_color
-    //   helper: the midpoint colour of two path vertices, for a segment.
-    D_NODISCARD inline rgba average_color(
-        const rgba& _a,
-        const rgba& _b
+    /**
+     * @brief Mixes the colour midway between two path vertices', for the
+     *        segment between them.
+     *
+     * @param[in] _a  one colour.
+     * @param[in] _b  the other.
+     * @return the colour.
+     */
+    D_NODISCARD
+    inline
+    DRgba
+    average_color(
+        const DRgba& _a,
+        const DRgba& _b
     )
     {
-        return lerp(_a, _b, static_cast<channel_t>(0.5));
+        return lerp(_a,
+                    _b,
+                    static_cast<channel_t>(0.5));
     }
 
-    // append_axes
-    //   helper: appends the scene's axis decorations - a line along each
-    // decorated axis at the minimum of the others, tick marks with scale
-    // labels, and the axis name just past the far end.  Straight axes assume
-    // the cartesian layout; under a non-cartesian mapper the cells curve but
-    // these do not.
+    /**
+     * @brief Draws a decoration's line between two world points, projected, in
+     *        the gridlines' colour and thickness, at depth 0.
+     *
+     * @param[in,out] _out       the list drawn into.
+     * @param[in]     _camera    the camera.
+     * @param[in]     _viewport  the viewport.
+     * @param[in]     _from      one end.
+     * @param[in]     _to        the other.
+     * @param[in]     _config    the configuration.
+     */
     inline
-    void append_axes(
-        draw_list&              _out,
-        const scene&            _scene,
-        const camera<scalar>&   _camera,
-        const viewport<scalar>& _viewport,
-        const config&           _config
+    void
+    push_line(
+        DDrawList&                _out,
+        const DCamera<DScalar>&   _camera,
+        const DViewport<DScalar>& _viewport,
+        const DVec<3, DScalar>&   _from,
+        const DVec<3, DScalar>&   _to,
+        const DConfig&            _config
     )
     {
-        if (_scene.axes.empty() || _scene.bounds.is_empty())
+        DVec<3, DScalar> s0 = project_point(_camera,
+                                            _viewport,
+                                            _from);
+        DVec<3, DScalar> s1 = project_point(_camera,
+                                            _viewport,
+                                            _to);
+
+        DDrawSegment seg;
+        seg.a         = DVec<2, DScalar>(s0[0],
+                                         s0[1]);
+        seg.b         = DVec<2, DScalar>(s1[0],
+                                         s1[1]);
+        seg.color     = _config.gridlines.color;
+        seg.thickness = _config.gridlines.thickness;
+        seg.depth     = static_cast<DScalar>(0);
+        _out.segments.push_back(seg);
+
+        return;
+    }
+
+    /**
+     * @brief Draws a decoration's text at a world point, projected.
+     *
+     * @param[in,out] _out       the list drawn into.
+     * @param[in]     _camera    the camera.
+     * @param[in]     _viewport  the viewport.
+     * @param[in]     _at        the point.
+     * @param[in]     _text      the text.
+     * @param[in]     _color     its colour.
+     */
+    inline
+    void
+    push_label(
+        DDrawList&                _out,
+        const DCamera<DScalar>&   _camera,
+        const DViewport<DScalar>& _viewport,
+        const DVec<3, DScalar>&   _at,
+        const std::string&        _text,
+        const DRgba&              _color
+    )
+    {
+        DVec<3, DScalar> sl = project_point(_camera,
+                                            _viewport,
+                                            _at);
+
+        DDrawLabel lab;
+        lab.position = DVec<2, DScalar>(sl[0],
+                                        sl[1]);
+        lab.text     = _text;
+        lab.color    = _color;
+        _out.labels.push_back(static_cast<DDrawLabel&&>(lab));
+
+        return;
+    }
+
+    /**
+     * @brief Widens an axis line's ends to reach its ticks: a tick past the
+     *        bounds takes the line with it.
+     *
+     * @param[in]     _dec   the axis's decoration.
+     * @param[in,out] _from  the line's start.
+     * @param[in,out] _to    its end.
+     */
+    inline
+    void
+    reach_ticks(
+        const DAxisDecoration& _dec,
+        DScalar&               _from,
+        DScalar&               _to
+    )
+    {
+        // no ticks
+        if (_dec.tick_positions.empty())
         {
             return;
         }
 
-        const vec<3, scalar> lo =
-            vec<3, scalar>::from_array(_scene.bounds.m_min);
-        const vec<3, scalar> hi =
-            vec<3, scalar>::from_array(_scene.bounds.m_max);
-
-        scalar tick = (hi - lo).length() * static_cast<scalar>(0.02);
-
-        rgba line_color  = _config.gridlines.color;
-        rgba label_color = rgba(line_color.to_rgb(), static_cast<channel_t>(1));
-
-        for (std::size_t k = 0; k < _scene.axes.size(); ++k)
+        // the first tick before the line's start
+        if (_dec.tick_positions.front() < _from)
         {
-            const axis_decoration& dec = _scene.axes[k];
-            std::size_t d = dec.axis_index;
+            _from = _dec.tick_positions.front();
+        }
 
-            if (d > 2)
-            {
-                continue;
-            }
-
-            // the dimension the ticks extend along
-            std::size_t perp = (d + 1) % 3;
-
-            // the axis runs along dimension d, at the minimum of the others
-            scalar a0 = lo[d];
-            scalar a1 = hi[d];
-
-            if (!dec.tick_positions.empty())
-            {
-                if (dec.tick_positions.front() < a0)
-                {
-                    a0 = dec.tick_positions.front();
-                }
-
-                if (dec.tick_positions.back() > a1)
-                {
-                    a1 = dec.tick_positions.back();
-                }
-            }
-
-            // ---- axis line ----
-            if (_config.axes.show_lines)
-            {
-                vec<3, scalar> p0 = lo;  p0[d] = a0;
-                vec<3, scalar> p1 = lo;  p1[d] = a1;
-                vec<3, scalar> s0 = project_point(_camera, _viewport, p0);
-                vec<3, scalar> s1 = project_point(_camera, _viewport, p1);
-
-                draw_segment seg;
-                seg.a         = vec<2, scalar>(s0[0], s0[1]);
-                seg.b         = vec<2, scalar>(s1[0], s1[1]);
-                seg.color     = line_color;
-                seg.thickness = _config.gridlines.thickness;
-                seg.depth     = static_cast<scalar>(0);
-                _out.segments.push_back(seg);
-            }
-
-            // ---- tick marks + scale labels ----
-            if (_config.axes.show_scales)
-            {
-                for (std::size_t i = 0; i < dec.tick_positions.size(); ++i)
-                {
-                    scalar tp = dec.tick_positions[i];
-                    vec<3, scalar> t0 = lo;  t0[d]    = tp;
-                    vec<3, scalar> t1 = t0;  t1[perp] = lo[perp] - tick;
-                    vec<3, scalar> s0 = project_point(_camera, _viewport, t0);
-                    vec<3, scalar> s1 = project_point(_camera, _viewport, t1);
-
-                    draw_segment seg;
-                    seg.a         = vec<2, scalar>(s0[0], s0[1]);
-                    seg.b         = vec<2, scalar>(s1[0], s1[1]);
-                    seg.color     = line_color;
-                    seg.thickness = _config.gridlines.thickness;
-                    seg.depth     = static_cast<scalar>(0);
-                    _out.segments.push_back(seg);
-
-                    if (i < dec.tick_labels.size())
-                    {
-                        // text just beyond the tick mark
-                        vec<3, scalar> lp = t0;
-                        lp[perp] = lo[perp] - tick * static_cast<scalar>(2);
-                        vec<3, scalar> sl =
-                            project_point(_camera, _viewport, lp);
-
-                        draw_label lab;
-                        lab.position = vec<2, scalar>(sl[0], sl[1]);
-                        lab.text     = dec.tick_labels[i];
-                        lab.color    = label_color;
-                        _out.labels.push_back(static_cast<draw_label&&>(lab));
-                    }
-                }
-            }
-
-            // ---- axis name, past the far end so it clears the last tick ----
-            if (_config.axes.show_labels && !dec.label.empty())
-            {
-                vec<3, scalar> lp = lo;
-                lp[d]    = a1 + tick * static_cast<scalar>(3);
-                lp[perp] = lo[perp];
-                vec<3, scalar> sl = project_point(_camera, _viewport, lp);
-
-                draw_label lab;
-                lab.position = vec<2, scalar>(sl[0], sl[1]);
-                lab.text     = dec.label;
-                lab.color    = label_color;
-                _out.labels.push_back(static_cast<draw_label&&>(lab));
-            }
+        // the last tick past the line's end
+        if (_dec.tick_positions.back() > _to)
+        {
+            _to = _dec.tick_positions.back();
         }
 
         return;
     }
 
-    // cell_color
-    //   helper: the colour cell _index draws in. Selection (persistent)
-    // outranks hover and a lens's highlight (transient), and both outrank the
-    // cell's own colour. An unmarked cell fades with its distance behind the
-    // focal point, over _config.gridlines.fade_distance world units (0
-    // disables the fade); _eye is the camera's eye, computed once per scene.
-    D_NODISCARD inline rgba cell_color(
-        const render_cell&    _cell,
-        std::size_t           _index,
-        const vec<3, scalar>& _eye,
-        const camera<scalar>& _camera,
-        const config&         _config,
-        std::size_t           _hover,
-        std::size_t           _selected
+    /**
+     * @brief Draws one axis's decoration: a line along it at the minimum of the
+     *        others, reaching any tick past the bounds; tick marks with scale
+     *        labels; and its name just past its far end.
+     *
+     * @note Ticks are 2% of the bounds' diagonal long.
+     *
+     * @param[in,out] _out       the list drawn into.
+     * @param[in]     _camera    the camera.
+     * @param[in]     _viewport  the viewport.
+     * @param[in]     _config    the configuration.
+     * @param[in]     _dec       the axis's decoration.
+     * @param[in]     _lo        the bounds' minimum.
+     * @param[in]     _hi        their maximum.
+     */
+    inline
+    void
+    append_axis(
+        DDrawList&                _out,
+        const DCamera<DScalar>&   _camera,
+        const DViewport<DScalar>& _viewport,
+        const DConfig&            _config,
+        const DAxisDecoration&    _dec,
+        const DVec<3, DScalar>&   _lo,
+        const DVec<3, DScalar>&   _hi
     )
     {
-        const scalar fade_span = _config.gridlines.fade_distance;
-        rgba         color     = _cell.color;
+        std::size_t d = _dec.axis_index;
 
-        if (_cell.highlighted || (_index == _hover))
+        DScalar tick = (_hi - _lo).length() * static_cast<DScalar>(0.02);
+
+        DRgba label_color = DRgba(_config.gridlines.color.to_rgb(),
+                                  static_cast<channel_t>(1));
+
+        // the dimension the ticks extend along
+        std::size_t perp = (d + 1) % 3;
+
+        // the axis runs along dimension d, at the minimum of the others
+        DScalar a0 = _lo[d];
+        DScalar a1 = _hi[d];
+
+        reach_ticks(_dec,
+                    a0,
+                    a1);
+
+        // axis line
+        if (_config.axes.show_lines)
+        {
+            DVec<3, DScalar> p0 = _lo;
+            DVec<3, DScalar> p1 = _lo;
+
+            p0[d] = a0;
+            p1[d] = a1;
+
+            push_line(_out,
+                      _camera,
+                      _viewport,
+                      p0,
+                      p1,
+                      _config);
+        }
+
+        // tick marks + scale labels
+        if (_config.axes.show_scales)
+        {
+            // a tick mark at each position
+            for (std::size_t i = 0; i < _dec.tick_positions.size(); ++i)
+            {
+                DVec<3, DScalar> t0 = _lo;
+
+                t0[d] = _dec.tick_positions[i];
+
+                DVec<3, DScalar> t1 = t0;
+
+                t1[perp] = _lo[perp] - tick;
+
+                push_line(_out,
+                          _camera,
+                          _viewport,
+                          t0,
+                          t1,
+                          _config);
+
+                // the tick's label, where it has one
+                if (i < _dec.tick_labels.size())
+                {
+                    // text just beyond the tick mark
+                    DVec<3, DScalar> lp = t0;
+                    lp[perp] = _lo[perp] - tick * static_cast<DScalar>(2);
+
+                    push_label(_out,
+                               _camera,
+                               _viewport,
+                               lp,
+                               _dec.tick_labels[i],
+                               label_color);
+                }
+            }
+        }
+
+        // axis name, past the far end so it clears the last tick
+        if ( (_config.axes.show_labels) &&
+             (!_dec.label.empty()) )
+        {
+            DVec<3, DScalar> lp = _lo;
+            lp[d]    = a1 + tick * static_cast<DScalar>(3);
+            lp[perp] = _lo[perp];
+
+            push_label(_out,
+                       _camera,
+                       _viewport,
+                       lp,
+                       _dec.label,
+                       label_color);
+        }
+
+        return;
+    }
+
+    /**
+     * @brief Draws the scene's axis decorations, each of the three spatial
+     *        axes' through append_axis, placed by the scene's bounds.
+     *
+     * @note Straight axes assume the Cartesian layout; under another mapper the
+     *       cells curve and these do not.
+     *
+     * @param[in,out] _out       the list drawn into.
+     * @param[in]     _scene     the scene.
+     * @param[in]     _camera    the camera.
+     * @param[in]     _viewport  the viewport.
+     * @param[in]     _config    the configuration.
+     */
+    inline
+    void
+    append_axes(
+        DDrawList&                _out,
+        const DScene&             _scene,
+        const DCamera<DScalar>&   _camera,
+        const DViewport<DScalar>& _viewport,
+        const DConfig&            _config
+    )
+    {
+        // no decorations, or nothing to place them by
+        if ( (_scene.axes.empty()) ||
+             (_scene.bounds.is_empty()) )
+        {
+            return;
+        }
+
+        const DVec<3, DScalar> lo =
+            DVec<3, DScalar>::from_array(_scene.bounds.m_min);
+        const DVec<3, DScalar> hi =
+            DVec<3, DScalar>::from_array(_scene.bounds.m_max);
+
+        // each decorated axis
+        for (const DAxisDecoration& dec : _scene.axes)
+        {
+            // only the three spatial axes are drawn
+            if (dec.axis_index > 2)
+            {
+                continue;
+            }
+
+            append_axis(_out,
+                        _camera,
+                        _viewport,
+                        _config,
+                        dec,
+                        lo,
+                        hi);
+        }
+
+        return;
+    }
+
+    /**
+     * @brief Says the colour a cell draws in.
+     *
+     * @note An unmarked cell fades with its distance behind the focal point,
+     *       over the gridlines' fade_distance in world units (0 for no fade).
+     *
+     * @param[in] _cell      the cell.
+     * @param[in] _index     its index.
+     * @param[in] _eye       the camera's eye, worked out once for a scene.
+     * @param[in] _camera    the camera.
+     * @param[in] _config    the configuration.
+     * @param[in] _hover     the cell hovered's index.
+     * @param[in] _selected  the cell selected's index.
+     * @return the colour: a selection, which lasts, outranks hover and a lens's
+     *         highlight, which do not, and both outrank the cell's own colour.
+     */
+    D_NODISCARD
+    inline
+    DRgba
+    cell_color(
+        const DRenderCell&      _cell,
+        std::size_t             _index,
+        const DVec<3, DScalar>& _eye,
+        const DCamera<DScalar>& _camera,
+        const DConfig&          _config,
+        std::size_t             _hover,
+        std::size_t             _selected
+    )
+    {
+        const DScalar fade_span = _config.gridlines.fade_distance;
+        DRgba         color     = _cell.color;
+
+        // a transient mark: hover or a lens's highlight
+        if ( (_cell.highlighted) ||
+             (_index == _hover) )
         {
             color = _config.interaction.highlight_color;
         }
 
+        // the selection, which outranks it
         if (_index == _selected)
         {
             color = _config.interaction.selection_color;
         }
 
-        bool marked = (_cell.highlighted  ||
-                       (_index == _hover) ||
-                       (_index == _selected));
+        bool marked = ( (_cell.highlighted) ||
+                        (_index == _hover)  ||
+                        (_index == _selected) );
 
-        if ((fade_span > static_cast<scalar>(0)) && !marked)
+        // unmarked, and a fade asked for: fade with distance behind the focal
+        // point
+        if ( (fade_span > static_cast<DScalar>(0)) &&
+             (!marked) )
         {
-            scalar dist = (_cell.position - _eye).length();
+            DScalar dist = (_cell.position - _eye).length();
 
-            scalar fade = static_cast<scalar>(1) -
+            DScalar fade = static_cast<DScalar>(1) -
                           (dist - _camera.m_distance) / fade_span;
 
-            fade = (fade < static_cast<scalar>(0)) ? static_cast<scalar>(0)
-                 : (fade > static_cast<scalar>(1)) ? static_cast<scalar>(1)
+            fade = (fade < static_cast<DScalar>(0)) ? static_cast<DScalar>(0)
+                 : (fade > static_cast<DScalar>(1)) ? static_cast<DScalar>(1)
                  :                                   fade;
 
             color.a = static_cast<channel_t>(color.a * fade);
@@ -356,59 +550,78 @@ NS_INTERNAL
         return color;
     }
 
-    // append_cell
-    //   helper: appends one cell, as a wireframe cube in _color: its twelve
-    // edges to _segments, and its six translucent faces to _quads when
-    // _config.shape.filled. Each primitive carries its own depth, for the
-    // sort project_scene does over every cell.
+    /**
+     * @brief Draws one cell as a wireframe cube in its colour: its twelve edges
+     *        as segments, and its six translucent faces as quads where the
+     *        shape is filled.
+     *
+     * @note Each carries its own depth, for the sort project_scene does over
+     *       every cell.
+     *
+     * @param[in,out] _segments  the segments drawn into.
+     * @param[in,out] _quads     the quads drawn into.
+     * @param[in]     _cell      the cell.
+     * @param[in]     _color     its colour.
+     * @param[in]     _camera    the camera.
+     * @param[in]     _viewport  the viewport.
+     * @param[in]     _config    the configuration.
+     */
     inline
-    void append_cell(
-        std::vector<draw_segment>& _segments,
-        std::vector<draw_quad>&    _quads,
-        const render_cell&         _cell,
-        rgba                       _color,
-        const camera<scalar>&      _camera,
-        const viewport<scalar>&    _viewport,
-        const config&              _config
+    void
+    append_cell(
+        std::vector<DDrawSegment>& _segments,
+        std::vector<DDrawQuad>&    _quads,
+        const DRenderCell&         _cell,
+        DRgba                      _color,
+        const DCamera<DScalar>&    _camera,
+        const DViewport<DScalar>&  _viewport,
+        const DConfig&             _config
     )
     {
-        const scalar half = _cell.size * static_cast<scalar>(0.5);
+        const DScalar half = _cell.size * static_cast<DScalar>(0.5);
 
         // the eight projected corners (and their depths) and the cell's centre
-        const render3d::projected_box<scalar> box =
+        const render3d::projected_box<DScalar> box =
             render3d::project_box(_camera,
                                   _viewport,
                                   _cell.position,
-                                  vec<3, scalar>(half, half, half));
+                                  DVec<3, DScalar>(half,
+                                                   half,
+                                                   half));
 
-        vec<2, scalar> corner[8];
+        DVec<2, DScalar> corner[8];
 
+        // the cube's corners on the screen
         for (std::size_t i = 0; i < 8; ++i)
         {
-            corner[i] = vec<2, scalar>(box.m_corners[i][0],
-                                       box.m_corners[i][1]);
+            corner[i] = DVec<2, DScalar>(box.m_corners[i][0],
+                                         box.m_corners[i][1]);
         }
 
+        // a filled shape: the faces too
         if (_config.shape.filled)
         {
+            // each face, as a translucent quad
             for (std::size_t f = 0; f < render3d::box_faces.size(); ++f)
             {
                 const auto& face = render3d::box_faces[f];
 
-                draw_quad q;
+                DDrawQuad q;
                 q.a     = corner[face[0]];
                 q.b     = corner[face[1]];
                 q.c     = corner[face[2]];
                 q.d     = corner[face[3]];
                 q.color = _color;
-                q.depth = render3d::face_depth(box, f);
+                q.depth = render3d::face_depth(box,
+                                               f);
                 _quads.push_back(q);
             }
         }
 
+        // each edge, as a segment
         for (const auto& edge : render3d::box_edges)
         {
-            draw_segment seg;
+            DDrawSegment seg;
             seg.a         = corner[edge[0]];
             seg.b         = corner[edge[1]];
             seg.color     = _color;
@@ -420,38 +633,49 @@ NS_INTERNAL
         return;
     }
 
-    // append_path
-    //   helper: appends the scene's path to _out, one segment per pair of
-    // nodes in their averaged colour, in front of everything already there.
-    // A path of fewer than two nodes draws nothing.
+    /**
+     * @brief Draws the scene's path, one segment for each pair of nodes in
+     *        their colours' average, in front of everything already drawn.
+     *
+     * @param[in,out] _out       the list drawn into.
+     * @param[in]     _path      the path; one of fewer than two nodes draws
+     *                           nothing.
+     * @param[in]     _camera    the camera.
+     * @param[in]     _viewport  the viewport.
+     */
     inline
-    void append_path(
-        draw_list&              _out,
-        const render_path&      _path,
-        const camera<scalar>&   _camera,
-        const viewport<scalar>& _viewport
+    void
+    append_path(
+        DDrawList&                _out,
+        const DRenderPath&        _path,
+        const DCamera<DScalar>&   _camera,
+        const DViewport<DScalar>& _viewport
     )
     {
+        // fewer than two nodes: no segment
         if (_path.nodes.size() < 2)
         {
             return;
         }
 
-        std::vector<vec<2, scalar>> screen(_path.nodes.size());
+        std::vector<DVec<2, DScalar>> screen(_path.nodes.size());
 
+        // each node, on the screen
         for (std::size_t i = 0; i < _path.nodes.size(); ++i)
         {
-            vec<3, scalar> s = project_point(_camera,
-                                             _viewport,
-                                             _path.nodes[i].position);
-            screen[i] = vec<2, scalar>(s[0], s[1]);
+            DVec<3, DScalar> s = project_point(_camera,
+                                               _viewport,
+                                               _path.nodes[i].position);
+            screen[i] = DVec<2, DScalar>(s[0],
+                                         s[1]);
         }
 
-        scalar front = -std::numeric_limits<scalar>::infinity();
+        DScalar front = -std::numeric_limits<DScalar>::infinity();
 
+        // a segment between each pair of nodes
         for (std::size_t i = 0; (i + 1) < _path.nodes.size(); ++i)
         {
-            draw_segment seg;
+            DDrawSegment seg;
             seg.a         = screen[i];
             seg.b         = screen[i + 1];
             seg.color     = average_color(_path.nodes[i].color,
@@ -466,27 +690,39 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// project_scene
-//   flattens _scene into a depth-ordered draw_list using _camera and the pixel
-// dimensions in _viewport.  Cells become wireframe cubes (sorted back to
-// front); the path is appended last so it draws over the cells.
-D_NODISCARD inline draw_list project_scene(
-    const scene&            _scene,
-    const camera<scalar>&   _camera,
-    const viewport<scalar>& _viewport,
-    const config&           _config,
-    std::size_t             _hover = no_cell,
-    std::size_t             _selected = no_cell
+/**
+ * @brief Flattens a scene into a depth-ordered draw list.
+ *
+ * @param[in] _scene     the scene.
+ * @param[in] _camera    the camera.
+ * @param[in] _viewport  the pixel dimensions drawn into.
+ * @param[in] _config    the visualization's settings.
+ * @param[in] _hover     the cell under the pointer, or no_cell.
+ * @param[in] _selected  the selected cell, or no_cell.
+ * @return the draw list: the cells as wireframe cubes, back to front, then the
+ *         path, so it draws over them.
+ */
+D_NODISCARD
+inline
+DDrawList
+project_scene(
+    const DScene&             _scene,
+    const DCamera<DScalar>&   _camera,
+    const DViewport<DScalar>& _viewport,
+    const DConfig&            _config,
+    std::size_t               _hover = no_cell,
+    std::size_t               _selected = no_cell
 )
 {
-    const vec<3, scalar>      eye = _camera.eye();
-    std::vector<draw_segment> cell_segments;
-    std::vector<draw_quad>    face_quads;
+    const DVec<3, DScalar>    eye = _camera.eye();
+    std::vector<DDrawSegment> cell_segments;
+    std::vector<DDrawQuad>    face_quads;
 
+    // each cell, coloured, as a cube
     for (std::size_t c = 0; c < _scene.cells.size(); ++c)
     {
-        const render_cell& cell  = _scene.cells[c];
-        const rgba         color = internal::cell_color(cell,
+        const DRenderCell& cell  = _scene.cells[c];
+        const DRgba        color = internal::cell_color(cell,
                                                         c,
                                                         eye,
                                                         _camera,
@@ -506,29 +742,33 @@ D_NODISCARD inline draw_list project_scene(
     // back to front (larger depth first)
     std::sort(cell_segments.begin(),
               cell_segments.end(),
-              [](const draw_segment& _x, const draw_segment& _y) -> bool
+              [](const DDrawSegment& _x, const DDrawSegment& _y) -> bool
               {
                   return _x.depth > _y.depth;
               });
 
     std::sort(face_quads.begin(),
               face_quads.end(),
-              [](const draw_quad& _x, const draw_quad& _y) -> bool
+              [](const DDrawQuad& _x, const DDrawQuad& _y) -> bool
               {
                   return _x.depth > _y.depth;
               });
 
-    draw_list out;
+    DDrawList out;
 
     // translucent faces, behind everything else
-    out.quads = static_cast<std::vector<draw_quad>&&>(face_quads);
+    out.quads = static_cast<std::vector<DDrawQuad>&&>(face_quads);
 
     // reference axes, behind the data
-    if (_config.axes.show_lines  ||
-        _config.axes.show_scales ||
-        _config.axes.show_labels)
+    if ( (_config.axes.show_lines)  ||
+         (_config.axes.show_scales) ||
+         (_config.axes.show_labels) )
     {
-        internal::append_axes(out, _scene, _camera, _viewport, _config);
+        internal::append_axes(out,
+                              _scene,
+                              _camera,
+                              _viewport,
+                              _config);
     }
 
     // the cells, back to front, over the axes
@@ -537,49 +777,71 @@ D_NODISCARD inline draw_list project_scene(
                         cell_segments.end());
 
     // the path, drawn on top of every cell
-    internal::append_path(out, _scene.path, _camera, _viewport);
+    internal::append_path(out,
+                          _scene.path,
+                          _camera,
+                          _viewport);
 
     return out;
 }
 
-// pick_cell
-//   returns the index of the nearest cell whose box the pick ray through the
-// screen point _screen enters, or no_cell when the ray misses every cell.  Each
-// cell is the axis-aligned box of its rendered cube, so this matches what the
-// viewer sees.
-D_NODISCARD inline std::size_t pick_cell(
-    const scene&            _scene,
-    const camera<scalar>&   _camera,
-    const viewport<scalar>& _viewport,
-    const vec<2, scalar>&   _screen
+/**
+ * @brief The cell a screen point picks.
+ *
+ * @param[in] _scene     the scene.
+ * @param[in] _camera    the camera.
+ * @param[in] _viewport  the pixel dimensions drawn into.
+ * @param[in] _screen    the point, in pixels.
+ * @return the index of the nearest cell whose box the pick ray through the
+ *         point enters, or no_cell when the ray misses every cell. A cell's box
+ *         is its rendered cube's, so the pick matches what the viewer sees.
+ */
+D_NODISCARD
+inline
+std::size_t
+pick_cell(
+    const DScene&             _scene,
+    const DCamera<DScalar>&   _camera,
+    const DViewport<DScalar>& _viewport,
+    const DVec<2, DScalar>&   _screen
 )
 {
-    const ray<scalar> r = _camera.pick_ray(_screen[0], _screen[1], _viewport);
+    const DRay<DScalar> r = _camera.pick_ray(_screen[0],
+                                             _screen[1],
+                                             _viewport);
 
     std::size_t best   = no_cell;
-    scalar      best_t = std::numeric_limits<scalar>::infinity();
+    DScalar     best_t = std::numeric_limits<DScalar>::infinity();
 
+    // each cell's box, against the pick ray
     for (std::size_t c = 0; c < _scene.cells.size(); ++c)
     {
-        const render_cell& cell = _scene.cells[c];
-        scalar half = cell.size * static_cast<scalar>(0.5);
+        const DRenderCell& cell = _scene.cells[c];
+        DScalar            half = cell.size * static_cast<DScalar>(0.5);
 
-        vec<3, scalar> lo(cell.position[0] - half,
-                          cell.position[1] - half,
-                          cell.position[2] - half);
-        vec<3, scalar> hi(cell.position[0] + half,
-                          cell.position[1] + half,
-                          cell.position[2] + half);
+        DVec<3, DScalar> lo(cell.position[0] - half,
+                            cell.position[1] - half,
+                            cell.position[2] - half);
+        DVec<3, DScalar> hi(cell.position[0] + half,
+                            cell.position[1] + half,
+                            cell.position[2] + half);
 
-        scalar tn = static_cast<scalar>(0);
-        scalar tf = static_cast<scalar>(0);
+        DScalar tn = static_cast<DScalar>(0);
+        DScalar tf = static_cast<DScalar>(0);
 
-        if (math::intersect_aabb(r, to_point(lo), to_point(hi), tn, tf))
+        // the ray enters the box
+        if (math::intersect_aabb(r,
+                                 to_point(lo),
+                                 to_point(hi),
+                                 tn,
+                                 tf))
         {
             // nearest forward entry (or exit, if the origin is inside the box)
-            scalar t = (tn >= static_cast<scalar>(0)) ? tn : tf;
+            DScalar t = (tn >= static_cast<DScalar>(0)) ? tn : tf;
 
-            if ((t >= static_cast<scalar>(0)) && (t < best_t))
+            // nearer than the best so far
+            if ( (t >= static_cast<DScalar>(0)) &&
+                 (t < best_t) )
             {
                 best_t = t;
                 best   = c;
@@ -590,25 +852,34 @@ D_NODISCARD inline std::size_t pick_cell(
     return best;
 }
 
-// field_scale
+// DFieldScale
 //   struct: how a scalar field's values become colours - the colormap, and
 // the value range [low, high] it spans. Values outside the range take the
 // colormap's end colours. Two fields drawn with one scale compare directly.
-struct field_scale
+struct DFieldScale
 {
-    ui::colormap colors = ui::colormap::cool_warm();
-    scalar       low    = 0.0;
-    scalar       high   = 1.0;
+    ui::DColormap colors = ui::DColormap::cool_warm();
+
+    DScalar low  = 0.0;
+    DScalar high = 1.0;
 };
 
-// scale_of
-//   the field's own range, coloured by _colors.
-D_NODISCARD inline field_scale scale_of(
-    const scalar_field& _field,
-    ui::colormap        _colors = ui::colormap::cool_warm()
+/**
+ * @brief Makes a field's own range a scale, coloured by a colormap.
+ *
+ * @param[in] _field   the field.
+ * @param[in] _colors  the colormap.
+ * @return the scale.
+ */
+D_NODISCARD
+inline
+DFieldScale
+scale_of(
+    const DScalarField& _field,
+    ui::DColormap       _colors = ui::DColormap::cool_warm()
 )
 {
-    field_scale out;
+    DFieldScale out;
     out.colors = std::move(_colors);
     out.low    = _field.min_value;
     out.high   = _field.max_value;
@@ -616,49 +887,63 @@ D_NODISCARD inline field_scale scale_of(
     return out;
 }
 
-// field_cell
-//   struct: one cell of a scalar_field, by column (the first display axis)
+// DFieldCell
+//   struct: one cell of a DScalarField, by column (the first display axis)
 // and row (the second).
-struct field_cell
+struct DFieldCell
 {
     re_std::uint32_t col = 0;
     re_std::uint32_t row = 0;
 };
 
-// project_field
-//   lays a scalar_field out as a grid of coloured rectangles filling the panel
-// rectangle [0, _size], one cell per sample, coloured by _scale.  Absent
-// samples (NaN) are skipped, leaving the backdrop showing through.  Rows are
-// flipped vertically so the field's second axis increases upward, plot-style;
-// offset the result by the panel origin when drawing (as render_draw_list
-// does).
-D_NODISCARD inline draw_list project_field(
-    const scalar_field&   _field,
-    const vec<2, scalar>& _size,
-    const field_scale&    _scale
+/**
+ * @brief Lays a scalar field out as a grid of coloured rectangles filling the
+ *        panel [0, _size], one cell to a sample, coloured by a scale.
+ *
+ * @note Rows are flipped, so the field's second axis increases upward, as a
+ *       plot's does; the caller offsets the result by the panel's origin, as
+ *       render_draw_list does.
+ *
+ * @param[in] _field  the field.
+ * @param[in] _size   the panel's size.
+ * @param[in] _scale  the scale.
+ * @return the rectangles; an absent sample (NaN) is left out, so the backdrop
+ *         shows through.
+ */
+D_NODISCARD
+inline
+DDrawList
+project_field(
+    const DScalarField&     _field,
+    const DVec<2, DScalar>& _size,
+    const DFieldScale&      _scale
 )
 {
-    draw_list out;
+    DDrawList out;
 
-    if ((_field.width == 0) || (_field.height == 0))
+    // an empty field: nothing to lay out
+    if ( (_field.width == 0) ||
+         (_field.height == 0) )
     {
         return out;
     }
 
-    const scalar span = _scale.high - _scale.low;
-    const scalar cw   = _size[0] / static_cast<scalar>(_field.width);
-    const scalar ch   = _size[1] / static_cast<scalar>(_field.height);
+    const DScalar span = _scale.high - _scale.low;
+    const DScalar cw   = _size[0] / static_cast<DScalar>(_field.width);
+    const DScalar ch   = _size[1] / static_cast<DScalar>(_field.height);
 
     out.rects.reserve(static_cast<std::size_t>(_field.width) * _field.height);
 
+    // each row of the field
     for (re_std::uint32_t row = 0; row < _field.height; ++row)
     {
         // flip vertically: field row 0 sits at the bottom of the panel
         re_std::uint32_t srow = _field.height - 1u - row;
 
+        // each sample of the row
         for (re_std::uint32_t col = 0; col < _field.width; ++col)
         {
-            scalar v = _field.values[row * _field.width + col];
+            DScalar v = _field.values[row * _field.width + col];
 
             // NaN marks an absent sample
             if (v != v)
@@ -666,16 +951,17 @@ D_NODISCARD inline draw_list project_field(
                 continue;
             }
 
-            scalar t = (span > static_cast<scalar>(0))
+            DScalar t = (span > static_cast<DScalar>(0))
                            ? (v - _scale.low) / span
-                           : static_cast<scalar>(0.5);
+                           : static_cast<DScalar>(0.5);
 
-            draw_rect r;
-            r.min = vec<2, scalar>(static_cast<scalar>(col)      * cw,
-                                   static_cast<scalar>(srow)     * ch);
-            r.max = vec<2, scalar>(static_cast<scalar>(col  + 1) * cw,
-                                   static_cast<scalar>(srow + 1) * ch);
-            r.color = _scale.colors.sample(t, static_cast<scalar>(1));
+            DDrawRect r;
+            r.min   = DVec<2, DScalar>(static_cast<DScalar>(col)      * cw,
+                                       static_cast<DScalar>(srow)     * ch);
+            r.max   = DVec<2, DScalar>(static_cast<DScalar>(col  + 1) * cw,
+                                       static_cast<DScalar>(srow + 1) * ch);
+            r.color = _scale.colors.sample(t,
+                                           static_cast<DScalar>(1));
             out.rects.push_back(r);
         }
     }
@@ -683,153 +969,219 @@ D_NODISCARD inline draw_list project_field(
     return out;
 }
 
-// project_field
-//   the same, coloured cool-to-warm over the field's own range.
-D_NODISCARD inline draw_list project_field(
-    const scalar_field&   _field,
-    const vec<2, scalar>& _size
+/**
+ * @brief Lays a scalar field out as project_field does, coloured cool to warm
+ *        over the field's own range.
+ *
+ * @param[in] _field  the field.
+ * @param[in] _size   the panel's size.
+ * @return the rectangles.
+ */
+D_NODISCARD
+inline
+DDrawList
+project_field(
+    const DScalarField&     _field,
+    const DVec<2, DScalar>& _size
 )
 {
-    return project_field(_field, _size, scale_of(_field));
+    return project_field(_field,
+                         _size,
+                         scale_of(_field));
 }
 
-// pick_field
-//   the cell of _field under _point, in the coordinates project_field uses
-// (the panel rectangle [0, _size]), or nothing when the point is outside it.
-D_NODISCARD inline maybe<field_cell> pick_field(
-    const scalar_field&   _field,
-    const vec<2, scalar>& _size,
-    const vec<2, scalar>& _point
+/**
+ * @brief The field's cell under a point.
+ *
+ * @param[in] _field  the field.
+ * @param[in] _size   the panel's size, as project_field takes it.
+ * @param[in] _point  the point, in the panel's coordinates.
+ * @return the cell, or nothing when the point is outside the panel.
+ */
+D_NODISCARD
+inline
+maybe<DFieldCell>
+pick_field(
+    const DScalarField&     _field,
+    const DVec<2, DScalar>& _size,
+    const DVec<2, DScalar>& _point
 )
 {
-    if ( (_field.width == 0) || (_field.height == 0) ||
-         (_point[0] < static_cast<scalar>(0))        ||
-         (_point[1] < static_cast<scalar>(0))        ||
-         (_point[0] >= _size[0])                     ||
+    // an empty field, or a point outside the panel
+    if ( (_field.width == 0)                   ||
+         (_field.height == 0)                  ||
+         (_point[0] < static_cast<DScalar>(0)) ||
+         (_point[1] < static_cast<DScalar>(0)) ||
+         (_point[0] >= _size[0])               ||
          (_point[1] >= _size[1]) )
     {
-        return nothing<field_cell>();
+        return nothing<DFieldCell>();
     }
 
-    const scalar cw = _size[0] / static_cast<scalar>(_field.width);
-    const scalar ch = _size[1] / static_cast<scalar>(_field.height);
+    const DScalar cw = _size[0] / static_cast<DScalar>(_field.width);
+    const DScalar ch = _size[1] / static_cast<DScalar>(_field.height);
 
-    const re_std::uint32_t col = std::min(
-        _field.width - 1u,
-        static_cast<re_std::uint32_t>(std::floor(_point[0] / cw)));
-    const re_std::uint32_t srow = std::min(
-        _field.height - 1u,
-        static_cast<re_std::uint32_t>(std::floor(_point[1] / ch)));
+    const DScalar          at_x = std::floor(_point[0] / cw);
+    const DScalar          at_y = std::floor(_point[1] / ch);
+    const re_std::uint32_t col  = std::min(_field.width - 1u,
+                                           static_cast<re_std::uint32_t>(at_x));
+    const re_std::uint32_t srow = std::min(_field.height - 1u,
+                                           static_cast<re_std::uint32_t>(at_y));
 
-    field_cell out;
+    DFieldCell out;
     out.col = col;
     out.row = _field.height - 1u - srow;
 
     return just(out);
 }
 
-// field_cell_rect
-//   the rectangle project_field gives _cell, in the same coordinates; the
-// colour is left transparent for the caller to set.
-D_NODISCARD inline draw_rect field_cell_rect(
-    const scalar_field&   _field,
-    const vec<2, scalar>& _size,
-    const field_cell&     _cell
+/**
+ * @brief Says the rectangle project_field gives a cell, in the same
+ *        coordinates.
+ *
+ * @param[in] _field  the field.
+ * @param[in] _size   the panel's size.
+ * @param[in] _cell   the cell.
+ * @return the rectangle, its colour left transparent for the caller to set.
+ */
+D_NODISCARD
+inline
+DDrawRect
+field_cell_rect(
+    const DScalarField&     _field,
+    const DVec<2, DScalar>& _size,
+    const DFieldCell&       _cell
 )
 {
-    draw_rect out;
-    out.color = rgba(0.0f, 0.0f, 0.0f, 0.0f);
+    DDrawRect out;
+    out.color = DRgba(0.0f,
+                      0.0f,
+                      0.0f,
+                      0.0f);
 
-    if ((_field.width == 0) || (_field.height == 0))
+    // an empty field: no rectangle
+    if ( (_field.width == 0) ||
+         (_field.height == 0) )
     {
         return out;
     }
 
-    const scalar        cw   = _size[0] / static_cast<scalar>(_field.width);
-    const scalar        ch   = _size[1] / static_cast<scalar>(_field.height);
+    const DScalar          cw = _size[0] / static_cast<DScalar>(_field.width);
+    const DScalar          ch = _size[1] / static_cast<DScalar>(_field.height);
     const re_std::uint32_t srow = _field.height - 1u - _cell.row;
 
-    out.min = vec<2, scalar>(static_cast<scalar>(_cell.col) * cw,
-                             static_cast<scalar>(srow) * ch);
-    out.max = vec<2, scalar>(static_cast<scalar>(_cell.col + 1u) * cw,
-                             static_cast<scalar>(srow + 1u) * ch);
+    out.min = DVec<2, DScalar>(static_cast<DScalar>(_cell.col) * cw,
+                               static_cast<DScalar>(srow) * ch);
+    out.max = DVec<2, DScalar>(static_cast<DScalar>(_cell.col + 1u) * cw,
+                               static_cast<DScalar>(srow + 1u) * ch);
 
     return out;
 }
 
-// text_metrics
+// DTextMetrics
 //   struct: what a layout needs to know about the backend's text - the
 // height of a line and the width of a string. Without a width function, text
 // is measured as a monospace font half as wide as a line is tall.
-struct text_metrics
+struct DTextMetrics
 {
-    scalar                                     line_height = 14.0;
-    std::function<scalar(const std::string&)> width;
+    DScalar                                    line_height = 14.0;
+    std::function<DScalar(const std::string&)> width;
 
-    D_NODISCARD scalar measure(
+    /**
+     * @brief Measures a text's width.
+     *
+     * @param[in] _text  the text.
+     * @return the width: the width function's, or a monospace font's half as
+     *         wide as a line is tall.
+     */
+    D_NODISCARD
+    DScalar measure(
         const std::string& _text
     ) const
     {
         return width ? width(_text)
-                     : (line_height * static_cast<scalar>(0.5) *
-                        static_cast<scalar>(_text.size()));
+                     : (line_height * static_cast<DScalar>(0.5) *
+                        static_cast<DScalar>(_text.size()));
     }
 };
 
-// field_style
+// DFieldStyle
 //   struct: the look of a labelled field panel. `grid` draws hairlines
 // between cells when opaque enough to see; `highlight` and `tooltip` are for
 // interactive frontends (the hovered cell).
-struct field_style
+struct DFieldStyle
 {
-    rgba   backdrop    = rgba(0.078f, 0.086f, 0.110f, 1.0f);
-    rgba   text        = rgba(0.824f, 0.839f, 0.871f, 1.0f);
-    rgba   grid        = rgba(0.0f, 0.0f, 0.0f, 0.0f);
-    rgba   highlight   = rgba(1.0f, 0.80f, 0.10f, 1.0f);
-    bool   show_range  = true;
-    bool   show_titles = true;
-    bool   tooltip     = true;
-    scalar padding     = 4.0;
+    DRgba   backdrop    = DRgba(0.078f,
+                                0.086f,
+                                0.110f,
+                                1.0f);
+    DRgba   text        = DRgba(0.824f,
+                                0.839f,
+                                0.871f,
+                                1.0f);
+    DRgba   grid        = DRgba(0.0f,
+                                0.0f,
+                                0.0f,
+                                0.0f);
+    DRgba   highlight   = DRgba(1.0f,
+                                0.80f,
+                                0.10f,
+                                1.0f);
+    bool    show_range  = true;
+    bool    show_titles = true;
+    bool    tooltip     = true;
+    DScalar padding     = 4.0;
 };
 
-// field_mark
+// DFieldMark
 //   struct: a cell to call out - outlined, or filled when `filled` is set.
-struct field_mark
+struct DFieldMark
 {
-    field_cell cell;
-    rgba       color;
-    scalar     thickness = 2.0;
+    DFieldCell cell;
+    DRgba      color;
+    DScalar    thickness = 2.0;
     bool       filled    = false;
 };
 
-// field_overlay
+// DFieldOverlay
 //   struct: what is drawn over a field - marked cells, and a trail: a
 // polyline through the centres of its cells, in order.
-struct field_overlay
+struct DFieldOverlay
 {
-    std::vector<field_mark> marks;
-    std::vector<field_cell> trail;
-    rgba                    trail_color     = rgba(0.90f, 0.20f, 0.20f, 1.0f);
-    scalar                  trail_thickness = 2.0;
+    std::vector<DFieldMark> marks;
+    std::vector<DFieldCell> trail;
+    DRgba                   trail_color     = DRgba(0.90f,
+                                                    0.20f,
+                                                    0.20f,
+                                                    1.0f);
+    DScalar                 trail_thickness = 2.0;
 };
 
-// field_layout
+// DFieldLayout
 //   struct: a laid-out field panel: where the grid went inside the canvas,
 // and everything to draw, in canvas coordinates.
-struct field_layout
+struct DFieldLayout
 {
-    vec<2, scalar> grid_min;
-    vec<2, scalar> grid_size;
-    draw_list      list;
+    DVec<2, DScalar> grid_min;
+    DVec<2, DScalar> grid_size;
+    DDrawList        list;
 };
 
 NS_INTERNAL
 
-    // offset_rect
-    //   helper: _r moved by _by.
-    D_NODISCARD inline draw_rect offset_rect(
-        draw_rect             _r,
-        const vec<2, scalar>& _by
+    /**
+     * @brief Moves a rectangle by an offset.
+     *
+     * @param[in] _r   the rectangle.
+     * @param[in] _by  the offset.
+     * @return the rectangle moved.
+     */
+    D_NODISCARD
+    inline
+    DDrawRect
+    offset_rect(
+        DDrawRect               _r,
+        const DVec<2, DScalar>& _by
     )
     {
         _r.min = _r.min + _by;
@@ -838,37 +1190,57 @@ NS_INTERNAL
         return _r;
     }
 
-    // format_value
-    //   helper: a value in six significant digits.
-    D_NODISCARD inline std::string format_value(
-        scalar _value
+    /**
+     * @brief Writes a value in six significant digits.
+     *
+     * @param[in] _value  the value.
+     * @return the text.
+     */
+    D_NODISCARD
+    inline
+    std::string
+    format_value(
+        DScalar _value
     )
     {
         char text[32];
-        std::snprintf(text, sizeof(text), "%.6g", static_cast<double>(_value));
+        std::snprintf(text,
+                      sizeof(text),
+                      "%.6g",
+                      static_cast<double>(_value));
 
         return text;
     }
 
-    // outline
-    //   helper: the four sides of _r as segments.
+    /**
+     * @brief Draws a rectangle's four sides, as segments.
+     *
+     * @param[in,out] _out        the list drawn into.
+     * @param[in]     _r          the rectangle.
+     * @param[in]     _color      their colour.
+     * @param[in]     _thickness  their thickness.
+     */
     inline
-    void outline(
-        draw_list&       _out,
-        const draw_rect& _r,
-        const rgba&      _color,
-        scalar           _thickness
+    void
+    outline(
+        DDrawList&       _out,
+        const DDrawRect& _r,
+        const DRgba&     _color,
+        DScalar          _thickness
     )
     {
-        const vec<2, scalar> corners[4] = {
+        const DVec<2, DScalar> corners[4] = {
             _r.min,
-            vec<2, scalar>(_r.max[0], _r.min[1]),
+            DVec<2, DScalar>(_r.max[0],
+                             _r.min[1]),
             _r.max,
-            vec<2, scalar>(_r.min[0], _r.max[1]) };
+            DVec<2, DScalar>(_r.min[0],
+                             _r.max[1]) };
 
+        // each side
         for (std::size_t i = 0; i < 4; ++i)
         {
-            draw_segment seg;
+            DDrawSegment seg;
             seg.a         = corners[i];
             seg.b         = corners[(i + 1) % 4];
             seg.color     = _color;
@@ -879,18 +1251,26 @@ NS_INTERNAL
         return;
     }
 
-    // append_caption
-    //   helper: one caption line of a field panel, at height _y.
+    /**
+     * @brief Draws one caption line of a field panel, at a height.
+     *
+     * @param[in,out] _out    the list drawn into.
+     * @param[in]     _y      the height.
+     * @param[in]     _text   the text.
+     * @param[in]     _color  its colour.
+     */
     inline
-    void append_caption(
-        draw_list&         _out,
-        scalar             _y,
+    void
+    append_caption(
+        DDrawList&         _out,
+        DScalar            _y,
         const std::string& _text,
-        const rgba&        _color
+        const DRgba&       _color
     )
     {
-        draw_label lab;
-        lab.position = vec<2, scalar>(0.0, _y);
+        DDrawLabel lab;
+        lab.position = DVec<2, DScalar>(0.0,
+                                        _y);
         lab.text     = _text;
         lab.color    = _color;
         _out.labels.push_back(lab);
@@ -898,21 +1278,35 @@ NS_INTERNAL
         return;
     }
 
-    // append_captions
-    //   helper: a field panel's captions along its top - the value range,
-    // then the axis names - as _style asks for them; returns the height they
-    // take, with the padding below them, or 0 when there are none.
-    D_NODISCARD inline scalar append_captions(
-        draw_list&             _out,
-        const axis_decoration* _xd,
-        const axis_decoration* _yd,
-        const field_scale&     _scale,
-        const field_style&     _style,
-        scalar                 _line_height
+    /**
+     * @brief Draws a field panel's captions along its top: the value range and
+     *        then the axes' names, as the style asks for them.
+     *
+     * @param[in,out] _out          the list drawn into.
+     * @param[in]     _xd           the first axis's decoration; nullptr for
+     *                              none.
+     * @param[in]     _yd           the second's; nullptr for none.
+     * @param[in]     _scale        the scale.
+     * @param[in]     _style        the style.
+     * @param[in]     _line_height  a line's height.
+     * @return the height they take, with the padding below them; 0 when there
+     *         are none.
+     */
+    D_NODISCARD
+    inline
+    DScalar
+    append_captions(
+        DDrawList&             _out,
+        const DAxisDecoration* _xd,
+        const DAxisDecoration* _yd,
+        const DFieldScale&     _scale,
+        const DFieldStyle&     _style,
+        DScalar                _line_height
     )
     {
-        scalar top = 0.0;
+        DScalar top = 0.0;
 
+        // the value range, when the style asks for it
         if (_style.show_range)
         {
             append_caption(_out,
@@ -923,9 +1317,12 @@ NS_INTERNAL
             top += _line_height;
         }
 
+        // the axes' names, when the style asks for them and there are any
         if ( (_style.show_titles) &&
-             ( ((_xd) && (!_xd->label.empty())) ||
-               ((_yd) && (!_yd->label.empty())) ) )
+             ( ( (_xd) &&
+                 (!_xd->label.empty()) ) ||
+               ( (_yd) &&
+                 (!_yd->label.empty()) ) ) )
         {
             append_caption(_out,
                            top,
@@ -939,53 +1336,77 @@ NS_INTERNAL
         return (top > 0.0) ? (top + _style.padding) : top;
     }
 
-    // widest_tick
-    //   helper: the width of an axis's widest tick label, 0 for no axis.
-    D_NODISCARD inline scalar widest_tick(
-        const axis_decoration* _axis,
-        const text_metrics&    _text
+    /**
+     * @brief Measures the width of an axis's widest tick label.
+     *
+     * @param[in] _axis  the axis's decoration; nullptr for none.
+     * @param[in] _text  the metrics.
+     * @return the width; 0 for no axis.
+     */
+    D_NODISCARD
+    inline
+    DScalar
+    widest_tick(
+        const DAxisDecoration* _axis,
+        const DTextMetrics&    _text
     )
     {
-        scalar widest = 0.0;
+        DScalar widest = 0.0;
 
+        // an axis to measure
         if (_axis)
         {
+            // each tick label
             for (const std::string& t : _axis->tick_labels)
             {
-                widest = std::max(widest, _text.measure(t));
+                widest = std::max(widest,
+                                  _text.measure(t));
             }
         }
 
         return widest;
     }
 
-    // append_field_grid
-    //   helper: a field panel's grid at _out.grid_min: its backdrop, its
-    // coloured cells, and hairlines between cells of _cell_width by
-    // _cell_height where those are 4 or more wide.
+    /**
+     * @brief Draws a field panel's grid at the layout's grid_min: its backdrop,
+     *        its coloured cells, and hairlines between cells that are 4 or more
+     *        wide.
+     *
+     * @param[in,out] _out          the layout drawn into.
+     * @param[in]     _field        the field.
+     * @param[in]     _scale        the scale.
+     * @param[in]     _style        the style.
+     * @param[in]     _cell_width   a cell's width.
+     * @param[in]     _cell_height  a cell's height.
+     */
     inline
-    void append_field_grid(
-        field_layout&       _out,
-        const scalar_field& _field,
-        const field_scale&  _scale,
-        const field_style&  _style,
-        scalar              _cell_width,
-        scalar              _cell_height
+    void
+    append_field_grid(
+        DFieldLayout&       _out,
+        const DScalarField& _field,
+        const DFieldScale&  _scale,
+        const DFieldStyle&  _style,
+        DScalar             _cell_width,
+        DScalar             _cell_height
     )
     {
+        // a backdrop, unless it is transparent
         if (_style.backdrop.a > 0.0f)
         {
-            draw_rect back;
+            DDrawRect back;
             back.min   = _out.grid_min;
             back.max   = _out.grid_min + _out.grid_size;
             back.color = _style.backdrop;
             _out.list.rects.push_back(back);
         }
 
-        for (const draw_rect& r : project_field(_field, _out.grid_size,
+        // the coloured cells, moved to the grid
+        for (const DDrawRect& r : project_field(_field,
+                                                _out.grid_size,
                                                 _scale).rects)
         {
-            _out.list.rects.push_back(offset_rect(r, _out.grid_min));
+            _out.list.rects.push_back(offset_rect(r,
+                                                  _out.grid_min));
         }
 
         // hairlines only where cells are wide enough to separate
@@ -996,22 +1417,26 @@ NS_INTERNAL
             return;
         }
 
+        // a hairline between each pair of columns
         for (re_std::uint32_t i = 1; i < _field.width; ++i)
         {
-            draw_segment seg;
-            seg.a     = _out.grid_min + vec<2, scalar>(_cell_width * i, 0.0);
-            seg.b     = _out.grid_min + vec<2, scalar>(_cell_width * i,
-                                                       _out.grid_size[1]);
+            DDrawSegment seg;
+            seg.a     = _out.grid_min + DVec<2, DScalar>(_cell_width * i,
+                                                         0.0);
+            seg.b     = _out.grid_min + DVec<2, DScalar>(_cell_width * i,
+                                                         _out.grid_size[1]);
             seg.color = _style.grid;
             _out.list.segments.push_back(seg);
         }
 
+        // a hairline between each pair of rows
         for (re_std::uint32_t j = 1; j < _field.height; ++j)
         {
-            draw_segment seg;
-            seg.a     = _out.grid_min + vec<2, scalar>(0.0, _cell_height * j);
-            seg.b     = _out.grid_min + vec<2, scalar>(_out.grid_size[0],
-                                                       _cell_height * j);
+            DDrawSegment seg;
+            seg.a     = _out.grid_min + DVec<2, DScalar>(0.0,
+                                                         _cell_height * j);
+            seg.b     = _out.grid_min + DVec<2, DScalar>(_out.grid_size[0],
+                                                         _cell_height * j);
             seg.color = _style.grid;
             _out.list.segments.push_back(seg);
         }
@@ -1019,37 +1444,49 @@ NS_INTERNAL
         return;
     }
 
-    // append_column_labels
-    //   helper: the column labels under a field panel's grid, every n-th
-    // where they would collide.
+    /**
+     * @brief Draws the column labels under a field panel's grid, every n-th
+     *        where they would collide.
+     *
+     * @param[in,out] _out         the layout drawn into.
+     * @param[in]     _field       the field.
+     * @param[in]     _xd          the first axis's decoration.
+     * @param[in]     _widest      the widest label's width.
+     * @param[in]     _style       the style.
+     * @param[in]     _text        the metrics.
+     * @param[in]     _cell_width  a cell's width.
+     */
     inline
-    void append_column_labels(
-        field_layout&          _out,
-        const scalar_field&    _field,
-        const axis_decoration& _xd,
-        scalar                 _widest,
-        const field_style&     _style,
-        const text_metrics&    _text,
-        scalar                 _cell_width
+    void
+    append_column_labels(
+        DFieldLayout&          _out,
+        const DScalarField&    _field,
+        const DAxisDecoration& _xd,
+        DScalar                _widest,
+        const DFieldStyle&     _style,
+        const DTextMetrics&    _text,
+        DScalar                _cell_width
     )
     {
-        const scalar      pad  = _style.padding;
+        const DScalar     pad  = _style.padding;
         const std::size_t step = std::max<std::size_t>(
             1, static_cast<std::size_t>(std::ceil((_widest + pad) /
                                                   _cell_width)));
 
+        // every step-th column's label
         for (std::size_t i = 0;
-             (i < _field.width) && (i < _xd.tick_labels.size());
+             ( (i < _field.width) &&
+               (i < _xd.tick_labels.size()) );
              i += step)
         {
             const std::string& t  = _xd.tick_labels[i];
-            const scalar       cx = _out.grid_min[0] +
-                                    ((static_cast<scalar>(i) + 0.5) *
+            const DScalar      cx = _out.grid_min[0] +
+                                    ((static_cast<DScalar>(i) + 0.5) *
                                      _cell_width);
 
-            draw_label lab;
-            lab.position = vec<2, scalar>(cx - (_text.measure(t) * 0.5),
-                                          _out.grid_min[1] +
+            DDrawLabel lab;
+            lab.position = DVec<2, DScalar>(cx - (_text.measure(t) * 0.5),
+                                            _out.grid_min[1] +
                                               _out.grid_size[1] +
                                               (pad * 0.5));
             lab.text     = t;
@@ -1060,38 +1497,50 @@ NS_INTERNAL
         return;
     }
 
-    // append_row_labels
-    //   helper: the row labels left of a field panel's grid, ending at _left
-    // less the padding, every n-th where they would collide.
+    /**
+     * @brief Draws the row labels left of a field panel's grid, ending at a
+     *        left edge less the padding, every n-th where they would collide.
+     *
+     * @param[in,out] _out          the layout drawn into.
+     * @param[in]     _field        the field.
+     * @param[in]     _yd           the second axis's decoration.
+     * @param[in]     _left         the left edge they end at.
+     * @param[in]     _style        the style.
+     * @param[in]     _text         the metrics.
+     * @param[in]     _cell_height  a cell's height.
+     */
     inline
-    void append_row_labels(
-        field_layout&          _out,
-        const scalar_field&    _field,
-        const axis_decoration& _yd,
-        scalar                 _left,
-        const field_style&     _style,
-        const text_metrics&    _text,
-        scalar                 _cell_height
+    void
+    append_row_labels(
+        DFieldLayout&          _out,
+        const DScalarField&    _field,
+        const DAxisDecoration& _yd,
+        DScalar                _left,
+        const DFieldStyle&     _style,
+        const DTextMetrics&    _text,
+        DScalar                _cell_height
     )
     {
-        const scalar      lh   = _text.line_height;
+        const DScalar     lh   = _text.line_height;
         const std::size_t step = std::max<std::size_t>(
             1, static_cast<std::size_t>(std::ceil(lh / _cell_height)));
 
+        // every step-th row's label
         for (std::size_t j = 0;
-             (j < _field.height) && (j < _yd.tick_labels.size());
+             ( (j < _field.height) &&
+               (j < _yd.tick_labels.size()) );
              j += step)
         {
             const std::string& t  = _yd.tick_labels[j];
-            const scalar       cy =
+            const DScalar      cy =
                 _out.grid_min[1] +
-                ((static_cast<scalar>(_field.height - 1u - j) + 0.5) *
+                ((static_cast<DScalar>(_field.height - 1u - j) + 0.5) *
                  _cell_height);
 
-            draw_label lab;
-            lab.position = vec<2, scalar>(_left - _style.padding -
+            DDrawLabel lab;
+            lab.position = DVec<2, DScalar>(_left - _style.padding -
                                               _text.measure(t),
-                                          cy - (lh * 0.5));
+                                            cy - (lh * 0.5));
             lab.text     = t;
             lab.color    = _style.text;
             _out.list.labels.push_back(lab);
@@ -1100,29 +1549,41 @@ NS_INTERNAL
         return;
     }
 
-    // append_field_overlay
-    //   helper: _overlay over a field panel's grid: its marks, filled or
-    // outlined, then its trail through the centres of the cells it names.
-    // Marks outside the field are skipped.
+    /**
+     * @brief Draws an overlay over a field panel's grid: its marks, filled or
+     *        outlined, then its trail through the centres of the cells it
+     *        names.
+     *
+     * @param[in,out] _out      the layout drawn into.
+     * @param[in]     _field    the field.
+     * @param[in]     _overlay  the overlay; a mark outside the field is left
+     *                          out.
+     */
     inline
-    void append_field_overlay(
-        field_layout&        _out,
-        const scalar_field&  _field,
-        const field_overlay& _overlay
+    void
+    append_field_overlay(
+        DFieldLayout&        _out,
+        const DScalarField&  _field,
+        const DFieldOverlay& _overlay
     )
     {
-        for (const field_mark& m : _overlay.marks)
+        // each mark
+        for (const DFieldMark& m : _overlay.marks)
         {
+            // outside the field: left out
             if ( (m.cell.col >= _field.width) ||
                  (m.cell.row >= _field.height) )
             {
                 continue;
             }
 
-            draw_rect r = offset_rect(
-                field_cell_rect(_field, _out.grid_size, m.cell),
-                _out.grid_min);
+            DDrawRect r =
+                offset_rect(field_cell_rect(_field,
+                                            _out.grid_size,
+                                            m.cell),
+                            _out.grid_min);
 
+            // a filled mark, or an outlined one
             if (m.filled)
             {
                 r.color = m.color;
@@ -1130,18 +1591,26 @@ NS_INTERNAL
             }
             else
             {
-                outline(_out.list, r, m.color, m.thickness);
+                outline(_out.list,
+                        r,
+                        m.color,
+                        m.thickness);
             }
         }
 
+        // the trail, a segment between each pair of cells
         for (std::size_t i = 1; i < _overlay.trail.size(); ++i)
         {
-            const field_cell& a  = _overlay.trail[i - 1];
-            const field_cell& b  = _overlay.trail[i];
-            const draw_rect   ra = field_cell_rect(_field, _out.grid_size, a);
-            const draw_rect   rb = field_cell_rect(_field, _out.grid_size, b);
+            const DFieldCell& a  = _overlay.trail[i - 1];
+            const DFieldCell& b  = _overlay.trail[i];
+            const DDrawRect   ra = field_cell_rect(_field,
+                                                   _out.grid_size,
+                                                   a);
+            const DDrawRect   rb = field_cell_rect(_field,
+                                                   _out.grid_size,
+                                                   b);
 
-            draw_segment seg;
+            DDrawSegment seg;
             seg.a         = _out.grid_min + ((ra.min + ra.max) * 0.5);
             seg.b         = _out.grid_min + ((rb.min + rb.max) * 0.5);
             seg.color     = _overlay.trail_color;
@@ -1154,31 +1623,45 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// layout_field
-//   lays out _scene's scalar field as a labelled panel filling _canvas:
-// captions (the value range and the axis names) along the top, row labels to
-// the left, column labels below, the coloured grid, and _overlay on top.
-// Labels are thinned to every n-th when they would collide. The first and
-// second axis decorations label the columns and rows, as the heatmap lens
-// emits them. A scene without a field lays out a one-line notice.
-D_NODISCARD inline field_layout layout_field(
-    const scene&          _scene,
-    const vec<2, scalar>& _canvas,
-    const field_scale&    _scale,
-    const field_style&    _style,
-    const text_metrics&   _text,
-    const field_overlay&  _overlay = field_overlay()
+/**
+ * @brief Lays a scene's scalar field out as a labelled panel filling the
+ *        canvas: captions along the top, row labels to the left, column labels
+ *        below, the coloured grid, and the overlay on top.
+ *
+ * @note Labels are thinned to every n-th where they would collide. The first
+ *       and second axis decorations label the columns and the rows, as the
+ *       heatmap lens makes them.
+ *
+ * @param[in] _scene    the scene.
+ * @param[in] _canvas   the canvas's size.
+ * @param[in] _scale    the scale.
+ * @param[in] _style    the style.
+ * @param[in] _text     the metrics.
+ * @param[in] _overlay  the overlay.
+ * @return the layout; a scene without a field lays out a one-line notice.
+ */
+D_NODISCARD
+inline
+DFieldLayout
+layout_field(
+    const DScene&           _scene,
+    const DVec<2, DScalar>& _canvas,
+    const DFieldScale&      _scale,
+    const DFieldStyle&      _style,
+    const DTextMetrics&     _text,
+    const DFieldOverlay&    _overlay = DFieldOverlay()
 )
 {
-    field_layout out;
-    const scalar lh  = _text.line_height;
-    const scalar pad = _style.padding;
+    DFieldLayout  out;
+    const DScalar lh  = _text.line_height;
+    const DScalar pad = _style.padding;
 
     // a scene without a field has nothing to lay out
     if (!_scene.field.has_value())
     {
-        draw_label notice;
-        notice.position = vec<2, scalar>(0.0, 0.0);
+        DDrawLabel notice;
+        notice.position = DVec<2, DScalar>(0.0,
+                                           0.0);
         notice.text     = "(this scene has no scalar field)";
         notice.color    = _style.text;
         out.list.labels.push_back(notice);
@@ -1186,37 +1669,50 @@ D_NODISCARD inline field_layout layout_field(
         return out;
     }
 
-    const scalar_field&    field = _scene.field.value();
-    const axis_decoration* xd    = (_scene.axes.size() > 0) ? &_scene.axes[0]
+    const DScalarField&    field = _scene.field.value();
+    const DAxisDecoration* xd    = (_scene.axes.size() > 0) ? &_scene.axes[0]
                                                             : nullptr;
-    const axis_decoration* yd    = (_scene.axes.size() > 1) ? &_scene.axes[1]
+    const DAxisDecoration* yd    = (_scene.axes.size() > 1) ? &_scene.axes[1]
                                                             : nullptr;
 
-    // ---- captions along the top, and margins for the tick labels ----
-    const scalar top      = internal::append_captions(out.list,
-                                                      xd,
-                                                      yd,
-                                                      _scale,
-                                                      _style,
-                                                      lh);
-    const scalar widest_y = internal::widest_tick(yd, _text);
-    const scalar widest_x = internal::widest_tick(xd, _text);
-    const scalar left     = (widest_y > 0.0) ? (widest_y + (pad * 2.0))
-                                             : 0.0;
-    const scalar bottom   = (widest_x > 0.0) ? (lh + pad) : 0.0;
+    // captions along the top, and margins for the tick labels
+    const DScalar top      = internal::append_captions(out.list,
+                                                       xd,
+                                                       yd,
+                                                       _scale,
+                                                       _style,
+                                                       lh);
+    const DScalar widest_y = internal::widest_tick(yd,
+                                                   _text);
+    const DScalar widest_x = internal::widest_tick(xd,
+                                                   _text);
+    const DScalar left     = (widest_y > 0.0) ? (widest_y + (pad * 2.0))
+                                              : 0.0;
+    const DScalar bottom   = (widest_x > 0.0) ? (lh + pad) : 0.0;
 
-    out.grid_min  = vec<2, scalar>(left, top);
-    out.grid_size = vec<2, scalar>(std::max(1.0, _canvas[0] - left),
-                                   std::max(1.0, _canvas[1] - top - bottom));
+    out.grid_min  = DVec<2, DScalar>(left,
+                                     top);
+    out.grid_size = DVec<2, DScalar>(std::max(1.0,
+                                              _canvas[0] - left),
+                                     std::max(1.0,
+                                              _canvas[1] - top - bottom));
 
-    const scalar cw = out.grid_size[0] / static_cast<scalar>(
-                          std::max<re_std::uint32_t>(1u, field.width));
-    const scalar ch = out.grid_size[1] / static_cast<scalar>(
-                          std::max<re_std::uint32_t>(1u, field.height));
+    const DScalar cw = out.grid_size[0] / static_cast<DScalar>(
+                          std::max<re_std::uint32_t>(1u,
+                                                     field.width));
+    const DScalar ch = out.grid_size[1] / static_cast<DScalar>(
+                          std::max<re_std::uint32_t>(1u,
+                                                     field.height));
 
-    // ---- the grid, its labels, and the overlay over them ----
-    internal::append_field_grid(out, field, _scale, _style, cw, ch);
+    // the grid, its labels, and the overlay over them
+    internal::append_field_grid(out,
+                                field,
+                                _scale,
+                                _style,
+                                cw,
+                                ch);
 
+    // column labels, where there is a first axis
     if (xd)
     {
         internal::append_column_labels(out,
@@ -1228,12 +1724,21 @@ D_NODISCARD inline field_layout layout_field(
                                        cw);
     }
 
+    // row labels, where there is a second axis
     if (yd)
     {
-        internal::append_row_labels(out, field, *yd, left, _style, _text, ch);
+        internal::append_row_labels(out,
+                                    field,
+                                    *yd,
+                                    left,
+                                    _style,
+                                    _text,
+                                    ch);
     }
 
-    internal::append_field_overlay(out, field, _overlay);
+    internal::append_field_overlay(out,
+                                   field,
+                                   _overlay);
 
     return out;
 }
