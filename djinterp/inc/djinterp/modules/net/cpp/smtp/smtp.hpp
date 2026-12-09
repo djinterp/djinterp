@@ -44,7 +44,7 @@
 * path:      /inc/djinterp/modules/net/cpp/smtp/smtp.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -239,10 +239,14 @@ struct dialect
 
 // to_string - a short label for an error; O(1), never null. to_net - the
 // io_error an error maps to, by the rules net.h gives with dj_net_error
-D_NODISCARD const char* to_string(
+D_NODISCARD
+const char*
+to_string(
     error::value _error
 ) D_NOEXCEPT;
-D_NODISCARD io_error::value to_net(
+D_NODISCARD
+io_error::value
+to_net(
     error::value _error
 ) D_NOEXCEPT;
 
@@ -261,8 +265,10 @@ struct status : public ::dj_smtp_status
 
     // present - whether the reply carried a status; to_string - "5.1.1",
     // or "" when absent
-    D_NODISCARD bool present() const D_NOEXCEPT;
-    D_NODISCARD std::string to_string() const;
+    D_NODISCARD
+    bool present() const D_NOEXCEPT;
+    D_NODISCARD
+    std::string to_string() const;
 };
 
 // 1.2.2
@@ -278,10 +284,12 @@ struct capabilities : public ::dj_smtp_capabilities
     ) D_NOEXCEPT;
 
     // queries - O(1), never fail
-    D_NODISCARD bool supports(
+    D_NODISCARD
+    bool supports(
         extension::value _extension
     ) const D_NOEXCEPT;
-    D_NODISCARD bool offers(
+    D_NODISCARD
+    bool offers(
         mechanism::value _mechanism
     ) const D_NOEXCEPT;
 };
@@ -300,10 +308,14 @@ struct reply
     );
 
     // text - the lines joined by '\n'; classification by first digit
-    D_NODISCARD std::string text() const;
-    D_NODISCARD bool positive() const D_NOEXCEPT;
-    D_NODISCARD bool transient() const D_NOEXCEPT;
-    D_NODISCARD bool permanent() const D_NOEXCEPT;
+    D_NODISCARD
+    std::string text() const;
+    D_NODISCARD
+    bool positive() const D_NOEXCEPT;
+    D_NODISCARD
+    bool transient() const D_NOEXCEPT;
+    D_NODISCARD
+    bool permanent() const D_NOEXCEPT;
 
     unsigned int             code;
     smtp::status             status;
@@ -546,7 +558,8 @@ public:
      * @param[in] _options  where and how to connect.
      * @return nothing, or the failure with the server's reply.
      */
-    D_NODISCARD void_result open(
+    D_NODISCARD
+    void_result open(
         const client_options& _options
     );
 
@@ -562,7 +575,8 @@ public:
      * @param[in] _helo_domain  the identity to announce.
      * @return nothing, or the failure.
      */
-    D_NODISCARD void_result open(
+    D_NODISCARD
+    void_result open(
         net::connection*   _connection,
         bool               _secure,
         const std::string& _helo_domain
@@ -580,7 +594,8 @@ public:
      *                         TLS.
      * @return nothing, or the failure.
      */
-    D_NODISCARD void_result open(
+    D_NODISCARD
+    void_result open(
         net::connection*      _connection,
         const attach_options& _options
     );
@@ -592,7 +607,9 @@ public:
      * @param[in] _options  where and how to connect.
      * @return the open session, or the failure with the server's reply.
      */
-    D_NODISCARD static result<client> connect(
+    D_NODISCARD
+    static
+    result<client> connect(
         const client_options& _options
     );
 
@@ -604,7 +621,9 @@ public:
      * @param[in] _helo_domain  the identity to announce.
      * @return the open session, or the failure.
      */
-    D_NODISCARD static result<client> attach(
+    D_NODISCARD
+    static
+    result<client> attach(
         std::unique_ptr<net::connection> _connection,
         bool                             _secure,
         const std::string&               _helo_domain
@@ -618,7 +637,9 @@ public:
      * @param[in] _options     as open() takes them.
      * @return the open session, or the failure.
      */
-    D_NODISCARD static result<client> attach(
+    D_NODISCARD
+    static
+    result<client> attach(
         std::unique_ptr<net::connection> _connection,
         const attach_options&            _options
     );
@@ -629,12 +650,18 @@ public:
     // that failed partway through LMTP's final replies, which recipients
     // the message was delivered to before it did. Like last_reply, it
     // outlives close(), until the next open()
-    D_NODISCARD bool is_open() const D_NOEXCEPT;
-    D_NODISCARD bool is_secure() const D_NOEXCEPT;
-    D_NODISCARD bool is_authenticated() const D_NOEXCEPT;
-    D_NODISCARD smtp::capabilities features() const D_NOEXCEPT;
-    D_NODISCARD smtp::reply last_reply() const;
-    D_NODISCARD send_report last_report() const;
+    D_NODISCARD
+    bool is_open() const D_NOEXCEPT;
+    D_NODISCARD
+    bool is_secure() const D_NOEXCEPT;
+    D_NODISCARD
+    bool is_authenticated() const D_NOEXCEPT;
+    D_NODISCARD
+    smtp::capabilities features() const D_NOEXCEPT;
+    D_NODISCARD
+    smtp::reply last_reply() const;
+    D_NODISCARD
+    send_report last_report() const;
 
     // commands - each returns the server's reply, or the failure; errors
     // are those of the d_smtp_client_* function of the same name. starttls
@@ -642,19 +669,25 @@ public:
     // the build has no engine to make it with, and error::tls when the
     // options' files will not load; its name defaults to the host open()
     // connected to
-    D_NODISCARD reply_result starttls(
+    D_NODISCARD
+    reply_result starttls(
         const tls_options& _options
     );
-    D_NODISCARD reply_result authenticate(
+    D_NODISCARD
+    reply_result authenticate(
         const credentials& _credentials
     );
-    D_NODISCARD report_result send(
+    D_NODISCARD
+    report_result send(
         const envelope&     _envelope,
         re_std::string_view _message
     );
-    D_NODISCARD reply_result reset();
-    D_NODISCARD reply_result noop();
-    D_NODISCARD reply_result quit();
+    D_NODISCARD
+    reply_result reset();
+    D_NODISCARD
+    reply_result noop();
+    D_NODISCARD
+    reply_result quit();
 
     // close - releases the connection without QUIT; idempotent
     void close() D_NOEXCEPT;
@@ -678,7 +711,9 @@ private:
  * @param[in] _message      the message, headers included.
  * @return the report, or the first failure.
  */
-D_NODISCARD report_result send(
+D_NODISCARD
+report_result
+send(
     const client_options& _options,
     const credentials&    _credentials,
     const envelope&       _envelope,
@@ -808,7 +843,8 @@ public:
      *         that is not this machine's; or error::transport when the
      *         address cannot be bound.
      */
-    D_NODISCARD port_result listen(
+    D_NODISCARD
+    port_result listen(
         const std::string& _host,
         unsigned int       _port
     );
@@ -826,7 +862,8 @@ public:
      *         context with; error::tls when the certificate or key will
      *         not load; or error::transport when the path cannot be bound.
      */
-    D_NODISCARD void_result listen_local(
+    D_NODISCARD
+    void_result listen_local(
         const std::string& _path
     );
 
@@ -837,13 +874,16 @@ public:
      * @pre listen() succeeded.
      * @return nothing, or the failure that stopped the accept loop.
      */
-    D_NODISCARD void_result run();
+    D_NODISCARD
+    void_result run();
 
     // control and state - stop() is safe from any thread, including a
     // handler; the queries are O(1)
     void stop() D_NOEXCEPT;
-    D_NODISCARD unsigned int port() const D_NOEXCEPT;
-    D_NODISCARD std::size_t active_sessions() const D_NOEXCEPT;
+    D_NODISCARD
+    unsigned int port() const D_NOEXCEPT;
+    D_NODISCARD
+    std::size_t active_sessions() const D_NOEXCEPT;
 
 private:
     D_DELETED_FN(server(const server&))

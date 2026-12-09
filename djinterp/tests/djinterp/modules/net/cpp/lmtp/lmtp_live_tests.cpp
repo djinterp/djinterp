@@ -17,7 +17,7 @@
 * path:      /tests/djinterp/modules/net/cpp/lmtp/lmtp_live_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.27
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "./lmtp_live_tests.hpp"  // corresponding header
 
@@ -54,7 +54,8 @@ NS_INTERNAL
     //   function: an environment variable's value, or empty, through
     // dstdlib.h's d_getenv_dup, the same on every platform.
     static
-    std::string setting(
+    std::string
+    setting(
         const char* _name
     )
     {
@@ -83,7 +84,8 @@ tests_lmtp_live
     delivered to; one unknown is refused at RCPT; one full is refused
     after the data, while the first is delivered
 */
-bool tests_lmtp_live()
+bool
+tests_lmtp_live()
 {
     const std::string accepts = internal::setting("DJINTERP_TEST_LMTP_ACCEPTS");
     const std::string refuses = internal::setting("DJINTERP_TEST_LMTP_REFUSES");
@@ -206,7 +208,8 @@ bool tests_lmtp_live()
 tests_lmtp_live_spec
   The program as DTest runs it: one block, of the one test.
 */
-const struct dj_test_module_spec* tests_lmtp_live_spec()
+const struct dj_test_module_spec*
+tests_lmtp_live_spec()
 {
     static const struct dj_test_case_spec ROWS[] =
     {

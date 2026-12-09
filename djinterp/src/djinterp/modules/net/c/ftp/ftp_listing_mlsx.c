@@ -9,7 +9,7 @@
 * path:      /src/djinterp/modules/net/c/ftp/ftp_listing_mlsx.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_listing.h"  // corresponding header
 // std
@@ -39,7 +39,8 @@ d_ftp_internal_mlsx_split
 to the first space and end in ';' (RFC 3659 7.2); an MLST line carries one
 extra leading space, which is skipped.
 */
-bool d_ftp_internal_mlsx_split(
+bool
+d_ftp_internal_mlsx_split(
     struct dj_pack_text  _line,
     struct dj_pack_text* _out_facts,
     struct dj_pack_text* _out_name
@@ -83,7 +84,8 @@ d_ftp_internal_parse_octal
   File-local: reads one to six octal digits, at most 07777, as mode bits.
 */
 D_STATIC
-bool d_ftp_internal_parse_octal(
+bool
+d_ftp_internal_parse_octal(
     struct dj_pack_text _text,
     uint32_t*           _out_value
 )
@@ -128,7 +130,8 @@ d_ftp_internal_mlsx_type
 ("OS.unix=slink:target" and "OS.unix=symlink") that servers use.
 */
 D_STATIC
-void d_ftp_internal_mlsx_type(
+void
+d_ftp_internal_mlsx_type(
     struct dj_pack_text  _value,
     struct dj_ftp_entry* _out
 )
@@ -193,7 +196,8 @@ d_ftp_internal_mlsx_text_fact
 one of them.
 */
 D_STATIC
-bool d_ftp_internal_mlsx_text_fact(
+bool
+d_ftp_internal_mlsx_text_fact(
     struct dj_pack_text  _name,
     struct dj_pack_text  _value,
     struct dj_ftp_entry* _out
@@ -247,7 +251,8 @@ d_ftp_internal_mlsx_value_fact
 that does not read leaves its field unknown.
 */
 D_STATIC
-void d_ftp_internal_mlsx_value_fact(
+void
+d_ftp_internal_mlsx_value_fact(
     struct dj_pack_text  _name,
     struct dj_pack_text  _value,
     struct dj_ftp_entry* _out
@@ -300,7 +305,8 @@ requires, and a malformed value leaves its field unknown rather than
 discarding the entry.
 */
 D_STATIC
-void d_ftp_internal_mlsx_fact(
+void
+d_ftp_internal_mlsx_fact(
     struct dj_pack_text  _name,
     struct dj_pack_text  _value,
     struct dj_ftp_entry* _out
@@ -336,7 +342,8 @@ first '=' so values such as "OS.unix=slink:x" keep their own. ";;" leaves
 an empty fact, which says nothing; a fact without '=' fails the line.
 */
 D_STATIC
-bool d_ftp_internal_mlsx_facts(
+bool
+d_ftp_internal_mlsx_facts(
     struct dj_pack_text  _facts,
     struct dj_ftp_entry* _out
 )

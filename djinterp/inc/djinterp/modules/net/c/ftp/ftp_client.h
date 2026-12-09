@@ -38,7 +38,7 @@
 * path:      /inc/djinterp/modules/net/c/ftp/ftp_client.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.11.20
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -311,7 +311,8 @@ struct dj_ftp_client
  *                      defaults. The strings they point to must outlive the
  *                      client.
  */
-void d_ftp_client_init(
+void
+d_ftp_client_init(
     struct dj_ftp_client*        _client,
     const struct dj_ftp_options* _options
 );
@@ -327,7 +328,8 @@ void d_ftp_client_init(
  * @param[in]     _layer   the state they are given; it must outlive the
  *                         client.
  */
-void d_ftp_client_set_security(
+void
+d_ftp_client_set_security(
     struct dj_ftp_client*             _client,
     const struct dj_ftp_security_ops* _ops,
     void*                             _layer
@@ -363,7 +365,8 @@ void d_ftp_client_set_security(
  *         required, or sent plaintext after agreeing to it; the error of
  *         a greeting other than 220; or a control-connection failure.
  */
-enum dj_ftp_error d_ftp_client_connect(
+enum dj_ftp_error
+d_ftp_client_connect(
     struct dj_ftp_client* _client,
     const char*           _host,
     uint16_t              _port
@@ -387,7 +390,8 @@ enum dj_ftp_error d_ftp_client_connect(
  *         refused PBSZ or PROT P while security is required; or a
  *         control-connection failure.
  */
-enum dj_ftp_error d_ftp_client_login(
+enum dj_ftp_error
+d_ftp_client_login(
     struct dj_ftp_client* _client
 );
 
@@ -414,7 +418,8 @@ enum dj_ftp_error d_ftp_client_login(
  *         that cannot be sent; D_FTP_ERROR_BAD_SEQUENCE when not connected;
  *         or a control-connection failure.
  */
-enum dj_ftp_error d_ftp_client_command(
+enum dj_ftp_error
+d_ftp_client_command(
     struct dj_ftp_client* _client,
     enum dj_ftp_command   _command,
     const char*           _argument
@@ -446,7 +451,8 @@ enum dj_ftp_error d_ftp_client_command(
  * @param[in]     _context passed to `_sink`.
  * @return as described above.
  */
-enum dj_ftp_error d_ftp_client_retrieve(
+enum dj_ftp_error
+d_ftp_client_retrieve(
     struct dj_ftp_client* _client,
     const char*           _path,
     dj_ftp_sink_fn        _sink,
@@ -465,7 +471,8 @@ enum dj_ftp_error d_ftp_client_retrieve(
  * @param[in]     _context passed to `_source`.
  * @return as described above.
  */
-enum dj_ftp_error d_ftp_client_store(
+enum dj_ftp_error
+d_ftp_client_store(
     struct dj_ftp_client* _client,
     const char*           _path,
     dj_ftp_source_fn      _source,
@@ -487,7 +494,8 @@ enum dj_ftp_error d_ftp_client_store(
  *                            be NULL.
  * @return as described above.
  */
-enum dj_ftp_error d_ftp_client_list(
+enum dj_ftp_error
+d_ftp_client_list(
     struct dj_ftp_client*       _client,
     const char*                 _path,
     dj_ftp_sink_fn              _sink,
@@ -507,13 +515,15 @@ enum dj_ftp_error d_ftp_client_list(
  *         D_FTP_ERROR_BAD_SEQUENCE when not connected; or
  *         D_FTP_ERROR_INVALID_ARGUMENT for a NULL client.
  */
-enum dj_ftp_error d_ftp_client_quit(
+enum dj_ftp_error
+d_ftp_client_quit(
     struct dj_ftp_client* _client
 );
 // d_ftp_client_close() closes every connection at once, sending nothing, to
 // abandon a session; the client may connect again. NULL is ignored, and
 // closing twice is harmless.
-void d_ftp_client_close(
+void
+d_ftp_client_close(
     struct dj_ftp_client* _client
 );
 

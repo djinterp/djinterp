@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/net/c/imap/imap_tests_vocabulary.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.10.18
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "./imap_tests.h"  // the suite
 // std
@@ -253,7 +253,8 @@ d_tests_imap_status_item_name
 them all.
 */
 static
-const char* d_tests_imap_state_name(
+const char*
+d_tests_imap_state_name(
     int _value
 )
 {
@@ -261,7 +262,8 @@ const char* d_tests_imap_state_name(
 }
 
 static
-const char* d_tests_imap_security_name(
+const char*
+d_tests_imap_security_name(
     int _value
 )
 {
@@ -269,7 +271,8 @@ const char* d_tests_imap_security_name(
 }
 
 static
-const char* d_tests_imap_backend_name(
+const char*
+d_tests_imap_backend_name(
     int _value
 )
 {
@@ -277,7 +280,8 @@ const char* d_tests_imap_backend_name(
 }
 
 static
-const char* d_tests_imap_command_name(
+const char*
+d_tests_imap_command_name(
     int _value
 )
 {
@@ -285,7 +289,8 @@ const char* d_tests_imap_command_name(
 }
 
 static
-const char* d_tests_imap_auth_name(
+const char*
+d_tests_imap_auth_name(
     int _value
 )
 {
@@ -293,7 +298,8 @@ const char* d_tests_imap_auth_name(
 }
 
 static
-const char* d_tests_imap_capability_name(
+const char*
+d_tests_imap_capability_name(
     int _value
 )
 {
@@ -301,7 +307,8 @@ const char* d_tests_imap_capability_name(
 }
 
 static
-const char* d_tests_imap_condition_name(
+const char*
+d_tests_imap_condition_name(
     int _value
 )
 {
@@ -309,7 +316,8 @@ const char* d_tests_imap_condition_name(
 }
 
 static
-const char* d_tests_imap_code_name(
+const char*
+d_tests_imap_code_name(
     int _value
 )
 {
@@ -317,7 +325,8 @@ const char* d_tests_imap_code_name(
 }
 
 static
-const char* d_tests_imap_flag_name(
+const char*
+d_tests_imap_flag_name(
     int _value
 )
 {
@@ -325,7 +334,8 @@ const char* d_tests_imap_flag_name(
 }
 
 static
-const char* d_tests_imap_attribute_name(
+const char*
+d_tests_imap_attribute_name(
     int _value
 )
 {
@@ -334,7 +344,8 @@ const char* d_tests_imap_attribute_name(
 }
 
 static
-const char* d_tests_imap_status_item_name(
+const char*
+d_tests_imap_status_item_name(
     int _value
 )
 {
@@ -347,7 +358,8 @@ d_tests_imap_code_find
   The lookups that answer with an enumerator, as an int.
 */
 static
-int d_tests_imap_command_find(
+int
+d_tests_imap_command_find(
     struct dj_pack_text _name
 )
 {
@@ -355,7 +367,8 @@ int d_tests_imap_command_find(
 }
 
 static
-int d_tests_imap_condition_find(
+int
+d_tests_imap_condition_find(
     struct dj_pack_text _name
 )
 {
@@ -363,7 +376,8 @@ int d_tests_imap_condition_find(
 }
 
 static
-int d_tests_imap_code_find(
+int
+d_tests_imap_code_find(
     struct dj_pack_text _name
 )
 {
@@ -378,7 +392,8 @@ d_tests_imap_status_item_find
 found, or -1.
 */
 static
-int d_tests_imap_auth_find(
+int
+d_tests_imap_auth_find(
     struct dj_pack_text _name
 )
 {
@@ -391,7 +406,8 @@ int d_tests_imap_auth_find(
 }
 
 static
-int d_tests_imap_capability_find(
+int
+d_tests_imap_capability_find(
     struct dj_pack_text _name
 )
 {
@@ -404,7 +420,8 @@ int d_tests_imap_capability_find(
 }
 
 static
-int d_tests_imap_flag_find(
+int
+d_tests_imap_flag_find(
     struct dj_pack_text _name
 )
 {
@@ -417,7 +434,8 @@ int d_tests_imap_flag_find(
 }
 
 static
-int d_tests_imap_attribute_find(
+int
+d_tests_imap_attribute_find(
     struct dj_pack_text _name
 )
 {
@@ -430,7 +448,8 @@ int d_tests_imap_attribute_find(
 }
 
 static
-int d_tests_imap_status_item_find(
+int
+d_tests_imap_status_item_find(
     struct dj_pack_text _name
 )
 {
@@ -491,7 +510,8 @@ d_tests_imap_lower
 octets; a longer text is cut short.
 */
 static
-struct dj_pack_text d_tests_imap_lower(
+struct dj_pack_text
+d_tests_imap_lower(
     const char* _text,
     char*       _buffer
 )
@@ -521,7 +541,8 @@ d_tests_imap_vocabulary_check
 and in lower case, and a value and a name outside it.
 */
 static
-bool d_tests_imap_vocabulary_check(
+bool
+d_tests_imap_vocabulary_check(
     const struct dj_tests_imap_vocabulary* _vocabulary,
     struct dj_test_suite*                  _suite
 )
@@ -591,7 +612,8 @@ d_tests_imap_lookup_refusals
 an empty code name is no code, and a NULL out-pointer finds nothing.
 */
 static
-bool d_tests_imap_lookup_refusals(
+bool
+d_tests_imap_lookup_refusals(
     struct dj_test_suite* _suite
 )
 {
@@ -643,7 +665,8 @@ d_tests_imap_message_is_own
   Whether error `_index`'s message is a sentence unlike any other's.
 */
 static
-bool d_tests_imap_message_is_own(
+bool
+d_tests_imap_message_is_own(
     size_t _index
 )
 {
@@ -670,7 +693,8 @@ neither class and maps to D_NET_ERROR_UNKNOWN; and a condition becomes the
 error a command meeting it reports.
 */
 static
-bool d_tests_imap_errors_outside(
+bool
+d_tests_imap_errors_outside(
     struct dj_test_suite* _suite
 )
 {
@@ -729,7 +753,8 @@ d_tests_imap_backends
 value outside the enum; the default is NONE or an available backend.
 */
 static
-bool d_tests_imap_backends(
+bool
+d_tests_imap_backends(
     struct dj_test_suite* _suite
 )
 {
@@ -767,7 +792,8 @@ d_tests_imap_errors
   - each error's message is a sentence of its own
   - a value outside the enum, conditions, and the backends' availability
 */
-bool d_tests_imap_errors(
+bool
+d_tests_imap_errors(
     struct dj_test_suite* _suite
 )
 {
@@ -834,7 +860,8 @@ d_tests_imap_names
   - a value or a name outside an enumeration reads as unknown
   - the lookups refuse what only resembles a name
 */
-bool d_tests_imap_names(
+bool
+d_tests_imap_names(
     struct dj_test_suite* _suite
 )
 {
@@ -860,7 +887,8 @@ d_tests_imap_command_states
   - no command is valid before the greeting, after LOGOUT, or in a state
     outside the enum, and no command outside the enum is valid anywhere
 */
-bool d_tests_imap_command_states(
+bool
+d_tests_imap_command_states(
     struct dj_test_suite* _suite
 )
 {

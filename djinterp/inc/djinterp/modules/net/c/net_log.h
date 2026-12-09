@@ -29,7 +29,7 @@
 * path:      /inc/djinterp/modules/net/c/net_log.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.19
-*                                                            revised: 2026.11.19
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -73,7 +73,8 @@ D_LOG_CODES_DECLARE(net, D_NET_LOG_CODES)
  * @return 0 when it is registered, or already was; -1 when the log refuses
  *         it.
  */
-int d_net_log_add(void);
+int
+d_net_log_add(void);
 
 
 D_EXTERN_C_END

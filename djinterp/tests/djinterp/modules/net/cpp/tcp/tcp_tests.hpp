@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/cpp/tcp/tcp_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 #ifndef DJINTERP_NET_TCP_TCP_TESTS_HPP
@@ -27,19 +27,30 @@ NS_DJINTERP
 NS_TESTING
 
 // net/tcp/tcp.hpp tests - each returns true when every check held
-bool tests_tcp_options();
-bool tests_tcp_loopback();
-bool tests_tcp_streams();
+bool
+tests_tcp_options();
+bool
+tests_tcp_loopback();
+bool
+tests_tcp_streams();
 #if (D_MOVE_ENABLED == 1)
-bool tests_tcp_moves();
+bool
+tests_tcp_moves();
 #endif  // D_MOVE_ENABLED
-bool tests_tcp_results();
-bool tests_tcp_adopt();
-bool tests_tcp_accept_wake();
-bool tests_tcp_unix();
-bool tests_tcp_errors();
-bool tests_tcp_timeouts();
-const struct dj_test_module_spec* tests_tcp_spec();
+bool
+tests_tcp_results();
+bool
+tests_tcp_adopt();
+bool
+tests_tcp_accept_wake();
+bool
+tests_tcp_unix();
+bool
+tests_tcp_errors();
+bool
+tests_tcp_timeouts();
+const struct dj_test_module_spec*
+tests_tcp_spec();
 
 NS_END  // testing
 NS_END  // djinterp

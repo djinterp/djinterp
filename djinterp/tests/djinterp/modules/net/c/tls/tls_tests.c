@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/net/c/tls/tls_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.11.20
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "./tls_tests.h"  // the suite
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
@@ -20,7 +20,8 @@ d_tests_tls_cases
   Every case in order, each in a test of its own. True if every one held.
 */
 static
-bool d_tests_tls_cases(
+bool
+d_tests_tls_cases(
     struct dj_test_suite* _suite
 )
 {
@@ -74,7 +75,8 @@ OpenSSL-family engine, and certificates made for the run - then the cases.
 Without the world there is nothing to test with: one test says so, skipped,
 not passed.
 */
-bool d_tests_tls(
+bool
+d_tests_tls(
     struct dj_test_suite* _suite
 )
 {

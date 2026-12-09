@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/modules/net/cpp/tls/tls_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "./tls_tests.hpp"  // corresponding header
 
@@ -133,7 +133,8 @@ NS_INTERNAL
 
     // the suite's files, made once
     static
-    files& pem()
+    files&
+    pem()
     {
         static files instance;
 
@@ -171,7 +172,8 @@ NS_INTERNAL
     //   function: the server thread: accepts one connection, reads a short
     // message, answers it with "world", and reads on for the end.
     static
-    dj_thread_result_t serve(
+    dj_thread_result_t
+    serve(
         void* _server
     )
     {
@@ -221,7 +223,8 @@ NS_INTERNAL
     //   function: loads the certificate, binds to loopback, and starts the
     // server thread.
     static
-    bool start(
+    bool
+    start(
         server& _server
     )
     {
@@ -246,7 +249,8 @@ NS_INTERNAL
     // finish
     //   function: waits for the server thread, if it ran.
     static
-    void finish(
+    void
+    finish(
         server& _server
     )
     {
@@ -266,7 +270,8 @@ NS_INTERNAL
     // exchange
     //   function: sends "hello" on a client connection and reads the answer.
     static
-    bool exchange(
+    bool
+    exchange(
         net::connection& _client
     )
     {
@@ -285,7 +290,8 @@ NS_INTERNAL
     // trusting
     //   function: points a connector's trust at the suite's certificate.
     static
-    bool trusting(
+    bool
+    trusting(
         net::tls_connector<>& _connector
     )
     {
@@ -358,7 +364,8 @@ NS_INTERNAL
     class counting_connector
     {
     public:
-        explicit counting_connector(
+        explicit
+        counting_connector(
             int* _closes
         )
             : m_tcp(),
@@ -408,7 +415,8 @@ NS_INTERNAL
     class idle : public net::connection
     {
     public:
-        explicit idle(
+        explicit
+        idle(
             int* _deletes
         )
             : connection(),
@@ -465,7 +473,8 @@ NS_INTERNAL
     //   function: the lowest file descriptor not in use, which the next one
     // opened takes; -1 if none can be opened.
     static
-    int free_descriptor()
+    int
+    free_descriptor()
     {
         const int opened = ::open("/dev/null",
                                   O_RDONLY);
@@ -494,7 +503,8 @@ NS_INTERNAL
     //   function: the suite's one watcher, which the engine's callbacks
     // report to.
     static
-    watcher& watching() D_NOEXCEPT
+    watcher&
+    watching() D_NOEXCEPT
     {
         static watcher instance;
 
@@ -505,7 +515,8 @@ NS_INTERNAL
     {
         // watch_context
         //   function: counts a context, then makes it as the engine would.
-        static enum dj_tls_error
+        static
+        enum dj_tls_error
         watch_context(
             const struct dj_tls_config* _config,
             const struct dj_tls_plan*   _plan,
@@ -522,7 +533,8 @@ NS_INTERNAL
         // watch_session
         //   function: refuses a session, as a backend might, when told to;
         // otherwise makes it as the engine would.
-        static enum dj_tls_error
+        static
+        enum dj_tls_error
         watch_session(
             void*       _context,
             const char* _host,
@@ -544,7 +556,8 @@ NS_INTERNAL
     // watched_engine
     //   function: the watcher's engine, with its counts cleared.
     static
-    const ::dj_tls_engine* watched_engine()
+    const ::dj_tls_engine*
+    watched_engine()
     {
         watcher& watch = watching();
 
@@ -562,7 +575,8 @@ NS_INTERNAL
     // `_host`, refused with `_error`, recorded it in the result, and deleted
     // the transport.
     static
-    bool refuses(
+    bool
+    refuses(
         net::tls_context&    _context,
         const std::string&   _host,
         net::io_error::value _error
@@ -586,7 +600,8 @@ NS_INTERNAL
     //   function: whether a result moved nothing and found the connection
     // closed.
     static
-    bool shut(
+    bool
+    shut(
         const net::io_result& _result
     )
     {
@@ -621,7 +636,8 @@ NS_INTERNAL
     //   function: reads a plaintext request for TLS from `_plain` and grants
     // it, as a STARTTLS-style protocol would.
     static
-    net::io_error::value asks_for_tls(
+    net::io_error::value
+    asks_for_tls(
         net::connection& _plain
     )
     {
@@ -650,7 +666,8 @@ NS_INTERNAL
     // grants its request for TLS, runs TLS as a server over the same
     // connection, and answers a short message with "world".
     static
-    dj_thread_result_t upgrade(
+    dj_thread_result_t
+    upgrade(
         void* _upgrader
     )
     {
@@ -702,7 +719,8 @@ NS_INTERNAL
     //   function: loads the certificate, binds to loopback, and starts the
     // upgrader's thread.
     static
-    bool start_upgrader(
+    bool
+    start_upgrader(
         upgrader& _server
     )
     {
@@ -725,7 +743,8 @@ NS_INTERNAL
     // finish_upgrader
     //   function: waits for the upgrader's thread, if it ran.
     static
-    void finish_upgrader(
+    void
+    finish_upgrader(
         upgrader& _server
     )
     {
@@ -749,7 +768,8 @@ NS_END  // internal
 tests_tls_engine
   Whether the build has the engine every other test runs in.
 */
-bool tests_tls_engine()
+bool
+tests_tls_engine()
 {
     return net::tls_context(net::tls_context::role::client).is_valid();
 }
@@ -761,7 +781,8 @@ tests_tls_context
   - the suite's certificate and key load into a server context
   - a missing file is refused as an invalid argument
 */
-bool tests_tls_context()
+bool
+tests_tls_context()
 {
     net::tls_context client(net::tls_context::role::client);
     net::tls_context server(net::tls_context::role::server);
@@ -795,7 +816,8 @@ tests_tls_prepare
   - a key that is no key is refused once the pair is named
   - a context without an engine is not valid, and cannot be made live
 */
-bool tests_tls_prepare()
+bool
+tests_tls_prepare()
 {
     net::tls_context    bare(net::tls_context::role::server);
     net::tls_context    wrong(net::tls_context::role::server);
@@ -844,7 +866,8 @@ tests_tls_settings
   - a change forgets why the last prepare failed
   - naming a file leaves it closed
 */
-bool tests_tls_settings()
+bool
+tests_tls_settings()
 {
     net::tls_context      client(net::tls_context::role::client);
     net::tls_context      server(net::tls_context::role::server);
@@ -912,7 +935,8 @@ tests_tls_naming
     not refused when named, but when the context is next made live
   - a server without its identity takes a bundle without being made live
 */
-bool tests_tls_naming()
+bool
+tests_tls_naming()
 {
     net::tls_context   client(net::tls_context::role::client);
     net::tls_context   server(net::tls_context::role::server);
@@ -961,7 +985,8 @@ tests_tls_remaking
   - looking at the configuration changes nothing
   - a server is made live by its key, not by its certificate
 */
-bool tests_tls_remaking()
+bool
+tests_tls_remaking()
 {
     const ::dj_tls_engine* const engine  = internal::watched_engine();
     const int&                  made    = internal::watching().contexts;
@@ -1025,7 +1050,8 @@ tests_tls_identity
   - PEM of any length counts: a server whose certificate and key are one
     byte each is complete, and refused when a trust call makes it live
 */
-bool tests_tls_identity()
+bool
+tests_tls_identity()
 {
     const ::dj_tls_engine* const engine = internal::watched_engine();
     const int&                  made   = internal::watching().contexts;
@@ -1095,7 +1121,8 @@ tests_tls_adopt
   - a session the engine cannot make is refused for the engine's reason
   - whatever adopt refuses, it deletes the transport it was given
 */
-bool tests_tls_adopt()
+bool
+tests_tls_adopt()
 {
     net::tls_context client(net::tls_context::role::client);
     net::tls_context bare(net::tls_context::role::server);
@@ -1148,7 +1175,8 @@ tests_tls_loopback
     against the address, and the handshake completes at connect
   - bytes cross both ways, and the protocol is TLS 1.2 or later
 */
-bool tests_tls_loopback()
+bool
+tests_tls_loopback()
 {
     internal::server     server;
     net::tls_connector<> connector;
@@ -1190,7 +1218,8 @@ tests_tls_hostname
   - a server name the certificate carries verifies
   - a name it does not carry is refused at connect, as access denied
 */
-bool tests_tls_hostname()
+bool
+tests_tls_hostname()
 {
     internal::server     named;
     internal::server     wrong;
@@ -1237,7 +1266,8 @@ tests_tls_untrusted
   - with only the system's trust anchors, the self-signed certificate is
     refused at connect, and the server's first read fails
 */
-bool tests_tls_untrusted()
+bool
+tests_tls_untrusted()
 {
     internal::server     server;
     net::tls_connector<> connector;
@@ -1272,7 +1302,8 @@ tests_tls_verify_off
   - so is a server name that is neither a host name nor an address, which
     goes unsent, where verified names would refuse it
 */
-bool tests_tls_verify_off()
+bool
+tests_tls_verify_off()
 {
     internal::server     server;
     internal::server     odd;
@@ -1327,7 +1358,8 @@ tests_tls_versions
   - one that will have no less than TLS 1.3 is refused at connect, as a
     protocol error, and the server's first read fails
 */
-bool tests_tls_versions()
+bool
+tests_tls_versions()
 {
     internal::server     older;
     internal::server     oldest;
@@ -1380,7 +1412,8 @@ tests_tls_closing
   - close() says close_notify too, which the server reads as the end, then
     closes the transport, after which the connection reads nothing
 */
-bool tests_tls_closing()
+bool
+tests_tls_closing()
 {
     typedef net::tls_connector<internal::counting_connector> counting_tls;
 
@@ -1455,7 +1488,8 @@ tests_tls_truncation
     it: the client's next read fails as a closed connection, and the
     connection, open until then, is open no longer
 */
-bool tests_tls_truncation()
+bool
+tests_tls_truncation()
 {
     internal::server     rude;
     net::tls_connector<> connector;
@@ -1494,7 +1528,8 @@ tests_tls_outlives
   - a context changed after a connection is made leaves the connection as
     it was
 */
-bool tests_tls_outlives()
+bool
+tests_tls_outlives()
 {
     internal::server server;
     net::open_result client;
@@ -1537,7 +1572,8 @@ tests_tls_alpn
     server chooses, and the client's info() reports the choice, the
     version, and the server's certificate
 */
-bool tests_tls_alpn()
+bool
+tests_tls_alpn()
 {
     static const unsigned char PROTOCOLS[] =
     {
@@ -1586,7 +1622,8 @@ tests_tls_upgrade
     end adopting its own connection, and the server's certificate is
     verified against the address
 */
-bool tests_tls_upgrade()
+bool
+tests_tls_upgrade()
 {
     internal::upgrader server;
     net::tcp_connector plain;
@@ -1644,7 +1681,8 @@ tests_tls_moves
   - an acceptor takes a configured context by move, and accept returns its
     result by value
 */
-bool tests_tls_moves()
+bool
+tests_tls_moves()
 {
     net::tls_context client = net::tls_context::client();
     net::tls_context server = net::tls_context::server();
@@ -1719,7 +1757,8 @@ tests_tls_moving
   - assigning a connection over another releases the other, whose server
     finds it dropped, and close() reaches the server of the one assigned
 */
-bool tests_tls_moving()
+bool
+tests_tls_moving()
 {
     internal::server     first;
     internal::server     second;
@@ -1794,7 +1833,8 @@ tests_tls_spec
   The suite as DTest runs it: one block, a row for each test, in the order
 they ran in.
 */
-const struct dj_test_module_spec* tests_tls_spec()
+const struct dj_test_module_spec*
+tests_tls_spec()
 {
     static const struct dj_test_case_spec ROWS[] =
     {

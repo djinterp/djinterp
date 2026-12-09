@@ -15,7 +15,7 @@
 * path:      /inc/djinterp/modules/net/c/ssh/ssh_wire.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.23
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -110,7 +110,8 @@ struct dj_ssh_writer
  * @param[in]  _data    the buffer, borrowed; may be `NULL` when `_size` is 0.
  * @param[in]  _size    its length in bytes.
  */
-void d_ssh_reader_init(
+void
+d_ssh_reader_init(
     struct dj_ssh_reader* _reader,
     const void*           _data,
     size_t                _size
@@ -125,34 +126,48 @@ void d_ssh_reader_init(
 // `_negative` set from the top bit; one with a superfluous leading 0x00 or
 // 0xFF byte is malformed, and zero is the empty view. A name-list is refused
 // if it holds an empty name or a byte outside printable US-ASCII.
-D_NODISCARD bool d_ssh_read_byte(
+D_NODISCARD
+bool
+d_ssh_read_byte(
     struct dj_ssh_reader* _reader,
     uint8_t*              _value
 );
-D_NODISCARD bool d_ssh_read_boolean(
+D_NODISCARD
+bool
+d_ssh_read_boolean(
     struct dj_ssh_reader* _reader,
     bool*                 _value
 );
-D_NODISCARD bool d_ssh_read_uint32(
+D_NODISCARD
+bool
+d_ssh_read_uint32(
     struct dj_ssh_reader* _reader,
     uint32_t*             _value
 );
-D_NODISCARD bool d_ssh_read_uint64(
+D_NODISCARD
+bool
+d_ssh_read_uint64(
     struct dj_ssh_reader* _reader,
     uint64_t*             _value
 );
-D_NODISCARD bool d_ssh_read_string(
+D_NODISCARD
+bool
+d_ssh_read_string(
     struct dj_ssh_reader* _reader,
     const unsigned char** _data,
     size_t*               _size
 );
-D_NODISCARD bool d_ssh_read_mpint(
+D_NODISCARD
+bool
+d_ssh_read_mpint(
     struct dj_ssh_reader* _reader,
     const unsigned char** _bytes,
     size_t*               _size,
     bool*                 _negative
 );
-D_NODISCARD bool d_ssh_read_name_list(
+D_NODISCARD
+bool
+d_ssh_read_name_list(
     struct dj_ssh_reader* _reader,
     const char**          _list,
     size_t*               _length
@@ -161,10 +176,14 @@ D_NODISCARD bool d_ssh_read_name_list(
 // reader queries
 //   d_ssh_reader_remaining is the number of unread bytes (0 once failed);
 // d_ssh_reader_done is true when nothing failed and every byte was read.
-D_NODISCARD size_t d_ssh_reader_remaining(
+D_NODISCARD
+size_t
+d_ssh_reader_remaining(
     const struct dj_ssh_reader* _reader
 );
-D_NODISCARD bool d_ssh_reader_done(
+D_NODISCARD
+bool
+d_ssh_reader_done(
     const struct dj_ssh_reader* _reader
 );
 
@@ -175,7 +194,8 @@ D_NODISCARD bool d_ssh_reader_done(
  *
  * @param[out] _writer  the writer to initialize.
  */
-void d_ssh_writer_init(
+void
+d_ssh_writer_init(
     struct dj_ssh_writer* _writer
 );
 /**
@@ -183,7 +203,8 @@ void d_ssh_writer_init(
  *
  * @param[in,out] _writer  the writer, or `NULL`.
  */
-void d_ssh_writer_free(
+void
+d_ssh_writer_free(
     struct dj_ssh_writer* _writer
 );
 
@@ -195,41 +216,59 @@ void d_ssh_writer_free(
 // 0x00 byte when the top bit is set. d_ssh_write_name_list takes a
 // NUL-terminated list and refuses what d_ssh_read_name_list refuses.
 // d_ssh_write_raw appends bytes with no length prefix.
-D_NODISCARD bool d_ssh_write_byte(
+D_NODISCARD
+bool
+d_ssh_write_byte(
     struct dj_ssh_writer* _writer,
     uint8_t               _value
 );
-D_NODISCARD bool d_ssh_write_boolean(
+D_NODISCARD
+bool
+d_ssh_write_boolean(
     struct dj_ssh_writer* _writer,
     bool                  _value
 );
-D_NODISCARD bool d_ssh_write_uint32(
+D_NODISCARD
+bool
+d_ssh_write_uint32(
     struct dj_ssh_writer* _writer,
     uint32_t              _value
 );
-D_NODISCARD bool d_ssh_write_uint64(
+D_NODISCARD
+bool
+d_ssh_write_uint64(
     struct dj_ssh_writer* _writer,
     uint64_t              _value
 );
-D_NODISCARD bool d_ssh_write_string(
+D_NODISCARD
+bool
+d_ssh_write_string(
     struct dj_ssh_writer* _writer,
     const void*           _data,
     size_t                _size
 );
-D_NODISCARD bool d_ssh_write_cstring(
+D_NODISCARD
+bool
+d_ssh_write_cstring(
     struct dj_ssh_writer* _writer,
     const char*           _text
 );
-D_NODISCARD bool d_ssh_write_mpint(
+D_NODISCARD
+bool
+d_ssh_write_mpint(
     struct dj_ssh_writer* _writer,
     const unsigned char*  _magnitude,
     size_t                _size
 );
-D_NODISCARD bool d_ssh_write_name_list(
+D_NODISCARD
+bool
+d_ssh_write_name_list(
     struct dj_ssh_writer* _writer,
     const char*           _list
 );
-D_NODISCARD bool d_ssh_write_raw(
+D_NODISCARD
+bool
+d_ssh_write_raw(
     struct dj_ssh_writer* _writer,
     const void*           _data,
     size_t                _size
@@ -244,7 +283,9 @@ D_NODISCARD bool d_ssh_write_raw(
  * @return `true`; or `false` if the writer has failed or the four bytes were
  *         never written. A failed patch does not mark the writer failed.
  */
-D_NODISCARD bool d_ssh_writer_patch_uint32(
+D_NODISCARD
+bool
+d_ssh_writer_patch_uint32(
     struct dj_ssh_writer* _writer,
     size_t                _offset,
     uint32_t              _value
@@ -261,7 +302,9 @@ D_NODISCARD bool d_ssh_writer_patch_uint32(
  * @return `true` if one of the comma-separated names equals `_name`;
  *         `false` otherwise or if an argument is `NULL`.
  */
-D_NODISCARD bool d_ssh_name_list_contains(
+D_NODISCARD
+bool
+d_ssh_name_list_contains(
     const char* _list,
     size_t      _length,
     const char* _name

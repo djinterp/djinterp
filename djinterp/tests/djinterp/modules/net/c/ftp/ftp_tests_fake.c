@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/net/c/ftp/ftp_tests_fake.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.20
-*                                                            revised: 2026.11.20
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "./ftp_tests_fake.h"  // corresponding header
 // std
@@ -27,7 +27,8 @@
 struct dj_tests_ftp_fake g_ftp_fake;
 
 static
-struct dj_net_io_result fake_read(
+struct dj_net_io_result
+fake_read(
     struct dj_net_connection* _c,
     void*                     _b,
     size_t                    _n
@@ -56,7 +57,8 @@ struct dj_net_io_result fake_read(
 }
 
 static
-struct dj_net_io_result fake_write(
+struct dj_net_io_result
+fake_write(
     struct dj_net_connection* _c,
     const void*               _d,
     size_t                    _n
@@ -89,7 +91,8 @@ struct dj_net_io_result fake_write(
 }
 
 static
-bool fake_is_open(
+bool
+fake_is_open(
     const struct dj_net_connection* _c
 )
 {
@@ -99,7 +102,8 @@ bool fake_is_open(
 }
 
 static
-void fake_close(
+void
+fake_close(
     struct dj_net_connection* _c
 )
 {
@@ -116,7 +120,8 @@ static const struct dj_net_connection_vtable FAKE = {
 d_tests_ftp_fake_on
   Scripts the fake afresh, and puts a zeroed connection's TCP over it.
 */
-void d_tests_ftp_fake_on(
+void
+d_tests_ftp_fake_on(
     struct dj_ftp_connection* _k,
     const char*               _in,
     enum dj_net_error         _read_error,

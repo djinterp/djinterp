@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/net/cpp/tcp/tcp_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "./tcp_tests.hpp"  // corresponding header
 // std
@@ -92,7 +92,8 @@ NS_INTERNAL
     //   function: a vector's first byte, or null when it has none; C++98's
     // std::vector has no data().
     inline
-    unsigned char* bytes_of(
+    unsigned char*
+    bytes_of(
         std::vector<unsigned char>& _bytes
     )
     {
@@ -101,7 +102,8 @@ NS_INTERNAL
     }
 
     inline
-    const unsigned char* bytes_of(
+    const unsigned char*
+    bytes_of(
         const std::vector<unsigned char>& _bytes
     )
     {
@@ -112,7 +114,8 @@ NS_INTERNAL
     // pause_ms
     //   function: sleeps the calling thread, through dmutex.h.
     static
-    void pause_ms(
+    void
+    pause_ms(
         long _milliseconds
     )
     {
@@ -129,7 +132,8 @@ NS_INTERNAL
     // connect_error
     //   function: what connecting to `_where` reports, in place.
     static
-    net::io_error::value connect_error(
+    net::io_error::value
+    connect_error(
         net::tcp_connector&  _connector,
         const net::endpoint& _where
     )
@@ -143,7 +147,8 @@ NS_INTERNAL
     // loopback
     //   function: 127.0.0.1 on an ephemeral port.
     static
-    net::endpoint loopback()
+    net::endpoint
+    loopback()
     {
         return net::endpoint("127.0.0.1",
                              0u);
@@ -153,7 +158,8 @@ NS_INTERNAL
     //   function: binds, connects, and accepts on one thread; the connect
     // completes into the backlog before accept is called.
     static
-    bool open_pair(
+    bool
+    open_pair(
         pair& _pair
     )
     {
@@ -177,7 +183,8 @@ NS_INTERNAL
     //   function: writes a text on one connection and reads it whole on the
     // other, through net.hpp's templates.
     static
-    bool exchange(
+    bool
+    exchange(
         net::connection&   _from,
         net::connection&   _to,
         const std::string& _text
@@ -198,7 +205,8 @@ NS_INTERNAL
     // descriptor_closed
     //   function: whether fcntl calls a descriptor bad.
     static
-    bool descriptor_closed(
+    bool
+    descriptor_closed(
         int _fd
     )
     {
@@ -215,7 +223,8 @@ NS_INTERNAL
     //   function: the stream test's writer: every byte, then one frame per
     // FRAME_SIZES entry, each a prefix of the same bytes, then a shutdown.
     static
-    void write_streams(
+    void
+    write_streams(
         net::connection&                  _out,
         const std::vector<unsigned char>& _bytes
     )
@@ -250,7 +259,8 @@ NS_INTERNAL
     // writer_main
     //   function: the writer thread's body.
     static
-    dj_thread_result_t writer_main(
+    dj_thread_result_t
+    writer_main(
         void* _writer
     )
     {
@@ -273,7 +283,8 @@ NS_INTERNAL
     // waiter_main
     //   function: the waiting thread's body: one accept, its error kept.
     static
-    dj_thread_result_t waiter_main(
+    dj_thread_result_t
+    waiter_main(
         void* _waiter
     )
     {
@@ -289,7 +300,8 @@ NS_INTERNAL
     //   function: reads one frame per FRAME_SIZES entry, each checked against
     // the prefix sent, then expects the stream to have ended.
     static
-    bool read_frames(
+    bool
+    read_frames(
         net::connection&                  _in,
         const std::vector<unsigned char>& _sent
     )
@@ -328,7 +340,8 @@ tests_tcp_options
   - socket_options has the replaced tcp.hpp's defaults
   - each field reaches the C options unchanged
 */
-bool tests_tcp_options()
+bool
+tests_tcp_options()
 {
     const net::socket_options defaults;
     net::socket_options       tuned;
@@ -378,7 +391,8 @@ tests_tcp_loopback
   - the endpoints agree across the connection
   - bytes cross in both directions
 */
-bool tests_tcp_loopback()
+bool
+tests_tcp_loopback()
 {
     internal::pair pair;
     bool           result = true;
@@ -414,7 +428,8 @@ tests_tcp_streams
   - write_frame and read_frame carry frames of 0, 5, and 70000 bytes
   - after the writer's shutdown, the next frame reads as closed
 */
-bool tests_tcp_streams()
+bool
+tests_tcp_streams()
 {
     std::vector<unsigned char> sent(1024u * 1024u);
     std::vector<unsigned char> arrived(sent.size());
@@ -473,7 +488,8 @@ tests_tcp_moves
   - move assignment closes the target's own socket first
   - moving an acceptor moves its listener, which goes on accepting
 */
-bool tests_tcp_moves()
+bool
+tests_tcp_moves()
 {
     internal::pair pair;
     bool           result = true;
@@ -527,7 +543,8 @@ tests_tcp_results
   - release hands the connection over, which the result then cannot close
   - swap exchanges connections and errors
 */
-bool tests_tcp_results()
+bool
+tests_tcp_results()
 {
     internal::pair pair;
     bool           result = true;
@@ -591,7 +608,8 @@ tests_tcp_adopt
   - an invalid descriptor leaves it closed, and reads report closed
   - the protocol given is recorded on the endpoints, udp included
 */
-bool tests_tcp_adopt()
+bool
+tests_tcp_adopt()
 {
     internal::pair pair;
     bool           result = true;
@@ -636,7 +654,8 @@ tests_tcp_accept_wake
     closes the acceptor
   - accepting afterwards reports closed at once
 */
-bool tests_tcp_accept_wake()
+bool
+tests_tcp_accept_wake()
 {
     net::tcp_acceptor acceptor;
     internal::waiter  work   = { &acceptor,
@@ -679,7 +698,8 @@ tests_tcp_unix
   - the client records the path as its peer
   - closing the acceptor removes the path
 */
-bool tests_tcp_unix()
+bool
+tests_tcp_unix()
 {
     char                pid[32];
     const int           written = std::sprintf(pid,
@@ -733,7 +753,8 @@ tests_tcp_errors
   - an endpoint C cannot hold, and a UDP one, are refused
   - binding a held port reports address_in_use
 */
-bool tests_tcp_errors()
+bool
+tests_tcp_errors()
 {
     net::tcp_acceptor  held;
     net::tcp_acceptor  second;
@@ -798,7 +819,8 @@ tests_tcp_timeouts
   - io_timeout_ms reaches both the connections a connector opens and those
     an acceptor accepts, and a read with nothing to read then expires
 */
-bool tests_tcp_timeouts()
+bool
+tests_tcp_timeouts()
 {
     net::socket_options options;
 
@@ -836,7 +858,8 @@ tests_tcp_spec
   The suite as DTest runs it: one block, a row for each test, in the order
 they ran in.
 */
-const struct dj_test_module_spec* tests_tcp_spec()
+const struct dj_test_module_spec*
+tests_tcp_spec()
 {
     static const struct dj_test_case_spec ROWS[] =
     {

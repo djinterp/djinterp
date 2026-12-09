@@ -11,7 +11,7 @@
 * path:      /src/djinterp/modules/net/cpp/lmtp/lmtp.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/cpp/lmtp/lmtp.hpp"  // corresponding header
 
@@ -29,7 +29,8 @@ NS_INTERNAL
     // held
     //   function: a copy of SMTP's options of any kind, in LMTP's dialect.
     template<typename Options>
-    Options held(
+    Options
+    held(
         const Options& _options
     )
     {
@@ -53,8 +54,7 @@ client::client(
     : smtp::client(static_cast<smtp::client&&>(_other))
 {}
 
-client&
-client::operator=(
+client& client::operator=(
     client&& _other
 ) D_NOEXCEPT
 {
@@ -118,7 +118,8 @@ result<client> client::attach(
 }
 #endif  // D_MOVE_ENABLED
 
-report_result send(
+report_result
+send(
     const client_options& _options,
     const credentials&    _credentials,
     const envelope&       _envelope,

@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/c/lmtp/lmtp_tests_server.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "./lmtp_tests.h"  // the suite
 // std
@@ -25,7 +25,8 @@ d_tests_lmtp_said
 after the one before; a NULL ends the list.
 */
 static
-bool d_tests_lmtp_said(
+bool
+d_tests_lmtp_said(
     const struct dj_tests_net_peer* _peer,
     const char* const*              _parts
 )
@@ -62,7 +63,8 @@ d_tests_lmtp_count
   How many times the server's output holds `_part`.
 */
 static
-size_t d_tests_lmtp_count(
+size_t
+d_tests_lmtp_count(
     const struct dj_tests_net_peer* _peer,
     const char*                     _part
 )
@@ -87,7 +89,8 @@ test handler; the peer is left for the caller to read and free, NULL when
 it could not be made.
 */
 static
-struct dj_tests_net_peer* d_tests_lmtp_serve(
+struct dj_tests_net_peer*
+d_tests_lmtp_serve(
     const char*                     _script,
     bool                            _lmtp,
     bool                            _each,
@@ -147,7 +150,8 @@ d_tests_lmtp_server_each
     bob's and carol's 250, full's 452 from `deliver`
   - `deliver` is called for each, with its index, and `message` not at all
 */
-bool d_tests_lmtp_server_each(
+bool
+d_tests_lmtp_server_each(
     struct dj_test_suite* _suite
 )
 {
@@ -225,7 +229,8 @@ d_tests_lmtp_server_hellos
   - MAIL before LHLO is out of sequence
   - LHLO then opens the session
 */
-bool d_tests_lmtp_server_hellos(
+bool
+d_tests_lmtp_server_hellos(
     struct dj_test_suite* _suite
 )
 {
@@ -281,7 +286,8 @@ d_tests_lmtp_server_no_recipient
   - DATA with no recipient accepted fails with 503 (RFC 2033 section 4.2),
     where SMTP's 554 would be, and no data is read
 */
-bool d_tests_lmtp_server_no_recipient(
+bool
+d_tests_lmtp_server_no_recipient(
     struct dj_test_suite* _suite
 )
 {
@@ -335,7 +341,8 @@ d_tests_lmtp_server_one_verdict
     recipient's: two 554s for a message it refuses, two 250s for one it
     takes
 */
-bool d_tests_lmtp_server_one_verdict(
+bool
+d_tests_lmtp_server_one_verdict(
     struct dj_test_suite* _suite
 )
 {
@@ -393,7 +400,8 @@ d_tests_lmtp_server_oversize
   - data over the size limit is refused for every recipient, and `deliver`
     is not asked
 */
-bool d_tests_lmtp_server_oversize(
+bool
+d_tests_lmtp_server_oversize(
     struct dj_test_suite* _suite
 )
 {
@@ -446,7 +454,8 @@ d_tests_lmtp_server_smtp
   - its DATA with no recipient accepted is still 554 (RFC 2920)
   - its greeting still says ESMTP
 */
-bool d_tests_lmtp_server_smtp(
+bool
+d_tests_lmtp_server_smtp(
     struct dj_test_suite* _suite
 )
 {

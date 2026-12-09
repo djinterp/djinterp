@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/c/net_tests_support.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.10.14
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 #ifndef DJINTERP_NET_NET_TESTS_SUPPORT_H
@@ -72,24 +72,29 @@ struct dj_tests_net_sink_buffer
 // the count. A minimal one supplies only the four required operations.
 // d_tests_net_sink wraps a buffer as a sink; d_tests_net_pattern fills
 // memory with bytes that differ from one offset to the next.
-void d_tests_net_mock_init(
+void
+d_tests_net_mock_init(
     struct dj_tests_net_mock* _mock,
     bool                      _full
 );
-void d_tests_net_mock_input(
+void
+d_tests_net_mock_input(
     struct dj_tests_net_mock* _mock,
     const void*               _data,
     size_t                    _size
 );
-void d_tests_net_mock_output(
+void
+d_tests_net_mock_output(
     struct dj_tests_net_mock* _mock,
     void*                     _buffer,
     size_t                    _capacity
 );
-struct dj_pack_sink d_tests_net_sink(
+struct dj_pack_sink
+d_tests_net_sink(
     struct dj_tests_net_sink_buffer* _buffer
 );
-void d_tests_net_pattern(
+void
+d_tests_net_pattern(
     unsigned char* _buffer,
     size_t         _size,
     unsigned int   _seed

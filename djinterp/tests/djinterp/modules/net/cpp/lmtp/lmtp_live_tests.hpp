@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/cpp/lmtp/lmtp_live_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.27
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 #ifndef DJINTERP_NET_LMTP_LIVE_TESTS_HPP
@@ -30,8 +30,10 @@ NS_TESTING
 
 // net/lmtp/lmtp.hpp against a real server - each returns true when every
 // check held
-bool tests_lmtp_live();
-const struct dj_test_module_spec* tests_lmtp_live_spec();
+bool
+tests_lmtp_live();
+const struct dj_test_module_spec*
+tests_lmtp_live_spec();
 
 NS_END  // testing
 NS_END  // djinterp

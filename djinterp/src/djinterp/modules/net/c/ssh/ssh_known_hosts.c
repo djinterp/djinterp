@@ -9,7 +9,7 @@
 * path:      /src/djinterp/modules/net/c/ssh/ssh_known_hosts.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_known_hosts.h"  // corresponding header
 // std
@@ -55,7 +55,8 @@ d_ssh_internal_host_valid
 printable characters, not starting with '@' (a marker), and none of them
 whitespace or one of ",*?![]|#", which the format gives meaning to.
 */
-bool d_ssh_internal_host_valid(
+bool
+d_ssh_internal_host_valid(
     const char* _host
 )
 {
@@ -144,7 +145,8 @@ mismatch backtracks to the last '*' only, so the worst case is the product
 of the two lengths, never exponential.
 */
 D_STATIC
-bool d_ssh_internal_glob(
+bool
+d_ssh_internal_glob(
     const char* _pattern,
     size_t      _length,
     const char* _text
@@ -201,7 +203,8 @@ d_ssh_internal_patterns_match
 excludes the line outright, whatever else matched, as in OpenSSH.
 */
 D_STATIC
-bool d_ssh_internal_patterns_match(
+bool
+d_ssh_internal_patterns_match(
     const char* _patterns,
     const char* _name
 )
@@ -252,7 +255,8 @@ name, keyed with the salt, must equal the hash. Both are 20 bytes, as
 OpenSSH writes them.
 */
 D_STATIC
-bool d_ssh_internal_hashed_match(
+bool
+d_ssh_internal_hashed_match(
     const char* _field,
     const char* _name
 )
@@ -315,7 +319,8 @@ bool d_ssh_internal_hashed_match(
 d_ssh_internal_scan_free
   Internal: releases a scan's buffers; safe to repeat.
 */
-void d_ssh_internal_scan_free(
+void
+d_ssh_internal_scan_free(
     struct dj_ssh_internal_scan* _scan
 )
 {
@@ -368,7 +373,8 @@ d_ssh_internal_token
 place, or returns NULL at the end of the line.
 */
 D_STATIC
-char* d_ssh_internal_token(
+char*
+d_ssh_internal_token(
     char** _cursor
 )
 {
@@ -417,7 +423,8 @@ d_ssh_internal_scan_note_type
 overflow is left as it is: it only orders preferences.
 */
 D_STATIC
-void d_ssh_internal_scan_note_type(
+void
+d_ssh_internal_scan_note_type(
     struct dj_ssh_internal_scan* _scan,
     const char*                  _type
 )
@@ -457,7 +464,8 @@ d_ssh_internal_scan_names
 or as patterns.
 */
 D_STATIC
-bool d_ssh_internal_scan_names(
+bool
+d_ssh_internal_scan_names(
     const struct dj_ssh_internal_scan* _scan,
     const char*                        _field
 )
@@ -477,7 +485,8 @@ d_ssh_internal_scan_key
 that the type embedded in it is the one the line claims.
 */
 D_STATIC
-bool d_ssh_internal_scan_key(
+bool
+d_ssh_internal_scan_key(
     struct dj_ssh_internal_scan* _scan,
     const char*                  _type,
     const char*                  _encoded,
@@ -508,7 +517,8 @@ parses completely and its key's embedded type equals its type field; any
 other line is skipped, as OpenSSH skips it.
 */
 D_STATIC
-void d_ssh_internal_scan_line(
+void
+d_ssh_internal_scan_line(
     struct dj_ssh_internal_scan* _scan
 )
 {
@@ -728,7 +738,8 @@ d_ssh_internal_hashed_field
   File-local: "|1|salt|hash" into `_field`, the salt and the MAC in padded
 base64, as OpenSSH writes a hashed host.
 */
-D_STATIC enum dj_ssh_error
+D_STATIC
+enum dj_ssh_error
 d_ssh_internal_hashed_field(
     const uint8_t* _salt,
     const uint8_t* _mac,
@@ -778,7 +789,8 @@ d_ssh_internal_hosts_field
 HMAC-SHA1 of it in OpenSSH's "|1|salt|hash" form, with a fresh salt, so that
 equal names never yield equal fields.
 */
-D_STATIC enum dj_ssh_error
+D_STATIC
+enum dj_ssh_error
 d_ssh_internal_hosts_field(
     const char* _name,
     bool        _hashed,
@@ -839,7 +851,8 @@ d_ssh_internal_append_line
   File-local: appends a line to a file, first ending an unterminated last
 line, so that the two cannot merge into one entry.
 */
-D_STATIC enum dj_ssh_error
+D_STATIC
+enum dj_ssh_error
 d_ssh_internal_append_line(
     const char* _path,
     const char* _line,
@@ -904,7 +917,8 @@ d_ssh_internal_compose_line
   File-local: "prefix key\n" in a new allocation, the key in padded Base64,
 with its length, terminator excluded.
 */
-D_STATIC enum dj_ssh_error
+D_STATIC
+enum dj_ssh_error
 d_ssh_internal_compose_line(
     const char*          _prefix,
     const unsigned char* _key,
@@ -971,7 +985,8 @@ d_ssh_internal_write_entry
 the rest: a space and the key's type are put after the field, the line is
 composed in full with the key, and appended to the file with one call.
 */
-D_STATIC enum dj_ssh_error
+D_STATIC
+enum dj_ssh_error
 d_ssh_internal_write_entry(
     const char*          _path,
     char*                _prefix,

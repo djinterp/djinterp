@@ -23,7 +23,7 @@
 * path:      /src/djinterp/modules/net/c/curl/curl.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/curl/curl.h"  // corresponding header
 // std
@@ -154,7 +154,8 @@ d_curl_error_to_net(
 d_curl_options_init
   The defaults curl.h lists, each assigned explicitly.
 */
-void d_curl_options_init(
+void
+d_curl_options_init(
     struct dj_curl_options* _options
 )
 {
@@ -183,7 +184,8 @@ d_internal_curl_span_ok
   A span is well-formed when its pointer is set or its length is zero.
 */
 static
-bool d_internal_curl_span_ok(
+bool
+d_internal_curl_span_ok(
     const void* _data,
     size_t      _length
 )
@@ -198,7 +200,8 @@ d_internal_curl_clean
 the field early in the copy libcurl keeps.
 */
 static
-bool d_internal_curl_clean(
+bool
+d_internal_curl_clean(
     struct dj_pack_text _text,
     const char*         _banned
 )
@@ -238,7 +241,8 @@ holds no colon, and neither part holds a line break or a NUL: each would let
 the field end early and smuggle in another, or be cut short.
 */
 static
-bool d_internal_curl_field_ok(
+bool
+d_internal_curl_field_ok(
     const struct dj_curl_header* _field
 )
 {
@@ -258,7 +262,8 @@ d_internal_curl_request_ok
 builds with and without libcurl reject the same requests.
 */
 static
-bool d_internal_curl_request_ok(
+bool
+d_internal_curl_request_ok(
     const struct dj_curl_request* _request
 )
 {
@@ -292,7 +297,8 @@ dj_curl_http_version lists. NULL options are d_curl_options_init's, and
 pass.
 */
 static
-bool d_internal_curl_options_ok(
+bool
+d_internal_curl_options_ok(
     const struct dj_curl_options* _options
 )
 {
@@ -323,7 +329,8 @@ bool d_internal_curl_options_ok(
 d_internal_curl_report
   Stores a result where the caller asked for one, and returns its status.
 */
-static enum dj_curl_error
+static
+enum dj_curl_error
 d_internal_curl_report(
     struct dj_curl_result*       _out,
     const struct dj_curl_result* _result
@@ -377,7 +384,8 @@ d_internal_curl_status
 layer's to_transport_error does, so a failure reads the same through
 either.
 */
-static enum dj_curl_error
+static
+enum dj_curl_error
 d_internal_curl_status(
     CURLcode _code
 )
@@ -436,7 +444,8 @@ d_internal_curl_on_body
 nowhere. A refusal answers 0, which libcurl turns into CURLE_WRITE_ERROR.
 */
 static
-size_t d_internal_curl_on_body(
+size_t
+d_internal_curl_on_body(
     char*  _data,
     size_t _size,
     size_t _count,
@@ -468,7 +477,8 @@ colon - the blank line ending a block - and for a status line, which begins
 "HTTP/" as no field name can, since "/" is not a token character.
 */
 static
-bool d_internal_curl_split(
+bool
+d_internal_curl_split(
     const char*          _line,
     size_t               _length,
     struct dj_pack_text* _name,
@@ -512,7 +522,8 @@ are not fields pass without a call. A refusal answers 0, which libcurl turns
 into CURLE_WRITE_ERROR.
 */
 static
-size_t d_internal_curl_on_header(
+size_t
+d_internal_curl_on_header(
     char*  _line,
     size_t _size,
     size_t _count,
@@ -547,7 +558,8 @@ libcurl copies the line, so it is freed at once. NULL if an allocation
 fails, the list then untouched for the caller to free.
 */
 static
-struct curl_slist* d_internal_curl_append(
+struct curl_slist*
+d_internal_curl_append(
     struct curl_slist*           _list,
     const struct dj_curl_header* _field
 )
@@ -599,7 +611,8 @@ d_internal_curl_fields
 without fields and after a failed allocation, so *_out_status tells the two
 apart.
 */
-static struct curl_slist*
+static
+struct curl_slist*
 d_internal_curl_fields(
     const struct dj_curl_request* _request,
     enum dj_curl_error*           _out_status
@@ -637,7 +650,8 @@ d_internal_curl_then_long
 settings reports its first failure.
 */
 static
-CURLcode d_internal_curl_then_long(
+CURLcode
+d_internal_curl_then_long(
     CURL*      _easy,
     CURLcode   _prior,
     CURLoption _option,
@@ -656,7 +670,8 @@ d_internal_curl_then_text
 text.
 */
 static
-CURLcode d_internal_curl_then_text(
+CURLcode
+d_internal_curl_then_text(
     CURL*       _easy,
     CURLcode    _prior,
     CURLoption  _option,
@@ -677,7 +692,8 @@ knowledge in 7.49, HTTP/3 in 7.66 and HTTP/3 alone in 7.88. DEFAULT never
 reaches here.
 */
 static
-long d_internal_curl_http_version(
+long
+d_internal_curl_http_version(
     enum dj_curl_http_version _version
 )
 {
@@ -727,7 +743,8 @@ CURL_HTTP_VERSION_* values, which 7.66's headers first name for HTTP/3), and
 0 for none.
 */
 static
-enum dj_http_version d_internal_curl_version_used(
+enum dj_http_version
+d_internal_curl_version_used(
     long _version
 )
 {
@@ -757,7 +774,8 @@ libcurl's), verbosity, the proxy when the options name one, and the HTTP
 version when they ask for one.
 */
 static
-CURLcode d_internal_curl_configure_connection(
+CURLcode
+d_internal_curl_configure_connection(
     CURL*                         _easy,
     const struct dj_curl_options* _options
 )
@@ -812,7 +830,8 @@ d_internal_curl_configure_policy
 its name, the User-Agent, and the codings to decode.
 */
 static
-CURLcode d_internal_curl_configure_policy(
+CURLcode
+d_internal_curl_configure_policy(
     CURL*                         _easy,
     const struct dj_curl_options* _options
 )
@@ -862,7 +881,8 @@ other named method is sent as given. A body is copied, its size set first so
 that binary bodies survive.
 */
 static
-CURLcode d_internal_curl_configure_request(
+CURLcode
+d_internal_curl_configure_request(
     CURL*                         _easy,
     const struct dj_curl_request* _request,
     struct curl_slist*            _fields
@@ -922,7 +942,8 @@ d_internal_curl_configure_sink
 write callback libcurl would print the body to stdout.
 */
 static
-CURLcode d_internal_curl_configure_sink(
+CURLcode
+d_internal_curl_configure_sink(
     CURL*                      _easy,
     const struct dj_curl_sink* _sink
 )
@@ -954,7 +975,8 @@ response code is read even after a failure, since a sink may end a transfer
 whose response had already begun.
 */
 static
-void d_internal_curl_transfer(
+void
+d_internal_curl_transfer(
     const struct dj_curl_request* _request,
     const struct dj_curl_options* _options,
     const struct dj_curl_sink*    _sink,
@@ -1024,7 +1046,8 @@ d_internal_curl_feature_bit
   libcurl's bit for a feature, 0 for one the headers predate or the enum
 does not list.
 */
-static int
+static
+int
 d_internal_curl_feature_bit(
     enum dj_curl_feature _feature
 )
@@ -1067,7 +1090,8 @@ d_internal_curl_feature_bit(
 d_curl_code_message
   libcurl's own text for its code.
 */
-const char* d_curl_code_message(
+const char*
+d_curl_code_message(
     int _code
 )
 {
@@ -1079,7 +1103,8 @@ d_curl_version
   The version text of the libcurl loaded at run time, which may be newer than
 the headers the build used.
 */
-const char* d_curl_version(void)
+const char*
+d_curl_version(void)
 {
     const curl_version_info_data* const info =
         curl_version_info(CURLVERSION_NOW);
@@ -1091,7 +1116,8 @@ const char* d_curl_version(void)
 d_curl_version_number
   The loaded libcurl's version as 0xMMmmpp.
 */
-uint32_t d_curl_version_number(void)
+uint32_t
+d_curl_version_number(void)
 {
     const curl_version_info_data* const info =
         curl_version_info(CURLVERSION_NOW);
@@ -1133,7 +1159,8 @@ d_curl_global_init(void)
 d_curl_global_cleanup
   Balances one d_curl_global_init.
 */
-void d_curl_global_cleanup(void)
+void
+d_curl_global_cleanup(void)
 {
     curl_global_cleanup();
 
@@ -1194,7 +1221,8 @@ d_curl_perform(
 d_curl_code_message
   Without libcurl there is no text to give.
 */
-const char* d_curl_code_message(
+const char*
+d_curl_code_message(
     int _code
 )
 {
@@ -1207,7 +1235,8 @@ const char* d_curl_code_message(
 d_curl_version
   Without libcurl there is no version.
 */
-const char* d_curl_version(void)
+const char*
+d_curl_version(void)
 {
     return NULL;
 }
@@ -1216,7 +1245,8 @@ const char* d_curl_version(void)
 d_curl_version_number
   Without libcurl the version is 0.
 */
-uint32_t d_curl_version_number(void)
+uint32_t
+d_curl_version_number(void)
 {
     return 0;
 }
@@ -1249,7 +1279,8 @@ d_curl_global_init(void)
 d_curl_global_cleanup
   Without libcurl there is nothing to release.
 */
-void d_curl_global_cleanup(void)
+void
+d_curl_global_cleanup(void)
 {
     return;
 }

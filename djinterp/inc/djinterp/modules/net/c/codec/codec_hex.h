@@ -12,7 +12,7 @@
 * path:      /inc/djinterp/modules/net/c/codec/codec_hex.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -62,7 +62,9 @@ D_EXTERN_C_BEGIN
  *         D_NET_CODEC_ERROR_INVALID_ARGUMENT for a missing argument, an unknown
  *         flag, or a length too long for a `size_t`.
  */
-D_NODISCARD enum dj_net_codec_error d_net_hex_encode(
+D_NODISCARD
+enum dj_net_codec_error
+d_net_hex_encode(
     struct dj_pack_bytes _data,
     unsigned int         _flags,
     char*                _text,
@@ -84,7 +86,9 @@ D_NODISCARD enum dj_net_codec_error d_net_hex_encode(
  *         D_NET_CODEC_ERROR_INVALID_ARGUMENT for a missing argument. Nothing is
  *         written unless the call succeeds.
  */
-D_NODISCARD enum dj_net_codec_error d_net_hex_decode(
+D_NODISCARD
+enum dj_net_codec_error
+d_net_hex_decode(
     struct dj_pack_text _text,
     void*               _data,
     size_t              _capacity,

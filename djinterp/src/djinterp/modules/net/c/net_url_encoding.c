@@ -10,7 +10,7 @@
 * path:      /src/djinterp/modules/net/c/net_url_encoding.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/net/c/net_url.h"  // corresponding header
 // djinterp
@@ -22,7 +22,8 @@
 d_net_url_part_class
   The characters a component keeps unencoded; '%' is always encoded.
 */
-static dj_net_url_allows
+static
+dj_net_url_allows
 d_net_url_part_class(
     enum dj_net_url_part _part
 )

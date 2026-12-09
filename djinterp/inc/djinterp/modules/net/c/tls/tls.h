@@ -37,7 +37,7 @@
 * path:      /inc/djinterp/modules/net/c/tls/tls.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.31
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -346,16 +346,20 @@ enum dj_tls_error
 // enum. The two predicates classify a value by range; OK is neither.
 // d_tls_error_to_net gives the dj_net_error an error maps to, by the rules
 // net.h gives with it; D_NET_ERROR_UNKNOWN for a value outside the enum.
-const char* d_tls_error_name(
+const char*
+d_tls_error_name(
     enum dj_tls_error _error
 );
-bool d_tls_error_is_formal(
+bool
+d_tls_error_is_formal(
     enum dj_tls_error _error
 );
-bool d_tls_error_is_mechanical(
+bool
+d_tls_error_is_mechanical(
     enum dj_tls_error _error
 );
-enum dj_net_error d_tls_error_to_net(
+enum dj_net_error
+d_tls_error_to_net(
     enum dj_tls_error _error
 );
 
@@ -504,28 +508,36 @@ enum dj_tls_alert
 // complaints are VERIFY; failures to agree on parameters are
 // HANDSHAKE; internal_error is BACKEND; the rest, unknown values
 // included, are PROTOCOL. D_TLS_ALERT_NONE maps to OK.
-const char* d_tls_version_name(
+const char*
+d_tls_version_name(
     enum dj_tls_version _version
 );
-bool d_tls_version_is_known(
+bool
+d_tls_version_is_known(
     enum dj_tls_version _version
 );
-bool d_tls_version_is_deprecated(
+bool
+d_tls_version_is_deprecated(
     enum dj_tls_version _version
 );
-enum dj_tls_version d_tls_version_from_name(
+enum dj_tls_version
+d_tls_version_from_name(
     struct dj_pack_text _name
 );
-const char* d_tls_role_name(
+const char*
+d_tls_role_name(
     enum dj_tls_role _role
 );
-const char* d_tls_backend_name(
+const char*
+d_tls_backend_name(
     enum dj_tls_backend _backend
 );
-const char* d_tls_alert_name(
+const char*
+d_tls_alert_name(
     int32_t _alert
 );
-enum dj_tls_error d_tls_alert_error(
+enum dj_tls_error
+d_tls_alert_error(
     int32_t _alert
 );
 
@@ -589,10 +601,12 @@ enum dj_tls_verify_flag
 // "optional", or "required". d_tls_verify_flag_name gives a short phrase for
 // a single flag ("hostname mismatch"), or NULL for zero, several bits, or an
 // unassigned bit.
-const char* d_tls_verify_mode_name(
+const char*
+d_tls_verify_mode_name(
     enum dj_tls_verify_mode _mode
 );
-const char* d_tls_verify_flag_name(
+const char*
+d_tls_verify_flag_name(
     uint32_t _flag
 );
 
@@ -615,7 +629,8 @@ const char* d_tls_verify_flag_name(
  *         D_TLS_ERROR_INVALID_ARGUMENT for a NULL `_out_size`, or a NULL
  *         `_out` with a nonzero `_capacity`.
  */
-enum dj_tls_error d_tls_verify_describe(
+enum dj_tls_error
+d_tls_verify_describe(
     uint32_t _flags,
     char*    _out,
     size_t   _capacity,
@@ -672,10 +687,12 @@ struct dj_tls_peer_name
 // trailing dot. Underscores, invalid in host names proper, are accepted
 // because deployed names use them. d_tls_host_is_ip is true when the text is
 // an IPv4 or IPv6 address literal as d_tls_ip_parse reads it.
-bool d_tls_hostname_is_valid(
+bool
+d_tls_hostname_is_valid(
     struct dj_pack_text _host
 );
-bool d_tls_host_is_ip(
+bool
+d_tls_host_is_ip(
     struct dj_pack_text _host
 );
 
@@ -697,7 +714,8 @@ bool d_tls_host_is_ip(
  *         address literal; or D_TLS_ERROR_INVALID_ARGUMENT for NULL
  *         arguments.
  */
-enum dj_tls_error d_tls_ip_parse(
+enum dj_tls_error
+d_tls_ip_parse(
     struct dj_pack_text _text,
     uint8_t             _out[D_TLS_IP_MAX],
     size_t*             _out_length
@@ -716,7 +734,8 @@ enum dj_tls_error d_tls_ip_parse(
  *         literal (send no SNI); D_TLS_ERROR_MALFORMED if it is not a valid
  *         host name; or D_TLS_ERROR_INVALID_ARGUMENT for NULL arguments.
  */
-enum dj_tls_error d_tls_sni_from_host(
+enum dj_tls_error
+d_tls_sni_from_host(
     struct dj_pack_text  _host,
     struct dj_pack_text* _out_sni
 );
@@ -730,15 +749,18 @@ enum dj_tls_error d_tls_sni_from_host(
 // reference address literal. d_tls_identity_match is true if any of _count
 // presented names matches _host, choosing IP or DNS matching by what _host
 // is; _names may be NULL when _count is 0.
-bool d_tls_hostname_match(
+bool
+d_tls_hostname_match(
     struct dj_pack_text _pattern,
     struct dj_pack_text _host
 );
-bool d_tls_ip_match(
+bool
+d_tls_ip_match(
     struct dj_pack_bytes _presented,
     struct dj_pack_text  _host
 );
-bool d_tls_identity_match(
+bool
+d_tls_identity_match(
     const struct dj_tls_peer_name* _names,
     size_t                         _count,
     struct dj_pack_text            _host
@@ -766,10 +788,12 @@ bool d_tls_identity_match(
 //   d_tls_alpn_is_valid is true for a non-empty list of well-formed entries
 // that exactly fills its span, at most D_TLS_ALPN_LIST_MAX octets.
 // d_tls_alpn_contains is true if a valid list holds _protocol exactly.
-bool d_tls_alpn_is_valid(
+bool
+d_tls_alpn_is_valid(
     struct dj_pack_bytes _list
 );
-bool d_tls_alpn_contains(
+bool
+d_tls_alpn_contains(
     struct dj_pack_bytes _list,
     struct dj_pack_text  _protocol
 );
@@ -791,7 +815,8 @@ bool d_tls_alpn_contains(
  *         D_TLS_ERROR_INVALID_ARGUMENT for NULL arguments or a zero
  *         `_count`.
  */
-enum dj_tls_error d_tls_alpn_encode(
+enum dj_tls_error
+d_tls_alpn_encode(
     const struct dj_pack_text* _protocols,
     size_t                     _count,
     void*                      _out,
@@ -812,7 +837,8 @@ enum dj_tls_error d_tls_alpn_encode(
  *         empty or overruns the list; or D_TLS_ERROR_INVALID_ARGUMENT for
  *         NULL arguments or an offset past the end.
  */
-enum dj_tls_error d_tls_alpn_next(
+enum dj_tls_error
+d_tls_alpn_next(
     struct dj_pack_bytes _list,
     size_t*              _offset,
     struct dj_pack_text* _out_protocol
@@ -833,7 +859,8 @@ enum dj_tls_error d_tls_alpn_next(
  *         D_TLS_ERROR_MALFORMED if either list is invalid; or
  *         D_TLS_ERROR_INVALID_ARGUMENT for a NULL `_out_protocol`.
  */
-enum dj_tls_error d_tls_alpn_select(
+enum dj_tls_error
+d_tls_alpn_select(
     struct dj_pack_bytes _preferred,
     struct dj_pack_bytes _offered,
     struct dj_pack_text* _out_protocol
@@ -876,7 +903,8 @@ struct dj_tls_record_header
 // little as one byte when that byte already rules TLS out. On TLS, and when
 // _out_header is non-NULL, it stores the header of the opening record.
 // Given an empty prefix it returns NEED_MORE; it never fails.
-enum dj_tls_sniff_result d_tls_sniff(
+enum dj_tls_sniff_result
+d_tls_sniff(
     struct dj_pack_bytes         _prefix,
     struct dj_tls_record_header* _out_header
 );
@@ -927,7 +955,8 @@ struct dj_tls_pem_block
  *         D_TLS_ERROR_INVALID_ARGUMENT for NULL arguments or an offset past
  *         the end.
  */
-enum dj_tls_error d_tls_pem_next(
+enum dj_tls_error
+d_tls_pem_next(
     struct dj_pack_text      _text,
     size_t*                  _offset,
     struct dj_tls_pem_block* _out
@@ -950,7 +979,8 @@ enum dj_tls_error d_tls_pem_next(
  *         set; D_TLS_ERROR_MALFORMED for invalid base64; or
  *         D_TLS_ERROR_INVALID_ARGUMENT for NULL arguments.
  */
-enum dj_tls_error d_tls_pem_decode(
+enum dj_tls_error
+d_tls_pem_decode(
     struct dj_pack_text _body,
     void*               _out,
     size_t              _capacity,
@@ -961,7 +991,8 @@ enum dj_tls_error d_tls_pem_decode(
 //------------------------------------------------------------------------------
 // d_tls_fingerprint_equal compares two fingerprints in constant time, so a
 // pin check leaks nothing through timing.
-bool d_tls_fingerprint_equal(
+bool
+d_tls_fingerprint_equal(
     const uint8_t _a[D_TLS_FINGERPRINT_LENGTH],
     const uint8_t _b[D_TLS_FINGERPRINT_LENGTH]
 );
@@ -974,7 +1005,8 @@ bool d_tls_fingerprint_equal(
  * @return D_TLS_OK, or D_TLS_ERROR_INVALID_ARGUMENT if `_out` is NULL
  *         or `_der` has a NULL pointer with a nonzero size.
  */
-enum dj_tls_error d_tls_fingerprint_compute(
+enum dj_tls_error
+d_tls_fingerprint_compute(
     struct dj_pack_bytes _der,
     uint8_t              _out[D_TLS_FINGERPRINT_LENGTH]
 );
@@ -987,7 +1019,8 @@ enum dj_tls_error d_tls_fingerprint_compute(
  * @return D_TLS_OK, or D_TLS_ERROR_INVALID_ARGUMENT for NULL
  *         arguments.
  */
-enum dj_tls_error d_tls_fingerprint_format(
+enum dj_tls_error
+d_tls_fingerprint_format(
     const uint8_t _fingerprint[D_TLS_FINGERPRINT_LENGTH],
     char          _out[D_TLS_FINGERPRINT_TEXT_LENGTH + 1]
 );
@@ -1005,7 +1038,8 @@ enum dj_tls_error d_tls_fingerprint_format(
  * @return D_TLS_OK; D_TLS_ERROR_MALFORMED if `_text` is not a SHA-256
  *         fingerprint; or D_TLS_ERROR_INVALID_ARGUMENT for NULL arguments.
  */
-enum dj_tls_error d_tls_fingerprint_parse(
+enum dj_tls_error
+d_tls_fingerprint_parse(
     struct dj_pack_text _text,
     uint8_t             _out[D_TLS_FINGERPRINT_LENGTH]
 );
@@ -1020,10 +1054,12 @@ enum dj_tls_error d_tls_fingerprint_parse(
 // in *_out_count when that is non-NULL; the array is empty on platforms with
 // an OS store. The conventional overrides are the environment variables
 // SSL_CERT_FILE and SSL_CERT_DIR, which an engine consults first.
-const char* const* d_tls_ca_file_candidates(
+const char* const*
+d_tls_ca_file_candidates(
     size_t* _out_count
 );
-const char* const* d_tls_ca_dir_candidates(
+const char* const*
+d_tls_ca_dir_candidates(
     size_t* _out_count
 );
 
@@ -1154,7 +1190,8 @@ struct dj_tls_plan
 // everything else; a NULL _config is ignored. The defaults are: versions
 // D_TLS_VERSION_FLOOR through NONE (newest); for a client, verify REQUIRED
 // with verify_hostname; for a server, verify NONE; use_system_trust true.
-void d_tls_config_init(
+void
+d_tls_config_init(
     struct dj_tls_config* _config,
     enum dj_tls_role      _role
 );
@@ -1168,7 +1205,8 @@ void d_tls_config_init(
  *         pins are already set; or D_TLS_ERROR_INVALID_ARGUMENT for NULL
  *         arguments.
  */
-enum dj_tls_error d_tls_config_add_pin(
+enum dj_tls_error
+d_tls_config_add_pin(
     struct dj_tls_config* _config,
     const uint8_t         _fingerprint[D_TLS_FINGERPRINT_LENGTH]
 );
@@ -1199,7 +1237,8 @@ enum dj_tls_error d_tls_config_add_pin(
  *         inconsistent one; or D_TLS_ERROR_INVALID_ARGUMENT for a NULL
  *         `_config`, or a span in it with a NULL pointer and a nonzero size.
  */
-enum dj_tls_error d_tls_config_validate(
+enum dj_tls_error
+d_tls_config_validate(
     const struct dj_tls_config* _config
 );
 
@@ -1212,7 +1251,8 @@ enum dj_tls_error d_tls_config_validate(
  *         configuration is invalid; or D_TLS_ERROR_INVALID_ARGUMENT for NULL
  *         arguments.
  */
-enum dj_tls_error d_tls_config_plan(
+enum dj_tls_error
+d_tls_config_plan(
     const struct dj_tls_config* _config,
     struct dj_tls_plan*         _out_plan
 );
@@ -1551,7 +1591,8 @@ struct dj_tls_context
  *         context; or D_TLS_ERROR_INVALID_ARGUMENT for NULL arguments or an
  *         engine missing a required operation.
  */
-enum dj_tls_error d_tls_context_init(
+enum dj_tls_error
+d_tls_context_init(
     struct dj_tls_context*      _context,
     const struct dj_tls_engine* _engine,
     const struct dj_tls_config* _config
@@ -1564,7 +1605,8 @@ enum dj_tls_error d_tls_context_init(
  * @pre    Every session made from the context has been destroyed.
  * @post   The context is empty; destroying it again is harmless.
  */
-void d_tls_context_destroy(
+void
+d_tls_context_destroy(
     struct dj_tls_context* _context
 );
 
@@ -1673,7 +1715,8 @@ struct dj_tls_session
  *         client that verifies names given no host, or a server given one;
  *         or the engine's failure from creating its session.
  */
-enum dj_tls_error d_tls_session_init(
+enum dj_tls_error
+d_tls_session_init(
     struct dj_tls_session*       _session,
     const struct dj_tls_context* _context,
     struct dj_net_connection*    _transport,
@@ -1697,7 +1740,8 @@ enum dj_tls_error d_tls_session_init(
  *         server's session, sessions of different contexts, `_session` past
  *         IDLE, or `_from` not established; or the engine's failure.
  */
-enum dj_tls_error d_tls_session_resume(
+enum dj_tls_error
+d_tls_session_resume(
     struct dj_tls_session*       _session,
     const struct dj_tls_session* _from
 );
@@ -1712,7 +1756,8 @@ enum dj_tls_error d_tls_session_resume(
  *         destroying it again is harmless. Its transport is left as it was,
  *         owned or not: destroying is not closing.
  */
-void d_tls_session_destroy(
+void
+d_tls_session_destroy(
     struct dj_tls_session* _session
 );
 
@@ -1734,7 +1779,8 @@ void d_tls_session_destroy(
  *         D_TLS_ERROR_STATE on a closed session; or the sticky failure of a
  *         failed one.
  */
-enum dj_tls_error d_tls_session_handshake(
+enum dj_tls_error
+d_tls_session_handshake(
     struct dj_tls_session* _session
 );
 
@@ -1753,7 +1799,8 @@ enum dj_tls_error d_tls_session_handshake(
  *         failure; or D_TLS_ERROR_INVALID_ARGUMENT for NULL arguments or a
  *         zero `_capacity`.
  */
-enum dj_tls_error d_tls_session_read(
+enum dj_tls_error
+d_tls_session_read(
     struct dj_tls_session* _session,
     void*                  _buffer,
     size_t                 _capacity,
@@ -1781,7 +1828,8 @@ enum dj_tls_error d_tls_session_read(
  *         D_TLS_ERROR_INVALID_ARGUMENT for NULL arguments or a zero
  *         `_size`.
  */
-enum dj_tls_error d_tls_session_write(
+enum dj_tls_error
+d_tls_session_write(
     struct dj_tls_session* _session,
     const void*            _data,
     size_t                 _size,
@@ -1803,7 +1851,8 @@ enum dj_tls_error d_tls_session_write(
  *         remainder, or with d_tls_session_flush once `*_out_written`
  *         equals `_size`; or a failure of d_tls_session_write.
  */
-enum dj_tls_error d_tls_session_write_all(
+enum dj_tls_error
+d_tls_session_write_all(
     struct dj_tls_session* _session,
     const void*            _data,
     size_t                 _size,
@@ -1823,7 +1872,8 @@ enum dj_tls_error d_tls_session_write_all(
  *         if the peer stopped reading; a transport or engine failure; or the
  *         sticky failure of a failed session.
  */
-enum dj_tls_error d_tls_session_flush(
+enum dj_tls_error
+d_tls_session_flush(
     struct dj_tls_session* _session
 );
 
@@ -1841,7 +1891,8 @@ enum dj_tls_error d_tls_session_flush(
  *         transport or engine failure; or the sticky failure of a failed
  *         session.
  */
-enum dj_tls_error d_tls_session_shutdown(
+enum dj_tls_error
+d_tls_session_shutdown(
     struct dj_tls_session* _session
 );
 
@@ -1858,7 +1909,8 @@ enum dj_tls_error d_tls_session_shutdown(
  * @param[in,out] _session  the session; NULL is ignored.
  * @param[in]     _owns     whether closing the view closes the transport.
  */
-void d_tls_session_own_transport(
+void
+d_tls_session_own_transport(
     struct dj_tls_session* _session,
     bool                   _owns
 );
@@ -1873,19 +1925,24 @@ void d_tls_session_own_transport(
 // d_tls_session_info copies what the session negotiated and learned into
 // *_out, and returns false (leaving *_out alone) for NULL arguments or a
 // destroyed session.
-enum dj_tls_state d_tls_session_state(
+enum dj_tls_state
+d_tls_session_state(
     const struct dj_tls_session* _session
 );
-enum dj_tls_want d_tls_session_wants(
+enum dj_tls_want
+d_tls_session_wants(
     const struct dj_tls_session* _session
 );
-enum dj_tls_error d_tls_session_failure(
+enum dj_tls_error
+d_tls_session_failure(
     const struct dj_tls_session* _session
 );
-enum dj_net_error d_tls_session_transport_error(
+enum dj_net_error
+d_tls_session_transport_error(
     const struct dj_tls_session* _session
 );
-bool d_tls_session_info(
+bool
+d_tls_session_info(
     const struct dj_tls_session* _session,
     struct dj_tls_info*          _out
 );

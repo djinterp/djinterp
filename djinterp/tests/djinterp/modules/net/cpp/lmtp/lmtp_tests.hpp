@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/cpp/lmtp/lmtp_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 #ifndef DJINTERP_NET_LMTP_LMTP_TESTS_HPP
@@ -29,15 +29,22 @@ NS_DJINTERP
 NS_TESTING
 
 // net/lmtp/lmtp.hpp tests - each returns true when every check held
-bool tests_lmtp_vocabulary();
-bool tests_lmtp_loopback();
-bool tests_lmtp_local();
-bool tests_lmtp_held();
-bool tests_lmtp_hang_up();
+bool
+tests_lmtp_vocabulary();
+bool
+tests_lmtp_loopback();
+bool
+tests_lmtp_local();
+bool
+tests_lmtp_held();
+bool
+tests_lmtp_hang_up();
 #if (D_MOVE_ENABLED == 1)
-bool tests_lmtp_moves();
+bool
+tests_lmtp_moves();
 #endif  // D_MOVE_ENABLED
-const struct dj_test_module_spec* tests_lmtp_spec();
+const struct dj_test_module_spec*
+tests_lmtp_spec();
 
 NS_END  // testing
 NS_END  // djinterp

@@ -35,7 +35,7 @@
 * path:      /inc/djinterp/modules/net/c/smtp/smtp_client.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -298,10 +298,12 @@ struct dj_smtp_client
 // initialization - neither fails; NULL is ignored. Options default to
 // SMTP over TCP, STARTTLS and the D_SMTP_CLIENT_*_TIMEOUT_MS limits,
 // without a context.
-void d_smtp_client_options_init(
+void
+d_smtp_client_options_init(
     struct dj_smtp_client_options* _options
 );
-void d_smtp_client_init(
+void
+d_smtp_client_init(
     struct dj_smtp_client* _client
 );
 
@@ -336,7 +338,8 @@ void d_smtp_client_init(
  *         D_SMTP_ERROR_CONNECT; D_SMTP_ERROR_TIMED_OUT; any error of
  *         d_smtp_client_starttls(); or D_SMTP_ERROR_REJECTED.
  */
-enum dj_smtp_error d_smtp_client_connect(
+enum dj_smtp_error
+d_smtp_client_connect(
     struct dj_smtp_client*               _client,
     const struct dj_smtp_client_options* _options
 );
@@ -354,7 +357,8 @@ enum dj_smtp_error d_smtp_client_connect(
  * @param[in]     _secure      whether the stream is already encrypted.
  * @return D_SMTP_OK, D_SMTP_ERROR_INVALID_ARGUMENT, or D_SMTP_ERROR_STATE.
  */
-enum dj_smtp_error d_smtp_client_attach(
+enum dj_smtp_error
+d_smtp_client_attach(
     struct dj_smtp_client*    _client,
     struct dj_net_connection* _connection,
     bool                      _secure
@@ -366,7 +370,8 @@ enum dj_smtp_error d_smtp_client_attach(
  *
  * @param[out] _options  the options; NULL is ignored.
  */
-void d_smtp_client_attach_options_init(
+void
+d_smtp_client_attach_options_init(
     struct dj_smtp_client_attach_options* _options
 );
 
@@ -386,7 +391,8 @@ void d_smtp_client_attach_options_init(
  *         `helo_domain`, leaving the client as it was; or
  *         D_SMTP_ERROR_STATE for a client not closed.
  */
-enum dj_smtp_error d_smtp_client_attach_with(
+enum dj_smtp_error
+d_smtp_client_attach_with(
     struct dj_smtp_client*                      _client,
     struct dj_net_connection*                   _connection,
     const struct dj_smtp_client_attach_options* _options
@@ -399,7 +405,8 @@ enum dj_smtp_error d_smtp_client_attach_with(
  * @return D_SMTP_OK on 220; D_SMTP_ERROR_REJECTED otherwise; or a transport
  *         or protocol error.
  */
-enum dj_smtp_error d_smtp_client_greeting(
+enum dj_smtp_error
+d_smtp_client_greeting(
     struct dj_smtp_client* _client
 );
 
@@ -413,7 +420,8 @@ enum dj_smtp_error d_smtp_client_greeting(
  * @return D_SMTP_OK; D_SMTP_ERROR_INVALID_ARGUMENT for a malformed or missing
  *         identity; D_SMTP_ERROR_REJECTED; or a transport error.
  */
-enum dj_smtp_error d_smtp_client_hello(
+enum dj_smtp_error
+d_smtp_client_hello(
     struct dj_smtp_client* _client,
     const char*            _domain
 );
@@ -447,7 +455,8 @@ enum dj_smtp_error d_smtp_client_hello(
  *         D_SMTP_ERROR_TIMED_OUT; D_SMTP_ERROR_OUT_OF_MEMORY; or
  *         D_SMTP_ERROR_TRANSPORT.
  */
-enum dj_smtp_error d_smtp_client_starttls(
+enum dj_smtp_error
+d_smtp_client_starttls(
     struct dj_smtp_client*       _client,
     const struct dj_tls_context* _tls,
     const char*                  _server_name
@@ -464,7 +473,8 @@ enum dj_smtp_error d_smtp_client_starttls(
  *         D_SMTP_ERROR_LINE_TOO_LONG for oversized credentials; or a transport
  *         error.
  */
-enum dj_smtp_error d_smtp_client_authenticate(
+enum dj_smtp_error
+d_smtp_client_authenticate(
     struct dj_smtp_client*            _client,
     const struct dj_smtp_credentials* _credentials
 );
@@ -482,7 +492,8 @@ enum dj_smtp_error d_smtp_client_authenticate(
  *         D_SMTP_ERROR_LINE_TOO_LONG above the server's declared SIZE;
  *         D_SMTP_ERROR_REJECTED; or a transport error.
  */
-enum dj_smtp_error d_smtp_client_mail(
+enum dj_smtp_error
+d_smtp_client_mail(
     struct dj_smtp_client*         _client,
     const struct dj_smtp_envelope* _envelope,
     size_t                         _size
@@ -496,7 +507,8 @@ enum dj_smtp_error d_smtp_client_mail(
  * @return D_SMTP_OK; D_SMTP_ERROR_INVALID_ARGUMENT; D_SMTP_ERROR_REJECTED; or a
  *         transport error.
  */
-enum dj_smtp_error d_smtp_client_rcpt(
+enum dj_smtp_error
+d_smtp_client_rcpt(
     struct dj_smtp_client* _client,
     const char*            _recipient
 );
@@ -514,7 +526,8 @@ enum dj_smtp_error d_smtp_client_rcpt(
  * @return D_SMTP_OK; D_SMTP_ERROR_LINE_TOO_LONG for a line over 998 bytes;
  *         D_SMTP_ERROR_REJECTED; or a transport error.
  */
-enum dj_smtp_error d_smtp_client_data(
+enum dj_smtp_error
+d_smtp_client_data(
     struct dj_smtp_client* _client,
     const char*            _message,
     size_t                 _length
@@ -543,7 +556,8 @@ enum dj_smtp_error d_smtp_client_data(
  *         D_SMTP_ERROR_STATE; D_SMTP_ERROR_LINE_TOO_LONG for a line over
  *         998 bytes; or a transport error.
  */
-enum dj_smtp_error d_smtp_client_data_replies(
+enum dj_smtp_error
+d_smtp_client_data_replies(
     struct dj_smtp_client*           _client,
     const char*                      _message,
     size_t                           _length,
@@ -573,7 +587,8 @@ enum dj_smtp_error d_smtp_client_data_replies(
  * @return D_SMTP_OK, or any error of d_smtp_client_mail(),
  *         d_smtp_client_rcpt() or d_smtp_client_data().
  */
-enum dj_smtp_error d_smtp_client_send(
+enum dj_smtp_error
+d_smtp_client_send(
     struct dj_smtp_client*         _client,
     const struct dj_smtp_envelope* _envelope,
     const char*                    _message,
@@ -586,13 +601,16 @@ enum dj_smtp_error d_smtp_client_send(
 // RSET, NOOP and QUIT - each returns D_SMTP_OK on a 2yz reply,
 // D_SMTP_ERROR_REJECTED otherwise, D_SMTP_ERROR_STATE out of sequence, or a
 // transport error. QUIT leaves the client in D_SMTP_CLIENT_QUIT either way.
-enum dj_smtp_error d_smtp_client_reset(
+enum dj_smtp_error
+d_smtp_client_reset(
     struct dj_smtp_client* _client
 );
-enum dj_smtp_error d_smtp_client_noop(
+enum dj_smtp_error
+d_smtp_client_noop(
     struct dj_smtp_client* _client
 );
-enum dj_smtp_error d_smtp_client_quit(
+enum dj_smtp_error
+d_smtp_client_quit(
     struct dj_smtp_client* _client
 );
 
@@ -600,7 +618,8 @@ enum dj_smtp_error d_smtp_client_quit(
 // client made sends close_notify and is released, and a connection
 // connect() opened is closed, while an attached one is left to its owner.
 // The last reply is kept. Idempotent; NULL is ignored.
-void d_smtp_client_close(
+void
+d_smtp_client_close(
     struct dj_smtp_client* _client
 );
 
@@ -609,7 +628,8 @@ void d_smtp_client_close(
 // d_smtp_client_tls_session - the TLS session this client made, which tells
 // what was negotiated and, after D_SMTP_ERROR_TLS, why it failed; NULL
 // before one was made, after close, or for NULL
-const struct dj_tls_session* d_smtp_client_tls_session(
+const struct dj_tls_session*
+d_smtp_client_tls_session(
     const struct dj_smtp_client* _client
 );
 
@@ -625,7 +645,8 @@ const struct dj_tls_session* d_smtp_client_tls_session(
  *         the connection knows no local address; or
  *         D_SMTP_ERROR_LINE_TOO_LONG.
  */
-enum dj_smtp_error d_smtp_client_identity(
+enum dj_smtp_error
+d_smtp_client_identity(
     const struct dj_net_connection* _connection,
     struct dj_smtp_buffer*          _buffer
 );

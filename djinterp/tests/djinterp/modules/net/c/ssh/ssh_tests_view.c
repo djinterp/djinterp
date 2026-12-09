@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/c/ssh/ssh_tests_view.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.10.14
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "./ssh_tests.h"  // corresponding header
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
@@ -28,7 +28,8 @@ d_tests_ssh_view_transfers
     read per read through the view
   - a frame written through the view, echoed, reads back whole
 */
-bool d_tests_ssh_view_transfers(
+bool
+d_tests_ssh_view_transfers(
     struct dj_test_suite* _suite
 )
 {
@@ -109,7 +110,8 @@ d_tests_ssh_view_ends
   - the view stays open past it
   - the view knows no endpoints and counts nothing available
 */
-bool d_tests_ssh_view_ends(
+bool
+d_tests_ssh_view_ends(
     struct dj_test_suite* _suite
 )
 {
@@ -173,7 +175,8 @@ d_tests_ssh_view_half_close
 script holds "reply": the shutdowns, then a write and a read past EOF.
 */
 static
-bool d_tests_ssh_view_half_close(
+bool
+d_tests_ssh_view_half_close(
     struct dj_tests_ssh_fixture* _fixture
 )
 {
@@ -216,7 +219,8 @@ d_tests_ssh_view_closed
 shutting down nothing, in either direction.
 */
 static
-bool d_tests_ssh_view_closed(
+bool
+d_tests_ssh_view_closed(
     struct dj_net_connection* _base
 )
 {
@@ -253,7 +257,8 @@ d_tests_ssh_view_closing
   - destroy through the view closes the channel and leaves its storage to
     d_ssh_channel_free, after which the view is still a closed connection
 */
-bool d_tests_ssh_view_closing(
+bool
+d_tests_ssh_view_closing(
     struct dj_test_suite* _suite
 )
 {
@@ -344,7 +349,8 @@ d_tests_ssh_view_failed
 shutdown either way through its view with `_reported`, asking the engine
 nothing more, with the status kept and the session failed too.
 */
-static bool
+static
+bool
 d_tests_ssh_view_failed(
     struct dj_tests_ssh_fixture* _fixture,
     enum dj_ssh_error            _status,
@@ -389,7 +395,8 @@ d_tests_ssh_view_reads_on
 its script on through its view, open, in a session untouched.
 */
 static
-bool d_tests_ssh_view_reads_on(
+bool
+d_tests_ssh_view_reads_on(
     struct dj_tests_ssh_fixture* _fixture
 )
 {
@@ -413,7 +420,8 @@ reads through the view: whether the read reported what it should, keeping
 the status, and the channel was left as the status leaves it.
 */
 static
-bool d_tests_ssh_view_read_fails(
+bool
+d_tests_ssh_view_read_fails(
     const struct dj_tests_ssh_failure* _failure
 )
 {
@@ -453,7 +461,8 @@ fail with `_status`, then writes or shuts down through the view: whether
 that reported `_reported`, keeping the status, and whether the channel is
 then failed or still writes, as `_fatal` says it should be.
 */
-static bool
+static
+bool
 d_tests_ssh_view_write_fails(
     enum dj_ssh_error _status,
     enum dj_net_error _reported,
@@ -508,7 +517,8 @@ d_tests_ssh_view_failures
     D_SSH_ERROR_STATE from the engine, a channel it has closed, is CLOSED
   - a write or an EOF failing does the same, kept as a read's is
 */
-bool d_tests_ssh_view_failures(
+bool
+d_tests_ssh_view_failures(
     struct dj_test_suite* _suite
 )
 {
@@ -554,7 +564,8 @@ closed connection, its own state untouched, and closed through its view had
 no exit status to report.
 */
 static
-bool d_tests_ssh_view_gone(void)
+bool
+d_tests_ssh_view_gone(void)
 {
     struct dj_tests_ssh_fixture fixture  = { .channel.exit_status = 0 };
     struct dj_ssh_channel       other    = { .exit_status = 0 };
@@ -599,7 +610,8 @@ d_tests_ssh_view_elsewhere
   - so is a channel whose session was disconnected, which the engine
     released with the session
 */
-bool d_tests_ssh_view_elsewhere(
+bool
+d_tests_ssh_view_elsewhere(
     struct dj_test_suite* _suite
 )
 {
@@ -656,7 +668,8 @@ d_tests_ssh_view_unopened
   - so is one refused for a session not authenticated
   - a zeroed channel is no connection until freed, and a closed one after
 */
-bool d_tests_ssh_view_unopened(
+bool
+d_tests_ssh_view_unopened(
     struct dj_test_suite* _suite
 )
 {

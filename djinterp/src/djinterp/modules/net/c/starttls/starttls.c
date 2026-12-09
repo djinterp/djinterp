@@ -10,7 +10,7 @@
 * path:      /src/djinterp/modules/net/c/starttls/starttls.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.31
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/starttls/starttls.h"  // corresponding header
 // std
@@ -61,7 +61,8 @@ return at its call site. Errors that leave the stream where it was -
 INVALID_ARGUMENT, STATE, an orderly CLOSED, a refused send - never come
 through here.
 */
-D_STATIC enum dj_starttls_error
+D_STATIC
+enum dj_starttls_error
 d_starttls_internal_fail(
     struct dj_starttls_session* _session,
     enum dj_starttls_error      _status
@@ -77,7 +78,8 @@ d_starttls_internal_require_open
   File-local: D_STARTTLS_OK if the session can carry I/O - it is plaintext
 or secure - and D_STARTTLS_ERROR_STATE otherwise.
 */
-D_STATIC enum dj_starttls_error
+D_STATIC
+enum dj_starttls_error
 d_starttls_internal_require_open(
     const struct dj_starttls_session* _session
 )
@@ -97,7 +99,8 @@ d_starttls_internal_decline
 fatally, under REQUIRED, and D_STARTTLS_OK - staying in plaintext - under
 OPPORTUNISTIC.
 */
-D_STATIC enum dj_starttls_error
+D_STATIC
+enum dj_starttls_error
 d_starttls_internal_decline(
     struct dj_starttls_session* _session,
     enum dj_starttls_error      _status
@@ -117,7 +120,8 @@ d_starttls_internal_from_connection
   File-local: what the plaintext connection reported, in this module's
 terms, with the connection's own error kept as the cause.
 */
-D_STATIC enum dj_starttls_error
+D_STATIC
+enum dj_starttls_error
 d_starttls_internal_from_connection(
     struct dj_starttls_session* _session,
     enum dj_net_error           _error
@@ -138,7 +142,8 @@ is PROTOCOL. A connection that fails beneath TLS is TRANSPORT, or TIMED_OUT
 when its deadline expired; and one that would block is TRANSPORT too, since
 every call here blocks. Engine failures are the handshake's, or TRANSPORT.
 */
-D_STATIC enum dj_starttls_error
+D_STATIC
+enum dj_starttls_error
 d_starttls_internal_tls_error(
     enum dj_tls_error _status,
     bool             _handshake,
@@ -195,7 +200,8 @@ d_starttls_internal_tls_detail
 record of the session: the first reason the peer's certificate failed, the
 alert either end sent, or the kernel's name for the failure.
 */
-D_STATIC const char*
+D_STATIC
+const char*
 d_starttls_internal_tls_detail(
     const struct dj_tls_session* _ssl,
     enum dj_tls_error            _status
@@ -240,7 +246,8 @@ d_starttls_internal_tls_outcome
 the connection's error as its cause, when the connection had one, and its
 description as the session's detail.
 */
-D_STATIC enum dj_starttls_error
+D_STATIC
+enum dj_starttls_error
 d_starttls_internal_tls_outcome(
     struct dj_starttls_session* _session,
     enum dj_tls_error           _status,
@@ -279,7 +286,8 @@ d_starttls_internal_read_plain
 count whatever it reported with them; with none, the end of its stream is
 CLOSED, and a failure is its error in this module's terms.
 */
-D_STATIC enum dj_starttls_error
+D_STATIC
+enum dj_starttls_error
 d_starttls_internal_read_plain(
     struct dj_starttls_session* _session,
     void*                      _buffer,
@@ -317,7 +325,8 @@ the upgrade and through TLS after it. The end of the stream - or the peer's
 close_notify - is returned as an orderly CLOSED, for the caller to judge;
 any other failure is fatal.
 */
-D_STATIC enum dj_starttls_error
+D_STATIC
+enum dj_starttls_error
 d_starttls_internal_read(
     struct dj_starttls_session* _session,
     void*                      _buffer,
@@ -365,7 +374,8 @@ d_starttls_internal_write_all
 failure is fatal: once part of a message has gone out, the peer's view of
 the stream no longer matches this side's.
 */
-D_STATIC enum dj_starttls_error
+D_STATIC
+enum dj_starttls_error
 d_starttls_internal_write_all(
     struct dj_starttls_session* _session,
     const void*                _data,
@@ -416,7 +426,8 @@ buffer already full of unread bytes is D_STARTTLS_ERROR_LINE_TOO_LONG,
 returned without reading and without failing the session: whether that is
 fatal is the caller's decision.
 */
-D_STATIC enum dj_starttls_error
+D_STATIC
+enum dj_starttls_error
 d_starttls_internal_fill(
     struct dj_starttls_session* _session
 )
@@ -458,7 +469,8 @@ disagree about where a line ends, so it is rejected whatever the setting.
 The terminator's first byte becomes the NUL, so the line needs no copy. A
 line refused is not consumed.
 */
-D_STATIC enum dj_starttls_error
+D_STATIC
+enum dj_starttls_error
 d_starttls_internal_take_line(
     struct dj_starttls_session* _session,
     const struct dj_net_line*   _line,
@@ -501,7 +513,8 @@ LF, or NUL, and one longer than the session's own line limit - the limit
 the peer's lines are held to. A line that fits the stack scratch is
 assembled there; a longer one borrows the heap for the length of the call.
 */
-D_STATIC enum dj_starttls_error
+D_STATIC
+enum dj_starttls_error
 d_starttls_internal_send_text_line(
     struct dj_starttls_session* _session,
     const char*                _text,
@@ -560,7 +573,8 @@ stack scratch, `_measured` characters as that first attempt counted them. It
 is held to the line limit before any memory is spent on it, then formatted
 again from `_arguments` into memory of exactly its size.
 */
-D_STATIC enum dj_starttls_error
+D_STATIC
+enum dj_starttls_error
 d_starttls_internal_send_long_line(
     struct dj_starttls_session* _session,
     size_t                     _measured,
@@ -603,7 +617,8 @@ d_starttls_internal_copy_string
 allocation.
 */
 D_STATIC
-char* d_starttls_internal_copy_string(
+char*
+d_starttls_internal_copy_string(
     const char* _text
 )
 {
@@ -632,7 +647,8 @@ initialized, made for the session's own role, and - for a client whose
 context checks host names - come with a name to check against. That name
 comes from the caller, because the peer can never be trusted to supply it.
 */
-D_STATIC enum dj_starttls_error
+D_STATIC
+enum dj_starttls_error
 d_starttls_internal_check_context(
     const struct dj_starttls_options* _options
 )
@@ -672,7 +688,8 @@ d_starttls_internal_check_options
 allocated. The policy's valid range starts at 1, so options that were only
 zero-initialized fail here rather than being read as DISABLED.
 */
-D_STATIC enum dj_starttls_error
+D_STATIC
+enum dj_starttls_error
 d_starttls_internal_check_options(
     const struct dj_starttls_options* _options,
     const struct dj_net_connection*   _connection
@@ -708,7 +725,8 @@ d_starttls_internal_drain
 waiting, so they can never be read as TLS data. The receive buffer is empty
 at this point and serves as the scratch space.
 */
-D_STATIC enum dj_starttls_error
+D_STATIC
+enum dj_starttls_error
 d_starttls_internal_drain(
     struct dj_starttls_session* _session,
     size_t                     _count
@@ -752,7 +770,8 @@ client asks the connection about bytes it has not read yet: by the time a
 server upgrades, the client may legitimately have sent its ClientHello.
 Waiting bytes are refused, or with reject_leftover off, dropped and counted.
 */
-D_STATIC enum dj_starttls_error
+D_STATIC
+enum dj_starttls_error
 d_starttls_internal_check_leftover(
     struct dj_starttls_session* _session
 )
@@ -797,7 +816,8 @@ CONFIG, as is a session the engine would not make for any reason but a lack
 of memory: the upgrade's own arguments were sound, whatever the engine
 called its refusal.
 */
-D_STATIC enum dj_starttls_error
+D_STATIC
+enum dj_starttls_error
 d_starttls_internal_tls_start(
     struct dj_starttls_session* _session
 )
@@ -987,7 +1007,8 @@ it again harmlessly if d_starttls_close already did. The session is zeroed
 and then marked closed, so a second destroy - or a stray call through a
 stale pointer - finds nothing to release and nothing to use.
 */
-void d_starttls_destroy(
+void
+d_starttls_destroy(
     struct dj_starttls_session* _session
 )
 {
@@ -1164,7 +1185,8 @@ d_starttls_recv_exact(
 d_starttls_buffered
   The line buffer's count of bytes not yet consumed.
 */
-size_t d_starttls_buffered(
+size_t
+d_starttls_buffered(
     const struct dj_starttls_session* _session
 )
 {
@@ -1497,7 +1519,8 @@ d_starttls_is_secure
   Only D_STARTTLS_STATE_SECURE counts; a failed session is not secure even if
 its handshake once completed.
 */
-bool d_starttls_is_secure(
+bool
+d_starttls_is_secure(
     const struct dj_starttls_session* _session
 )
 {
@@ -1510,7 +1533,8 @@ d_starttls_is_satisfied
   Plaintext satisfies every policy except REQUIRED; a failed or closed
 session satisfies none.
 */
-bool d_starttls_is_satisfied(
+bool
+d_starttls_is_satisfied(
     const struct dj_starttls_session* _session
 )
 {
@@ -1528,7 +1552,8 @@ bool d_starttls_is_satisfied(
 d_starttls_epoch
   Read directly from the session.
 */
-unsigned int d_starttls_epoch(
+unsigned int
+d_starttls_epoch(
     const struct dj_starttls_session* _session
 )
 {
@@ -1539,7 +1564,8 @@ unsigned int d_starttls_epoch(
 d_starttls_detail
   Read directly from the session.
 */
-const char* d_starttls_detail(
+const char*
+d_starttls_detail(
     const struct dj_starttls_session* _session
 )
 {
@@ -1562,7 +1588,8 @@ d_starttls_net_error(
 d_starttls_tls_session
   Read directly from the session.
 */
-const struct dj_tls_session* d_starttls_tls_session(
+const struct dj_tls_session*
+d_starttls_tls_session(
     const struct dj_starttls_session* _session
 )
 {

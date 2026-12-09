@@ -33,7 +33,7 @@
 * path:      /inc/djinterp/modules/net/cpp/api/claude.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.16
-*                                                            revised: 2026.10.23
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -140,7 +140,8 @@ NS_INTERNAL
     // standard short escapes are used where defined). Hex digits are net's
     // codec's.
     inline
-    void append_json_escaped(
+    void
+    append_json_escaped(
         std::string&       _out,
         const std::string& _in
     )
@@ -325,7 +326,8 @@ NS_INTERNAL
 
         // str
         //   function: the accumulated JSON document.
-        D_NODISCARD const std::string& str() const
+        D_NODISCARD
+        const std::string& str() const
         {
             return m_out;
         }
@@ -352,7 +354,8 @@ NS_INTERNAL
     //   function: appends the UTF-8 encoding of a code point of the Basic
     // Multilingual Plane (below 0x10000): one, two or three octets.
     inline
-    void append_utf8(
+    void
+    append_utf8(
         std::string& _out,
         int          _code
     )
@@ -382,7 +385,8 @@ NS_INTERNAL
     // appends the code point as UTF-8 and moves `_i` past the digits. Without
     // four hex digits the escape stands for a plain 'u', and `_i` stays.
     inline
-    void read_unicode_escape(
+    void
+    read_unicode_escape(
         const std::string& _s,
         std::size_t&       _i,
         std::string&       _value
@@ -424,7 +428,8 @@ NS_INTERNAL
     //   function: decodes the escape whose letter is at `_i`, moving `_i`
     // past it; a letter JSON does not define stands for itself.
     inline
-    void read_escape(
+    void
+    read_escape(
         const std::string& _s,
         std::size_t&       _i,
         std::string&       _value
@@ -464,7 +469,8 @@ NS_INTERNAL
     // their raw code units, which is sufficient for the scalar fields read
     // here).
     inline
-    bool read_json_string(
+    bool
+    read_json_string(
         const std::string& _s,
         std::size_t        _pos,
         std::string&       _out,
@@ -518,7 +524,8 @@ NS_INTERNAL
     // JSON parser; it is adequate for the unique top-level scalar fields the
     // response surface exposes.
     inline
-    bool string_value_at_key(
+    bool
+    string_value_at_key(
         const std::string& _s,
         const std::string& _key,
         std::size_t        _from,
@@ -579,7 +586,8 @@ NS_INTERNAL
     // json_string
     //   function: convenience - the first string value for `_key`, or "".
     inline
-    std::string json_string(
+    std::string
+    json_string(
         const std::string& _s,
         const std::string& _key
     )
@@ -597,7 +605,8 @@ NS_INTERNAL
     // appearance of `"_anchor"` (used to reach a nested field such as the
     // subtype inside an error object), or "".
     inline
-    std::string json_string_after(
+    std::string
+    json_string_after(
         const std::string& _s,
         const std::string& _anchor,
         const std::string& _key
@@ -624,7 +633,8 @@ NS_INTERNAL
     // (used to join the text of all response content blocks). Returns the
     // concatenation, empty when the key never appears as a key.
     inline
-    std::string concat_string_values(
+    std::string
+    concat_string_values(
         const std::string& _s,
         const std::string& _key
     )
@@ -711,7 +721,10 @@ struct role_type
 
 // to_string(role_type)
 //   function: the API token for a role ("user" / "assistant").
-D_NODISCARD inline const char* to_string(
+D_NODISCARD
+inline
+const char*
+to_string(
     role_type::value _role
 )
 {
@@ -750,7 +763,10 @@ struct message
 
 // user_message
 //   function: constructs a user-authored message.
-D_NODISCARD inline message user_message(
+D_NODISCARD
+inline
+message
+user_message(
     const std::string& _content
 )
 {
@@ -760,7 +776,10 @@ D_NODISCARD inline message user_message(
 
 // assistant_message
 //   function: constructs an assistant-authored message.
-D_NODISCARD inline message assistant_message(
+D_NODISCARD
+inline
+message
+assistant_message(
     const std::string& _content
 )
 {
@@ -832,7 +851,8 @@ struct message_request
     // to_json
     //   function: serializes this request to the JSON body the Messages API
     // expects.
-    D_NODISCARD std::string to_json() const
+    D_NODISCARD
+    std::string to_json() const
     {
         internal::json_writer w;
 
@@ -949,7 +969,8 @@ struct message_response
     // ok
     //   function: whether the call both completed transport-cleanly and
     // returned a 2xx status.
-    D_NODISCARD bool ok() const
+    D_NODISCARD
+    bool ok() const
     {
         return ( (http.error == transport_error::none) &&
                  http.ok() );
@@ -957,21 +978,24 @@ struct message_response
 
     // status
     //   function: the HTTP status code (0 if none was received).
-    D_NODISCARD int status() const
+    D_NODISCARD
+    int status() const
     {
         return http.status;
     }
 
     // transport
     //   function: the library-neutral transport error (none on success).
-    D_NODISCARD transport_error::value transport() const
+    D_NODISCARD
+    transport_error::value transport() const
     {
         return http.error;
     }
 
     // raw
     //   function: the raw JSON response body.
-    D_NODISCARD const std::string& raw() const
+    D_NODISCARD
+    const std::string& raw() const
     {
         return http.body;
     }
@@ -980,7 +1004,8 @@ struct message_response
     //   function: the assistant's reply as the concatenation of every text
     // content block. Best-effort over the raw JSON; empty on an error response
     // or when no text block is present.
-    D_NODISCARD std::string text() const
+    D_NODISCARD
+    std::string text() const
     {
         return internal::concat_string_values(http.body,
                                               "text");
@@ -988,19 +1013,22 @@ struct message_response
 
     // id / model / stop_reason
     //   function: the corresponding top-level response fields, or "".
-    D_NODISCARD std::string id() const
+    D_NODISCARD
+    std::string id() const
     {
         return internal::json_string(http.body,
                                      "id");
     }
 
-    D_NODISCARD std::string model() const
+    D_NODISCARD
+    std::string model() const
     {
         return internal::json_string(http.body,
                                      "model");
     }
 
-    D_NODISCARD std::string stop_reason() const
+    D_NODISCARD
+    std::string stop_reason() const
     {
         return internal::json_string(http.body,
                                      "stop_reason");
@@ -1009,7 +1037,8 @@ struct message_response
     // is_error
     //   function: whether the call did not succeed (transport failure or a
     // non-2xx status, which for this API carries an error document).
-    D_NODISCARD bool is_error() const
+    D_NODISCARD
+    bool is_error() const
     {
         return !ok();
     }
@@ -1017,7 +1046,8 @@ struct message_response
     // error_type
     //   function: the API error subtype (e.g. "invalid_request_error") read
     // from the error object, or "".
-    D_NODISCARD std::string error_type() const
+    D_NODISCARD
+    std::string error_type() const
     {
         return internal::json_string_after(http.body,
                                            "error",
@@ -1026,7 +1056,8 @@ struct message_response
 
     // error_message
     //   function: the API error message read from the error object, or "".
-    D_NODISCARD std::string error_message() const
+    D_NODISCARD
+    std::string error_message() const
     {
         return internal::json_string_after(http.body,
                                            "error",
@@ -1053,7 +1084,8 @@ public:
     typedef re_std::function<bool(const std::string&,
                                   const std::string&)> event_fn;
 
-    explicit sse_parser(
+    explicit
+    sse_parser(
         event_fn _on_event
     )
         : m_on_event(_on_event),
@@ -1143,7 +1175,8 @@ public:
 
     // stopped
     //   function: whether the consumer has requested a stop.
-    D_NODISCARD bool stopped() const
+    D_NODISCARD
+    bool stopped() const
     {
         return m_stopped;
     }
@@ -1245,7 +1278,8 @@ private:
 class client
 {
 public:
-    explicit client(
+    explicit
+    client(
         const std::string& _api_key,
         const std::string& _base_url = api_base_url,
         const std::string& _version  = default_version
@@ -1289,14 +1323,16 @@ public:
     // options
     //   function: mutable access to the transport options (timeouts, TLS
     // verification, verbosity, ...).
-    D_NODISCARD curl::options& options()
+    D_NODISCARD
+    curl::options& options()
     {
         return m_options;
     }
 
     // options (const)
     //   function: read-only access to the transport options.
-    D_NODISCARD const curl::options& options() const
+    D_NODISCARD
+    const curl::options& options() const
     {
         return m_options;
     }
@@ -1304,7 +1340,8 @@ public:
     // build_request
     //   function: assembles the neutral net::request (URL, auth/version/content
     // headers, any defaults, and the serialized body) for a message_request.
-    D_NODISCARD request build_request(
+    D_NODISCARD
+    request build_request(
         const message_request& _request
     ) const
     {
@@ -1343,7 +1380,8 @@ public:
     // send
     //   function: performs a buffered (non-streaming) Messages call and returns
     // the wrapped response.
-    D_NODISCARD message_response send(
+    D_NODISCARD
+    message_response send(
         const message_request& _request
     ) const
     {
@@ -1363,7 +1401,8 @@ public:
     // callback rather than buffered. Returns the neutral transport error.
     // Note: `stream` is forced on in the sent request regardless of the flag on
     // `_request`.
-    D_NODISCARD transport_error::value stream(
+    D_NODISCARD
+    transport_error::value stream(
         const message_request&      _request,
         const sse_parser::event_fn& _on_event,
         message_response&           _meta
@@ -1395,7 +1434,8 @@ private:
     //   struct: stream()'s sink: hands each body chunk to the SSE parser.
     struct sse_feeder
     {
-        explicit sse_feeder(
+        explicit
+        sse_feeder(
             sse_parser* _parser
         )
             : parser(_parser)
@@ -1424,7 +1464,10 @@ private:
 // quick_message
 //   function: one-shot convenience - send a single user prompt with a default
 // client and return the response. `_model` defaults to default_model.
-D_NODISCARD inline message_response quick_message(
+D_NODISCARD
+inline
+message_response
+quick_message(
     const std::string& _api_key,
     const std::string& _prompt,
     const std::string& _model = default_model,

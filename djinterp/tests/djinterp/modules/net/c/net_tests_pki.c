@@ -17,7 +17,7 @@
 * path:      /tests/djinterp/modules/net/c/net_tests_pki.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.11.27
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "./net_tests_pki.h"  // corresponding header
 // std
@@ -105,7 +105,8 @@ d_tests_net_pki_key
   A fresh P-256 key, or NULL.
 */
 static
-EVP_PKEY* d_tests_net_pki_key(void)
+EVP_PKEY*
+d_tests_net_pki_key(void)
 {
     EVP_PKEY*     key     = NULL;
     EVP_PKEY_CTX* context = EVP_PKEY_CTX_new_id(EVP_PKEY_EC,
@@ -134,7 +135,8 @@ d_tests_net_pki_extend
 itself.
 */
 static
-bool d_tests_net_pki_extend(
+bool
+d_tests_net_pki_extend(
     X509*                                    _certificate,
     X509*                                    _issuer,
     const struct dj_tests_net_pki_extension* _extensions
@@ -197,7 +199,8 @@ d_tests_net_pki_certificate
 or by `_key` itself when the signer is empty. NULL on any failure.
 */
 static
-X509* d_tests_net_pki_certificate(
+X509*
+d_tests_net_pki_certificate(
     EVP_PKEY*                              _key,
     const struct dj_tests_net_pki_profile* _profile,
     struct dj_tests_net_pki_signer         _signer
@@ -263,7 +266,8 @@ d_tests_net_pki_path
 `_out`; false if it does not fit.
 */
 static
-bool d_tests_net_pki_path(
+bool
+d_tests_net_pki_path(
     char*       _out,
     size_t      _capacity,
     const char* _directory,
@@ -284,7 +288,8 @@ handed to OpenSSL's library is one runtime's stream read by another on
 Windows, where the two need not be the same.
 */
 static
-bool d_tests_net_pki_write(
+bool
+d_tests_net_pki_write(
     const char* _path,
     X509*       _certificate,
     EVP_PKEY*   _key
@@ -341,7 +346,8 @@ d_tests_net_pki_keys
   Makes every key; false if any one failed.
 */
 static
-bool d_tests_net_pki_keys(
+bool
+d_tests_net_pki_keys(
     struct dj_tests_net_pki_parts* _parts
 )
 {
@@ -365,7 +371,8 @@ d_tests_net_pki_authorities
   Makes the two CAs, each signing itself; false if either failed.
 */
 static
-bool d_tests_net_pki_authorities(
+bool
+d_tests_net_pki_authorities(
     struct dj_tests_net_pki_parts* _parts
 )
 {
@@ -407,7 +414,8 @@ expired one from the trusted CA, and the server's from the untrusted one;
 false if any failed.
 */
 static
-bool d_tests_net_pki_leaves(
+bool
+d_tests_net_pki_leaves(
     struct dj_tests_net_pki_parts* _parts
 )
 {
@@ -461,7 +469,8 @@ d_tests_net_pki_build
 in `_parts` either way, for d_tests_net_pki_free.
 */
 static
-bool d_tests_net_pki_build(
+bool
+d_tests_net_pki_build(
     struct dj_tests_net_pki_parts* _parts
 )
 {
@@ -475,7 +484,8 @@ d_tests_net_pki_free
   Frees whatever d_tests_net_pki_build made; each free accepts NULL.
 */
 static
-void d_tests_net_pki_free(
+void
+d_tests_net_pki_free(
     struct dj_tests_net_pki_parts* _parts
 )
 {
@@ -500,7 +510,8 @@ d_tests_net_pki_paths
   Names every file in `_pki->directory`.
 */
 static
-bool d_tests_net_pki_paths(
+bool
+d_tests_net_pki_paths(
     struct dj_tests_net_pki* _pki
 )
 {
@@ -554,7 +565,8 @@ directory's creation fails with EEXIST, since it never follows a link, and
 another name is claimed.
 */
 static
-bool d_tests_net_pki_directory(
+bool
+d_tests_net_pki_directory(
     char*  _out,
     size_t _capacity
 )
@@ -615,7 +627,8 @@ d_tests_net_pki_make
   The directory first, then the keys and certificates, then the files; a
 failure part-way removes whatever was written.
 */
-bool d_tests_net_pki_make(
+bool
+d_tests_net_pki_make(
     struct dj_tests_net_pki* _pki
 )
 {
@@ -683,7 +696,8 @@ d_tests_net_pki_make
   Without an OpenSSL-family library there is nothing to make certificates
 with, and nothing that would use them.
 */
-bool d_tests_net_pki_make(
+bool
+d_tests_net_pki_make(
     struct dj_tests_net_pki* _pki
 )
 {
@@ -701,7 +715,8 @@ d_tests_net_pki_remove
   Removes the directory and everything in it, following no link: the files
 that were written, and nothing else, since nothing else was made there.
 */
-void d_tests_net_pki_remove(
+void
+d_tests_net_pki_remove(
     const struct dj_tests_net_pki* _pki
 )
 {

@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/modules/net/c/smtp/smtp_tests_client.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.13
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "./smtp_tests.h"  // the suite
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
@@ -31,7 +31,8 @@ d_tests_smtp_pipelined_wire
 SIZE, both RCPTs and DATA, the message dot-stuffed and ended, and QUIT.
 */
 static
-void d_tests_smtp_pipelined_wire(
+void
+d_tests_smtp_pipelined_wire(
     struct dj_smtp_buffer* _text,
     size_t                 _size
 )
@@ -60,7 +61,8 @@ d_tests_smtp_pipelined_run
   Opens over an already-secure connection, authenticates, sends and quits;
 the first failure ends it.
 */
-static enum dj_smtp_error
+static
+enum dj_smtp_error
 d_tests_smtp_pipelined_run(
     struct dj_smtp_client*      _client,
     struct dj_tests_net_peer*   _peer,
@@ -113,7 +115,8 @@ d_tests_smtp_client_script
   - the message is dot-stuffed and terminated
   - a refused recipient is reported while the message is still delivered
 */
-bool d_tests_smtp_client_script(
+bool
+d_tests_smtp_client_script(
     struct dj_test_suite* _suite
 )
 {
@@ -192,7 +195,8 @@ d_tests_smtp_client_cram
     "tanstaaftanstaaf" give "tim b913a602c7eda7a495b4e6e7334d3890"
   - the mechanism is chosen when it is the only one the server offers
 */
-bool d_tests_smtp_client_cram(
+bool
+d_tests_smtp_client_cram(
     struct dj_test_suite* _suite
 )
 {
@@ -259,7 +263,8 @@ d_tests_smtp_client_serial
   - with every recipient refused, the transaction is reset and the refusal
     is what the caller sees
 */
-bool d_tests_smtp_client_serial(
+bool
+d_tests_smtp_client_serial(
     struct dj_test_suite* _suite
 )
 {
@@ -335,7 +340,8 @@ d_tests_smtp_client_attach_with
   It runs past 75 lines because one client runs through both scripted
 sessions.
 */
-bool d_tests_smtp_client_attach_with(
+bool
+d_tests_smtp_client_attach_with(
     struct dj_test_suite* _suite
 )
 {
@@ -445,7 +451,8 @@ d_tests_smtp_client_guards
   - AUTH is refused on a plaintext channel, before anything is sent
   - CR and LF in a recipient cannot inject a command
 */
-bool d_tests_smtp_client_guards(
+bool
+d_tests_smtp_client_guards(
     struct dj_test_suite* _suite
 )
 {
@@ -499,7 +506,8 @@ d_tests_smtp_attach_refusals
 leaving the client closed, then takes `_connection` once, and not twice.
 */
 static
-bool d_tests_smtp_attach_refusals(
+bool
+d_tests_smtp_attach_refusals(
     struct dj_smtp_client*    _client,
     struct dj_net_connection* _connection,
     struct dj_net_connection* _broken
@@ -533,7 +541,8 @@ have left it, attaches to `_connection` as secure with them forgotten, and
 its last reply too.
 */
 static
-bool d_tests_smtp_attached_afresh(
+bool
+d_tests_smtp_attached_afresh(
     struct dj_smtp_client*    _client,
     struct dj_net_connection* _connection
 )
@@ -561,7 +570,8 @@ d_tests_smtp_client_attach
     NULL, does nothing
   - a closed client attaches again, the old reply and causes forgotten
 */
-bool d_tests_smtp_client_attach(
+bool
+d_tests_smtp_client_attach(
     struct dj_test_suite* _suite
 )
 {
@@ -650,7 +660,8 @@ says EHLO, which must fail as it expects, keeping the cause and leaving the
 client where it was.
 */
 static
-bool d_tests_smtp_breaks(
+bool
+d_tests_smtp_breaks(
     const struct dj_tests_smtp_breakage* _case
 )
 {
@@ -701,7 +712,8 @@ d_tests_smtp_client_failures
   - a greeting other than 220 is REJECTED, and its reply kept; a peer that
     hangs up at once is CLOSED, with no cause beyond the end of its stream
 */
-bool d_tests_smtp_client_failures(
+bool
+d_tests_smtp_client_failures(
     struct dj_test_suite* _suite
 )
 {
@@ -777,7 +789,8 @@ d_tests_smtp_long_greeting
 client reads into, said in two turns; it hangs up after.
 */
 static
-struct dj_tests_net_peer* d_tests_smtp_long_greeting(void)
+struct dj_tests_net_peer*
+d_tests_smtp_long_greeting(void)
 {
     static unsigned char           first[D_TESTS_NET_PEER_TURN_BYTES] = { 0 };
     struct dj_tests_net_peer* const peer = d_tests_net_peer_new();
@@ -817,7 +830,8 @@ d_tests_smtp_truncated_greeting
 marked truncated.
 */
 static
-bool d_tests_smtp_truncated_greeting(void)
+bool
+d_tests_smtp_truncated_greeting(void)
 {
     struct dj_tests_net_peer* const peer   = d_tests_smtp_long_greeting();
     struct dj_smtp_client           client = { .utf8 = false };
@@ -852,7 +866,8 @@ d_tests_smtp_client_replies
     the transaction left open, and a 354 goes on
   - a refusal of the message itself ends the transaction all the same
 */
-bool d_tests_smtp_client_replies(
+bool
+d_tests_smtp_client_replies(
     struct dj_test_suite* _suite
 )
 {
@@ -920,7 +935,8 @@ d_tests_smtp_command
   Appends `_verb`, `_address`, and the ">\r\n" that ends MAIL or RCPT.
 */
 static
-void d_tests_smtp_command(
+void
+d_tests_smtp_command(
     struct dj_smtp_buffer* _out,
     const char*            _verb,
     const char*            _address
@@ -944,7 +960,8 @@ reply to every command - into `_replies`; and what the session must write
 into `_wire`, `_body` being the message as it must go, its end included.
 */
 static
-void d_tests_smtp_script_for(
+void
+d_tests_smtp_script_for(
     const struct dj_smtp_envelope* _envelope,
     const char*                    _body,
     struct dj_smtp_buffer*         _replies,
@@ -988,7 +1005,8 @@ with the client ready for another, and the session wrote exactly what it
 must.
 */
 static
-bool d_tests_smtp_sent_as(
+bool
+d_tests_smtp_sent_as(
     const struct dj_smtp_envelope* _envelope,
     const char*                    _message,
     size_t                         _length,
@@ -1046,7 +1064,8 @@ d_tests_smtp_client_messages
     a bare LF has it made CR LF: a message opens at a line's start
   - a message larger than one write goes whole, and in order
 */
-bool d_tests_smtp_client_messages(
+bool
+d_tests_smtp_client_messages(
     struct dj_test_suite* _suite
 )
 {
@@ -1111,7 +1130,8 @@ d_tests_smtp_client_batches
     next: MAIL and every RCPT take 64 bytes here, so the 127th RCPT fills
     the last 64 of the first
 */
-bool d_tests_smtp_client_batches(
+bool
+d_tests_smtp_client_batches(
     struct dj_test_suite* _suite
 )
 {

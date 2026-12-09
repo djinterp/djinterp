@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/c/ssh/ssh_tests_channel.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.10.14
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "./ssh_tests.h"  // corresponding header
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
@@ -25,7 +25,8 @@ stalled transport that failed the channel and the session, with nothing
 counted.
 */
 static
-bool d_tests_ssh_lied_to(
+bool
+d_tests_ssh_lied_to(
     size_t _claims
 )
 {
@@ -63,7 +64,8 @@ d_tests_ssh_read_promise
     counted
   - through the view such a read is a failure, never the stream's end
 */
-bool d_tests_ssh_read_promise(
+bool
+d_tests_ssh_read_promise(
     struct dj_test_suite* _suite
 )
 {
@@ -110,7 +112,8 @@ d_tests_ssh_failure_kept
     call it came from: a request's, an EOF's
   - a channel freed starts again with nothing kept
 */
-bool d_tests_ssh_failure_kept(
+bool
+d_tests_ssh_failure_kept(
     struct dj_test_suite* _suite
 )
 {
@@ -176,7 +179,8 @@ d_tests_ssh_failure_mild
   - a status that is not fatal leaves the channel open, its session
     authenticated, and `failure` as it was, from a read or a request alike
 */
-bool d_tests_ssh_failure_mild(
+bool
+d_tests_ssh_failure_mild(
     struct dj_test_suite* _suite
 )
 {
@@ -222,7 +226,8 @@ d_tests_ssh_refused_read
 gives: whether the read was refused with `_expected` and the count, where
 there was one, was zeroed.
 */
-static bool
+static
+bool
 d_tests_ssh_refused_read(
     struct dj_ssh_channel* _channel,
     void*                 _buffer,
@@ -250,7 +255,8 @@ d_tests_ssh_read_arguments
   - a read of a channel that has closed is refused as a state, its count
     zeroed too
 */
-bool d_tests_ssh_read_arguments(
+bool
+d_tests_ssh_read_arguments(
     struct dj_test_suite* _suite
 )
 {

@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/modules/net/cpp/lmtp/lmtp_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "./lmtp_tests.hpp"  // corresponding header
 
@@ -169,7 +169,8 @@ NS_INTERNAL
     // run_main
     //   function: the accept loop's thread.
     static
-    dj_thread_result_t run_main(
+    dj_thread_result_t
+    run_main(
         void* _running
     )
     {
@@ -186,7 +187,8 @@ NS_INTERNAL
     // or, given a path, on a unix-domain socket, and running; then
     // stopped, and its loop joined.
     static
-    bool start(
+    bool
+    start(
         running&           _server,
         const std::string& _path
     )
@@ -225,7 +227,8 @@ NS_INTERNAL
     }
 
     static
-    void finish(
+    void
+    finish(
         running& _server
     )
     {
@@ -246,7 +249,8 @@ NS_INTERNAL
     // smtp_main
     //   function: an SMTP server's accept loop, on a thread.
     static
-    dj_thread_result_t smtp_main(
+    dj_thread_result_t
+    smtp_main(
         void* _server
     )
     {
@@ -259,7 +263,8 @@ NS_INTERNAL
     //   function: a plain-text client to the running server, over TCP or,
     // given a path, its socket.
     static
-    lmtp::client_options options_for(
+    lmtp::client_options
+    options_for(
         const running&     _server,
         const std::string& _path
     )
@@ -280,7 +285,8 @@ NS_INTERNAL
     // letter
     //   function: an envelope from alice to bob, reject, full and carol.
     static
-    lmtp::envelope letter()
+    lmtp::envelope
+    letter()
     {
         lmtp::envelope envelope;
 
@@ -302,7 +308,8 @@ NS_INTERNAL
     // and given no final reply, full refused after the data, and each
     // delivery asked with its place among the accepted recipients.
     static
-    bool delivered(
+    bool
+    delivered(
         const lmtp::send_report& _report,
         seen&                    _seen
     )
@@ -340,7 +347,8 @@ NS_INTERNAL
     //   function: one client session against a running server: open, send
     // the letter, quit; whether every step and the report held.
     static
-    bool round(
+    bool
+    round(
         running&           _server,
         const std::string& _path,
         const char*        _message
@@ -371,7 +379,8 @@ NS_INTERNAL
     // exists
     //   function: whether a path names anything, a socket included.
     static
-    bool exists(
+    bool
+    exists(
         const std::string& _path
     )
     {
@@ -383,7 +392,8 @@ NS_INTERNAL
     // gives for temporary files, made unlikely to be another run's; empty
     // when it does not fit a socket's address.
     static
-    std::string socket_path()
+    std::string
+    socket_path()
     {
         char base[160] = { 0 };
         char name[48]  = { 0 };
@@ -488,7 +498,8 @@ tests_lmtp_vocabulary
   - attach and server options are LMTP's too
   - the names LMTP shares are SMTP's own types (checked from C++11)
 */
-bool tests_lmtp_vocabulary()
+bool
+tests_lmtp_vocabulary()
 {
     const lmtp::client_options client;
     const lmtp::attach_options attach;
@@ -535,7 +546,8 @@ tests_lmtp_loopback
     among them, and sees the message unstuffed
   - lmtp::send() delivers in one call, as smtp::send() does
 */
-bool tests_lmtp_loopback()
+bool
+tests_lmtp_loopback()
 {
     internal::running server;
     bool              result = D_TESTS_NET_CHECK(internal::start(server,
@@ -586,7 +598,8 @@ tests_lmtp_local
   - a server already listening is refused another listener, and an
     empty path is refused; the path is gone once the server is
 */
-bool tests_lmtp_local()
+bool
+tests_lmtp_local()
 {
 #if (D_ENV_TCP_HAS_UNIX == 1)
     const std::string path = internal::socket_path();
@@ -651,7 +664,8 @@ tests_lmtp_held
   - an LMTP client against an SMTP server: LHLO refused with 500, and the
     open fails, rejected
 */
-bool tests_lmtp_held()
+bool
+tests_lmtp_held()
 {
     internal::running server;
     bool              result = D_TESTS_NET_CHECK(internal::start(server,
@@ -751,7 +765,8 @@ tests_lmtp_hang_up
     the other, a temporary failure (RFC 2033 section 5)
   - the report outlives close(), as last_reply() does
 */
-bool tests_lmtp_hang_up()
+bool
+tests_lmtp_hang_up()
 {
     const std::string script =
         "220 lmtp.example LMTP\r\n"
@@ -824,7 +839,8 @@ tests_lmtp_moves
   - connect() returns an open LMTP client, which moves with its session
   - a moved-from client is closed; the moved-to one delivers
 */
-bool tests_lmtp_moves()
+bool
+tests_lmtp_moves()
 {
     internal::running server;
     bool              result = D_TESTS_NET_CHECK(internal::start(server,
@@ -877,7 +893,8 @@ tests_lmtp_spec
   The suite as DTest runs it: one block, a row for each test, in the order
 they ran in.
 */
-const struct dj_test_module_spec* tests_lmtp_spec()
+const struct dj_test_module_spec*
+tests_lmtp_spec()
 {
     static const struct dj_test_case_spec ROWS[] =
     {

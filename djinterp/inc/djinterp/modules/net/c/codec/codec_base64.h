@@ -17,7 +17,7 @@
 * path:      /inc/djinterp/modules/net/c/codec/codec_base64.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -89,7 +89,9 @@ enum dj_net_base64_flag
  *         two either four, padded, or one more than their count, unpadded;
  *         or 0 if the length and a NUL after it would overflow a `size_t`.
  */
-D_NODISCARD size_t d_net_base64_encoded_length(
+D_NODISCARD
+size_t
+d_net_base64_encoded_length(
     size_t       _size,
     unsigned int _flags
 );
@@ -113,7 +115,9 @@ D_NODISCARD size_t d_net_base64_encoded_length(
  *         D_NET_CODEC_ERROR_INVALID_ARGUMENT for a missing argument, an unknown
  *         flag, or an encoding too long for a `size_t`.
  */
-D_NODISCARD enum dj_net_codec_error d_net_base64_encode(
+D_NODISCARD
+enum dj_net_codec_error
+d_net_base64_encode(
     struct dj_pack_bytes _data,
     unsigned int         _flags,
     char*                _text,
@@ -141,7 +145,9 @@ D_NODISCARD enum dj_net_codec_error d_net_base64_encode(
  *         D_NET_CODEC_ERROR_INVALID_ARGUMENT for a missing argument or an
  *         unknown flag. Nothing is written unless the call succeeds.
  */
-D_NODISCARD enum dj_net_codec_error d_net_base64_decode(
+D_NODISCARD
+enum dj_net_codec_error
+d_net_base64_decode(
     struct dj_pack_text _text,
     unsigned int        _flags,
     void*               _data,
@@ -157,11 +163,15 @@ D_NODISCARD enum dj_net_codec_error d_net_base64_decode(
 //   d_net_base64_digit gives the character for a six-bit value, or '\0' for a
 // value past 63; d_net_base64_value gives a character's six-bit value, or -1
 // for a character outside the alphabet, '=' included.
-D_NODISCARD char d_net_base64_digit(
+D_NODISCARD
+char
+d_net_base64_digit(
     unsigned int _sextet,
     unsigned int _flags
 );
-D_NODISCARD int d_net_base64_value(
+D_NODISCARD
+int
+d_net_base64_value(
     char         _c,
     unsigned int _flags
 );

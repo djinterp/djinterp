@@ -11,7 +11,7 @@
 * path:      /src/djinterp/modules/net/c/ssh/ssh_key.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_key.h"  // corresponding header
 // std
@@ -166,7 +166,8 @@ d_ssh_internal_random_fill
   File-local: getrandom, retried across signals and short reads. Flag 0 draws
 from the kernel's CSPRNG and blocks only until it is first seeded.
 */
-D_STATIC enum dj_ssh_error
+D_STATIC
+enum dj_ssh_error
 d_ssh_internal_random_fill(
     unsigned char* _buffer,
     size_t         _size
@@ -204,7 +205,8 @@ d_ssh_internal_random_fill
   File-local: arc4random_buf, which cannot fail on the platforms that select
 it.
 */
-D_STATIC enum dj_ssh_error
+D_STATIC
+enum dj_ssh_error
 d_ssh_internal_random_fill(
     unsigned char* _buffer,
     size_t         _size
@@ -223,7 +225,8 @@ d_ssh_internal_random_fill
   File-local: CNG's system-preferred RNG, in pieces no longer than a ULONG
 can count.
 */
-D_STATIC enum dj_ssh_error
+D_STATIC
+enum dj_ssh_error
 d_ssh_internal_random_fill(
     unsigned char* _buffer,
     size_t         _size
@@ -262,7 +265,8 @@ d_ssh_internal_random_fill
   File-local: reads /dev/urandom, the last resort on POSIX-like systems with
 no dedicated call.
 */
-D_STATIC enum dj_ssh_error
+D_STATIC
+enum dj_ssh_error
 d_ssh_internal_random_fill(
     unsigned char* _buffer,
     size_t         _size
@@ -292,7 +296,8 @@ d_ssh_internal_random_fill(
 d_ssh_internal_random_fill
   File-local: no secure source is known here, and nothing weaker will do.
 */
-D_STATIC enum dj_ssh_error
+D_STATIC
+enum dj_ssh_error
 d_ssh_internal_random_fill(
     unsigned char* _buffer,
     size_t         _size

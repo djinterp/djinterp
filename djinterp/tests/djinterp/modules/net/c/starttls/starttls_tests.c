@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/net/c/starttls/starttls_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.11.20
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 // enable POSIX.1-2008 (alarm) under a strict C compiler; a feature-test
 // macro must precede every include, so it sits ahead of the suite's header
@@ -96,7 +96,8 @@ d_tests_starttls_run_cases
 True if every one passed.
 */
 static
-bool d_tests_starttls_run_cases(
+bool
+d_tests_starttls_run_cases(
     const struct dj_tests_starttls_case* _cases,
     size_t                               _count,
     struct dj_test_suite*                _suite
@@ -123,7 +124,8 @@ d_tests_starttls
 per case; the OpenSSL-family engine's tests run only once their setup
 succeeds, and are a skipped test otherwise.
 */
-bool d_tests_starttls(
+bool
+d_tests_starttls(
     struct dj_test_suite* _suite
 )
 {

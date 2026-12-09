@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/modules/net/c/net_tests_ssh_toy.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.11.30
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "./net_tests_ssh_toy.h"  // corresponding header
 // std
@@ -68,7 +68,8 @@ static struct dj_tests_ssh_toy* d_tests_ssh_toy_starting = NULL;
 d_tests_ssh_toy_once
   The failure set up in `*_fails`, cleared so that it happens once.
 */
-static enum dj_ssh_error
+static
+enum dj_ssh_error
 d_tests_ssh_toy_once(
     enum dj_ssh_error* _fails
 )
@@ -85,7 +86,8 @@ d_tests_ssh_toy_create
   The session is the toy being started; outside d_tests_ssh_toy_connect
 there is none to make.
 */
-static enum dj_ssh_error
+static
+enum dj_ssh_error
 d_tests_ssh_toy_create(
     const struct dj_ssh_algorithms* _algorithms,
     unsigned int                   _timeout_ms,
@@ -104,7 +106,8 @@ d_tests_ssh_toy_create(
 d_tests_ssh_toy_handshake
   Nothing crosses the socket.
 */
-static enum dj_ssh_error
+static
+enum dj_ssh_error
 d_tests_ssh_toy_handshake(
     void*        _handle,
     dj_ssh_socket _socket
@@ -120,7 +123,8 @@ d_tests_ssh_toy_handshake(
 d_tests_ssh_toy_host_key
   The same key for every session.
 */
-static enum dj_ssh_error
+static
+enum dj_ssh_error
 d_tests_ssh_toy_host_key(
     void*                 _handle,
     const unsigned char** _key,
@@ -138,7 +142,8 @@ d_tests_ssh_toy_host_key(
 d_tests_ssh_toy_auth_methods
   No methods: "none" has already let the user in.
 */
-static enum dj_ssh_error
+static
+enum dj_ssh_error
 d_tests_ssh_toy_auth_methods(
     void*        _handle,
     const char*  _user,
@@ -156,7 +161,8 @@ d_tests_ssh_toy_auth_methods(
 d_tests_ssh_toy_auth_password
   Never asked, a user being in at once; refused should it be.
 */
-static enum dj_ssh_error
+static
+enum dj_ssh_error
 d_tests_ssh_toy_auth_password(
     void*       _handle,
     const char* _user,
@@ -174,7 +180,8 @@ d_tests_ssh_toy_auth_password(
 d_tests_ssh_toy_auth_key_file
   Never asked; refused should it be.
 */
-static enum dj_ssh_error
+static
+enum dj_ssh_error
 d_tests_ssh_toy_auth_key_file(
     void*       _handle,
     const char* _user,
@@ -196,7 +203,8 @@ d_tests_ssh_toy_auth_key_file(
 d_tests_ssh_toy_auth_agent
   Never asked; refused should it be.
 */
-static enum dj_ssh_error
+static
+enum dj_ssh_error
 d_tests_ssh_toy_auth_agent(
     void*       _handle,
     const char* _user
@@ -212,7 +220,8 @@ d_tests_ssh_toy_auth_agent(
 d_tests_ssh_toy_auth_interactive
   Never asked; refused should it be.
 */
-static enum dj_ssh_error
+static
+enum dj_ssh_error
 d_tests_ssh_toy_auth_interactive(
     void*         _handle,
     const char*   _user,
@@ -232,7 +241,8 @@ d_tests_ssh_toy_auth_interactive(
 d_tests_ssh_toy_disconnect
   Counted.
 */
-static enum dj_ssh_error
+static
+enum dj_ssh_error
 d_tests_ssh_toy_disconnect(
     void*       _handle,
     const char* _reason
@@ -251,7 +261,8 @@ d_tests_ssh_toy_detail
   The toy has one thing to say of any failure.
 */
 static
-const char* d_tests_ssh_toy_detail(
+const char*
+d_tests_ssh_toy_detail(
     void* _handle
 )
 {
@@ -265,7 +276,8 @@ d_tests_ssh_toy_destroy
   Counted; the toy is the test's, and stays.
 */
 static
-void d_tests_ssh_toy_destroy(
+void
+d_tests_ssh_toy_destroy(
     void* _handle
 )
 {
@@ -282,7 +294,8 @@ d_tests_ssh_toy_channel_open
   The next of the toy's channels, unless a refusal was set up for this open
 or none is left.
 */
-static enum dj_ssh_error
+static
+enum dj_ssh_error
 d_tests_ssh_toy_channel_open(
     void*        _handle,
     const char*  _host,
@@ -319,7 +332,8 @@ d_tests_ssh_toy_channel_open(
 d_tests_ssh_toy_channel_request
   Records the request, then grants it unless a refusal was set up for it.
 */
-static enum dj_ssh_error
+static
+enum dj_ssh_error
 d_tests_ssh_toy_channel_request(
     void*       _channel,
     const char* _type,
@@ -349,7 +363,8 @@ d_tests_ssh_toy_relay_read
   What the descriptor reads, waiting for it: its end is the stream's, and
 any failure the transport's.
 */
-static enum dj_ssh_error
+static
+enum dj_ssh_error
 d_tests_ssh_toy_relay_read(
     int     _relay,
     void*   _buffer,
@@ -386,7 +401,8 @@ d_tests_ssh_toy_relay_read(
 d_tests_ssh_toy_relay_read
   A relay is a POSIX descriptor, which this platform has not.
 */
-static enum dj_ssh_error
+static
+enum dj_ssh_error
 d_tests_ssh_toy_relay_read(
     int     _relay,
     void*   _buffer,
@@ -409,7 +425,8 @@ d_tests_ssh_toy_script_read
   The next of the scripted bytes, at most `read_chunk` of them; their end is
 the stream's.
 */
-static enum dj_ssh_error
+static
+enum dj_ssh_error
 d_tests_ssh_toy_script_read(
     struct dj_tests_ssh_toy_channel* _channel,
     void*                           _buffer,
@@ -447,7 +464,8 @@ d_tests_ssh_toy_channel_read
   A failure set up for this read comes first, then a lie set up for it;
 standard error has ended; standard output is relayed or scripted.
 */
-static enum dj_ssh_error
+static
+enum dj_ssh_error
 d_tests_ssh_toy_channel_read(
     void*             _channel,
     enum dj_ssh_stream _stream,
@@ -502,7 +520,8 @@ d_tests_ssh_toy_channel_read(
 d_tests_ssh_toy_relay_write
   As much as the descriptor takes at once; taking nothing is a failure.
 */
-static enum dj_ssh_error
+static
+enum dj_ssh_error
 d_tests_ssh_toy_relay_write(
     int         _relay,
     const void* _data,
@@ -539,7 +558,8 @@ d_tests_ssh_toy_relay_write(
 d_tests_ssh_toy_relay_write
   A relay is a POSIX descriptor, which this platform has not.
 */
-static enum dj_ssh_error
+static
+enum dj_ssh_error
 d_tests_ssh_toy_relay_write(
     int         _relay,
     const void* _data,
@@ -562,7 +582,8 @@ d_tests_ssh_toy_script_write
   Keeps what fits, at most `write_chunk` bytes, and with `echo` makes it
 readable too; a channel with no room left has stalled.
 */
-static enum dj_ssh_error
+static
+enum dj_ssh_error
 d_tests_ssh_toy_script_write(
     struct dj_tests_ssh_toy_channel* _channel,
     const void*                     _data,
@@ -615,7 +636,8 @@ d_tests_ssh_toy_channel_write
   A failure set up for this write comes first; then the data is relayed or
 kept.
 */
-static enum dj_ssh_error
+static
+enum dj_ssh_error
 d_tests_ssh_toy_channel_write(
     void*       _channel,
     const void* _data,
@@ -652,7 +674,8 @@ d_tests_ssh_toy_channel_write(
 d_tests_ssh_toy_channel_send_eof
   Counted, and granted unless a failure was set up for it.
 */
-static enum dj_ssh_error
+static
+enum dj_ssh_error
 d_tests_ssh_toy_channel_send_eof(
     void* _channel
 )
@@ -669,7 +692,8 @@ d_tests_ssh_toy_channel_send_eof(
 d_tests_ssh_toy_channel_close
   Counted, with the exit status the test chose.
 */
-static enum dj_ssh_error
+static
+enum dj_ssh_error
 d_tests_ssh_toy_channel_close(
     void* _channel,
     int*  _exit_status
@@ -689,7 +713,8 @@ d_tests_ssh_toy_channel_free
   Recorded; the channel's storage is the toy's.
 */
 static
-void d_tests_ssh_toy_channel_free(
+void
+d_tests_ssh_toy_channel_free(
     void* _channel
 )
 {
@@ -706,7 +731,8 @@ void d_tests_ssh_toy_channel_free(
 d_tests_ssh_toy_init
   Zeroed - D_SSH_OK is 0 - with every channel scripted.
 */
-void d_tests_ssh_toy_init(
+void
+d_tests_ssh_toy_init(
     struct dj_tests_ssh_toy* _toy
 )
 {
@@ -727,7 +753,8 @@ void d_tests_ssh_toy_init(
 d_tests_ssh_toy_engine
   Every operation but channel_pty, which is optional.
 */
-const struct dj_ssh_engine_vtable* d_tests_ssh_toy_engine(void)
+const struct dj_ssh_engine_vtable*
+d_tests_ssh_toy_engine(void)
 {
     static const struct dj_ssh_engine_vtable ENGINE =
     {
@@ -762,10 +789,9 @@ const struct dj_ssh_engine_vtable* d_tests_ssh_toy_engine(void)
 d_tests_ssh_toy_socket_open
   A socket for a session to own: a unix-domain one, never connected.
 */
-static dj_ssh_socket
-d_tests_ssh_toy_socket_open(
-    void
-)
+static
+dj_ssh_socket
+d_tests_ssh_toy_socket_open(void)
 {
     const int made = socket(AF_UNIX,
                             SOCK_STREAM,
@@ -779,7 +805,8 @@ d_tests_ssh_toy_socket_open(
 d_tests_ssh_toy_socket_close
   Closes a socket no session took.
 */
-static void
+static
+void
 d_tests_ssh_toy_socket_close(
     dj_ssh_socket _socket
 )
@@ -799,10 +826,9 @@ d_tests_ssh_toy_socket_open
   A socket for a session to own: a TCP one, never connected, once Winsock is
 started.
 */
-static dj_ssh_socket
-d_tests_ssh_toy_socket_open(
-    void
-)
+static
+dj_ssh_socket
+d_tests_ssh_toy_socket_open(void)
 {
     WSADATA data;
     SOCKET  made;
@@ -831,7 +857,8 @@ d_tests_ssh_toy_socket_open(
 d_tests_ssh_toy_socket_close
   Closes a socket no session took.
 */
-static void
+static
+void
 d_tests_ssh_toy_socket_close(
     dj_ssh_socket _socket
 )
@@ -847,10 +874,9 @@ d_tests_ssh_toy_socket_close(
 d_tests_ssh_toy_socket_open
   No socket API, so no socket: every connect fails.
 */
-static dj_ssh_socket
-d_tests_ssh_toy_socket_open(
-    void
-)
+static
+dj_ssh_socket
+d_tests_ssh_toy_socket_open(void)
 {
     return D_SSH_SOCKET_INVALID;
 }
@@ -859,7 +885,8 @@ d_tests_ssh_toy_socket_open(
 d_tests_ssh_toy_socket_close
   No socket API, so no socket was opened.
 */
-static void
+static
+void
 d_tests_ssh_toy_socket_close(
     dj_ssh_socket _socket
 )
@@ -876,7 +903,8 @@ d_tests_ssh_toy_connect
   Runs the session's own course - init, connect, authenticate - over the
 toy. A socket refused by d_ssh_init is still the caller's, and closed here.
 */
-bool d_tests_ssh_toy_connect(
+bool
+d_tests_ssh_toy_connect(
     struct dj_tests_ssh_toy* _toy,
     struct dj_ssh_session*   _session
 )
@@ -921,7 +949,8 @@ bool d_tests_ssh_toy_connect(
 d_tests_ssh_toy_say
   Appends to the script, if it fits.
 */
-bool d_tests_ssh_toy_say(
+bool
+d_tests_ssh_toy_say(
     struct dj_tests_ssh_toy_channel* _channel,
     const void*                      _data,
     size_t                           _size

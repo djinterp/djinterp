@@ -8,7 +8,7 @@
 * path:      /src/djinterp/modules/net/c/ssh/ssh_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_common.h"  // corresponding header
 // std
@@ -25,7 +25,8 @@
 d_ssh_internal_load32
   Internal: reads a big-endian uint32.
 */
-uint32_t d_ssh_internal_load32(
+uint32_t
+d_ssh_internal_load32(
     const unsigned char* _bytes
 )
 {
@@ -39,7 +40,8 @@ uint32_t d_ssh_internal_load32(
 d_ssh_internal_store32
   Internal: writes a big-endian uint32.
 */
-void d_ssh_internal_store32(
+void
+d_ssh_internal_store32(
     unsigned char* _bytes,
     uint32_t       _value
 )
@@ -56,7 +58,8 @@ void d_ssh_internal_store32(
 d_ssh_internal_store64
   Internal: writes a big-endian uint64.
 */
-void d_ssh_internal_store64(
+void
+d_ssh_internal_store64(
     unsigned char* _bytes,
     uint64_t       _value
 )
@@ -74,7 +77,8 @@ d_ssh_internal_name_list_valid
   Internal: whether `_length` bytes form an RFC 4251 name-list: empty, or
 non-empty names of printable US-ASCII separated by single commas.
 */
-bool d_ssh_internal_name_list_valid(
+bool
+d_ssh_internal_name_list_valid(
     const char* _list,
     size_t      _length
 )

@@ -12,7 +12,7 @@
 * path:      /inc/djinterp/modules/net/c/ssh/ssh_session.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -183,7 +183,9 @@ struct dj_ssh_session
  *
  * @return the options; `host` is `NULL` and must be set.
  */
-D_NODISCARD struct dj_ssh_options d_ssh_options_default(void);
+D_NODISCARD
+struct dj_ssh_options
+d_ssh_options_default(void);
 
 // 2.2    Lifecycle
 //------------------------------------------------------------------------------
@@ -204,7 +206,9 @@ D_NODISCARD struct dj_ssh_options d_ssh_options_default(void);
  *         `decide`. On failure the session is left closed and the socket
  *         untouched.
  */
-D_NODISCARD enum dj_ssh_error d_ssh_init(
+D_NODISCARD
+enum dj_ssh_error
+d_ssh_init(
     struct dj_ssh_session*       _session,
     const struct dj_ssh_options* _options,
     dj_ssh_socket                _socket,
@@ -230,7 +234,9 @@ D_NODISCARD enum dj_ssh_error d_ssh_init(
  *         leaving it D_SSH_STATE_FAILED; or `D_SSH_ERROR_STATE` or
  *         `D_SSH_ERROR_INVALID_ARGUMENT`.
  */
-D_NODISCARD enum dj_ssh_error d_ssh_connect(
+D_NODISCARD
+enum dj_ssh_error
+d_ssh_connect(
     struct dj_ssh_session* _session
 );
 /**
@@ -246,7 +252,9 @@ D_NODISCARD enum dj_ssh_error d_ssh_connect(
  *         the message, after which the session is closed all the same; or
  *         `D_SSH_ERROR_INVALID_ARGUMENT`.
  */
-D_NODISCARD enum dj_ssh_error d_ssh_disconnect(
+D_NODISCARD
+enum dj_ssh_error
+d_ssh_disconnect(
     struct dj_ssh_session* _session,
     const char*            _reason
 );
@@ -259,7 +267,8 @@ D_NODISCARD enum dj_ssh_error d_ssh_disconnect(
  *
  * @param[in,out] _session  the session, or `NULL`.
  */
-void d_ssh_destroy(
+void
+d_ssh_destroy(
     struct dj_ssh_session* _session
 );
 
@@ -277,22 +286,34 @@ void d_ssh_destroy(
 // d_ssh_connect has received a key; D_SSH_HOST_KEY_INSECURE_ACCEPT_ANY
 // leaves the verdict D_SSH_HOST_UNKNOWN because it consults no file.
 // d_ssh_detail describes the last failure or refusal, or is NULL.
-D_NODISCARD enum dj_ssh_state d_ssh_get_state(
+D_NODISCARD
+enum dj_ssh_state
+d_ssh_get_state(
     const struct dj_ssh_session* _session
 );
-D_NODISCARD bool d_ssh_is_authenticated(
+D_NODISCARD
+bool
+d_ssh_is_authenticated(
     const struct dj_ssh_session* _session
 );
-D_NODISCARD const char* d_ssh_host_key_type(
+D_NODISCARD
+const char*
+d_ssh_host_key_type(
     const struct dj_ssh_session* _session
 );
-D_NODISCARD const char* d_ssh_host_key_fingerprint(
+D_NODISCARD
+const char*
+d_ssh_host_key_fingerprint(
     const struct dj_ssh_session* _session
 );
-D_NODISCARD enum dj_ssh_host_match d_ssh_host_key_match(
+D_NODISCARD
+enum dj_ssh_host_match
+d_ssh_host_key_match(
     const struct dj_ssh_session* _session
 );
-D_NODISCARD const char* d_ssh_detail(
+D_NODISCARD
+const char*
+d_ssh_detail(
     const struct dj_ssh_session* _session
 );
 
@@ -301,10 +322,14 @@ D_NODISCARD const char* d_ssh_detail(
 // names
 //   Each returns a static, human-readable name, or "unknown" for a value
 // outside its enum.
-D_NODISCARD const char* d_ssh_state_string(
+D_NODISCARD
+const char*
+d_ssh_state_string(
     enum dj_ssh_state _state
 );
-D_NODISCARD const char* d_ssh_host_key_policy_string(
+D_NODISCARD
+const char*
+d_ssh_host_key_policy_string(
     enum dj_ssh_host_key_policy _policy
 );
 

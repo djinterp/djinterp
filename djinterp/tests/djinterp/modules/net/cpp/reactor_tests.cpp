@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/net/cpp/reactor_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "./reactor_tests.hpp"  // corresponding header
 
@@ -177,7 +177,8 @@ NS_INTERNAL
     // run_main
     //   function: the server loop's thread.
     static
-    dj_thread_result_t run_main(
+    dj_thread_result_t
+    run_main(
         void* _running
     )
     {
@@ -198,7 +199,8 @@ NS_INTERNAL
     // pause_ms
     //   function: sleeps the calling thread.
     static
-    void pause_ms(
+    void
+    pause_ms(
         long _milliseconds
     )
     {
@@ -220,7 +222,8 @@ tests_reactor_mask
   Tests the following:
   - event masks combine, intersect, and are tested by flag
 */
-bool tests_reactor_mask()
+bool
+tests_reactor_mask()
 {
     net::event_mask::value mask   = net::event_mask::readable;
     bool                   result = true;
@@ -249,7 +252,8 @@ tests_reactor_dispatch
   - with nothing ready, run_once returns at its timeout
   - a descriptor that is not registered cannot be modified or removed
 */
-bool tests_reactor_dispatch()
+bool
+tests_reactor_dispatch()
 {
     net::reactor           loop;
     int                    ends[2] = { -1, -1 };
@@ -314,7 +318,8 @@ tests_reactor_echo
   It runs past 75 lines because one running reactor and its connections
 serve every check.
 */
-bool tests_reactor_echo()
+bool
+tests_reactor_echo()
 {
     internal::running  live;
     net::tcp_connector connector;
@@ -440,7 +445,8 @@ tests_reactor_spec
   The suite as DTest runs it: one block, a row for each test, in the order
 they ran in.
 */
-const struct dj_test_module_spec* tests_reactor_spec()
+const struct dj_test_module_spec*
+tests_reactor_spec()
 {
     static const struct dj_test_case_spec ROWS[] =
     {

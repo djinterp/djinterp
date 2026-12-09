@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/modules/net/cpp/curl/curl_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 #ifndef DJINTERP_NET_CURL_CURL_TESTS_HPP
@@ -24,14 +24,22 @@ NS_DJINTERP
 NS_TESTING
 
 // net/curl/curl.hpp tests - each returns true when every check held
-bool tests_curl_library();
-bool tests_curl_perform();
-bool tests_curl_stream();
-bool tests_curl_throwing_sink();
-bool tests_curl_errors();
-bool tests_curl_errors_to_net();
-bool tests_curl_versions();
-const struct dj_test_module_spec* tests_curl_spec();
+bool
+tests_curl_library();
+bool
+tests_curl_perform();
+bool
+tests_curl_stream();
+bool
+tests_curl_throwing_sink();
+bool
+tests_curl_errors();
+bool
+tests_curl_errors_to_net();
+bool
+tests_curl_versions();
+const struct dj_test_module_spec*
+tests_curl_spec();
 
 NS_END  // testing
 NS_END  // djinterp

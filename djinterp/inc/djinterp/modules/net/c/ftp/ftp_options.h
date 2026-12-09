@@ -10,7 +10,7 @@
 * path:      /inc/djinterp/modules/net/c/ftp/ftp_options.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.04
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -92,7 +92,8 @@ struct dj_ftp_options
  *
  * @param[out] _options the options to fill.
  */
-void d_ftp_options_init(
+void
+d_ftp_options_init(
     struct dj_ftp_options* _options
 );
 

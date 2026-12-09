@@ -11,7 +11,7 @@
 * path:      /src/djinterp/modules/net/c/http/http.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/http/http.h"  // corresponding header
 // std
@@ -127,7 +127,8 @@ d_http_is_tchar
   tchar (RFC 9110, 5.6.2): letters, digits, and fifteen punctuation marks.
 */
 static
-bool d_http_is_tchar(
+bool
+d_http_is_tchar(
     char _c
 )
 {
@@ -303,7 +304,8 @@ d_http_version_parse(
 d_http_status_is_valid
   Three digits whose first is 1 to 5 (RFC 9110, section 15).
 */
-bool d_http_status_is_valid(
+bool
+d_http_status_is_valid(
     unsigned int _status
 )
 {
@@ -371,7 +373,8 @@ d_http_status_class_of(
 d_http_status_reason
   A binary search of REASONS, which is sorted by code.
 */
-const char* d_http_status_reason(
+const char*
+d_http_status_reason(
     unsigned int _status
 )
 {
@@ -404,7 +407,8 @@ const char* d_http_status_reason(
 d_http_status_allows_content
   Only a valid code outside 1xx, 204, and 304 can have content.
 */
-bool d_http_status_allows_content(
+bool
+d_http_status_allows_content(
     unsigned int _status
 )
 {
@@ -418,7 +422,8 @@ bool d_http_status_allows_content(
 d_http_status_is_redirect
   The codes whose Location a client may follow on its own.
 */
-bool d_http_status_is_redirect(
+bool
+d_http_status_is_redirect(
     unsigned int _status
 )
 {
@@ -433,7 +438,8 @@ bool d_http_status_is_redirect(
 d_http_is_token
   One or more tchar; a NULL text with a length is no token.
 */
-bool d_http_is_token(
+bool
+d_http_is_token(
     struct dj_pack_text _text
 )
 {
@@ -463,7 +469,8 @@ d_http_is_field_value
 either end. That leaves out every control but HTAB, DEL, and so CR, LF, and
 NUL, which RFC 9110 calls invalid and dangerous.
 */
-bool d_http_is_field_value(
+bool
+d_http_is_field_value(
     struct dj_pack_text _text
 )
 {
@@ -500,7 +507,8 @@ d_http_trim_whitespace
   OWS is spaces and horizontal tabs (RFC 9110 section 5.6.3): the codec's
 blanks. The view narrows; the bytes are not touched.
 */
-struct dj_pack_text d_http_trim_whitespace(
+struct dj_pack_text
+d_http_trim_whitespace(
     struct dj_pack_text _text
 )
 {
@@ -511,7 +519,8 @@ struct dj_pack_text d_http_trim_whitespace(
 d_http_field_name_equal
   Field names compare without regard to ASCII case (RFC 9110 section 5.1).
 */
-bool d_http_field_name_equal(
+bool
+d_http_field_name_equal(
     struct dj_pack_text _name,
     struct dj_pack_text _other
 )

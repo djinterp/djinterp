@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/modules/net/cpp/curl/curl_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "./curl_tests.hpp"  // corresponding header
 // std
@@ -51,7 +51,8 @@ NS_INTERNAL
     // answer
     //   function: the response for a request's first line.
     static
-    std::string answer(
+    std::string
+    answer(
         const std::string& _request
     )
     {
@@ -113,7 +114,8 @@ NS_INTERNAL
     //   function: the server thread: per connection, reads the request's
     // head and writes the answer.
     static
-    dj_thread_result_t serve_main(
+    dj_thread_result_t
+    serve_main(
         void* _server
     )
     {
@@ -162,7 +164,8 @@ NS_INTERNAL
     //   function: binds loopback and serves `_count` connections; then
     // closes the acceptor and joins the thread.
     static
-    bool start(
+    bool
+    start(
         http_server& _server,
         std::size_t  _count
     )
@@ -180,7 +183,8 @@ NS_INTERNAL
     }
 
     static
-    void finish(
+    void
+    finish(
         http_server& _server
     )
     {
@@ -199,7 +203,8 @@ NS_INTERNAL
     // url
     //   function: a path on the server.
     static
-    std::string url(
+    std::string
+    url(
         const http_server& _server,
         const char*        _path
     )
@@ -220,7 +225,8 @@ NS_INTERNAL
     //   function: options that take no proxy, so the loopback is reached
     // directly whatever the environment says.
     static
-    curl::options quiet()
+    curl::options
+    quiet()
     {
         curl::options options;
 
@@ -235,7 +241,8 @@ NS_INTERNAL
     // that throws a std::runtime_error, one that throws an int.
     struct counter
     {
-        explicit counter(
+        explicit
+        counter(
             std::size_t* _total
         )
             : total(_total)
@@ -306,7 +313,8 @@ tests_curl_library
   - libcurl is available, reports a version, and speaks HTTP
   - the global state initializes, through ensure_global and scoped_global
 */
-bool tests_curl_library()
+bool
+tests_curl_library()
 {
     const curl::scoped_global global;
     bool                      result = true;
@@ -329,7 +337,8 @@ tests_curl_perform
   - perform returns a 200, its fields, and the whole body
   - a missing path is a 404, still with no transport error
 */
-bool tests_curl_perform()
+bool
+tests_curl_perform()
 {
     internal::http_server server;
     net::request          hello;
@@ -369,7 +378,8 @@ tests_curl_stream
   - perform_stream hands every byte of a 100000-byte body to the sink
   - a sink that returns false ends the transfer as a write error
 */
-bool tests_curl_stream()
+bool
+tests_curl_stream()
 {
     internal::http_server server;
     net::request          big;
@@ -418,7 +428,8 @@ tests_curl_throwing_sink
   - one that is no std::exception arrives as itself from C++11, and below
     as a std::runtime_error saying so
 */
-bool tests_curl_throwing_sink()
+bool
+tests_curl_throwing_sink()
 {
     internal::http_server server;
     net::request          hello;
@@ -486,7 +497,8 @@ tests_curl_errors
     doesn't parse is malformed_url; neither has a status
   - transport errors have names
 */
-bool tests_curl_errors()
+bool
+tests_curl_errors()
 {
     internal::http_server closed;
     net::request          nowhere;
@@ -550,7 +562,8 @@ tests_curl_errors_to_net
   - each of curl.h's errors maps onto the dj_net_error net.h's rules give it
   - a value outside the enum maps to D_NET_ERROR_UNKNOWN
 */
-bool tests_curl_errors_to_net()
+bool
+tests_curl_errors_to_net()
 {
     struct mapping
     {
@@ -611,7 +624,8 @@ tests_curl_versions
   - where libcurl has HTTP/3, http_3 in the clear is HTTP/1.1; where it
     hasn't, http_3_only is an unsupported protocol
 */
-bool tests_curl_versions()
+bool
+tests_curl_versions()
 {
     internal::http_server server;
     net::request          hello;
@@ -695,7 +709,8 @@ tests_curl_spec
   The suite as DTest runs it: one block, a row for each test, in the order
 they ran in.
 */
-const struct dj_test_module_spec* tests_curl_spec()
+const struct dj_test_module_spec*
+tests_curl_spec()
 {
     static const struct dj_test_case_spec ROWS[] =
     {

@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/net/c/smtp/smtp_tests_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.31
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "./smtp_tests.h"  // the suite
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
@@ -122,7 +122,8 @@ static const struct dj_tests_smtp_path_case PATH_CASES[] =
 d_tests_smtp_feed
   Feeds a CRLF-separated reply into a dj_smtp_reply one line at a time.
 */
-static enum dj_smtp_error
+static
+enum dj_smtp_error
 d_tests_smtp_feed(
     struct dj_smtp_reply* _reply,
     const char*          _text
@@ -154,7 +155,8 @@ d_tests_smtp_span_is
   Whether a counted span equals a C string (NULL matching NULL).
 */
 static
-bool d_tests_smtp_span_is(
+bool
+d_tests_smtp_span_is(
     const char* _span,
     size_t      _length,
     const char* _text
@@ -180,7 +182,8 @@ d_tests_smtp_buffer
   - an append that does not fit leaves the buffer unchanged
   - a NULL buffer is rejected
 */
-bool d_tests_smtp_buffer(
+bool
+d_tests_smtp_buffer(
     struct dj_test_suite* _suite
 )
 {
@@ -245,7 +248,8 @@ d_tests_smtp_reply
   It runs past 75 lines because one reply and its output buffer serve every
 check.
 */
-bool d_tests_smtp_reply(
+bool
+d_tests_smtp_reply(
     struct dj_test_suite* _suite
 )
 {
@@ -366,7 +370,8 @@ d_tests_smtp_capabilities
   - mechanism names round-trip
   - only a complete 250 reply parses
 */
-bool d_tests_smtp_capabilities(
+bool
+d_tests_smtp_capabilities(
     struct dj_test_suite* _suite
 )
 {
@@ -444,7 +449,8 @@ d_tests_smtp_validation
   - the 64-byte local-part limit
   - address literals as EHLO domains
 */
-bool d_tests_smtp_validation(
+bool
+d_tests_smtp_validation(
     struct dj_test_suite* _suite
 )
 {
@@ -524,7 +530,8 @@ d_tests_smtp_commands
   It runs past 75 lines because one command and its parameters serve every
 check.
 */
-bool d_tests_smtp_commands(
+bool
+d_tests_smtp_commands(
     struct dj_test_suite* _suite
 )
 {
@@ -618,7 +625,8 @@ d_tests_smtp_base64
     is unchanged
   It runs past 75 lines because its case tables share one output buffer.
 */
-bool d_tests_smtp_base64(
+bool
+d_tests_smtp_base64(
     struct dj_test_suite* _suite
 )
 {
@@ -721,7 +729,8 @@ d_tests_smtp_encode_all
 bytes, concatenating everything into `_out`, then finishes the message.
 */
 static
-void d_tests_smtp_encode_all(
+void
+d_tests_smtp_encode_all(
     const char*            _input,
     size_t                 _capacity,
     struct dj_smtp_buffer* _out
@@ -769,7 +778,8 @@ d_tests_smtp_data
   - an unterminated last line is ended before the marker
   - unstuffing finds the marker and strips one transparency dot
 */
-bool d_tests_smtp_data(
+bool
+d_tests_smtp_data(
     struct dj_test_suite* _suite
 )
 {
@@ -852,7 +862,8 @@ d_tests_smtp_errors_to_net
   - each error maps onto the dj_net_error net.h's rules give it
   - a value outside the enum maps to D_NET_ERROR_UNKNOWN
 */
-bool d_tests_smtp_errors_to_net(
+bool
+d_tests_smtp_errors_to_net(
     struct dj_test_suite* _suite
 )
 {
@@ -948,7 +959,8 @@ d_tests_smtp_errors_from_net
   - a value outside the enum is TRANSPORT
   - the namesakes come back from d_smtp_error_to_net unchanged
 */
-bool d_tests_smtp_errors_from_net(
+bool
+d_tests_smtp_errors_from_net(
     struct dj_test_suite* _suite
 )
 {
@@ -1064,7 +1076,8 @@ d_tests_smtp_errors_from_tls
     is TLS whatever its connection last said
   - a value outside the enum is TLS
 */
-bool d_tests_smtp_errors_from_tls(
+bool
+d_tests_smtp_errors_from_tls(
     struct dj_test_suite* _suite
 )
 {

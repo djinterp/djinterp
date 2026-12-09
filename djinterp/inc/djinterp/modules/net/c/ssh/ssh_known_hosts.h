@@ -12,7 +12,7 @@
 * path:      /inc/djinterp/modules/net/c/ssh/ssh_known_hosts.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -99,7 +99,9 @@ enum dj_ssh_host_match
  *         known_hosts reserves (`,*?![]|#`); `D_SSH_ERROR_OUT_OF_MEMORY`; or
  *         `D_SSH_ERROR_INVALID_ARGUMENT`.
  */
-D_NODISCARD enum dj_ssh_error d_ssh_known_hosts_check(
+D_NODISCARD
+enum dj_ssh_error
+d_ssh_known_hosts_check(
     const char*             _path,
     const char*             _host,
     unsigned int            _port,
@@ -127,7 +129,9 @@ D_NODISCARD enum dj_ssh_error d_ssh_known_hosts_check(
  *         `true` and the random source is missing or failed;
  *         `D_SSH_ERROR_OUT_OF_MEMORY`; or `D_SSH_ERROR_INVALID_ARGUMENT`.
  */
-D_NODISCARD enum dj_ssh_error d_ssh_known_hosts_add(
+D_NODISCARD
+enum dj_ssh_error
+d_ssh_known_hosts_add(
     const char*          _path,
     const char*          _host,
     unsigned int         _port,
@@ -145,7 +149,9 @@ D_NODISCARD enum dj_ssh_error d_ssh_known_hosts_add(
  * @return a static, human-readable name, or "unknown" for a value outside
  *         the enum.
  */
-D_NODISCARD const char* d_ssh_host_match_string(
+D_NODISCARD
+const char*
+d_ssh_host_match_string(
     enum dj_ssh_host_match _match
 );
 

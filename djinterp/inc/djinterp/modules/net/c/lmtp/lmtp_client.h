@@ -55,7 +55,7 @@
 * path:      /inc/djinterp/modules/net/c/lmtp/lmtp_client.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.11.27
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -134,10 +134,12 @@ struct dj_lmtp_client
 // kernel's but in three things: LMTP's dialect, no port, which a session
 // over TCP must be given, and STARTTLS when offered, with a context, rather
 // than STARTTLS required; a client is closed, in LMTP's dialect.
-void d_lmtp_client_options_init(
+void
+d_lmtp_client_options_init(
     struct dj_smtp_client_options* _options
 );
-void d_lmtp_client_init(
+void
+d_lmtp_client_init(
     struct dj_lmtp_client* _client
 );
 
@@ -158,7 +160,8 @@ void d_lmtp_client_init(
  *         `_client->smtp.reply`; or any other error of
  *         d_smtp_client_connect().
  */
-enum dj_smtp_error d_lmtp_client_connect(
+enum dj_smtp_error
+d_lmtp_client_connect(
     struct dj_lmtp_client*               _client,
     const struct dj_smtp_client_options* _options
 );
@@ -175,7 +178,8 @@ enum dj_smtp_error d_lmtp_client_connect(
  *                             NULL for d_smtp_client_attach_options_init()'s.
  * @return D_SMTP_OK, D_SMTP_ERROR_INVALID_ARGUMENT, or D_SMTP_ERROR_STATE.
  */
-enum dj_smtp_error d_lmtp_client_attach(
+enum dj_smtp_error
+d_lmtp_client_attach(
     struct dj_lmtp_client*                      _client,
     struct dj_net_connection*                   _connection,
     const struct dj_smtp_client_attach_options* _options
@@ -202,7 +206,8 @@ enum dj_smtp_error d_lmtp_client_attach(
  *         LMTP's dialect or not ready; or any error of
  *         d_smtp_client_send().
  */
-enum dj_smtp_error d_lmtp_client_send(
+enum dj_smtp_error
+d_lmtp_client_send(
     struct dj_lmtp_client*         _client,
     const struct dj_smtp_envelope* _envelope,
     const char*                    _message,
@@ -224,7 +229,8 @@ enum dj_smtp_error d_lmtp_client_send(
  * @return as d_smtp_client_data_replies(), and D_SMTP_ERROR_STATE for a
  *         client not in LMTP's dialect.
  */
-enum dj_smtp_error d_lmtp_client_data(
+enum dj_smtp_error
+d_lmtp_client_data(
     struct dj_lmtp_client*           _client,
     const char*                      _message,
     size_t                           _length,

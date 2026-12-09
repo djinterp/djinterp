@@ -12,7 +12,7 @@
 * path:      /inc/djinterp/modules/net/c/ssh/ssh_engine.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -268,13 +268,16 @@ struct dj_ssh_engine_vtable
  *         `D_SSH_ERROR_UNSUPPORTED` if a library failed to initialize its
  *         cryptography.
  */
-D_NODISCARD enum dj_ssh_error d_ssh_library_init(void);
+D_NODISCARD
+enum dj_ssh_error
+d_ssh_library_init(void);
 /**
  * @brief Releases what d_ssh_library_init acquired.
  *
  * @pre no session is in use on any thread.
  */
-void d_ssh_library_cleanup(void);
+void
+d_ssh_library_cleanup(void);
 
 // 3.2    Default engine
 //------------------------------------------------------------------------------
@@ -283,7 +286,9 @@ void d_ssh_library_cleanup(void);
  *
  * @return the libssh2 engine where compiled; otherwise `NULL`.
  */
-D_NODISCARD const struct dj_ssh_engine_vtable* d_ssh_engine_default(void);
+D_NODISCARD
+const struct dj_ssh_engine_vtable*
+d_ssh_engine_default(void);
 
 
 D_EXTERN_C_END

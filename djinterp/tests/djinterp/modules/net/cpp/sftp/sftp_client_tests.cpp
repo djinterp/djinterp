@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/modules/net/cpp/sftp/sftp_client_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 // std
 #include <cstddef>  // std::size_t
@@ -72,7 +72,8 @@ spawn
 of a socket pair; false where it is not installed.
 */
 static
-bool spawn(
+bool
+spawn(
     child& _child
 )
 {
@@ -111,7 +112,8 @@ reap
   The server exits at the end of its input, once our end is closed.
 */
 static
-void reap(
+void
+reap(
     child& _child
 )
 {
@@ -128,7 +130,10 @@ void reap(
 class failing : public net::connection
 {
   public:
-    explicit failing(net::io_error::value _error) : m_error(_error), m_closes(0)
+    explicit
+    failing(
+        net::io_error::value _error
+    ) : m_error(_error), m_closes(0)
     {
     }
 
@@ -176,7 +181,8 @@ tests_sftp_client_failing
 SSH status without a channel, and the connection left to its owner.
 */
 static
-bool tests_sftp_client_failing(void)
+bool
+tests_sftp_client_failing(void)
 {
     failing                   timed(net::io_error::timed_out);
     failing                   ended(net::io_error::none);
@@ -213,7 +219,10 @@ struct compare
     std::size_t        at;
     bool               same;
 
-    explicit compare(const std::string& _expected)
+    explicit
+    compare(
+        const std::string& _expected
+    )
         : expected(&_expected), at(0u), same(true)
     {
     }
@@ -240,7 +249,10 @@ struct finder
     bool        found;
     int         entries;
 
-    explicit finder(const char* _wanted)
+    explicit
+    finder(
+        const char* _wanted
+    )
         : wanted(_wanted), found(false), entries(0)
     {
     }
@@ -267,7 +279,8 @@ the removals. It runs past 75 lines because the one session runs through
 every check.
 */
 static
-void t_session(
+void
+t_session(
     sftp::client&      _c,
     const std::string& _dir
 )
@@ -484,7 +497,8 @@ over the adapter, runs the session in a fresh directory, and closes, leaving
 the connection to its owner. Skipped where sftp-server is not installed.
 */
 static
-bool tests_sftp_client_server(void)
+bool
+tests_sftp_client_server(void)
 {
     // with no server there is nothing to open
     if (::access(SERVER,
@@ -535,7 +549,8 @@ main
   Ignores SIGPIPE for the socket pair, then runs the tests through DTest,
 which reports each test and the tally; the title names the C++ standard.
 */
-int main(
+int
+main(
     int   _argc,
     char* _argv[]
 )
@@ -580,7 +595,8 @@ tests_sftp_client_without_int64
 tests: one test, skipped, saying why.
 */
 static
-bool tests_sftp_client_without_int64(void)
+bool
+tests_sftp_client_without_int64(void)
 {
     D_TEST_SKIP("no 64-bit integer type: nothing to test");
 }
@@ -589,7 +605,8 @@ bool tests_sftp_client_without_int64(void)
 main
   Runs that one test through DTest.
 */
-int main(
+int
+main(
     int   _argc,
     char* _argv[]
 )

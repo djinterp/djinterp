@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/net/c/ftps/ftps_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.20
-*                                                            revised: 2026.11.20
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -44,7 +44,8 @@ D_EXTERN_C_BEGIN
 // as block adapter, the TLS layer under the FTP client's helpers over a
 // scripted transport and the OpenSSL engine; then the two blocks below.
 // True if every check of the three passed.
-bool d_tests_ftps(
+bool
+d_tests_ftps(
     struct dj_test_suite* _suite
 );
 
@@ -54,7 +55,8 @@ bool d_tests_ftps(
 // loopback sockets, secured through the TLS kernel with the toy engine,
 // against ftps_tests_support.c's threaded server. True if every check
 // passed.
-bool d_tests_ftps_loopback(
+bool
+d_tests_ftps_loopback(
     struct dj_test_suite* _suite
 );
 
@@ -63,7 +65,8 @@ bool d_tests_ftps_loopback(
 //   function: block interop (ftps_tests_interop.c): the FTP client, plain,
 // and the FTPS client against a real server named by FTP_TEST_PORT and its
 // fellows; without one, a skipped test. True if every check passed.
-bool d_tests_ftps_interop(
+bool
+d_tests_ftps_interop(
     struct dj_test_suite* _suite
 );
 

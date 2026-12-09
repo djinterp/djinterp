@@ -9,7 +9,7 @@
 * path:      /src/djinterp/modules/net/c/ftp/ftp_path.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_path.h"  // corresponding header
 // std
@@ -168,7 +168,8 @@ other segment is appended after a '/'. `_root` is the offset just past the
 leading '/'.
 */
 D_STATIC
-bool d_ftp_internal_path_push(
+bool
+d_ftp_internal_path_push(
     struct dj_ftp_buffer* _out,
     size_t                _root,
     const char*           _segment,
@@ -236,7 +237,8 @@ d_ftp_internal_path_walk
   File-local: pushes every '/'-separated segment of a NUL-terminated path.
 */
 D_STATIC
-bool d_ftp_internal_path_walk(
+bool
+d_ftp_internal_path_walk(
     struct dj_ftp_buffer* _out,
     size_t                _root,
     const char*           _path

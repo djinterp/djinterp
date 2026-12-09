@@ -9,7 +9,7 @@
 * path:      /src/djinterp/modules/net/c/ssh/ssh_channel.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.13
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_channel.h"  // corresponding header
 // std
@@ -26,7 +26,8 @@
 
 // the table of a channel's connection view, which the last functions define
 D_STATIC
-const struct dj_net_connection_vtable* d_ssh_internal_view_table(void);
+const struct dj_net_connection_vtable*
+d_ssh_internal_view_table(void);
 
 /*
 d_ssh_internal_channel_open
@@ -34,7 +35,8 @@ d_ssh_internal_channel_open
 set, into the caller's storage, whose view is a closed connection until the
 channel opens.
 */
-D_STATIC enum dj_ssh_error
+D_STATIC
+enum dj_ssh_error
 d_ssh_internal_channel_open(
     struct dj_ssh_session* _session,
     const char*           _host,
@@ -86,7 +88,8 @@ d_ssh_internal_channel_open(
 d_ssh_internal_channel_ready
   File-local: whether a channel can carry a request or data now.
 */
-D_STATIC enum dj_ssh_error
+D_STATIC
+enum dj_ssh_error
 d_ssh_internal_channel_ready(
     const struct dj_ssh_channel* _channel
 )
@@ -108,7 +111,8 @@ d_ssh_internal_channel_settle
 failed with it, keeping the status that failed it: a channel cannot outlive
 its session's transport.
 */
-D_STATIC enum dj_ssh_error
+D_STATIC
+enum dj_ssh_error
 d_ssh_internal_channel_settle(
     struct dj_ssh_channel* _channel,
     enum dj_ssh_error      _status
@@ -132,7 +136,8 @@ d_ssh_internal_channel_request
   File-local: sends exec, subsystem, or shell. A session channel runs exactly
 one program, so a second request is refused before it is sent.
 */
-D_STATIC enum dj_ssh_error
+D_STATIC
+enum dj_ssh_error
 d_ssh_internal_channel_request(
     struct dj_ssh_channel* _channel,
     const char*           _type,
@@ -537,7 +542,8 @@ d_ssh_channel_close(
 d_ssh_channel_exit_status
   Meaningful only once the channel has closed.
 */
-int d_ssh_channel_exit_status(
+int
+d_ssh_channel_exit_status(
     const struct dj_ssh_channel* _channel
 )
 {
@@ -555,7 +561,8 @@ d_ssh_channel_free
   Skips the engine when its session has already been released, which freed
 the engine's channels along with it. The view stays a closed connection.
 */
-void d_ssh_channel_free(
+void
+d_ssh_channel_free(
     struct dj_ssh_channel* _channel
 )
 {
@@ -589,7 +596,8 @@ status that failed it, which d_ssh_internal_channel_settle kept; any other
 keeps `_status`, and one the channel can no longer carry - closed, past
 EOF, in a session gone - is a closed connection.
 */
-D_STATIC enum dj_net_error
+D_STATIC
+enum dj_net_error
 d_ssh_internal_view_error(
     struct dj_ssh_channel* _channel,
     enum dj_ssh_error      _status
@@ -612,7 +620,8 @@ d_ssh_internal_view_read
   File-local: the channel's standard output, whose end is a read of nothing.
 */
 D_STATIC
-struct dj_net_io_result d_ssh_internal_view_read(
+struct dj_net_io_result
+d_ssh_internal_view_read(
     struct dj_net_connection* _connection,
     void*                     _buffer,
     size_t                    _size
@@ -646,7 +655,8 @@ d_ssh_internal_view_write
 failure with nothing counted.
 */
 D_STATIC
-struct dj_net_io_result d_ssh_internal_view_write(
+struct dj_net_io_result
+d_ssh_internal_view_write(
     struct dj_net_connection* _connection,
     const void*               _data,
     size_t                    _size
@@ -670,7 +680,8 @@ d_ssh_internal_view_is_open
   File-local: open for as long as the channel can carry data.
 */
 D_STATIC
-bool d_ssh_internal_view_is_open(
+bool
+d_ssh_internal_view_is_open(
     const struct dj_net_connection* _connection
 )
 {
@@ -684,7 +695,8 @@ d_ssh_internal_view_close
 nothing to do, and the storage stays the caller's.
 */
 D_STATIC
-void d_ssh_internal_view_close(
+void
+d_ssh_internal_view_close(
     struct dj_net_connection* _connection
 )
 {
@@ -702,7 +714,8 @@ d_ssh_internal_view_shutdown
 channel that can carry nothing answers as its reads would. The mode arrives
 validated.
 */
-D_STATIC enum dj_net_error
+D_STATIC
+enum dj_net_error
 d_ssh_internal_view_shutdown(
     struct dj_net_connection* _connection,
     enum dj_net_shutdown      _mode
@@ -737,7 +750,8 @@ are the session's socket's; no destroy, the storage being the caller's;
 and no available, which no engine counts.
 */
 D_STATIC
-const struct dj_net_connection_vtable* d_ssh_internal_view_table(void)
+const struct dj_net_connection_vtable*
+d_ssh_internal_view_table(void)
 {
     static const struct dj_net_connection_vtable CHANNEL_OPERATIONS =
     {

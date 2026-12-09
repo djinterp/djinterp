@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/modules/net/c/imap/imap_tests_session.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.10.18
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "./imap_tests.h"  // the suite
 // std
@@ -131,7 +131,8 @@ d_tests_imap_put
   Writes a C string to a sink, whole or not at all.
 */
 static
-bool d_tests_imap_put(
+bool
+d_tests_imap_put(
     struct dj_pack_sink _sink,
     const char*         _text
 )
@@ -148,7 +149,8 @@ d_tests_imap_put_span
   Writes a span to a sink, whole or not at all.
 */
 static
-bool d_tests_imap_put_span(
+bool
+d_tests_imap_put_span(
     struct dj_pack_sink _sink,
     struct dj_pack_text _text
 )
@@ -163,7 +165,8 @@ bool d_tests_imap_put_span(
 d_tests_imap_begin
   Issues the next tag into `_tag` and writes it and the command's keyword.
 */
-static bool
+static
+bool
 d_tests_imap_begin(
     struct dj_pack_sink    _sink,
     struct dj_imap_tagger* _tagger,
@@ -186,7 +189,8 @@ d_tests_imap_client_open
   CAPABILITY, LOGIN, SELECT and STATUS, written to `_sink`.
 */
 static
-bool d_tests_imap_client_open(
+bool
+d_tests_imap_client_open(
     struct dj_pack_sink    _sink,
     struct dj_imap_tagger* _tagger
 )
@@ -256,7 +260,8 @@ d_tests_imap_client_work
   UID FETCH, STORE and SEARCH, written to `_sink`.
 */
 static
-bool d_tests_imap_client_work(
+bool
+d_tests_imap_client_work(
     struct dj_pack_sink    _sink,
     struct dj_imap_tagger* _tagger
 )
@@ -313,7 +318,8 @@ d_tests_imap_client_close
   APPEND's line, CREATE and LOGOUT, written to `_sink`.
 */
 static
-bool d_tests_imap_client_close(
+bool
+d_tests_imap_client_close(
     struct dj_pack_sink    _sink,
     struct dj_imap_tagger* _tagger
 )
@@ -375,7 +381,8 @@ d_tests_imap_session_client
     flags, dates and a literal's prefix, written in turn, make exactly the
     commands RFC 9051 has a client send
 */
-bool d_tests_imap_session_client(
+bool
+d_tests_imap_session_client(
     struct dj_test_suite* _suite
 )
 {
@@ -410,7 +417,8 @@ d_tests_imap_wire_write
 when it fails.
 */
 static
-size_t d_tests_imap_wire_write(
+size_t
+d_tests_imap_wire_write(
     void*       _context,
     const void* _data,
     size_t      _size
@@ -429,7 +437,8 @@ d_tests_imap_wire
   A sink writing to the session's stream.
 */
 static
-struct dj_pack_sink d_tests_imap_wire(
+struct dj_pack_sink
+d_tests_imap_wire(
     struct dj_tests_imap_session* _session
 )
 {
@@ -446,7 +455,8 @@ literal, "{n}" or "{n+}" just before its line break; `_count` then
 receives n.
 */
 static
-bool d_tests_imap_announced(
+bool
+d_tests_imap_announced(
     const char* _line,
     size_t      _length,
     size_t*     _count
@@ -515,7 +525,8 @@ all there: a response ends at a line break no literal announcement
 precedes, and an announced literal's octets follow its line break.
 */
 static
-size_t d_tests_imap_frame(
+size_t
+d_tests_imap_frame(
     const char* _data,
     size_t      _length
 )
@@ -559,7 +570,8 @@ needed; its length, for d_tests_imap_consume, or 0 when the stream ends
 first or the response does not parse.
 */
 static
-size_t d_tests_imap_receive(
+size_t
+d_tests_imap_receive(
     struct dj_tests_imap_session* _session,
     struct dj_imap_response*      _response
 )
@@ -610,7 +622,8 @@ d_tests_imap_consume
   Drops a handled response from the held octets.
 */
 static
-void d_tests_imap_consume(
+void
+d_tests_imap_consume(
     struct dj_tests_imap_session* _session,
     size_t                        _length
 )
@@ -628,7 +641,8 @@ d_tests_imap_number
   The number a code's argument starts with, through the lexer.
 */
 static
-bool d_tests_imap_number(
+bool
+d_tests_imap_number(
     struct dj_pack_text _text,
     uint64_t*           _value
 )
@@ -655,7 +669,8 @@ d_tests_imap_on_code
 validity and next UID, its permanent flags, its access, an appended UID.
 */
 static
-bool d_tests_imap_on_code(
+bool
+d_tests_imap_on_code(
     struct dj_tests_imap_session*  _session,
     const struct dj_imap_response* _response
 )
@@ -696,7 +711,8 @@ d_tests_imap_on_fetch
   FETCH data: the number after UID, and the literal's octets as the body.
 */
 static
-bool d_tests_imap_on_fetch(
+bool
+d_tests_imap_on_fetch(
     struct dj_tests_imap_session* _session,
     struct dj_pack_text           _data
 )
@@ -748,7 +764,8 @@ d_tests_imap_on_list
   A LIST entry: its name decoded, and its special use noted.
 */
 static
-bool d_tests_imap_on_list(
+bool
+d_tests_imap_on_list(
     struct dj_tests_imap_session* _session,
     struct dj_pack_text           _data
 )
@@ -779,7 +796,8 @@ d_tests_imap_on_status
 the name.
 */
 static
-bool d_tests_imap_on_status(
+bool
+d_tests_imap_on_status(
     struct dj_tests_imap_session* _session,
     struct dj_pack_text           _data
 )
@@ -811,7 +829,8 @@ d_tests_imap_on_data
 STATUS; anything else is unexpected here.
 */
 static
-bool d_tests_imap_on_data(
+bool
+d_tests_imap_on_data(
     struct dj_tests_imap_session*  _session,
     const struct dj_imap_response* _response
 )
@@ -868,7 +887,8 @@ d_tests_imap_handle
 response's code, or data.
 */
 static
-bool d_tests_imap_handle(
+bool
+d_tests_imap_handle(
     struct dj_tests_imap_session*  _session,
     const struct dj_imap_response* _response
 )
@@ -909,7 +929,8 @@ flight: each untagged one is handled, and the completion must echo the
 command's tag with OK, its code handled too.
 */
 static
-bool d_tests_imap_await(
+bool
+d_tests_imap_await(
     struct dj_tests_imap_session* _session
 )
 {
@@ -954,7 +975,8 @@ d_tests_imap_greet
   The greeting: an untagged OK whose code advertises the capabilities.
 */
 static
-bool d_tests_imap_greet(
+bool
+d_tests_imap_greet(
     struct dj_tests_imap_session* _session
 )
 {
@@ -992,7 +1014,8 @@ d_tests_imap_login
   LOGIN, then SELECT.
 */
 static
-bool d_tests_imap_login(
+bool
+d_tests_imap_login(
     struct dj_tests_imap_session* _session
 )
 {
@@ -1037,7 +1060,8 @@ d_tests_imap_read
   UID FETCH of one message's flags and text, then LIST.
 */
 static
-bool d_tests_imap_read(
+bool
+d_tests_imap_read(
     struct dj_tests_imap_session* _session
 )
 {
@@ -1082,7 +1106,8 @@ d_tests_imap_query
   STATUS of a mailbox named in modified UTF-7, then SEARCH.
 */
 static
-bool d_tests_imap_query(
+bool
+d_tests_imap_query(
     struct dj_tests_imap_session* _session
 )
 {
@@ -1128,7 +1153,8 @@ d_tests_imap_append
 the octets, the completion.
 */
 static
-bool d_tests_imap_append(
+bool
+d_tests_imap_append(
     struct dj_tests_imap_session* _session
 )
 {
@@ -1193,7 +1219,8 @@ d_tests_imap_session_learned
   What the session learned, asserted against what the server said.
 */
 static
-bool d_tests_imap_session_learned(
+bool
+d_tests_imap_session_learned(
     const struct dj_tests_imap_session* _session,
     struct dj_test_suite*               _suite
 )
@@ -1280,7 +1307,8 @@ d_tests_imap_session_stream
   - what the client learns is what the server said, and what it sent is
     what RFC 9051 has it send
 */
-bool d_tests_imap_session_stream(
+bool
+d_tests_imap_session_stream(
     struct dj_test_suite* _suite
 )
 {

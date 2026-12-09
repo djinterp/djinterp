@@ -33,7 +33,7 @@
 * path:      /inc/djinterp/modules/net/env/tls/env_tls.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.17
-*                                                            revised: 2026.10.16
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -947,7 +947,8 @@ TABLE OF CONTENTS
  * @return `1` if the library negotiates TLS 1.3 here; `0` if it does not, if
  *         the build lacks it, or if `_backend` names no library.
  */
-int d_env_tls_backend_has_tls1_3(
+int
+d_env_tls_backend_has_tls1_3(
     int _backend
 );
 

@@ -10,7 +10,7 @@
 * path:      /inc/djinterp/modules/net/c/ftp/ftp_path.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.09.26
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -53,7 +53,8 @@ D_EXTERN_C_BEGIN
  * @return D_FTP_OK, D_FTP_ERROR_INVALID_ARGUMENT, or
  *         D_FTP_ERROR_BUFFER_TOO_SMALL.
  */
-enum dj_ftp_error d_ftp_pathname_quote(
+enum dj_ftp_error
+d_ftp_pathname_quote(
     const char*           _path,
     struct dj_ftp_buffer* _out
 );
@@ -68,7 +69,8 @@ enum dj_ftp_error d_ftp_pathname_quote(
  *         no complete quoted name is present, or
  *         D_FTP_ERROR_BUFFER_TOO_SMALL.
  */
-enum dj_ftp_error d_ftp_pathname_unquote(
+enum dj_ftp_error
+d_ftp_pathname_unquote(
     const char*           _text,
     size_t                _length,
     struct dj_ftp_buffer* _out
@@ -92,7 +94,8 @@ enum dj_ftp_error d_ftp_pathname_unquote(
  * @return D_FTP_OK, D_FTP_ERROR_INVALID_ARGUMENT (including CR or LF in
  *         either path), or D_FTP_ERROR_BUFFER_TOO_SMALL.
  */
-enum dj_ftp_error d_ftp_path_resolve(
+enum dj_ftp_error
+d_ftp_path_resolve(
     const char*           _base,
     const char*           _path,
     struct dj_ftp_buffer* _out

@@ -25,7 +25,7 @@
 * path:      /inc/djinterp/modules/net/c/sftp/sftp_client.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.10.23
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -185,10 +185,12 @@ struct dj_sftp_client
 // opened and closes it, frees the client's memory, and leaves it closed and
 // reusable, its diagnostics kept; a caller's connection it leaves open, to
 // its owner. Closing twice, or a client never opened, is harmless.
-void d_sftp_client_init(
+void
+d_sftp_client_init(
     struct dj_sftp_client* _client
 );
-void d_sftp_client_close(
+void
+d_sftp_client_close(
     struct dj_sftp_client* _client
 );
 /**
@@ -208,7 +210,8 @@ void d_sftp_client_close(
  *         client already open; or D_SFTP_ERROR_INVALID_ARGUMENT for NULL
  *         arguments.
  */
-enum dj_sftp_error d_sftp_client_open(
+enum dj_sftp_error
+d_sftp_client_open(
     struct dj_sftp_client* _client,
     struct dj_ssh_session* _session
 );
@@ -231,7 +234,8 @@ enum dj_sftp_error d_sftp_client_open(
  *         or D_SFTP_ERROR_INVALID_ARGUMENT for a NULL client or an
  *         incomplete connection.
  */
-enum dj_sftp_error d_sftp_client_open_connection(
+enum dj_sftp_error
+d_sftp_client_open_connection(
     struct dj_sftp_client*    _client,
     struct dj_net_connection* _connection
 );
@@ -255,44 +259,52 @@ enum dj_sftp_error d_sftp_client_open_connection(
 // RENAME refuses to replace. d_sftp_client_symlink() sends its paths in the
 // order OpenSSH's server reads them - target, then link - which is the
 // reverse of draft 02's and what every deployed server expects.
-enum dj_sftp_error d_sftp_client_realpath(
+enum dj_sftp_error
+d_sftp_client_realpath(
     struct dj_sftp_client* _client,
     const char*            _path,
     char*                  _out,
     size_t                 _capacity
 );
-enum dj_sftp_error d_sftp_client_stat(
+enum dj_sftp_error
+d_sftp_client_stat(
     struct dj_sftp_client*     _client,
     const char*                _path,
     struct dj_sftp_attributes* _out
 );
-enum dj_sftp_error d_sftp_client_lstat(
+enum dj_sftp_error
+d_sftp_client_lstat(
     struct dj_sftp_client*     _client,
     const char*                _path,
     struct dj_sftp_attributes* _out
 );
-enum dj_sftp_error d_sftp_client_setstat(
+enum dj_sftp_error
+d_sftp_client_setstat(
     struct dj_sftp_client*           _client,
     const char*                      _path,
     const struct dj_sftp_attributes* _attributes
 );
-enum dj_sftp_error d_sftp_client_remove(
+enum dj_sftp_error
+d_sftp_client_remove(
     struct dj_sftp_client* _client,
     const char*            _path
 );
-enum dj_sftp_error d_sftp_client_rename(
+enum dj_sftp_error
+d_sftp_client_rename(
     struct dj_sftp_client* _client,
     const char*            _from,
     const char*            _to,
     bool                   _replace
 );
-enum dj_sftp_error d_sftp_client_readlink(
+enum dj_sftp_error
+d_sftp_client_readlink(
     struct dj_sftp_client* _client,
     const char*            _path,
     char*                  _out,
     size_t                 _capacity
 );
-enum dj_sftp_error d_sftp_client_symlink(
+enum dj_sftp_error
+d_sftp_client_symlink(
     struct dj_sftp_client* _client,
     const char*            _target,
     const char*            _link
@@ -307,16 +319,19 @@ enum dj_sftp_error d_sftp_client_symlink(
 // included where the server sends them, and returns D_SFTP_OK once the
 // server reports the directory's end; a callback's error stops it, and is
 // returned, after the directory is closed.
-enum dj_sftp_error d_sftp_client_mkdir(
+enum dj_sftp_error
+d_sftp_client_mkdir(
     struct dj_sftp_client*           _client,
     const char*                      _path,
     const struct dj_sftp_attributes* _attributes
 );
-enum dj_sftp_error d_sftp_client_rmdir(
+enum dj_sftp_error
+d_sftp_client_rmdir(
     struct dj_sftp_client* _client,
     const char*            _path
 );
-enum dj_sftp_error d_sftp_client_list(
+enum dj_sftp_error
+d_sftp_client_list(
     struct dj_sftp_client* _client,
     const char*            _path,
     dj_sftp_entry_fn       _callback,
@@ -335,18 +350,21 @@ enum dj_sftp_error d_sftp_client_list(
 // asked. d_sftp_client_write() writes all of `_data`, pipelined in chunks
 // of `write_size`. d_sftp_client_fsync() needs fsync@openssh.com and
 // returns D_SFTP_ERROR_UNSUPPORTED without it.
-enum dj_sftp_error d_sftp_client_open_file(
+enum dj_sftp_error
+d_sftp_client_open_file(
     struct dj_sftp_client*           _client,
     const char*                      _path,
     uint32_t                         _flags,
     const struct dj_sftp_attributes* _attributes,
     struct dj_sftp_handle*           _out
 );
-enum dj_sftp_error d_sftp_client_close_file(
+enum dj_sftp_error
+d_sftp_client_close_file(
     struct dj_sftp_client*       _client,
     const struct dj_sftp_handle* _handle
 );
-enum dj_sftp_error d_sftp_client_read(
+enum dj_sftp_error
+d_sftp_client_read(
     struct dj_sftp_client*       _client,
     const struct dj_sftp_handle* _handle,
     uint64_t                     _offset,
@@ -354,19 +372,22 @@ enum dj_sftp_error d_sftp_client_read(
     size_t                       _capacity,
     size_t*                      _out_read
 );
-enum dj_sftp_error d_sftp_client_write(
+enum dj_sftp_error
+d_sftp_client_write(
     struct dj_sftp_client*       _client,
     const struct dj_sftp_handle* _handle,
     uint64_t                     _offset,
     const void*                  _data,
     size_t                       _size
 );
-enum dj_sftp_error d_sftp_client_fstat(
+enum dj_sftp_error
+d_sftp_client_fstat(
     struct dj_sftp_client*       _client,
     const struct dj_sftp_handle* _handle,
     struct dj_sftp_attributes*   _out
 );
-enum dj_sftp_error d_sftp_client_fsync(
+enum dj_sftp_error
+d_sftp_client_fsync(
     struct dj_sftp_client*       _client,
     const struct dj_sftp_handle* _handle
 );
@@ -391,7 +412,8 @@ enum dj_sftp_error d_sftp_client_fsync(
  *         arriving out of order could not be held; or as the functions of
  *         3.2 do.
  */
-enum dj_sftp_error d_sftp_client_get(
+enum dj_sftp_error
+d_sftp_client_get(
     struct dj_sftp_client* _client,
     const char*            _path,
     dj_sftp_sink_fn        _sink,
@@ -411,7 +433,8 @@ enum dj_sftp_error d_sftp_client_get(
  *         closed; the source's error; D_SFTP_ERROR_INVALID_ARGUMENT for a
  *         source that overfilled its buffer; or as the functions of 3.2 do.
  */
-enum dj_sftp_error d_sftp_client_put(
+enum dj_sftp_error
+d_sftp_client_put(
     struct dj_sftp_client*           _client,
     const char*                      _path,
     const struct dj_sftp_attributes* _attributes,

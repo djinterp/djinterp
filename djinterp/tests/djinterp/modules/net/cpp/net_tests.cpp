@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/cpp/net_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "./net_tests.hpp"  // corresponding header
 // std
@@ -34,7 +34,8 @@ NS_INTERNAL
     //   function: a vector's first byte, or null when it has none; C++98's
     // std::vector has no data().
     inline
-    net::byte* bytes_of(
+    net::byte*
+    bytes_of(
         std::vector<net::byte>& _bytes
     )
     {
@@ -43,7 +44,8 @@ NS_INTERNAL
     }
 
     inline
-    const net::byte* bytes_of(
+    const net::byte*
+    bytes_of(
         const std::vector<net::byte>& _bytes
     )
     {
@@ -54,7 +56,8 @@ NS_INTERNAL
     // pattern
     //   function: `_size` bytes of d_tests_net_pattern's sequence.
     static
-    std::vector<net::byte> pattern(
+    std::vector<net::byte>
+    pattern(
         std::size_t  _size,
         unsigned int _seed
     )
@@ -72,7 +75,8 @@ NS_INTERNAL
     //   function: the bytes net.h's writer produces for `_payload` followed
     // by "hi", written through the scripted C connection.
     static
-    std::vector<net::byte> c_frames(
+    std::vector<net::byte>
+    c_frames(
         const std::vector<net::byte>& _payload
     )
     {
@@ -105,7 +109,8 @@ NS_INTERNAL
     class memory_connection : public net::connection
     {
     public:
-        explicit memory_connection(
+        explicit
+        memory_connection(
             std::size_t _limit
         )
             : net::connection(),
@@ -256,7 +261,8 @@ tests_net_vocabulary
   - every io_error is its dj_net_error, and describes itself identically
   - results, shutdown modes, and protocols convert to C and back
 */
-bool tests_net_vocabulary()
+bool
+tests_net_vocabulary()
 {
     const net::io_result  torn(3u,
                                net::io_error::connection_reset);
@@ -315,7 +321,8 @@ tests_net_endpoints
   - endpoints convert to C records and back, and an overlong host is
     refused without touching the record
 */
-bool tests_net_endpoints()
+bool
+tests_net_endpoints()
 {
     const net::endpoint local = net::endpoint::local("/run/d.sock");
     const std::string   longest(D_NET_HOST_MAX + 1u,
@@ -384,7 +391,8 @@ tests_net_bridge_from_c
   - its shutdown and endpoint queries reach the C backend's operations
   - destroying it closes the C connection and releases it
 */
-bool tests_net_bridge_from_c()
+bool
+tests_net_bridge_from_c()
 {
     dj_tests_net_mock mock   = {};
     char             text[5] = {};
@@ -451,7 +459,8 @@ tests_net_bridge_to_c
   - C endpoint queries report what it knows, and refuse what it does not
   - C shutdown and destroy reach its operations, closing it
 */
-bool tests_net_bridge_to_c()
+bool
+tests_net_bridge_to_c()
 {
     internal::memory_connection target(3u);
     net::c_connection_adapter   adapter(target);
@@ -511,7 +520,8 @@ tests_net_wire
   - the C reader takes the C++ writer's frames, and the C++ reader the C
     writer's, into every kind of result buffer
 */
-bool tests_net_wire()
+bool
+tests_net_wire()
 {
     const std::vector<net::byte> payload = internal::pattern(
                                                D_NET_IO_CHUNK + 300u,
@@ -578,7 +588,8 @@ tests_net_streams
   - pump copies one stream into another
   - zero chunks and NULL buffers are refused
 */
-bool tests_net_streams()
+bool
+tests_net_streams()
 {
     internal::memory_connection source(700u);
     internal::memory_connection sink(333u);
@@ -642,7 +653,8 @@ tests_net_spec
   The suite as DTest runs it: a block for net.hpp's tests and one for
 net_url.hpp's, a row for each test, in the order they ran in.
 */
-const struct dj_test_module_spec* tests_net_spec()
+const struct dj_test_module_spec*
+tests_net_spec()
 {
     static const struct dj_test_case_spec ROWS_NET[] =
     {

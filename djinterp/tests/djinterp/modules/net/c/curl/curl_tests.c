@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/modules/net/c/curl/curl_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "./curl_tests.h"  // the suite
 
@@ -20,7 +20,8 @@ case's checks land in. libcurl's global state is set up first, before the
 peers' threads start, as libcurl asks where its initialization isn't
 thread-safe. Returns whether every case held.
 */
-bool d_tests_curl(
+bool
+d_tests_curl(
     struct dj_test_suite* _suite
 )
 {

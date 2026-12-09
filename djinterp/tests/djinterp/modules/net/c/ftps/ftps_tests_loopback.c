@@ -17,7 +17,7 @@
 * path:      /tests/djinterp/modules/net/c/ftps/ftps_tests_loopback.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.11.20
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "./ftps_tests.h"          // the suite
 #include "./ftps_tests_support.h"  // the server, the toy engine
@@ -46,7 +46,8 @@ d_tests_ftps_held
   Counts a check that failed, and gives back whether it held.
 */
 static
-bool d_tests_ftps_held(
+bool
+d_tests_ftps_held(
     bool _held
 )
 {
@@ -80,7 +81,8 @@ static struct
 static struct dj_ftps_client g_client;
 static struct dj_tls_context g_ctx;
 
-static enum dj_ftp_error
+static
+enum dj_ftp_error
 sink_mem(
     void*       _c,
     const void* _d,
@@ -109,7 +111,8 @@ struct dj_tests_ftps_source
     size_t      len, pos;
 };
 
-static enum dj_ftp_error
+static
+enum dj_ftp_error
 source_mem(
     void*   _c,
     void*   _b,
@@ -133,7 +136,8 @@ source_mem(
     return D_FTP_OK;
 }
 
-static void
+static
+void
 options(
     struct dj_ftp_options* _o,
     enum dj_ftp_security   _security
@@ -151,7 +155,8 @@ options(
 }
 
 static
-int setup(
+int
+setup(
     struct dj_tests_ftps_server*       _s,
     struct dj_tests_ftps_server_config _cfg,
     const struct dj_ftp_options*       _o
@@ -188,7 +193,8 @@ int setup(
 }
 
 static
-void teardown(
+void
+teardown(
     struct dj_tests_ftps_server* _s
 )
 {
@@ -200,7 +206,8 @@ void teardown(
 }
 
 static
-int fetch_hello(void)
+int
+fetch_hello(void)
 {
     g_sink.len = 0;
 
@@ -221,7 +228,8 @@ one file and one directory, then SIZE, and the refusals of a transfer or a
 CCC sent as a plain command.
 */
 static
-void t_explicit_listing(void)
+void
+t_explicit_listing(void)
 {
     enum dj_ftp_listing_format fmt = D_FTP_LISTING_UNIX;
 
@@ -273,7 +281,8 @@ void t_explicit_listing(void)
 }
 
 static
-void t_explicit(void)
+void
+t_explicit(void)
 {
     struct dj_tests_ftps_server        s    = { 0 };
     struct dj_tests_ftps_server_config cfg  = { 0 };
@@ -345,7 +354,8 @@ void t_explicit(void)
 }
 
 static
-void t_implicit(void)
+void
+t_implicit(void)
 {
     struct dj_tests_ftps_server        s   = { 0 };
     struct dj_tests_ftps_server_config cfg = { 0 };
@@ -378,7 +388,8 @@ void t_implicit(void)
 }
 
 static
-void t_downgrade(void)
+void
+t_downgrade(void)
 {
     struct dj_tests_ftps_server        s   = { 0 };
     struct dj_tests_ftps_server_config cfg = { 0 };
@@ -431,7 +442,8 @@ void t_downgrade(void)
 }
 
 static
-void t_injection(void)
+void
+t_injection(void)
 {
     struct dj_tests_ftps_server        s   = { 0 };
     struct dj_tests_ftps_server_config cfg = { 0 };
@@ -464,7 +476,8 @@ void t_injection(void)
 }
 
 static
-void t_reuse_required(void)
+void
+t_reuse_required(void)
 {
     struct dj_tests_ftps_server        s   = { 0 };
     struct dj_tests_ftps_server_config cfg = { 0 };
@@ -507,7 +520,8 @@ void t_reuse_required(void)
 }
 
 static
-void t_truncation(void)
+void
+t_truncation(void)
 {
     struct dj_tests_ftps_server        s   = { 0 };
     struct dj_tests_ftps_server_config cfg = { 0 };
@@ -545,7 +559,8 @@ void t_truncation(void)
 }
 
 static
-void t_pasv_fallback(void)
+void
+t_pasv_fallback(void)
 {
     struct dj_tests_ftps_server        s   = { 0 };
     struct dj_tests_ftps_server_config cfg = { 0 };
@@ -579,7 +594,8 @@ void t_pasv_fallback(void)
 }
 
 static
-void t_active(void)
+void
+t_active(void)
 {
     struct dj_tests_ftps_server        s   = { 0 };
     struct dj_tests_ftps_server_config cfg = { 0 };
@@ -617,7 +633,8 @@ void t_active(void)
 }
 
 static
-void t_ccc(void)
+void
+t_ccc(void)
 {
     struct dj_tests_ftps_server        s   = { 0 };
     struct dj_tests_ftps_server_config cfg = { 0 };
@@ -650,7 +667,8 @@ void t_ccc(void)
 }
 
 static
-void t_verify(void)
+void
+t_verify(void)
 {
     struct dj_tests_ftps_server        s   = { 0 };
     struct dj_tests_ftps_server_config cfg = { 0 };
@@ -723,7 +741,8 @@ void t_verify(void)
 }
 
 static
-void t_ascii(void)
+void
+t_ascii(void)
 {
     struct dj_tests_ftps_server        s   = { 0 };
     struct dj_tests_ftps_server_config cfg = { 0 };
@@ -772,7 +791,8 @@ void t_ascii(void)
 }
 
 static
-void t_plain_and_login(void)
+void
+t_plain_and_login(void)
 {
     struct dj_tests_ftps_server        s   = { 0 };
     struct dj_tests_ftps_server_config cfg = { 0 };
@@ -864,7 +884,8 @@ d_tests_ftps_loopback
   Block loopback: fills the big file's pattern, then runs each scenario as a test
 of its own. True if every check passed.
 */
-bool d_tests_ftps_loopback(
+bool
+d_tests_ftps_loopback(
     struct dj_test_suite* _suite
 )
 {

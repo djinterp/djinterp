@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/net/cpp/tls/tls_test_certificate.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.05
-*                                                            revised: 2026.10.05
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 #ifndef DJINTERP_NET_TLS_TLS_TEST_CERTIFICATE_HPP
@@ -26,7 +26,8 @@ NS_INTERNAL
     // tls_certificate_pem, tls_key_pem
     //   function: the certificate and its key, as PEM text.
     inline
-    const char* tls_certificate_pem()
+    const char*
+    tls_certificate_pem()
     {
         return
             "-----BEGIN CERTIFICATE-----\n"
@@ -43,7 +44,8 @@ NS_INTERNAL
     }
 
     inline
-    const char* tls_key_pem()
+    const char*
+    tls_key_pem()
     {
         return
             "-----BEGIN PRIVATE KEY-----\n"

@@ -12,7 +12,7 @@
 * path:      /inc/djinterp/modules/net/c/codec/codec_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -65,7 +65,8 @@ enum dj_net_codec_error
  * @return the dj_net_error it maps to; D_NET_ERROR_UNKNOWN for a value
  *         outside the enum.
  */
-enum dj_net_error d_net_codec_error_to_net(
+enum dj_net_error
+d_net_codec_error_to_net(
     enum dj_net_codec_error _error
 );
 

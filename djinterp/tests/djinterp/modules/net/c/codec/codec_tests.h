@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/modules/net/c/codec/codec_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -127,12 +127,14 @@ struct dj_tests_codec_mac
 //   d_tests_codec_hex renders octets as lowercase hex, independently of the
 // codec; d_tests_codec_span_fill writes a span's octets to `_out` and returns
 // how many there are.
-void d_tests_codec_hex(
+void
+d_tests_codec_hex(
     const uint8_t* _bytes,
     size_t         _size,
     char*          _out
 );
-size_t d_tests_codec_span_fill(
+size_t
+d_tests_codec_span_fill(
     const struct dj_tests_codec_span* _span,
     uint8_t*                          _out
 );
@@ -145,154 +147,196 @@ size_t d_tests_codec_span_fill(
 
 // 2.1    Digests
 //------------------------------------------------------------------------------
-bool d_tests_codec_digest_sizes(
+bool
+d_tests_codec_digest_sizes(
     struct dj_test_suite* _suite
 );
-bool d_tests_codec_md5_known(
+bool
+d_tests_codec_md5_known(
     struct dj_test_suite* _suite
 );
-bool d_tests_codec_sha1_known(
+bool
+d_tests_codec_sha1_known(
     struct dj_test_suite* _suite
 );
-bool d_tests_codec_sha256_known(
+bool
+d_tests_codec_sha256_known(
     struct dj_test_suite* _suite
 );
-bool d_tests_codec_digest_million(
+bool
+d_tests_codec_digest_million(
     struct dj_test_suite* _suite
 );
-bool d_tests_codec_digest_pieces(
+bool
+d_tests_codec_digest_pieces(
     struct dj_test_suite* _suite
 );
-bool d_tests_codec_digest_refusals(
+bool
+d_tests_codec_digest_refusals(
     struct dj_test_suite* _suite
 );
 
 // 2.2    HMAC
 //------------------------------------------------------------------------------
-bool d_tests_codec_hmac_md5_known(
+bool
+d_tests_codec_hmac_md5_known(
     struct dj_test_suite* _suite
 );
-bool d_tests_codec_hmac_sha1_known(
+bool
+d_tests_codec_hmac_sha1_known(
     struct dj_test_suite* _suite
 );
-bool d_tests_codec_hmac_sha256_known(
+bool
+d_tests_codec_hmac_sha256_known(
     struct dj_test_suite* _suite
 );
-bool d_tests_codec_hmac_keys(
+bool
+d_tests_codec_hmac_keys(
     struct dj_test_suite* _suite
 );
-bool d_tests_codec_hmac_refusals(
+bool
+d_tests_codec_hmac_refusals(
     struct dj_test_suite* _suite
 );
-bool d_tests_codec_digest_overlap(
+bool
+d_tests_codec_digest_overlap(
     struct dj_test_suite* _suite
 );
 
 // 2.3    Secrets
 //------------------------------------------------------------------------------
-bool d_tests_codec_digest_equal(
+bool
+d_tests_codec_digest_equal(
     struct dj_test_suite* _suite
 );
-bool d_tests_codec_wipe(
+bool
+d_tests_codec_wipe(
     struct dj_test_suite* _suite
 );
 
 // 2.4    Base64
 //------------------------------------------------------------------------------
-bool d_tests_codec_base64_known(
+bool
+d_tests_codec_base64_known(
     struct dj_test_suite* _suite
 );
-bool d_tests_codec_base64_strict(
+bool
+d_tests_codec_base64_strict(
     struct dj_test_suite* _suite
 );
-bool d_tests_codec_base64_canonical(
+bool
+d_tests_codec_base64_canonical(
     struct dj_test_suite* _suite
 );
-bool d_tests_codec_base64_blanks(
+bool
+d_tests_codec_base64_blanks(
     struct dj_test_suite* _suite
 );
-bool d_tests_codec_base64_modified(
+bool
+d_tests_codec_base64_modified(
     struct dj_test_suite* _suite
 );
-bool d_tests_codec_base64_lengths(
+bool
+d_tests_codec_base64_lengths(
     struct dj_test_suite* _suite
 );
-bool d_tests_codec_base64_buffers(
+bool
+d_tests_codec_base64_buffers(
     struct dj_test_suite* _suite
 );
-bool d_tests_codec_base64_round_trip(
+bool
+d_tests_codec_base64_round_trip(
     struct dj_test_suite* _suite
 );
 
 // 2.5    Hex
 //------------------------------------------------------------------------------
-bool d_tests_codec_hex_digits(
+bool
+d_tests_codec_hex_digits(
     struct dj_test_suite* _suite
 );
-bool d_tests_codec_hex_strings(
+bool
+d_tests_codec_hex_strings(
     struct dj_test_suite* _suite
 );
-bool d_tests_codec_hex_buffers(
+bool
+d_tests_codec_hex_buffers(
     struct dj_test_suite* _suite
 );
-bool d_tests_codec_hex_edges(
+bool
+d_tests_codec_hex_edges(
     struct dj_test_suite* _suite
 );
 
 // 2.6    ASCII
 //------------------------------------------------------------------------------
-bool d_tests_codec_ascii_classes(
+bool
+d_tests_codec_ascii_classes(
     struct dj_test_suite* _suite
 );
-bool d_tests_codec_ascii_compare(
+bool
+d_tests_codec_ascii_compare(
     struct dj_test_suite* _suite
 );
-bool d_tests_codec_ascii_trim(
+bool
+d_tests_codec_ascii_trim(
     struct dj_test_suite* _suite
 );
-bool d_tests_codec_ascii_edges(
+bool
+d_tests_codec_ascii_edges(
     struct dj_test_suite* _suite
 );
 
 // 2.7    Lines
 //------------------------------------------------------------------------------
-bool d_tests_codec_line_find(
+bool
+d_tests_codec_line_find(
     struct dj_test_suite* _suite
 );
-bool d_tests_codec_line_next(
+bool
+d_tests_codec_line_next(
     struct dj_test_suite* _suite
 );
-bool d_tests_codec_line_checks(
+bool
+d_tests_codec_line_checks(
     struct dj_test_suite* _suite
 );
-bool d_tests_codec_line_buffer(
+bool
+d_tests_codec_line_buffer(
     struct dj_test_suite* _suite
 );
-bool d_tests_codec_line_room(
+bool
+d_tests_codec_line_room(
     struct dj_test_suite* _suite
 );
-bool d_tests_codec_line_edges(
+bool
+d_tests_codec_line_edges(
     struct dj_test_suite* _suite
 );
-bool d_tests_codec_line_held(
+bool
+d_tests_codec_line_held(
     struct dj_test_suite* _suite
 );
-bool d_tests_codec_line_spill(
+bool
+d_tests_codec_line_spill(
     struct dj_test_suite* _suite
 );
-bool d_tests_codec_line_stream(
+bool
+d_tests_codec_line_stream(
     struct dj_test_suite* _suite
 );
 
 // 2.8    Errors
 //------------------------------------------------------------------------------
-bool d_tests_codec_errors_to_net(
+bool
+d_tests_codec_errors_to_net(
     struct dj_test_suite* _suite
 );
 
 // 2.9    The section
 //------------------------------------------------------------------------------
-bool d_tests_codec(
+bool
+d_tests_codec(
     struct dj_test_suite* _suite
 );
 

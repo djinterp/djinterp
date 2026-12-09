@@ -10,7 +10,7 @@
 * path:      /inc/djinterp/modules/net/c/ssh/ssh_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -127,7 +127,9 @@ enum dj_ssh_error
  * @return a static, human-readable name, or "unknown" for a value outside
  *         the enum.
  */
-D_NODISCARD const char* d_ssh_error_string(
+D_NODISCARD
+const char*
+d_ssh_error_string(
     enum dj_ssh_error _error
 );
 
@@ -140,7 +142,9 @@ D_NODISCARD const char* d_ssh_error_string(
  * @return the dj_net_error it maps to; D_NET_ERROR_UNKNOWN for a value
  *         outside the enum.
  */
-D_NODISCARD enum dj_net_error d_ssh_error_to_net(
+D_NODISCARD
+enum dj_net_error
+d_ssh_error_to_net(
     enum dj_ssh_error _error
 );
 

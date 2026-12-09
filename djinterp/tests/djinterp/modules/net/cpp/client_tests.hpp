@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/modules/net/cpp/client_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 #ifndef DJINTERP_NET_CLIENT_TESTS_HPP
@@ -24,10 +24,14 @@ NS_DJINTERP
 NS_TESTING
 
 // net/client.hpp tests - each returns true when every check held
-bool tests_client_retryable();
-bool tests_client_retry();
-bool tests_client_facade();
-const struct dj_test_module_spec* tests_client_spec();
+bool
+tests_client_retryable();
+bool
+tests_client_retry();
+bool
+tests_client_facade();
+const struct dj_test_module_spec*
+tests_client_spec();
 
 NS_END  // testing
 NS_END  // djinterp

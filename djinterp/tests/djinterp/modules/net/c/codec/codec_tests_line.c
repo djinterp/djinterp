@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/net/c/codec/codec_tests_line.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "./codec_tests.h"  // the suite
 // std
@@ -46,7 +46,8 @@ d_tests_codec_line_text
   A span over a NUL-terminated string.
 */
 static
-struct dj_pack_text d_tests_codec_line_text(
+struct dj_pack_text
+d_tests_codec_line_text(
     const char* _text
 )
 {
@@ -62,7 +63,8 @@ d_tests_codec_line_is
 ended by CR LF when `_crlf`.
 */
 static
-bool d_tests_codec_line_is(
+bool
+d_tests_codec_line_is(
     const struct dj_net_line* _line,
     const char*               _expected,
     size_t                    _size,
@@ -83,7 +85,8 @@ d_tests_codec_found
 `_from`.
 */
 static
-bool d_tests_codec_found(
+bool
+d_tests_codec_found(
     const char* _text,
     size_t      _from,
     const char* _expected,
@@ -112,7 +115,8 @@ d_tests_codec_line_find
   It runs past 75 lines because its checks share one line and its broken
 spans.
 */
-bool d_tests_codec_line_find(
+bool
+d_tests_codec_line_find(
     struct dj_test_suite* _suite
 )
 {
@@ -200,7 +204,8 @@ d_tests_codec_splits_to
 `_count` lines `_lines` lists, then finds no more.
 */
 static
-bool d_tests_codec_splits_to(
+bool
+d_tests_codec_splits_to(
     const char*        _text,
     size_t             _length,
     const char* const* _lines,
@@ -240,7 +245,8 @@ d_tests_codec_line_next
   - a trailing LF starts no line; two LFs make an empty line between
   - an empty or broken cursor, or a missing argument, gives no line
 */
-bool d_tests_codec_line_next(
+bool
+d_tests_codec_line_next(
     struct dj_test_suite* _suite
 )
 {
@@ -310,7 +316,8 @@ d_tests_codec_chomps_to
   Whether d_net_line_chomp narrows `_text` to its first `_length` bytes.
 */
 static
-bool d_tests_codec_chomps_to(
+bool
+d_tests_codec_chomps_to(
     const char* _text,
     size_t      _length
 )
@@ -329,7 +336,8 @@ d_tests_codec_line_checks
   - a break is a CR or an LF; clean text holds no CR, LF, or NUL
   - an empty span is clean and breakless; a broken one is neither
 */
-bool d_tests_codec_line_checks(
+bool
+d_tests_codec_line_checks(
     struct dj_test_suite* _suite
 )
 {
@@ -384,7 +392,8 @@ d_tests_codec_line_put
   Copies `_text` into a buffer's room, reporting whether it all fit.
 */
 static
-bool d_tests_codec_line_put(
+bool
+d_tests_codec_line_put(
     struct dj_net_line_buffer* _buffer,
     char*                      _storage,
     const char*                _text
@@ -421,7 +430,8 @@ d_tests_codec_line_buffer
   It runs past 75 lines because one line buffer carries its state from each
 check to the next.
 */
-bool d_tests_codec_line_buffer(
+bool
+d_tests_codec_line_buffer(
     struct dj_test_suite* _suite
 )
 {
@@ -522,7 +532,8 @@ d_tests_codec_line_room
   - a commit past the room, or a consume past what is held, stops at it
   - a missing buffer or storage holds nothing and has no room
 */
-bool d_tests_codec_line_room(
+bool
+d_tests_codec_line_room(
     struct dj_test_suite* _suite
 )
 {
@@ -610,7 +621,8 @@ d_tests_codec_line_edges
   - a buffer given no storage, or nowhere to put the line, reports itself full
   It runs past 75 lines because its edge cases share one set of spans.
 */
-bool d_tests_codec_line_edges(
+bool
+d_tests_codec_line_edges(
     struct dj_test_suite* _suite
 )
 {
@@ -700,7 +712,8 @@ d_tests_codec_line_held
   - no storage, or nowhere to put the count, gives no room and no count
   - a consume past what is held, after a line, empties the buffer
 */
-bool d_tests_codec_line_held(
+bool
+d_tests_codec_line_held(
     struct dj_test_suite* _suite
 )
 {
@@ -764,7 +777,8 @@ d_tests_codec_line_spill
   - a search after a spill that kept a CR, more bytes read first, finds the
     CR LF it was waiting for
 */
-bool d_tests_codec_line_spill(
+bool
+d_tests_codec_line_spill(
     struct dj_test_suite* _suite
 )
 {
@@ -842,7 +856,8 @@ d_tests_codec_line_random
   The next number of a fixed sequence, 0 to `_bound` - 1.
 */
 static
-size_t d_tests_codec_line_random(
+size_t
+d_tests_codec_line_random(
     unsigned long* _state,
     size_t         _bound
 )
@@ -859,7 +874,8 @@ each ended by CR LF or a bare LF. A line ended by a bare LF never ends in
 CR, since that CR would read as the terminator's.
 */
 static
-void d_tests_codec_line_generate(
+void
+d_tests_codec_line_generate(
     struct dj_tests_codec_line_stream* _stream,
     unsigned long*                     _state
 )
@@ -928,7 +944,8 @@ d_tests_codec_line_append
   Adds a piece to the line being assembled.
 */
 static
-void d_tests_codec_line_append(
+void
+d_tests_codec_line_append(
     struct dj_tests_codec_line_reader* _reader,
     struct dj_pack_text                _piece
 )
@@ -947,7 +964,8 @@ d_tests_codec_line_take
 the next line the stream was made of.
 */
 static
-bool d_tests_codec_line_take(
+bool
+d_tests_codec_line_take(
     struct dj_tests_codec_line_reader* _reader,
     const struct dj_net_line*          _found
 )
@@ -979,7 +997,8 @@ d_tests_codec_line_feed
 room, at random, and no further than the stream goes.
 */
 static
-void d_tests_codec_line_feed(
+void
+d_tests_codec_line_feed(
     struct dj_tests_codec_line_reader* _reader
 )
 {
@@ -1010,7 +1029,8 @@ from its spills and its end, and reports whether every line came back as it
 was made, with nothing left over.
 */
 static
-bool d_tests_codec_line_read(
+bool
+d_tests_codec_line_read(
     const struct dj_tests_codec_line_stream* _stream,
     size_t                                   _capacity,
     unsigned long*                           _state
@@ -1066,7 +1086,8 @@ d_tests_codec_line_stream
     21 and 64 bytes, read in pieces of random sizes; a line longer than the
     buffer comes back through spills
 */
-bool d_tests_codec_line_stream(
+bool
+d_tests_codec_line_stream(
     struct dj_test_suite* _suite
 )
 {

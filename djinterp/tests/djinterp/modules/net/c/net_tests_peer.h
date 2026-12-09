@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/modules/net/c/net_tests_peer.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.10.13
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -138,31 +138,38 @@ struct dj_tests_net_peer
 // hang-up; connection gives its connection, with or without available; say
 // adds a turn, sealed if the toy engine will read it; `sent` compares
 // everything the session has sent with `_expected`
-struct dj_tests_net_peer* d_tests_net_peer_new(void);
-void d_tests_net_peer_free(
+struct dj_tests_net_peer*
+d_tests_net_peer_new(void);
+void
+d_tests_net_peer_free(
     struct dj_tests_net_peer* _peer
 );
-struct dj_net_connection* d_tests_net_peer_connection(
+struct dj_net_connection*
+d_tests_net_peer_connection(
     struct dj_tests_net_peer* _peer,
     bool                      _counts
 );
-bool d_tests_net_peer_say(
+bool
+d_tests_net_peer_say(
     struct dj_tests_net_peer* _peer,
     const char*               _after,
     const char*               _text
 );
-bool d_tests_net_peer_say_bytes(
+bool
+d_tests_net_peer_say_bytes(
     struct dj_tests_net_peer* _peer,
     const char*               _after,
     const void*               _bytes,
     size_t                    _length
 );
-bool d_tests_net_peer_say_sealed(
+bool
+d_tests_net_peer_say_sealed(
     struct dj_tests_net_peer* _peer,
     const char*               _after,
     const char*               _text
 );
-bool d_tests_net_peer_sent(
+bool
+d_tests_net_peer_sent(
     const struct dj_tests_net_peer* _peer,
     const char*                     _expected
 );
@@ -233,13 +240,15 @@ struct dj_tests_net_toy
 // destroys with d_tls_context_destroy, verifying as asked: a client checks
 // its peer, and a server asks for a client certificate it will do without;
 // and the toy's cipher, which is its own inverse
-bool d_tests_net_toy_context(
+bool
+d_tests_net_toy_context(
     struct dj_tls_context*   _out,
     struct dj_tests_net_toy* _toy,
     enum dj_tls_role         _role,
     bool                     _verify
 );
-void d_tests_net_toy_seal(
+void
+d_tests_net_toy_seal(
     char*       _out,
     size_t      _capacity,
     const char* _text

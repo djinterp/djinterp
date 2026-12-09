@@ -15,7 +15,7 @@
 * path:      /inc/djinterp/modules/net/c/smtp/smtp_reader.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.13
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -84,7 +84,8 @@ struct dj_smtp_reader
 //------------------------------------------------------------------------------
 // d_smtp_reader_init - binds a reader to `_connection`, which it borrows,
 // emptied and with no cause; a NULL reader is ignored
-void d_smtp_reader_init(
+void
+d_smtp_reader_init(
     struct dj_smtp_reader*    _reader,
     struct dj_net_connection* _connection
 );
@@ -109,7 +110,8 @@ void d_smtp_reader_init(
  *         connection reported, by d_smtp_error_from_net, `_line` then
  *         holding what arrived of the line.
  */
-enum dj_smtp_error d_smtp_reader_line(
+enum dj_smtp_error
+d_smtp_reader_line(
     struct dj_smtp_reader* _reader,
     char*                  _line,
     size_t                 _capacity,
@@ -118,10 +120,12 @@ enum dj_smtp_error d_smtp_reader_line(
 
 // buffered-byte control - O(1), never fail. `pending` counts bytes read but
 // not consumed; `discard` drops them, which a STARTTLS upgrade requires.
-size_t d_smtp_reader_pending(
+size_t
+d_smtp_reader_pending(
     const struct dj_smtp_reader* _reader
 );
-void d_smtp_reader_discard(
+void
+d_smtp_reader_discard(
     struct dj_smtp_reader* _reader
 );
 

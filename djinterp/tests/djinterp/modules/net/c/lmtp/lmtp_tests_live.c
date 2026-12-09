@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/modules/net/c/lmtp/lmtp_tests_live.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.11.27
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "./lmtp_tests.h"  // the suite
 // std
@@ -48,7 +48,8 @@ d_tests_lmtp_live_names
   The mailboxes, from the environment; false without ACCEPTS.
 */
 static
-bool d_tests_lmtp_live_names(
+bool
+d_tests_lmtp_live_names(
     struct dj_tests_lmtp_live* _live
 )
 {
@@ -92,7 +93,8 @@ one refused at RCPT and given no final reply, the full one accepted at RCPT
 and refused after the data.
 */
 static
-bool d_tests_lmtp_live_round(
+bool
+d_tests_lmtp_live_round(
     struct dj_test_suite*                _suite,
     const char*                          _test,
     const struct dj_smtp_client_options* _options,
@@ -193,7 +195,8 @@ d_tests_lmtp_live
   - a mailbox that takes mail is delivered to; one unknown is refused at
     RCPT; one full is refused after the data while the first is delivered
 */
-bool d_tests_lmtp_live(
+bool
+d_tests_lmtp_live(
     struct dj_test_suite* _suite
 )
 {
@@ -267,7 +270,8 @@ d_tests_lmtp_live_section
   c_net_lmtp_live_tests' section: opens the lmtp module, then the test
 against the real server, in a test of its own. Returns whether it held.
 */
-bool d_tests_lmtp_live_section(
+bool
+d_tests_lmtp_live_section(
     struct dj_test_suite* _suite
 )
 {

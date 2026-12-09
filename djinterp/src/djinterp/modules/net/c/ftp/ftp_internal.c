@@ -10,7 +10,7 @@
 * path:      /src/djinterp/modules/net/c/ftp/ftp_internal.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "./ftp_internal.h"  // corresponding header
 // std
@@ -35,7 +35,8 @@ d_ftp_internal_parse_uint
 one, into a value no greater than `_max`. Overflow is refused before it can
 happen, so any `_max` up to UINT64_MAX is safe.
 */
-bool d_ftp_internal_parse_uint(
+bool
+d_ftp_internal_parse_uint(
     const char* _text,
     size_t      _length,
     uint64_t    _max,
@@ -81,7 +82,8 @@ d_ftp_internal_digits_value
   The value of `_count` bytes the caller has already checked are
 digits. Every caller passes four or fewer, so the result cannot overflow.
 */
-unsigned d_ftp_internal_digits_value(
+unsigned
+d_ftp_internal_digits_value(
     const char* _text,
     size_t      _count
 )
@@ -101,7 +103,8 @@ unsigned d_ftp_internal_digits_value(
 d_ftp_internal_is_number
   Reports whether a span is one or more decimal digits.
 */
-bool d_ftp_internal_is_number(
+bool
+d_ftp_internal_is_number(
     struct dj_pack_text _span
 )
 {
@@ -128,7 +131,8 @@ d_ftp_internal_trim
   The span of `_length` bytes at `_text` without leading blanks,
 or trailing blanks and line-ending bytes.
 */
-struct dj_pack_text d_ftp_internal_trim(
+struct dj_pack_text
+d_ftp_internal_trim(
     const char* _text,
     size_t      _length
 )
@@ -163,7 +167,8 @@ d_ftp_internal_buffer_ok
 relies on: storage present, and the length inside it with room left for the
 terminator that is always kept.
 */
-bool d_ftp_internal_buffer_ok(
+bool
+d_ftp_internal_buffer_ok(
     const struct dj_ftp_buffer* _buffer
 )
 {
@@ -178,7 +183,8 @@ d_ftp_internal_room
   The bytes a valid buffer can still take, its terminator
 reserved.
 */
-size_t d_ftp_internal_room(
+size_t
+d_ftp_internal_room(
     const struct dj_ftp_buffer* _buffer
 )
 {
@@ -190,7 +196,8 @@ d_ftp_internal_append
   Appends `_length` bytes and re-terminates, or appends nothing and
 returns false when they and the terminator do not fit.
 */
-bool d_ftp_internal_append(
+bool
+d_ftp_internal_append(
     struct dj_ftp_buffer* _out,
     const char*           _data,
     size_t                _length
@@ -220,7 +227,8 @@ bool d_ftp_internal_append(
 d_ftp_internal_append_char
   Appends one byte, as d_ftp_internal_append() does.
 */
-bool d_ftp_internal_append_char(
+bool
+d_ftp_internal_append_char(
     struct dj_ftp_buffer* _out,
     char                  _c
 )
@@ -235,7 +243,8 @@ d_ftp_internal_append_text
   Appends a NUL-terminated string, as d_ftp_internal_append()
 does.
 */
-bool d_ftp_internal_append_text(
+bool
+d_ftp_internal_append_text(
     struct dj_ftp_buffer* _out,
     const char*           _text
 )
@@ -251,7 +260,8 @@ d_ftp_internal_append_uint
 `_width` digits, or nothing when the field does not fit. The digits are
 produced backwards into a scratch array sized for UINT64_MAX (20 digits).
 */
-bool d_ftp_internal_append_uint(
+bool
+d_ftp_internal_append_uint(
     struct dj_ftp_buffer* _out,
     uint64_t              _value,
     size_t                _width
@@ -303,7 +313,8 @@ d_ftp_internal_rollback
   Truncates a buffer back to `_mark`, undoing a partial write so
 that failed writers leave their output untouched.
 */
-void d_ftp_internal_rollback(
+void
+d_ftp_internal_rollback(
     struct dj_ftp_buffer* _out,
     size_t                _mark
 )
@@ -343,7 +354,8 @@ d_ftp_internal_telnet_accept
 byte is data. IAC IAC yields one data byte 0xFF; IAC WILL, WONT, DO, or DONT
 swallows the option byte after it; any other IAC command is two bytes long.
 */
-bool d_ftp_internal_telnet_accept(
+bool
+d_ftp_internal_telnet_accept(
     unsigned char* _state,
     unsigned char  _byte
 )
@@ -387,7 +399,8 @@ before it. This is Howard Hinnant's days_from_civil: starting the year in
 March puts the leap day last, which makes every 400-year era one closed
 formula with no table and no loop.
 */
-int64_t d_ftp_internal_days_from_civil(
+int64_t
+d_ftp_internal_days_from_civil(
     int64_t  _year,
     unsigned _month,
     unsigned _day
@@ -409,7 +422,8 @@ d_ftp_internal_civil_from_days
   The inverse of d_ftp_internal_days_from_civil(), by the same
 March-based era arithmetic.
 */
-void d_ftp_internal_civil_from_days(
+void
+d_ftp_internal_civil_from_days(
     int64_t   _days,
     int64_t*  _out_year,
     unsigned* _out_month,

@@ -13,7 +13,7 @@
 * path:      /src/djinterp/modules/net/c/ftp/ftp_client_data.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.10.16
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_client.h"  // corresponding header
 // std
@@ -65,7 +65,8 @@ d_ftp_internal_client_type
   File-local: sends TYPE once per session, for the options' representation
 type.
 */
-D_STATIC enum dj_ftp_error
+D_STATIC
+enum dj_ftp_error
 d_ftp_internal_client_type(
     struct dj_ftp_client* _client
 )
@@ -110,7 +111,8 @@ d_ftp_internal_client_epsv
 is remembered, so later transfers go straight to PASV, and leaves
 `_out_port` at 0.
 */
-D_STATIC enum dj_ftp_error
+D_STATIC
+enum dj_ftp_error
 d_ftp_internal_client_epsv(
     struct dj_ftp_client* _client,
     uint16_t*            _out_port
@@ -160,7 +162,8 @@ d_ftp_internal_client_pasv
 `_target`; the address does only when the options trust PASV addresses,
 leaving `_target`'s family NONE otherwise.
 */
-D_STATIC enum dj_ftp_error
+D_STATIC
+enum dj_ftp_error
 d_ftp_internal_client_pasv(
     struct dj_ftp_client*   _client,
     struct dj_ftp_endpoint* _target
@@ -209,7 +212,8 @@ refused or not wanted. The connection goes to the control connection's peer
 trust it, since servers often send private ones and a hostile server can
 aim a client anywhere.
 */
-D_STATIC enum dj_ftp_error
+D_STATIC
+enum dj_ftp_error
 d_ftp_internal_client_passive(
     struct dj_ftp_client* _client
 )
@@ -268,7 +272,8 @@ IPv6 address (::ffff:a.b.c.d) reads as the IPv4 address it carries, which
 PORT needs; a scope suffix (%eth0) is dropped, since EPRT cannot carry one.
 */
 D_STATIC
-bool d_ftp_internal_client_endpoint(
+bool
+d_ftp_internal_client_endpoint(
     const struct dj_net_endpoint* _from,
     struct dj_ftp_endpoint*       _out
 )
@@ -315,7 +320,8 @@ d_ftp_internal_client_listen
 local address - the one the server already reaches - and reports where,
 as EPRT and PORT will name it.
 */
-D_STATIC enum dj_ftp_error
+D_STATIC
+enum dj_ftp_error
 d_ftp_internal_client_listen(
     struct dj_ftp_client*   _client,
     struct dj_tcp_listener* _listener,
@@ -371,7 +377,8 @@ d_ftp_internal_client_announce
   File-local: tells the server where to connect, with EPRT or PORT, leaving
 the reply for the caller to judge.
 */
-D_STATIC enum dj_ftp_error
+D_STATIC
+enum dj_ftp_error
 d_ftp_internal_client_announce(
     struct dj_ftp_client*         _client,
     enum dj_ftp_command           _command,
@@ -409,7 +416,8 @@ d_ftp_internal_client_active
 EPRT is refused or not wanted. PORT cannot carry IPv6, so an IPv6
 connection uses EPRT alone.
 */
-D_STATIC enum dj_ftp_error
+D_STATIC
+enum dj_ftp_error
 d_ftp_internal_client_active(
     struct dj_ftp_client*   _client,
     struct dj_tcp_listener* _listener
@@ -471,7 +479,8 @@ control connection's peer is refused: without TLS it could be another host
 stealing the transfer or feeding it. TCP records both peers the same way,
 as numeric addresses, so the texts compare exactly.
 */
-D_STATIC enum dj_ftp_error
+D_STATIC
+enum dj_ftp_error
 d_ftp_internal_client_accept(
     struct dj_ftp_client*   _client,
     struct dj_tcp_listener* _listener
@@ -523,7 +532,8 @@ d_ftp_internal_client_request
 must be preliminary - 125 or 150, the data connection opening. A final
 reply here refuses the transfer.
 */
-D_STATIC enum dj_ftp_error
+D_STATIC
+enum dj_ftp_error
 d_ftp_internal_client_request(
     struct dj_ftp_client*                  _client,
     const struct dj_ftp_internal_transfer* _transfer
@@ -559,7 +569,8 @@ client of every data connection, active ones included. `*_out_started`
 reports whether the server answered with that preliminary reply, after
 which a final reply is owed whatever else fails.
 */
-D_STATIC enum dj_ftp_error
+D_STATIC
+enum dj_ftp_error
 d_ftp_internal_client_begin(
     struct dj_ftp_client*                  _client,
     const struct dj_ftp_internal_transfer* _transfer,
@@ -628,7 +639,8 @@ d_ftp_internal_client_settle
   File-local: reads a started transfer's final reply, even after its data
 failed, so that the next command's reply is not mistaken for this one's.
 */
-D_STATIC enum dj_ftp_error
+D_STATIC
+enum dj_ftp_error
 d_ftp_internal_client_settle(
     struct dj_ftp_client* _client
 )
@@ -653,7 +665,8 @@ d_ftp_internal_client_deliver
 ASCII type. Conversion never grows the data, but a full buffer can stop it
 early, so it runs in rounds; a CR held back can leave a round with nothing.
 */
-D_STATIC enum dj_ftp_error
+D_STATIC
+enum dj_ftp_error
 d_ftp_internal_client_deliver(
     const struct dj_ftp_internal_transfer* _transfer,
     struct dj_ftp_ascii_state*             _ascii,
@@ -712,7 +725,8 @@ d_ftp_internal_client_deliver(
 d_ftp_internal_client_flush
   File-local: delivers the CR an ASCII transfer ended on, if it did.
 */
-D_STATIC enum dj_ftp_error
+D_STATIC
+enum dj_ftp_error
 d_ftp_internal_client_flush(
     const struct dj_ftp_internal_transfer* _transfer,
     struct dj_ftp_ascii_state*             _ascii
@@ -746,7 +760,8 @@ d_ftp_internal_client_receive
 the server closes it; a TLS stream only at close_notify - one that simply
 stops was cut short, and is a TLS failure rather than a complete file.
 */
-D_STATIC enum dj_ftp_error
+D_STATIC
+enum dj_ftp_error
 d_ftp_internal_client_receive(
     struct dj_ftp_client*                  _client,
     const struct dj_ftp_internal_transfer* _transfer
@@ -807,7 +822,8 @@ d_ftp_internal_client_receive(
 d_ftp_internal_client_write_data
   File-local: writes bytes to the data connection.
 */
-D_STATIC enum dj_ftp_error
+D_STATIC
+enum dj_ftp_error
 d_ftp_internal_client_write_data(
     struct dj_ftp_client* _client,
     const char*          _data,
@@ -839,7 +855,8 @@ d_ftp_internal_client_transmit
   File-local: sends source data, converting LF to CR LF for an ASCII type.
 Conversion can double the data, so it runs in rounds of a buffer's worth.
 */
-D_STATIC enum dj_ftp_error
+D_STATIC
+enum dj_ftp_error
 d_ftp_internal_client_transmit(
     struct dj_ftp_client*      _client,
     struct dj_ftp_ascii_state* _ascii,
@@ -898,7 +915,8 @@ d_ftp_internal_client_pump
   File-local: moves the source's data onto the data connection until the
 source reports the end of the file.
 */
-D_STATIC enum dj_ftp_error
+D_STATIC
+enum dj_ftp_error
 d_ftp_internal_client_pump(
     struct dj_ftp_client*                  _client,
     const struct dj_ftp_internal_transfer* _transfer
@@ -950,7 +968,8 @@ server's close_notify this end answers with its own; after a failure the
 connection just closes, and a server still sending sees the transfer
 abandoned.
 */
-D_STATIC enum dj_ftp_error
+D_STATIC
+enum dj_ftp_error
 d_ftp_internal_client_download(
     struct dj_ftp_client*                  _client,
     const struct dj_ftp_internal_transfer* _transfer
@@ -994,7 +1013,8 @@ reply is the verdict, so however the wait ends - its close, the end of the
 stream, or a failure - is no error; anything else the server sends is
 discarded, up to one chunk.
 */
-D_STATIC enum dj_ftp_error
+D_STATIC
+enum dj_ftp_error
 d_ftp_internal_client_close_upload(
     struct dj_ftp_client* _client
 )
@@ -1037,7 +1057,8 @@ d_ftp_internal_client_upload
 data ends with close_notify, and only then does the connection close, so
 the server can tell a complete upload from one cut short.
 */
-D_STATIC enum dj_ftp_error
+D_STATIC
+enum dj_ftp_error
 d_ftp_internal_client_upload(
     struct dj_ftp_client*                  _client,
     const struct dj_ftp_internal_transfer* _transfer

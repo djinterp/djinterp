@@ -23,7 +23,7 @@
 * path:      /tests/djinterp/modules/net/cpp/smtp/smtp_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "./smtp_tests.hpp"  // corresponding header
 
@@ -197,7 +197,8 @@ NS_INTERNAL
     // run_main
     //   function: the accept loop's thread.
     static
-    dj_thread_result_t run_main(
+    dj_thread_result_t
+    run_main(
         void* _running
     )
     {
@@ -212,7 +213,8 @@ NS_INTERNAL
     // options_for
     //   function: a plain-text client to the running server.
     static
-    smtp::client_options options_for(
+    smtp::client_options
+    options_for(
         const running& _server
     )
     {
@@ -233,7 +235,8 @@ NS_INTERNAL
     // running - by default a plain one that allows AUTH in the clear -
     // then stopped, its loop joined, and the sessions it left counted.
     static
-    bool start(
+    bool
+    start(
         running&                    _server,
         const smtp::server_options& _options
     )
@@ -266,7 +269,8 @@ NS_INTERNAL
     }
 
     static
-    bool start(
+    bool
+    start(
         running& _server
     )
     {
@@ -280,7 +284,8 @@ NS_INTERNAL
     }
 
     static
-    void finish(
+    void
+    finish(
         running& _server
     )
     {
@@ -303,7 +308,8 @@ NS_INTERNAL
     //   function: an envelope from alice to two recipients, one of them at
     // the refused domain when asked.
     static
-    smtp::envelope letter(
+    smtp::envelope
+    letter(
         bool _with_refused
     )
     {
@@ -335,7 +341,8 @@ NS_INTERNAL
     // run_certificates
     //   function: the one record of the run's certificates.
     static
-    certificates& run_certificates() D_NOEXCEPT
+    certificates&
+    run_certificates() D_NOEXCEPT
     {
         static certificates instance;
 
@@ -347,7 +354,8 @@ NS_INTERNAL
     // for them; null without the engine, or when they cannot be made. And
     // their removal, at the end of the run.
     static
-    const ::dj_tests_net_pki* pki() D_NOEXCEPT
+    const ::dj_tests_net_pki*
+    pki() D_NOEXCEPT
     {
         certificates& run = run_certificates();
 
@@ -362,7 +370,8 @@ NS_INTERNAL
     }
 
     static
-    void drop_pki() D_NOEXCEPT
+    void
+    drop_pki() D_NOEXCEPT
     {
         certificates& run = run_certificates();
 
@@ -381,7 +390,8 @@ NS_INTERNAL
     //   function: options for a server presenting the run's certificate,
     // requiring TLS and AUTH, implicitly or by STARTTLS.
     static
-    smtp::server_options tls_server(
+    smtp::server_options
+    tls_server(
         const ::dj_tests_net_pki* _files,
         bool                      _implicit
     )
@@ -404,7 +414,8 @@ NS_INTERNAL
     // alone, by `_mode`, checking the certificate against `_name` - the
     // host, when empty.
     static
-    smtp::client_options tls_client(
+    smtp::client_options
+    tls_client(
         const running&            _server,
         const ::dj_tests_net_pki* _files,
         smtp::security::value     _mode,
@@ -427,7 +438,8 @@ NS_INTERNAL
     // alice
     //   function: the credentials the handlers accept.
     static
-    smtp::credentials alice()
+    smtp::credentials
+    alice()
     {
         smtp::credentials credentials;
 
@@ -521,7 +533,8 @@ tests_smtp_vocabulary
   - a reply's class follows its first digit
   - to_net is d_smtp_error_to_net, error for error
 */
-bool tests_smtp_vocabulary()
+bool
+tests_smtp_vocabulary()
 {
     ::dj_smtp_status raw    = ::dj_smtp_status();
     bool            mapped = true;
@@ -573,7 +586,8 @@ tests_smtp_lifting
   - kernel capabilities answer by scoped enumerator
   - an error's name is the kernel's own
 */
-bool tests_smtp_lifting()
+bool
+tests_smtp_lifting()
 {
     ::dj_smtp_reply        raw     = ::dj_smtp_reply();
     ::dj_smtp_capabilities offered = ::dj_smtp_capabilities();
@@ -628,7 +642,8 @@ tests_smtp_delivery
     delivered
   - the session quits, and a closed client refuses commands
 */
-bool tests_smtp_delivery()
+bool
+tests_smtp_delivery()
 {
     internal::running server;
     bool              result = true;
@@ -710,7 +725,8 @@ tests_smtp_attach
   It runs past 75 lines because one running server and its stream serve
 every check.
 */
-bool tests_smtp_attach()
+bool
+tests_smtp_attach()
 {
     internal::running  server;
     net::tcp_connector connector;
@@ -826,7 +842,8 @@ tests_smtp_script
   - the report lifts per recipient, its enhanced status too; the features
     stay visible after QUIT, and close() closes the connection
 */
-bool tests_smtp_script()
+bool
+tests_smtp_script()
 {
     const std::string script =
         "220 mail.example.com ESMTP\r\n"
@@ -906,7 +923,8 @@ tests_smtp_send_once
   - smtp::send connects, delivers and quits in one call
   - a port nothing listens on is a connect failure
 */
-bool tests_smtp_send_once()
+bool
+tests_smtp_send_once()
 {
     internal::running server;
     smtp::credentials nobody;
@@ -949,7 +967,8 @@ tests_smtp_listen
   - a certificate that will not load is a TLS failure - an unsupported one
     without the engine - before anything is bound
 */
-bool tests_smtp_listen()
+bool
+tests_smtp_listen()
 {
     smtp::server_options options;
     smtp::server_options implicit;
@@ -1016,7 +1035,8 @@ tests_smtp_starttls
   - stop() ends run(), which waits for its sessions
   Skipped without the engine or the certificates.
 */
-bool tests_smtp_starttls()
+bool
+tests_smtp_starttls()
 {
     const ::dj_tests_net_pki* const files = internal::pki();
 
@@ -1084,7 +1104,8 @@ client checks the certificate against "localhost", then authenticates,
 delivers and quits.
 */
 static
-bool tests_smtp_attached_tls(
+bool
+tests_smtp_attached_tls(
     internal::running&        _server,
     const ::dj_tests_net_pki* _files
 )
@@ -1133,7 +1154,8 @@ made in C++ - upgrades with it and signs in, after the tls_context itself
 has gone: the lease keeps the live context (phase 3's finding).
 */
 static
-bool tests_smtp_lent_context(
+bool
+tests_smtp_lent_context(
     const internal::running&  _server,
     const ::dj_tests_net_pki* _files
 )
@@ -1175,7 +1197,8 @@ tests_smtp_own_context
 trusting the run's CA, made here - upgrades with it, and delivers.
 */
 static
-bool tests_smtp_own_context(
+bool
+tests_smtp_own_context(
     const internal::running&  _server,
     const ::dj_tests_net_pki* _files
 )
@@ -1233,7 +1256,8 @@ tests_smtp_tls_paths
     speaking TLS from the first byte
   Skipped without the engine or the certificates.
 */
-bool tests_smtp_tls_paths()
+bool
+tests_smtp_tls_paths()
 {
     const ::dj_tests_net_pki* const files = internal::pki();
 
@@ -1298,7 +1322,8 @@ tests_smtp_moves
   - a client moves, the source closing
   - result<T> names the same types as the named results
 */
-bool tests_smtp_moves()
+bool
+tests_smtp_moves()
 {
     static_assert(std::is_same<smtp::result<smtp::reply>,
                   smtp::reply_result>::value,
@@ -1347,7 +1372,8 @@ tests_smtp_spec
   The suite as DTest runs it: one block, a row for each test, in the order
 they ran in.
 */
-const struct dj_test_module_spec* tests_smtp_spec()
+const struct dj_test_module_spec*
+tests_smtp_spec()
 {
     static const struct dj_test_case_spec ROWS[] =
     {
@@ -1387,7 +1413,8 @@ tests_smtp_finish
   Removes the run's certificates, made the first time a test asked for
 them; the runner calls it once DTest has run every test.
 */
-void tests_smtp_finish()
+void
+tests_smtp_finish()
 {
     internal::drop_pki();
 

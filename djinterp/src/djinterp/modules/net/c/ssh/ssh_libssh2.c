@@ -14,7 +14,7 @@
 * path:      /src/djinterp/modules/net/c/ssh/ssh_libssh2.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_libssh2.h"  // corresponding header
 // std
@@ -80,7 +80,8 @@ d_ssh_internal_libssh2_is_key_error
 decrypt, which newer releases tell apart.
 */
 D_STATIC
-bool d_ssh_internal_libssh2_is_key_error(
+bool
+d_ssh_internal_libssh2_is_key_error(
     int _code
 )
 {
@@ -96,7 +97,8 @@ d_ssh_internal_libssh2_is_key_error
 releases have one code for every such failure.
 */
 D_STATIC
-bool d_ssh_internal_libssh2_is_key_error(
+bool
+d_ssh_internal_libssh2_is_key_error(
     int _code
 )
 {
@@ -111,7 +113,8 @@ d_ssh_internal_libssh2_map
 later libssh2 releases may add, read as protocol failures: fatal, and so on
 the safe side. Every named code exists in libssh2 1.9.0.
 */
-D_STATIC enum dj_ssh_error
+D_STATIC
+enum dj_ssh_error
 d_ssh_internal_libssh2_map(
     int _code
 )
@@ -185,7 +188,8 @@ d_ssh_internal_libssh2_fail
   File-local: keeps libssh2's description of a failure - which it frees at
 its next error - and translates the code.
 */
-D_STATIC enum dj_ssh_error
+D_STATIC
+enum dj_ssh_error
 d_ssh_internal_libssh2_fail(
     struct dj_ssh_internal_libssh2* _engine,
     int                            _code
@@ -226,7 +230,8 @@ d_ssh_internal_libssh2_length
 if it does not fit one.
 */
 D_STATIC
-bool d_ssh_internal_libssh2_length(
+bool
+d_ssh_internal_libssh2_length(
     const char*   _text,
     unsigned int* _length
 )
@@ -250,7 +255,8 @@ d_ssh_internal_libssh2_prefer
   File-local: sets one method preference when a list was given. libssh2 copies
 the list and drops the names it does not implement.
 */
-D_STATIC enum dj_ssh_error
+D_STATIC
+enum dj_ssh_error
 d_ssh_internal_libssh2_prefer(
     struct dj_ssh_internal_libssh2* _engine,
     int                            _method,
@@ -293,7 +299,8 @@ extension negotiation, RSA user keys fall back to SHA-1 signatures that
 current servers refuse. The list alone is set first, so that one naming no
 algorithm libssh2 knows is still refused as unsupported.
 */
-D_STATIC enum dj_ssh_error
+D_STATIC
+enum dj_ssh_error
 d_ssh_internal_libssh2_prefer_kex(
     struct dj_ssh_internal_libssh2* _engine,
     const char*                    _list
@@ -369,7 +376,8 @@ d_ssh_internal_libssh2_prefer_all
   File-local: applies every preference, the KEX list first; ciphers and MACs
 apply in both directions. The first refusal stops it.
 */
-D_STATIC enum dj_ssh_error
+D_STATIC
+enum dj_ssh_error
 d_ssh_internal_libssh2_prefer_all(
     struct dj_ssh_internal_libssh2* _engine,
     const struct dj_ssh_algorithms* _algorithms
@@ -406,7 +414,8 @@ d_ssh_internal_libssh2_create
 keyboard-interactive callback finds the prompt. Blocking mode, with the
 deadline as libssh2's timeout, gives every operation the same bound.
 */
-D_STATIC enum dj_ssh_error
+D_STATIC
+enum dj_ssh_error
 d_ssh_internal_libssh2_create(
     const struct dj_ssh_algorithms* _algorithms,
     unsigned int                   _timeout_ms,
@@ -462,7 +471,8 @@ d_ssh_internal_libssh2_handshake
   Whatever the transport did not cause is a failed key exchange, however
 libssh2 classifies it.
 */
-D_STATIC enum dj_ssh_error
+D_STATIC
+enum dj_ssh_error
 d_ssh_internal_libssh2_handshake(
     void*        _handle,
     dj_ssh_socket _socket
@@ -496,7 +506,8 @@ d_ssh_internal_libssh2_handshake(
 d_ssh_internal_libssh2_host_key
   libssh2 keeps the blob for the session's lifetime.
 */
-D_STATIC enum dj_ssh_error
+D_STATIC
+enum dj_ssh_error
 d_ssh_internal_libssh2_host_key(
     void*                 _handle,
     const unsigned char** _key,
@@ -532,7 +543,8 @@ authenticates the user here, which libssh2 reports as a NULL list. The list
 is asked for once and cached: a server fixes it for the session's user, and
 OpenSSH refuses a change of user mid-authentication anyway.
 */
-D_STATIC enum dj_ssh_error
+D_STATIC
+enum dj_ssh_error
 d_ssh_internal_libssh2_auth_methods(
     void*        _handle,
     const char*  _user,
@@ -592,7 +604,8 @@ d_ssh_internal_libssh2_auth_methods(
 d_ssh_internal_libssh2_auth_password
   No password-change callback: an expired password is a refusal.
 */
-D_STATIC enum dj_ssh_error
+D_STATIC
+enum dj_ssh_error
 d_ssh_internal_libssh2_auth_password(
     void*       _handle,
     const char* _user,
@@ -628,7 +641,8 @@ d_ssh_internal_libssh2_auth_key_file
   A missing passphrase is passed as the empty one: libssh2 must never fall
 back to a crypto library's terminal prompt.
 */
-D_STATIC enum dj_ssh_error
+D_STATIC
+enum dj_ssh_error
 d_ssh_internal_libssh2_auth_key_file(
     void*       _handle,
     const char* _user,
@@ -665,7 +679,8 @@ d_ssh_internal_libssh2_try_identities
   File-local: offers each identity the agent lists until one is accepted.
 Reports D_SSH_ERROR_UNSUPPORTED if it held none, since nothing was offered.
 */
-D_STATIC enum dj_ssh_error
+D_STATIC
+enum dj_ssh_error
 d_ssh_internal_libssh2_try_identities(
     struct dj_ssh_internal_libssh2* _engine,
     LIBSSH2_AGENT*                 _agent,
@@ -726,7 +741,8 @@ d_ssh_internal_libssh2_auth_agent
   An agent that cannot be reached is a missing capability, not a refusal:
 the session goes on to other methods.
 */
-D_STATIC enum dj_ssh_error
+D_STATIC
+enum dj_ssh_error
 d_ssh_internal_libssh2_auth_agent(
     void*       _handle,
     const char* _user
@@ -771,7 +787,8 @@ session's allocator, malloc's partner - before the local copy is wiped.
 Returns false if the prompt went unanswered.
 */
 D_STATIC
-bool d_ssh_internal_libssh2_answer(
+bool
+d_ssh_internal_libssh2_answer(
     struct dj_ssh_internal_libssh2*       _engine,
     const LIBSSH2_USERAUTH_KBDINT_PROMPT* _prompt,
     LIBSSH2_USERAUTH_KBDINT_RESPONSE*     _response
@@ -831,7 +848,8 @@ out empty, so a prompt left unanswered, and every one after it, reaches the
 server empty, and the server refuses.
 */
 D_STATIC
-void d_ssh_internal_libssh2_respond(
+void
+d_ssh_internal_libssh2_respond(
     const char*                           _name,
     int                                   _name_length,
     const char*                           _instruction,
@@ -883,7 +901,8 @@ void d_ssh_internal_libssh2_respond(
 d_ssh_internal_libssh2_auth_interactive
   The prompt is installed only for the duration of the call.
 */
-D_STATIC enum dj_ssh_error
+D_STATIC
+enum dj_ssh_error
 d_ssh_internal_libssh2_auth_interactive(
     void*         _handle,
     const char*   _user,
@@ -923,7 +942,8 @@ d_ssh_internal_libssh2_channel_open
   A direct-tcpip channel names 127.0.0.1:22 as its originator, as libssh2's
 own convenience call does; the server only logs it.
 */
-D_STATIC enum dj_ssh_error
+D_STATIC
+enum dj_ssh_error
 d_ssh_internal_libssh2_channel_open(
     void*        _handle,
     const char*  _host,
@@ -979,7 +999,8 @@ d_ssh_internal_libssh2_channel_request
   exec, subsystem, and shell are all one channel request in SSH, with or
 without a value.
 */
-D_STATIC enum dj_ssh_error
+D_STATIC
+enum dj_ssh_error
 d_ssh_internal_libssh2_channel_request(
     void*       _channel,
     const char* _type,
@@ -1013,7 +1034,8 @@ d_ssh_internal_libssh2_channel_request(
 d_ssh_internal_libssh2_channel_pty
   No terminal modes are sent; the server's defaults apply.
 */
-D_STATIC enum dj_ssh_error
+D_STATIC
+enum dj_ssh_error
 d_ssh_internal_libssh2_channel_pty(
     void*        _channel,
     const char*  _term,
@@ -1051,7 +1073,8 @@ d_ssh_internal_libssh2_channel_pty(
 d_ssh_internal_libssh2_channel_read
   In blocking mode, libssh2 returns 0 only once the stream has ended.
 */
-D_STATIC enum dj_ssh_error
+D_STATIC
+enum dj_ssh_error
 d_ssh_internal_libssh2_channel_read(
     void*             _channel,
     enum dj_ssh_stream _stream,
@@ -1092,7 +1115,8 @@ d_ssh_internal_libssh2_channel_write
   In blocking mode, libssh2 waits for window space and writes at least one
 byte; a zero return would mean the transport stalled.
 */
-D_STATIC enum dj_ssh_error
+D_STATIC
+enum dj_ssh_error
 d_ssh_internal_libssh2_channel_write(
     void*       _channel,
     const void* _data,
@@ -1129,7 +1153,8 @@ d_ssh_internal_libssh2_channel_write(
 d_ssh_internal_libssh2_channel_send_eof
   One message; the channel stays readable.
 */
-D_STATIC enum dj_ssh_error
+D_STATIC
+enum dj_ssh_error
 d_ssh_internal_libssh2_channel_send_eof(
     void* _channel
 )
@@ -1149,7 +1174,8 @@ d_ssh_internal_libssh2_channel_close
 so it is called only once one has; the exit status reads 0 when the server
 sent none.
 */
-D_STATIC enum dj_ssh_error
+D_STATIC
+enum dj_ssh_error
 d_ssh_internal_libssh2_channel_close(
     void* _channel,
     int*  _exit_status
@@ -1178,7 +1204,8 @@ d_ssh_internal_libssh2_channel_free
 channel that is still open before freeing it.
 */
 D_STATIC
-void d_ssh_internal_libssh2_channel_free(
+void
+d_ssh_internal_libssh2_channel_free(
     void* _channel
 )
 {
@@ -1208,7 +1235,8 @@ void d_ssh_internal_libssh2_channel_free(
 d_ssh_internal_libssh2_disconnect
   SSH_DISCONNECT_BY_APPLICATION, with no language tag.
 */
-D_STATIC enum dj_ssh_error
+D_STATIC
+enum dj_ssh_error
 d_ssh_internal_libssh2_disconnect(
     void*       _handle,
     const char* _reason
@@ -1231,7 +1259,8 @@ d_ssh_internal_libssh2_detail
   The last failure's description, kept by d_ssh_internal_libssh2_fail.
 */
 D_STATIC
-const char* d_ssh_internal_libssh2_detail(
+const char*
+d_ssh_internal_libssh2_detail(
     void* _handle
 )
 {
@@ -1246,7 +1275,8 @@ d_ssh_internal_libssh2_destroy
 linked are freed after it without touching their channels.
 */
 D_STATIC
-void d_ssh_internal_libssh2_destroy(
+void
+d_ssh_internal_libssh2_destroy(
     void* _handle
 )
 {
@@ -1311,7 +1341,8 @@ d_ssh_internal_libssh2_startup(void)
 d_ssh_internal_libssh2_shutdown
   Balances d_ssh_internal_libssh2_startup.
 */
-void d_ssh_internal_libssh2_shutdown(void)
+void
+d_ssh_internal_libssh2_shutdown(void)
 {
     libssh2_exit();
 
@@ -1322,7 +1353,8 @@ void d_ssh_internal_libssh2_shutdown(void)
 d_ssh_engine_libssh2
   The engine is stateless apart from its sessions, so one table serves all.
 */
-const struct dj_ssh_engine_vtable* d_ssh_engine_libssh2(void)
+const struct dj_ssh_engine_vtable*
+d_ssh_engine_libssh2(void)
 {
     return &d_ssh_internal_libssh2_vtable;
 }
@@ -1343,7 +1375,8 @@ d_ssh_internal_libssh2_startup(void)
 d_ssh_internal_libssh2_shutdown
   Nothing was started.
 */
-void d_ssh_internal_libssh2_shutdown(void)
+void
+d_ssh_internal_libssh2_shutdown(void)
 {
     return;
 }
@@ -1352,7 +1385,8 @@ void d_ssh_internal_libssh2_shutdown(void)
 d_ssh_engine_libssh2
   Not compiled: libssh2 was not detected, or D_CFG_SSH_LIBSSH2 is 0.
 */
-const struct dj_ssh_engine_vtable* d_ssh_engine_libssh2(void)
+const struct dj_ssh_engine_vtable*
+d_ssh_engine_libssh2(void)
 {
     return NULL;
 }

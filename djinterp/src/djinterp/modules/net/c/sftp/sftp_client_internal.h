@@ -12,7 +12,7 @@
 * path:      /src/djinterp/modules/net/c/sftp/sftp_client_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -59,11 +59,13 @@ D_EXTERN_C_BEGIN
 // D_SFTP_ERROR_CONNECTION_LOST. d_sftp_internal_client_status() reads a
 // STATUS reply, keeping its code and message, and returns the error it
 // means; a packet that is no well-formed STATUS is D_SFTP_ERROR_PROTOCOL.
-enum dj_sftp_error d_sftp_internal_client_receive(
+enum dj_sftp_error
+d_sftp_internal_client_receive(
     struct dj_sftp_client* _client,
     struct dj_sftp_packet* _out
 );
-enum dj_sftp_error d_sftp_internal_client_status(
+enum dj_sftp_error
+d_sftp_internal_client_status(
     struct dj_sftp_client* _client,
     struct dj_sftp_packet* _packet
 );
@@ -75,14 +77,16 @@ enum dj_sftp_error d_sftp_internal_client_status(
 // `_length` bytes at `_offset`, or a WRITE of `_data` there. A request past
 // the packet limit is D_SFTP_ERROR_MESSAGE_TOO_LARGE, one the writer could not
 // build D_SFTP_ERROR_OUT_OF_MEMORY, and a failed stream as for receiving.
-enum dj_sftp_error d_sftp_internal_client_read_request(
+enum dj_sftp_error
+d_sftp_internal_client_read_request(
     struct dj_sftp_client*       _client,
     const struct dj_sftp_handle* _handle,
     uint64_t                     _offset,
     uint32_t                     _length,
     uint32_t*                    _out_id
 );
-enum dj_sftp_error d_sftp_internal_client_write_request(
+enum dj_sftp_error
+d_sftp_internal_client_write_request(
     struct dj_sftp_client*       _client,
     const struct dj_sftp_handle* _handle,
     uint64_t                     _offset,
@@ -101,7 +105,8 @@ enum dj_sftp_error d_sftp_internal_client_write_request(
 // d_sftp_internal_client_ready() is the check every operation starts with:
 // D_SFTP_ERROR_INVALID_ARGUMENT for a NULL client or pointer, then
 // D_SFTP_ERROR_STATE for a client not open.
-enum dj_sftp_error d_sftp_internal_client_ready(
+enum dj_sftp_error
+d_sftp_internal_client_ready(
     const struct dj_sftp_client* _client,
     const void*                  _first,
     const void*                  _second

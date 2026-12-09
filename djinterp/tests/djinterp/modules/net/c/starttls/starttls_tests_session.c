@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/net/c/starttls/starttls_tests_session.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.11.04
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "./starttls_tests.h"  // the suite
 // std
@@ -25,7 +25,8 @@ d_tests_starttls_repeat
 it; `_out` must hold them.
 */
 static
-void d_tests_starttls_repeat(
+void
+d_tests_starttls_repeat(
     char*       _out,
     char        _byte,
     size_t      _count,
@@ -49,7 +50,8 @@ d_tests_starttls_defaults
     leaves the context, the server name, and the callback unset, borrows
     the connection, and keeps the role it is given
 */
-bool d_tests_starttls_defaults(
+bool
+d_tests_starttls_defaults(
     struct dj_test_suite* _suite
 )
 {
@@ -87,7 +89,8 @@ d_tests_starttls_refused_with
   Whether d_starttls_init answers `_options` and `_connection` with
 `_expected`, leaving the session's every byte as it was.
 */
-static bool
+static
+bool
 d_tests_starttls_refused_with(
     const struct dj_starttls_options* _options,
     struct dj_net_connection*         _connection,
@@ -117,7 +120,8 @@ d_tests_starttls_accepted
   Whether d_starttls_init accepts `_options`; the session is destroyed again.
 */
 static
-bool d_tests_starttls_accepted(
+bool
+d_tests_starttls_accepted(
     const struct dj_starttls_options* _options,
     struct dj_net_connection*         _connection
 )
@@ -142,7 +146,8 @@ d_tests_starttls_answers
 status: D_STARTTLS_OK as a session accepted and destroyed again, anything
 else as a refusal that leaves the session untouched.
 */
-static bool
+static
+bool
 d_tests_starttls_answers(
     const struct dj_starttls_options* _options,
     const enum dj_starttls_error*     _expected,
@@ -178,7 +183,8 @@ d_tests_starttls_init_arguments
   - a connection without operations, or without read or write, is refused,
     and the session is left untouched
 */
-bool d_tests_starttls_init_arguments(
+bool
+d_tests_starttls_init_arguments(
     struct dj_test_suite* _suite
 )
 {
@@ -253,7 +259,8 @@ d_tests_starttls_init_values
     below D_STARTTLS_BUFFER_MIN are refused; the minimum itself is accepted
   - a policy that allows TLS needs a context; DISABLED needs none
 */
-bool d_tests_starttls_init_values(
+bool
+d_tests_starttls_init_values(
     struct dj_test_suite* _suite
 )
 {
@@ -336,7 +343,8 @@ client whose context does not verify, unnamed. `_server` and `_trusting`
 are the contexts the second and the last use.
 */
 static
-void d_tests_starttls_unusable(
+void
+d_tests_starttls_unusable(
     struct dj_starttls_options*             _options,
     const struct dj_tls_context*            _empty,
     const struct dj_tls_context*            _server,
@@ -368,7 +376,8 @@ d_tests_starttls_init_contexts
     by an empty name or by none
   - a client whose context does not verify needs no name
 */
-bool d_tests_starttls_init_contexts(
+bool
+d_tests_starttls_init_contexts(
     struct dj_test_suite* _suite
 )
 {
@@ -445,7 +454,8 @@ d_tests_starttls_new_session
     not yet satisfied
   - the server name is the session's own copy
 */
-bool d_tests_starttls_new_session(
+bool
+d_tests_starttls_new_session(
     struct dj_test_suite* _suite
 )
 {
@@ -514,7 +524,8 @@ d_tests_starttls_all_refused
 D_STARTTLS_ERROR_STATE.
 */
 static
-bool d_tests_starttls_all_refused(
+bool
+d_tests_starttls_all_refused(
     struct dj_starttls_session* _session
 )
 {
@@ -550,7 +561,8 @@ d_tests_starttls_close
   - destroying after close destroys the connection, closing it again
     harmlessly, zeroes the session, and may repeat; NULL is accepted
 */
-bool d_tests_starttls_close(
+bool
+d_tests_starttls_close(
     struct dj_test_suite* _suite
 )
 {
@@ -619,7 +631,8 @@ d_tests_starttls_satisfied_by_plaintext
   Whether a new session under `_options` counts as satisfied.
 */
 static
-bool d_tests_starttls_satisfied_by_plaintext(
+bool
+d_tests_starttls_satisfied_by_plaintext(
     const struct dj_starttls_options* _options,
     struct dj_net_connection*         _connection
 )
@@ -647,7 +660,8 @@ d_tests_starttls_ownership
   - a borrowed connection is never closed or destroyed
   - OPPORTUNISTIC and DISABLED are satisfied by plaintext
 */
-bool d_tests_starttls_ownership(
+bool
+d_tests_starttls_ownership(
     struct dj_test_suite* _suite
 )
 {
@@ -723,7 +737,8 @@ d_tests_starttls_null_queries
   Tests the following:
   - every query reads NULL as a closed session; close and upgrade refuse it
 */
-bool d_tests_starttls_null_queries(
+bool
+d_tests_starttls_null_queries(
     struct dj_test_suite* _suite
 )
 {
@@ -756,7 +771,8 @@ d_tests_starttls_names_distinct
 description of its own, none of them the fallback.
 */
 static
-bool d_tests_starttls_names_distinct(void)
+bool
+d_tests_starttls_names_distinct(void)
 {
     bool distinct = true;
 
@@ -789,7 +805,8 @@ d_tests_starttls_names
   - a status, state, or policy outside its enumeration reads as unknown
   - each state and policy has its name
 */
-bool d_tests_starttls_names(
+bool
+d_tests_starttls_names(
     struct dj_test_suite* _suite
 )
 {
@@ -850,7 +867,8 @@ d_tests_starttls_errors_to_net
   - each error maps onto the dj_net_error net.h's rules give it
   - a value outside the enum maps to D_NET_ERROR_UNKNOWN
 */
-bool d_tests_starttls_errors_to_net(
+bool
+d_tests_starttls_errors_to_net(
     struct dj_test_suite* _suite
 )
 {
@@ -947,7 +965,8 @@ d_tests_starttls_errors_from_net
   - a value outside the enum is TRANSPORT
   - the namesakes come back from d_starttls_error_to_net unchanged
 */
-bool d_tests_starttls_errors_from_net(
+bool
+d_tests_starttls_errors_from_net(
     struct dj_test_suite* _suite
 )
 {
@@ -1006,7 +1025,8 @@ d_tests_starttls_lines
   - the end of the stream between lines is an orderly D_STARTTLS_ERROR_CLOSED,
     which leaves the session plaintext, and no line or length behind
 */
-bool d_tests_starttls_lines(
+bool
+d_tests_starttls_lines(
     struct dj_test_suite* _suite
 )
 {
@@ -1083,7 +1103,8 @@ d_tests_starttls_lines_trickled
   Tests the following:
   - lines that arrive a byte at a time are assembled
 */
-bool d_tests_starttls_lines_trickled(
+bool
+d_tests_starttls_lines_trickled(
     struct dj_test_suite* _suite
 )
 {
@@ -1144,7 +1165,8 @@ hanging up after it, and receives one line: what the receive reported, the
 line when there is one, and the state that follows.
 */
 static
-struct dj_tests_starttls_first d_tests_starttls_first_line(
+struct dj_tests_starttls_first
+d_tests_starttls_first_line(
     const void* _bytes,
     size_t      _length,
     bool        _strict_crlf
@@ -1201,7 +1223,8 @@ violation, fatally, both with strict_crlf on and with it off - or, when
 `_strict_only`, with it on alone.
 */
 static
-bool d_tests_starttls_malformed(
+bool
+d_tests_starttls_malformed(
     const void* _text,
     size_t      _length,
     bool        _strict_only
@@ -1233,7 +1256,8 @@ d_tests_starttls_line_endings
   - a stream that ends inside a line, even one byte into it, is a fatal
     protocol violation
 */
-bool d_tests_starttls_line_endings(
+bool
+d_tests_starttls_line_endings(
     struct dj_test_suite* _suite
 )
 {
@@ -1294,7 +1318,8 @@ d_tests_starttls_failed_session
   - a refused receive returns no line, no length, and no count; a NULL
     buffer is still refused as an argument first
 */
-bool d_tests_starttls_failed_session(
+bool
+d_tests_starttls_failed_session(
     struct dj_test_suite* _suite
 )
 {
@@ -1362,7 +1387,8 @@ read (0 for all at once), is received whole by a session whose buffer is
 `_buffer_bytes`; *_status receives what the receive reported, or
 D_STARTTLS_ERROR_STATE for a failure that did not end the session.
 */
-static bool
+static
+bool
 d_tests_starttls_long_line(
     size_t                 _count,
     size_t                 _chunk,
@@ -1431,7 +1457,8 @@ d_tests_starttls_line_limit
   - a line at the limit that arrives in pieces is received whole
   - a larger buffer takes a longer line
 */
-bool d_tests_starttls_line_limit(
+bool
+d_tests_starttls_line_limit(
     struct dj_test_suite* _suite
 )
 {
@@ -1486,7 +1513,8 @@ d_tests_starttls_bytes_are
 `_expected`.
 */
 static
-bool d_tests_starttls_bytes_are(
+bool
+d_tests_starttls_bytes_are(
     struct dj_starttls_session* _session,
     size_t                      _capacity,
     const char*                 _expected
@@ -1513,7 +1541,8 @@ then three, four, and three bytes in reads of their own; NULL if it could
 not be made.
 */
 static
-struct dj_tests_net_peer* d_tests_starttls_literal_peer(void)
+struct dj_tests_net_peer*
+d_tests_starttls_literal_peer(void)
 {
     struct dj_tests_net_peer* peer = d_tests_net_peer_new();
 
@@ -1547,7 +1576,8 @@ its five counted bytes from the bytes the line reader buffered, and the two
 lines after them, leaving three bytes buffered.
 */
 static
-bool d_tests_starttls_reads_literal(
+bool
+d_tests_starttls_reads_literal(
     struct dj_starttls_session* _session
 )
 {
@@ -1579,7 +1609,8 @@ d_tests_starttls_literal
   - an exact receive gathers across reads; one of a single byte reads it,
     and one of nothing succeeds
 */
-bool d_tests_starttls_literal(
+bool
+d_tests_starttls_literal(
     struct dj_test_suite* _suite
 )
 {
@@ -1651,7 +1682,8 @@ d_tests_starttls_refuses_bytes
 outputs, and a send of nothing succeeds without reaching `_peer`.
 */
 static
-bool d_tests_starttls_refuses_bytes(
+bool
+d_tests_starttls_refuses_bytes(
     struct dj_starttls_session*     _session,
     const struct dj_tests_net_peer* _peer
 )
@@ -1709,7 +1741,8 @@ d_tests_starttls_byte_refusals
   - a send of nothing succeeds without touching the connection, and bytes of
     every value are sent as they are, a single byte included
 */
-bool d_tests_starttls_byte_refusals(
+bool
+d_tests_starttls_byte_refusals(
     struct dj_test_suite* _suite
 )
 {
@@ -1764,7 +1797,8 @@ d_tests_starttls_ends
   Whether a stream of `_text` that then ends makes an exact receive of five
 bytes report `_expected`, leaving the session in `_state`.
 */
-static bool
+static
+bool
 d_tests_starttls_ends(
     const char*           _text,
     enum dj_starttls_error _expected,
@@ -1813,7 +1847,8 @@ d_tests_starttls_stream_ends
   - a stream that ends part-way through an exact receive is a fatal
     protocol violation; one that ends before it is an orderly end
 */
-bool d_tests_starttls_stream_ends(
+bool
+d_tests_starttls_stream_ends(
     struct dj_test_suite* _suite
 )
 {
@@ -1844,7 +1879,8 @@ d_tests_starttls_refuses_line
   Whether the session refuses to send `_line`, sending nothing.
 */
 static
-bool d_tests_starttls_refuses_line(
+bool
+d_tests_starttls_refuses_line(
     struct dj_starttls_session*     _session,
     const struct dj_tests_net_peer* _peer,
     const char*                     _line
@@ -1865,7 +1901,8 @@ plain, or put there by a formatted argument - a NULL line, and a NULL
 session, sending nothing, and stays plaintext.
 */
 static
-bool d_tests_starttls_refuses_lines(
+bool
+d_tests_starttls_refuses_lines(
     struct dj_starttls_session*     _session,
     const struct dj_tests_net_peer* _peer
 )
@@ -1905,7 +1942,8 @@ d_tests_starttls_send_line
     injection through a formatted argument included; so is a NULL line, and
     a NULL session
 */
-bool d_tests_starttls_send_line(
+bool
+d_tests_starttls_send_line(
     struct dj_test_suite* _suite
 )
 {
@@ -1966,7 +2004,8 @@ d_tests_starttls_send_limit
   - a line and its CRLF must fit the session's buffer: 510 characters fit
     512 bytes and go out; 511 do not, and nothing is sent
 */
-bool d_tests_starttls_send_limit(
+bool
+d_tests_starttls_send_limit(
     struct dj_test_suite* _suite
 )
 {
@@ -2022,7 +2061,8 @@ line of exactly the stack scratch's 512 characters, then one of exactly its
 limit, 1022, after the `_before` bytes `_peer` already holds.
 */
 static
-bool d_tests_starttls_sends_edges(
+bool
+d_tests_starttls_sends_edges(
     struct dj_starttls_session*     _session,
     const struct dj_tests_net_peer* _peer,
     size_t                          _before
@@ -2075,7 +2115,8 @@ d_tests_starttls_send_long
     session's limit, go out whole
   - a formatted line over the session's limit is refused before it is sent
 */
-bool d_tests_starttls_send_long(
+bool
+d_tests_starttls_send_long(
     struct dj_test_suite* _suite
 )
 {
@@ -2156,7 +2197,8 @@ d_tests_starttls_write_fails
 `_expected`, with `_cause` kept as the connection's error, and leaves the
 session failed when that is an error.
 */
-static bool
+static
+bool
 d_tests_starttls_write_fails(
     struct dj_tests_net_peer* _peer,
     enum dj_starttls_error    _expected,
@@ -2194,7 +2236,8 @@ d_tests_starttls_broken_writes
   - a write the connection fails is a fatal TRANSPORT, its cause kept, and
     one that takes nothing is a fatal CLOSED, the stream being gone
 */
-bool d_tests_starttls_broken_writes(
+bool
+d_tests_starttls_broken_writes(
     struct dj_test_suite* _suite
 )
 {
@@ -2249,7 +2292,8 @@ d_tests_starttls_read_fails
 `_expected`, with `_cause` kept as the connection's error, and leaves the
 session failed.
 */
-static bool
+static
+bool
 d_tests_starttls_read_fails(
     struct dj_tests_net_peer* _peer,
     enum dj_starttls_error    _expected,
@@ -2286,7 +2330,8 @@ d_tests_starttls_broken_reads
     TRANSPORT, net_common.c having refused it as UNKNOWN
   - a read that times out is a fatal timeout, with its cause kept
 */
-bool d_tests_starttls_broken_reads(
+bool
+d_tests_starttls_broken_reads(
     struct dj_test_suite* _suite
 )
 {

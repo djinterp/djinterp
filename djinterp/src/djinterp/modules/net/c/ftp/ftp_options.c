@@ -7,7 +7,7 @@
 * path:      /src/djinterp/modules/net/c/ftp/ftp_options.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.09.26
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_options.h"  // corresponding header
 // std
@@ -27,7 +27,8 @@ d_ftp_options_init
   Every field is written explicitly, so the defaults read as a list rather
 than hiding in a memset.
 */
-void d_ftp_options_init(
+void
+d_ftp_options_init(
     struct dj_ftp_options* _options
 )
 {

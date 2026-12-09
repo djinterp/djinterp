@@ -24,7 +24,7 @@
 * path:      /tests/djinterp/modules/net/c/ftps/ftps_tests_interop.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.11.27
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "./ftps_tests.h"  // the suite
 // std
@@ -62,7 +62,8 @@ d_tests_ftps_interop_held
   Counts a check that failed, and gives back whether it held.
 */
 static
-bool d_tests_ftps_interop_held(
+bool
+d_tests_ftps_interop_held(
     bool _held
 )
 {
@@ -107,7 +108,8 @@ struct dj_tests_ftp_interop_source
     size_t      position;
 };
 
-static enum dj_ftp_error
+static
+enum dj_ftp_error
 sink_mem(
     void*       _context,
     const void* _data,
@@ -128,7 +130,8 @@ sink_mem(
     return D_FTP_OK;
 }
 
-static enum dj_ftp_error
+static
+enum dj_ftp_error
 source_mem(
     void*   _context,
     void*   _buffer,
@@ -158,7 +161,8 @@ env
 set, is empty, or does not fit.
 */
 static
-const char* env(
+const char*
+env(
     const char* _name,
     char*       _buffer,
     size_t      _size,
@@ -177,7 +181,8 @@ const char* env(
                : _fallback;
 }
 
-static void
+static
+void
 report(
     const char*                _label,
     const struct dj_ftp_client* _c,
@@ -204,7 +209,8 @@ compared, found in a listing, and deleted; then QUIT, and a line saying how
 it went.
 */
 static
-void session_file(
+void
+session_file(
     struct dj_ftp_client* _c,
     const char*           _label,
     const char*           _name,
@@ -283,7 +289,8 @@ void session_file(
 }
 
 static
-void session(
+void
+session(
     const char*                  _label,
     const struct dj_ftp_options* _o,
     const struct dj_tls_context* _tls,
@@ -353,7 +360,8 @@ void session(
     return;
 }
 
-static void
+static
+void
 options(
     struct dj_ftp_options* _o,
     enum dj_ftp_security   _security,
@@ -383,7 +391,8 @@ options(
 
 // a context trusting the test CA alone, or the system store alone
 static
-int context(
+int
+context(
     struct dj_tls_context*       _ctx,
     const struct dj_ftp_options* _o,
     const char*                  _ca
@@ -406,7 +415,8 @@ run_plain
   Plain FTP, passive and active.
 */
 static
-void run_plain(
+void
+run_plain(
     const char* _address,
     uint16_t    _port
 )
@@ -440,7 +450,8 @@ run_ftps
 implicit FTPS, where the server offers it on `_implicit`.
 */
 static
-void run_ftps(
+void
+run_ftps(
     const char* _ca,
     const char* _tls_host,
     uint16_t    _port,
@@ -505,7 +516,8 @@ run_untrusted
   A certificate the context does not trust ends the session in TLS.
 */
 static
-void run_untrusted(
+void
+run_untrusted(
     const char* _tls_host,
     uint16_t    _port
 )
@@ -545,7 +557,8 @@ connection's session (d_tls_session_resume). A failure is still reported
 cleanly, and so is the next command after it, to say why.
 */
 static
-void run_reuse(
+void
+run_reuse(
     const char* _ca,
     const char* _tls_host,
     uint16_t    _reuse
@@ -618,7 +631,8 @@ without one; runs plain FTP, then FTPS where a CA is named and the OpenSSL
 engine is built, each a skipped test where it is not. True if every check
 passed.
 */
-bool d_tests_ftps_interop(
+bool
+d_tests_ftps_interop(
     struct dj_test_suite* _suite
 )
 {

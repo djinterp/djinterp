@@ -47,7 +47,7 @@
 * path:      /inc/djinterp/modules/net/cpp/reactor.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.17
-*                                                            revised: 2026.10.16
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 #ifndef DJINTERP_NET_REACTOR_HPP
@@ -113,7 +113,10 @@ struct event_mask
     };
 };
 
-D_NODISCARD inline event_mask::value operator|(
+D_NODISCARD
+inline
+event_mask::value
+operator|(
     event_mask::value _a,
     event_mask::value _b
 )
@@ -122,7 +125,10 @@ D_NODISCARD inline event_mask::value operator|(
                                           static_cast<unsigned int>(_b));
 }
 
-D_NODISCARD inline event_mask::value operator&(
+D_NODISCARD
+inline
+event_mask::value
+operator&(
     event_mask::value _a,
     event_mask::value _b
 )
@@ -132,7 +138,8 @@ D_NODISCARD inline event_mask::value operator&(
 }
 
 inline
-event_mask::value& operator|=(
+event_mask::value&
+operator|=(
     event_mask::value& _a,
     event_mask::value  _b
 )
@@ -144,7 +151,10 @@ event_mask::value& operator|=(
 
 // has_event
 //   function: whether `_flag` is set in `_mask`.
-D_NODISCARD inline bool has_event(
+D_NODISCARD
+inline
+bool
+has_event(
     event_mask::value _mask,
     event_mask::value _flag
 )
@@ -154,7 +164,10 @@ D_NODISCARD inline bool has_event(
 
 // any_event
 //   function: whether any condition is set.
-D_NODISCARD inline bool any_event(
+D_NODISCARD
+inline
+bool
+any_event(
     event_mask::value _mask
 )
 {
@@ -170,7 +183,10 @@ NS_INTERNAL
 
     // set_nonblocking
     //   function: sets O_NONBLOCK on a descriptor.
-    D_NODISCARD inline io_error::value set_nonblocking(
+    D_NODISCARD
+    inline
+    io_error::value
+    set_nonblocking(
         int _fd
     )
     {
@@ -199,7 +215,10 @@ NS_INTERNAL
     //   function: the epoll event bits to request for an interest set. Peer
     // hangup (EPOLLRDHUP) is requested when available so half-close is seen
     // promptly.
-    D_NODISCARD inline uint32_t epoll_interest(
+    D_NODISCARD
+    inline
+    uint32_t
+    epoll_interest(
         event_mask::value _mask
     )
     {
@@ -228,7 +247,10 @@ NS_INTERNAL
 
     // epoll_to_event
     //   function: converts reported epoll bits to an event_mask.
-    D_NODISCARD inline event_mask::value epoll_to_event(
+    D_NODISCARD
+    inline
+    event_mask::value
+    epoll_to_event(
         uint32_t _bits
     )
     {
@@ -364,14 +386,16 @@ public:
 
     // is_valid
     //   function: whether the epoll instance was created.
-    D_NODISCARD bool is_valid() const
+    D_NODISCARD
+    bool is_valid() const
     {
         return (m_epoll >= 0);
     }
 
     // add
     //   function: registers a descriptor with an interest set and callback.
-    D_NODISCARD io_error::value add(
+    D_NODISCARD
+    io_error::value add(
         int               _fd,
         event_mask::value _interest,
         const callback&   _cb
@@ -412,7 +436,8 @@ public:
 
     // modify
     //   function: changes the interest set for a registered descriptor.
-    D_NODISCARD io_error::value modify(
+    D_NODISCARD
+    io_error::value modify(
         int               _fd,
         event_mask::value _interest
     )
@@ -492,7 +517,8 @@ public:
     // run_once
     //   function: waits up to `_timeout_ms` (-1 blocks) and dispatches ready
     // callbacks once.
-    D_NODISCARD io_error::value run_once(
+    D_NODISCARD
+    io_error::value run_once(
         int _timeout_ms
     )
     {
@@ -502,7 +528,8 @@ public:
     // run
     //   function: dispatches until stop(). Returns none on a clean stop, or the
     // first fatal poller error.
-    D_NODISCARD io_error::value run()
+    D_NODISCARD
+    io_error::value run()
     {
         // no epoll instance to wait on
         if (m_epoll < 0)
@@ -550,7 +577,8 @@ public:
 
     // is_running
     //   function: whether a run loop is active.
-    D_NODISCARD bool is_running() const
+    D_NODISCARD
+    bool is_running() const
     {
         (void)::d_mutex_lock(&m_flags);
 
@@ -563,7 +591,8 @@ public:
 
     // handle_count
     //   function: the number of registered descriptors (excluding the wake fd).
-    D_NODISCARD std::size_t handle_count() const
+    D_NODISCARD
+    std::size_t handle_count() const
     {
         return m_entries.size();
     }
@@ -696,7 +725,8 @@ private:
     // dispatch
     //   function: one epoll_wait + callback dispatch, then process deferred
     // removals.
-    D_NODISCARD io_error::value dispatch(
+    D_NODISCARD
+    io_error::value dispatch(
         int _timeout_ms
     )
     {
@@ -777,7 +807,8 @@ class event_connection
 {
 public:
     // event_connection - over a connected descriptor, which it adopts
-    explicit event_connection(
+    explicit
+    event_connection(
         socket_connection::native_handle_type _fd
     )
         : user_data(D_NULLPTR),
@@ -791,7 +822,8 @@ public:
 
 #if (D_MOVE_ENABLED == 1)
     // event_connection - over a socket_connection, moved in (C++11)
-    explicit event_connection(
+    explicit
+    event_connection(
         socket_connection&& _socket
     )
         : user_data(D_NULLPTR),
@@ -805,18 +837,21 @@ public:
 
     // native_handle
     //   function: the underlying descriptor.
-    D_NODISCARD int native_handle() const
+    D_NODISCARD
+    int native_handle() const
     {
         return m_socket.native_handle();
     }
 
     // remote_endpoint / local_endpoint
-    D_NODISCARD endpoint remote_endpoint() const
+    D_NODISCARD
+    endpoint remote_endpoint() const
     {
         return m_socket.remote_endpoint();
     }
 
-    D_NODISCARD endpoint local_endpoint() const
+    D_NODISCARD
+    endpoint local_endpoint() const
     {
         return m_socket.local_endpoint();
     }
@@ -825,7 +860,8 @@ public:
     //   function: sends `_length` bytes, flushing immediately where possible
     // and queuing the rest. Returns a transport error only on a hard failure;
     // would_block is handled by queuing, not returned.
-    D_NODISCARD io_error::value send(
+    D_NODISCARD
+    io_error::value send(
         const void* _data,
         std::size_t _length
     )
@@ -893,7 +929,8 @@ public:
         return io_error::none;
     }
 
-    D_NODISCARD io_error::value send(
+    D_NODISCARD
+    io_error::value send(
         const std::string& _text
     )
     {
@@ -904,7 +941,8 @@ public:
     // flush_outbound
     //   function: writes as much queued data as the socket accepts. Called by
     // the server on write-readiness.
-    D_NODISCARD io_error::value flush_outbound()
+    D_NODISCARD
+    io_error::value flush_outbound()
     {
         // until drained, or the socket is full
         while (wants_write())
@@ -962,21 +1000,24 @@ public:
 
     // is_closing
     //   function: whether a graceful close has been requested.
-    D_NODISCARD bool is_closing() const
+    D_NODISCARD
+    bool is_closing() const
     {
         return m_closing;
     }
 
     // wants_write
     //   function: whether there is queued data still to send.
-    D_NODISCARD bool wants_write() const
+    D_NODISCARD
+    bool wants_write() const
     {
         return (m_sent < m_outbound.size());
     }
 
     // socket
     //   function: access to the underlying connection (for reads).
-    D_NODISCARD socket_connection& socket()
+    D_NODISCARD
+    socket_connection& socket()
     {
         return m_socket;
     }
@@ -1041,7 +1082,8 @@ public:
 
     // is_valid
     //   function: whether the underlying reactor was created.
-    D_NODISCARD bool is_valid() const
+    D_NODISCARD
+    bool is_valid() const
     {
         return m_reactor.is_valid();
     }
@@ -1049,7 +1091,8 @@ public:
     // bind
     //   function: binds and listens (via the TCP acceptor) and makes the
     // listener non-blocking for the reactor.
-    D_NODISCARD io_error::value bind(
+    D_NODISCARD
+    io_error::value bind(
         const endpoint& _endpoint
     )
     {
@@ -1074,7 +1117,8 @@ public:
 
     // local_endpoint
     //   function: the bound address (resolves an ephemeral port).
-    D_NODISCARD endpoint local_endpoint() const
+    D_NODISCARD
+    endpoint local_endpoint() const
     {
         return m_acceptor.local_endpoint();
     }
@@ -1082,7 +1126,8 @@ public:
     // run
     //   function: registers the listener and runs the reactor loop until
     // stop().
-    D_NODISCARD io_error::value run(
+    D_NODISCARD
+    io_error::value run(
         const callbacks& _callbacks
     )
     {
@@ -1120,7 +1165,8 @@ public:
 
     // connection_count
     //   function: the number of live connections.
-    D_NODISCARD std::size_t connection_count() const
+    D_NODISCARD
+    std::size_t connection_count() const
     {
         return m_conns.size();
     }
@@ -1133,7 +1179,8 @@ private:
     //   struct: the reactor callbacks, as function objects over the server.
     struct listener_ready
     {
-        explicit listener_ready(
+        explicit
+        listener_ready(
             event_server* _server
         )
             : server(_server)
@@ -1155,7 +1202,8 @@ private:
 
     struct connection_ready
     {
-        explicit connection_ready(
+        explicit
+        connection_ready(
             event_server* _server
         )
             : server(_server)

@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/modules/net/c/starttls/starttls_tests_openssl.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.10.13
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 // enable POSIX.1-2008 (pthreads, socketpair) under a strict C compiler; a
 // feature-test macro must precede every include, so it sits ahead of the
@@ -47,7 +47,8 @@ static bool                   g_ready    = false;
 d_tests_starttls_openssl_setup
   The engine first, then the certificates every test below uses.
 */
-bool d_tests_starttls_openssl_setup(void)
+bool
+d_tests_starttls_openssl_setup(void)
 {
     g_pki_made = ( (d_tls_engine_openssl() != NULL) &&
                    (d_tests_net_pki_make(&g_pki)) );
@@ -60,7 +61,8 @@ bool d_tests_starttls_openssl_setup(void)
 d_tests_starttls_openssl_teardown
   Removes the certificates, if they were made.
 */
-void d_tests_starttls_openssl_teardown(void)
+void
+d_tests_starttls_openssl_teardown(void)
 {
     if (g_pki_made)
     {
@@ -93,7 +95,8 @@ d_tests_starttls_context
 the system store is left out, so a certificate from anywhere else fails.
 */
 static
-bool d_tests_starttls_context(
+bool
+d_tests_starttls_context(
     struct dj_tls_context*               _out,
     const struct dj_tests_starttls_side* _side
 )
@@ -129,7 +132,8 @@ d_tests_starttls_verifier
   A client that verifies against the run's CA.
 */
 static
-struct dj_tests_starttls_side d_tests_starttls_verifier(void)
+struct dj_tests_starttls_side
+d_tests_starttls_verifier(void)
 {
     const struct dj_tests_starttls_side side =
     {
@@ -150,7 +154,8 @@ d_tests_starttls_presenter
 certificate.
 */
 static
-struct dj_tests_starttls_side d_tests_starttls_presenter(
+struct dj_tests_starttls_side
+d_tests_starttls_presenter(
     const char* _cert_file,
     const char* _key_file
 )
@@ -173,7 +178,8 @@ d_tests_starttls_mentions
   Whether `_text` contains `_word`, ignoring case; false for NULL text.
 */
 static
-bool d_tests_starttls_mentions(
+bool
+d_tests_starttls_mentions(
     const char* _text,
     const char* _word
 )
@@ -248,7 +254,8 @@ session then owns, with `_options`; on failure the connection is closed
 here.
 */
 static
-bool d_tests_starttls_session_on(
+bool
+d_tests_starttls_session_on(
     struct dj_starttls_session* _session,
     struct dj_tcp_connection*   _connection,
     int                         _socket,
@@ -278,7 +285,8 @@ given, and upgrades - or upgrades at once for implicit TLS - then reads a
 line, answers it, and closes, with close_notify unless told to truncate.
 */
 static
-void* d_tests_starttls_serve(
+void*
+d_tests_starttls_serve(
     void* _argument
 )
 {
@@ -349,7 +357,8 @@ d_tests_starttls_exchange
 "250 secure", and reads once more, which should find the server's close.
 */
 static
-void d_tests_starttls_exchange(
+void
+d_tests_starttls_exchange(
     struct dj_tests_starttls_client* _client,
     struct dj_starttls_session*      _session
 )
@@ -390,7 +399,8 @@ d_tests_starttls_converse
 once for implicit TLS - then, once secure, exchanges a line each way.
 */
 static
-void d_tests_starttls_converse(
+void
+d_tests_starttls_converse(
     struct dj_tests_starttls_client* _client
 )
 {
@@ -456,7 +466,8 @@ pair, and waits for the server to finish. Every outcome starts out as
 D_TESTS_STARTTLS_UNREACHED.
 */
 static
-bool d_tests_starttls_meet(
+bool
+d_tests_starttls_meet(
     struct dj_tests_starttls_client* _client,
     struct dj_tests_starttls_server* _server
 )
@@ -503,7 +514,8 @@ d_tests_starttls_parties
 `_server_tls` that sends the go-ahead an honest server sends.
 */
 static
-void d_tests_starttls_parties(
+void
+d_tests_starttls_parties(
     struct dj_tests_starttls_client* _client,
     struct dj_tests_starttls_server* _server,
     const struct dj_tls_context*     _client_tls,
@@ -541,7 +553,8 @@ d_tests_starttls_completed
 the server's close_notify.
 */
 static
-bool d_tests_starttls_completed(
+bool
+d_tests_starttls_completed(
     const struct dj_tests_starttls_client* _client,
     const struct dj_tests_starttls_server* _server
 )
@@ -562,7 +575,8 @@ d_tests_starttls_pair_of
 `_cert_file` and `_key_file` with the floor `_min_version`
 (D_TLS_VERSION_NONE for the default); both or neither are made.
 */
-static bool
+static
+bool
 d_tests_starttls_pair_of(
     struct dj_tls_context* _client_tls,
     struct dj_tls_context* _server_tls,
@@ -605,7 +619,8 @@ presenting `_cert_file` and `_key_file` and the client expecting
 contexts or the meeting could not be set up.
 */
 static
-bool d_tests_starttls_conversation(
+bool
+d_tests_starttls_conversation(
     struct dj_tests_starttls_client* _client,
     struct dj_tests_starttls_server* _server,
     const char*                      _cert_file,
@@ -647,7 +662,8 @@ d_tests_starttls_openssl_starttls
     handshake for localhost, and a line each way under TLS
   - the server's close_notify reaches the client as an orderly close
 */
-bool d_tests_starttls_openssl_starttls(
+bool
+d_tests_starttls_openssl_starttls(
     struct dj_test_suite* _suite
 )
 {
@@ -676,7 +692,8 @@ d_tests_starttls_openssl_implicit
   - an IP literal is verified against the certificate's addresses
   - a server whose floor is TLS 1.3 still meets a default client
 */
-bool d_tests_starttls_openssl_implicit(
+bool
+d_tests_starttls_openssl_implicit(
     struct dj_test_suite* _suite
 )
 {
@@ -721,7 +738,8 @@ true if the client reports D_STARTTLS_ERROR_VERIFY with a detail that
 mentions `_word`, at epoch 0, and the server's upgrade fails too.
 */
 static
-bool d_tests_starttls_refuses(
+bool
+d_tests_starttls_refuses(
     const char* _cert_file,
     const char* _key_file,
     const char* _server_name,
@@ -751,7 +769,8 @@ d_tests_starttls_openssl_verify
     refused with D_STARTTLS_ERROR_VERIFY and the reason as its detail; so is
     an IP literal the certificate does not carry
 */
-bool d_tests_starttls_openssl_verify(
+bool
+d_tests_starttls_openssl_verify(
     struct dj_test_suite* _suite
 )
 {
@@ -801,7 +820,8 @@ d_tests_starttls_openssl_unverified
   - a client that does not verify, and names no server, accepts a
     certificate from an untrusted CA
 */
-bool d_tests_starttls_openssl_unverified(
+bool
+d_tests_starttls_openssl_unverified(
     struct dj_test_suite* _suite
 )
 {
@@ -856,7 +876,8 @@ d_tests_starttls_openssl_truncation
   - a server that ends without close_notify leaves the client with a fatal
     D_STARTTLS_ERROR_TRUNCATED, after the data that did arrive
 */
-bool d_tests_starttls_openssl_truncation(
+bool
+d_tests_starttls_openssl_truncation(
     struct dj_test_suite* _suite
 )
 {
@@ -902,7 +923,8 @@ client reads the go-ahead as a line, or as exactly its bytes when `_exact`,
 and refuses or drops what follows as `_reject` says.
 */
 static
-bool d_tests_starttls_injected(
+bool
+d_tests_starttls_injected(
     struct dj_tests_starttls_client* _client,
     struct dj_tests_starttls_server* _server,
     bool                             _exact,
@@ -945,7 +967,8 @@ d_tests_starttls_openssl_injection
   - with reject_leftover off, the client drops it, counts it, and completes
     the handshake
 */
-bool d_tests_starttls_openssl_injection(
+bool
+d_tests_starttls_openssl_injection(
     struct dj_test_suite* _suite
 )
 {
@@ -996,7 +1019,8 @@ d_tests_starttls_read_to_end
 `_out`; false if a read fails or times out instead.
 */
 static
-bool d_tests_starttls_read_to_end(
+bool
+d_tests_starttls_read_to_end(
     int    _socket,
     char*  _out,
     size_t _capacity
@@ -1037,7 +1061,8 @@ d_tests_starttls_attack
 reading everything the server sends until it hangs up into `_heard`.
 */
 static
-bool d_tests_starttls_attack(
+bool
+d_tests_starttls_attack(
     struct dj_tests_starttls_server* _server,
     char*                            _heard,
     size_t                           _capacity
@@ -1086,7 +1111,8 @@ d_tests_starttls_openssl_pipelined
   - a server refuses a command pipelined after STARTTLS, the injection of
     CVE-2011-0411, after sending its go-ahead and nothing more
 */
-bool d_tests_starttls_openssl_pipelined(
+bool
+d_tests_starttls_openssl_pipelined(
     struct dj_test_suite* _suite
 )
 {
@@ -1134,7 +1160,8 @@ one presenting the run's client certificate, one presenting none. All three
 or none are made.
 */
 static
-bool d_tests_starttls_demanding(
+bool
+d_tests_starttls_demanding(
     struct dj_tls_context* _server_tls,
     struct dj_tls_context* _holder_tls,
     struct dj_tls_context* _stranger_tls
@@ -1186,7 +1213,8 @@ d_tests_starttls_openssl_client_cert
   - and fails a client that presents none, which then cannot use the
     connection either
 */
-bool d_tests_starttls_openssl_client_cert(
+bool
+d_tests_starttls_openssl_client_cert(
     struct dj_test_suite* _suite
 )
 {

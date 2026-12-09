@@ -22,7 +22,7 @@
 * path:      /inc/djinterp/modules/net/c/net_url.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -171,7 +171,8 @@ struct dj_net_url
  * @return D_NET_URL_OK, D_NET_URL_ERROR_INVALID_ARGUMENT, or the error of the
  *         component holding the refused character.
  */
-enum dj_net_url_error d_net_url_parse(
+enum dj_net_url_error
+d_net_url_parse(
     struct dj_pack_text _text,
     struct dj_net_url*  _out,
     size_t*             _error_at
@@ -189,14 +190,16 @@ enum dj_net_url_error d_net_url_parse(
  * @return D_NET_URL_OK, D_NET_URL_ERROR_INVALID_ARGUMENT, or the error of the
  *         part holding the refused character.
  */
-enum dj_net_url_error d_net_url_parse_authority(
+enum dj_net_url_error
+d_net_url_parse_authority(
     struct dj_pack_text _text,
     struct dj_net_url*  _out,
     size_t*             _error_at
 );
 
 // d_net_url_is_absolute - whether a parsed reference has a scheme
-bool d_net_url_is_absolute(
+bool
+d_net_url_is_absolute(
     const struct dj_net_url* _url
 );
 
@@ -213,7 +216,8 @@ bool d_net_url_is_absolute(
  * @return D_NET_URL_OK, D_NET_URL_ERROR_INVALID_ARGUMENT, or
  *         D_NET_URL_ERROR_BUFFER_TOO_SMALL.
  */
-enum dj_net_url_error d_net_url_format(
+enum dj_net_url_error
+d_net_url_format(
     const struct dj_net_url* _url,
     char*                    _buffer,
     size_t                   _capacity,
@@ -244,7 +248,8 @@ enum dj_net_url_error d_net_url_format(
  * @return D_NET_URL_OK, D_NET_URL_ERROR_INVALID_ARGUMENT, D_NET_URL_ERROR_BASE
  *         for a relative base, or D_NET_URL_ERROR_BUFFER_TOO_SMALL.
  */
-enum dj_net_url_error d_net_url_resolve(
+enum dj_net_url_error
+d_net_url_resolve(
     const struct dj_net_url* _base,
     const struct dj_net_url* _reference,
     char*                    _buffer,
@@ -272,7 +277,8 @@ enum dj_net_url_error d_net_url_resolve(
  * @return D_NET_URL_OK, D_NET_URL_ERROR_INVALID_ARGUMENT, or
  *         D_NET_URL_ERROR_BUFFER_TOO_SMALL.
  */
-enum dj_net_url_error d_net_url_normalize(
+enum dj_net_url_error
+d_net_url_normalize(
     const struct dj_net_url* _url,
     char*                    _buffer,
     size_t                   _capacity,
@@ -301,7 +307,8 @@ enum dj_net_url_error d_net_url_normalize(
  * @return D_NET_URL_OK, D_NET_URL_ERROR_INVALID_ARGUMENT, or
  *         D_NET_URL_ERROR_BUFFER_TOO_SMALL.
  */
-enum dj_net_url_error d_net_url_encode(
+enum dj_net_url_error
+d_net_url_encode(
     struct dj_pack_text  _text,
     enum dj_net_url_part _part,
     char*                _buffer,
@@ -321,7 +328,8 @@ enum dj_net_url_error d_net_url_encode(
  * @return D_NET_URL_OK, D_NET_URL_ERROR_INVALID_ARGUMENT,
  *         D_NET_URL_ERROR_PERCENT, or D_NET_URL_ERROR_BUFFER_TOO_SMALL.
  */
-enum dj_net_url_error d_net_url_decode(
+enum dj_net_url_error
+d_net_url_decode(
     struct dj_pack_text _text,
     char*               _buffer,
     size_t              _capacity,
@@ -341,16 +349,20 @@ enum dj_net_url_error d_net_url_decode(
 // others, and whether it runs over TLS from its first byte (https, wss,
 // ftps, smtps, imaps, pop3s, ldaps); each error's name; and the dj_net_error
 // an error maps to, by the rules net.h gives with it
-dj_net_port d_net_url_default_port(
+dj_net_port
+d_net_url_default_port(
     struct dj_pack_text _scheme
 );
-bool d_net_url_scheme_is_tls(
+bool
+d_net_url_scheme_is_tls(
     struct dj_pack_text _scheme
 );
-const char* d_net_url_error_name(
+const char*
+d_net_url_error_name(
     enum dj_net_url_error _error
 );
-enum dj_net_error d_net_url_error_to_net(
+enum dj_net_error
+d_net_url_error_to_net(
     enum dj_net_url_error _error
 );
 
@@ -369,7 +381,8 @@ enum dj_net_error d_net_url_error_to_net(
  *         an IPvFuture address, a non-ASCII name, a host over
  *         D_NET_HOST_MAX, or no port at all.
  */
-enum dj_net_error d_net_url_endpoint(
+enum dj_net_error
+d_net_url_endpoint(
     const struct dj_net_url* _url,
     struct dj_net_endpoint*  _out
 );

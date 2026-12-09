@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/net/c/imap/imap_tests_values.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.10.18
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "./imap_tests.h"  // the suite
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
@@ -263,7 +263,8 @@ d_tests_imap_datetime_same
   Whether two local times are the same, field by field.
 */
 static
-bool d_tests_imap_datetime_same(
+bool
+d_tests_imap_datetime_same(
     const struct dj_imap_datetime* _a,
     const struct dj_imap_datetime* _b
 )
@@ -282,7 +283,8 @@ d_tests_imap_seqset_parsed
   A row's text parsed, compared with its ranges on success.
 */
 static
-bool d_tests_imap_seqset_parsed(
+bool
+d_tests_imap_seqset_parsed(
     const struct dj_tests_imap_seqset_case* _row
 )
 {
@@ -314,7 +316,8 @@ d_tests_imap_seqset_written
   A row's ranges written, compared with its text.
 */
 static
-bool d_tests_imap_seqset_written(
+bool
+d_tests_imap_seqset_written(
     const struct dj_tests_imap_seqset_case* _row
 )
 {
@@ -335,7 +338,8 @@ d_tests_imap_seqset_room
   Measuring, too little room, NULL arguments, and writing nothing.
 */
 static
-bool d_tests_imap_seqset_room(
+bool
+d_tests_imap_seqset_room(
     struct dj_test_suite* _suite
 )
 {
@@ -418,7 +422,8 @@ d_tests_imap_seqset_members
 holds what lies between its bounds, and a NULL set holds nothing.
 */
 static
-bool d_tests_imap_seqset_members(
+bool
+d_tests_imap_seqset_members(
     struct dj_test_suite* _suite
 )
 {
@@ -470,7 +475,8 @@ d_tests_imap_seqset
   - measuring and too little room count every range
   - membership resolves "*" to the largest number, either way round
 */
-bool d_tests_imap_seqset(
+bool
+d_tests_imap_seqset(
     struct dj_test_suite* _suite
 )
 {
@@ -510,7 +516,8 @@ d_tests_imap_rendered
 result is compared, the writers' with their text or with RANGE.
 */
 static
-bool d_tests_imap_rendered(
+bool
+d_tests_imap_rendered(
     const struct dj_tests_imap_render_case* _row
 )
 {
@@ -557,7 +564,8 @@ d_tests_imap_dates
     are refused, and a SEARCH date ignores the time
   - NULL out-pointers are refused
 */
-bool d_tests_imap_dates(
+bool
+d_tests_imap_dates(
     struct dj_test_suite* _suite
 )
 {
@@ -615,7 +623,8 @@ d_tests_imap_date_parsing
   - impossible dates and times are RANGE, and malformed ones MALFORMED
   - a failure leaves the output untouched, and NULL is refused
 */
-bool d_tests_imap_date_parsing(
+bool
+d_tests_imap_date_parsing(
     struct dj_test_suite* _suite
 )
 {

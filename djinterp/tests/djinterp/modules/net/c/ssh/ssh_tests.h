@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/modules/net/c/ssh/ssh_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.10.14
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -86,16 +86,20 @@ struct dj_tests_ssh_fixture
 // either failed; close frees the channel and ends the session, whatever
 // state either is in; toy is the toy channel behind the fixture's channel;
 // is says whether a result moved `_count` bytes and reported `_error`
-bool d_tests_ssh_fixture_open(
+bool
+d_tests_ssh_fixture_open(
     struct dj_tests_ssh_fixture* _fixture
 );
-void d_tests_ssh_fixture_close(
+void
+d_tests_ssh_fixture_close(
     struct dj_tests_ssh_fixture* _fixture
 );
-struct dj_tests_ssh_toy_channel* d_tests_ssh_fixture_toy(
+struct dj_tests_ssh_toy_channel*
+d_tests_ssh_fixture_toy(
     struct dj_tests_ssh_fixture* _fixture
 );
-bool d_tests_ssh_is(
+bool
+d_tests_ssh_is(
     struct dj_net_io_result _result,
     size_t                  _count,
     enum dj_net_error       _error
@@ -109,43 +113,54 @@ bool d_tests_ssh_is(
 
 // 2.1    Channels
 //------------------------------------------------------------------------------
-bool d_tests_ssh_read_promise(
+bool
+d_tests_ssh_read_promise(
     struct dj_test_suite* _suite
 );
-bool d_tests_ssh_failure_kept(
+bool
+d_tests_ssh_failure_kept(
     struct dj_test_suite* _suite
 );
-bool d_tests_ssh_failure_mild(
+bool
+d_tests_ssh_failure_mild(
     struct dj_test_suite* _suite
 );
-bool d_tests_ssh_read_arguments(
+bool
+d_tests_ssh_read_arguments(
     struct dj_test_suite* _suite
 );
 
 // 2.2    Channels as connections
 //------------------------------------------------------------------------------
-bool d_tests_ssh_view_transfers(
+bool
+d_tests_ssh_view_transfers(
     struct dj_test_suite* _suite
 );
-bool d_tests_ssh_view_ends(
+bool
+d_tests_ssh_view_ends(
     struct dj_test_suite* _suite
 );
-bool d_tests_ssh_view_closing(
+bool
+d_tests_ssh_view_closing(
     struct dj_test_suite* _suite
 );
-bool d_tests_ssh_view_failures(
+bool
+d_tests_ssh_view_failures(
     struct dj_test_suite* _suite
 );
-bool d_tests_ssh_view_elsewhere(
+bool
+d_tests_ssh_view_elsewhere(
     struct dj_test_suite* _suite
 );
-bool d_tests_ssh_view_unopened(
+bool
+d_tests_ssh_view_unopened(
     struct dj_test_suite* _suite
 );
 
 // 2.3    The section
 //------------------------------------------------------------------------------
-bool d_tests_ssh(
+bool
+d_tests_ssh(
     struct dj_test_suite* _suite
 );
 

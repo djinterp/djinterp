@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/c/pop/pop_tests_send.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.10.31
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "./pop_tests.h"  // the suite
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
@@ -64,7 +64,8 @@ d_tests_pop_refuse
   A sink that takes nothing: a peer that stopped listening.
 */
 static
-size_t d_tests_pop_refuse(
+size_t
+d_tests_pop_refuse(
     void*       _context,
     const void* _data,
     size_t      _size
@@ -84,7 +85,8 @@ d_tests_pop_from_net
   - a value outside the enum is TRANSPORT
   - the module's own namesakes come back from d_pop_error_to_net unchanged
 */
-bool d_tests_pop_from_net(
+bool
+d_tests_pop_from_net(
     struct dj_test_suite* _suite
 )
 {
@@ -139,7 +141,8 @@ d_tests_pop_send_pipe
 write short, and the whole line still arrives at the other end.
 */
 static
-bool d_tests_pop_send_pipe(
+bool
+d_tests_pop_send_pipe(
     struct dj_test_suite* _suite
 )
 {
@@ -189,7 +192,8 @@ d_tests_pop_send
     stream's sink exactly as the formatters write them
   - a line cut into short writes arrives whole (d_tests_pop_send_pipe)
 */
-bool d_tests_pop_send(
+bool
+d_tests_pop_send(
     struct dj_test_suite* _suite
 )
 {
@@ -245,7 +249,8 @@ d_tests_pop_send_full
 bytes takes the start of a line, and then the send would block.
 */
 static
-bool d_tests_pop_send_full(
+bool
+d_tests_pop_send_full(
     struct dj_test_suite* _suite
 )
 {
@@ -291,7 +296,8 @@ d_tests_pop_send_failures
   - a closed stream is CLOSED
   - a full pipe is WOULD_BLOCK (d_tests_pop_send_full)
 */
-bool d_tests_pop_send_failures(
+bool
+d_tests_pop_send_failures(
     struct dj_test_suite* _suite
 )
 {

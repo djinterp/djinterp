@@ -10,7 +10,7 @@
 * path:      /inc/djinterp/modules/net/c/ftp/ftp_security.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.09.28
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -79,7 +79,8 @@ enum dj_ftp_protection
 //------------------------------------------------------------------------------
 // A single-letter PROT argument, read case-insensitively; returns false,
 // leaving `_out` untouched, for an unknown code.
-bool d_ftp_protection_from_code(
+bool
+d_ftp_protection_from_code(
     char                    _code,
     enum dj_ftp_protection* _out
 );

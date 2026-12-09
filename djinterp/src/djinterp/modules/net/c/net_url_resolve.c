@@ -12,7 +12,7 @@
 * path:      /src/djinterp/modules/net/c/net_url_resolve.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/net/c/net_url.h"  // corresponding header
 // std
@@ -57,7 +57,8 @@ d_net_url_last_slash
 position of the output's last '/', or its start.
 */
 static
-size_t d_net_url_last_slash(
+size_t
+d_net_url_last_slash(
     const char* _path,
     size_t      _out
 )
@@ -80,7 +81,8 @@ d_net_url_dot_rule_at
   The first of DOT_RULES matching the input at _in, or NULL for step E.
 */
 static
-const struct dj_net_url_dot_rule* d_net_url_dot_rule_at(
+const struct dj_net_url_dot_rule*
+d_net_url_dot_rule_at(
     const char* _path,
     size_t      _in,
     size_t      _end
@@ -115,7 +117,8 @@ consumes input or moves a segment forward. A rule keeping a '/' rewrites
 the byte it leaves as the next input so. Returns the new length.
 */
 static
-size_t d_net_url_remove_dots(
+size_t
+d_net_url_remove_dots(
     char*  _path,
     size_t _length
 )
@@ -174,7 +177,8 @@ d_net_url_drop_dots
 written so far fit; otherwise the length stays an upper bound.
 */
 static
-void d_net_url_drop_dots(
+void
+d_net_url_drop_dots(
     struct dj_net_url_writer* _writer,
     size_t                    _start
 )
@@ -198,7 +202,8 @@ d_net_url_merge
 reference's path.
 */
 static
-void d_net_url_merge(
+void
+d_net_url_merge(
     struct dj_net_url_writer* _writer,
     const struct dj_net_url*  _base,
     const struct dj_net_url*  _reference
@@ -241,7 +246,8 @@ the reference has none, or the two merged; all but the base's untouched
 path lose their dot segments.
 */
 static
-void d_net_url_resolve_path(
+void
+d_net_url_resolve_path(
     struct dj_net_url_writer* _writer,
     const struct dj_net_url*  _base,
     const struct dj_net_url*  _reference,
@@ -361,7 +367,8 @@ an escaped unreserved character decoded, every other escape's hex
 uppercased; letters are lowercased when _lower is set, decoded ones too.
 */
 static
-void d_net_url_put_normal(
+void
+d_net_url_put_normal(
     struct dj_net_url_writer* _writer,
     struct dj_pack_text       _text,
     bool                      _lower
@@ -409,7 +416,8 @@ case, since interface names can depend on it, and IPvFuture text is left
 as written.
 */
 static
-void d_net_url_put_normal_host(
+void
+d_net_url_put_normal_host(
     struct dj_net_url_writer* _writer,
     const struct dj_net_url*  _url
 )
@@ -450,7 +458,8 @@ port that is empty or the scheme's default dropped (6.2.3), leading zeros
 with it.
 */
 static
-void d_net_url_put_normal_authority(
+void
+d_net_url_put_normal_authority(
     struct dj_net_url_writer* _writer,
     const struct dj_net_url*  _url
 )
@@ -510,7 +519,8 @@ d_net_url_put_normal_tail
 escapes normalized.
 */
 static
-void d_net_url_put_normal_tail(
+void
+d_net_url_put_normal_tail(
     struct dj_net_url_writer* _writer,
     const struct dj_net_url*  _url
 )

@@ -14,7 +14,7 @@
 * path:      /src/djinterp/modules/net/c/net_url.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/net/c/net_url.h"  // corresponding header
 // std
@@ -31,7 +31,8 @@ d_net_url_find
 text's length. A NUL in the text is never taken for the set's terminator.
 */
 static
-size_t d_net_url_find(
+size_t
+d_net_url_find(
     struct dj_pack_text _text,
     size_t              _start,
     const char*         _set
@@ -59,7 +60,8 @@ failure the offending offset, counted from the whole text, goes to
 _error_at, and the result is _refusal, or D_NET_URL_ERROR_PERCENT for a
 malformed escape.
 */
-static enum dj_net_url_error
+static
+enum dj_net_url_error
 d_net_url_scan(
     struct dj_pack_text   _part,
     size_t               _offset,
@@ -106,7 +108,8 @@ d_net_url_take_octet
   One dec-octet of an IPv4 address: 0 to 255, without a leading zero.
 */
 static
-bool d_net_url_take_octet(
+bool
+d_net_url_take_octet(
     struct dj_pack_text _text,
     size_t*             _pos
 )
@@ -137,7 +140,8 @@ d_net_url_is_ipv4
 is a registered name, which digits and dots can also form.
 */
 static
-bool d_net_url_is_ipv4(
+bool
+d_net_url_is_ipv4(
     struct dj_pack_text _text
 )
 {
@@ -176,7 +180,8 @@ d_net_url_ipv6_step
 false for a malformed separator, sets *_done at the end of the text.
 */
 static
-bool d_net_url_ipv6_step(
+bool
+d_net_url_ipv6_step(
     struct dj_pack_text _text,
     size_t*             _pos,
     bool*               _compressed,
@@ -229,7 +234,8 @@ digits, one "::" standing for one or more zero groups, and an IPv4 address
 allowed in place of the last two groups.
 */
 static
-bool d_net_url_is_ipv6(
+bool
+d_net_url_is_ipv6(
     struct dj_pack_text _text
 )
 {
@@ -295,7 +301,8 @@ d_net_url_is_future
   IPvFuture = "v" 1*HEXDIG "." 1*( unreserved / sub-delims / ":" )
 */
 static
-bool d_net_url_is_future(
+bool
+d_net_url_is_future(
     struct dj_pack_text _inner
 )
 {
@@ -331,7 +338,8 @@ d_net_url_literal_kind
   What a bracketed host holds: IPvFuture, IPv6 with an optional RFC 6874
 zone ("%25" and one or more characters), or nothing valid.
 */
-static enum dj_net_url_host
+static
+enum dj_net_url_host
 d_net_url_literal_kind(
     struct dj_pack_text _inner
 )
@@ -383,7 +391,8 @@ d_net_url_take_scheme
 and '.'. A colon there ending no valid scheme is an error: a relative
 reference's first segment may not hold one (RFC 3986, 4.2).
 */
-static enum dj_net_url_error
+static
+enum dj_net_url_error
 d_net_url_take_scheme(
     struct dj_pack_text _text,
     struct dj_net_url*  _out,
@@ -435,7 +444,8 @@ d_net_url_take_scheme(
 d_net_url_take_port
   port = *DIGIT, here also bounded by 65535. Leading zeros are allowed.
 */
-static enum dj_net_url_error
+static
+enum dj_net_url_error
 d_net_url_take_port(
     struct dj_pack_text _text,
     struct dj_net_url*  _out,
@@ -488,7 +498,8 @@ d_net_url_take_literal
   An IP literal: a bracketed IPv6 or IPvFuture address, which only a port
 may follow.
 */
-static enum dj_net_url_error
+static
+enum dj_net_url_error
 d_net_url_take_literal(
     struct dj_pack_text _text,
     struct dj_net_url*  _out,
@@ -541,7 +552,8 @@ d_net_url_take_host
   host = IP-literal / IPv4address / reg-name, and then the port. A name
 ends at the first ':', which no name may hold.
 */
-static enum dj_net_url_error
+static
+enum dj_net_url_error
 d_net_url_take_host(
     struct dj_pack_text _text,
     struct dj_net_url*  _out,
@@ -597,7 +609,8 @@ d_net_url_take_authority_body
 part of a URL after "//", or an authority standing alone. No part of it
 may hold a second '@'.
 */
-static enum dj_net_url_error
+static
+enum dj_net_url_error
 d_net_url_take_authority_body(
     struct dj_pack_text _text,
     struct dj_net_url*  _out,
@@ -652,7 +665,8 @@ d_net_url_take_authority_body(
 d_net_url_take_authority
   An authority follows "//", up to the next '/', '?', or '#'.
 */
-static enum dj_net_url_error
+static
+enum dj_net_url_error
 d_net_url_take_authority(
     struct dj_pack_text _text,
     struct dj_net_url*  _out,
@@ -689,7 +703,8 @@ d_net_url_take_rest
 the end. With an authority the path is empty or begins with '/', which the
 authority's own end guarantees.
 */
-static enum dj_net_url_error
+static
+enum dj_net_url_error
 d_net_url_take_rest(
     struct dj_pack_text _text,
     struct dj_net_url*  _out,
@@ -874,7 +889,8 @@ d_net_url_parse_authority(
 d_net_url_is_absolute
   A scheme is what makes a reference absolute.
 */
-bool d_net_url_is_absolute(
+bool
+d_net_url_is_absolute(
     const struct dj_net_url* _url
 )
 {

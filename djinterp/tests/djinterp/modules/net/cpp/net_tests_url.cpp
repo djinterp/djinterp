@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/modules/net/cpp/net_tests_url.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "./net_tests.hpp"  // corresponding header
 // std
@@ -38,7 +38,8 @@ NS_INTERNAL
     // same
     //   function: whether a view holds exactly a string's characters.
     static
-    bool same(
+    bool
+    same(
         net::url::view_type _view,
         const std::string&  _text
     )
@@ -55,7 +56,8 @@ NS_INTERNAL
     //   function: whether every present view of a url lies inside its own
     // text; absent views point nowhere.
     static
-    bool owns(
+    bool
+    owns(
         const net::url& _url
     )
     {
@@ -96,7 +98,8 @@ NS_INTERNAL
     //   function: whether a url holds a text, owns its views, and has the
     // query "q" and the fragment "f" every ownership text ends with.
     static
-    bool intact(
+    bool
+    intact(
         const net::url&    _url,
         const std::string& _text
     )
@@ -119,7 +122,8 @@ tests_net_url_vocabulary
   - error names are the C foundation's
   - url_error_to_net is d_net_url_error_to_net, error for error
 */
-bool tests_net_url_vocabulary()
+bool
+tests_net_url_vocabulary()
 {
     bool mapped = true;
     bool result = true;
@@ -166,7 +170,8 @@ tests_net_url_parse
   - presence, host kind, effective port, and TLS
   - a refusal's error and position, with the empty reference as its url
 */
-bool tests_net_url_parse()
+bool
+tests_net_url_parse()
 {
     const net::url_result full   = net::url::parse(
                                        "https://user@Example.COM/a/b?q#f");
@@ -217,7 +222,8 @@ tests_net_url_ownership
   - a url swapped with the empty reference, or from C++11 moved from, is the
     empty reference; self-assignment changes nothing
 */
-bool tests_net_url_ownership()
+bool
+tests_net_url_ownership()
 {
     const std::string texts[] =
     {
@@ -301,7 +307,8 @@ tests_net_url_resolution
   - a relative base is refused
   - a normal form, parsed as a url of its own
 */
-bool tests_net_url_resolution()
+bool
+tests_net_url_resolution()
 {
     const std::string     tail    = std::string(300u,
                                                 'x');
@@ -344,7 +351,8 @@ tests_net_url_encoding
   - decoding reverses encoding, keeps interior NULs, and refuses a
     malformed escape
 */
-bool tests_net_url_encoding()
+bool
+tests_net_url_encoding()
 {
     const std::string          raw     = "a b/c?d#e%f";
     const std::string          spaces(300u,
@@ -387,7 +395,8 @@ tests_net_url_endpoints
   - a URL naming no host is refused, and the output left untouched
   - default ports and TLS schemes
 */
-bool tests_net_url_endpoints()
+bool
+tests_net_url_endpoints()
 {
     net::endpoint web;
     net::endpoint zoned;

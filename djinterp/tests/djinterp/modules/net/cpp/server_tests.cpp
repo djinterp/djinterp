@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/modules/net/cpp/server_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.05
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "./server_tests.hpp"  // corresponding header
 // std
@@ -108,7 +108,8 @@ NS_INTERNAL
     // run_main
     //   function: the server's thread.
     static
-    dj_thread_result_t run_main(
+    dj_thread_result_t
+    run_main(
         void* _running
     )
     {
@@ -123,7 +124,8 @@ NS_INTERNAL
     //   function: a server on loopback with small caps, running; then
     // stopped, and its thread joined.
     static
-    bool start(
+    bool
+    start(
         running& _live
     )
     {
@@ -141,7 +143,8 @@ NS_INTERNAL
     }
 
     static
-    void finish(
+    void
+    finish(
         running& _live
     )
     {
@@ -160,7 +163,8 @@ NS_INTERNAL
     // dial
     //   function: a TCP connection to the server.
     static
-    bool dial(
+    bool
+    dial(
         running&          _live,
         net::open_result& _out
     )
@@ -192,7 +196,8 @@ NS_INTERNAL
     // field
     //   function: a field's value in a response head, "" when absent.
     static
-    std::string field(
+    std::string
+    field(
         const reply&       _reply,
         const std::string& _name
     )
@@ -217,7 +222,8 @@ NS_INTERNAL
     //   function: reads one response off a connection; a HEAD's body is
     // not read. `_held` keeps bytes read past one response for the next.
     static
-    reply receive(
+    reply
+    receive(
         net::connection& _connection,
         std::string&     _held,
         bool             _head
@@ -288,7 +294,8 @@ NS_INTERNAL
     // closed_after
     //   function: whether the server closes the connection next.
     static
-    bool closed_after(
+    bool
+    closed_after(
         net::connection& _connection
     )
     {
@@ -303,7 +310,8 @@ NS_INTERNAL
     // ask
     //   function: sends a request's text.
     static
-    bool ask(
+    bool
+    ask(
         net::connection&   _connection,
         const std::string& _text
     )
@@ -334,7 +342,8 @@ NS_INTERNAL
     // secure_main
     //   function: the https server's thread.
     static
-    dj_thread_result_t secure_main(
+    dj_thread_result_t
+    secure_main(
         void* _secure
     )
     {
@@ -348,7 +357,8 @@ NS_INTERNAL
     // pem_file
     //   function: writes PEM text to a new file; whether it all went.
     static
-    bool pem_file(
+    bool
+    pem_file(
         const std::string& _path,
         const char*        _text
     )
@@ -385,7 +395,8 @@ tests_server_requests
   It runs past 75 lines because one running server and its connections serve
 every check.
 */
-bool tests_server_requests()
+bool
+tests_server_requests()
 {
     internal::running live;
     net::open_result  kept;
@@ -532,7 +543,8 @@ tests_server_refusals
   - a chunked body with a bad size line is a 400
   It runs past 75 lines because one running server serves every check.
 */
-bool tests_server_refusals()
+bool
+tests_server_refusals()
 {
     internal::running live;
     net::open_result  garbled;
@@ -632,7 +644,8 @@ tests_server_concurrency
   - stop() ends run() with a connection still open and idle: its reading
     side is shut, the server closes it, and the client sees the end
 */
-bool tests_server_concurrency()
+bool
+tests_server_concurrency()
 {
     internal::running live;
     net::open_result  idle;
@@ -682,7 +695,8 @@ tests_server_https
   Without the OpenSSL-family engine there is nothing to serve, and the
 test is skipped.
 */
-bool tests_server_https()
+bool
+tests_server_https()
 {
     // a build without the engine has no https to serve
     if (!net::tls_context(net::tls_context::role::server).is_valid())
@@ -761,7 +775,8 @@ tests_server_spec
   The suite as DTest runs it: one block, a row for each test, in the order
 they ran in.
 */
-const struct dj_test_module_spec* tests_server_spec()
+const struct dj_test_module_spec*
+tests_server_spec()
 {
     static const struct dj_test_case_spec ROWS[] =
     {

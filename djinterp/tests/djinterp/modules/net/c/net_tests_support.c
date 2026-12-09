@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/net/c/net_tests_support.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.10.14
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "./net_tests_support.h"  // corresponding header
 // std
@@ -21,7 +21,8 @@ d_tests_net_mock_of
   Recovers the mock from its head, which is its first member.
 */
 static
-struct dj_tests_net_mock* d_tests_net_mock_of(
+struct dj_tests_net_mock*
+d_tests_net_mock_of(
     struct dj_net_connection* _connection
 )
 {
@@ -34,7 +35,8 @@ d_tests_net_mock_read
 limit; once the input is spent, reports the scripted error.
 */
 static
-struct dj_net_io_result d_tests_net_mock_read(
+struct dj_net_io_result
+d_tests_net_mock_read(
     struct dj_net_connection* _connection,
     void*                     _buffer,
     size_t                    _size
@@ -81,7 +83,8 @@ d_tests_net_mock_write
 reports the scripted error, which may be none.
 */
 static
-struct dj_net_io_result d_tests_net_mock_write(
+struct dj_net_io_result
+d_tests_net_mock_write(
     struct dj_net_connection* _connection,
     const void*               _data,
     size_t                    _size
@@ -128,7 +131,8 @@ d_tests_net_mock_is_open
   Reports the flag close clears.
 */
 static
-bool d_tests_net_mock_is_open(
+bool
+d_tests_net_mock_is_open(
     const struct dj_net_connection* _connection
 )
 {
@@ -141,7 +145,8 @@ d_tests_net_mock_close
 close ran.
 */
 static
-void d_tests_net_mock_close(
+void
+d_tests_net_mock_close(
     struct dj_net_connection* _connection
 )
 {
@@ -157,7 +162,8 @@ void d_tests_net_mock_close(
 d_tests_net_mock_shutdown
   Records the mode it was given.
 */
-static enum dj_net_error
+static
+enum dj_net_error
 d_tests_net_mock_shutdown(
     struct dj_net_connection* _connection,
     enum dj_net_shutdown      _mode
@@ -176,7 +182,8 @@ d_tests_net_mock_remote
   Knows its peer: 192.0.2.1:80, from the documentation address block.
 */
 static
-bool d_tests_net_mock_remote(
+bool
+d_tests_net_mock_remote(
     const struct dj_net_connection* _connection,
     struct dj_net_endpoint*         _out
 )
@@ -198,7 +205,8 @@ documentation address blocks. Until then it scribbles on the output and
 refuses, which the dispatch must not pass on.
 */
 static
-bool d_tests_net_mock_local(
+bool
+d_tests_net_mock_local(
     const struct dj_net_connection* _connection,
     struct dj_net_endpoint*         _out
 )
@@ -228,7 +236,8 @@ d_tests_net_mock_destroy
   Counts the call; the mock's storage belongs to the test.
 */
 static
-void d_tests_net_mock_destroy(
+void
+d_tests_net_mock_destroy(
     struct dj_net_connection* _connection
 )
 {
@@ -244,7 +253,8 @@ scribbles on the count and then refuses, which the dispatch must not pass
 on.
 */
 static
-bool d_tests_net_mock_available(
+bool
+d_tests_net_mock_available(
     const struct dj_net_connection* _connection,
     size_t*                         _out_count
 )
@@ -270,7 +280,8 @@ d_tests_net_sink_write
   Takes what fits in the buffer and reports how much that was.
 */
 static
-size_t d_tests_net_sink_write(
+size_t
+d_tests_net_sink_write(
     void*       _context,
     const void* _data,
     size_t      _size
@@ -295,7 +306,8 @@ d_tests_net_mock_init
   Zeroes the mock, so every counter starts at 0 and every error is none, then
 points it at one of two static tables.
 */
-void d_tests_net_mock_init(
+void
+d_tests_net_mock_init(
     struct dj_tests_net_mock* _mock,
     bool                      _full
 )
@@ -339,7 +351,8 @@ void d_tests_net_mock_init(
 d_tests_net_mock_input
   Points the mock's reads at caller memory, from its start.
 */
-void d_tests_net_mock_input(
+void
+d_tests_net_mock_input(
     struct dj_tests_net_mock* _mock,
     const void*               _data,
     size_t                    _size
@@ -356,7 +369,8 @@ void d_tests_net_mock_input(
 d_tests_net_mock_output
   Points the mock's writes at caller memory, empty.
 */
-void d_tests_net_mock_output(
+void
+d_tests_net_mock_output(
     struct dj_tests_net_mock* _mock,
     void*                     _buffer,
     size_t                    _capacity
@@ -373,7 +387,8 @@ void d_tests_net_mock_output(
 d_tests_net_sink
   Wraps the buffer as a sink, emptying it.
 */
-struct dj_pack_sink d_tests_net_sink(
+struct dj_pack_sink
+d_tests_net_sink(
     struct dj_tests_net_sink_buffer* _buffer
 )
 {
@@ -389,7 +404,8 @@ d_tests_net_pattern
   A multiplier coprime to 256 makes every run of 256 consecutive bytes
 distinct, so a slip by any offset shows.
 */
-void d_tests_net_pattern(
+void
+d_tests_net_pattern(
     unsigned char* _buffer,
     size_t         _size,
     unsigned int   _seed

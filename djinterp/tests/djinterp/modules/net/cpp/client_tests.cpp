@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/net/cpp/client_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "./client_tests.hpp"  // corresponding header
 // std
@@ -95,7 +95,8 @@ tests_client_retryable
   Tests the following:
   - transient failures are retryable, permanent ones are not
 */
-bool tests_client_retryable()
+bool
+tests_client_retryable()
 {
     bool result = true;
 
@@ -121,7 +122,8 @@ tests_client_retry
   - it stops at the first permanent failure, and after max_attempts
   - a policy of 0 attempts tries once
 */
-bool tests_client_retry()
+bool
+tests_client_retry()
 {
     const net::endpoint      where("127.0.0.1",
                                    1u);
@@ -205,7 +207,8 @@ tests_client_facade
   - a client over tcp_connector reaches a loopback acceptor by host and port
   - its retry policy is set and read back, and its backend reachable
 */
-bool tests_client_facade()
+bool
+tests_client_facade()
 {
     net::tcp_acceptor                acceptor;
     net::client<net::tcp_connector>  client;
@@ -260,7 +263,8 @@ tests_client_spec
   The suite as DTest runs it: one block, a row for each test, in the order
 they ran in.
 */
-const struct dj_test_module_spec* tests_client_spec()
+const struct dj_test_module_spec*
+tests_client_spec()
 {
     static const struct dj_test_case_spec ROWS[] =
     {

@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/net/c/ftps/ftps_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.20
-*                                                            revised: 2026.11.20
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "./ftps_tests.h"  // the suite
 // std
@@ -41,7 +41,8 @@ d_tests_ftps_held
   Counts a check that failed, and gives back whether it held.
 */
 static
-bool d_tests_ftps_held(
+bool
+d_tests_ftps_held(
     bool _held
 )
 {
@@ -72,7 +73,8 @@ fc_tls
   g_fc's kernel status, as d_ftps_client_tls_status gives it.
 */
 static
-enum dj_tls_error fc_tls(void)
+enum dj_tls_error
+fc_tls(void)
 {
     return d_ftps_client_tls_status(&g_fc);
 }
@@ -82,7 +84,8 @@ d_tests_ftps_session_of
   The session of g_fc's that runs over `_k`.
 */
 static
-struct dj_tls_session* d_tests_ftps_session_of(
+struct dj_tls_session*
+d_tests_ftps_session_of(
     const struct dj_ftp_connection* _k
 )
 {
@@ -93,7 +96,8 @@ struct dj_tls_session* d_tests_ftps_session_of(
 // a session in force over the scripted transport, as the layer's secure
 // leaves one
 static
-int secured(
+int
+secured(
     struct dj_ftp_connection*    _k,
     const struct dj_tls_context* _ctx
 )
@@ -109,7 +113,8 @@ int secured(
 }
 
 static
-void unsecured(
+void
+unsecured(
     struct dj_ftp_connection* _k
 )
 {
@@ -128,7 +133,8 @@ d_ftp_internal_client_secure, d_ftp_internal_client_write,
 check, and no cut leaves both halves whole.
 */
 static
-void t_adapter_tls(void)
+void
+t_adapter_tls(void)
 {
     struct dj_ftp_options o = { 0 };
     struct dj_tls_config  c = { 0 };
@@ -234,7 +240,8 @@ d_tests_ftps
 then the blocks loopback and interop, which open their own. True if every
 check of the three passed.
 */
-bool d_tests_ftps(
+bool
+d_tests_ftps(
     struct dj_test_suite* _suite
 )
 {

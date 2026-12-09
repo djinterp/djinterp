@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/net/c/lmtp/lmtp_tests_support.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.11.27
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "./lmtp_tests.h"  // the suite
 // std
@@ -25,7 +25,8 @@ d_tests_lmtp_peer
   A peer whose whole script is released at once, and which hangs up once it
 is read.
 */
-struct dj_tests_net_peer* d_tests_lmtp_peer(
+struct dj_tests_net_peer*
+d_tests_lmtp_peer(
     const char* _script
 )
 {
@@ -81,7 +82,8 @@ d_tests_lmtp_copy
   A text into a fixed field, cut to fit.
 */
 static
-void d_tests_lmtp_copy(
+void
+d_tests_lmtp_copy(
     char*       _out,
     size_t      _capacity,
     const char* _text,
@@ -104,7 +106,8 @@ d_tests_lmtp_on_rcpt
   Refuses recipients whose local part starts with "reject".
 */
 static
-unsigned int d_tests_lmtp_on_rcpt(
+unsigned int
+d_tests_lmtp_on_rcpt(
     void*                              _context,
     const struct dj_smtp_session_info* _session,
     const char*                        _recipient
@@ -127,7 +130,8 @@ d_tests_lmtp_on_deliver
   Records one recipient's delivery, refusing a full mailbox.
 */
 static
-unsigned int d_tests_lmtp_on_deliver(
+unsigned int
+d_tests_lmtp_on_deliver(
     void*                              _context,
     const struct dj_smtp_session_info* _session,
     size_t                             _index,
@@ -166,7 +170,8 @@ d_tests_lmtp_on_message
   Takes a message once for every recipient, refusing one that asks.
 */
 static
-unsigned int d_tests_lmtp_on_message(
+unsigned int
+d_tests_lmtp_on_message(
     void*                              _context,
     const struct dj_smtp_session_info* _session,
     const char*                        _data,
@@ -190,7 +195,8 @@ unsigned int d_tests_lmtp_on_message(
 d_tests_lmtp_handler
   Recipients first, then the data, each or once; all of it recorded.
 */
-void d_tests_lmtp_handler(
+void
+d_tests_lmtp_handler(
     struct dj_smtp_server_handler*  _handler,
     struct dj_tests_lmtp_mailboxes* _mailboxes,
     bool                            _each
@@ -212,7 +218,8 @@ void d_tests_lmtp_handler(
 d_tests_lmtp_setting
   Through dstdlib.h's d_getenv_copy, the same on every platform.
 */
-bool d_tests_lmtp_setting(
+bool
+d_tests_lmtp_setting(
     const char* _name,
     char*       _out,
     size_t      _capacity

@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/c/starttls/starttls_tests_support.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.10.13
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 // enable POSIX.1-2008 (socketpair, fcntl) under a strict C compiler; a
 // feature-test macro must precede every include, so it sits ahead of the
@@ -37,7 +37,8 @@
 d_tests_starttls_smtp_request
   STARTTLS, or the failure the test asked for.
 */
-static enum dj_starttls_error
+static
+enum dj_starttls_error
 d_tests_starttls_smtp_request(
     struct dj_starttls_session* _session,
     void*                      _context
@@ -61,7 +62,8 @@ d_tests_starttls_smtp_reply
   Reads the reply, as a line or as `exact` bytes, and classifies it by its
 code.
 */
-static enum dj_starttls_error
+static
+enum dj_starttls_error
 d_tests_starttls_smtp_reply(
     struct dj_starttls_session* _session,
     void*                      _context,
@@ -143,7 +145,8 @@ d_tests_starttls_forget
   Records the call; what a protocol module would discard here, the test has
 none of.
 */
-void d_tests_starttls_forget(
+void
+d_tests_starttls_forget(
     struct dj_starttls_session* _session,
     void*                       _context
 )
@@ -186,7 +189,8 @@ d_tests_starttls_plain
   A client whose policy is DISABLED needs no context, so it suits every test
 of plaintext I/O. It owns the peer's connection.
 */
-bool d_tests_starttls_plain(
+bool
+d_tests_starttls_plain(
     struct dj_starttls_session* _session,
     struct dj_tests_net_peer*   _peer,
     size_t                      _buffer_bytes,
@@ -217,7 +221,8 @@ bool d_tests_starttls_plain(
 d_tests_starttls_line_is
   Receives one line and compares it, length included.
 */
-bool d_tests_starttls_line_is(
+bool
+d_tests_starttls_line_is(
     struct dj_starttls_session* _session,
     const char*                 _expected
 )
@@ -286,7 +291,8 @@ d_tests_starttls_fixture_close
   Destroys the context and frees the peer; the rest is the caller's
 storage.
 */
-void d_tests_starttls_fixture_close(
+void
+d_tests_starttls_fixture_close(
     struct dj_tests_starttls_fixture* _fixture
 )
 {
@@ -309,7 +315,8 @@ d_tests_starttls_deadline
 needs nothing of the module under test.
 */
 static
-bool d_tests_starttls_deadline(
+bool
+d_tests_starttls_deadline(
     int  _socket,
     long _seconds
 )
@@ -334,7 +341,8 @@ d_tests_starttls_socket_pair
   Both ends get a five-second deadline, so a test that goes wrong fails
 instead of hanging.
 */
-bool d_tests_starttls_socket_pair(
+bool
+d_tests_starttls_socket_pair(
     int _sockets[2]
 )
 {
@@ -364,7 +372,8 @@ bool d_tests_starttls_socket_pair(
 d_tests_starttls_is_closed
   A descriptor is closed when fcntl no longer knows it.
 */
-bool d_tests_starttls_is_closed(
+bool
+d_tests_starttls_is_closed(
     int _socket
 )
 {
@@ -377,7 +386,8 @@ bool d_tests_starttls_is_closed(
 d_tests_starttls_adopt
   The connection owns the socket from here on, even when adopting fails.
 */
-bool d_tests_starttls_adopt(
+bool
+d_tests_starttls_adopt(
     struct dj_tcp_connection* _connection,
     int                       _socket
 )

@@ -8,7 +8,7 @@
 * path:      /src/djinterp/modules/net/c/ssh/ssh_engine.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_engine.h"  // corresponding header
 // djinterp
@@ -32,7 +32,8 @@ d_ssh_library_init(void)
 d_ssh_library_cleanup
   Balances d_ssh_library_init, engine by engine.
 */
-void d_ssh_library_cleanup(void)
+void
+d_ssh_library_cleanup(void)
 {
     d_ssh_internal_libssh2_shutdown();
 
@@ -43,7 +44,8 @@ void d_ssh_library_cleanup(void)
 d_ssh_engine_default
   The only built-in engine, where it is compiled.
 */
-const struct dj_ssh_engine_vtable* d_ssh_engine_default(void)
+const struct dj_ssh_engine_vtable*
+d_ssh_engine_default(void)
 {
     return d_ssh_engine_libssh2();
 }

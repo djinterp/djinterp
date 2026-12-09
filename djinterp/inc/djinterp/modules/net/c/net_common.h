@@ -32,7 +32,7 @@
 * path:      /inc/djinterp/modules/net/c/net_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.10.31
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -564,7 +564,8 @@ struct dj_net_connection
  * @return the phrase, such as "connection reset"; "unknown error" for a
  *         value outside the enum. Never NULL.
  */
-const char* d_net_error_string(
+const char*
+d_net_error_string(
     enum dj_net_error _error
 );
 
@@ -577,7 +578,8 @@ const char* d_net_error_string(
  * @param[in] _error  the error, or D_NET_OK.
  * @return the result.
  */
-D_STATIC_INLINE struct dj_net_io_result
+D_STATIC_INLINE
+struct dj_net_io_result
 d_net_io_result_make(
     size_t           _count,
     enum dj_net_error _error
@@ -595,7 +597,8 @@ d_net_io_result_make(
  * @return true if `_result.error` is D_NET_OK.
  */
 D_STATIC_INLINE
-bool d_net_io_result_ok(
+bool
+d_net_io_result_ok(
     struct dj_net_io_result _result
 )
 {
@@ -609,7 +612,8 @@ bool d_net_io_result_ok(
  * @return true if nothing moved and nothing failed.
  */
 D_STATIC_INLINE
-bool d_net_io_result_eof(
+bool
+d_net_io_result_eof(
     struct dj_net_io_result _result
 )
 {
@@ -634,7 +638,8 @@ bool d_net_io_result_eof(
  *         D_NET_ERROR_INVALID_ARGUMENT for a NULL `_out_port`, or a NULL
  *         text with a nonzero length.
  */
-enum dj_net_error d_net_port_parse(
+enum dj_net_error
+d_net_port_parse(
     struct dj_pack_text _text,
     dj_net_port*        _out_port
 );
@@ -650,7 +655,8 @@ enum dj_net_error d_net_port_parse(
  * @return the length of the text, terminator excluded, whether or not it
  *         was written; it fit if the value is below `_capacity`.
  */
-size_t d_net_port_format(
+size_t
+d_net_port_format(
     dj_net_port _port,
     char*       _buffer,
     size_t      _capacity
@@ -663,16 +669,20 @@ size_t d_net_port_format(
 // host, and an empty span for NULL. d_net_endpoint_is_unix tells whether the
 // protocol is D_NET_PROTOCOL_UNIX; d_net_endpoint_equal compares all three
 // fields, and is true of two NULLs.
-void d_net_endpoint_init(
+void
+d_net_endpoint_init(
     struct dj_net_endpoint* _endpoint
 );
-struct dj_pack_text d_net_endpoint_host(
+struct dj_pack_text
+d_net_endpoint_host(
     const struct dj_net_endpoint* _endpoint
 );
-bool d_net_endpoint_is_unix(
+bool
+d_net_endpoint_is_unix(
     const struct dj_net_endpoint* _endpoint
 );
-bool d_net_endpoint_equal(
+bool
+d_net_endpoint_equal(
     const struct dj_net_endpoint* _a,
     const struct dj_net_endpoint* _b
 );
@@ -691,7 +701,8 @@ bool d_net_endpoint_equal(
  *         D_NET_ERROR_INVALID_ARGUMENT for a NULL `_endpoint`, a NULL host
  *         with a nonzero length, or an unknown protocol.
  */
-enum dj_net_error d_net_endpoint_set(
+enum dj_net_error
+d_net_endpoint_set(
     struct dj_net_endpoint* _endpoint,
     struct dj_pack_text     _host,
     dj_net_port             _port,
@@ -706,7 +717,8 @@ enum dj_net_error d_net_endpoint_set(
  *         D_NET_PROTOCOL_UNIX, except that an empty path is
  *         D_NET_ERROR_ADDRESS_INVALID.
  */
-enum dj_net_error d_net_endpoint_set_local(
+enum dj_net_error
+d_net_endpoint_set_local(
     struct dj_net_endpoint* _endpoint,
     struct dj_pack_text     _path
 );
@@ -732,7 +744,8 @@ enum dj_net_error d_net_endpoint_set_local(
  *         D_NET_ERROR_INVALID_ARGUMENT for a NULL output, or a NULL text
  *         with a nonzero length.
  */
-enum dj_net_error d_net_endpoint_parse_parts(
+enum dj_net_error
+d_net_endpoint_parse_parts(
     struct dj_pack_text  _text,
     struct dj_pack_text* _out_host,
     dj_net_port*         _out_port
@@ -747,7 +760,8 @@ enum dj_net_error d_net_endpoint_parse_parts(
  *         d_net_endpoint_set returns; or D_NET_ERROR_INVALID_ARGUMENT for
  *         D_NET_PROTOCOL_UNIX.
  */
-enum dj_net_error d_net_endpoint_parse(
+enum dj_net_error
+d_net_endpoint_parse(
     struct dj_pack_text     _text,
     enum dj_net_protocol    _protocol,
     struct dj_net_endpoint* _out
@@ -768,7 +782,8 @@ enum dj_net_error d_net_endpoint_parse(
  * @return the length of the text, terminator excluded, whether or not it
  *         was written; SIZE_MAX for a host too long to measure.
  */
-size_t d_net_endpoint_format_parts(
+size_t
+d_net_endpoint_format_parts(
     struct dj_pack_text  _host,
     dj_net_port          _port,
     enum dj_net_protocol _protocol,
@@ -785,7 +800,8 @@ size_t d_net_endpoint_format_parts(
  * @param[in]  _capacity  the size of `_buffer` in bytes.
  * @return the length of the text, terminator excluded.
  */
-size_t d_net_endpoint_format(
+size_t
+d_net_endpoint_format(
     const struct dj_net_endpoint* _endpoint,
     char*                         _buffer,
     size_t                        _capacity
@@ -812,7 +828,8 @@ size_t d_net_endpoint_format(
  *         leaving the connection's table NULL, if it does not or either
  *         argument is NULL.
  */
-bool d_net_connection_init(
+bool
+d_net_connection_init(
     struct dj_net_connection*              _connection,
     const struct dj_net_connection_vtable* _vtable
 );
@@ -820,7 +837,8 @@ bool d_net_connection_init(
 // d_net_connection_is_complete - whether a connection's table supplies the
 // four required operations, as d_net_connection_init insists; false for
 // NULL. A module handed a connection checks it with this before keeping it.
-bool d_net_connection_is_complete(
+bool
+d_net_connection_is_complete(
     const struct dj_net_connection* _connection
 );
 
@@ -841,7 +859,8 @@ bool d_net_connection_is_complete(
  *         `_size`; D_NET_ERROR_UNKNOWN if the backend claims more bytes
  *         than it had room for.
  */
-struct dj_net_io_result d_net_connection_read(
+struct dj_net_io_result
+d_net_connection_read(
     struct dj_net_connection* _connection,
     void*                     _buffer,
     size_t                    _size
@@ -858,7 +877,8 @@ struct dj_net_io_result d_net_connection_read(
  * @return the bytes written and any error, with the failures of
  *         d_net_connection_read.
  */
-struct dj_net_io_result d_net_connection_write(
+struct dj_net_io_result
+d_net_connection_write(
     struct dj_net_connection* _connection,
     const void*               _data,
     size_t                    _size
@@ -869,10 +889,12 @@ struct dj_net_io_result d_net_connection_write(
 // d_net_connection_is_open is false for NULL and for an incomplete
 // connection. d_net_connection_close releases the resource, and does
 // nothing for NULL or an incomplete connection; it may be called again.
-bool d_net_connection_is_open(
+bool
+d_net_connection_is_open(
     const struct dj_net_connection* _connection
 );
-void d_net_connection_close(
+void
+d_net_connection_close(
     struct dj_net_connection* _connection
 );
 /**
@@ -884,7 +906,8 @@ void d_net_connection_close(
  *         operation; D_NET_ERROR_INVALID_ARGUMENT for a NULL or incomplete
  *         connection, or an unknown mode.
  */
-enum dj_net_error d_net_connection_shutdown(
+enum dj_net_error
+d_net_connection_shutdown(
     struct dj_net_connection* _connection,
     enum dj_net_shutdown      _mode
 );
@@ -897,7 +920,8 @@ enum dj_net_error d_net_connection_shutdown(
  * @return true if the address is known; false if it is not, or an argument
  *         is NULL.
  */
-bool d_net_connection_remote_endpoint(
+bool
+d_net_connection_remote_endpoint(
     const struct dj_net_connection* _connection,
     struct dj_net_endpoint*         _out
 );
@@ -908,7 +932,8 @@ bool d_net_connection_remote_endpoint(
  * @param[out] _out         receives the address; emptied when unknown.
  * @return true if the address is known; false otherwise.
  */
-bool d_net_connection_local_endpoint(
+bool
+d_net_connection_local_endpoint(
     const struct dj_net_connection* _connection,
     struct dj_net_endpoint*         _out
 );
@@ -921,7 +946,8 @@ bool d_net_connection_local_endpoint(
  * @return true if the count is known; false if the backend cannot tell, or
  *         an argument is NULL.
  */
-bool d_net_connection_available(
+bool
+d_net_connection_available(
     const struct dj_net_connection* _connection,
     size_t*                         _out_count
 );
@@ -935,7 +961,8 @@ bool d_net_connection_available(
  * @param[in] _connection  the connection; may be NULL.
  * @post `_connection` must not be used again when its backend released it.
  */
-void d_net_connection_destroy(
+void
+d_net_connection_destroy(
     struct dj_net_connection* _connection
 );
 
@@ -964,7 +991,8 @@ void d_net_connection_destroy(
  *         D_NET_ERROR_INVALID_ARGUMENT for a NULL connection, or a NULL
  *         `_buffer` with a nonzero `_size`.
  */
-enum dj_net_error d_net_read_exactly(
+enum dj_net_error
+d_net_read_exactly(
     struct dj_net_connection* _connection,
     void*                     _buffer,
     size_t                    _size,
@@ -981,7 +1009,8 @@ enum dj_net_error d_net_read_exactly(
  *         connection accepts nothing without an error; otherwise the
  *         failures of d_net_read_exactly.
  */
-enum dj_net_error d_net_write_all(
+enum dj_net_error
+d_net_write_all(
     struct dj_net_connection* _connection,
     const void*               _data,
     size_t                    _size,
@@ -1003,7 +1032,8 @@ enum dj_net_error d_net_write_all(
  *         D_NET_ERROR_INVALID_ARGUMENT for a NULL connection, or a sink
  *         without a write function.
  */
-enum dj_net_error d_net_read_all(
+enum dj_net_error
+d_net_read_all(
     struct dj_net_connection* _connection,
     struct dj_pack_sink       _sink,
     size_t*                   _out_total
@@ -1021,7 +1051,8 @@ enum dj_net_error d_net_read_all(
  *         error from either connection, or D_NET_ERROR_INVALID_ARGUMENT for
  *         a NULL connection.
  */
-enum dj_net_error d_net_pump(
+enum dj_net_error
+d_net_pump(
     struct dj_net_connection* _source,
     struct dj_net_connection* _sink,
     size_t*                   _out_total
@@ -1050,7 +1081,8 @@ enum dj_net_error d_net_pump(
  * @return D_NET_OK, or D_NET_ERROR_MESSAGE_TOO_LARGE if `_size`
  *         exceeds `_max` or D_NET_FRAME_LENGTH_MAX.
  */
-D_STATIC_INLINE enum dj_net_error
+D_STATIC_INLINE
+enum dj_net_error
 d_net_frame_check(
     size_t _size,
     size_t _max
@@ -1077,7 +1109,8 @@ d_net_frame_check(
  *                      ignored.
  */
 D_STATIC_INLINE
-void d_net_frame_header_encode(
+void
+d_net_frame_header_encode(
     uint32_t       _length,
     unsigned char* _header
 )
@@ -1103,7 +1136,8 @@ void d_net_frame_header_encode(
  * @return the declared length; 0 for a NULL header.
  */
 D_STATIC_INLINE
-uint32_t d_net_frame_header_decode(
+uint32_t
+d_net_frame_header_decode(
     const unsigned char* _header
 )
 {
@@ -1135,7 +1169,8 @@ uint32_t d_net_frame_header_decode(
  *         written, when d_net_frame_check refuses `_size`; or the failures
  *         of d_net_write_all.
  */
-enum dj_net_error d_net_write_frame(
+enum dj_net_error
+d_net_write_frame(
     struct dj_net_connection* _connection,
     const void*               _data,
     size_t                    _size,
@@ -1156,7 +1191,8 @@ enum dj_net_error d_net_write_frame(
  *         than `_capacity`; D_NET_ERROR_CLOSED if the stream ends within the
  *         frame; otherwise the failures of d_net_read_exactly.
  */
-enum dj_net_error d_net_read_frame(
+enum dj_net_error
+d_net_read_frame(
     struct dj_net_connection* _connection,
     void*                     _buffer,
     size_t                    _capacity,
@@ -1177,7 +1213,8 @@ enum dj_net_error d_net_read_frame(
  *         it is given, and D_NET_ERROR_INVALID_ARGUMENT for a sink without a
  *         write function.
  */
-enum dj_net_error d_net_read_frame_sink(
+enum dj_net_error
+d_net_read_frame_sink(
     struct dj_net_connection* _connection,
     struct dj_pack_sink       _sink,
     size_t                    _max,
@@ -1198,7 +1235,8 @@ enum dj_net_error d_net_read_frame_sink(
 // d_net_ascii_is_digit
 //   function: whether `_c` is a decimal digit, 0 to 9.
 D_INLINE
-bool d_net_ascii_is_digit(
+bool
+d_net_ascii_is_digit(
     char _c
 )
 {
@@ -1210,7 +1248,8 @@ bool d_net_ascii_is_digit(
 // d_net_ascii_is_alpha
 //   function: whether `_c` is a letter, A to Z or a to z.
 D_INLINE
-bool d_net_ascii_is_alpha(
+bool
+d_net_ascii_is_alpha(
     char _c
 )
 {
@@ -1224,7 +1263,8 @@ bool d_net_ascii_is_alpha(
 // d_net_ascii_is_alnum
 //   function: whether `_c` is a letter or a digit.
 D_INLINE
-bool d_net_ascii_is_alnum(
+bool
+d_net_ascii_is_alnum(
     char _c
 )
 {
@@ -1237,7 +1277,8 @@ bool d_net_ascii_is_alnum(
 //   function: whether `_c` is a space or a horizontal tab: RFC 5234's WSP,
 // the whitespace inside a line that HTTP, FTP and their kin allow.
 D_INLINE
-bool d_net_ascii_is_blank(
+bool
+d_net_ascii_is_blank(
     char _c
 )
 {
@@ -1251,7 +1292,8 @@ bool d_net_ascii_is_blank(
 // a line feed: WSP and the line breaks, as PEM's lines and pasted text bring
 // them. Not the vertical tab or the form feed, which isspace() would add.
 D_INLINE
-bool d_net_ascii_is_space(
+bool
+d_net_ascii_is_space(
     char _c
 )
 {
@@ -1267,7 +1309,8 @@ bool d_net_ascii_is_space(
 //   function: `_c` folded to lower case if it is one of the 26 capitals, and
 // unchanged otherwise.
 D_INLINE
-char d_net_ascii_lower(
+char
+d_net_ascii_lower(
     char _c
 )
 {
@@ -1292,7 +1335,8 @@ enum dj_net_hex_flag
 //   function: the value of the hexadecimal digit `_c`, of either case, or -1
 // for any other character.
 D_INLINE
-int d_net_hex_value(
+int
+d_net_hex_value(
     char _c
 )
 {
@@ -1318,7 +1362,8 @@ int d_net_hex_value(
 // d_net_hex_is_digit
 //   function: whether `_c` is a hexadecimal digit, of either case.
 D_INLINE
-bool d_net_hex_is_digit(
+bool
+d_net_hex_is_digit(
     char _c
 )
 {
@@ -1330,7 +1375,8 @@ bool d_net_hex_is_digit(
 //   function: the digit for the value `_value`, 0 to 15, in the case
 // `_flags` asks for; '\0' for a value past 15.
 D_INLINE
-char d_net_hex_digit(
+char
+d_net_hex_digit(
     unsigned int _value,
     unsigned int _flags
 )
@@ -1362,15 +1408,21 @@ char d_net_hex_digit(
 // written; d_net_ascii_istarts whether a span begins with one. A span that
 // is NULL but not empty, or a NULL string, is equal to nothing and begins
 // with nothing.
-D_NODISCARD bool d_net_ascii_ieq(
+D_NODISCARD
+bool
+d_net_ascii_ieq(
     struct dj_pack_text _a,
     struct dj_pack_text _b
 );
-D_NODISCARD bool d_net_ascii_ieq_cstr(
+D_NODISCARD
+bool
+d_net_ascii_ieq_cstr(
     struct dj_pack_text _text,
     const char*         _cstr
 );
-D_NODISCARD bool d_net_ascii_istarts(
+D_NODISCARD
+bool
+d_net_ascii_istarts(
     struct dj_pack_text _text,
     const char*         _prefix
 );
@@ -1384,10 +1436,14 @@ D_NODISCARD bool d_net_ascii_istarts(
 // (d_net_ascii_is_space), line breaks included, as pasted text needs. A span
 // that is NULL comes back as it went; one that is nothing but such characters
 // narrows to the empty span at its end.
-D_NODISCARD struct dj_pack_text d_net_ascii_trim(
+D_NODISCARD
+struct dj_pack_text
+d_net_ascii_trim(
     struct dj_pack_text _text
 );
-D_NODISCARD struct dj_pack_text d_net_ascii_trim_space(
+D_NODISCARD
+struct dj_pack_text
+d_net_ascii_trim_space(
     struct dj_pack_text _text
 );
 

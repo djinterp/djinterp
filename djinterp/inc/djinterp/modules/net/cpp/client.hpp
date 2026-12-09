@@ -28,7 +28,7 @@
 * path:      /inc/djinterp/modules/net/cpp/client.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.17
-*                                                            revised: 2026.10.08
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -121,7 +121,8 @@ connect(
 //   function: the same, returning the result, which C++11 can move.
 template<typename Connector>
 D_INTERNAL_NET_REQUIRES_CONNECTOR(Connector)
-D_NODISCARD open_result
+D_NODISCARD
+open_result
 connect(
     Connector&         _connector,
     const std::string& _host,
@@ -151,7 +152,10 @@ connect(
 // transport condition) as opposed to a permanent one (bad argument, permission,
 // already closed). Used by connect_with_retry to avoid hammering on hopeless
 // errors.
-D_NODISCARD inline bool is_retryable(
+D_NODISCARD
+inline
+bool
+is_retryable(
     io_error::value _error
 )
 {
@@ -212,7 +216,8 @@ NS_INTERNAL
     //   function: sleeps the calling thread, through dmutex.h, at every
     // level (std::this_thread is C++11's).
     inline
-    void pause_ms(
+    void
+    pause_ms(
         long _milliseconds
     )
     {
@@ -230,7 +235,8 @@ NS_INTERNAL
     //   function: the delay after `_delay`, grown by the policy's multiplier
     // and capped by its ceiling.
     inline
-    long next_delay(
+    long
+    next_delay(
         long                _delay,
         const retry_policy& _policy
     )
@@ -307,7 +313,8 @@ connect_with_retry(
 //   function: the same, returning the result, which C++11 can move.
 template<typename Connector>
 D_INTERNAL_NET_REQUIRES_CONNECTOR(Connector)
-D_NODISCARD open_result
+D_NODISCARD
+open_result
 connect_with_retry(
     Connector&          _connector,
     const endpoint&     _endpoint,
@@ -349,7 +356,8 @@ public:
     {
     }
 
-    explicit client(
+    explicit
+    client(
         const Connector& _connector
     )
         : m_connector(_connector),
@@ -358,7 +366,8 @@ public:
     }
 
 #if (D_MOVE_ENABLED == 1)
-    explicit client(
+    explicit
+    client(
         Connector&& _connector
     )
         : m_connector(static_cast<Connector&&>(_connector)),
@@ -380,14 +389,16 @@ public:
 
     // retry
     //   function: the current default retry policy.
-    D_NODISCARD const retry_policy& retry() const
+    D_NODISCARD
+    const retry_policy& retry() const
     {
         return m_retry;
     }
 
     // backend
     //   function: access to the underlying connector.
-    D_NODISCARD Connector& backend()
+    D_NODISCARD
+    Connector& backend()
     {
         return m_connector;
     }
@@ -424,7 +435,8 @@ public:
 
 #if (D_MOVE_ENABLED == 1)
     // connect - the same two, returning the result, which C++11 can move
-    D_NODISCARD open_result connect(
+    D_NODISCARD
+    open_result connect(
         const endpoint& _endpoint
     )
     {
@@ -436,7 +448,8 @@ public:
         return result;
     }
 
-    D_NODISCARD open_result connect(
+    D_NODISCARD
+    open_result connect(
         const std::string& _host,
         port_type          _port,
         protocol::value    _proto = protocol::tcp

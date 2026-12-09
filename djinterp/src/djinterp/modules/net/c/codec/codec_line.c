@@ -8,7 +8,7 @@
 * path:      /src/djinterp/modules/net/c/codec/codec_line.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/codec/codec_line.h"  // corresponding header
 // std
@@ -26,7 +26,8 @@ d_internal_net_line_text_ok
 characters is a caller's mistake.
 */
 D_STATIC
-bool d_internal_net_line_text_ok(
+bool
+d_internal_net_line_text_ok(
     struct dj_pack_text _text
 )
 {
@@ -40,7 +41,8 @@ d_net_line_find
 it, which may lie before `_from`: a CR that arrived in an earlier read than
 its LF still makes the terminator CR LF.
 */
-bool d_net_line_find(
+bool
+d_net_line_find(
     struct dj_pack_text _text,
     size_t              _from,
     struct dj_net_line* _out
@@ -83,7 +85,8 @@ d_net_line_next
 none, loses a CR that ends it all the same, so that "a\r" and "a\r\n" split
 alike.
 */
-bool d_net_line_next(
+bool
+d_net_line_next(
     struct dj_pack_text* _cursor,
     struct dj_pack_text* _out_line
 )
@@ -123,7 +126,8 @@ bool d_net_line_next(
 d_net_line_chomp
   Walks back over CR and LF bytes alone; a blank stops the walk.
 */
-struct dj_pack_text d_net_line_chomp(
+struct dj_pack_text
+d_net_line_chomp(
     struct dj_pack_text _text
 )
 {
@@ -151,7 +155,8 @@ d_net_line_has_break
   One pass over the text. A span that cannot be read is answered as though
 it held a break, so a caller refusing breaks refuses it too.
 */
-bool d_net_line_has_break(
+bool
+d_net_line_has_break(
     struct dj_pack_text _text
 )
 {
@@ -178,7 +183,8 @@ bool d_net_line_has_break(
 d_net_line_is_clean
   One pass over the text, as d_net_line_has_break() makes, NUL included.
 */
-bool d_net_line_is_clean(
+bool
+d_net_line_is_clean(
     struct dj_pack_text _text
 )
 {
@@ -206,7 +212,8 @@ bool d_net_line_is_clean(
 d_net_line_buffer_init
   Every offset 0: nothing held, nothing searched.
 */
-void d_net_line_buffer_init(
+void
+d_net_line_buffer_init(
     struct dj_net_line_buffer* _buffer,
     size_t                     _capacity
 )
@@ -270,7 +277,8 @@ d_net_line_buffer_spill
 taking it would make the line's CR LF a CR in the text and a bare LF. With
 a capacity of at least 2, a full buffer always has something to give.
 */
-struct dj_pack_text d_net_line_buffer_spill(
+struct dj_pack_text
+d_net_line_buffer_spill(
     struct dj_net_line_buffer* _buffer,
     const char*                _storage
 )
@@ -309,7 +317,8 @@ d_net_line_buffer_room
 storage, the one time it is needed; `scanned` counts from `start`, so it
 still holds after the move.
 */
-char* d_net_line_buffer_room(
+char*
+d_net_line_buffer_room(
     struct dj_net_line_buffer* _buffer,
     char*                      _storage,
     size_t*                    _room
@@ -345,7 +354,8 @@ char* d_net_line_buffer_room(
 d_net_line_buffer_commit
   A count past the room is held to it: a read cannot have put more there.
 */
-void d_net_line_buffer_commit(
+void
+d_net_line_buffer_commit(
     struct dj_net_line_buffer* _buffer,
     size_t                     _count
 )
@@ -368,7 +378,8 @@ void d_net_line_buffer_commit(
 d_net_line_buffer_held
   The bytes from `start` to `end`.
 */
-struct dj_pack_text d_net_line_buffer_held(
+struct dj_pack_text
+d_net_line_buffer_held(
     const struct dj_net_line_buffer* _buffer,
     const char*                      _storage
 )
@@ -393,7 +404,8 @@ struct dj_pack_text d_net_line_buffer_held(
 d_net_line_buffer_pending
   The count d_net_line_buffer_held() gives.
 */
-size_t d_net_line_buffer_pending(
+size_t
+d_net_line_buffer_pending(
     const struct dj_net_line_buffer* _buffer
 )
 {
@@ -406,7 +418,8 @@ d_net_line_buffer_consume
   `scanned` shrinks with the bytes consumed, never past 0; a buffer emptied
 starts again at the front of its storage.
 */
-void d_net_line_buffer_consume(
+void
+d_net_line_buffer_consume(
     struct dj_net_line_buffer* _buffer,
     size_t                     _count
 )
@@ -438,7 +451,8 @@ void d_net_line_buffer_consume(
 d_net_line_buffer_clear
   Every offset back to 0; the capacity stays.
 */
-void d_net_line_buffer_clear(
+void
+d_net_line_buffer_clear(
     struct dj_net_line_buffer* _buffer
 )
 {

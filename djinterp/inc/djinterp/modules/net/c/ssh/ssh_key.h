@@ -12,7 +12,7 @@
 * path:      /inc/djinterp/modules/net/c/ssh/ssh_key.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -81,7 +81,9 @@ D_EXTERN_C_BEGIN
  *         `D_SSH_ERROR_INVALID_ARGUMENT` if a pointer is `NULL` or `_capacity`
  *         is too small.
  */
-D_NODISCARD enum dj_ssh_error d_ssh_key_type(
+D_NODISCARD
+enum dj_ssh_error
+d_ssh_key_type(
     const unsigned char* _key,
     size_t               _size,
     char*                _type,
@@ -99,7 +101,9 @@ D_NODISCARD enum dj_ssh_error d_ssh_key_type(
  * @return `D_SSH_OK`; or `D_SSH_ERROR_INVALID_ARGUMENT` if a pointer is `NULL`,
  *         `_size` is 0, or `_capacity` is too small.
  */
-D_NODISCARD enum dj_ssh_error d_ssh_fingerprint(
+D_NODISCARD
+enum dj_ssh_error
+d_ssh_fingerprint(
     const unsigned char* _key,
     size_t               _size,
     char*                _text,
@@ -118,7 +122,9 @@ D_NODISCARD enum dj_ssh_error d_ssh_fingerprint(
  *         source; `D_SSH_ERROR_TRANSPORT` if the source failed; or
  *         `D_SSH_ERROR_INVALID_ARGUMENT`.
  */
-D_NODISCARD enum dj_ssh_error d_ssh_random(
+D_NODISCARD
+enum dj_ssh_error
+d_ssh_random(
     void*  _buffer,
     size_t _size
 );

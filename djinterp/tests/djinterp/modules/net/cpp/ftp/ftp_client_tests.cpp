@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/net/cpp/ftp/ftp_client_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 // std
 #include <cstddef>  // std::size_t
@@ -61,7 +61,8 @@ checksum
   A simple sum of a string's octets, to compare a transfer with its source.
 */
 static
-unsigned long checksum(
+unsigned long
+checksum(
     const char* _data,
     std::size_t _size
 )
@@ -119,7 +120,8 @@ login_options
 five-second connect timeout.
 */
 static
-ftp::options login_options(void)
+ftp::options
+login_options(void)
 {
     ftp::options o;
     o.user("alice").password("secret").connect_timeout(5000u);
@@ -133,7 +135,8 @@ start
 could not.
 */
 static
-bool start(
+bool
+start(
     struct dj_tests_ftps_server& _server
 )
 {
@@ -152,7 +155,8 @@ tests_ftp_client_plain
 It runs past 75 lines because one session runs through every check.
 */
 static
-bool tests_ftp_client_plain(void)
+bool
+tests_ftp_client_plain(void)
 {
     struct dj_tests_ftps_server s;
     D_TESTS_FTP_CLIENT_CHECK(start(s));
@@ -242,7 +246,8 @@ tests_ftp_client_secure
   Explicit FTPS with PROT P, through the toy engine: nothing in the clear.
 */
 static
-bool tests_ftp_client_secure(void)
+bool
+tests_ftp_client_secure(void)
 {
     ftp::options o = login_options();
     o.security(ftp::security::explicit_tls)
@@ -290,7 +295,8 @@ tests_ftp_client_active
   Active mode: the server connects back to the client's TCP listener.
 */
 static
-bool tests_ftp_client_active(void)
+bool
+tests_ftp_client_active(void)
 {
     ftp::options o = login_options();
     o.data_mode(ftp::data_mode::active_auto);
@@ -320,7 +326,8 @@ tests_ftp_client_errors
 past 75 lines because each kind of error gets its own short check.
 */
 static
-bool tests_ftp_client_errors(void)
+bool
+tests_ftp_client_errors(void)
 {
     {
         ftp::client c;
@@ -408,7 +415,8 @@ tests_ftp_client_lambdas
   C++11: lambdas written in place, and the tier's compile-time guarantees.
 */
 static
-bool tests_ftp_client_lambdas(void)
+bool
+tests_ftp_client_lambdas(void)
 {
     static_assert(!std::is_copy_constructible<ftp::client>::value,
                   "a client must not be copyable");
@@ -468,7 +476,8 @@ main
   Fills the large transfer's source, then runs the tests through DTest,
 which reports each test and the tally; the title names the C++ standard.
 */
-int main(
+int
+main(
     int   _argc,
     char* _argv[]
 )
@@ -521,7 +530,8 @@ tests_ftp_client_without_int64
 tests: one test, skipped, saying why.
 */
 static
-bool tests_ftp_client_without_int64(void)
+bool
+tests_ftp_client_without_int64(void)
 {
     D_TEST_SKIP("no 64-bit integer type: nothing to test");
 }
@@ -530,7 +540,8 @@ bool tests_ftp_client_without_int64(void)
 main
   Runs that one test through DTest.
 */
-int main(
+int
+main(
     int   _argc,
     char* _argv[]
 )

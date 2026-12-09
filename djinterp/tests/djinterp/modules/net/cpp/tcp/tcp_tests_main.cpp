@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/net/cpp/tcp/tcp_tests_main.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "./tcp_tests.hpp"  // the suite
 // posix
@@ -21,7 +21,8 @@ main
   Arms the watchdog and runs the suite through DTest, which reports each
 test and the tally.
 */
-int main(
+int
+main(
     int   _argc,
     char* _argv[]
 )

@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/net/c/net_log_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.19
-*                                                            revised: 2026.11.19
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "./net_log_tests.h"  // corresponding header
 // std
@@ -50,7 +50,8 @@ table, with a name, its class and its grade; and the table holds them all,
 in their order.
 */
 static
-void d_tests_net_log_rows(
+void
+d_tests_net_log_rows(
     const struct dj_log_module*        _module,
     const struct dj_tests_net_log_row* _rows,
     size_t                             _count
@@ -83,7 +84,8 @@ d_tests_net_log_templates
   Every template compiles against its facts.
 */
 static
-void d_tests_net_log_templates(
+void
+d_tests_net_log_templates(
     const struct dj_log_module* _module
 )
 {
@@ -112,7 +114,8 @@ d_tests_net_log_table
   - every template compiles against its facts
 */
 static
-void d_tests_net_log_table(void)
+void
+d_tests_net_log_table(void)
 {
     static const struct dj_tests_net_log_row rows[] =
     {
@@ -180,7 +183,8 @@ d_tests_net_log_add
   - then a code is found by its number, and none for D_NET_OK
 */
 static
-void d_tests_net_log_add(void)
+void
+d_tests_net_log_add(void)
 {
     (void)d_test_suite_test(g_suite, "registering");
 
@@ -207,7 +211,8 @@ void d_tests_net_log_add(void)
 d_tests_net_log
   The suite's section.
 */
-void d_tests_net_log(
+void
+d_tests_net_log(
     struct dj_test_suite* _suite
 )
 {

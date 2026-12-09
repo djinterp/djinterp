@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/net/c/net_tests_vocabulary.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "./net_tests.h"  // corresponding header
 // std
@@ -24,7 +24,8 @@ d_tests_net_text
   Spans a NUL-terminated literal.
 */
 static
-struct dj_pack_text d_tests_net_text(
+struct dj_pack_text
+d_tests_net_text(
     const char* _text
 )
 {
@@ -38,7 +39,8 @@ d_tests_net_text_is
   Tells whether a span holds exactly the given literal.
 */
 static
-bool d_tests_net_text_is(
+bool
+d_tests_net_text_is(
     struct dj_pack_text _text,
     const char*         _expected
 )
@@ -55,7 +57,8 @@ bool d_tests_net_text_is(
 d_tests_net_phrase_is
   Tells whether an error's phrase is the given one.
 */
-static bool
+static
+bool
 d_tests_net_phrase_is(
     enum dj_net_error _error,
     const char*      _expected
@@ -70,7 +73,8 @@ d_tests_net_fill_host
   Fills a buffer with `_length` copies of 'a' and a terminator.
 */
 static
-void d_tests_net_fill_host(
+void
+d_tests_net_fill_host(
     char*  _buffer,
     size_t _length
 )
@@ -91,7 +95,8 @@ d_tests_net_errors
   - PROTOCOL, the newest, reads "protocol violation"
   - a value outside the enum reads as "unknown error"
 */
-bool d_tests_net_errors(
+bool
+d_tests_net_errors(
     struct dj_test_suite* _suite
 )
 {
@@ -161,7 +166,8 @@ d_tests_net_results
   - nothing moved without an error is the end of the stream
   - bytes that came with an error keep their count, and are not ok
 */
-bool d_tests_net_results(
+bool
+d_tests_net_results(
     struct dj_test_suite* _suite
 )
 {
@@ -209,7 +215,8 @@ d_tests_net_port_format
 buffer, and format all or nothing.
 */
 static
-bool d_tests_net_port_format(
+bool
+d_tests_net_port_format(
     struct dj_test_suite* _suite
 )
 {
@@ -243,7 +250,8 @@ d_tests_net_ports
   - NULL arguments are refused
   - ports format all or nothing (d_tests_net_port_format)
 */
-bool d_tests_net_ports(
+bool
+d_tests_net_ports(
     struct dj_test_suite* _suite
 )
 {
@@ -308,7 +316,8 @@ original, NULL equals only NULL, and set_local refuses an empty path, then
 makes the copy a different endpoint.
 */
 static
-bool d_tests_net_endpoint_equality(
+bool
+d_tests_net_endpoint_equality(
     struct dj_test_suite*         _suite,
     const struct dj_net_endpoint* _endpoint
 )
@@ -349,7 +358,8 @@ d_tests_net_endpoint_records
   - set_local stores a path, and refuses an empty one
   - equal compares all three fields (d_tests_net_endpoint_equality)
 */
-bool d_tests_net_endpoint_records(
+bool
+d_tests_net_endpoint_records(
     struct dj_test_suite* _suite
 )
 {
@@ -420,7 +430,8 @@ refuses a unix-domain protocol, and refuses a host the record cannot hold,
 leaving the record as it was.
 */
 static
-bool d_tests_net_parse_records(
+bool
+d_tests_net_parse_records(
     struct dj_test_suite* _suite
 )
 {
@@ -477,7 +488,8 @@ d_tests_net_endpoint_parse
   - NULL outputs are refused
   - parse fills records, within their limits (d_tests_net_parse_records)
 */
-bool d_tests_net_endpoint_parse(
+bool
+d_tests_net_endpoint_parse(
     struct dj_test_suite* _suite
 )
 {
@@ -550,7 +562,8 @@ formats as nothing, and the longest endpoint's text is exactly
 D_NET_ENDPOINT_TEXT_MAX long.
 */
 static
-bool d_tests_net_format_edges(
+bool
+d_tests_net_format_edges(
     struct dj_test_suite* _suite
 )
 {
@@ -606,7 +619,8 @@ d_tests_net_endpoint_format
   - paths, NULL, and the longest endpoint (d_tests_net_format_edges)
   - what is formatted parses back to the same parts
 */
-bool d_tests_net_endpoint_format(
+bool
+d_tests_net_endpoint_format(
     struct dj_test_suite* _suite
 )
 {
@@ -660,7 +674,8 @@ d_tests_net_frame_codec
     ceiling, where size_t can hold such a size
   - NULL headers are ignored, and decode as 0
 */
-bool d_tests_net_frame_codec(
+bool
+d_tests_net_frame_codec(
     struct dj_test_suite* _suite
 )
 {

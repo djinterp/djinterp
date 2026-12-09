@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/c/pop/pop_tests_read.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.10.14
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "./pop_tests.h"  // the suite
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
@@ -35,7 +35,8 @@ static const char CONVERSATION[] =
 d_tests_pop_line_is
   Reads one line and checks its status, and its text when it has one.
 */
-static bool
+static
+bool
 d_tests_pop_line_is(
     struct dj_pop_reader*     _reader,
     struct dj_net_connection* _connection,
@@ -60,7 +61,8 @@ d_tests_pop_converse
 bytes, 0 for none, and then the end of the stream.
 */
 static
-bool d_tests_pop_converse(
+bool
+d_tests_pop_converse(
     size_t _chunk
 )
 {
@@ -117,7 +119,8 @@ d_tests_pop_read_pieces
   - the end of the stream where a line is due is CLOSED, with D_NET_OK
     kept as its cause
 */
-bool d_tests_pop_read_pieces(
+bool
+d_tests_pop_read_pieces(
     struct dj_test_suite* _suite
 )
 {
@@ -143,7 +146,8 @@ stream's last byte, read a byte at a time, give the body whole and end
 cleanly on that byte.
 */
 static
-bool d_tests_pop_body_ends(
+bool
+d_tests_pop_body_ends(
     const char* _stream,
     const char* _body
 )
@@ -184,7 +188,8 @@ whether that byte is the first of a read the reader had to make with
 nothing held, or follows one already held.
 */
 static
-bool d_tests_pop_body_at_end(void)
+bool
+d_tests_pop_body_at_end(void)
 {
     return ( (d_tests_pop_body_ends("+OK\r\nx\r\n.\r\n",
                                     "x\r\n")) &&
@@ -201,7 +206,8 @@ d_tests_pop_read_body
   - a body whose terminator is the stream's last byte, arriving alone, ends
     cleanly (d_tests_pop_body_at_end)
 */
-bool d_tests_pop_read_body(
+bool
+d_tests_pop_read_body(
     struct dj_test_suite* _suite
 )
 {
@@ -280,7 +286,8 @@ d_tests_pop_read_strict
   - a strict one refuses such a line as MALFORMED, consumed, and reads on
     at the line after it
 */
-bool d_tests_pop_read_strict(
+bool
+d_tests_pop_read_strict(
     struct dj_test_suite* _suite
 )
 {
@@ -342,7 +349,8 @@ d_tests_pop_stalled_body
 the peer's writes, and the same decoder resumes it.
 */
 static
-bool d_tests_pop_stalled_body(
+bool
+d_tests_pop_stalled_body(
     struct dj_pop_reader*     _reader,
     struct dj_net_connection* _server,
     struct dj_net_connection* _client
@@ -387,7 +395,8 @@ d_tests_pop_read_stalls
   - a body stalls and resumes (d_tests_pop_stalled_body)
   - the peer's shutdown is CLOSED, with D_NET_OK as its cause
 */
-bool d_tests_pop_read_stalls(
+bool
+d_tests_pop_read_stalls(
     struct dj_test_suite* _suite
 )
 {
@@ -487,7 +496,8 @@ d_tests_pop_read_failures
   - a reset is CLOSED, and any other failure TRANSPORT, each with its cause
   - after the last step the stream has ended: CLOSED, with D_NET_OK
 */
-bool d_tests_pop_read_failures(
+bool
+d_tests_pop_read_failures(
     struct dj_test_suite* _suite
 )
 {
@@ -557,7 +567,8 @@ whole line: each call is refused before the buffer is looked at, so the line
 stays buffered and the connection unread.
 */
 static
-bool d_tests_pop_read_nulls(
+bool
+d_tests_pop_read_nulls(
     struct dj_pop_reader*     _reader,
     struct dj_net_connection* _connection
 )
@@ -609,7 +620,8 @@ d_tests_pop_read_refusals
   - a connection without its operations is the connection's refusal,
     INVALID_ARGUMENT, kept as the cause
 */
-bool d_tests_pop_read_refusals(
+bool
+d_tests_pop_read_refusals(
     struct dj_test_suite* _suite
 )
 {

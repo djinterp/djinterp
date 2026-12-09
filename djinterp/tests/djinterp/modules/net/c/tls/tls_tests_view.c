@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/c/tls/tls_tests_view.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.10.14
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "./tls_tests.h"  // corresponding header
 // std
@@ -27,7 +27,8 @@ d_tests_tls_view_pair
 step failed.
 */
 static
-bool d_tests_tls_view_pair(
+bool
+d_tests_tls_view_pair(
     struct dj_tests_tls_pair* _pair
 )
 {
@@ -49,7 +50,8 @@ bool d_tests_tls_view_pair(
 d_tests_tls_view_is
   Whether a result moved `_count` bytes and reported `_error`.
 */
-static bool
+static
+bool
 d_tests_tls_view_is(
     struct dj_net_io_result _result,
     size_t                 _count,
@@ -67,7 +69,8 @@ d_tests_tls_view_transfers
   - a frame written to one view is read whole from the other
   - an empty view reads as WOULD_BLOCK, as its pipe does
 */
-bool d_tests_tls_view_transfers(
+bool
+d_tests_tls_view_transfers(
     struct dj_test_suite* _suite
 )
 {
@@ -135,7 +138,8 @@ d_tests_tls_view_ends
     shuts down nothing, and closing it again does nothing
   - truncation reads as a stream that ended too soon
 */
-bool d_tests_tls_view_ends(
+bool
+d_tests_tls_view_ends(
     struct dj_test_suite* _suite
 )
 {
@@ -214,7 +218,8 @@ d_tests_tls_view_mock
 session's hello; false if the session could not be made.
 */
 static
-bool d_tests_tls_view_mock(
+bool
+d_tests_tls_view_mock(
     struct dj_tls_session*    _session,
     struct dj_tests_net_mock* _mock,
     unsigned char*            _output,
@@ -245,7 +250,8 @@ d_tests_tls_view_failures
   - a transport whose write takes nothing and says nothing surfaces as
     UNKNOWN, TRANSPORT's mapping, never as a write that succeeded
 */
-bool d_tests_tls_view_failures(
+bool
+d_tests_tls_view_failures(
     struct dj_test_suite* _suite
 )
 {
@@ -305,7 +311,8 @@ d_tests_tls_view_closed_once
 however often its view is closed.
 */
 static
-bool d_tests_tls_view_closed_once(void)
+bool
+d_tests_tls_view_closed_once(void)
 {
     struct dj_tests_net_mock mock       = { .open = false };
     struct dj_tls_session    session    = { .owns_transport = false };
@@ -337,7 +344,8 @@ d_tests_tls_view_ownership
   - a session told to own its transport closes it with the view, once
     however often the view is closed
 */
-bool d_tests_tls_view_ownership(
+bool
+d_tests_tls_view_ownership(
     struct dj_test_suite* _suite
 )
 {
@@ -399,7 +407,8 @@ d_tests_tls_view_failed_shutdown
 the transport's error, leaving the transport alone.
 */
 static
-bool d_tests_tls_view_failed_shutdown(void)
+bool
+d_tests_tls_view_failed_shutdown(void)
 {
     struct dj_tests_net_mock mock         = { .open = false };
     struct dj_tls_session    session      = { .owns_transport = false };
@@ -435,7 +444,8 @@ d_tests_tls_view_shutdown
     TLS stream
   - a failed session answers with its failure, the transport untouched
 */
-bool d_tests_tls_view_shutdown(
+bool
+d_tests_tls_view_shutdown(
     struct dj_test_suite* _suite
 )
 {
@@ -499,7 +509,8 @@ d_tests_tls_view_destroyed
   - a destroyed session is a closed connection: it reads, writes and shuts
     down nothing, has no address, and closes without trouble
 */
-bool d_tests_tls_view_destroyed(
+bool
+d_tests_tls_view_destroyed(
     struct dj_test_suite* _suite
 )
 {
@@ -545,7 +556,8 @@ d_tests_tls_view_endpoints
   - a view's addresses are its transport's: the scripted connection's
     remote one, and none where the transport has none
 */
-bool d_tests_tls_view_endpoints(
+bool
+d_tests_tls_view_endpoints(
     struct dj_test_suite* _suite
 )
 {
@@ -586,7 +598,8 @@ d_tests_tls_nested_handshake
 sessions that are not a pair's.
 */
 static
-bool d_tests_tls_nested_handshake(
+bool
+d_tests_tls_nested_handshake(
     struct dj_tls_session* _client,
     struct dj_tls_session* _server
 )
@@ -625,7 +638,8 @@ d_tests_tls_nested
     hands and carries 20,000 bytes, the outer pair carrying the inner's
     records as its plaintext
 */
-bool d_tests_tls_nested(
+bool
+d_tests_tls_nested(
     struct dj_test_suite* _suite
 )
 {

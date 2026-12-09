@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/modules/net/c/starttls/starttls_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.10.13
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -133,7 +133,8 @@ struct dj_tests_starttls_fixture
 //------------------------------------------------------------------------------
 // negotiation - the SMTP-like negotiator, and an on_upgrade that records
 extern const struct dj_starttls_negotiator d_tests_starttls_smtp_negotiator;
-void d_tests_starttls_forget(
+void
+d_tests_starttls_forget(
     struct dj_starttls_session* _session,
     void*                       _context
 );
@@ -143,42 +144,50 @@ void d_tests_starttls_forget(
 // plaintext client over a peer that may never upgrade, with a buffer of
 // `_buffer_bytes` (0 for the default); and whether the next line received
 // is `_expected`
-struct dj_starttls_options d_tests_starttls_options(
+struct dj_starttls_options
+d_tests_starttls_options(
     enum dj_starttls_role        _role,
     enum dj_starttls_policy      _policy,
     const struct dj_tls_context* _tls
 );
-bool d_tests_starttls_plain(
+bool
+d_tests_starttls_plain(
     struct dj_starttls_session* _session,
     struct dj_tests_net_peer*   _peer,
     size_t                      _buffer_bytes,
     bool                        _strict_crlf
 );
-bool d_tests_starttls_line_is(
+bool
+d_tests_starttls_line_is(
     struct dj_starttls_session* _session,
     const char*                 _expected
 );
 
 // fixtures - opened for a role and a policy, and closed again
-bool d_tests_starttls_fixture_open(
+bool
+d_tests_starttls_fixture_open(
     struct dj_tests_starttls_fixture* _fixture,
     enum dj_starttls_role             _role,
     enum dj_starttls_policy           _policy
 );
-void d_tests_starttls_fixture_close(
+void
+d_tests_starttls_fixture_close(
     struct dj_tests_starttls_fixture* _fixture
 );
 
 // sockets - a connected AF_UNIX stream pair with five-second deadlines;
 // whether a descriptor is closed; and a TCP connection adopting a socket,
 // with five-second I/O deadlines, the socket closed if adopting fails
-bool d_tests_starttls_socket_pair(
+bool
+d_tests_starttls_socket_pair(
     int _sockets[2]
 );
-bool d_tests_starttls_is_closed(
+bool
+d_tests_starttls_is_closed(
     int _socket
 );
-bool d_tests_starttls_adopt(
+bool
+d_tests_starttls_adopt(
     struct dj_tcp_connection* _connection,
     int                       _socket
 );
@@ -191,151 +200,196 @@ bool d_tests_starttls_adopt(
 
 // 2.1    Lifecycle and queries
 //------------------------------------------------------------------------------
-bool d_tests_starttls_defaults(
+bool
+d_tests_starttls_defaults(
     struct dj_test_suite* _suite
 );
-bool d_tests_starttls_init_arguments(
+bool
+d_tests_starttls_init_arguments(
     struct dj_test_suite* _suite
 );
-bool d_tests_starttls_init_values(
+bool
+d_tests_starttls_init_values(
     struct dj_test_suite* _suite
 );
-bool d_tests_starttls_init_contexts(
+bool
+d_tests_starttls_init_contexts(
     struct dj_test_suite* _suite
 );
-bool d_tests_starttls_new_session(
+bool
+d_tests_starttls_new_session(
     struct dj_test_suite* _suite
 );
-bool d_tests_starttls_close(
+bool
+d_tests_starttls_close(
     struct dj_test_suite* _suite
 );
-bool d_tests_starttls_ownership(
+bool
+d_tests_starttls_ownership(
     struct dj_test_suite* _suite
 );
-bool d_tests_starttls_null_queries(
+bool
+d_tests_starttls_null_queries(
     struct dj_test_suite* _suite
 );
-bool d_tests_starttls_names(
+bool
+d_tests_starttls_names(
     struct dj_test_suite* _suite
 );
-bool d_tests_starttls_errors_to_net(
+bool
+d_tests_starttls_errors_to_net(
     struct dj_test_suite* _suite
 );
-bool d_tests_starttls_errors_from_net(
+bool
+d_tests_starttls_errors_from_net(
     struct dj_test_suite* _suite
 );
 
 // 2.2    Line and byte I/O
 //------------------------------------------------------------------------------
-bool d_tests_starttls_lines(
+bool
+d_tests_starttls_lines(
     struct dj_test_suite* _suite
 );
-bool d_tests_starttls_lines_trickled(
+bool
+d_tests_starttls_lines_trickled(
     struct dj_test_suite* _suite
 );
-bool d_tests_starttls_line_endings(
+bool
+d_tests_starttls_line_endings(
     struct dj_test_suite* _suite
 );
-bool d_tests_starttls_failed_session(
+bool
+d_tests_starttls_failed_session(
     struct dj_test_suite* _suite
 );
-bool d_tests_starttls_line_limit(
+bool
+d_tests_starttls_line_limit(
     struct dj_test_suite* _suite
 );
-bool d_tests_starttls_literal(
+bool
+d_tests_starttls_literal(
     struct dj_test_suite* _suite
 );
-bool d_tests_starttls_byte_refusals(
+bool
+d_tests_starttls_byte_refusals(
     struct dj_test_suite* _suite
 );
-bool d_tests_starttls_stream_ends(
+bool
+d_tests_starttls_stream_ends(
     struct dj_test_suite* _suite
 );
-bool d_tests_starttls_send_line(
+bool
+d_tests_starttls_send_line(
     struct dj_test_suite* _suite
 );
-bool d_tests_starttls_send_limit(
+bool
+d_tests_starttls_send_limit(
     struct dj_test_suite* _suite
 );
-bool d_tests_starttls_send_long(
+bool
+d_tests_starttls_send_long(
     struct dj_test_suite* _suite
 );
-bool d_tests_starttls_broken_writes(
+bool
+d_tests_starttls_broken_writes(
     struct dj_test_suite* _suite
 );
-bool d_tests_starttls_broken_reads(
+bool
+d_tests_starttls_broken_reads(
     struct dj_test_suite* _suite
 );
 
 // 2.3    Negotiation and upgrade
 //------------------------------------------------------------------------------
-bool d_tests_starttls_policy_offer(
+bool
+d_tests_starttls_policy_offer(
     struct dj_test_suite* _suite
 );
-bool d_tests_starttls_policy_reply(
+bool
+d_tests_starttls_policy_reply(
     struct dj_test_suite* _suite
 );
-bool d_tests_starttls_policy_callbacks(
+bool
+d_tests_starttls_policy_callbacks(
     struct dj_test_suite* _suite
 );
-bool d_tests_starttls_negotiate_refusals(
+bool
+d_tests_starttls_negotiate_refusals(
     struct dj_test_suite* _suite
 );
-bool d_tests_starttls_upgrade_client(
+bool
+d_tests_starttls_upgrade_client(
     struct dj_test_suite* _suite
 );
-bool d_tests_starttls_secure_traffic(
+bool
+d_tests_starttls_secure_traffic(
     struct dj_test_suite* _suite
 );
-bool d_tests_starttls_upgrade_server(
+bool
+d_tests_starttls_upgrade_server(
     struct dj_test_suite* _suite
 );
-bool d_tests_starttls_upgrade_implicit(
+bool
+d_tests_starttls_upgrade_implicit(
     struct dj_test_suite* _suite
 );
-bool d_tests_starttls_injection_client(
+bool
+d_tests_starttls_injection_client(
     struct dj_test_suite* _suite
 );
-bool d_tests_starttls_injection_server(
+bool
+d_tests_starttls_injection_server(
     struct dj_test_suite* _suite
 );
-bool d_tests_starttls_leftover_dropped(
+bool
+d_tests_starttls_leftover_dropped(
     struct dj_test_suite* _suite
 );
-bool d_tests_starttls_engine_failures(
+bool
+d_tests_starttls_engine_failures(
     struct dj_test_suite* _suite
 );
-bool d_tests_starttls_failure_details(
+bool
+d_tests_starttls_failure_details(
     struct dj_test_suite* _suite
 );
-bool d_tests_starttls_upgrade_disabled(
+bool
+d_tests_starttls_upgrade_disabled(
     struct dj_test_suite* _suite
 );
-bool d_tests_starttls_secure_end(
+bool
+d_tests_starttls_secure_end(
     struct dj_test_suite* _suite
 );
 
 // 2.4    Once secure
 //------------------------------------------------------------------------------
-bool d_tests_starttls_secure_failures(
+bool
+d_tests_starttls_secure_failures(
     struct dj_test_suite* _suite
 );
-bool d_tests_starttls_optional_client(
+bool
+d_tests_starttls_optional_client(
     struct dj_test_suite* _suite
 );
 
 // 2.5    Over TCP
 //------------------------------------------------------------------------------
-bool d_tests_starttls_tcp_exchange(
+bool
+d_tests_starttls_tcp_exchange(
     struct dj_test_suite* _suite
 );
-bool d_tests_starttls_tcp_ownership(
+bool
+d_tests_starttls_tcp_ownership(
     struct dj_test_suite* _suite
 );
-bool d_tests_starttls_tcp_deadline(
+bool
+d_tests_starttls_tcp_deadline(
     struct dj_test_suite* _suite
 );
-bool d_tests_starttls_tcp_vanished(
+bool
+d_tests_starttls_tcp_vanished(
     struct dj_test_suite* _suite
 );
 
@@ -343,36 +397,47 @@ bool d_tests_starttls_tcp_vanished(
 //------------------------------------------------------------------------------
 // setup makes the run's certificates and reports whether the engine and
 // they are there to test with; teardown removes them
-bool d_tests_starttls_openssl_setup(void);
-void d_tests_starttls_openssl_teardown(void);
-bool d_tests_starttls_openssl_starttls(
+bool
+d_tests_starttls_openssl_setup(void);
+void
+d_tests_starttls_openssl_teardown(void);
+bool
+d_tests_starttls_openssl_starttls(
     struct dj_test_suite* _suite
 );
-bool d_tests_starttls_openssl_implicit(
+bool
+d_tests_starttls_openssl_implicit(
     struct dj_test_suite* _suite
 );
-bool d_tests_starttls_openssl_verify(
+bool
+d_tests_starttls_openssl_verify(
     struct dj_test_suite* _suite
 );
-bool d_tests_starttls_openssl_unverified(
+bool
+d_tests_starttls_openssl_unverified(
     struct dj_test_suite* _suite
 );
-bool d_tests_starttls_openssl_truncation(
+bool
+d_tests_starttls_openssl_truncation(
     struct dj_test_suite* _suite
 );
-bool d_tests_starttls_openssl_injection(
+bool
+d_tests_starttls_openssl_injection(
     struct dj_test_suite* _suite
 );
-bool d_tests_starttls_openssl_pipelined(
+bool
+d_tests_starttls_openssl_pipelined(
     struct dj_test_suite* _suite
 );
-bool d_tests_starttls_openssl_client_cert(
+bool
+d_tests_starttls_openssl_client_cert(
     struct dj_test_suite* _suite
 );
 
 // 2.7    The section
 //------------------------------------------------------------------------------
-bool d_tests_starttls(
+bool
+d_tests_starttls(
     struct dj_test_suite* _suite
 );
 

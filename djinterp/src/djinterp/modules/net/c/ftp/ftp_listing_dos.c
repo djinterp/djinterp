@@ -9,7 +9,7 @@
 * path:      /src/djinterp/modules/net/c/ftp/ftp_listing_dos.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_listing.h"  // corresponding header
 // std
@@ -35,7 +35,8 @@
 d_ftp_internal_is_dos_date
   Reports whether a token is "MM-DD-YY" or "MM-DD-YYYY".
 */
-bool d_ftp_internal_is_dos_date(
+bool
+d_ftp_internal_is_dos_date(
     struct dj_pack_text _token
 )
 {
@@ -70,7 +71,8 @@ d_ftp_internal_read_dos_clock
 a 12-hour time (12, 1, ..., 11) to 24 hours.
 */
 D_STATIC
-bool d_ftp_internal_read_dos_clock(
+bool
+d_ftp_internal_read_dos_clock(
     struct dj_pack_text _token,
     struct dj_ftp_time* _time
 )
@@ -128,7 +130,8 @@ d_ftp_internal_read_grouped
 it, with overflow refused.
 */
 D_STATIC
-bool d_ftp_internal_read_grouped(
+bool
+d_ftp_internal_read_grouped(
     struct dj_pack_text _token,
     uint64_t*           _out_value
 )
@@ -183,7 +186,8 @@ d_ftp_internal_dos_date
 them.
 */
 D_STATIC
-struct dj_ftp_time d_ftp_internal_dos_date(
+struct dj_ftp_time
+d_ftp_internal_dos_date(
     struct dj_pack_text _date
 )
 {
@@ -209,7 +213,8 @@ another bracketed kind such as "<JUNCTION>", or a size, digit-grouped or
 not.
 */
 D_STATIC
-bool d_ftp_internal_dos_kind(
+bool
+d_ftp_internal_dos_kind(
     struct dj_pack_text  _kind,
     struct dj_ftp_entry* _out
 )

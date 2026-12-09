@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/c/starttls/starttls_tests_tcp.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.10.13
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 // enable POSIX.1-2008 (sigaction, socketpair, fcntl) under a strict C
 // compiler; a feature-test macro must precede every include, so it sits
@@ -39,7 +39,8 @@ d_tests_starttls_on_sigpipe
   Counts a SIGPIPE, which tcp.c exists to prevent.
 */
 static
-void d_tests_starttls_on_sigpipe(
+void
+d_tests_starttls_on_sigpipe(
     int _signal
 )
 {
@@ -54,7 +55,8 @@ d_tests_starttls_write_text
   Writes `_text` to `_socket` with one write, as the peer.
 */
 static
-bool d_tests_starttls_write_text(
+bool
+d_tests_starttls_write_text(
     int         _socket,
     const char* _text
 )
@@ -71,7 +73,8 @@ d_tests_starttls_read_text
   Whether the next bytes on `_socket` are `_expected`, read as the peer.
 */
 static
-bool d_tests_starttls_read_text(
+bool
+d_tests_starttls_read_text(
     int         _socket,
     const char* _expected
 )
@@ -110,7 +113,8 @@ d_tests_starttls_tcp_session
   A plaintext client session over `_connection`, owning it or not.
 */
 static
-bool d_tests_starttls_tcp_session(
+bool
+d_tests_starttls_tcp_session(
     struct dj_starttls_session* _session,
     struct dj_tcp_connection*   _connection,
     bool                        _owns
@@ -134,7 +138,8 @@ d_tests_starttls_counts
 the session's connection, without being taken, and then received.
 */
 static
-bool d_tests_starttls_counts(
+bool
+d_tests_starttls_counts(
     struct dj_starttls_session* _session,
     int                         _peer
 )
@@ -161,7 +166,8 @@ d_tests_starttls_tcp_pair
 nothing left open, if either step failed.
 */
 static
-bool d_tests_starttls_tcp_pair(
+bool
+d_tests_starttls_tcp_pair(
     struct dj_tcp_connection* _connection,
     int                       _sockets[2]
 )
@@ -192,7 +198,8 @@ d_tests_starttls_tcp_exchange
   - the peer's end of the stream is an orderly close
   - closing the session closes an owned connection, and its socket
 */
-bool d_tests_starttls_tcp_exchange(
+bool
+d_tests_starttls_tcp_exchange(
     struct dj_test_suite* _suite
 )
 {
@@ -267,7 +274,8 @@ d_tests_starttls_tcp_ownership
   - an owned one is destroyed by destroy when close was never called, its
     socket closed
 */
-bool d_tests_starttls_tcp_ownership(
+bool
+d_tests_starttls_tcp_ownership(
     struct dj_test_suite* _suite
 )
 {
@@ -326,7 +334,8 @@ d_tests_starttls_tcp_deadline
     fatal D_STARTTLS_ERROR_TIMED_OUT, the connection's TIMED_OUT kept as
     its cause
 */
-bool d_tests_starttls_tcp_deadline(
+bool
+d_tests_starttls_tcp_deadline(
     struct dj_test_suite* _suite
 )
 {
@@ -379,7 +388,8 @@ d_tests_starttls_tcp_vanished
     D_STARTTLS_ERROR_CLOSED, with the reset kept as the cause
   - and raises no SIGPIPE
 */
-bool d_tests_starttls_tcp_vanished(
+bool
+d_tests_starttls_tcp_vanished(
     struct dj_test_suite* _suite
 )
 {

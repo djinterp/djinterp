@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/net/cpp/smtp/smtp_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 #ifndef DJINTERP_NET_SMTP_SMTP_TESTS_HPP
@@ -32,21 +32,33 @@ NS_DJINTERP
 NS_TESTING
 
 // net/smtp/smtp.hpp tests - each returns true when every check held
-bool tests_smtp_vocabulary();
-bool tests_smtp_lifting();
-bool tests_smtp_delivery();
-bool tests_smtp_attach();
-bool tests_smtp_script();
-bool tests_smtp_send_once();
-bool tests_smtp_listen();
-bool tests_smtp_starttls();
-bool tests_smtp_tls_paths();
+bool
+tests_smtp_vocabulary();
+bool
+tests_smtp_lifting();
+bool
+tests_smtp_delivery();
+bool
+tests_smtp_attach();
+bool
+tests_smtp_script();
+bool
+tests_smtp_send_once();
+bool
+tests_smtp_listen();
+bool
+tests_smtp_starttls();
+bool
+tests_smtp_tls_paths();
 #if (D_MOVE_ENABLED == 1)
-bool tests_smtp_moves();
+bool
+tests_smtp_moves();
 #endif  // D_MOVE_ENABLED
-const struct dj_test_module_spec* tests_smtp_spec();
+const struct dj_test_module_spec*
+tests_smtp_spec();
 // the run's certificates removed, once DTest has run every test
-void tests_smtp_finish();
+void
+tests_smtp_finish();
 
 NS_END  // testing
 NS_END  // djinterp

@@ -7,7 +7,7 @@
 * path:      /tests/djinterp/modules/net/c/ssh/ssh_tests_support.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.10.14
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "./ssh_tests.h"  // corresponding header
 // std
@@ -19,7 +19,8 @@ d_tests_ssh_fixture_open
   Zeroes the fixture first, so that closing it is safe however far opening
 got: a zeroed session and channel end harmlessly.
 */
-bool d_tests_ssh_fixture_open(
+bool
+d_tests_ssh_fixture_open(
     struct dj_tests_ssh_fixture* _fixture
 )
 {
@@ -40,7 +41,8 @@ bool d_tests_ssh_fixture_open(
 d_tests_ssh_fixture_close
   The channel before the session, as a program would.
 */
-void d_tests_ssh_fixture_close(
+void
+d_tests_ssh_fixture_close(
     struct dj_tests_ssh_fixture* _fixture
 )
 {
@@ -56,7 +58,8 @@ void d_tests_ssh_fixture_close(
 d_tests_ssh_fixture_toy
   The fixture's channel is the first its session opened.
 */
-struct dj_tests_ssh_toy_channel* d_tests_ssh_fixture_toy(
+struct dj_tests_ssh_toy_channel*
+d_tests_ssh_fixture_toy(
     struct dj_tests_ssh_fixture* _fixture
 )
 {

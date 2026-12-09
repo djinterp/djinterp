@@ -7,7 +7,7 @@
 * path:      /tests/djinterp/modules/net/cpp/curl/curl_tests_main.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "./curl_tests.hpp"  // the suite
 // std
@@ -21,7 +21,8 @@ tests_curl_without_libcurl
   A run with nothing to test: one test, skipped, saying why.
 */
 static
-bool tests_curl_without_libcurl()
+bool
+tests_curl_without_libcurl()
 {
     D_TEST_SKIP("no libcurl: nothing to test");
 }
@@ -31,7 +32,8 @@ tests_curl_without_libcurl_spec
   The module of that one test.
 */
 static
-const struct dj_test_module_spec* tests_curl_without_libcurl_spec()
+const struct dj_test_module_spec*
+tests_curl_without_libcurl_spec()
 {
     static const struct dj_test_case_spec   ROWS[]   =
     {
@@ -56,7 +58,8 @@ main
 through DTest, which reports each test and the tally; without libcurl there
 is nothing to test, and the run says so as a skipped test.
 */
-int main(
+int
+main(
     int   _argc,
     char* _argv[]
 )

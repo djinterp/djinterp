@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/modules/net/cpp/http/http_tests_helpers.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/cpp/http/http.hpp"  // HTTP helpers
 #include "../../../../../../inc/djinterp/modules/net/cpp/net_url.hpp"    // URL helpers
@@ -42,7 +42,8 @@ same
   Whether two C strings hold the same text.
 */
 static
-bool same(
+bool
+same(
     const char* _text,
     const char* _expected
 )
@@ -56,7 +57,8 @@ every_method
   Whether each method's token, in any mix of case, yields that method.
 */
 static
-bool every_method()
+bool
+every_method()
 {
     static const struct
     {
@@ -97,7 +99,8 @@ every_scheme
 other tokens yield unknown.
 */
 static
-bool every_scheme()
+bool
+every_scheme()
 {
     static const struct
     {
@@ -135,7 +138,8 @@ header_lookup
 set_header replaces the first match in place or appends.
 */
 static
-bool header_lookup()
+bool
+header_lookup()
 {
     net::header_list list;
 
@@ -180,7 +184,8 @@ split_one
   Whether split_url accepts a case's URL and splits it into the case's parts.
 */
 static
-bool split_one(
+bool
+split_one(
     const split_case& _case
 )
 {
@@ -201,7 +206,8 @@ and fragments as RFC 3986 does, and refuses, leaving its output alone, a
 URL that does not parse or has no authority.
 */
 static
-bool split_urls()
+bool
+split_urls()
 {
     static const split_case cases[] =
     {
@@ -253,7 +259,8 @@ tests_http_helpers_names
   The names to_string gives, and "" for an extension method.
 */
 static
-bool tests_http_helpers_names()
+bool
+tests_http_helpers_names()
 {
     const bool names = ( (same(net::to_string(net::http_method::delete_),
                                "DELETE")) &&
@@ -272,7 +279,8 @@ tests_http_helpers_lenient
 found.
 */
 static
-bool tests_http_helpers_lenient()
+bool
+tests_http_helpers_lenient()
 {
     net::http_method::value method = net::http_method::get;
 
@@ -291,7 +299,8 @@ tests_http_helpers_tokens
   Every method and scheme token, in any mix of case.
 */
 static
-bool tests_http_helpers_tokens()
+bool
+tests_http_helpers_tokens()
 {
     const bool tokens = ( (every_method()) &&
                           (every_scheme()) );
@@ -305,7 +314,8 @@ tests_http_helpers_statuses
   The status classes, none below 100, and reason phrases.
 */
 static
-bool tests_http_helpers_statuses()
+bool
+tests_http_helpers_statuses()
 {
     const bool statuses = ( (net::classify(404) ==
                              net::http_status_class::client_error) &&
@@ -327,7 +337,8 @@ tests_http_helpers_tables
   The constant namespaces hold http.h's literals.
 */
 static
-bool tests_http_helpers_tables()
+bool
+tests_http_helpers_tables()
 {
     const bool tables = ( (same(net::http_field::accept,
                                 "Accept"))       &&
@@ -345,7 +356,8 @@ tests_http_helpers_headers
   Header names match without regard to case.
 */
 static
-bool tests_http_helpers_headers()
+bool
+tests_http_helpers_headers()
 {
     return D_TESTS_NET_CHECK(header_lookup(),
                              "header lookup");
@@ -356,7 +368,8 @@ tests_http_helpers_urls
   URLs split as RFC 3986 reads them.
 */
 static
-bool tests_http_helpers_urls()
+bool
+tests_http_helpers_urls()
 {
     return D_TESTS_NET_CHECK(split_urls(),
                              "URL splitting");
@@ -367,7 +380,8 @@ main
   Runs the seven checks through DTest, a test each, in the order they were
 reported in; DTest reports each test and the tally.
 */
-int main(
+int
+main(
     int   _argc,
     char* _argv[]
 )

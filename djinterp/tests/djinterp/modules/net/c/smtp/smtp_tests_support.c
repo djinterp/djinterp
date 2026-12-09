@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/c/smtp/smtp_tests_support.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.10.13
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "./smtp_tests.h"  // corresponding header
 // std
@@ -26,7 +26,8 @@ d_tests_smtp_peer
   A peer whose whole script is released at once, and which hangs up once it
 is read: what the old scripted transports did.
 */
-struct dj_tests_net_peer* d_tests_smtp_peer(
+struct dj_tests_net_peer*
+d_tests_smtp_peer(
     const char* _script
 )
 {
@@ -55,7 +56,8 @@ struct dj_tests_net_peer* d_tests_smtp_peer(
 d_tests_smtp_sent
   The peer's output against an expectation built with d_tests_smtp_expect.
 */
-bool d_tests_smtp_sent(
+bool
+d_tests_smtp_sent(
     const struct dj_tests_net_peer* _peer,
     const struct dj_smtp_buffer*    _expected
 )
@@ -69,7 +71,8 @@ d_tests_smtp_expect
   Appends what fits, sealed by the toy cipher when asked; an expectation
 that does not fit fails its comparison, which is enough for a test.
 */
-void d_tests_smtp_expect(
+void
+d_tests_smtp_expect(
     struct dj_smtp_buffer* _out,
     const char*            _text,
     bool                   _sealed
@@ -96,7 +99,8 @@ void d_tests_smtp_expect(
 d_tests_smtp_toy_pair
   The server's first, and only with it the client's.
 */
-bool d_tests_smtp_toy_pair(
+bool
+d_tests_smtp_toy_pair(
     struct dj_tls_context*   _contexts,
     struct dj_tests_net_toy* _toys,
     bool                     _verify
@@ -159,7 +163,8 @@ d_tests_smtp_on_rcpt
   Refuses recipients whose local part starts with "reject".
 */
 static
-unsigned int d_tests_smtp_on_rcpt(
+unsigned int
+d_tests_smtp_on_rcpt(
     void*                              _context,
     const struct dj_smtp_session_info* _session,
     const char*                        _recipient
@@ -178,7 +183,8 @@ d_tests_smtp_on_message
   Records a delivered message in the inbox.
 */
 static
-unsigned int d_tests_smtp_on_message(
+unsigned int
+d_tests_smtp_on_message(
     void*                              _context,
     const struct dj_smtp_session_info* _session,
     const char*                        _data,
@@ -218,7 +224,8 @@ d_tests_smtp_on_auth
   Accepts alice with the password s3cret.
 */
 static
-bool d_tests_smtp_on_auth(
+bool
+d_tests_smtp_on_auth(
     void*       _context,
     const char* _user,
     const char* _secret
@@ -236,7 +243,8 @@ bool d_tests_smtp_on_auth(
 d_tests_smtp_handler
   The test callbacks, recording into `_inbox`.
 */
-void d_tests_smtp_handler(
+void
+d_tests_smtp_handler(
     struct dj_smtp_server_handler* _handler,
     struct dj_tests_smtp_inbox*    _inbox,
     bool                           _with_auth

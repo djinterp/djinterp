@@ -8,7 +8,7 @@
 * path:      /src/djinterp/modules/net/c/smtp/smtp_reader.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.13
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/smtp/smtp_reader.h"  // corresponding header
 // std
@@ -27,7 +27,8 @@ d_smtp_reader_init
 line's terminator, and the cause it kept. Over no connection it reads
 nothing: d_smtp_reader_line refuses it.
 */
-void d_smtp_reader_init(
+void
+d_smtp_reader_init(
     struct dj_smtp_reader*    _reader,
     struct dj_net_connection* _connection
 )
@@ -63,7 +64,8 @@ d_internal_smtp_keep
 counted as overflow and dropped.
 */
 static
-void d_internal_smtp_keep(
+void
+d_internal_smtp_keep(
     struct dj_internal_smtp_line* _line,
     struct dj_pack_text           _piece
 )
@@ -94,7 +96,8 @@ but a CR that may have been the first half of its CR LF, goes into the line,
 and the reader is left empty.
 */
 static
-void d_internal_smtp_give_up(
+void
+d_internal_smtp_give_up(
     struct dj_smtp_reader*        _reader,
     struct dj_internal_smtp_line* _line
 )
@@ -115,7 +118,8 @@ reports nothing else, and the connection's failure, whose cause is kept,
 when it does. net.h holds the connection to its contract: a read claiming
 more than it had room for arrives here as nothing with UNKNOWN.
 */
-static enum dj_smtp_error
+static
+enum dj_smtp_error
 d_internal_smtp_pull(
     struct dj_smtp_reader* _reader
 )
@@ -155,7 +159,8 @@ d_internal_smtp_close
   Ends a line at the LF the line buffer found: its last piece kept, its bytes
 consumed, the line terminated, and its terminator recorded.
 */
-static enum dj_smtp_error
+static
+enum dj_smtp_error
 d_internal_smtp_close(
     struct dj_smtp_reader*        _reader,
     struct dj_internal_smtp_line* _line,
@@ -251,7 +256,8 @@ d_smtp_reader_line(
 d_smtp_reader_pending
   What was read but not yet consumed; nothing, for no reader.
 */
-size_t d_smtp_reader_pending(
+size_t
+d_smtp_reader_pending(
     const struct dj_smtp_reader* _reader
 )
 {
@@ -264,7 +270,8 @@ d_smtp_reader_discard
   Drops what was read but not consumed - what a peer pipelined before
 STARTTLS, say - and nothing else.
 */
-void d_smtp_reader_discard(
+void
+d_smtp_reader_discard(
     struct dj_smtp_reader* _reader
 )
 {

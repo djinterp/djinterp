@@ -28,7 +28,7 @@
 * path:      /inc/djinterp/modules/net/c/smtp/smtp_server.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -211,10 +211,12 @@ struct dj_smtp_server_handler
 // defaults - neither fails, NULL is ignored. A configuration starts as
 // "localhost" with the D_SMTP_SERVER_* limits, PLAIN and LOGIN, no context,
 // no requirements, and SMTP; a handler starts with every callback NULL.
-void d_smtp_server_config_init(
+void
+d_smtp_server_config_init(
     struct dj_smtp_server_config* _config
 );
-void d_smtp_server_handler_init(
+void
+d_smtp_server_handler_init(
     struct dj_smtp_server_handler* _handler
 );
 
@@ -243,7 +245,8 @@ void d_smtp_server_handler_init(
  *         what the connection reported - D_SMTP_ERROR_CLOSED,
  *         D_SMTP_ERROR_TIMED_OUT, D_SMTP_ERROR_TRANSPORT.
  */
-enum dj_smtp_error d_smtp_server_session(
+enum dj_smtp_error
+d_smtp_server_session(
     struct dj_net_connection*            _connection,
     const struct dj_smtp_server_config*  _config,
     const struct dj_smtp_server_handler* _handler

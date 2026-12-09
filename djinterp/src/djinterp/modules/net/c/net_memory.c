@@ -11,7 +11,7 @@
 * path:      /src/djinterp/modules/net/c/net_memory.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.11.04
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/net/c/net_memory.h"  // corresponding header
 // std
@@ -33,7 +33,8 @@ d_net_ring_take
 needed.
 */
 static
-void d_net_ring_take(
+void
+d_net_ring_take(
     struct dj_net_ring* _ring,
     unsigned char*      _out,
     size_t              _count
@@ -62,7 +63,8 @@ d_net_ring_put
 as needed.
 */
 static
-void d_net_ring_put(
+void
+d_net_ring_put(
     struct dj_net_ring*  _ring,
     const unsigned char* _data,
     size_t               _count
@@ -90,7 +92,8 @@ d_net_limit
   The smaller of a count and a chunk limit, 0 meaning no limit.
 */
 static
-size_t d_net_limit(
+size_t
+d_net_limit(
     size_t _count,
     size_t _chunk
 )
@@ -111,7 +114,8 @@ empty ring ends the stream once its writer is done, and is "not yet" until
 then; an end whose reading is shut down has nothing more to read.
 */
 static
-struct dj_net_io_result d_net_pipe_read(
+struct dj_net_io_result
+d_net_pipe_read(
     struct dj_net_connection* _connection,
     void*                     _buffer,
     size_t                    _size
@@ -162,7 +166,8 @@ after this end's own shutdown is CLOSED; into a ring nobody will read,
 CONNECTION_RESET, as a socket reports a peer that has gone.
 */
 static
-struct dj_net_io_result d_net_pipe_write(
+struct dj_net_io_result
+d_net_pipe_write(
     struct dj_net_connection* _connection,
     const void*               _data,
     size_t                    _size
@@ -211,7 +216,8 @@ d_net_pipe_is_open
   Open until closed; a half-closed end is still open.
 */
 static
-bool d_net_pipe_is_open(
+bool
+d_net_pipe_is_open(
     const struct dj_net_connection* _connection
 )
 {
@@ -224,7 +230,8 @@ d_net_pipe_shut
 end no longer reads.
 */
 static
-void d_net_pipe_shut(
+void
+d_net_pipe_shut(
     struct dj_net_pipe_end* _end,
     bool                    _reading,
     bool                    _writing
@@ -251,7 +258,8 @@ d_net_pipe_close
 writes fail as they would to a socket closed under them.
 */
 static
-void d_net_pipe_close(
+void
+d_net_pipe_close(
     struct dj_net_connection* _connection
 )
 {
@@ -270,7 +278,8 @@ void d_net_pipe_close(
 d_net_pipe_shutdown
   The mode arrives validated: net_common.c checks it before dispatching.
 */
-static enum dj_net_error
+static
+enum dj_net_error
 d_net_pipe_shutdown(
     struct dj_net_connection* _connection,
     enum dj_net_shutdown      _mode
@@ -297,7 +306,8 @@ d_net_pipe_available
 reading side is shut.
 */
 static
-bool d_net_pipe_available(
+bool
+d_net_pipe_available(
     const struct dj_net_connection* _connection,
     size_t*                         _out_count
 )
@@ -339,7 +349,8 @@ static const struct dj_net_connection_vtable PIPE_OPERATIONS =
 d_net_pipe_side_ok
   A pipe has ends A and B and nothing else.
 */
-static bool
+static
+bool
 d_net_pipe_side_ok(
     enum dj_net_pipe_side _side
 )
@@ -450,7 +461,8 @@ d_net_memory_read
 input's end is the stream's end, or a stall when block_at_end says so.
 */
 static
-struct dj_net_io_result d_net_memory_read(
+struct dj_net_io_result
+d_net_memory_read(
     struct dj_net_connection* _connection,
     void*                     _buffer,
     size_t                    _size
@@ -496,7 +508,8 @@ elsewhere may; a sink that takes fewer bytes than it is given has stopped
 listening, which the write reports after the bytes it did take.
 */
 static
-struct dj_net_io_result d_net_memory_write(
+struct dj_net_io_result
+d_net_memory_write(
     struct dj_net_connection* _connection,
     const void*               _data,
     size_t                    _size
@@ -539,7 +552,8 @@ d_net_memory_is_open
   Open until closed.
 */
 static
-bool d_net_memory_is_open(
+bool
+d_net_memory_is_open(
     const struct dj_net_connection* _connection
 )
 {
@@ -551,7 +565,8 @@ d_net_memory_close
   Nothing to release: the input and the sink are the caller's.
 */
 static
-void d_net_memory_close(
+void
+d_net_memory_close(
     struct dj_net_connection* _connection
 )
 {
@@ -565,7 +580,8 @@ d_net_memory_available
   The input not yet read.
 */
 static
-bool d_net_memory_available(
+bool
+d_net_memory_available(
     const struct dj_net_connection* _connection,
     size_t*                         _out_count
 )
@@ -606,7 +622,8 @@ static const struct dj_net_connection_vtable MEMORY_OPERATIONS =
 d_net_memory_init
   The table is complete, so d_net_connection_init cannot refuse it.
 */
-void d_net_memory_init(
+void
+d_net_memory_init(
     struct dj_net_memory* _memory,
     const void*           _input,
     size_t                _input_size,

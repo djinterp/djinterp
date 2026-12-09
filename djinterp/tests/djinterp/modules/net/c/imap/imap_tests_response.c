@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/net/c/imap/imap_tests_response.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.10.18
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "./imap_tests.h"  // the suite
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
@@ -363,7 +363,8 @@ d_tests_imap_response_row
   A row's line parsed, every field compared.
 */
 static
-bool d_tests_imap_response_row(
+bool
+d_tests_imap_response_row(
     const struct dj_tests_imap_response_case* _row
 )
 {
@@ -401,7 +402,8 @@ d_tests_imap_responses
   - case is kept as sent, while the condition and code are recognized in
     any case
 */
-bool d_tests_imap_responses(
+bool
+d_tests_imap_responses(
     struct dj_test_suite* _suite
 )
 {
@@ -426,7 +428,8 @@ d_tests_imap_response_refusals
   - what is no response head is refused, the response left untouched
   - NULL and data-less input are refused
 */
-bool d_tests_imap_response_refusals(
+bool
+d_tests_imap_response_refusals(
     struct dj_test_suite* _suite
 )
 {
@@ -470,7 +473,8 @@ d_tests_imap_render_octets
 octet outside printable ASCII as \xHH, and keeping what fits.
 */
 static
-void d_tests_imap_render_octets(
+void
+d_tests_imap_render_octets(
     struct dj_tests_imap_rendering* _rendering,
     const char*                     _data,
     size_t                          _size
@@ -522,7 +526,8 @@ d_tests_imap_render_text
   Appends a C string, as d_tests_imap_render_octets would.
 */
 static
-void d_tests_imap_render_text(
+void
+d_tests_imap_render_text(
     struct dj_tests_imap_rendering* _rendering,
     const char*                     _text
 )
@@ -539,7 +544,8 @@ d_tests_imap_render_token
   Appends one token, after a space unless it is the first.
 */
 static
-void d_tests_imap_render_token(
+void
+d_tests_imap_render_token(
     struct dj_tests_imap_rendering* _rendering,
     const struct dj_imap_token*     _token
 )
@@ -621,7 +627,8 @@ d_tests_imap_render
 first error, which it spells errN@position.
 */
 static
-void d_tests_imap_render(
+void
+d_tests_imap_render(
     struct dj_tests_imap_rendering* _rendering,
     struct dj_pack_text             _input,
     uint32_t                        _flags
@@ -678,7 +685,8 @@ d_tests_imap_lexer
   - malformed input is refused where it stands, the position unmoved
   - the unread input is a view; NULL lexers and tokens are refused
 */
-bool d_tests_imap_lexer(
+bool
+d_tests_imap_lexer(
     struct dj_test_suite* _suite
 )
 {
@@ -741,7 +749,8 @@ d_tests_imap_partial_row
 described as the row has it.
 */
 static
-bool d_tests_imap_partial_row(
+bool
+d_tests_imap_partial_row(
     const struct dj_tests_imap_partial_case* _row
 )
 {
@@ -772,7 +781,8 @@ the literal described - its count, and the octets present - until the
 last octet completes it.
 */
 static
-bool d_tests_imap_literal_arrives(void)
+bool
+d_tests_imap_literal_arrives(void)
 {
     static const char   DATA[] = "(UID 7 BODY[] {11}\r\nHello world)\r\n";
     const size_t        head   = 20u;
@@ -826,7 +836,8 @@ d_tests_imap_lexer_incomplete
   - a literal stopped short is described: its count and the octets here
   - a literal arriving an octet at a time completes with its last octet
 */
-bool d_tests_imap_lexer_incomplete(
+bool
+d_tests_imap_lexer_incomplete(
     struct dj_test_suite* _suite
 )
 {
@@ -855,7 +866,8 @@ d_tests_imap_decode_row
 octets are compared on success.
 */
 static
-bool d_tests_imap_decode_row(
+bool
+d_tests_imap_decode_row(
     const struct dj_tests_imap_decode_case* _row,
     bool                                    _mailbox
 )
@@ -895,7 +907,8 @@ d_tests_imap_decode
     under UTF8=ACCEPT
   - NULL tokens and deaf sinks are refused
 */
-bool d_tests_imap_decode(
+bool
+d_tests_imap_decode(
     struct dj_test_suite* _suite
 )
 {

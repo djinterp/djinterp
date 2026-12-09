@@ -11,7 +11,7 @@
 * path:      /src/djinterp/modules/net/c/ftp/ftp_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -90,7 +90,8 @@ enum dj_ftp_internal_telnet_state
 // d_ftp_internal_trim() drops leading blanks and trailing blanks, CR, and LF.
 // What drops only a line's ending, and what finds a line break, is net's
 // codec_line.h.
-struct dj_pack_text d_ftp_internal_trim(
+struct dj_pack_text
+d_ftp_internal_trim(
     const char* _text,
     size_t      _length
 );
@@ -100,10 +101,12 @@ struct dj_pack_text d_ftp_internal_trim(
 // d_ftp_internal_is_number() reports whether a span is one or more decimal
 // digits; d_ftp_internal_digits_value() reads digits the caller has already
 // checked, four at most, so the value cannot overflow.
-bool d_ftp_internal_is_number(
+bool
+d_ftp_internal_is_number(
     struct dj_pack_text _span
 );
-unsigned d_ftp_internal_digits_value(
+unsigned
+d_ftp_internal_digits_value(
     const char* _text,
     size_t      _count
 );
@@ -117,7 +120,8 @@ unsigned d_ftp_internal_digits_value(
  * @return true on success; false for an empty field, a non-digit, or a value
  *         above `_max`, which is refused before it could overflow.
  */
-bool d_ftp_internal_parse_uint(
+bool
+d_ftp_internal_parse_uint(
     const char* _text,
     size_t      _length,
     uint64_t    _max,
@@ -131,13 +135,16 @@ bool d_ftp_internal_parse_uint(
 // is always kept. d_ftp_internal_room() is the number of bytes such a buffer
 // can still take; d_ftp_internal_rollback() truncates it to an earlier
 // length, undoing a partial write.
-bool d_ftp_internal_buffer_ok(
+bool
+d_ftp_internal_buffer_ok(
     const struct dj_ftp_buffer* _buffer
 );
-size_t d_ftp_internal_room(
+size_t
+d_ftp_internal_room(
     const struct dj_ftp_buffer* _buffer
 );
-void d_ftp_internal_rollback(
+void
+d_ftp_internal_rollback(
     struct dj_ftp_buffer* _out,
     size_t                _mark
 );
@@ -150,7 +157,8 @@ void d_ftp_internal_rollback(
  * @return true if the bytes and the terminator fit; false, having appended
  *         nothing, otherwise.
  */
-bool d_ftp_internal_append(
+bool
+d_ftp_internal_append(
     struct dj_ftp_buffer* _out,
     const char*           _data,
     size_t                _length
@@ -162,7 +170,8 @@ bool d_ftp_internal_append(
  * @param[in]     _c   the byte.
  * @return true if it fit; false, having appended nothing, otherwise.
  */
-bool d_ftp_internal_append_char(
+bool
+d_ftp_internal_append_char(
     struct dj_ftp_buffer* _out,
     char                  _c
 );
@@ -173,7 +182,8 @@ bool d_ftp_internal_append_char(
  * @param[in]     _text the string.
  * @return true if it fit; false, having appended nothing, otherwise.
  */
-bool d_ftp_internal_append_text(
+bool
+d_ftp_internal_append_text(
     struct dj_ftp_buffer* _out,
     const char*           _text
 );
@@ -186,7 +196,8 @@ bool d_ftp_internal_append_text(
  * @return true if the whole field fit; false, having appended nothing,
  *         otherwise.
  */
-bool d_ftp_internal_append_uint(
+bool
+d_ftp_internal_append_uint(
     struct dj_ftp_buffer* _out,
     uint64_t              _value,
     size_t                _width
@@ -198,7 +209,8 @@ bool d_ftp_internal_append_uint(
  * @param[in]     _local the composed text.
  * @return D_FTP_OK, or D_FTP_ERROR_BUFFER_TOO_SMALL with `_out` unchanged.
  */
-enum dj_ftp_error d_ftp_internal_commit(
+enum dj_ftp_error
+d_ftp_internal_commit(
     struct dj_ftp_buffer*       _out,
     const struct dj_ftp_buffer* _local
 );
@@ -216,7 +228,8 @@ enum dj_ftp_error d_ftp_internal_commit(
  * @param[in]     _byte  the next byte received.
  * @return true if the byte is data; false if it belongs to a command.
  */
-bool d_ftp_internal_telnet_accept(
+bool
+d_ftp_internal_telnet_accept(
     unsigned char* _state,
     unsigned char  _byte
 );
@@ -225,12 +238,14 @@ bool d_ftp_internal_telnet_accept(
 //------------------------------------------------------------------------------
 // Days from 1970-01-01 to a proleptic Gregorian date, negative before it, and
 // back again; `_month` is 1 through 12 and `_day` 1 through 31.
-int64_t d_ftp_internal_days_from_civil(
+int64_t
+d_ftp_internal_days_from_civil(
     int64_t  _year,
     unsigned _month,
     unsigned _day
 );
-void d_ftp_internal_civil_from_days(
+void
+d_ftp_internal_civil_from_days(
     int64_t   _days,
     int64_t*  _out_year,
     unsigned* _out_month,

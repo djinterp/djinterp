@@ -10,7 +10,7 @@
 * path:      /src/djinterp/modules/net/c/ftp/ftp_listing.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_listing.h"  // corresponding header
 // std
@@ -35,7 +35,8 @@
 d_ftp_internal_skip_blanks
   The first position at or after `_position` holding no blank.
 */
-size_t d_ftp_internal_skip_blanks(
+size_t
+d_ftp_internal_skip_blanks(
     struct dj_pack_text _line,
     size_t              _position
 )
@@ -56,7 +57,8 @@ size_t d_ftp_internal_skip_blanks(
 d_ftp_internal_token_end
   The first blank position at or after `_position`, or the end.
 */
-size_t d_ftp_internal_token_end(
+size_t
+d_ftp_internal_token_end(
     struct dj_pack_text _line,
     size_t              _position
 )
@@ -77,7 +79,8 @@ size_t d_ftp_internal_token_end(
 d_ftp_internal_span_at
   The span from `_start` to `_end` within a line.
 */
-struct dj_pack_text d_ftp_internal_span_at(
+struct dj_pack_text
+d_ftp_internal_span_at(
     struct dj_pack_text _line,
     size_t              _start,
     size_t              _end
@@ -93,7 +96,8 @@ d_ftp_internal_read_clock
   Reads "H:MM" or "HH:MM" into the time of day; writes nothing on
 failure.
 */
-bool d_ftp_internal_read_clock(
+bool
+d_ftp_internal_read_clock(
     struct dj_pack_text _token,
     struct dj_ftp_time* _time
 )

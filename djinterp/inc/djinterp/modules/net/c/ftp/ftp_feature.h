@@ -9,7 +9,7 @@
 * path:      /inc/djinterp/modules/net/c/ftp/ftp_feature.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -107,7 +107,8 @@ struct dj_ftp_features
  * @param[out] _out    the capabilities; its spans point into `_text`.
  * @return D_FTP_OK or D_FTP_ERROR_INVALID_ARGUMENT.
  */
-enum dj_ftp_error d_ftp_features_parse(
+enum dj_ftp_error
+d_ftp_features_parse(
     const char*             _text,
     size_t                  _length,
     struct dj_ftp_features* _out

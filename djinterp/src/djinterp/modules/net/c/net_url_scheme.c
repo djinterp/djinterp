@@ -11,7 +11,7 @@
 * path:      /src/djinterp/modules/net/c/net_url_scheme.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/net/c/net_url.h"  // corresponding header
 // std
@@ -62,7 +62,8 @@ d_net_url_scheme_entry_of
   The registered entry for a scheme, compared without case, or NULL.
 */
 static
-const struct dj_net_url_scheme_entry* d_net_url_scheme_entry_of(
+const struct dj_net_url_scheme_entry*
+d_net_url_scheme_entry_of(
     struct dj_pack_text _scheme
 )
 {
@@ -96,7 +97,8 @@ const struct dj_net_url_scheme_entry* d_net_url_scheme_entry_of(
 d_net_url_internal_is_web_scheme
   The schemes whose empty path is "/" (RFC 3986, 6.2.3; RFC 9110, 4.2).
 */
-bool d_net_url_internal_is_web_scheme(
+bool
+d_net_url_internal_is_web_scheme(
     struct dj_pack_text _scheme
 )
 {
@@ -111,7 +113,8 @@ bool d_net_url_internal_is_web_scheme(
 d_net_url_default_port
   From SCHEMES; 0 for an unregistered scheme.
 */
-dj_net_port d_net_url_default_port(
+dj_net_port
+d_net_url_default_port(
     struct dj_pack_text _scheme
 )
 {
@@ -126,7 +129,8 @@ dj_net_port d_net_url_default_port(
 d_net_url_scheme_is_tls
   From SCHEMES; false for an unregistered scheme.
 */
-bool d_net_url_scheme_is_tls(
+bool
+d_net_url_scheme_is_tls(
     struct dj_pack_text _scheme
 )
 {

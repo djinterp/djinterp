@@ -10,7 +10,7 @@
 * path:      /src/djinterp/modules/net/c/ssh/ssh_wire.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.08
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_wire.h"  // corresponding header
 // std
@@ -37,7 +37,8 @@ d_ssh_internal_fits32
 the comparison meaningful, and warning-free, where size_t is 32 bits.
 */
 D_STATIC
-bool d_ssh_internal_fits32(
+bool
+d_ssh_internal_fits32(
     size_t _size
 )
 {
@@ -53,7 +54,8 @@ empty view for zero bytes of an empty buffer - or returns NULL, marking the
 reader failed, if it had already failed or fewer bytes remain.
 */
 D_STATIC
-const unsigned char* d_ssh_internal_take(
+const unsigned char*
+d_ssh_internal_take(
     struct dj_ssh_reader* _reader,
     size_t                _count
 )
@@ -86,7 +88,8 @@ d_ssh_internal_reader_fail
   File-local: marks a reader failed, if there is one, and returns false.
 */
 D_STATIC
-bool d_ssh_internal_reader_fail(
+bool
+d_ssh_internal_reader_fail(
     struct dj_ssh_reader* _reader
 )
 {
@@ -103,7 +106,8 @@ d_ssh_reader_init
   A NULL buffer with a nonzero size cannot be read, so such a reader starts
 out failed instead of dereferencing it later.
 */
-void d_ssh_reader_init(
+void
+d_ssh_reader_init(
     struct dj_ssh_reader* _reader,
     const void*           _data,
     size_t                _size
@@ -128,7 +132,8 @@ d_ssh_read_byte
   The output is zeroed before anything can fail, so every path leaves it
 defined.
 */
-bool d_ssh_read_byte(
+bool
+d_ssh_read_byte(
     struct dj_ssh_reader* _reader,
     uint8_t*              _value
 )
@@ -157,7 +162,8 @@ bool d_ssh_read_byte(
 d_ssh_read_boolean
   RFC 4251 reads any nonzero byte as true; only 1 is ever written.
 */
-bool d_ssh_read_boolean(
+bool
+d_ssh_read_boolean(
     struct dj_ssh_reader* _reader,
     bool*                 _value
 )
@@ -180,7 +186,8 @@ bool d_ssh_read_boolean(
 d_ssh_read_uint32
   Big-endian, as every SSH integer is.
 */
-bool d_ssh_read_uint32(
+bool
+d_ssh_read_uint32(
     struct dj_ssh_reader* _reader,
     uint32_t*             _value
 )
@@ -209,7 +216,8 @@ bool d_ssh_read_uint32(
 d_ssh_read_uint64
   Two big-endian halves, high first.
 */
-bool d_ssh_read_uint64(
+bool
+d_ssh_read_uint64(
     struct dj_ssh_reader* _reader,
     uint64_t*             _value
 )
@@ -240,7 +248,8 @@ d_ssh_read_string
   The length is checked against what remains before any byte is consumed, so
 a hostile length can neither overrun the buffer nor make anything allocate.
 */
-bool d_ssh_read_string(
+bool
+d_ssh_read_string(
     struct dj_ssh_reader* _reader,
     const unsigned char** _data,
     size_t*               _size
@@ -291,7 +300,8 @@ when the next byte's top bit is set (the value would otherwise read as
 negative), a leading 0xFF only when the next byte's top bit is clear, and no
 bytes at all for zero.
 */
-bool d_ssh_read_mpint(
+bool
+d_ssh_read_mpint(
     struct dj_ssh_reader* _reader,
     const unsigned char** _bytes,
     size_t*               _size,
@@ -348,7 +358,8 @@ d_ssh_read_name_list
   A view, like a string: the list is not NUL-terminated, so it comes with its
 length.
 */
-bool d_ssh_read_name_list(
+bool
+d_ssh_read_name_list(
     struct dj_ssh_reader* _reader,
     const char**          _list,
     size_t*               _length
@@ -396,7 +407,8 @@ bool d_ssh_read_name_list(
 d_ssh_reader_remaining
   A failed reader has nothing left to offer.
 */
-size_t d_ssh_reader_remaining(
+size_t
+d_ssh_reader_remaining(
     const struct dj_ssh_reader* _reader
 )
 {
@@ -414,7 +426,8 @@ d_ssh_reader_done
   True only for a packet parsed completely: trailing bytes are as suspect as
 missing ones.
 */
-bool d_ssh_reader_done(
+bool
+d_ssh_reader_done(
     const struct dj_ssh_reader* _reader
 )
 {
@@ -428,7 +441,8 @@ d_ssh_internal_writer_fail
   File-local: marks a writer failed, if there is one, and returns false.
 */
 D_STATIC
-bool d_ssh_internal_writer_fail(
+bool
+d_ssh_internal_writer_fail(
     struct dj_ssh_writer* _writer
 )
 {
@@ -447,7 +461,8 @@ run of small writes costs amortized constant time; near the limit it settles
 for exactly enough. Failure marks the writer.
 */
 D_STATIC
-bool d_ssh_internal_reserve(
+bool
+d_ssh_internal_reserve(
     struct dj_ssh_writer* _writer,
     size_t                _extra
 )
@@ -498,7 +513,8 @@ d_ssh_internal_append
   File-local: appends bytes after reserving room for them.
 */
 D_STATIC
-bool d_ssh_internal_append(
+bool
+d_ssh_internal_append(
     struct dj_ssh_writer* _writer,
     const void*           _data,
     size_t                _size
@@ -527,7 +543,8 @@ d_ssh_writer_init
   Nothing is allocated until the first write, so an unused writer costs
 nothing to discard.
 */
-void d_ssh_writer_init(
+void
+d_ssh_writer_init(
     struct dj_ssh_writer* _writer
 )
 {
@@ -548,7 +565,8 @@ void d_ssh_writer_init(
 d_ssh_writer_free
   Reinitializes after freeing, so the writer can be reused at once.
 */
-void d_ssh_writer_free(
+void
+d_ssh_writer_free(
     struct dj_ssh_writer* _writer
 )
 {
@@ -567,7 +585,8 @@ void d_ssh_writer_free(
 d_ssh_write_byte
   The narrowest append.
 */
-bool d_ssh_write_byte(
+bool
+d_ssh_write_byte(
     struct dj_ssh_writer* _writer,
     uint8_t               _value
 )
@@ -583,7 +602,8 @@ bool d_ssh_write_byte(
 d_ssh_write_boolean
   Writes 1 for true: readers accept any nonzero byte, but 1 is canonical.
 */
-bool d_ssh_write_boolean(
+bool
+d_ssh_write_boolean(
     struct dj_ssh_writer* _writer,
     bool                  _value
 )
@@ -596,7 +616,8 @@ bool d_ssh_write_boolean(
 d_ssh_write_uint32
   Big-endian.
 */
-bool d_ssh_write_uint32(
+bool
+d_ssh_write_uint32(
     struct dj_ssh_writer* _writer,
     uint32_t              _value
 )
@@ -615,7 +636,8 @@ bool d_ssh_write_uint32(
 d_ssh_write_uint64
   Big-endian, high half first.
 */
-bool d_ssh_write_uint64(
+bool
+d_ssh_write_uint64(
     struct dj_ssh_writer* _writer,
     uint64_t              _value
 )
@@ -635,7 +657,8 @@ d_ssh_write_string
   Room for the length and the bytes is reserved together, so a failure leaves
 neither behind.
 */
-bool d_ssh_write_string(
+bool
+d_ssh_write_string(
     struct dj_ssh_writer* _writer,
     const void*           _data,
     size_t                _size
@@ -668,7 +691,8 @@ bool d_ssh_write_string(
 d_ssh_write_cstring
   A string whose length is the text's.
 */
-bool d_ssh_write_cstring(
+bool
+d_ssh_write_cstring(
     struct dj_ssh_writer* _writer,
     const char*           _text
 )
@@ -689,7 +713,8 @@ d_ssh_write_mpint
 byte is prepended when the top bit is set, which would otherwise make the
 magnitude read as negative.
 */
-bool d_ssh_write_mpint(
+bool
+d_ssh_write_mpint(
     struct dj_ssh_writer* _writer,
     const unsigned char*  _magnitude,
     size_t                _size
@@ -745,7 +770,8 @@ d_ssh_write_name_list
   Validated before anything is written: a malformed list here would be a
 protocol violation on the wire.
 */
-bool d_ssh_write_name_list(
+bool
+d_ssh_write_name_list(
     struct dj_ssh_writer* _writer,
     const char*           _list
 )
@@ -765,7 +791,8 @@ bool d_ssh_write_name_list(
 d_ssh_write_raw
   No length prefix: for values already encoded, or framing done by hand.
 */
-bool d_ssh_write_raw(
+bool
+d_ssh_write_raw(
     struct dj_ssh_writer* _writer,
     const void*           _data,
     size_t                _size
@@ -787,7 +814,8 @@ d_ssh_writer_patch_uint32
   Refuses to write past what was written, so a patch cannot grow the buffer
 or touch bytes the caller never supplied.
 */
-bool d_ssh_writer_patch_uint32(
+bool
+d_ssh_writer_patch_uint32(
     struct dj_ssh_writer* _writer,
     size_t                _offset,
     uint32_t              _value
@@ -813,7 +841,8 @@ d_ssh_name_list_contains
   Compares whole names, so "publickey" does not match inside
 "publickey-hostbound@openssh.com".
 */
-bool d_ssh_name_list_contains(
+bool
+d_ssh_name_list_contains(
     const char* _list,
     size_t      _length,
     const char* _name

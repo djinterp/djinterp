@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/net/c/codec/codec_tests_base64.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "./codec_tests.h"  // the suite
 // std
@@ -55,7 +55,8 @@ d_tests_codec_decodes
 when that is success, `_plain` as the octets; on a refusal, whether nothing
 was written.
 */
-static bool
+static
+bool
 d_tests_codec_decodes(
     const char*            _text,
     unsigned int           _flags,
@@ -105,7 +106,8 @@ d_tests_codec_encodes
 reported to match.
 */
 static
-bool d_tests_codec_encodes(
+bool
+d_tests_codec_encodes(
     const char*  _plain,
     unsigned int _flags,
     const char*  _expected
@@ -133,7 +135,8 @@ d_tests_codec_base64_known
   - they decode padded strictly, and unpadded where that is allowed, which
     also accepts them padded
 */
-bool d_tests_codec_base64_known(
+bool
+d_tests_codec_base64_known(
     struct dj_test_suite* _suite
 )
 {
@@ -186,7 +189,8 @@ d_tests_codec_base64_strict
   - unpadded decoding still refuses a lone final character, and padding that
     does not complete its group
 */
-bool d_tests_codec_base64_strict(
+bool
+d_tests_codec_base64_strict(
     struct dj_test_suite* _suite
 )
 {
@@ -241,7 +245,8 @@ d_tests_codec_base64_canonical
     text must be canonical: four of them after two digits, two after three
   - text the encoder wrote is always canonical
 */
-bool d_tests_codec_base64_canonical(
+bool
+d_tests_codec_base64_canonical(
     struct dj_test_suite* _suite
 )
 {
@@ -300,7 +305,8 @@ d_tests_codec_base64_blanks
     included, as PEM's lines put them
   - no other whitespace is a blank, and without the flag none is allowed
 */
-bool d_tests_codec_base64_blanks(
+bool
+d_tests_codec_base64_blanks(
     struct dj_test_suite* _suite
 )
 {
@@ -350,7 +356,8 @@ d_tests_codec_alphabets_agree
 and `_last` is the character for 63.
 */
 static
-bool d_tests_codec_alphabets_agree(
+bool
+d_tests_codec_alphabets_agree(
     unsigned int _flags,
     char         _last
 )
@@ -386,7 +393,8 @@ d_tests_codec_base64_modified
   - octets that encode to 63 do so in each alphabet, and each decoder refuses
     the other's character
 */
-bool d_tests_codec_base64_modified(
+bool
+d_tests_codec_base64_modified(
     struct dj_test_suite* _suite
 )
 {
@@ -434,7 +442,8 @@ d_tests_codec_base64_lengths
   - encoded lengths, padded and unpadded, for 0 to 6 octets
   - a length whose encoding a size_t cannot hold, with its NUL, is 0
 */
-bool d_tests_codec_base64_lengths(
+bool
+d_tests_codec_base64_lengths(
     struct dj_test_suite* _suite
 )
 {
@@ -480,7 +489,8 @@ reported and `_out` left empty, and its encoding by a decode into 5 octets,
 its size still reported and `_out` otherwise as it was.
 */
 static
-bool d_tests_codec_too_small(
+bool
+d_tests_codec_too_small(
     char* _out
 )
 {
@@ -516,7 +526,8 @@ d_tests_codec_refusals
 missing its characters are each refused.
 */
 static
-bool d_tests_codec_refusals(void)
+bool
+d_tests_codec_refusals(void)
 {
     const struct dj_pack_bytes plain   = { "foobar",
                                           6 };
@@ -561,7 +572,8 @@ d_tests_codec_base64_buffers
     buffer left empty and a decode's untouched
   - missing arguments and unknown flags are refused
 */
-bool d_tests_codec_base64_buffers(
+bool
+d_tests_codec_base64_buffers(
     struct dj_test_suite* _suite
 )
 {
@@ -611,7 +623,8 @@ d_tests_codec_round_trips
 canonically, to themselves.
 */
 static
-bool d_tests_codec_round_trips(
+bool
+d_tests_codec_round_trips(
     const uint8_t* _data,
     size_t         _size,
     unsigned int   _flags
@@ -654,7 +667,8 @@ d_tests_codec_base64_round_trip
   - every length from 0 to 300 octets, of every octet value, encodes and
     decodes back canonically: padded, unpadded, and in IMAP's alphabet
 */
-bool d_tests_codec_base64_round_trip(
+bool
+d_tests_codec_base64_round_trip(
     struct dj_test_suite* _suite
 )
 {

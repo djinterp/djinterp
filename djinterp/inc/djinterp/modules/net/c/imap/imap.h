@@ -44,7 +44,7 @@
 * path:      /inc/djinterp/modules/net/c/imap/imap.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.23
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -253,13 +253,16 @@ enum dj_imap_backend
 // Availability describes the environment imap.c was compiled in, which is C,
 // so VMime never reads as available here; C++ code tests
 // D_ENV_IMAP_VMIME_AVAILABLE directly. The default is D_ENV_IMAP_BACKEND.
-const char* d_imap_backend_name(
+const char*
+d_imap_backend_name(
     enum dj_imap_backend _backend
 );
-bool d_imap_backend_is_available(
+bool
+d_imap_backend_is_available(
     enum dj_imap_backend _backend
 );
-enum dj_imap_backend d_imap_backend_default(void);
+enum dj_imap_backend
+d_imap_backend_default(void);
 
 
 //==============================================================================
@@ -323,19 +326,24 @@ enum dj_imap_error
 // An unknown value reads "unknown" and belongs to neither class.
 // d_imap_error_to_net gives the dj_net_error an error maps to, by the rules
 // net.h gives with it; an unknown value is D_NET_ERROR_UNKNOWN.
-const char* d_imap_error_name(
+const char*
+d_imap_error_name(
     enum dj_imap_error _error
 );
-const char* d_imap_error_message(
+const char*
+d_imap_error_message(
     enum dj_imap_error _error
 );
-bool d_imap_error_is_server(
+bool
+d_imap_error_is_server(
     enum dj_imap_error _error
 );
-bool d_imap_error_is_transport(
+bool
+d_imap_error_is_transport(
     enum dj_imap_error _error
 );
-enum dj_net_error d_imap_error_to_net(
+enum dj_net_error
+d_imap_error_to_net(
     enum dj_imap_error _error
 );
 
@@ -493,16 +501,20 @@ enum dj_imap_command
 // _from_name matches case-insensitively and yields D_IMAP_COMMAND_UNKNOWN for
 // anything else. _is_valid_in applies RFC 9051 section 3, with ENABLE
 // confined to the authenticated state.
-const char* d_imap_state_name(
+const char*
+d_imap_state_name(
     enum dj_imap_state _state
 );
-const char* d_imap_command_name(
+const char*
+d_imap_command_name(
     enum dj_imap_command _command
 );
-enum dj_imap_command d_imap_command_from_name(
+enum dj_imap_command
+d_imap_command_from_name(
     struct dj_pack_text _name
 );
-bool d_imap_command_is_valid_in(
+bool
+d_imap_command_is_valid_in(
     enum dj_imap_command _command,
     enum dj_imap_state   _state
 );
@@ -553,7 +565,8 @@ struct dj_imap_tagger
  * @return D_IMAP_OK; D_IMAP_ERROR_INVALID_ARGUMENT if `_tagger` is
  *         `NULL`, or `_prefix` is too long or holds a character no tag may.
  */
-enum dj_imap_error d_imap_tagger_init(
+enum dj_imap_error
+d_imap_tagger_init(
     struct dj_imap_tagger* _tagger,
     struct dj_pack_text    _prefix
 );
@@ -568,16 +581,19 @@ enum dj_imap_error d_imap_tagger_init(
  * @return D_IMAP_OK, or D_IMAP_ERROR_INVALID_ARGUMENT if either
  *         pointer is `NULL` or `_tagger` is corrupt.
  */
-enum dj_imap_error d_imap_tagger_next(
+enum dj_imap_error
+d_imap_tagger_next(
     struct dj_imap_tagger* _tagger,
     struct dj_imap_tag*    _tag
 );
 // tag views - none allocate or fail. A tag compares case-sensitively, since
 // the server echoes it octet for octet; a NULL tag matches nothing.
-struct dj_pack_text d_imap_tag_text(
+struct dj_pack_text
+d_imap_tag_text(
     const struct dj_imap_tag* _tag
 );
-bool d_imap_tag_matches(
+bool
+d_imap_tag_matches(
     const struct dj_imap_tag* _tag,
     struct dj_pack_text       _candidate
 );
@@ -674,13 +690,16 @@ enum dj_imap_auth_mechanism
 // mechanism name is its SASL name ("SCRAM-SHA-256"), empty for an unknown
 // value; the LOGIN command's is "login-command", a description rather than a
 // wire name.
-const char* d_imap_security_name(
+const char*
+d_imap_security_name(
     enum dj_imap_security _security
 );
-uint16_t d_imap_security_default_port(
+uint16_t
+d_imap_security_default_port(
     enum dj_imap_security _security
 );
-const char* d_imap_auth_name(
+const char*
+d_imap_auth_name(
     enum dj_imap_auth_mechanism _mechanism
 );
 /**
@@ -692,7 +711,8 @@ const char* d_imap_auth_name(
  *         otherwise, or if `_mechanism` is `NULL`. The LOGIN command is not
  *         a SASL mechanism and is never found.
  */
-bool d_imap_auth_from_name(
+bool
+d_imap_auth_from_name(
     struct dj_pack_text          _name,
     enum dj_imap_auth_mechanism* _mechanism
 );
@@ -790,14 +810,17 @@ struct dj_imap_capabilities
 //------------------------------------------------------------------------------
 // capability queries - none allocate or fail. A name is the wire spelling
 // ("LITERAL+", "THREAD=REFERENCES"), and empty for an unknown value.
-const char* d_imap_capability_name(
+const char*
+d_imap_capability_name(
     enum dj_imap_capability _capability
 );
-bool d_imap_capabilities_has(
+bool
+d_imap_capabilities_has(
     struct dj_imap_capabilities _caps,
     enum dj_imap_capability     _cap
 );
-bool d_imap_capabilities_has_auth(
+bool
+d_imap_capabilities_has_auth(
     struct dj_imap_capabilities _caps,
     enum dj_imap_auth_mechanism _mechanism
 );
@@ -811,7 +834,8 @@ bool d_imap_capabilities_has_auth(
  * @return `true` if `_name` is in the vocabulary; `false` otherwise, or if
  *         `_capability` is `NULL`.
  */
-bool d_imap_capability_from_name(
+bool
+d_imap_capability_from_name(
     struct dj_pack_text      _name,
     enum dj_imap_capability* _capability
 );
@@ -830,7 +854,8 @@ bool d_imap_capability_from_name(
  *         APPENDLIMIT value is not a number; D_IMAP_ERROR_RANGE if that
  *         number exceeds D_IMAP_NUMBER64_MAX.
  */
-enum dj_imap_error d_imap_capabilities_parse(
+enum dj_imap_error
+d_imap_capabilities_parse(
     struct dj_pack_text          _list,
     struct dj_imap_capabilities* _caps
 );
@@ -897,7 +922,8 @@ struct dj_imap_options
  *
  * @param[out] _options  the block to reset; `NULL` does nothing.
  */
-void d_imap_options_init(
+void
+d_imap_options_init(
     struct dj_imap_options* _options
 );
 /**
@@ -915,7 +941,8 @@ void d_imap_options_init(
  *         D_IMAP_ERROR_SECURITY for a credential that could only travel in
  *         the clear.
  */
-enum dj_imap_error d_imap_options_validate(
+enum dj_imap_error
+d_imap_options_validate(
     const struct dj_imap_options* _options
 );
 /**
@@ -926,7 +953,8 @@ enum dj_imap_error d_imap_options_validate(
  *         default; `0` if `_options` is `NULL` or its port or security mode is
  *         out of range.
  */
-uint16_t d_imap_options_port(
+uint16_t
+d_imap_options_port(
     const struct dj_imap_options* _options
 );
 /**
@@ -952,7 +980,8 @@ uint16_t d_imap_options_port(
  *         `NULL`; D_IMAP_ERROR_SECURITY if every candidate needs TLS the
  *         connection lacks; D_IMAP_ERROR_UNSUPPORTED if there is none.
  */
-enum dj_imap_error d_imap_auth_select(
+enum dj_imap_error
+d_imap_auth_select(
     const struct dj_imap_options* _options,
     struct dj_imap_capabilities   _caps,
     uint32_t                      _supported,
@@ -1107,26 +1136,32 @@ struct dj_imap_status_data
 // attribute names - none allocate or fail. A flag or mailbox attribute name
 // carries its backslash or dollar ("\Seen", "$Junk"); a STATUS item name is
 // its keyword. An unknown value's name is empty.
-const char* d_imap_flag_name(
+const char*
+d_imap_flag_name(
     enum dj_imap_flag _flag
 );
-const char* d_imap_mailbox_attribute_name(
+const char*
+d_imap_mailbox_attribute_name(
     enum dj_imap_mailbox_attribute _attribute
 );
-const char* d_imap_status_item_name(
+const char*
+d_imap_status_item_name(
     enum dj_imap_status_item _item
 );
 // attribute lookups - case-insensitive, and none allocate. Each returns
 // `false` for a name outside its vocabulary or a NULL out-pointer.
-bool d_imap_flag_from_name(
+bool
+d_imap_flag_from_name(
     struct dj_pack_text _name,
     enum dj_imap_flag*  _flag
 );
-bool d_imap_mailbox_attribute_from_name(
+bool
+d_imap_mailbox_attribute_from_name(
     struct dj_pack_text             _name,
     enum dj_imap_mailbox_attribute* _attribute
 );
-bool d_imap_status_item_from_name(
+bool
+d_imap_status_item_from_name(
     struct dj_pack_text       _name,
     enum dj_imap_status_item* _item
 );
@@ -1142,7 +1177,8 @@ bool d_imap_status_item_from_name(
  * @return D_IMAP_OK; D_IMAP_ERROR_INVALID_ARGUMENT if `_set` is
  *         `NULL`; D_IMAP_ERROR_MALFORMED if `_list` is not a flag list.
  */
-enum dj_imap_error d_imap_flags_parse(
+enum dj_imap_error
+d_imap_flags_parse(
     struct dj_pack_text _list,
     uint32_t*           _set,
     uint32_t*           _unknown
@@ -1159,7 +1195,8 @@ enum dj_imap_error d_imap_flags_parse(
  *         no write function or `_set` holds an unknown bit;
  *         D_IMAP_ERROR_SINK if the sink refuses.
  */
-enum dj_imap_error d_imap_flags_write(
+enum dj_imap_error
+d_imap_flags_write(
     struct dj_pack_sink _sink,
     uint32_t            _set
 );
@@ -1175,7 +1212,8 @@ enum dj_imap_error d_imap_flags_write(
  * @return D_IMAP_OK; D_IMAP_ERROR_INVALID_ARGUMENT if `_set` is
  *         `NULL`; D_IMAP_ERROR_MALFORMED if `_list` is not an attribute list.
  */
-enum dj_imap_error d_imap_mailbox_attributes_parse(
+enum dj_imap_error
+d_imap_mailbox_attributes_parse(
     struct dj_pack_text _list,
     uint32_t*           _set,
     uint32_t*           _unknown
@@ -1190,7 +1228,8 @@ enum dj_imap_error d_imap_mailbox_attributes_parse(
  *         no write function, or `_items` is empty or holds an unknown bit;
  *         D_IMAP_ERROR_SINK if the sink refuses.
  */
-enum dj_imap_error d_imap_status_items_write(
+enum dj_imap_error
+d_imap_status_items_write(
     struct dj_pack_sink _sink,
     uint32_t            _items
 );
@@ -1209,7 +1248,8 @@ enum dj_imap_error d_imap_status_items_write(
  *         a number; D_IMAP_ERROR_RANGE if a value exceeds its item's width;
  *         D_IMAP_ERROR_INCOMPLETE if `_list` ends early.
  */
-enum dj_imap_error d_imap_status_data_parse(
+enum dj_imap_error
+d_imap_status_data_parse(
     struct dj_pack_text         _list,
     struct dj_imap_status_data* _data
 );
@@ -1291,7 +1331,8 @@ enum dj_imap_string_form
  *         `NULL` or `_value` has a length but no data; D_IMAP_ERROR_ENCODING
  *         if `_value` holds a NUL.
  */
-enum dj_imap_error d_imap_astring_form(
+enum dj_imap_error
+d_imap_astring_form(
     struct dj_pack_text       _value,
     uint32_t                  _flags,
     enum dj_imap_string_form* _form
@@ -1312,7 +1353,8 @@ enum dj_imap_error d_imap_astring_form(
  *         D_IMAP_ERROR_ENCODING if `_value` holds a NUL; D_IMAP_ERROR_SINK if
  *         the sink refuses.
  */
-enum dj_imap_error d_imap_astring_write(
+enum dj_imap_error
+d_imap_astring_write(
     struct dj_pack_sink       _sink,
     struct dj_pack_text       _value,
     uint32_t                  _flags,
@@ -1328,7 +1370,8 @@ enum dj_imap_error d_imap_astring_write(
  *         a write function or data-less text; D_IMAP_ERROR_ENCODING if
  *         `_value` cannot be quoted; D_IMAP_ERROR_SINK if the sink refuses.
  */
-enum dj_imap_error d_imap_quoted_write(
+enum dj_imap_error
+d_imap_quoted_write(
     struct dj_pack_sink _sink,
     struct dj_pack_text _value,
     uint32_t            _flags
@@ -1346,7 +1389,8 @@ enum dj_imap_error d_imap_quoted_write(
  *         a write function; D_IMAP_ERROR_RANGE if `_size` exceeds
  *         D_IMAP_NUMBER64_MAX; D_IMAP_ERROR_SINK if the sink refuses.
  */
-enum dj_imap_error d_imap_literal_prefix_write(
+enum dj_imap_error
+d_imap_literal_prefix_write(
     struct dj_pack_sink       _sink,
     uint64_t                  _size,
     uint32_t                  _flags,
@@ -1362,7 +1406,8 @@ enum dj_imap_error d_imap_literal_prefix_write(
  *         backslash not followed by '"' or '\'; D_IMAP_ERROR_SINK if the
  *         sink refuses.
  */
-enum dj_imap_error d_imap_quoted_unescape(
+enum dj_imap_error
+d_imap_quoted_unescape(
     struct dj_pack_sink _sink,
     struct dj_pack_text _content
 );
@@ -1378,7 +1423,8 @@ enum dj_imap_error d_imap_quoted_unescape(
  *         a write function or data-less text; D_IMAP_ERROR_ENCODING for
  *         invalid UTF-8 or a NUL; D_IMAP_ERROR_SINK if the sink refuses.
  */
-enum dj_imap_error d_imap_mutf7_encode(
+enum dj_imap_error
+d_imap_mutf7_encode(
     struct dj_pack_sink _sink,
     struct dj_pack_text _utf8
 );
@@ -1396,7 +1442,8 @@ enum dj_imap_error d_imap_mutf7_encode(
  *         a write function or data-less text; D_IMAP_ERROR_ENCODING as
  *         noted; D_IMAP_ERROR_SINK if the sink refuses.
  */
-enum dj_imap_error d_imap_mutf7_decode(
+enum dj_imap_error
+d_imap_mutf7_decode(
     struct dj_pack_sink _sink,
     struct dj_pack_text _mutf7
 );
@@ -1417,7 +1464,8 @@ enum dj_imap_error d_imap_mutf7_decode(
  *         D_IMAP_ERROR_ENCODING for invalid UTF-8 or a NUL;
  *         D_IMAP_ERROR_SINK if the sink refuses.
  */
-enum dj_imap_error d_imap_mailbox_write(
+enum dj_imap_error
+d_imap_mailbox_write(
     struct dj_pack_sink       _sink,
     struct dj_pack_text       _name,
     uint32_t                  _flags,
@@ -1425,7 +1473,8 @@ enum dj_imap_error d_imap_mailbox_write(
 );
 // INBOX is the one mailbox name that compares case-insensitively; none
 // allocate or fail
-bool d_imap_mailbox_is_inbox(
+bool
+d_imap_mailbox_is_inbox(
     struct dj_pack_text _name
 );
 
@@ -1467,7 +1516,8 @@ struct dj_imap_seq_range
  *         a write function, a `NULL` `_ranges`, or a `_count` of 0;
  *         D_IMAP_ERROR_SINK if the sink refuses.
  */
-enum dj_imap_error d_imap_seqset_write(
+enum dj_imap_error
+d_imap_seqset_write(
     struct dj_pack_sink             _sink,
     const struct dj_imap_seq_range* _ranges,
     size_t                          _count
@@ -1490,7 +1540,8 @@ enum dj_imap_error d_imap_seqset_write(
  *         D_IMAP_ERROR_BUFFER_TOO_SMALL if the set has more ranges than
  *         `_capacity`.
  */
-enum dj_imap_error d_imap_seqset_parse(
+enum dj_imap_error
+d_imap_seqset_parse(
     struct dj_pack_text       _text,
     struct dj_imap_seq_range* _ranges,
     size_t                    _capacity,
@@ -1498,7 +1549,8 @@ enum dj_imap_error d_imap_seqset_parse(
 );
 // membership - none allocate or fail. "*" resolves to `_largest`, the
 // highest number in use; 0 and a NULL `_ranges` are in no set.
-bool d_imap_seqset_contains(
+bool
+d_imap_seqset_contains(
     const struct dj_imap_seq_range* _ranges,
     size_t                          _count,
     uint32_t                        _value,
@@ -1543,7 +1595,8 @@ struct dj_imap_datetime
  *         `NULL`; D_IMAP_ERROR_RANGE if `_zone` is out of range or the year
  *         falls outside 0000 .. 9999.
  */
-enum dj_imap_error d_imap_datetime_from_unix(
+enum dj_imap_error
+d_imap_datetime_from_unix(
     int64_t                  _seconds,
     int32_t                  _zone,
     struct dj_imap_datetime* _datetime
@@ -1558,7 +1611,8 @@ enum dj_imap_error d_imap_datetime_from_unix(
  * @return D_IMAP_OK; D_IMAP_ERROR_INVALID_ARGUMENT if `_seconds` is
  *         `NULL`; D_IMAP_ERROR_RANGE if a field is out of range.
  */
-enum dj_imap_error d_imap_datetime_to_unix(
+enum dj_imap_error
+d_imap_datetime_to_unix(
     struct dj_imap_datetime _datetime,
     int64_t*                _seconds
 );
@@ -1571,7 +1625,8 @@ enum dj_imap_error d_imap_datetime_to_unix(
  *         a write function; D_IMAP_ERROR_RANGE for an invalid date;
  *         D_IMAP_ERROR_SINK if the sink refuses.
  */
-enum dj_imap_error d_imap_date_write(
+enum dj_imap_error
+d_imap_date_write(
     struct dj_pack_sink     _sink,
     struct dj_imap_datetime _datetime
 );
@@ -1584,7 +1639,8 @@ enum dj_imap_error d_imap_date_write(
  *         a write function; D_IMAP_ERROR_RANGE if a field is out of range;
  *         D_IMAP_ERROR_SINK if the sink refuses.
  */
-enum dj_imap_error d_imap_datetime_write(
+enum dj_imap_error
+d_imap_datetime_write(
     struct dj_pack_sink     _sink,
     struct dj_imap_datetime _datetime
 );
@@ -1598,7 +1654,8 @@ enum dj_imap_error d_imap_datetime_write(
  *         `NULL`; D_IMAP_ERROR_MALFORMED for a malformed date;
  *         D_IMAP_ERROR_RANGE for an impossible one.
  */
-enum dj_imap_error d_imap_date_parse(
+enum dj_imap_error
+d_imap_date_parse(
     struct dj_pack_text      _text,
     struct dj_imap_datetime* _datetime
 );
@@ -1611,7 +1668,8 @@ enum dj_imap_error d_imap_date_parse(
  *         `NULL`; D_IMAP_ERROR_MALFORMED for a malformed date-time;
  *         D_IMAP_ERROR_RANGE for an impossible one.
  */
-enum dj_imap_error d_imap_datetime_parse(
+enum dj_imap_error
+d_imap_datetime_parse(
     struct dj_pack_text      _text,
     struct dj_imap_datetime* _datetime
 );
@@ -1717,19 +1775,24 @@ enum dj_imap_code
 // (codes), but for an empty name, which is NONE for both. A condition maps
 // to the error a command meeting it should report: NO, BAD, and BYE to their
 // own codes, anything else to D_IMAP_OK.
-const char* d_imap_condition_name(
+const char*
+d_imap_condition_name(
     enum dj_imap_condition _condition
 );
-enum dj_imap_condition d_imap_condition_from_name(
+enum dj_imap_condition
+d_imap_condition_from_name(
     struct dj_pack_text _name
 );
-const char* d_imap_code_name(
+const char*
+d_imap_code_name(
     enum dj_imap_code _code
 );
-enum dj_imap_code d_imap_code_from_name(
+enum dj_imap_code
+d_imap_code_from_name(
     struct dj_pack_text _name
 );
-enum dj_imap_error d_imap_error_from_condition(
+enum dj_imap_error
+d_imap_error_from_condition(
     enum dj_imap_condition _condition
 );
 
@@ -1786,7 +1849,8 @@ struct dj_imap_response
  *         malformed head; D_IMAP_ERROR_RANGE if the leading number exceeds
  *         D_IMAP_NUMBER_MAX.
  */
-enum dj_imap_error d_imap_response_parse(
+enum dj_imap_error
+d_imap_response_parse(
     struct dj_pack_text      _line,
     struct dj_imap_response* _response
 );
@@ -1877,7 +1941,8 @@ struct dj_imap_lexer
  * @param[out] _lexer  the lexer; `NULL` does nothing.
  * @param[in]  _input  the input, borrowed for the lexer's lifetime.
  */
-void d_imap_lexer_init(
+void
+d_imap_lexer_init(
     struct dj_imap_lexer* _lexer,
     struct dj_pack_text   _input
 );
@@ -1900,13 +1965,15 @@ void d_imap_lexer_init(
  *         D_IMAP_ERROR_RANGE for a literal count above D_IMAP_NUMBER64_MAX;
  *         D_IMAP_ERROR_INCOMPLETE if the input ends inside a token.
  */
-enum dj_imap_error d_imap_lexer_next(
+enum dj_imap_error
+d_imap_lexer_next(
     struct dj_imap_lexer* _lexer,
     uint32_t              _flags,
     struct dj_imap_token* _token
 );
 // the unread input - none allocate or fail; empty for a NULL lexer
-struct dj_pack_text d_imap_lexer_rest(
+struct dj_pack_text
+d_imap_lexer_rest(
     const struct dj_imap_lexer* _lexer
 );
 
@@ -1935,7 +2002,8 @@ struct dj_pack_text d_imap_lexer_rest(
  *         function, a `NULL` token, or another kind; D_IMAP_ERROR_MALFORMED for
  *         a bad escape; D_IMAP_ERROR_SINK if the sink refuses.
  */
-enum dj_imap_error d_imap_string_decode(
+enum dj_imap_error
+d_imap_string_decode(
     struct dj_pack_sink         _sink,
     const struct dj_imap_token* _token
 );
@@ -1953,7 +2021,8 @@ enum dj_imap_error d_imap_string_decode(
  *         D_IMAP_ERROR_MALFORMED for a bad escape; D_IMAP_ERROR_ENCODING for an
  *         invalid name; D_IMAP_ERROR_SINK if the sink refuses.
  */
-enum dj_imap_error d_imap_mailbox_decode(
+enum dj_imap_error
+d_imap_mailbox_decode(
     struct dj_pack_sink         _sink,
     const struct dj_imap_token* _token,
     uint32_t                    _flags
@@ -1984,7 +2053,8 @@ struct dj_imap_list_entry
  *         `NULL`; D_IMAP_ERROR_MALFORMED for malformed data;
  *         D_IMAP_ERROR_INCOMPLETE if a literal name is not yet all present.
  */
-enum dj_imap_error d_imap_list_parse(
+enum dj_imap_error
+d_imap_list_parse(
     struct dj_pack_text        _data,
     struct dj_imap_list_entry* _entry
 );
@@ -2012,7 +2082,8 @@ enum dj_imap_error d_imap_list_parse(
  *         D_IMAP_ERROR_BUFFER_TOO_SMALL if there are more results than
  *         `_capacity`.
  */
-enum dj_imap_error d_imap_search_parse(
+enum dj_imap_error
+d_imap_search_parse(
     struct dj_pack_text _data,
     uint32_t*           _ids,
     size_t              _capacity,

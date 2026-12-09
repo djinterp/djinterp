@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/c/net_tests_url.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "./net_tests.h"  // the suite
 // std
@@ -192,7 +192,8 @@ d_tests_url_cstr
   A view of a C string; the net foundation links nothing that makes one.
 */
 static
-struct dj_pack_text d_tests_url_cstr(
+struct dj_pack_text
+d_tests_url_cstr(
     const char* _text
 )
 {
@@ -206,7 +207,8 @@ struct dj_pack_text d_tests_url_cstr(
 d_tests_url_parse_cstr
   Parses a C string into a URL.
 */
-static enum dj_net_url_error
+static
+enum dj_net_url_error
 d_tests_url_parse_cstr(
     const char*       _text,
     struct dj_net_url* _out,
@@ -223,7 +225,8 @@ d_tests_url_text_is
   Whether a view holds exactly a C string.
 */
 static
-bool d_tests_url_text_is(
+bool
+d_tests_url_text_is(
     struct dj_pack_text _text,
     const char*         _expected
 )
@@ -242,7 +245,8 @@ d_tests_url_parts_are
   Whether a parsed URL's text components are exactly those expected.
 */
 static
-bool d_tests_url_parts_are(
+bool
+d_tests_url_parts_are(
     const struct dj_net_url*          _url,
     const struct dj_tests_url_expect* _expect
 )
@@ -267,7 +271,8 @@ d_tests_url_kinds_hold
 IPvFuture.
 */
 static
-bool d_tests_url_kinds_hold(void)
+bool
+d_tests_url_kinds_hold(void)
 {
     struct dj_net_url ipv4   = { .port = 0u };
     struct dj_net_url ipv6   = { .port = 0u };
@@ -296,7 +301,8 @@ d_tests_url_marks_hold
 parse: a network-path reference and the empty one.
 */
 static
-bool d_tests_url_marks_hold(void)
+bool
+d_tests_url_marks_hold(void)
 {
     struct dj_net_url marked  = { .port = 0u };
     struct dj_net_url network = { .port = 0u };
@@ -330,7 +336,8 @@ d_tests_net_url_components
   - absent parts told from empty ones
   - relative references: network-path and empty
 */
-bool d_tests_net_url_components(
+bool
+d_tests_net_url_components(
     struct dj_test_suite* _suite
 )
 {
@@ -375,7 +382,8 @@ d_tests_url_authority_ok
   Whether an authority parses alone, with the host, port, and userinfo
 presence given.
 */
-static bool
+static
+bool
 d_tests_url_authority_ok(
     const char*         _text,
     const char*         _host,
@@ -399,7 +407,8 @@ d_tests_url_authority_ok(
 d_tests_url_authority_refused
   Whether an authority is refused with an error, at an offset.
 */
-static bool
+static
+bool
 d_tests_url_authority_refused(
     const char*          _text,
     enum dj_net_url_error _error,
@@ -424,7 +433,8 @@ d_tests_net_url_authority
   - refusals, each at its offset: a path character, a port out of range,
     an unclosed bracket
 */
-bool d_tests_net_url_authority(
+bool
+d_tests_net_url_authority(
     struct dj_test_suite* _suite
 )
 {
@@ -477,7 +487,8 @@ d_tests_net_url_refusals
   - a refused parse zeroes the result
   - NULL arguments are refused
 */
-bool d_tests_net_url_refusals(
+bool
+d_tests_net_url_refusals(
     struct dj_test_suite* _suite
 )
 {
@@ -542,7 +553,8 @@ d_tests_url_count_valid
   How many of a list of hosts, each put in "http://<host>/", parse, and of
 kind _kind.
 */
-static size_t
+static
+size_t
 d_tests_url_count_valid(
     const char* const*  _hosts,
     size_t              _count,
@@ -583,7 +595,8 @@ d_tests_net_url_hosts
   - every literal in IPV6_VALID parses as IPv6, and none in IPV6_INVALID
   - dotted-decimal hosts are IPv4 only when strictly so; otherwise names
 */
-bool d_tests_net_url_hosts(
+bool
+d_tests_net_url_hosts(
     struct dj_test_suite* _suite
 )
 {
@@ -631,7 +644,8 @@ d_tests_net_url_format
   - each of ROUND_TRIPS recomposes to its own text, empty parts kept
   - a buffer too small reports BUFFER_TOO_SMALL and the exact length
 */
-bool d_tests_net_url_format(
+bool
+d_tests_net_url_format(
     struct dj_test_suite* _suite
 )
 {
@@ -691,7 +705,8 @@ d_tests_url_resolve_edges
 that then suffices for the target.
 */
 static
-bool d_tests_url_resolve_edges(
+bool
+d_tests_url_resolve_edges(
     const struct dj_net_url* _base
 )
 {
@@ -732,7 +747,8 @@ d_tests_net_url_resolve
   - a relative base is refused
   - a buffer too small reports a length that then suffices
 */
-bool d_tests_net_url_resolve(
+bool
+d_tests_net_url_resolve(
     struct dj_test_suite* _suite
 )
 {
@@ -796,7 +812,8 @@ d_tests_url_matches
   How many pairs a function taking a parsed URL maps as expected.
 */
 static
-size_t d_tests_url_matches(
+size_t
+d_tests_url_matches(
     const struct dj_tests_url_pair* _pairs,
     size_t                          _count
 )
@@ -837,7 +854,8 @@ d_tests_net_url_normalize
     web path, as NORMALIZATIONS lists them
   - an IPv6 zone keeps its case; a relative reference keeps its dots
 */
-bool d_tests_net_url_normalize(
+bool
+d_tests_net_url_normalize(
     struct dj_test_suite* _suite
 )
 {
@@ -854,7 +872,8 @@ bool d_tests_net_url_normalize(
 d_tests_url_encodes_to
   Whether raw text encodes, for a part, to exactly the expected text.
 */
-static bool
+static
+bool
 d_tests_url_encodes_to(
     const char*         _raw,
     enum dj_net_url_part _part,
@@ -882,7 +901,8 @@ d_tests_url_decodes_to
 whether it is refused as a malformed escape.
 */
 static
-bool d_tests_url_decodes_to(
+bool
+d_tests_url_decodes_to(
     const char* _encoded,
     const char* _expected
 )
@@ -909,7 +929,8 @@ d_tests_url_sizes_exactly
   Whether sizing calls, with no buffer, report the exact lengths.
 */
 static
-bool d_tests_url_sizes_exactly(void)
+bool
+d_tests_url_sizes_exactly(void)
 {
     size_t encoded = 0u;
     size_t decoded = 0u;
@@ -934,7 +955,8 @@ d_tests_net_url_percent
   - decoding reverses encoding, and refuses a malformed escape
   - sizing calls report exact lengths
 */
-bool d_tests_net_url_percent(
+bool
+d_tests_net_url_percent(
     struct dj_test_suite* _suite
 )
 {
@@ -984,7 +1006,8 @@ d_tests_url_reaches
   How many of ENDPOINTS reach exactly their host and port, over TCP.
 */
 static
-size_t d_tests_url_reaches(void)
+size_t
+d_tests_url_reaches(void)
 {
     const size_t count   = sizeof(ENDPOINTS) / sizeof(ENDPOINTS[0]);
     size_t       reached = 0u;
@@ -1018,7 +1041,8 @@ d_tests_url_unreachable
   How many of UNREACHABLE parse and yet have no endpoint.
 */
 static
-size_t d_tests_url_unreachable(void)
+size_t
+d_tests_url_unreachable(void)
 {
     const size_t count   = sizeof(UNREACHABLE) / sizeof(UNREACHABLE[0]);
     size_t       refused = 0u;
@@ -1052,7 +1076,8 @@ d_tests_net_url_endpoints
   - no authority, no port, IPvFuture, and non-ASCII names are refused
   - default ports and TLS schemes, without case
 */
-bool d_tests_net_url_endpoints(
+bool
+d_tests_net_url_endpoints(
     struct dj_test_suite* _suite
 )
 {
@@ -1102,7 +1127,8 @@ d_tests_net_url_errors_to_net
   - each error maps onto the dj_net_error net.h's rules give it
   - a value outside the enum maps to D_NET_ERROR_UNKNOWN
 */
-bool d_tests_net_url_errors_to_net(
+bool
+d_tests_net_url_errors_to_net(
     struct dj_test_suite* _suite
 )
 {

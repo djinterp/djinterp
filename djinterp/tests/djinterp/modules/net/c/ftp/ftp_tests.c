@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/net/c/ftp/ftp_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.11.20
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 // enable POSIX.1-2008 (clock_gettime, CLOCK_MONOTONIC) under a strict C
 // compiler; a feature-test macro must precede every include
@@ -53,7 +53,8 @@ d_tests_ftp_held
   Counts a check that failed, and gives back whether it held.
 */
 static
-bool d_tests_ftp_held(
+bool
+d_tests_ftp_held(
     bool _held
 )
 {
@@ -81,7 +82,8 @@ d_tests_ftp_span_is
   Whether a span holds exactly the literal's characters.
 */
 static
-bool d_tests_ftp_span_is(
+bool
+d_tests_ftp_span_is(
     struct dj_pack_text _span,
     const char*         _literal
 )
@@ -99,7 +101,8 @@ d_tests_ftp_buffer_is
   Whether a buffer holds exactly the literal, terminator and length agreeing.
 */
 static
-bool d_tests_ftp_buffer_is(
+bool
+d_tests_ftp_buffer_is(
     const struct dj_ftp_buffer* _buffer,
     const char*                 _literal
 )
@@ -114,7 +117,8 @@ d_tests_ftp_buffer_reset
   Empties a buffer for the next formatting call.
 */
 static
-void d_tests_ftp_buffer_reset(
+void
+d_tests_ftp_buffer_reset(
     struct dj_ftp_buffer* _buffer
 )
 {
@@ -127,7 +131,8 @@ void d_tests_ftp_buffer_reset(
 static char                g_out[512];
 static struct dj_ftp_buffer B;
 
-static enum dj_ftp_status
+static
+enum dj_ftp_status
 feed(
     struct dj_ftp_reply_parser* _p,
     const char*                _s,
@@ -150,7 +155,8 @@ t_replies
 check, and no cut leaves both halves whole.
 */
 static
-void t_replies(void)
+void
+t_replies(void)
 {
     char                      st[256];  // filled before it is read
     struct dj_ftp_reply_parser p = { 0 };
@@ -342,7 +348,8 @@ t_replies_2
 d_ftp_reply_category_of, d_ftp_reply_class_of, d_ftp_reply_format
 */
 static
-void t_replies_2(void)
+void
+t_replies_2(void)
 {
     d_tests_ftp_buffer_reset(&B);
     D_TESTS_FTP_CHECK( (d_ftp_reply_format(220,
@@ -415,7 +422,8 @@ t_replies_3
 d_ftp_reply_text
 */
 static
-void t_replies_3(void)
+void
+t_replies_3(void)
 {
     D_TESTS_FTP_CHECK( (d_ftp_reply_is_valid(553))  &&
                        (!d_ftp_reply_is_valid(599)) &&
@@ -436,7 +444,8 @@ t_commands
   Checks d_ftp_command_format, d_ftp_command_format_raw.
 */
 static
-void t_commands(void)
+void
+t_commands(void)
 {
     d_tests_ftp_buffer_reset(&B);
     D_TESTS_FTP_CHECK( (d_ftp_command_format(D_FTP_COMMAND_RETR,
@@ -487,7 +496,8 @@ d_ftp_command_parse, d_ftp_command_policy, d_ftp_command_uses_data,
 d_ftp_telnet_strip
 */
 static
-void t_commands_2(void)
+void
+t_commands_2(void)
 {
     struct dj_ftp_command_line cl = { 0 };
     const char*               l1 = "retr file name.txt\r\n";
@@ -550,7 +560,8 @@ t_commands_3
 d_ftp_structure_from_code, d_ftp_type_format, d_ftp_type_parse
 */
 static
-void t_commands_3(void)
+void
+t_commands_3(void)
 {
     struct dj_ftp_type t = { D_FTP_TYPE_ASCII, D_FTP_FORMAT_NONE, 8 };
 
@@ -620,7 +631,8 @@ d_ftp_parse_port.
 check, and no cut leaves both halves whole.
 */
 static
-void t_endpoints(void)
+void
+t_endpoints(void)
 {
     struct dj_ftp_endpoint ep = { 0 };
     const char*           p1 = "Entering Passive Mode (192,168,1,2,19,137).";
@@ -708,7 +720,8 @@ t_endpoints_2
 d_ftp_format_pasv, d_ftp_format_port
 */
 static
-void t_endpoints_2(void)
+void
+t_endpoints_2(void)
 {
     struct dj_ftp_endpoint ep = { 0 };
 
@@ -774,7 +787,8 @@ t_paths_time
   Checks d_ftp_path_resolve, d_ftp_pathname_quote, d_ftp_pathname_unquote.
 */
 static
-void t_paths_time(void)
+void
+t_paths_time(void)
 {
     d_tests_ftp_buffer_reset(&B);
     D_TESTS_FTP_CHECK( (d_ftp_pathname_quote("/a\"b",
@@ -843,7 +857,8 @@ t_paths_time_2
   t_paths_time, continued: d_ftp_path_resolve
 */
 static
-void t_paths_time_2(void)
+void
+t_paths_time_2(void)
 {
     D_TESTS_FTP_CHECK( (d_ftp_path_resolve("/a",
                                            "../../../etc/passwd",
@@ -865,7 +880,8 @@ t_paths_time_3
 d_ftp_time_parse, d_ftp_time_to_unix
 */
 static
-void t_paths_time_3(void)
+void
+t_paths_time_3(void)
 {
     struct dj_ftp_time tm = { 0 };
 
@@ -947,7 +963,8 @@ t_paths_time_4
 d_ftp_time_from_unix, d_ftp_time_to_unix
 */
 static
-void t_paths_time_4(void)
+void
+t_paths_time_4(void)
 {
     for (int64_t s = -5000000000LL; s < 5000000000LL; s += 7777777)
     {
@@ -1004,7 +1021,8 @@ void t_paths_time_4(void)
     return;
 }
 
-static enum dj_ftp_line_result
+static
+enum dj_ftp_line_result
 P(
     const char*               _l,
     enum dj_ftp_listing_format _fm,
@@ -1025,7 +1043,8 @@ t_listings
 check, and no cut leaves both halves whole.
 */
 static
-void t_listings(void)
+void
+t_listings(void)
 {
     struct dj_ftp_time  now = { 2026, 9, 26, 12, 0, 0, 0 };
     struct dj_ftp_entry e = { 0 };
@@ -1234,7 +1253,8 @@ t_urls_ascii
 check, and no cut leaves both halves whole.
 */
 static
-void t_urls_ascii(void)
+void
+t_urls_ascii(void)
 {
     struct dj_ftp_url u = { 0 };
     const char*      u1 =
@@ -1362,7 +1382,8 @@ t_urls_ascii_2
   t_urls_ascii, continued: d_ftp_percent_decode, d_ftp_scheme_security
 */
 static
-void t_urls_ascii_2(void)
+void
+t_urls_ascii_2(void)
 {
     D_TESTS_FTP_CHECK( (d_ftp_scheme_security(D_FTP_SCHEME_FTPS) ==
                         D_FTP_SECURITY_IMPLICIT) &&
@@ -1410,7 +1431,8 @@ t_urls_ascii_3
 d_ftp_percent_encode
 */
 static
-void t_urls_ascii_3(void)
+void
+t_urls_ascii_3(void)
 {
     {
         char                small[4] = { 0 };
@@ -1455,7 +1477,8 @@ t_urls_ascii_4
 d_ftp_percent_encode
 */
 static
-void t_urls_ascii_4(void)
+void
+t_urls_ascii_4(void)
 {
     {
         char                room[8] = { 0 };
@@ -1525,7 +1548,8 @@ t_urls_ascii_5
   t_urls_ascii, continued: d_ftp_percent_encode
 */
 static
-void t_urls_ascii_5(void)
+void
+t_urls_ascii_5(void)
 {
     D_TESTS_FTP_CHECK( (d_ftp_percent_encode("a b/c",
                                              5,
@@ -1559,7 +1583,8 @@ d_ftp_ascii_init, d_ftp_ascii_to_network, d_ftp_buffer_init
 check, and no cut leaves both halves whole.
 */
 static
-void t_urls_ascii_6(void)
+void
+t_urls_ascii_6(void)
 {
     struct dj_ftp_ascii_state st = { 0 };
     size_t                   used = 0;
@@ -1660,7 +1685,8 @@ t_urls_ascii_7
 d_ftp_options_init, d_net_line_next
 */
 static
-void t_urls_ascii_7(void)
+void
+t_urls_ascii_7(void)
 {
     struct dj_ftp_options o = { 0 };
     d_ftp_options_init(&o);
@@ -1705,7 +1731,8 @@ t_errors_to_net
   Checks d_ftp_error_to_net.
 */
 static
-void t_errors_to_net(void)
+void
+t_errors_to_net(void)
 {
     static const struct
     {
@@ -1760,7 +1787,8 @@ t_adapter_plain
   Checks d_ftp_client_init.
 */
 static
-void t_adapter_plain(void)
+void
+t_adapter_plain(void)
 {
     d_ftp_client_init(&g_cl,
                       NULL);
@@ -1776,7 +1804,8 @@ d_ftp_internal_client_read, d_ftp_internal_client_write
 check, and no cut leaves both halves whole.
 */
 static
-void t_adapter_plain_2(void)
+void
+t_adapter_plain_2(void)
 {
     static const enum dj_net_error GONE[] = { D_NET_ERROR_CLOSED,
                                              D_NET_ERROR_CONNECTION_RESET,
@@ -1926,7 +1955,8 @@ void t_adapter_plain_2(void)
 /* d_ftp_error_from_net: each of net.h's errors, an unknown value, and the round
    trip from d_ftp_error_to_net for every transport error. */
 static
-void t_errors_from_net(void)
+void
+t_errors_from_net(void)
 {
     static const struct
     {
@@ -1986,7 +2016,8 @@ the handshake from its backlog, and no 220 comes - and connect must give
 up near the limit rather than wait for ever.
 */
 static
-void t_timeouts(void)
+void
+t_timeouts(void)
 {
     int                l = socket(AF_INET,
                                   SOCK_STREAM,
@@ -2081,7 +2112,8 @@ d_tests_ftp
   The suite's section: opens module ftp, then a test per named row of
 D_TESTS_FTP_CASES. True if every check passed.
 */
-bool d_tests_ftp(
+bool
+d_tests_ftp(
     struct dj_test_suite* _suite
 )
 {

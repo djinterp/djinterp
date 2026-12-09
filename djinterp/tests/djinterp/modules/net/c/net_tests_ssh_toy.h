@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/modules/net/c/net_tests_ssh_toy.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.10.13
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -130,15 +130,19 @@ struct dj_tests_ssh_toy
 // the session, accepting any host key, and reports whether the session
 // came out authenticated, the session's to destroy either way; say adds
 // bytes to a scripted channel's input
-void d_tests_ssh_toy_init(
+void
+d_tests_ssh_toy_init(
     struct dj_tests_ssh_toy* _toy
 );
-const struct dj_ssh_engine_vtable* d_tests_ssh_toy_engine(void);
-bool d_tests_ssh_toy_connect(
+const struct dj_ssh_engine_vtable*
+d_tests_ssh_toy_engine(void);
+bool
+d_tests_ssh_toy_connect(
     struct dj_tests_ssh_toy* _toy,
     struct dj_ssh_session*   _session
 );
-bool d_tests_ssh_toy_say(
+bool
+d_tests_ssh_toy_say(
     struct dj_tests_ssh_toy_channel* _channel,
     const void*                      _data,
     size_t                           _size

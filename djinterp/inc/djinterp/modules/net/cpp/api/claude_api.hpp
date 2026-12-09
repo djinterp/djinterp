@@ -37,7 +37,7 @@
 * path:      /inc/djinterp/modules/net/cpp/api/claude_api.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.17
-*                                                            revised: 2026.10.16
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -108,7 +108,8 @@ NS_INTERNAL
     // string helpers in claude.hpp - adequate for the small, uniquely-named
     // numeric fields (request counts) this layer reads.
     inline
-    bool json_int_value(
+    bool
+    json_int_value(
         const std::string& _s,
         const std::string& _key,
         std::size_t        _from,
@@ -184,7 +185,8 @@ NS_INTERNAL
     //   function: convenience - the first integer value for `_key`, or
     // `_fallback`.
     inline
-    long json_int(
+    long
+    json_int(
         const std::string& _s,
         const std::string& _key,
         long               _fallback = 0
@@ -223,7 +225,10 @@ struct processing_state
 
 // to_string(processing_state)
 //   function: the API token for a processing state.
-D_NODISCARD inline const char* to_string(
+D_NODISCARD
+inline
+const char*
+to_string(
     processing_state::value _state
 )
 {
@@ -240,7 +245,10 @@ D_NODISCARD inline const char* to_string(
 
 // processing_state_from_string
 //   function: maps a status token to a processing_state.
-D_NODISCARD inline processing_state::value processing_state_from_string(
+D_NODISCARD
+inline
+processing_state::value
+processing_state_from_string(
     const std::string& _token
 )
 {
@@ -272,7 +280,8 @@ struct request_counts
 
     // total
     //   function: the sum of all counted requests.
-    D_NODISCARD long total() const
+    D_NODISCARD
+    long total() const
     {
         return processing + succeeded + errored + canceled + expired;
     }
@@ -295,7 +304,10 @@ struct result_type
 
 // to_string(result_type)
 //   function: the API token for a result type.
-D_NODISCARD inline const char* to_string(
+D_NODISCARD
+inline
+const char*
+to_string(
     result_type::value _type
 )
 {
@@ -313,7 +325,10 @@ D_NODISCARD inline const char* to_string(
 
 // result_type_from_string
 //   function: maps a result-type token to a result_type.
-D_NODISCARD inline result_type::value result_type_from_string(
+D_NODISCARD
+inline
+result_type::value
+result_type_from_string(
     const std::string& _token
 )
 {
@@ -341,31 +356,36 @@ struct status
     // ok
     //   function: whether the call completed transport-cleanly with a 2xx
     // status (i.e. the batch object was returned).
-    D_NODISCARD bool ok() const
+    D_NODISCARD
+    bool ok() const
     {
         return ( (http.error == transport_error::none) &&
                  http.ok() );
     }
 
     // http_status / transport / raw
-    D_NODISCARD int http_status() const
+    D_NODISCARD
+    int http_status() const
     {
         return http.status;
     }
 
-    D_NODISCARD transport_error::value transport() const
+    D_NODISCARD
+    transport_error::value transport() const
     {
         return http.error;
     }
 
-    D_NODISCARD const std::string& raw() const
+    D_NODISCARD
+    const std::string& raw() const
     {
         return http.body;
     }
 
     // id
     //   function: the batch id (e.g. "msgbatch_..."), or "".
-    D_NODISCARD std::string id() const
+    D_NODISCARD
+    std::string id() const
     {
         return internal::json_string(http.body,
                                      "id");
@@ -374,7 +394,8 @@ struct status
     // processing_status
     //   function: the raw processing-status token ("in_progress" / "canceling"
     // / "ended"), or "".
-    D_NODISCARD std::string processing_status() const
+    D_NODISCARD
+    std::string processing_status() const
     {
         return internal::json_string(http.body,
                                      "processing_status");
@@ -382,21 +403,24 @@ struct status
 
     // state
     //   function: the processing status as an enum.
-    D_NODISCARD processing_state::value state() const
+    D_NODISCARD
+    processing_state::value state() const
     {
         return processing_state_from_string(processing_status());
     }
 
     // is_ended
     //   function: whether processing has finished and results are ready.
-    D_NODISCARD bool is_ended() const
+    D_NODISCARD
+    bool is_ended() const
     {
         return (processing_status() == "ended");
     }
 
     // is_processing
     //   function: whether the batch is still in progress or canceling.
-    D_NODISCARD bool is_processing() const
+    D_NODISCARD
+    bool is_processing() const
     {
         const std::string s = processing_status();
 
@@ -406,7 +430,8 @@ struct status
 
     // counts
     //   function: the request_counts tally parsed from the batch object.
-    D_NODISCARD request_counts counts() const
+    D_NODISCARD
+    request_counts counts() const
     {
         request_counts c;
         c.processing = internal::json_int(http.body,
@@ -426,7 +451,8 @@ struct status
     // results_url
     //   function: the URL to download the JSONL results, or "" when not yet
     // available (still processing, or the value is null).
-    D_NODISCARD std::string results_url() const
+    D_NODISCARD
+    std::string results_url() const
     {
         return internal::json_string(http.body,
                                      "results_url");
@@ -434,26 +460,30 @@ struct status
 
     // has_results
     //   function: whether a results URL is present.
-    D_NODISCARD bool has_results() const
+    D_NODISCARD
+    bool has_results() const
     {
         return !results_url().empty();
     }
 
     // created_at / expires_at / ended_at
     //   function: the corresponding timestamp strings, or "".
-    D_NODISCARD std::string created_at() const
+    D_NODISCARD
+    std::string created_at() const
     {
         return internal::json_string(http.body,
                                      "created_at");
     }
 
-    D_NODISCARD std::string expires_at() const
+    D_NODISCARD
+    std::string expires_at() const
     {
         return internal::json_string(http.body,
                                      "expires_at");
     }
 
-    D_NODISCARD std::string ended_at() const
+    D_NODISCARD
+    std::string ended_at() const
     {
         return internal::json_string(http.body,
                                      "ended_at");
@@ -462,14 +492,16 @@ struct status
     // error_type / error_message
     //   function: for a failed lifecycle call carrying an error document, the
     // error subtype / message, or "".
-    D_NODISCARD std::string error_type() const
+    D_NODISCARD
+    std::string error_type() const
     {
         return internal::json_string_after(http.body,
                                            "error",
                                            "type");
     }
 
-    D_NODISCARD std::string error_message() const
+    D_NODISCARD
+    std::string error_message() const
     {
         return internal::json_string_after(http.body,
                                            "error",
@@ -501,14 +533,16 @@ struct result
 
     // ok
     //   function: whether this request succeeded and produced a message.
-    D_NODISCARD bool ok() const
+    D_NODISCARD
+    bool ok() const
     {
         return (type == result_type::succeeded);
     }
 
     // raw
     //   function: the raw JSON line for this result.
-    D_NODISCARD const std::string& raw() const
+    D_NODISCARD
+    const std::string& raw() const
     {
         return line;
     }
@@ -516,7 +550,8 @@ struct result
     // text
     //   function: the assistant reply as the concatenation of every text block,
     // for a succeeded result; "" otherwise.
-    D_NODISCARD std::string text() const
+    D_NODISCARD
+    std::string text() const
     {
         return ok() ? internal::concat_string_values(line,
                                                      "text")
@@ -525,7 +560,8 @@ struct result
 
     // stop_reason
     //   function: the message stop reason for a succeeded result, or "".
-    D_NODISCARD std::string stop_reason() const
+    D_NODISCARD
+    std::string stop_reason() const
     {
         return internal::json_string(line,
                                      "stop_reason");
@@ -534,7 +570,8 @@ struct result
     // message_id
     //   function: the id of the produced message (from inside the "message"
     // object), or "".
-    D_NODISCARD std::string message_id() const
+    D_NODISCARD
+    std::string message_id() const
     {
         return internal::json_string_after(line,
                                            "message",
@@ -543,7 +580,8 @@ struct result
 
     // model
     //   function: the model reported on the produced message, or "".
-    D_NODISCARD std::string model() const
+    D_NODISCARD
+    std::string model() const
     {
         return internal::json_string(line,
                                      "model");
@@ -552,14 +590,16 @@ struct result
     // error_type / error_message
     //   function: for an errored result, the error subtype / message from the
     // error object, or "".
-    D_NODISCARD std::string error_type() const
+    D_NODISCARD
+    std::string error_type() const
     {
         return internal::json_string_after(line,
                                            "error",
                                            "type");
     }
 
-    D_NODISCARD std::string error_message() const
+    D_NODISCARD
+    std::string error_message() const
     {
         return internal::json_string_after(line,
                                            "error",
@@ -571,7 +611,10 @@ struct result
 //   function: parses a JSONL results payload into one result per non-empty
 // line. Each line's custom_id and result type are extracted eagerly; the rest
 // is read lazily by the result accessors.
-D_NODISCARD inline std::vector<result> parse_results(
+D_NODISCARD
+inline
+std::vector<result>
+parse_results(
     const std::string& _jsonl
 )
 {
@@ -611,7 +654,10 @@ D_NODISCARD inline std::vector<result> parse_results(
 // find_result
 //   function: a pointer to the result with the given custom_id, or null.
 // Since batch results are unordered, callers reconcile by custom_id.
-D_NODISCARD inline const result* find_result(
+D_NODISCARD
+inline
+const result*
+find_result(
     const std::vector<result>& _results,
     const std::string&         _custom_id
 )
@@ -661,7 +707,10 @@ struct item
 // is_valid_custom_id
 //   function: whether `_id` satisfies the API's custom_id constraint
 // (1 to 64 characters of ASCII letters, digits, hyphen, or underscore).
-D_NODISCARD inline bool is_valid_custom_id(
+D_NODISCARD
+inline
+bool
+is_valid_custom_id(
     const std::string& _id
 )
 {
@@ -693,7 +742,10 @@ D_NODISCARD inline bool is_valid_custom_id(
 // user_item
 //   function: convenience - a batch item carrying a single user prompt. Ideal
 // for bulk independent one-shot requests.
-D_NODISCARD inline item user_item(
+D_NODISCARD
+inline
+item
+user_item(
     const std::string& _custom_id,
     const std::string& _prompt,
     const std::string& _model = default_model,
@@ -714,7 +766,10 @@ D_NODISCARD inline item user_item(
 // endpoint expects: { "requests": [ { "custom_id", "params" }, ... ] }. The
 // streaming flag is forced off on each item's params, since batch requests are
 // never streamed.
-D_NODISCARD inline std::string build_create_body(
+D_NODISCARD
+inline
+std::string
+build_create_body(
     const std::vector<item>& _items
 )
 {
@@ -800,7 +855,8 @@ struct outcome
 class client
 {
 public:
-    explicit client(
+    explicit
+    client(
         const std::string& _api_key,
         const std::string& _base_url = api_base_url,
         const std::string& _version  = default_version
@@ -843,14 +899,16 @@ public:
 
     // options
     //   function: mutable access to the transport options.
-    D_NODISCARD curl::options& options()
+    D_NODISCARD
+    curl::options& options()
     {
         return m_options;
     }
 
     // options (const)
     //   function: read-only access to the transport options.
-    D_NODISCARD const curl::options& options() const
+    D_NODISCARD
+    const curl::options& options() const
     {
         return m_options;
     }
@@ -859,7 +917,8 @@ public:
     //   function: submits a new batch of items for asynchronous processing.
     // The returned status carries the initial batch object (typically
     // processing_status "in_progress").
-    D_NODISCARD status create(
+    D_NODISCARD
+    status create(
         const std::vector<item>& _items
     ) const
     {
@@ -876,7 +935,8 @@ public:
 
     // retrieve
     //   function: fetches the current state of a batch by id.
-    D_NODISCARD status retrieve(
+    D_NODISCARD
+    status retrieve(
         const std::string& _batch_id
     ) const
     {
@@ -894,7 +954,8 @@ public:
     // cancel
     //   function: requests cancellation of an in-progress batch. The batch
     // moves to "canceling" and then "ended", possibly with partial results.
-    D_NODISCARD status cancel(
+    D_NODISCARD
+    status cancel(
         const std::string& _batch_id
     ) const
     {
@@ -912,7 +973,8 @@ public:
     // delete_batch
     //   function: deletes a batch (which must not be in progress). Returns the
     // raw neutral response.
-    D_NODISCARD response delete_batch(
+    D_NODISCARD
+    response delete_batch(
         const std::string& _batch_id
     ) const
     {
@@ -928,7 +990,8 @@ public:
     //   function: lists batches in the workspace (most recent first), up to
     // `_limit`. Returns the raw response; the body is a JSON page with a "data"
     // array of batch objects.
-    D_NODISCARD response list(
+    D_NODISCARD
+    response list(
         int _limit = 20
     ) const
     {
@@ -954,7 +1017,8 @@ public:
     // given its status. The results URL is a pre-signed download link, so it is
     // fetched without the API credentials. Returns an empty vector when no
     // results URL is present (batch not finished).
-    D_NODISCARD std::vector<result> fetch_results(
+    D_NODISCARD
+    std::vector<result> fetch_results(
         const status& _status
     ) const
     {
@@ -982,7 +1046,8 @@ public:
     // results
     //   function: convenience - retrieves a batch by id and, if it has ended,
     // downloads and parses its results.
-    D_NODISCARD std::vector<result> results(
+    D_NODISCARD
+    std::vector<result> results(
         const std::string& _batch_id
     ) const
     {
@@ -994,7 +1059,8 @@ public:
     // it ends, the optional `_config.max_wait_ms` budget is exhausted, or a
     // retrieve fails at the transport/HTTP level. Returns the last status seen
     // (call is_ended()/ok() on it to distinguish the reasons).
-    D_NODISCARD status poll(
+    D_NODISCARD
+    status poll(
         const std::string& _batch_id,
         const poll_config& _config = poll_config()
     ) const
@@ -1041,7 +1107,8 @@ public:
     // polls until it ends, and fetches its results. On a create failure the
     // outcome carries the failing status and no results; on a poll timeout it
     // carries the last (still-processing) status and no results.
-    D_NODISCARD outcome submit_and_wait(
+    D_NODISCARD
+    outcome submit_and_wait(
         const std::vector<item>& _items,
         const poll_config&       _config = poll_config()
     ) const
@@ -1076,7 +1143,8 @@ private:
     //   function: builds a neutral net::request for a batch endpoint, applying
     // the standard Anthropic auth/version headers, any default headers, and -
     // when a body is supplied - the JSON content type and body.
-    D_NODISCARD request base_request(
+    D_NODISCARD
+    request base_request(
         net::http_method::value _method,
         const std::string&      _url,
         const std::string&      _body
@@ -1120,14 +1188,16 @@ private:
 
     // batches_url
     //   function: the absolute batches collection URL.
-    D_NODISCARD std::string batches_url() const
+    D_NODISCARD
+    std::string batches_url() const
     {
         return m_base_url + batches_path;
     }
 
     // batch_url
     //   function: the absolute URL of a single batch by id.
-    D_NODISCARD std::string batch_url(
+    D_NODISCARD
+    std::string batch_url(
         const std::string& _batch_id
     ) const
     {
@@ -1170,7 +1240,10 @@ struct turn_result
 // input." Stops early if a turn fails (the failing turn is included). Best
 // suited to straightforward text conversations; turns whose replies are not
 // plain text (e.g. tool use) thread back only their text portion.
-D_NODISCARD inline std::vector<turn_result> run_conversation(
+D_NODISCARD
+inline
+std::vector<turn_result>
+run_conversation(
     const client&                   _client,
     message_request                 _seed,
     const std::vector<std::string>& _user_turns

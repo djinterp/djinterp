@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/net/c/http/http_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -62,52 +62,66 @@ struct dj_tests_http_case
 
 // 2.1    Vocabulary
 //------------------------------------------------------------------------------
-bool d_tests_http_methods(
+bool
+d_tests_http_methods(
     struct dj_test_suite* _suite
 );
-bool d_tests_http_versions(
+bool
+d_tests_http_versions(
     struct dj_test_suite* _suite
 );
-bool d_tests_http_status(
+bool
+d_tests_http_status(
     struct dj_test_suite* _suite
 );
-bool d_tests_http_reasons(
+bool
+d_tests_http_reasons(
     struct dj_test_suite* _suite
 );
-bool d_tests_http_syntax(
+bool
+d_tests_http_syntax(
     struct dj_test_suite* _suite
 );
-bool d_tests_http_names(
+bool
+d_tests_http_names(
     struct dj_test_suite* _suite
 );
-bool d_tests_http_errors(
+bool
+d_tests_http_errors(
     struct dj_test_suite* _suite
 );
-bool d_tests_http_errors_to_net(
+bool
+d_tests_http_errors_to_net(
     struct dj_test_suite* _suite
 );
 
 // 2.2    HTTP/1.1 heads
 //------------------------------------------------------------------------------
-bool d_tests_http1_heads(
+bool
+d_tests_http1_heads(
     struct dj_test_suite* _suite
 );
-bool d_tests_http1_parts(
+bool
+d_tests_http1_parts(
     struct dj_test_suite* _suite
 );
-bool d_tests_http1_incremental(
+bool
+d_tests_http1_incremental(
     struct dj_test_suite* _suite
 );
-bool d_tests_http1_limits(
+bool
+d_tests_http1_limits(
     struct dj_test_suite* _suite
 );
-bool d_tests_http1_lookup(
+bool
+d_tests_http1_lookup(
     struct dj_test_suite* _suite
 );
 
 // 2.3    The suite
 //------------------------------------------------------------------------------
-bool d_tests_http(
+bool
+d_tests_http(
     struct dj_test_suite* _suite
 );
 

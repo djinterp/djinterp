@@ -13,7 +13,7 @@
 * path:      /src/djinterp/modules/net/c/imap/imap.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.18
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/imap/imap.h"  // corresponding header
 // std
@@ -75,7 +75,8 @@ d_imap_internal_is_digit
 codec's class, which never consults the locale as isdigit() would.
 */
 D_STATIC
-bool d_imap_internal_is_digit(
+bool
+d_imap_internal_is_digit(
     unsigned char _c
 )
 {
@@ -89,7 +90,8 @@ d_imap_internal_is_atom_char
 never put them in an atom, and the lexer admits them on its own terms.
 */
 D_STATIC
-bool d_imap_internal_is_atom_char(
+bool
+d_imap_internal_is_atom_char(
     unsigned char _c
 )
 {
@@ -109,7 +111,8 @@ d_imap_internal_is_astring_char
 atom does not.
 */
 D_STATIC
-bool d_imap_internal_is_astring_char(
+bool
+d_imap_internal_is_astring_char(
     unsigned char _c
 )
 {
@@ -123,7 +126,8 @@ d_imap_internal_is_tag_char
 beginning with it is a continuation request.
 */
 D_STATIC
-bool d_imap_internal_is_tag_char(
+bool
+d_imap_internal_is_tag_char(
     unsigned char _c
 )
 {
@@ -136,7 +140,8 @@ d_imap_internal_is_space
   The one separator IMAP puts between tokens.
 */
 D_STATIC
-bool d_imap_internal_is_space(
+bool
+d_imap_internal_is_space(
     unsigned char _c
 )
 {
@@ -156,7 +161,8 @@ nonzero length is the one malformed shape, and every public entry point
 rejects it before reading.
 */
 D_STATIC
-bool d_imap_internal_text_is_valid(
+bool
+d_imap_internal_text_is_valid(
     struct dj_pack_text _text
 )
 {
@@ -171,7 +177,8 @@ bounds. A NULL buffer (only ever empty) stays NULL rather than being offset,
 since even a zero offset from a null pointer is undefined in C.
 */
 D_STATIC
-struct dj_pack_text d_imap_internal_span(
+struct dj_pack_text
+d_imap_internal_span(
     const char* _data,
     size_t      _start,
     size_t      _end
@@ -191,7 +198,8 @@ d_imap_internal_parse_decimal
 multiplication that would exceed it, so the accumulator never wraps. `_max` is
 at least 9 at every call site, so `_max - digit` cannot wrap either.
 */
-D_STATIC enum dj_imap_error
+D_STATIC
+enum dj_imap_error
 d_imap_internal_parse_decimal(
     struct dj_pack_text _text,
     uint64_t           _max,
@@ -236,7 +244,8 @@ out least significant first, so they are generated into scratch space and
 reversed into place. Returns the digit count.
 */
 D_STATIC
-size_t d_imap_internal_format_decimal(
+size_t
+d_imap_internal_format_decimal(
     char     _digits[20],
     uint64_t _value,
     size_t   _width
@@ -276,7 +285,8 @@ d_imap_internal_append_decimal
 advances `*_used`. Each caller sizes its buffer for the widest line it builds.
 */
 D_STATIC
-void d_imap_internal_append_decimal(
+void
+d_imap_internal_append_decimal(
     char*    _buffer,
     size_t*  _used,
     uint64_t _value,
@@ -303,7 +313,8 @@ d_imap_internal_emit
   The one place a sink's refusal becomes D_IMAP_ERROR_SINK. d_sink_emit takes
 all of the bytes or none, so there is no partial count to report.
 */
-D_STATIC enum dj_imap_error
+D_STATIC
+enum dj_imap_error
 d_imap_internal_emit(
     struct dj_pack_sink _sink,
     const void*        _data,
@@ -326,7 +337,8 @@ d_imap_internal_emit_after
 through. Chaining writes through it keeps a writer to one check at the end,
 and the first failure is the one reported.
 */
-D_STATIC enum dj_imap_error
+D_STATIC
+enum dj_imap_error
 d_imap_internal_emit_after(
     enum dj_imap_error  _error,
     struct dj_pack_sink _sink,
@@ -364,7 +376,8 @@ d_imap_internal_writer_init
   Starts a write with an empty buffer and no error.
 */
 D_STATIC
-void d_imap_internal_writer_init(
+void
+d_imap_internal_writer_init(
     struct dj_imap_internal_writer* _writer,
     struct dj_pack_sink             _sink
 )
@@ -382,7 +395,8 @@ d_imap_internal_writer_flush
 discarded unsent, which is safe because the error already dooms the write.
 */
 D_STATIC
-void d_imap_internal_writer_flush(
+void
+d_imap_internal_writer_flush(
     struct dj_imap_internal_writer* _writer
 )
 {
@@ -400,7 +414,8 @@ d_imap_internal_writer_put
   Appends one character, flushing first when the buffer is full.
 */
 D_STATIC
-void d_imap_internal_writer_put(
+void
+d_imap_internal_writer_put(
     struct dj_imap_internal_writer* _writer,
     char                            _c
 )
@@ -422,7 +437,8 @@ d_imap_internal_writer_write
 buffer boundary needs no special case.
 */
 D_STATIC
-void d_imap_internal_writer_write(
+void
+d_imap_internal_writer_write(
     struct dj_imap_internal_writer* _writer,
     const char*                     _data,
     size_t                          _length
@@ -442,7 +458,8 @@ d_imap_internal_writer_decimal
   Appends a value in decimal, unpadded.
 */
 D_STATIC
-void d_imap_internal_writer_decimal(
+void
+d_imap_internal_writer_decimal(
     struct dj_imap_internal_writer* _writer,
     uint64_t                        _value
 )
@@ -464,7 +481,8 @@ d_imap_internal_writer_finish
   Flushes what remains and reports the write's outcome: the first failure, or
 none.
 */
-D_STATIC enum dj_imap_error
+D_STATIC
+enum dj_imap_error
 d_imap_internal_writer_finish(
     struct dj_imap_internal_writer* _writer
 )
@@ -514,7 +532,8 @@ or 0 for an invalid or truncated sequence. The lead's row fixes the length and
 the second octet's range; the lead contributes its low (7 - count) bits.
 */
 D_STATIC
-size_t d_imap_internal_utf8_next(
+size_t
+d_imap_internal_utf8_next(
     const unsigned char* _data,
     size_t               _length,
     uint32_t*            _code_point
@@ -577,7 +596,8 @@ d_imap_internal_utf8_is_valid
   Whether a whole span is strict UTF-8, walking it one sequence at a time.
 */
 D_STATIC
-bool d_imap_internal_utf8_is_valid(
+bool
+d_imap_internal_utf8_is_valid(
     struct dj_pack_text _text
 )
 {
@@ -608,7 +628,8 @@ d_imap_internal_writer_utf8
 surrogate, never above U+10FFFF.
 */
 D_STATIC
-void d_imap_internal_writer_utf8(
+void
+d_imap_internal_writer_utf8(
     struct dj_imap_internal_writer* _writer,
     uint32_t                        _code_point
 )
@@ -659,7 +680,8 @@ Every table is sized by a static assertion against its COUNT constant, so an
 in-range value always has an entry.
 */
 D_STATIC
-const char* d_imap_internal_table_name(
+const char*
+d_imap_internal_table_name(
     const char* const* _table,
     size_t             _count,
     int                _value,
@@ -682,7 +704,8 @@ stand for values without a wire name. The vocabularies are small enough that a
 scan beats any index built for them.
 */
 D_STATIC
-bool d_imap_internal_table_find(
+bool
+d_imap_internal_table_find(
     const char* const*  _table,
     size_t              _count,
     struct dj_pack_text _name,
@@ -772,9 +795,7 @@ d_imap_backend_default
   env_imap.h's choice, converted by the identity the assertions above prove.
 */
 enum dj_imap_backend
-d_imap_backend_default(
-    void
-)
+d_imap_backend_default(void)
 {
     return (enum dj_imap_backend)D_ENV_IMAP_BACKEND;
 }
@@ -1176,7 +1197,8 @@ d_imap_tag_text
   A view of the tag's characters, without the NUL. A length at or past the
 capacity can only come from corruption, and yields an empty view.
 */
-struct dj_pack_text d_imap_tag_text(
+struct dj_pack_text
+d_imap_tag_text(
     const struct dj_imap_tag* _tag
 )
 {
@@ -1197,7 +1219,8 @@ d_imap_tag_matches
   An octet comparison: the server must echo the tag exactly. No issued tag is
 empty, so an empty tag matches nothing.
 */
-bool d_imap_tag_matches(
+bool
+d_imap_tag_matches(
     const struct dj_imap_tag* _tag,
     struct dj_pack_text       _candidate
 )
@@ -1438,7 +1461,8 @@ table search: "AUTH=mechanism" and "APPENDLIMIT=n" (RFC 7889, where a bare
 APPENDLIMIT means the limit varies by mailbox). Everything else is a name
 looked up whole, and a miss is counted rather than rejected.
 */
-D_STATIC enum dj_imap_error
+D_STATIC
+enum dj_imap_error
 d_imap_internal_capability_add(
     struct dj_imap_capabilities* _caps,
     struct dj_pack_text          _atom
@@ -1596,7 +1620,8 @@ that draw on context (a Kerberos ticket, a client certificate, or nothing at
 all); a token for OAUTHBEARER, and a username too for XOAUTH2, whose initial
 response names the user; a username and password for every other mechanism.
 */
-D_STATIC bool
+D_STATIC
+bool
 d_imap_internal_auth_has_credentials(
     const struct dj_imap_options* _options,
     enum dj_imap_auth_mechanism   _mechanism
@@ -1633,7 +1658,8 @@ d_imap_internal_auth_is_offered
 LOGIN command the absence of LOGINDISABLED, since RFC 3501 has no positive
 advertisement for it.
 */
-D_STATIC bool
+D_STATIC
+bool
 d_imap_internal_auth_is_offered(
     struct dj_imap_capabilities _caps,
     enum dj_imap_auth_mechanism _mechanism
@@ -1720,7 +1746,8 @@ d_imap_options_init
 pointers are null pointers by the language's rules, not by assumption about
 their representation.
 */
-void d_imap_options_init(
+void
+d_imap_options_init(
     struct dj_imap_options* _options
 )
 {
@@ -1740,7 +1767,8 @@ d_imap_internal_host_is_valid
 0x7F pass, so an internationalized name can reach a backend that converts it.
 */
 D_STATIC
-bool d_imap_internal_host_is_valid(
+bool
+d_imap_internal_host_is_valid(
     struct dj_pack_text _host
 )
 {
@@ -1770,7 +1798,8 @@ d_imap_internal_credential_is_valid
 separator and which no LOGIN argument can carry.
 */
 D_STATIC
-bool d_imap_internal_credential_is_valid(
+bool
+d_imap_internal_credential_is_valid(
     struct dj_pack_text _credential
 )
 {
@@ -1845,7 +1874,8 @@ d_imap_options_port
 values yield 0 rather than a truncated port, which would connect somewhere
 the caller never asked for.
 */
-uint16_t d_imap_options_port(
+uint16_t
+d_imap_options_port(
     const struct dj_imap_options* _options
 )
 {
@@ -2038,7 +2068,8 @@ each name looked up in `_table` and anything else counted. Flags arrive as
 FLAG tokens and keywords as atoms; NIL and all-digit atoms are keywords too,
 if odd ones. Any lexer failure inside the list is a malformed list.
 */
-D_STATIC enum dj_imap_error
+D_STATIC
+enum dj_imap_error
 d_imap_internal_lex_name_list(
     struct dj_imap_lexer* _lexer,
     const char* const*   _table,
@@ -2098,7 +2129,8 @@ d_imap_internal_lex_name_list(
 d_imap_internal_expect_line_end
   Succeeds when nothing but an optional line break remains.
 */
-D_STATIC enum dj_imap_error
+D_STATIC
+enum dj_imap_error
 d_imap_internal_expect_line_end(
     struct dj_imap_lexer* _lexer
 )
@@ -2122,7 +2154,8 @@ d_imap_internal_parse_name_list
   A whole-input name list: the list, then nothing but a line end. Results go
 to locals first, so the caller's outputs are written only on success.
 */
-D_STATIC enum dj_imap_error
+D_STATIC
+enum dj_imap_error
 d_imap_internal_parse_name_list(
     struct dj_pack_text _list,
     const char* const* _table,
@@ -2176,7 +2209,8 @@ d_imap_internal_write_name_list
   Writes "(" + the names of the set bits in table order + ")", separated by
 single spaces. The caller has already refused bits outside the table.
 */
-D_STATIC enum dj_imap_error
+D_STATIC
+enum dj_imap_error
 d_imap_internal_write_name_list(
     struct dj_pack_sink _sink,
     const char* const* _table,
@@ -2312,7 +2346,8 @@ d_imap_internal_skip_value
 however deeply nested. It is what lets the STATUS parser step over an item
 it does not know without knowing what the item's value looks like.
 */
-D_STATIC enum dj_imap_error
+D_STATIC
+enum dj_imap_error
 d_imap_internal_skip_value(
     struct dj_imap_lexer* _lexer
 )
@@ -2388,7 +2423,8 @@ counts and UIDs, 63 for SIZE and HIGHESTMODSEQ. A 32-bit item's field is
 found by its offset in the record, a load where a switch took an indirect
 jump.
 */
-D_STATIC enum dj_imap_error
+D_STATIC
+enum dj_imap_error
 d_imap_internal_status_store(
     struct dj_imap_status_data* _data,
     enum dj_imap_status_item    _item,
@@ -2429,7 +2465,8 @@ d_imap_internal_status_pair
   Reads one "name value" pair after its name: a known item must carry a
 number, and an unknown one's value is skipped whole.
 */
-D_STATIC enum dj_imap_error
+D_STATIC
+enum dj_imap_error
 d_imap_internal_status_pair(
     struct dj_imap_lexer*       _lexer,
     struct dj_pack_text         _name,
@@ -2476,7 +2513,8 @@ d_imap_internal_status_pairs
 of input before the ")" is INCOMPLETE rather than MALFORMED, since more of the
 line may yet arrive.
 */
-D_STATIC enum dj_imap_error
+D_STATIC
+enum dj_imap_error
 d_imap_internal_status_pairs(
     struct dj_imap_lexer*       _lexer,
     struct dj_imap_status_data* _data
@@ -2593,7 +2631,8 @@ Octets above 0x7F are quotable only as valid UTF-8 under D_IMAP_STRING_UTF8.
 "NIL" and the empty string are never atoms.
 */
 D_STATIC
-struct dj_imap_internal_string_class d_imap_internal_classify(
+struct dj_imap_internal_string_class
+d_imap_internal_classify(
     struct dj_pack_text _value,
     uint32_t            _flags
 )
@@ -2649,7 +2688,8 @@ d_imap_internal_literal_form
   Non-synchronizing when LITERAL+ allows any size, or LITERAL- allows this
 one; synchronizing otherwise.
 */
-D_STATIC enum dj_imap_string_form
+D_STATIC
+enum dj_imap_string_form
 d_imap_internal_literal_form(
     uint64_t _size,
     uint32_t _flags
@@ -2670,7 +2710,8 @@ d_imap_internal_write_quoted
   Writes '"', the escaped value, and '"'. Runs between specials go out whole;
 each special is preceded by a backslash and then leads the next run.
 */
-D_STATIC enum dj_imap_error
+D_STATIC
+enum dj_imap_error
 d_imap_internal_write_quoted(
     struct dj_pack_sink _sink,
     struct dj_pack_text _value
@@ -2714,7 +2755,8 @@ d_imap_internal_write_literal_prefix
   Builds "{n}" or "{n+}" and the CRLF in one buffer: one brace, twenty digits,
 the plus, the other brace, and two octets of line break.
 */
-D_STATIC enum dj_imap_error
+D_STATIC
+enum dj_imap_error
 d_imap_internal_write_literal_prefix(
     struct dj_pack_sink      _sink,
     uint64_t                _size,
@@ -2988,7 +3030,8 @@ d_imap_internal_mutf7_unit
 and writes every whole sextet now available.
 */
 D_STATIC
-void d_imap_internal_mutf7_unit(
+void
+d_imap_internal_mutf7_unit(
     struct dj_imap_internal_mutf7_encoder* _encoder,
     uint32_t                               _unit
 )
@@ -3027,7 +3070,8 @@ d_imap_internal_mutf7_close
 decoder insists on that zero padding, so the encoder must produce it.
 */
 D_STATIC
-void d_imap_internal_mutf7_close(
+void
+d_imap_internal_mutf7_close(
     struct dj_imap_internal_mutf7_encoder* _encoder
 )
 {
@@ -3062,7 +3106,8 @@ only appear here, never inside a BASE64 run, which is why escaping at this one
 point is enough to make the whole output quotable.
 */
 D_STATIC
-void d_imap_internal_mutf7_direct(
+void
+d_imap_internal_mutf7_direct(
     struct dj_imap_internal_mutf7_encoder* _encoder,
     char                                   _c
 )
@@ -3095,7 +3140,8 @@ d_imap_internal_mutf7_encode
 Printable US-ASCII stands for itself; everything else joins a BASE64 run as
 UTF-16, a supplementary character as its surrogate pair.
 */
-D_STATIC enum dj_imap_error
+D_STATIC
+enum dj_imap_error
 d_imap_internal_mutf7_encode(
     struct dj_pack_sink _sink,
     struct dj_pack_text _utf8,
@@ -3154,7 +3200,8 @@ d_imap_internal_name_is_encodable
 encoder writes anything, so bad input never leaves a partial name behind.
 */
 D_STATIC
-bool d_imap_internal_name_is_encodable(
+bool
+d_imap_internal_name_is_encodable(
     struct dj_pack_text _name
 )
 {
@@ -3202,7 +3249,8 @@ partner; any other unit must not be the partner of nothing, and must not be a
 character that was required to represent itself: printable US-ASCII, or NUL,
 which no mailbox name may hold.
 */
-D_STATIC enum dj_imap_error
+D_STATIC
+enum dj_imap_error
 d_imap_internal_mutf7_accept(
     struct dj_imap_internal_writer* _writer,
     uint32_t                       _unit,
@@ -3261,7 +3309,8 @@ no surrogate pending, and leave fewer than six padding bits, all zero; those
 are the conditions under which exactly one encoding exists for a name, which
 is what makes names comparable after decoding.
 */
-D_STATIC enum dj_imap_error
+D_STATIC
+enum dj_imap_error
 d_imap_internal_mutf7_run(
     struct dj_imap_internal_writer* _writer,
     struct dj_pack_text             _text,
@@ -3326,7 +3375,8 @@ have been one. With `_escaped`, the input is a quoted string's raw content;
 its escapes can only stand for '"' and '\', both printable, so they are
 resolved on the direct path and a backslash inside a run is simply invalid.
 */
-D_STATIC enum dj_imap_error
+D_STATIC
+enum dj_imap_error
 d_imap_internal_mutf7_decode(
     struct dj_pack_sink _sink,
     struct dj_pack_text _text,
@@ -3419,7 +3469,8 @@ BASE64 runs use only atom-safe characters ("&", "-", letters, digits, "+",
 ","), so the question is answerable from the UTF-8 name without encoding it.
 */
 D_STATIC
-bool d_imap_internal_name_needs_quotes(
+bool
+d_imap_internal_name_needs_quotes(
     struct dj_pack_text _name,
     uint32_t            _flags
 )
@@ -3525,7 +3576,8 @@ d_imap_mailbox_is_inbox
   RFC 3501 section 5.1: INBOX is case-insensitive; every other name compares
 exactly.
 */
-bool d_imap_mailbox_is_inbox(
+bool
+d_imap_mailbox_is_inbox(
     struct dj_pack_text _name
 )
 {
@@ -3543,7 +3595,8 @@ d_imap_internal_writer_seq_number
   Writes one sequence number, or "*" for D_IMAP_SEQ_STAR.
 */
 D_STATIC
-void d_imap_internal_writer_seq_number(
+void
+d_imap_internal_writer_seq_number(
     struct dj_imap_internal_writer* _writer,
     uint32_t                        _value
 )
@@ -3615,7 +3668,8 @@ d_imap_internal_seq_number
   Reads "*" or a nz-number at `*_position` and advances past it. Leading
 zeros are tolerated; the value 0 is not, since it names no message.
 */
-D_STATIC enum dj_imap_error
+D_STATIC
+enum dj_imap_error
 d_imap_internal_seq_number(
     struct dj_pack_text _text,
     size_t*            _position,
@@ -3667,7 +3721,8 @@ d_imap_internal_seq_number(
 d_imap_internal_seq_range
   Reads one element: a number, or two joined by ":".
 */
-D_STATIC enum dj_imap_error
+D_STATIC
+enum dj_imap_error
 d_imap_internal_seq_range(
     struct dj_pack_text       _text,
     size_t*                  _position,
@@ -3765,7 +3820,8 @@ d_imap_internal_seq_resolve
   A range end with "*" resolved to the largest number in use.
 */
 D_STATIC
-uint32_t d_imap_internal_seq_resolve(
+uint32_t
+d_imap_internal_seq_resolve(
     uint32_t _value,
     uint32_t _largest
 )
@@ -3779,7 +3835,8 @@ d_imap_seqset_contains
 RFC 9051 section 9 requires. An empty mailbox resolves "*" to 0, which no
 value matches.
 */
-bool d_imap_seqset_contains(
+bool
+d_imap_seqset_contains(
     const struct dj_imap_seq_range* _ranges,
     size_t                          _count,
     uint32_t                        _value,
@@ -3833,7 +3890,8 @@ d_imap_internal_month_length
   Days in a month of the proleptic Gregorian calendar; `_month` is 1..12.
 */
 D_STATIC
-int32_t d_imap_internal_month_length(
+int32_t
+d_imap_internal_month_length(
     int32_t _year,
     int32_t _month
 )
@@ -3862,7 +3920,8 @@ d_imap_internal_date_is_valid
 before it indexes the length table.
 */
 D_STATIC
-bool d_imap_internal_date_is_valid(
+bool
+d_imap_internal_date_is_valid(
     struct dj_imap_datetime _datetime
 )
 {
@@ -3881,7 +3940,8 @@ d_imap_internal_datetime_is_valid
 day of UTC.
 */
 D_STATIC
-bool d_imap_internal_datetime_is_valid(
+bool
+d_imap_internal_datetime_is_valid(
     struct dj_imap_datetime _datetime
 )
 {
@@ -3904,7 +3964,8 @@ every 400-year era has the same shape and no table of month offsets is
 needed. Exact for every year this module admits.
 */
 D_STATIC
-int64_t d_imap_internal_days_from_civil(
+int64_t
+d_imap_internal_days_from_civil(
     int64_t _year,
     int64_t _month,
     int64_t _day
@@ -3925,7 +3986,8 @@ d_imap_internal_civil_from_days
   The inverse, by the same decomposition. Writes the date fields only.
 */
 D_STATIC
-void d_imap_internal_civil_from_days(
+void
+d_imap_internal_civil_from_days(
     int64_t                  _days,
     struct dj_imap_datetime* _datetime
 )
@@ -4048,7 +4110,8 @@ characters when `_padded` (date-time's date-day-fixed), bare otherwise (a
 SEARCH date). The date has been validated, so the month indexes safely.
 */
 D_STATIC
-void d_imap_internal_append_date(
+void
+d_imap_internal_append_date(
     char*                   _line,
     size_t*                 _used,
     struct dj_imap_datetime _datetime,
@@ -4085,7 +4148,8 @@ d_imap_internal_append_time
 minutes; UTC is written "+0000".
 */
 D_STATIC
-void d_imap_internal_append_time(
+void
+d_imap_internal_append_time(
     char*                   _line,
     size_t*                 _used,
     struct dj_imap_datetime _datetime
@@ -4206,7 +4270,8 @@ d_imap_internal_cursor_peek
   The next octet, or -1 at the end.
 */
 D_STATIC
-int d_imap_internal_cursor_peek(
+int
+d_imap_internal_cursor_peek(
     const struct dj_imap_internal_cursor* _cursor
 )
 {
@@ -4223,7 +4288,8 @@ d_imap_internal_cursor_take
   Consumes the next octet if it is `_c`.
 */
 D_STATIC
-bool d_imap_internal_cursor_take(
+bool
+d_imap_internal_cursor_take(
     struct dj_imap_internal_cursor* _cursor,
     char                            _c
 )
@@ -4244,7 +4310,8 @@ d_imap_internal_cursor_number
 and reports whether at least `_min` were there.
 */
 D_STATIC
-bool d_imap_internal_cursor_number(
+bool
+d_imap_internal_cursor_number(
     struct dj_imap_internal_cursor* _cursor,
     size_t                          _min,
     size_t                          _max,
@@ -4275,7 +4342,8 @@ d_imap_internal_cursor_month
   Consumes a three-letter month abbreviation in any case.
 */
 D_STATIC
-bool d_imap_internal_cursor_month(
+bool
+d_imap_internal_cursor_month(
     struct dj_imap_internal_cursor* _cursor,
     int32_t*                        _month
 )
@@ -4312,7 +4380,8 @@ d_imap_internal_cursor_date
 space may pad a one-digit day, as date-time writes it.
 */
 D_STATIC
-bool d_imap_internal_cursor_date(
+bool
+d_imap_internal_cursor_date(
     struct dj_imap_internal_cursor* _cursor,
     struct dj_imap_datetime*        _datetime,
     bool                            _padded
@@ -4345,7 +4414,8 @@ d_imap_internal_cursor_time
   "hh:mm:ss", two digits each.
 */
 D_STATIC
-bool d_imap_internal_cursor_time(
+bool
+d_imap_internal_cursor_time(
     struct dj_imap_internal_cursor* _cursor,
     struct dj_imap_datetime*        _datetime
 )
@@ -4373,7 +4443,8 @@ d_imap_internal_cursor_zone
   "+hhmm" or "-hhmm" into minutes east of UTC. Syntax failures are MALFORMED;
 minutes of 60 or more are RANGE, since the text was well formed.
 */
-D_STATIC enum dj_imap_error
+D_STATIC
+enum dj_imap_error
 d_imap_internal_cursor_zone(
     struct dj_imap_internal_cursor* _cursor,
     int32_t*                       _zone
@@ -4679,7 +4750,8 @@ d_imap_internal_scan
 stopping at `_end`. Keywords, code names, and tags are all such runs.
 */
 D_STATIC
-size_t d_imap_internal_scan(
+size_t
+d_imap_internal_scan(
     struct dj_pack_text         _text,
     size_t                      _start,
     size_t                      _end,
@@ -4703,7 +4775,8 @@ d_imap_internal_line_end
 ends there; untagged data does not, since literals follow line breaks.
 */
 D_STATIC
-size_t d_imap_internal_line_end(
+size_t
+d_imap_internal_line_end(
     struct dj_pack_text _line
 )
 {
@@ -4725,7 +4798,8 @@ d_imap_internal_rest
 break, CRLF or bare LF. A `_start` past that end yields an empty view.
 */
 D_STATIC
-struct dj_pack_text d_imap_internal_rest(
+struct dj_pack_text
+d_imap_internal_rest(
     struct dj_pack_text _text,
     size_t              _start
 )
@@ -4755,7 +4829,8 @@ d_imap_internal_parse_code
 argument runs to the first "]": the grammar keeps "]" out of every code's
 argument, so no bracket counting is needed.
 */
-D_STATIC enum dj_imap_error
+D_STATIC
+enum dj_imap_error
 d_imap_internal_parse_code(
     struct dj_pack_text      _line,
     size_t*                 _position,
@@ -4815,7 +4890,8 @@ bracketed code, another optional space, and text to the end of the line.
 Continuation text is resp-text or base64, and base64 never begins with "[",
 so one parser serves both.
 */
-D_STATIC enum dj_imap_error
+D_STATIC
+enum dj_imap_error
 d_imap_internal_parse_resp_text(
     struct dj_pack_text      _line,
     size_t                  _start,
@@ -4861,7 +4937,8 @@ everything to the end of the input, literals included, less a final line
 break.
 */
 D_STATIC
-struct dj_pack_text d_imap_internal_data_after(
+struct dj_pack_text
+d_imap_internal_data_after(
     struct dj_pack_text _line,
     size_t              _keyword_end
 )
@@ -4883,7 +4960,8 @@ d_imap_internal_parse_number_prefix
   The "n " of "* n KEYWORD", if present at `*_position`: a number that fits
 32 bits, then exactly one space. Without digits there is nothing to read.
 */
-D_STATIC enum dj_imap_error
+D_STATIC
+enum dj_imap_error
 d_imap_internal_parse_number_prefix(
     struct dj_pack_text      _line,
     size_t                  _end,
@@ -4931,7 +5009,8 @@ d_imap_internal_parse_untagged
 be a condition, making this a status response; otherwise it names the data
 that follows.
 */
-D_STATIC enum dj_imap_error
+D_STATIC
+enum dj_imap_error
 d_imap_internal_parse_untagged(
     struct dj_pack_text      _line,
     size_t                  _end,
@@ -4999,7 +5078,8 @@ d_imap_internal_parse_tagged
   tag SP condition resp-text. A tagged response completes a command, so only
 OK, NO, and BAD may follow the tag.
 */
-D_STATIC enum dj_imap_error
+D_STATIC
+enum dj_imap_error
 d_imap_internal_parse_tagged(
     struct dj_pack_text      _line,
     size_t                  _end,
@@ -5114,7 +5194,8 @@ d_imap_lexer_init
   A NULL pointer with a length is treated as empty input rather than trusted,
 so later reads can never follow it.
 */
-void d_imap_lexer_init(
+void
+d_imap_lexer_init(
     struct dj_imap_lexer* _lexer,
     struct dj_pack_text   _input
 )
@@ -5134,7 +5215,8 @@ d_imap_internal_input
   The lexer's whole input as a span, for the shared scanning helpers.
 */
 D_STATIC
-struct dj_pack_text d_imap_internal_input(
+struct dj_pack_text
+d_imap_internal_input(
     const struct dj_imap_lexer* _lexer
 )
 {
@@ -5151,7 +5233,8 @@ d_imap_internal_lex_finish
   Fills in a completed token and moves the lexer past it; every successful
 sub-lexer ends here, and no failing one does.
 */
-D_STATIC enum dj_imap_error
+D_STATIC
+enum dj_imap_error
 d_imap_internal_lex_finish(
     struct dj_imap_lexer*   _lexer,
     struct dj_imap_token*   _token,
@@ -5173,7 +5256,8 @@ d_imap_internal_lex_finish(
 d_imap_internal_lex_crlf
   CR must be followed by LF; a bare LF is accepted as a line break alone.
 */
-D_STATIC enum dj_imap_error
+D_STATIC
+enum dj_imap_error
 d_imap_internal_lex_crlf(
     struct dj_imap_lexer* _lexer,
     size_t               _start,
@@ -5211,7 +5295,8 @@ so any character may follow a backslash here, except a line break, which no
 quoted string can hold; d_imap_quoted_unescape() judges the escapes. Running
 out of input is INCOMPLETE, since the rest of the line may yet arrive.
 */
-D_STATIC enum dj_imap_error
+D_STATIC
+enum dj_imap_error
 d_imap_internal_lex_quoted(
     struct dj_imap_lexer* _lexer,
     size_t               _start,
@@ -5260,7 +5345,8 @@ d_imap_internal_lex_expect
   Consumes the octet `_c` at `*_position`: INCOMPLETE if the input ends
 first, MALFORMED if another octet is there.
 */
-D_STATIC enum dj_imap_error
+D_STATIC
+enum dj_imap_error
 d_imap_internal_lex_expect(
     const struct dj_imap_lexer* _lexer,
     size_t*                    _position,
@@ -5288,7 +5374,8 @@ d_imap_internal_lex_literal_head
 break, leaving `*_position` on the first octet. The count is bounded by
 number64 as it is read, and a missing count is MALFORMED.
 */
-D_STATIC enum dj_imap_error
+D_STATIC
+enum dj_imap_error
 d_imap_internal_lex_literal_head(
     const struct dj_imap_lexer* _lexer,
     size_t*                    _position,
@@ -5359,7 +5446,8 @@ the token still carries the declared count and the octets so far, which is
 how a streaming reader learns how much more to fetch; the position does not
 move until the literal is whole.
 */
-D_STATIC enum dj_imap_error
+D_STATIC
+enum dj_imap_error
 d_imap_internal_lex_literal(
     struct dj_imap_lexer* _lexer,
     size_t               _start,
@@ -5410,7 +5498,8 @@ d_imap_internal_lex_literal(
 d_imap_internal_lex_flag
   "\*", or a backslash and an atom: a system flag or a mailbox attribute.
 */
-D_STATIC enum dj_imap_error
+D_STATIC
+enum dj_imap_error
 d_imap_internal_lex_flag(
     struct dj_imap_lexer* _lexer,
     size_t               _start,
@@ -5449,7 +5538,8 @@ d_imap_internal_lex_atom_char
 octets above 0x7F always, because some servers send UTF-8 unquoted.
 */
 D_STATIC
-bool d_imap_internal_lex_atom_char(
+bool
+d_imap_internal_lex_atom_char(
     unsigned char _c,
     uint32_t      _flags
 )
@@ -5469,7 +5559,8 @@ d_imap_internal_lex_atom
   The longest run of atom characters, then classified: all digits and within
 64 bits is a NUMBER, "NIL" in any case is NIL, and anything else an ATOM.
 */
-D_STATIC enum dj_imap_error
+D_STATIC
+enum dj_imap_error
 d_imap_internal_lex_atom(
     struct dj_imap_lexer* _lexer,
     size_t               _start,
@@ -5537,7 +5628,8 @@ d_imap_internal_punctuation
 starts something longer: one load from the table, then the brackets'
 context.
 */
-D_STATIC enum dj_imap_token_kind
+D_STATIC
+enum dj_imap_token_kind
 d_imap_internal_punctuation(
     unsigned char _c,
     uint32_t      _flags
@@ -5563,7 +5655,8 @@ d_imap_internal_lex_dispatch
 first octet: a line break, a quoted string, a flag, a literal or literal8,
 and failing all of those an atom.
 */
-D_STATIC enum dj_imap_error
+D_STATIC
+enum dj_imap_error
 d_imap_internal_lex_dispatch(
     struct dj_imap_lexer* _lexer,
     size_t               _start,
@@ -5676,7 +5769,8 @@ d_imap_lexer_next(
 d_imap_lexer_rest
   The unread input as a view.
 */
-struct dj_pack_text d_imap_lexer_rest(
+struct dj_pack_text
+d_imap_lexer_rest(
     const struct dj_imap_lexer* _lexer
 )
 {
@@ -5787,7 +5881,8 @@ d_imap_internal_list_delimiter
   NIL, for a flat namespace, or a quoted single character, which may itself
 be an escaped '"' or '\'.
 */
-D_STATIC enum dj_imap_error
+D_STATIC
+enum dj_imap_error
 d_imap_internal_list_delimiter(
     struct dj_imap_lexer* _lexer,
     int32_t*             _delimiter
@@ -5841,7 +5936,8 @@ d_imap_internal_list_name
 "[Gmail]/Sent" stays one atom. A literal name that has not fully arrived is
 INCOMPLETE; every other failure is a malformed listing.
 */
-D_STATIC enum dj_imap_error
+D_STATIC
+enum dj_imap_error
 d_imap_internal_list_name(
     struct dj_imap_lexer* _lexer,
     struct dj_imap_token* _name
@@ -5934,7 +6030,8 @@ d_imap_internal_search_modseq
   The "(MODSEQ n)" CONDSTORE appends to SEARCH results, after its "(" has been
 read; it must end the response.
 */
-D_STATIC enum dj_imap_error
+D_STATIC
+enum dj_imap_error
 d_imap_internal_search_modseq(
     struct dj_imap_lexer* _lexer,
     uint64_t*            _modseq
@@ -5978,7 +6075,8 @@ d_imap_internal_search_numbers
 opens the CONDSTORE suffix. Numbers past the capacity are still validated and
 counted, so a measuring pass sizes the filling pass exactly.
 */
-D_STATIC enum dj_imap_error
+D_STATIC
+enum dj_imap_error
 d_imap_internal_search_numbers(
     struct dj_imap_lexer* _lexer,
     uint32_t*            _ids,

@@ -21,7 +21,7 @@
 * path:      /src/djinterp/modules/net/c/tls/tls_openssl.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.11.27
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/tls/tls_openssl.h"  // corresponding header
 // std
@@ -114,7 +114,8 @@ d_internal_tls_openssl_peer
 when none was presented. OpenSSL 3.0 renamed the call to say so.
 */
 static
-X509* d_internal_tls_openssl_peer(
+X509*
+d_internal_tls_openssl_peer(
     const SSL* _library
 )
 {
@@ -130,7 +131,8 @@ when none was presented. Before OpenSSL 3.0, and in the forks, the call has
 always returned a new reference under its older name.
 */
 static
-X509* d_internal_tls_openssl_peer(
+X509*
+d_internal_tls_openssl_peer(
     const SSL* _library
 )
 {
@@ -146,7 +148,8 @@ failure an engine reports as OUT_OF_MEMORY rather than as a verdict on the
 exchange.
 */
 static
-bool d_internal_tls_openssl_out_of_memory(void)
+bool
+d_internal_tls_openssl_out_of_memory(void)
 {
     const unsigned long error = ERR_peek_last_error();
 
@@ -161,7 +164,8 @@ certificate_required in TLS 1.3, handshake_failure in TLS 1.2 - so it is
 recognized by the library's reason instead, which every fork shares.
 */
 static
-bool d_internal_tls_openssl_missing_certificate(void)
+bool
+d_internal_tls_openssl_missing_certificate(void)
 {
     const unsigned long error = ERR_peek_error();
 
@@ -175,7 +179,8 @@ d_internal_tls_openssl_library_failure
   The status of a library call that failed outside any exchange - creating a
 context, a session, or a BIO - clearing the error it left behind.
 */
-static enum dj_tls_error
+static
+enum dj_tls_error
 d_internal_tls_openssl_library_failure(void)
 {
     const bool exhausted = d_internal_tls_openssl_out_of_memory();
@@ -193,7 +198,8 @@ alerts mean the peer failed verification, negotiation alerts that the two
 ends found nothing to agree on, internal_error that the library itself
 failed, and the rest that the peer broke the protocol.
 */
-static enum dj_tls_error
+static
+enum dj_tls_error
 d_internal_tls_openssl_alert_status(
     int32_t _alert
 )
@@ -240,7 +246,8 @@ withheld, which is recognized first. An alert the peer sent means the peer
 refused: the handshake, while it runs, and the protocol after. With neither,
 the peer's input was malformed.
 */
-static enum dj_tls_error
+static
+enum dj_tls_error
 d_internal_tls_openssl_failure(
     const struct dj_internal_tls_openssl_session* _session
 )
@@ -282,7 +289,8 @@ d_internal_tls_openssl_outcome
 the engine's statuses. SSL_ERROR_WANT_WRITE cannot arise, since a memory BIO
 takes every write, and with the other remaining errors it is the backend's.
 */
-static enum dj_tls_error
+static
+enum dj_tls_error
 d_internal_tls_openssl_outcome(
     const struct dj_internal_tls_openssl_session* _session,
     int                                          _result
@@ -317,7 +325,8 @@ it is written or read, so the last one each way is what describe reports and
 what d_internal_tls_openssl_failure reads.
 */
 static
-void d_internal_tls_openssl_on_info(
+void
+d_internal_tls_openssl_on_info(
     const SSL* _library,
     int        _where,
     int        _value
@@ -361,7 +370,8 @@ but trusts pins alone: every chain passes here, and the kernel checks the
 pins once the handshake completes.
 */
 static
-int d_internal_tls_openssl_on_verify_any(
+int
+d_internal_tls_openssl_on_verify_any(
     int             _verdict,
     X509_STORE_CTX* _store
 )
@@ -381,7 +391,8 @@ no_application_protocol alert. The parameter list is libssl's, which is why
 it runs past five.
 */
 static
-int d_internal_tls_openssl_on_alpn(
+int
+d_internal_tls_openssl_on_alpn(
     SSL*                  _library,
     const unsigned char** _out,
     unsigned char*        _out_size,
@@ -419,7 +430,8 @@ d_internal_tls_openssl_on_keylog
 library context the engine context is attached to.
 */
 static
-void d_internal_tls_openssl_on_keylog(
+void
+d_internal_tls_openssl_on_keylog(
     const SSL*  _library,
     const char* _line
 )
@@ -449,7 +461,8 @@ copies, so no private key is duplicated here. NULL for text longer than the
 library's int lengths allow, or when the BIO cannot be allocated.
 */
 static
-BIO* d_internal_tls_openssl_text_bio(
+BIO*
+d_internal_tls_openssl_text_bio(
     struct dj_pack_text _text
 )
 {
@@ -469,7 +482,8 @@ d_internal_tls_openssl_set_versions
 versions straight through as the code points the static assertions above
 pin. The library refuses a version it was built without.
 */
-static enum dj_tls_error
+static
+enum dj_tls_error
 d_internal_tls_openssl_set_versions(
     SSL_CTX*                 _library,
     const struct dj_tls_plan* _plan
@@ -504,7 +518,8 @@ plan that asks for certificates but trusts pins alone passes every chain
 here, leaving the pins to the kernel.
 */
 static
-void d_internal_tls_openssl_set_verification(
+void
+d_internal_tls_openssl_set_verification(
     SSL_CTX*                  _library,
     const struct dj_tls_plan* _plan
 )
@@ -532,7 +547,8 @@ d_internal_tls_openssl_load_pem_anchors
 yields no certificate at all is CONFIG. The library's "no further
 PEM" error, which ends every such loop, is cleared.
 */
-static enum dj_tls_error
+static
+enum dj_tls_error
 d_internal_tls_openssl_load_pem_anchors(
     SSL_CTX*           _library,
     struct dj_pack_text _pem
@@ -583,7 +599,8 @@ the kernel's platform candidates that the library can read. The failures the
 others leave are cleared: a candidate that does not exist is not an error.
 */
 static
-void d_internal_tls_openssl_load_candidates(
+void
+d_internal_tls_openssl_load_candidates(
     SSL_CTX* _library
 )
 {
@@ -630,7 +647,8 @@ from its DER encoding; one that does not decode is skipped. A store that
 cannot be opened adds nothing, and chains then fail as UNTRUSTED.
 */
 static
-void d_internal_tls_openssl_load_platform(
+void
+d_internal_tls_openssl_load_platform(
     SSL_CTX* _library
 )
 {
@@ -680,7 +698,8 @@ d_internal_tls_openssl_load_platform
 and the kernel's candidates have already covered.
 */
 static
-void d_internal_tls_openssl_load_platform(
+void
+d_internal_tls_openssl_load_platform(
     SSL_CTX* _library
 )
 {
@@ -697,7 +716,8 @@ d_internal_tls_openssl_named
 buffer, a variable that is set answers ERANGE and its length.
 */
 static
-bool d_internal_tls_openssl_named(
+bool
+d_internal_tls_openssl_named(
     const char* _name
 )
 {
@@ -715,7 +735,8 @@ when either is set they are loaded alone. Loading is best effort: a chain
 nothing anchors fails verification later, as UNTRUSTED.
 */
 static
-void d_internal_tls_openssl_load_system(
+void
+d_internal_tls_openssl_load_system(
     SSL_CTX* _library
 )
 {
@@ -743,7 +764,8 @@ d_internal_tls_openssl_load_anchors
 a hashed directory, and, where the plan checks chains, the platform's store.
 A named source that does not load is CONFIG.
 */
-static enum dj_tls_error
+static
+enum dj_tls_error
 d_internal_tls_openssl_load_anchors(
     SSL_CTX*                   _library,
     const struct dj_tls_config* _config,
@@ -794,7 +816,8 @@ d_internal_tls_openssl_use_pem_chain
   Installs a certificate chain given as PEM text, leaf first: the leaf as the
 context's certificate and each later certificate as a link of its chain.
 */
-static enum dj_tls_error
+static
+enum dj_tls_error
 d_internal_tls_openssl_use_pem_chain(
     SSL_CTX*           _library,
     struct dj_pack_text _pem
@@ -857,7 +880,8 @@ d_internal_tls_openssl_use_pem_key
   Installs a private key given as PEM text. The text is read in place, and
 the parsed key is released once the context holds its own reference.
 */
-static enum dj_tls_error
+static
+enum dj_tls_error
 d_internal_tls_openssl_use_pem_key(
     SSL_CTX*           _library,
     struct dj_pack_text _pem
@@ -898,7 +922,8 @@ d_internal_tls_openssl_use_identity
 chain and its private key, each from a file or from PEM text independently,
 and then checks that the key belongs to the certificate.
 */
-static enum dj_tls_error
+static
+enum dj_tls_error
 d_internal_tls_openssl_use_identity(
     SSL_CTX*                   _library,
     const struct dj_tls_config* _config
@@ -965,7 +990,8 @@ d_internal_tls_openssl_set_suites
   Sets the TLS 1.3 cipher suites, in the library's own syntax. The library
 refuses a list naming no suite it knows.
 */
-static enum dj_tls_error
+static
+enum dj_tls_error
 d_internal_tls_openssl_set_suites(
     SSL_CTX*    _library,
     const char* _suites
@@ -990,7 +1016,8 @@ d_internal_tls_openssl_set_suites
   A library without SSL_CTX_set_ciphersuites cannot honour a TLS 1.3 suite
 list, and a context that ignored one would do less than was asked.
 */
-static enum dj_tls_error
+static
+enum dj_tls_error
 d_internal_tls_openssl_set_suites(
     SSL_CTX*    _library,
     const char* _suites
@@ -1010,7 +1037,8 @@ d_internal_tls_openssl_set_ciphers
 older, cipher_suites for TLS 1.3. Either left NULL keeps the library's
 defaults.
 */
-static enum dj_tls_error
+static
+enum dj_tls_error
 d_internal_tls_openssl_set_ciphers(
     SSL_CTX*                   _library,
     const struct dj_tls_config* _config
@@ -1042,7 +1070,8 @@ d_internal_tls_openssl_set_alpn
 stands. A server keeps its own copy for the selection callback, since the
 configuration does not outlive context creation.
 */
-static enum dj_tls_error
+static
+enum dj_tls_error
 d_internal_tls_openssl_set_alpn(
     struct dj_internal_tls_openssl_context* _context,
     const struct dj_tls_config*             _config
@@ -1094,7 +1123,8 @@ d_internal_tls_openssl_set_keylog
 key-log callback.
 */
 static
-void d_internal_tls_openssl_set_keylog(
+void
+d_internal_tls_openssl_set_keylog(
     struct dj_internal_tls_openssl_context* _context,
     const struct dj_tls_config*             _config
 )
@@ -1122,7 +1152,8 @@ KEYLOG, and the kernel refuses any configuration with a sink before it
 arrives here.
 */
 static
-void d_internal_tls_openssl_set_keylog(
+void
+d_internal_tls_openssl_set_keylog(
     struct dj_internal_tls_openssl_context* _context,
     const struct dj_tls_config*             _config
 )
@@ -1140,7 +1171,8 @@ d_internal_tls_openssl_configure
   Applies a configuration and its plan to a fresh library context, one step
 at a time; the first step to fail decides the status.
 */
-static enum dj_tls_error
+static
+enum dj_tls_error
 d_internal_tls_openssl_configure(
     struct dj_internal_tls_openssl_context* _context,
     const struct dj_tls_config*             _config
@@ -1200,7 +1232,8 @@ d_internal_tls_openssl_context_destroy
 of its ALPN list.
 */
 static
-void d_internal_tls_openssl_context_destroy(
+void
+d_internal_tls_openssl_context_destroy(
     void* _context
 )
 {
@@ -1225,7 +1258,8 @@ d_internal_tls_openssl_context_create
 configured by d_internal_tls_openssl_configure. A context that cannot honour
 its configuration is destroyed before the failure returns.
 */
-static enum dj_tls_error
+static
+enum dj_tls_error
 d_internal_tls_openssl_context_create(
     const struct dj_tls_config* _config,
     const struct dj_tls_plan*   _plan,
@@ -1287,7 +1321,8 @@ Each BIO answers an empty read with "retry" rather than end-of-file: the
 inbound one so that a library waiting on the peer reports WANT_READ, the
 outbound one so that it never reports an end drain did not cause.
 */
-static enum dj_tls_error
+static
+enum dj_tls_error
 d_internal_tls_openssl_session_attach(
     struct dj_internal_tls_openssl_session* _session,
     const char*                            _sni
@@ -1351,7 +1386,8 @@ d_internal_tls_openssl_session_destroy
 frees both BIOs with itself, and the caches behind borrowed results.
 */
 static
-void d_internal_tls_openssl_session_destroy(
+void
+d_internal_tls_openssl_session_destroy(
     void* _session
 )
 {
@@ -1377,7 +1413,8 @@ d_internal_tls_openssl_session_create
 are the kernel's to check, through peer_name. The server name, if any, goes
 into the client's hello.
 */
-static enum dj_tls_error
+static
+enum dj_tls_error
 d_internal_tls_openssl_session_create(
     void*       _context,
     const char* _host,
@@ -1435,7 +1472,8 @@ has read several replies, and holds it. With nothing yet to offer the
 handshake is a full one. The reference taken is the offer's own, released
 once SSL_set_session has taken its own.
 */
-static enum dj_tls_error
+static
+enum dj_tls_error
 d_internal_tls_openssl_session_resume(
     void* _session,
     void* _from
@@ -1466,7 +1504,8 @@ d_internal_tls_openssl_feed
 library's int lengths can express. A memory BIO refuses a write only when it
 cannot grow.
 */
-static enum dj_tls_error
+static
+enum dj_tls_error
 d_internal_tls_openssl_feed(
     void*       _session,
     const void* _data,
@@ -1512,7 +1551,8 @@ d_internal_tls_openssl_drain
   Moves pending ciphertext out of the outbound BIO, as much as the buffer
 holds and one int-sized piece at most; the kernel calls again for the rest.
 */
-static enum dj_tls_error
+static
+enum dj_tls_error
 d_internal_tls_openssl_drain(
     void*   _session,
     void*   _buffer,
@@ -1563,7 +1603,8 @@ d_internal_tls_openssl_handshake
 library answers 1 once the handshake is complete, on that call and on every
 later one.
 */
-static enum dj_tls_error
+static
+enum dj_tls_error
 d_internal_tls_openssl_handshake(
     void* _session
 )
@@ -1596,7 +1637,8 @@ d_internal_tls_openssl_read
 here - session tickets, key updates - and answers WANT_READ when they were
 all the fed ciphertext held.
 */
-static enum dj_tls_error
+static
+enum dj_tls_error
 d_internal_tls_openssl_read(
     void*   _session,
     void*   _buffer,
@@ -1642,7 +1684,8 @@ d_internal_tls_openssl_write
 a call leaves inside the engine stays bounded; the kernel calls again for the
 rest.
 */
-static enum dj_tls_error
+static
+enum dj_tls_error
 d_internal_tls_openssl_write(
     void*       _session,
     const void* _data,
@@ -1689,7 +1732,8 @@ d_internal_tls_openssl_close
 once the peer's has arrived as well; either is success. A second call finds
 close_notify already sent and does nothing.
 */
-static enum dj_tls_error
+static
+enum dj_tls_error
 d_internal_tls_openssl_close(
     void* _session
 )
@@ -1728,7 +1772,8 @@ d_internal_tls_openssl_copy_text
 terminated. NULL text leaves the field as it was.
 */
 static
-void d_internal_tls_openssl_copy_text(
+void
+d_internal_tls_openssl_copy_text(
     char*       _field,
     size_t      _capacity,
     const char* _text
@@ -1757,7 +1802,8 @@ d_internal_tls_openssl_version
   The negotiated version as the kernel names it: the library's version is the
 same wire code point. NONE for any the kernel does not name.
 */
-static enum dj_tls_version
+static
+enum dj_tls_version
 d_internal_tls_openssl_version(
     const SSL* _library
 )
@@ -1792,7 +1838,8 @@ library built without its table of standard names answers NULL for the
 name, and its own name stands in.
 */
 static
-void d_internal_tls_openssl_describe_cipher(
+void
+d_internal_tls_openssl_describe_cipher(
     const SSL_CIPHER*   _cipher,
     struct dj_tls_info* _out
 )
@@ -1818,7 +1865,8 @@ d_internal_tls_openssl_describe_cipher
 give its IANA code point and name, cipher_id stays 0, as for unknown.
 */
 static
-void d_internal_tls_openssl_describe_cipher(
+void
+d_internal_tls_openssl_describe_cipher(
     const SSL_CIPHER*   _cipher,
     struct dj_tls_info* _out
 )
@@ -1838,7 +1886,8 @@ d_internal_tls_openssl_describe_suite
 ALPN protocol, and whether an earlier session was resumed.
 */
 static
-void d_internal_tls_openssl_describe_suite(
+void
+d_internal_tls_openssl_describe_suite(
     SSL*                _library,
     struct dj_tls_info* _out
 )
@@ -1883,7 +1932,8 @@ chain that validated, the flag naming each reason the kernel distinguishes,
 and OTHER for the rest.
 */
 static
-uint32_t d_internal_tls_openssl_verify_flags(
+uint32_t
+d_internal_tls_openssl_verify_flags(
     long _verdict
 )
 {
@@ -1940,7 +1990,8 @@ library's default as well as a pass, so it counts only once a certificate
 has arrived.
 */
 static
-void d_internal_tls_openssl_describe_chain(
+void
+d_internal_tls_openssl_describe_chain(
     const struct dj_internal_tls_openssl_session* _session,
     struct dj_tls_info*                           _out
 )
@@ -1980,7 +2031,8 @@ negotiated once the handshake is complete, and the chain verdict once one
 exists.
 */
 static
-void d_internal_tls_openssl_describe(
+void
+d_internal_tls_openssl_describe(
     void*               _session,
     struct dj_tls_info* _out
 )
@@ -2017,7 +2069,8 @@ certificate's current ones: none, when there is no certificate or it carries
 no such extension.
 */
 static
-void d_internal_tls_openssl_load_names(
+void
+d_internal_tls_openssl_load_names(
     struct dj_internal_tls_openssl_session* _session
 )
 {
@@ -2047,7 +2100,8 @@ d_internal_tls_openssl_nth_name
 entries of other kinds, and points _out into the list.
 */
 static
-bool d_internal_tls_openssl_nth_name(
+bool
+d_internal_tls_openssl_nth_name(
     const GENERAL_NAMES*     _names,
     size_t                   _index,
     struct dj_tls_peer_name* _out
@@ -2093,7 +2147,8 @@ at a time. Index 0 refreshes the cache the later indices read, so a walk from
 walk or the session's end, beyond the kernel's borrowing rule.
 */
 static
-bool d_internal_tls_openssl_peer_name(
+bool
+d_internal_tls_openssl_peer_name(
     void*                    _session,
     size_t                   _index,
     struct dj_tls_peer_name* _out
@@ -2132,7 +2187,8 @@ the session's cache, which holds it until the next call or the session's
 end.
 */
 static
-bool d_internal_tls_openssl_peer_certificate(
+bool
+d_internal_tls_openssl_peer_certificate(
     void*                 _session,
     struct dj_pack_bytes* _out_der
 )
@@ -2183,7 +2239,8 @@ d_tls_engine_openssl
   Returns the engine table, immutable static data as the kernel requires.
 Its features follow the library the build found.
 */
-const struct dj_tls_engine* d_tls_engine_openssl(void)
+const struct dj_tls_engine*
+d_tls_engine_openssl(void)
 {
     static const struct dj_tls_engine engine =
     {
@@ -2224,7 +2281,8 @@ const struct dj_tls_engine* d_tls_engine_openssl(void)
 d_tls_engine_openssl
   A build without the engine offers none.
 */
-const struct dj_tls_engine* d_tls_engine_openssl(void)
+const struct dj_tls_engine*
+d_tls_engine_openssl(void)
 {
     return NULL;
 }

@@ -11,7 +11,7 @@
 * path:      /src/djinterp/modules/net/c/sftp/sftp_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.10.31
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/sftp/sftp_common.h"  // corresponding header
 // std
@@ -240,7 +240,8 @@ d_sftp_error_from_net(
 d_sftp_attributes_init
   Zero is every field's "not present".
 */
-void d_sftp_attributes_init(
+void
+d_sftp_attributes_init(
     struct dj_sftp_attributes* _attributes
 )
 {
@@ -264,7 +265,8 @@ counts them, so a hostile count cannot loop past the packet: each pair
 needs bytes, and the reader fails at the end of them.
 */
 D_STATIC
-bool d_sftp_internal_skip_extended(
+bool
+d_sftp_internal_skip_extended(
     struct dj_ssh_reader* _reader
 )
 {
@@ -295,7 +297,8 @@ d_sftp_internal_read_fields
 order, then skips any extended pairs.
 */
 D_STATIC
-bool d_sftp_internal_read_fields(
+bool
+d_sftp_internal_read_fields(
     struct dj_ssh_reader*      _reader,
     struct dj_sftp_attributes* _record
 )
@@ -344,7 +347,8 @@ d_sftp_read_attributes
   The flags first, which must name only the fields version 3 defines, since
 a field of unknown size could not be skipped; then the fields they name.
 */
-bool d_sftp_read_attributes(
+bool
+d_sftp_read_attributes(
     struct dj_ssh_reader*      _reader,
     struct dj_sftp_attributes* _attributes
 )
@@ -386,7 +390,8 @@ d_sftp_write_attributes
   Only fields version 3 defines can be written; extended pairs are never
 sent, so a record claiming them is refused rather than sent short.
 */
-bool d_sftp_write_attributes(
+bool
+d_sftp_write_attributes(
     struct dj_ssh_writer*            _writer,
     const struct dj_sftp_attributes* _attributes
 )
@@ -456,7 +461,8 @@ d_sftp_internal_file_type
 `_type`; without permissions, no type is known.
 */
 D_STATIC
-bool d_sftp_internal_file_type(
+bool
+d_sftp_internal_file_type(
     const struct dj_sftp_attributes* _attributes,
     uint32_t                         _type
 )
@@ -470,7 +476,8 @@ bool d_sftp_internal_file_type(
 d_sftp_attributes_is_directory
   S_IFDIR.
 */
-bool d_sftp_attributes_is_directory(
+bool
+d_sftp_attributes_is_directory(
     const struct dj_sftp_attributes* _record
 )
 {
@@ -482,7 +489,8 @@ bool d_sftp_attributes_is_directory(
 d_sftp_attributes_is_regular
   S_IFREG.
 */
-bool d_sftp_attributes_is_regular(
+bool
+d_sftp_attributes_is_regular(
     const struct dj_sftp_attributes* _record
 )
 {
@@ -494,7 +502,8 @@ bool d_sftp_attributes_is_regular(
 d_sftp_attributes_is_symlink
   S_IFLNK.
 */
-bool d_sftp_attributes_is_symlink(
+bool
+d_sftp_attributes_is_symlink(
     const struct dj_sftp_attributes* _record
 )
 {
@@ -511,7 +520,8 @@ d_sftp_packet_begin
   The length is written as zero and filled in by d_sftp_packet_end(), once
 the body's size is known.
 */
-bool d_sftp_packet_begin(
+bool
+d_sftp_packet_begin(
     struct dj_ssh_writer* _writer,
     uint8_t               _type,
     uint32_t              _id,
@@ -546,7 +556,8 @@ bool d_sftp_packet_begin(
 d_sftp_packet_end
   The smallest packet is its length field, a type, and an id: nine bytes.
 */
-bool d_sftp_packet_end(
+bool
+d_sftp_packet_end(
     struct dj_ssh_writer* _writer,
     size_t                _mark
 )

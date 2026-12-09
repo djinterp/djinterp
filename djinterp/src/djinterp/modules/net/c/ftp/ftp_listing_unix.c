@@ -10,7 +10,7 @@
 * path:      /src/djinterp/modules/net/c/ftp/ftp_listing_unix.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_listing.h"  // corresponding header
 // std
@@ -66,7 +66,8 @@ d_ftp_internal_month
 case-insensitively, or 0.
 */
 D_STATIC
-unsigned d_ftp_internal_month(
+unsigned
+d_ftp_internal_month(
     struct dj_pack_text _token
 )
 {
@@ -94,7 +95,8 @@ d_ftp_internal_unix_type
   File-local: reads the file-type character opening a permission field.
 Block and character devices, pipes, sockets, and Solaris doors are OTHER.
 */
-D_STATIC bool
+D_STATIC
+bool
 d_ftp_internal_unix_type(
     char                   _character,
     enum dj_ftp_entry_type* _out_type
@@ -141,7 +143,8 @@ permission itself, and s, S, t, and T set their class's special bit -
 setuid, setgid, or sticky - as does l, setgid as mandatory locking.
 */
 D_STATIC
-bool d_ftp_internal_unix_bits(
+bool
+d_ftp_internal_unix_bits(
     const char* _characters,
     uint32_t*   _out_mode
 )
@@ -246,7 +249,8 @@ d_ftp_internal_read_iso_date
   File-local: reads "YYYY-MM-DD" into the date; writes nothing on failure.
 */
 D_STATIC
-bool d_ftp_internal_read_iso_date(
+bool
+d_ftp_internal_read_iso_date(
     struct dj_pack_text _token,
     struct dj_ftp_time* _time
 )
@@ -288,7 +292,8 @@ token after `_second_end`: a four-digit year, or a time of day, which leaves
 the year for d_ftp_internal_place_year().
 */
 D_STATIC
-bool d_ftp_internal_unix_calendar(
+bool
+d_ftp_internal_unix_calendar(
     struct dj_pack_text          _line,
     struct dj_pack_text          _first,
     struct dj_pack_text          _next,
@@ -349,7 +354,8 @@ when that would put it more than a day ahead: listings drop the year only
 for recent dates, and a day of slack absorbs clocks and time zones.
 */
 D_STATIC
-void d_ftp_internal_place_year(
+void
+d_ftp_internal_place_year(
     const struct dj_ftp_time* _now,
     struct dj_ftp_time*       _time
 )
@@ -377,7 +383,8 @@ no valid `_now` the date is consumed but left unknown. `_out` changes only
 when a date is recorded.
 */
 D_STATIC
-bool d_ftp_internal_unix_date(
+bool
+d_ftp_internal_unix_date(
     struct dj_pack_text       _line,
     size_t                    _position,
     const struct dj_ftp_time* _now,
@@ -452,7 +459,8 @@ d_ftp_internal_split_link
 follows into the link target.
 */
 D_STATIC
-void d_ftp_internal_split_link(
+void
+d_ftp_internal_split_link(
     struct dj_ftp_entry* _entry
 )
 {
@@ -485,7 +493,8 @@ and a group after an optional link count. Servers omit the link count or the
 group often enough that position from the left cannot be trusted.
 */
 D_STATIC
-void d_ftp_internal_unix_fields(
+void
+d_ftp_internal_unix_fields(
     const struct dj_pack_text _fields[],
     size_t                    _count,
     struct dj_ftp_entry*      _out
@@ -551,7 +560,8 @@ counting. Fails when the line runs out first, or when more than six fields
 come before a date.
 */
 D_STATIC
-bool d_ftp_internal_unix_columns(
+bool
+d_ftp_internal_unix_columns(
     struct dj_pack_text             _line,
     size_t                          _position,
     const struct dj_ftp_time*       _now,

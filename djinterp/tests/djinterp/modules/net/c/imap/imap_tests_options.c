@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/net/c/imap/imap_tests_options.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.10.18
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "./imap_tests.h"  // the suite
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
@@ -275,7 +275,8 @@ d_tests_imap_tags_counter
 after 4294967295 to 1.
 */
 static
-bool d_tests_imap_tags_counter(
+bool
+d_tests_imap_tags_counter(
     struct dj_test_suite* _suite
 )
 {
@@ -329,7 +330,8 @@ d_tests_imap_tags_refusals
   Prefixes a tag may not hold, and NULL or corrupt arguments.
 */
 static
-bool d_tests_imap_tags_refusals(
+bool
+d_tests_imap_tags_refusals(
     struct dj_test_suite* _suite
 )
 {
@@ -390,7 +392,8 @@ d_tests_imap_tags
   - prefixes a tag may not hold, NULL and corrupt arguments are refused
   - a tag's text is a view of it, and a tag matches only its exact echo
 */
-bool d_tests_imap_tags(
+bool
+d_tests_imap_tags(
     struct dj_test_suite* _suite
 )
 {
@@ -449,7 +452,8 @@ bool d_tests_imap_tags(
 d_tests_imap_options_row
   The block a row describes, validated.
 */
-static enum dj_imap_error
+static
+enum dj_imap_error
 d_tests_imap_options_row(
     const struct dj_tests_imap_options_case* _row
 )
@@ -474,7 +478,8 @@ d_tests_imap_options_credentials
   A NUL in any of the four credentials, and a NULL block, are refused.
 */
 static
-bool d_tests_imap_options_credentials(
+bool
+d_tests_imap_options_credentials(
     struct dj_test_suite* _suite
 )
 {
@@ -513,7 +518,8 @@ d_tests_imap_options_ports
 out of range; and the modes' default ports.
 */
 static
-bool d_tests_imap_options_ports(
+bool
+d_tests_imap_options_ports(
     struct dj_test_suite* _suite
 )
 {
@@ -574,7 +580,8 @@ d_tests_imap_options
   - a NUL in a credential, and a NULL block, are refused
   - the port resolves to the explicit one or the mode's default
 */
-bool d_tests_imap_options(
+bool
+d_tests_imap_options(
     struct dj_test_suite* _suite
 )
 {
@@ -621,7 +628,8 @@ d_tests_imap_auth_row
 mechanism chosen compared with the row's.
 */
 static
-bool d_tests_imap_auth_row(
+bool
+d_tests_imap_auth_row(
     const struct dj_tests_imap_auth_case* _row
 )
 {
@@ -664,7 +672,8 @@ d_tests_imap_auth_select
   - GSSAPI, EXTERNAL, ANONYMOUS and the weak mechanisms need naming
   - NULL arguments are refused
 */
-bool d_tests_imap_auth_select(
+bool
+d_tests_imap_auth_select(
     struct dj_test_suite* _suite
 )
 {

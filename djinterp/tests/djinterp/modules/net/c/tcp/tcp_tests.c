@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/net/c/tcp/tcp_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.11.19
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "./tcp_tests.h"  // the suite
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
@@ -21,7 +21,8 @@ d_tests_tcp
   The suite's section: opens its module, then a test per case, which the
 case's checks land in. Returns whether every case held.
 */
-bool d_tests_tcp(
+bool
+d_tests_tcp(
     struct dj_test_suite* _suite
 )
 {

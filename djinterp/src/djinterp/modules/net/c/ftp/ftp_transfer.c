@@ -9,7 +9,7 @@
 * path:      /src/djinterp/modules/net/c/ftp/ftp_transfer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_transfer.h"  // corresponding header
 // std
@@ -33,7 +33,8 @@ d_ftp_internal_type_append_control
   File-local: appends an A or E type's format control, when one is named:
 one space and the control's letter, of the three RFC 959 defines.
 */
-D_STATIC enum dj_ftp_error
+D_STATIC
+enum dj_ftp_error
 d_ftp_internal_type_append_control(
     const struct dj_ftp_type* _type,
     struct dj_ftp_buffer*     _local
@@ -127,7 +128,8 @@ d_ftp_internal_type_local
   File-local: reads the local type's argument: "L", one space, and a byte
 size of 1 to 255.
 */
-D_STATIC enum dj_ftp_error
+D_STATIC
+enum dj_ftp_error
 d_ftp_internal_type_local(
     struct dj_pack_text _text,
     struct dj_ftp_type* _out
@@ -158,7 +160,8 @@ d_ftp_internal_type_control
   File-local: reads the format control after an A or E type: one space,
 then N, T, or C, in either case.
 */
-D_STATIC enum dj_ftp_error
+D_STATIC
+enum dj_ftp_error
 d_ftp_internal_type_control(
     struct dj_pack_text          _text,
     enum dj_ftp_format_control*  _out
@@ -351,7 +354,8 @@ d_ftp_mode_from_code(
 d_ftp_ascii_init
   No CR is pending at the start of a transfer.
 */
-void d_ftp_ascii_init(
+void
+d_ftp_ascii_init(
     struct dj_ftp_ascii_state* _state
 )
 {
@@ -436,7 +440,8 @@ byte keeps the CR and is itself examined next. Returns whether the byte
 was consumed.
 */
 D_STATIC
-bool d_ftp_internal_ascii_resolve(
+bool
+d_ftp_internal_ascii_resolve(
     struct dj_ftp_ascii_state* _state,
     char                       _byte,
     struct dj_ftp_buffer*      _out

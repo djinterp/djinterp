@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/net/c/ftp/ftp_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.20
-*                                                            revised: 2026.11.20
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -42,7 +42,8 @@ D_EXTERN_C_BEGIN
 // ftp.h's own functions, and the plain client and its connection helpers
 // over a scripted transport and loopback sockets. True if every check
 // passed.
-bool d_tests_ftp(
+bool
+d_tests_ftp(
     struct dj_test_suite* _suite
 );
 

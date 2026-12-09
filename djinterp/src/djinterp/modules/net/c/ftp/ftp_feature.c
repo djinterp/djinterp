@@ -7,7 +7,7 @@
 * path:      /src/djinterp/modules/net/c/ftp/ftp_feature.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_feature.h"  // corresponding header
 // std
@@ -68,7 +68,8 @@ with `_word`, case-insensitively. Tokens split at ';', ',', and blanks,
 covering "TLS;SSL", "TLS SSL", and "TLS-C, TLS-P" alike.
 */
 D_STATIC
-bool d_ftp_internal_has_token(
+bool
+d_ftp_internal_has_token(
     struct dj_pack_text _list,
     const char*         _word
 )
@@ -114,7 +115,8 @@ mechanisms - "TLS", "SSL", or variants such as "TLS-C" - "REST STREAM",
 and "MODE Z". Reports whether `_name` was one of them.
 */
 D_STATIC
-bool d_ftp_internal_feature_tokens(
+bool
+d_ftp_internal_feature_tokens(
     struct dj_pack_text     _name,
     struct dj_pack_text     _parameters,
     struct dj_ftp_features* _features
@@ -165,7 +167,8 @@ d_ftp_internal_feature_lists
 caller: MLST's facts and LANG's languages.
 */
 D_STATIC
-void d_ftp_internal_feature_lists(
+void
+d_ftp_internal_feature_lists(
     struct dj_pack_text     _name,
     struct dj_pack_text     _parameters,
     struct dj_ftp_features* _features
@@ -194,7 +197,8 @@ d_ftp_internal_feature
 table; the five that carry parameters are read by the helpers above.
 */
 D_STATIC
-void d_ftp_internal_feature(
+void
+d_ftp_internal_feature(
     struct dj_pack_text     _name,
     struct dj_pack_text     _parameters,
     struct dj_ftp_features* _features

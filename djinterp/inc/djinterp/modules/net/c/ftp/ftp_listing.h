@@ -14,7 +14,7 @@
 * path:      /inc/djinterp/modules/net/c/ftp/ftp_listing.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.23
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -161,7 +161,8 @@ enum dj_ftp_line_result
  * @param[in] _length its length in bytes.
  * @return the dialect, or D_FTP_LISTING_AUTO when the line matches none.
  */
-enum dj_ftp_listing_format d_ftp_listing_detect(
+enum dj_ftp_listing_format
+d_ftp_listing_detect(
     const char* _line,
     size_t      _length
 );
@@ -184,7 +185,8 @@ enum dj_ftp_listing_format d_ftp_listing_detect(
  * @return D_FTP_LINE_ENTRY, D_FTP_LINE_SKIP, or D_FTP_LINE_MALFORMED
  *         (including for a NULL argument).
  */
-enum dj_ftp_line_result d_ftp_listing_parse(
+enum dj_ftp_line_result
+d_ftp_listing_parse(
     const char*                _line,
     size_t                     _length,
     enum dj_ftp_listing_format _format,

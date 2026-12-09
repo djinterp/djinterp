@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/modules/net/c/pop/pop_tests_support.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.10.13
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "./pop_tests.h"  // corresponding header
 // std
@@ -21,7 +21,8 @@ d_tests_pop_script_read
 comes with the last of them.
 */
 static
-struct dj_net_io_result d_tests_pop_script_read(
+struct dj_net_io_result
+d_tests_pop_script_read(
     struct dj_net_connection* _connection,
     void*                     _buffer,
     size_t                    _size
@@ -69,7 +70,8 @@ d_tests_pop_script_write
   A script is read, never written.
 */
 static
-struct dj_net_io_result d_tests_pop_script_write(
+struct dj_net_io_result
+d_tests_pop_script_write(
     struct dj_net_connection* _connection,
     const void*               _data,
     size_t                    _size
@@ -88,7 +90,8 @@ d_tests_pop_script_is_open
   A script stays open; its steps decide what each read reports.
 */
 static
-bool d_tests_pop_script_is_open(
+bool
+d_tests_pop_script_is_open(
     const struct dj_net_connection* _connection
 )
 {
@@ -102,7 +105,8 @@ d_tests_pop_script_close
   A script holds nothing to release.
 */
 static
-void d_tests_pop_script_close(
+void
+d_tests_pop_script_close(
     struct dj_net_connection* _connection
 )
 {
@@ -132,7 +136,8 @@ static const struct dj_net_connection_vtable SCRIPT_OPERATIONS =
 d_tests_pop_script_init
   At the first step, with no reads made.
 */
-void d_tests_pop_script_init(
+void
+d_tests_pop_script_init(
     struct dj_tests_pop_script*     _script,
     const struct dj_tests_pop_step* _steps,
     size_t                          _count
@@ -195,7 +200,8 @@ d_tests_pop_capture_write
   Takes what fits, and no more.
 */
 static
-size_t d_tests_pop_capture_write(
+size_t
+d_tests_pop_capture_write(
     void*       _context,
     const void* _data,
     size_t      _size
@@ -220,7 +226,8 @@ size_t d_tests_pop_capture_write(
 d_tests_pop_capture_sink
   The capture is the sink's context.
 */
-struct dj_pack_sink d_tests_pop_capture_sink(
+struct dj_pack_sink
+d_tests_pop_capture_sink(
     struct dj_tests_pop_capture* _capture
 )
 {
@@ -234,7 +241,8 @@ struct dj_pack_sink d_tests_pop_capture_sink(
 d_tests_pop_capture_is
   Length first, then the bytes.
 */
-bool d_tests_pop_capture_is(
+bool
+d_tests_pop_capture_is(
     const struct dj_tests_pop_capture* _capture,
     const char*                        _text
 )
@@ -252,7 +260,8 @@ d_tests_pop_connection_write
   All of it, or nothing taken.
 */
 static
-size_t d_tests_pop_connection_write(
+size_t
+d_tests_pop_connection_write(
     void*       _context,
     const void* _data,
     size_t      _size
@@ -269,7 +278,8 @@ size_t d_tests_pop_connection_write(
 d_tests_pop_connection_sink
   The connection is the sink's context.
 */
-struct dj_pack_sink d_tests_pop_connection_sink(
+struct dj_pack_sink
+d_tests_pop_connection_sink(
     struct dj_net_connection* _connection
 )
 {
@@ -283,7 +293,8 @@ struct dj_pack_sink d_tests_pop_connection_sink(
 d_tests_pop_text_is
   Length first, then the bytes.
 */
-bool d_tests_pop_text_is(
+bool
+d_tests_pop_text_is(
     struct dj_pack_text _text,
     const char*         _expected
 )

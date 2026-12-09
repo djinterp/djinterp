@@ -33,7 +33,7 @@
 * path:      /inc/djinterp/modules/net/cpp/curl/curl.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.16
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -127,7 +127,9 @@ D_NAMESPACE(D_KEYWORD_CURL)
 //   function: a binding status as a transport_error. UNSUPPORTED - a build
 // without libcurl - is unsupported_protocol, and INVALID_ARGUMENT, a field
 // the binding refuses, is unknown.
-D_NODISCARD inline transport_error::value
+D_NODISCARD
+inline
+transport_error::value
 to_transport_error(
     ::dj_curl_error _status
 ) D_NOEXCEPT
@@ -212,7 +214,10 @@ struct feature
 //------------------------------------------------------------------------------
 // available
 //   function: whether this build performs transfers over libcurl.
-D_NODISCARD inline bool available() D_NOEXCEPT
+D_NODISCARD
+inline
+bool
+available() D_NOEXCEPT
 {
     return (::d_curl_version() != D_NULLPTR);
 }
@@ -220,7 +225,10 @@ D_NODISCARD inline bool available() D_NOEXCEPT
 // version_string
 //   function: the loaded libcurl's version text ("8.5.0"), or "" without
 // libcurl.
-D_NODISCARD inline const char* version_string() D_NOEXCEPT
+D_NODISCARD
+inline
+const char*
+version_string() D_NOEXCEPT
 {
     const char* const text = ::d_curl_version();
 
@@ -229,7 +237,10 @@ D_NODISCARD inline const char* version_string() D_NOEXCEPT
 
 // version_number
 //   function: the loaded libcurl's version as 0xMMmmpp, or 0 without it.
-D_NODISCARD inline re_std::uint32_t version_number() D_NOEXCEPT
+D_NODISCARD
+inline
+re_std::uint32_t
+version_number() D_NOEXCEPT
 {
     return ::d_curl_version_number();
 }
@@ -237,7 +248,10 @@ D_NODISCARD inline re_std::uint32_t version_number() D_NOEXCEPT
 // supports
 //   function: whether the loaded libcurl reports _feature; false without
 // libcurl, and for a feature the build's headers predate.
-D_NODISCARD inline bool supports(
+D_NODISCARD
+inline
+bool
+supports(
     feature::value _feature
 ) D_NOEXCEPT
 {
@@ -246,14 +260,20 @@ D_NODISCARD inline bool supports(
 
 // supports_ssl
 //   function: whether the loaded libcurl speaks TLS.
-D_NODISCARD inline bool supports_ssl() D_NOEXCEPT
+D_NODISCARD
+inline
+bool
+supports_ssl() D_NOEXCEPT
 {
     return supports(feature::ssl);
 }
 
 // supports_http2
 //   function: whether the loaded libcurl speaks HTTP/2.
-D_NODISCARD inline bool supports_http2() D_NOEXCEPT
+D_NODISCARD
+inline
+bool
+supports_http2() D_NOEXCEPT
 {
     return supports(feature::http2);
 }
@@ -261,7 +281,10 @@ D_NODISCARD inline bool supports_http2() D_NOEXCEPT
 // error_message
 //   function: libcurl's text for one of its codes, as dj_curl_result carries
 // them; "" without libcurl.
-D_NODISCARD inline const char* error_message(
+D_NODISCARD
+inline
+const char*
+error_message(
     int _code
 ) D_NOEXCEPT
 {
@@ -295,14 +318,16 @@ public:
 
     // ok
     //   function: whether the initialization succeeded.
-    D_NODISCARD bool ok() const D_NOEXCEPT
+    D_NODISCARD
+    bool ok() const D_NOEXCEPT
     {
         return (m_status == D_CURL_OK);
     }
 
     // error
     //   function: why the initialization failed, or none.
-    D_NODISCARD transport_error::value error() const D_NOEXCEPT
+    D_NODISCARD
+    transport_error::value error() const D_NOEXCEPT
     {
         return to_transport_error(m_status);
     }
@@ -326,7 +351,10 @@ NS_INTERNAL
     // global_error
     //   function: the outcome of the one initialization, as a
     // transport_error.
-    D_NODISCARD inline transport_error::value global_error() D_NOEXCEPT
+    D_NODISCARD
+    inline
+    transport_error::value
+    global_error() D_NOEXCEPT
     {
         static const transport_error::value s_error =
             to_transport_error(::d_curl_global_init());
@@ -336,7 +364,10 @@ NS_INTERNAL
 
 NS_END  // internal
 
-D_NODISCARD inline bool ensure_global() D_NOEXCEPT
+D_NODISCARD
+inline
+bool
+ensure_global() D_NOEXCEPT
 {
     return (internal::global_error() == transport_error::none);
 }
@@ -585,7 +616,8 @@ NS_INTERNAL
     //   function: hands one body piece to the caller's sink, catching what
     // it throws: the exception waits in _state, and the transfer ends.
     inline
-    bool guarded_body(
+    bool
+    guarded_body(
         stream_state& _state,
         const char*   _data,
         std::size_t   _size
@@ -608,7 +640,8 @@ NS_INTERNAL
     //   function: appends one response field to the header list, catching
     // what the allocation throws, as guarded_body does.
     inline
-    bool guarded_field(
+    bool
+    guarded_field(
         stream_state&       _state,
         const dj_pack_text& _name,
         const dj_pack_text& _value
@@ -636,7 +669,8 @@ NS_INTERNAL
     //   function: resumes the exception a callback caught, now that libcurl
     // is off the stack.
     inline
-    void rethrow_caught(
+    void
+    rethrow_caught(
         const stream_state& _state
     )
     {
@@ -651,7 +685,8 @@ NS_INTERNAL
     //   function: hands one body piece to the caller's sink; without
     // exceptions there is nothing to guard against.
     inline
-    bool guarded_body(
+    bool
+    guarded_body(
         stream_state& _state,
         const char*   _data,
         std::size_t   _size
@@ -664,7 +699,8 @@ NS_INTERNAL
     // guarded_field
     //   function: appends one response field to the header list.
     inline
-    bool guarded_field(
+    bool
+    guarded_field(
         stream_state&       _state,
         const dj_pack_text& _name,
         const dj_pack_text& _value
@@ -682,7 +718,8 @@ NS_INTERNAL
     // rethrow_caught
     //   function: without exceptions, nothing was caught.
     inline
-    void rethrow_caught(
+    void
+    rethrow_caught(
         const stream_state& _state
     ) D_NOEXCEPT
     {
@@ -699,7 +736,8 @@ NS_INTERNAL
     //   function: the binding's body callback. C linkage, as the binding's
     // pointer type requires.
     inline
-    bool d_internal_curl_hpp_on_body(
+    bool
+    d_internal_curl_hpp_on_body(
         void*       _state,
         const void* _data,
         std::size_t _size
@@ -714,7 +752,8 @@ NS_INTERNAL
     //   function: the binding's header callback. C linkage, as the
     // binding's pointer type requires.
     inline
-    bool d_internal_curl_hpp_on_field(
+    bool
+    d_internal_curl_hpp_on_field(
         void*        _state,
         dj_pack_text _name,
         dj_pack_text _value
@@ -731,7 +770,8 @@ NS_INTERNAL
     //   function: the request's header fields as the binding's records,
     // each borrowing its strings.
     inline
-    std::vector< ::dj_curl_header> c_fields(
+    std::vector< ::dj_curl_header>
+    c_fields(
         const header_list& _headers
     )
     {
@@ -758,7 +798,10 @@ NS_INTERNAL
     // c_request
     //   function: the request as the binding's record, borrowing from
     // _request and _fields.
-    D_NODISCARD inline ::dj_curl_request c_request(
+    D_NODISCARD
+    inline
+    ::dj_curl_request
+    c_request(
         const request&                        _request,
         const std::vector< ::dj_curl_header>& _fields
     ) D_NOEXCEPT
@@ -778,7 +821,10 @@ NS_INTERNAL
     // c_options
     //   function: the options as the binding's record, borrowing their
     // strings. A timeout of 0 or less reads as none, as it always has here.
-    D_NODISCARD inline ::dj_curl_options c_options(
+    D_NODISCARD
+    inline
+    ::dj_curl_options
+    c_options(
         const options& _options
     ) D_NOEXCEPT
     {
@@ -817,7 +863,10 @@ NS_INTERNAL
     // c_sink
     //   function: the binding's sink for a stream: the header callback
     // always, the body callback only for a sink that can take a body.
-    D_NODISCARD inline ::dj_curl_sink c_sink(
+    D_NODISCARD
+    inline
+    ::dj_curl_sink
+    c_sink(
         stream_state& _state
     ) D_NOEXCEPT
     {
@@ -836,7 +885,8 @@ NS_INTERNAL
     //   struct: perform's sink: appends every piece to a string.
     struct body_collector
     {
-        explicit body_collector(
+        explicit
+        body_collector(
             std::string* _body
         )
             : body(_body)
@@ -880,7 +930,10 @@ NS_END  // internal
  * @throws whatever `_sink` threw, rethrown once the transfer has ended and
  *         been cleaned up; and std::bad_alloc.
  */
-D_NODISCARD inline transport_error::value perform_stream(
+D_NODISCARD
+inline
+transport_error::value
+perform_stream(
     const request&   _request,
     const body_sink& _sink,
     response&        _meta,
@@ -939,7 +992,10 @@ D_NODISCARD inline transport_error::value perform_stream(
  *         perform_stream fills them, and the body when error is none.
  * @throws whatever perform_stream throws.
  */
-D_NODISCARD inline response perform(
+D_NODISCARD
+inline
+response
+perform(
     const request& _request,
     const options& _options = options()
 )

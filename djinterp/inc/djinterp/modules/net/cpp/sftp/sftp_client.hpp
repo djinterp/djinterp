@@ -25,7 +25,7 @@
 * path:      /inc/djinterp/modules/net/cpp/sftp/sftp_client.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.10.23
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -137,7 +137,8 @@ struct error
 // an error in a short static English phrase; to_net gives the io_error it
 // maps to, by the rules net.h gives with dj_net_error.
 inline
-::dj_sftp_error to_c(
+::dj_sftp_error
+to_c(
     error::value _error
 ) D_NOEXCEPT
 {
@@ -145,7 +146,8 @@ inline
 }
 
 inline
-error::value from_c(
+error::value
+from_c(
     ::dj_sftp_error _error
 ) D_NOEXCEPT
 {
@@ -153,7 +155,8 @@ error::value from_c(
 }
 
 inline
-const char* error_string(
+const char*
+error_string(
     error::value _error
 ) D_NOEXCEPT
 {
@@ -161,7 +164,8 @@ const char* error_string(
 }
 
 inline
-io_error::value to_net(
+io_error::value
+to_net(
     error::value _error
 ) D_NOEXCEPT
 {
@@ -231,7 +235,8 @@ namespace internal {
     class string_sink
     {
     public:
-        explicit string_sink(
+        explicit
+        string_sink(
             std::string& _out
         ) D_NOEXCEPT
             : m_out(&_out)
@@ -259,7 +264,8 @@ namespace internal {
     class string_source
     {
     public:
-        explicit string_source(
+        explicit
+        string_source(
             const std::string& _data
         ) D_NOEXCEPT
             : m_data(&_data),
@@ -300,7 +306,8 @@ namespace internal {
     //   function: a callback's address as the C client's context, which is
     // never written through; const is restored by the trampoline's type.
     template<typename Callback>
-    void* context_of(
+    void*
+    context_of(
         Callback& _callback
     ) D_NOEXCEPT
     {
@@ -312,7 +319,8 @@ namespace internal {
     //   function: the dj_sftp_sink_fn for a Sink, whose address is the
     // context; Sink may be const-qualified.
     template<typename Sink>
-    ::dj_sftp_error sink_call(
+    ::dj_sftp_error
+    sink_call(
         void*       _context,
         const void* _data,
         std::size_t _size
@@ -329,7 +337,8 @@ namespace internal {
     //   function: the dj_sftp_source_fn for a Source, whose address is the
     // context; Source may be const-qualified.
     template<typename Source>
-    ::dj_sftp_error source_call(
+    ::dj_sftp_error
+    source_call(
         void*        _context,
         void*        _buffer,
         std::size_t  _capacity,
@@ -348,7 +357,8 @@ namespace internal {
     //   function: the dj_sftp_entry_fn for a Walker, whose address is the
     // context; Walker may be const-qualified.
     template<typename Walker>
-    ::dj_sftp_error entry_call(
+    ::dj_sftp_error
+    entry_call(
         void*                 _context,
         const ::dj_sftp_name* _entry
     ) D_NOEXCEPT

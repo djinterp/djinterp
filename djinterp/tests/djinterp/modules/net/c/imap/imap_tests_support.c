@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/net/c/imap/imap_tests_support.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.10.18
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "./imap_tests.h"  // the suite
 // std
@@ -22,7 +22,8 @@ d_tests_imap_capture_write
 that much, which ends the writer's output.
 */
 static
-size_t d_tests_imap_capture_write(
+size_t
+d_tests_imap_capture_write(
     void*       _context,
     const void* _data,
     size_t      _size
@@ -48,7 +49,8 @@ size_t d_tests_imap_capture_write(
 d_tests_imap_capture_init
   Empties the capture and holds its limit to the size of its storage.
 */
-void d_tests_imap_capture_init(
+void
+d_tests_imap_capture_init(
     struct dj_tests_imap_capture* _capture,
     size_t                        _limit
 )
@@ -65,7 +67,8 @@ void d_tests_imap_capture_init(
 d_tests_imap_capture_sink
   A sink over the capture.
 */
-struct dj_pack_sink d_tests_imap_capture_sink(
+struct dj_pack_sink
+d_tests_imap_capture_sink(
     struct dj_tests_imap_capture* _capture
 )
 {
@@ -79,7 +82,8 @@ struct dj_pack_sink d_tests_imap_capture_sink(
 d_tests_imap_capture_is
   Whether the capture holds exactly the octets of `_text`.
 */
-bool d_tests_imap_capture_is(
+bool
+d_tests_imap_capture_is(
     const struct dj_tests_imap_capture* _capture,
     const char*                         _text
 )
@@ -97,7 +101,8 @@ d_tests_imap_span_is
   Whether a span holds exactly the octets of `_text`. A span without data,
 and a NULL `_text`, are both empty.
 */
-bool d_tests_imap_span_is(
+bool
+d_tests_imap_span_is(
     struct dj_pack_text _span,
     const char*         _text
 )

@@ -13,7 +13,7 @@
 * path:      /inc/djinterp/modules/net/c/ftp/ftp_fact.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.23
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -112,7 +112,8 @@ struct dj_ftp_time
  * @param[in] _time the time; NULL is invalid.
  * @return true if valid.
  */
-bool d_ftp_time_is_valid(
+bool
+d_ftp_time_is_valid(
     const struct dj_ftp_time* _time
 );
 /**
@@ -125,7 +126,8 @@ bool d_ftp_time_is_valid(
  * @param[out] _out    the time.
  * @return D_FTP_OK, D_FTP_ERROR_INVALID_ARGUMENT, or D_FTP_ERROR_MALFORMED.
  */
-enum dj_ftp_error d_ftp_time_parse(
+enum dj_ftp_error
+d_ftp_time_parse(
     const char*         _text,
     size_t              _length,
     struct dj_ftp_time* _out
@@ -139,7 +141,8 @@ enum dj_ftp_error d_ftp_time_parse(
  * @return D_FTP_OK, D_FTP_ERROR_INVALID_ARGUMENT, or
  *         D_FTP_ERROR_BUFFER_TOO_SMALL.
  */
-enum dj_ftp_error d_ftp_time_format(
+enum dj_ftp_error
+d_ftp_time_format(
     const struct dj_ftp_time* _time,
     bool                      _with_millisecond,
     struct dj_ftp_buffer*     _out
@@ -152,7 +155,8 @@ enum dj_ftp_error d_ftp_time_format(
  * @param[out] _out_seconds the count; negative before 1970.
  * @return D_FTP_OK or D_FTP_ERROR_INVALID_ARGUMENT.
  */
-enum dj_ftp_error d_ftp_time_to_unix(
+enum dj_ftp_error
+d_ftp_time_to_unix(
     const struct dj_ftp_time* _time,
     int64_t*                  _out_seconds
 );
@@ -164,7 +168,8 @@ enum dj_ftp_error d_ftp_time_to_unix(
  * @return D_FTP_OK, or D_FTP_ERROR_INVALID_ARGUMENT for a NULL `_out` or a
  *         date outside years 1 to 9999.
  */
-enum dj_ftp_error d_ftp_time_from_unix(
+enum dj_ftp_error
+d_ftp_time_from_unix(
     int64_t             _seconds,
     struct dj_ftp_time* _out
 );
@@ -181,7 +186,8 @@ enum dj_ftp_error d_ftp_time_from_unix(
  * @return D_FTP_OK, D_FTP_ERROR_INVALID_ARGUMENT, or D_FTP_ERROR_MALFORMED,
  *         overflow included.
  */
-enum dj_ftp_error d_ftp_parse_size(
+enum dj_ftp_error
+d_ftp_parse_size(
     const char* _text,
     size_t      _length,
     uint64_t*   _out_size

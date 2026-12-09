@@ -11,7 +11,7 @@
 * path:      /inc/djinterp/modules/net/c/ftp/ftp_url.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -95,10 +95,12 @@ struct dj_ftp_url
 //------------------------------------------------------------------------------
 // The port a scheme implies (990 for ftps, 21 otherwise, 0 for none), and the
 // control-connection security it asks for.
-uint16_t d_ftp_scheme_default_port(
+uint16_t
+d_ftp_scheme_default_port(
     enum dj_ftp_scheme _scheme
 );
-enum dj_ftp_security d_ftp_scheme_security(
+enum dj_ftp_security
+d_ftp_scheme_security(
     enum dj_ftp_scheme _scheme
 );
 
@@ -120,7 +122,8 @@ enum dj_ftp_security d_ftp_scheme_security(
  * @return D_FTP_OK, D_FTP_ERROR_INVALID_ARGUMENT, D_FTP_ERROR_MALFORMED, or
  *         D_FTP_ERROR_UNSUPPORTED for another scheme.
  */
-enum dj_ftp_error d_ftp_url_parse(
+enum dj_ftp_error
+d_ftp_url_parse(
     const char*        _text,
     size_t             _length,
     struct dj_ftp_url* _out
@@ -131,7 +134,8 @@ enum dj_ftp_error d_ftp_url_parse(
  * @param[in] _url the parsed URL.
  * @return the port; 0 for a NULL `_url`.
  */
-uint16_t d_ftp_url_port(
+uint16_t
+d_ftp_url_port(
     const struct dj_ftp_url* _url
 );
 
@@ -153,7 +157,8 @@ uint16_t d_ftp_url_port(
  * @return D_FTP_OK, D_FTP_ERROR_INVALID_ARGUMENT, D_FTP_ERROR_MALFORMED for
  *         a bad escape or a forbidden byte, or D_FTP_ERROR_BUFFER_TOO_SMALL.
  */
-enum dj_ftp_error d_ftp_percent_decode(
+enum dj_ftp_error
+d_ftp_percent_decode(
     const char*           _text,
     size_t                _length,
     struct dj_ftp_buffer* _out
@@ -170,7 +175,8 @@ enum dj_ftp_error d_ftp_percent_decode(
  * @return D_FTP_OK, D_FTP_ERROR_INVALID_ARGUMENT, or
  *         D_FTP_ERROR_BUFFER_TOO_SMALL.
  */
-enum dj_ftp_error d_ftp_percent_encode(
+enum dj_ftp_error
+d_ftp_percent_encode(
     const char*           _text,
     size_t                _length,
     bool                  _keep_slashes,

@@ -12,7 +12,7 @@
 * path:      /src/djinterp/modules/net/c/http/http1.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/http/http1.h"  // corresponding header
 // std
@@ -28,7 +28,8 @@ d_http1_view
   The bytes of a text between two offsets.
 */
 static
-struct dj_pack_text d_http1_view(
+struct dj_pack_text
+d_http1_view(
     struct dj_pack_text _text,
     size_t              _start,
     size_t              _end
@@ -45,7 +46,8 @@ d_http1_find
   The offset of a byte at or after _from, or the text's length.
 */
 static
-size_t d_http1_find(
+size_t
+d_http1_find(
     struct dj_pack_text _text,
     size_t              _from,
     char                _c
@@ -69,7 +71,8 @@ its limit plus two, at _line + start_line_max + 2; the head's at head_max + 1.
 Judging by offset, not by where the bytes happened to be split, is what makes
 every way of feeding a head reach the same verdict.
 */
-static enum dj_http_error
+static
+enum dj_http_error
 d_http1_too_long(
     const struct dj_http1_parser* _parser,
     size_t                       _line
@@ -86,7 +89,8 @@ d_http1_limits_hold
 open line, and the head so far are within their limits; otherwise the limit
 whose offset came first.
 */
-static enum dj_http_error
+static
+enum dj_http_error
 d_http1_limits_hold(
     const struct dj_http1_parser* _parser,
     size_t                       _open,
@@ -113,7 +117,8 @@ needs. Before the start line, an empty line is skipped when _skip allows,
 and any other line is the start line; after it, an empty line ends the
 head. INCOMPLETE means scanning goes on.
 */
-static enum dj_http_error
+static
+enum dj_http_error
 d_http1_scan_line(
     struct dj_http1_parser* _parser,
     struct dj_pack_text     _data,
@@ -178,7 +183,8 @@ d_http1_scan
   Finds the head's end a line at a time, from where the last call stopped;
 each complete line advances the parser, so no byte is scanned twice.
 */
-static enum dj_http_error
+static
+enum dj_http_error
 d_http1_scan(
     struct dj_http1_parser* _parser,
     struct dj_pack_text     _data,
@@ -228,7 +234,8 @@ d_http1_next_line
 Only lines the scan has seen end are read this way.
 */
 static
-struct dj_pack_text d_http1_next_line(
+struct dj_pack_text
+d_http1_next_line(
     struct dj_pack_text _data,
     size_t*             _pos
 )
@@ -251,7 +258,8 @@ d_http1_parse_field
 around it. A line opening with whitespace is an obsolete fold, and a bare CR
 anywhere is refused; whitespace before the colon fails the token.
 */
-static enum dj_http_error
+static
+enum dj_http_error
 d_http1_parse_field(
     struct dj_pack_text    _line,
     struct dj_http1_field* _field
@@ -301,7 +309,8 @@ d_http1_parse_fields
 each is parsed before room is sought for it, so faults are reported in the
 order the lines came.
 */
-static enum dj_http_error
+static
+enum dj_http_error
 d_http1_parse_fields(
     struct dj_pack_text     _data,
     size_t                 _pos,
@@ -345,7 +354,8 @@ else does; "*" is OPTIONS' alone; any other target is origin-form, an
 absolute path and query with no authority, or absolute-form, an absolute
 URI. A fragment never belongs.
 */
-static enum dj_http_error
+static
+enum dj_http_error
 d_http1_classify_target(
     struct dj_http1_request* _out
 )
@@ -401,7 +411,8 @@ d_http1_parse_request_line
   method SP request-target SP HTTP-version, each separator one space (RFC
 9112, 3): an empty part, or a third space, is malformed.
 */
-static enum dj_http_error
+static
+enum dj_http_error
 d_http1_parse_request_line(
     struct dj_pack_text      _line,
     struct dj_http1_request* _out
@@ -465,7 +476,8 @@ d_http1_check_host
   HTTP/1.1 needs exactly one Host, HTTP/1.0 at most one (RFC 9112, 3.2); its
 value is an authority without userinfo, and may be empty.
 */
-static enum dj_http_error
+static
+enum dj_http_error
 d_http1_check_host(
     const struct dj_http1_request* _out
 )
@@ -506,7 +518,8 @@ d_http1_parse_status_line
 code are fixed-width; an empty reason may lack the space before it; a
 reason's bytes are text, spaces, and tabs.
 */
-static enum dj_http_error
+static
+enum dj_http_error
 d_http1_parse_status_line(
     struct dj_pack_text       _line,
     struct dj_http1_response* _out
@@ -573,7 +586,8 @@ d_http1_parse_status_line(
 d_http1_parser_init
   cfg_http.h's limits, then an empty scan.
 */
-void d_http1_parser_init(
+void
+d_http1_parser_init(
     struct dj_http1_parser* _parser
 )
 {
@@ -594,7 +608,8 @@ void d_http1_parser_init(
 d_http1_parser_reset
   The scan forgotten; the limits kept.
 */
-void d_http1_parser_reset(
+void
+d_http1_parser_reset(
     struct dj_http1_parser* _parser
 )
 {
@@ -752,7 +767,8 @@ d_http1_parse_response(
 d_http1_fields_index
   A linear search from _from; heads hold few fields, and order matters.
 */
-size_t d_http1_fields_index(
+size_t
+d_http1_fields_index(
     const struct dj_http1_fields* _fields,
     struct dj_pack_text           _name,
     size_t                        _from

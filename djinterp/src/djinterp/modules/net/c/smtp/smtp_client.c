@@ -15,7 +15,7 @@
 * path:      /src/djinterp/modules/net/c/smtp/smtp_client.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/smtp/smtp_client.h"  // corresponding header
 // std
@@ -90,7 +90,8 @@ d_internal_smtp_judge
 session beneath it, when this client made one and it failed, whose status
 is then kept in `tls_status`.
 */
-static enum dj_smtp_error
+static
+enum dj_smtp_error
 d_internal_smtp_judge(
     struct dj_smtp_client* _client,
     enum dj_smtp_error     _result
@@ -108,7 +109,8 @@ d_internal_smtp_send
   Writes every byte through the stream the session reads, keeping what the
 connection reported when it fails, as the reader does for reads.
 */
-static enum dj_smtp_error
+static
+enum dj_smtp_error
 d_internal_smtp_send(
     struct dj_smtp_client* _client,
     const void*           _data,
@@ -137,7 +139,8 @@ d_internal_smtp_compose
   Appends every part, each a span, or none: on failure the buffer is rolled
 back to its length on entry.
 */
-static enum dj_smtp_error
+static
+enum dj_smtp_error
 d_internal_smtp_compose(
     struct dj_smtp_buffer*     _buffer,
     const struct dj_pack_text* _parts,
@@ -170,7 +173,8 @@ d_internal_smtp_read_reply
 line buffer is kept in truncated form rather than failing: servers may send
 long greetings and EHLO lists, and the code and status always survive.
 */
-static enum dj_smtp_error
+static
+enum dj_smtp_error
 d_internal_smtp_read_reply(
     struct dj_smtp_client* _client
 )
@@ -219,7 +223,8 @@ d_internal_smtp_exchange
 (its first digit) must match `_class`; any other reply is a rejection, left
 in the session for the caller.
 */
-static enum dj_smtp_error
+static
+enum dj_smtp_error
 d_internal_smtp_exchange(
     struct dj_smtp_client* _client,
     const char*           _line,
@@ -251,7 +256,8 @@ d_internal_smtp_exchange(
 d_internal_smtp_command
   d_internal_smtp_exchange() for a fixed command such as "RSET\r\n".
 */
-static enum dj_smtp_error
+static
+enum dj_smtp_error
 d_internal_smtp_command(
     struct dj_smtp_client* _client,
     const char*           _line,
@@ -270,7 +276,8 @@ d_smtp_client_options_init
 context, the connect and I/O timeouts of smtp_client.h, AUTH in the clear
 refused.
 */
-void d_smtp_client_options_init(
+void
+d_smtp_client_options_init(
     struct dj_smtp_client_options* _options
 )
 {
@@ -301,7 +308,8 @@ d_smtp_client_init
 reader with no connection, an unopened TCP connection, the closed state,
 and D_TLS_OK. Zero is SMTP's dialect.
 */
-void d_smtp_client_init(
+void
+d_smtp_client_init(
     struct dj_smtp_client* _client
 )
 {
@@ -328,7 +336,8 @@ d_internal_smtp_set_helo
   Validates and stores the identity announced in EHLO; NULL keeps the one
 already stored, which must then exist.
 */
-static enum dj_smtp_error
+static
+enum dj_smtp_error
 d_internal_smtp_set_helo(
     struct dj_smtp_client* _client,
     const char*           _domain
@@ -383,7 +392,8 @@ d_smtp_client_attach_options_init
   The defaults are the refusals: nothing is taken as encrypted, and AUTH
 waits for TLS. The dialect is SMTP.
 */
-void d_smtp_client_attach_options_init(
+void
+d_smtp_client_attach_options_init(
     struct dj_smtp_client_attach_options* _options
 )
 {
@@ -499,7 +509,8 @@ d_internal_smtp_greet
 reply, and LHLO's, lists the extensions; HELO's carries none, so the
 capabilities are cleared.
 */
-static enum dj_smtp_error
+static
+enum dj_smtp_error
 d_internal_smtp_greet(
     struct dj_smtp_client* _client,
     bool                  _extended
@@ -610,7 +621,8 @@ there must be when the context checks names. The name is checked here, so
 that a bad one is refused before anything is sent.
 */
 static
-bool d_internal_smtp_tls_usable(
+bool
+d_internal_smtp_tls_usable(
     const struct dj_tls_context* _tls,
     const char*                  _server_name
 )
@@ -646,7 +658,8 @@ holds, or bytes waiting in a connection that can count them. Either would be
 read as though TLS had protected it.
 */
 static
-bool d_internal_smtp_injected(
+bool
+d_internal_smtp_injected(
     const struct dj_smtp_client* _client
 )
 {
@@ -663,7 +676,8 @@ d_internal_smtp_unmade
   What a TLS session the kernel would not make is: a lack of memory, or
 anything else the engine refused, since the arguments were checked first.
 */
-static enum dj_smtp_error
+static
+enum dj_smtp_error
 d_internal_smtp_unmade(
     enum dj_tls_error _status
 )
@@ -680,7 +694,8 @@ session's view. On failure the kernel's status is kept in `tls_status`, the
 connection's error in the reader, and a session made is kept, for its
 record of why, until close.
 */
-static enum dj_smtp_error
+static
+enum dj_smtp_error
 d_internal_smtp_secure(
     struct dj_smtp_client*       _client,
     const struct dj_tls_context* _tls,
@@ -798,7 +813,8 @@ d_smtp_client_starttls(
 d_internal_smtp_auth_result
   A negative reply during AUTH is a refusal of the credentials.
 */
-static enum dj_smtp_error
+static
+enum dj_smtp_error
 d_internal_smtp_auth_result(
     enum dj_smtp_error _result
 )
@@ -811,7 +827,8 @@ d_internal_smtp_auth_respond
   Sends `_prefix` and the base64 of `_data` as one line and expects a reply
 of `_class`. The line holds a secret, so it is wiped once sent.
 */
-static enum dj_smtp_error
+static
+enum dj_smtp_error
 d_internal_smtp_auth_respond(
     struct dj_smtp_client* _client,
     const char*           _prefix,
@@ -859,7 +876,8 @@ d_internal_smtp_auth_plain
   RFC 4616: an empty authorization identity, the user and the password,
 separated by NULs, sent as the AUTH command's initial response.
 */
-static enum dj_smtp_error
+static
+enum dj_smtp_error
 d_internal_smtp_auth_plain(
     struct dj_smtp_client*            _client,
     const struct dj_smtp_credentials* _credentials
@@ -899,7 +917,8 @@ d_internal_smtp_auth_plain(
 d_internal_smtp_auth_login
   LOGIN: two 334 challenges, answered with the base64 user, then password.
 */
-static enum dj_smtp_error
+static
+enum dj_smtp_error
 d_internal_smtp_auth_login(
     struct dj_smtp_client*            _client,
     const struct dj_smtp_credentials* _credentials
@@ -936,7 +955,8 @@ d_internal_smtp_cram_digest
 (RFC 2195). The MAC is a secret's derivative until it is sent, so it is wiped
 once rendered; d_net_hmac wipes its own copies of the key.
 */
-static enum dj_smtp_error
+static
+enum dj_smtp_error
 d_internal_smtp_cram_digest(
     const char* _secret,
     const char* _challenge,
@@ -974,7 +994,8 @@ d_internal_smtp_cram_digest(
 d_internal_smtp_cram_answer
   Decodes the 334 challenge and assembles "user digest" into `_answer`.
 */
-static enum dj_smtp_error
+static
+enum dj_smtp_error
 d_internal_smtp_cram_answer(
     const struct dj_smtp_client*      _client,
     const struct dj_smtp_credentials* _credentials,
@@ -1031,7 +1052,8 @@ d_internal_smtp_auth_cram
 An answer that cannot be computed cancels the exchange with "*" (RFC 4954
 section 4) so the session stays usable.
 */
-static enum dj_smtp_error
+static
+enum dj_smtp_error
 d_internal_smtp_auth_cram(
     struct dj_smtp_client*            _client,
     const struct dj_smtp_credentials* _credentials
@@ -1080,7 +1102,8 @@ d_internal_smtp_auth_xoauth2
 token arrives as a 334 carrying an error report, which an empty line answers
 to draw the final 5yz.
 */
-static enum dj_smtp_error
+static
+enum dj_smtp_error
 d_internal_smtp_auth_xoauth2(
     struct dj_smtp_client*            _client,
     const struct dj_smtp_credentials* _credentials
@@ -1145,7 +1168,8 @@ d_internal_smtp_choose
 offered. XOAUTH2 ranks first but is acceptable only on request.
 */
 static
-unsigned int d_internal_smtp_choose(
+unsigned int
+d_internal_smtp_choose(
     const struct dj_smtp_capabilities* _capabilities,
     unsigned int                       _requested
 )
@@ -1257,7 +1281,8 @@ d_internal_smtp_mail_parameters
   What follows MAIL's path, and the line's end: SIZE when the server offered
 it, then BODY=8BITMIME and SMTPUTF8 when the envelope needs them.
 */
-static enum dj_smtp_error
+static
+enum dj_smtp_error
 d_internal_smtp_mail_parameters(
     const struct dj_smtp_envelope* _envelope,
     bool                          _sized,
@@ -1306,7 +1331,8 @@ d_internal_smtp_build_mail
 but the server lacks cannot be dropped silently, and a message above the
 server's declared SIZE is refused before anything is sent.
 */
-static enum dj_smtp_error
+static
+enum dj_smtp_error
 d_internal_smtp_build_mail(
     const struct dj_smtp_client*   _client,
     const struct dj_smtp_envelope* _envelope,
@@ -1365,7 +1391,8 @@ d_internal_smtp_build_mail(
 d_internal_smtp_build_rcpt
   "RCPT TO:<recipient>", the recipient validated first.
 */
-static enum dj_smtp_error
+static
+enum dj_smtp_error
 d_internal_smtp_build_rcpt(
     const char*           _recipient,
     bool                  _utf8,
@@ -1499,7 +1526,8 @@ d_internal_smtp_check_lines
   Rejects a message with a line longer than RFC 5321 allows; checked before
 DATA, since a server may truncate or refuse such a line mid-message.
 */
-static enum dj_smtp_error
+static
+enum dj_smtp_error
 d_internal_smtp_check_lines(
     const char* _message,
     size_t      _length
@@ -1528,7 +1556,8 @@ d_internal_smtp_entry
   One entry of a report's or a caller's replies, set from the reply.
 */
 static
-void d_internal_smtp_entry(
+void
+d_internal_smtp_entry(
     struct dj_smtp_recipient_status* _entry,
     const struct dj_smtp_reply*      _reply
 )
@@ -1546,7 +1575,8 @@ by marks, in the next awaited entry - or, in SMTP, which has one reply for
 all, in every awaited entry.
 */
 static
-void d_internal_smtp_final(
+void
+d_internal_smtp_final(
     const struct dj_smtp_client*    _client,
     struct dj_internal_smtp_finals* _finals
 )
@@ -1620,7 +1650,8 @@ the code is 0, which RFC 2033 section 5 has a client take as a temporary
 failure.
 */
 static
-void d_internal_smtp_unawaited(
+void
+d_internal_smtp_unawaited(
     struct dj_internal_smtp_finals* _finals
 )
 {
@@ -1650,7 +1681,8 @@ once they are read, whatever they say; it succeeds when one is 2yz, the
 last reply read in the session, and is refused otherwise, the last
 refusal there.
 */
-static enum dj_smtp_error
+static
+enum dj_smtp_error
 d_internal_smtp_body(
     struct dj_smtp_client*          _client,
     const char*                     _message,
@@ -1835,7 +1867,8 @@ d_internal_smtp_record
 marks the recipient's delivery: awaited when accepted, 0 when refused.
 */
 static
-void d_internal_smtp_record(
+void
+d_internal_smtp_record(
     struct dj_smtp_send_report* _report,
     size_t                      _index,
     const struct dj_smtp_reply* _reply
@@ -1876,7 +1909,8 @@ d_internal_smtp_abandon
   Ends a refused transaction with RSET, then restores the reply that refused
 it, which is what the caller needs to see.
 */
-static enum dj_smtp_error
+static
+enum dj_smtp_error
 d_internal_smtp_abandon(
     struct dj_smtp_client*      _client,
     const struct dj_smtp_reply* _failure
@@ -1897,7 +1931,8 @@ d_internal_smtp_abandon(
 d_internal_smtp_open_serial
   MAIL, each RCPT, then DATA, one exchange at a time.
 */
-static enum dj_smtp_error
+static
+enum dj_smtp_error
 d_internal_smtp_open_serial(
     struct dj_smtp_client*         _client,
     const struct dj_smtp_envelope* _envelope,
@@ -1960,7 +1995,8 @@ d_internal_smtp_queue
   Adds a complete command to a pipelining batch, flushing the batch first
 when the command would not fit.
 */
-static enum dj_smtp_error
+static
+enum dj_smtp_error
 d_internal_smtp_queue(
     struct dj_smtp_client*       _client,
     struct dj_smtp_buffer*       _batch,
@@ -1991,7 +2027,8 @@ d_internal_smtp_queue(
 d_internal_smtp_send_batch
   Writes MAIL, every RCPT and DATA as one pipelined group (RFC 2920 3.1).
 */
-static enum dj_smtp_error
+static
+enum dj_smtp_error
 d_internal_smtp_send_batch(
     struct dj_smtp_client*         _client,
     const struct dj_smtp_envelope* _envelope,
@@ -2055,7 +2092,8 @@ after a refusal: MAIL's, then one per recipient, each recorded in the
 report, then DATA's, which stays in the client's reply. The refusal kept
 for the caller is MAIL's, else the last recipient's.
 */
-static enum dj_smtp_error
+static
+enum dj_smtp_error
 d_internal_smtp_read_pipelined(
     struct dj_smtp_client*            _client,
     size_t                           _count,
@@ -2105,7 +2143,8 @@ d_internal_smtp_open_pipelined
 even after a refusal. A 354 that should not have come (no recipient
 accepted) is answered with an empty message so the session stays in step.
 */
-static enum dj_smtp_error
+static
+enum dj_smtp_error
 d_internal_smtp_open_pipelined(
     struct dj_smtp_client*         _client,
     const struct dj_smtp_envelope* _envelope,
@@ -2175,7 +2214,8 @@ d_internal_smtp_check_envelope
   Validates the whole envelope before a byte is sent, so a pipelined batch
 never has to be abandoned half-written because of a caller's mistake.
 */
-static enum dj_smtp_error
+static
+enum dj_smtp_error
 d_internal_smtp_check_envelope(
     const struct dj_smtp_client*   _client,
     const struct dj_smtp_envelope* _envelope,
@@ -2418,7 +2458,8 @@ d_smtp_client_close
 a connection connect() opened. What explains the session's end - the last
 reply, the causes kept - survives for the caller.
 */
-void d_smtp_client_close(
+void
+d_smtp_client_close(
     struct dj_smtp_client* _client
 )
 {
@@ -2460,7 +2501,8 @@ void d_smtp_client_close(
 d_smtp_client_tls_session
   Only a live session is offered: close releases it.
 */
-const struct dj_tls_session* d_smtp_client_tls_session(
+const struct dj_tls_session*
+d_smtp_client_tls_session(
     const struct dj_smtp_client* _client
 )
 {
@@ -2475,7 +2517,8 @@ d_internal_smtp_host_name
 argument; anything else leaves the caller to fall back to an address
 literal.
 */
-static enum dj_smtp_error
+static
+enum dj_smtp_error
 d_internal_smtp_host_name(
     struct dj_smtp_buffer* _buffer
 )
@@ -2510,7 +2553,8 @@ d_internal_smtp_local_literal
 make a valid address literal: a connection that knows none, or reports
 something else, leaves nothing to offer.
 */
-static enum dj_smtp_error
+static
+enum dj_smtp_error
 d_internal_smtp_local_literal(
     const struct dj_net_connection* _connection,
     struct dj_smtp_buffer*          _buffer
@@ -2584,7 +2628,8 @@ else the host connected to - never a unix-domain socket's path, which is
 no name.
 */
 static
-const char* d_internal_smtp_name_for(
+const char*
+d_internal_smtp_name_for(
     const struct dj_smtp_client_options* _options
 )
 {
@@ -2600,7 +2645,8 @@ needs a usable client context, STARTTLS_OPTIONAL one if any is given, and a
 plaintext session none at all.
 */
 static
-bool d_internal_smtp_tls_fits(
+bool
+d_internal_smtp_tls_fits(
     const struct dj_smtp_client_options* _options
 )
 {
@@ -2627,7 +2673,8 @@ STARTTLS submission on 587, plaintext relay on 25. An LMTP session's was
 given, as connect checks.
 */
 static
-unsigned int d_internal_smtp_port(
+unsigned int
+d_internal_smtp_port(
     const struct dj_smtp_client_options* _options
 )
 {
@@ -2654,7 +2701,8 @@ host for - by its name (HOST_NOT_FOUND) or by any route (HOST_UNREACHABLE)
 refused, or that failed on the way, is CONNECT. A timeout, a lack of memory,
 and a bad argument are their namesakes.
 */
-static enum dj_smtp_error
+static
+enum dj_smtp_error
 d_internal_smtp_connect_error(
     enum dj_net_error _error
 )
@@ -2700,7 +2748,8 @@ d_internal_smtp_open
   Opens the connection the client owns - TCP, or a unix-domain socket's -
 and adopts it.
 */
-static enum dj_smtp_error
+static
+enum dj_smtp_error
 d_internal_smtp_open(
     struct dj_smtp_client*               _client,
     const struct dj_smtp_client_options* _options
@@ -2753,7 +2802,8 @@ d_internal_smtp_settle
 or this machine's - over a unix-domain socket, which has no address to name,
 "localhost" where the machine has no fully qualified name.
 */
-static enum dj_smtp_error
+static
+enum dj_smtp_error
 d_internal_smtp_settle(
     struct dj_smtp_client*               _client,
     const struct dj_smtp_client_options* _options
@@ -2803,7 +2853,8 @@ offered fails closed: a missing STARTTLS is exactly what a downgrade attack
 looks like. An optional one is made when offered and there is a context to
 make it with.
 */
-static enum dj_smtp_error
+static
+enum dj_smtp_error
 d_internal_smtp_establish(
     struct dj_smtp_client*               _client,
     const struct dj_smtp_client_options* _options

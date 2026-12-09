@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/net/c/ftp/ftp_tests_fake.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.20
-*                                                            revised: 2026.11.20
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -67,7 +67,8 @@ extern struct dj_tests_ftp_fake g_ftp_fake;
 //   function: scripts the fake afresh - `_in` to read, then `_read_error`;
 // writes of at most `_limit` bytes, or failing with `_write_error` - and
 // puts `_connection`, zeroed, over it.
-void d_tests_ftp_fake_on(
+void
+d_tests_ftp_fake_on(
     struct dj_ftp_connection* _connection,
     const char*               _in,
     enum dj_net_error         _read_error,

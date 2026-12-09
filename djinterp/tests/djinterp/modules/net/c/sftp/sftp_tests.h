@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/net/c/sftp/sftp_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.20
-*                                                            revised: 2026.11.20
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -43,7 +43,8 @@ D_EXTERN_C_BEGIN
 // engine, the client over connections that fail as told, and, where
 // SFTP_TEST_* name one, a real server, else a skipped test. True if every
 // check passed.
-bool d_tests_sftp(
+bool
+d_tests_sftp(
     struct dj_test_suite* _suite
 );
 

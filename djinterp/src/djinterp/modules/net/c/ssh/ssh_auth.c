@@ -9,7 +9,7 @@
 * path:      /src/djinterp/modules/net/c/ssh/ssh_auth.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_auth.h"  // corresponding header
 // std
@@ -39,7 +39,8 @@ d_ssh_internal_answer_password
 declines any that echoes, which is asking for something else.
 */
 D_STATIC
-bool d_ssh_internal_answer_password(
+bool
+d_ssh_internal_answer_password(
     void*       _context,
     const char* _prompt,
     bool        _echo,
@@ -77,7 +78,8 @@ d_ssh_internal_final
   File-local: whether an attempt ends authentication: it succeeded, or it
 broke the session.
 */
-D_STATIC bool
+D_STATIC
+bool
 d_ssh_internal_final(
     enum dj_ssh_error _status
 )
@@ -92,7 +94,8 @@ d_ssh_internal_auth_outcome
 could not run here offered nothing; a key file that failed to load counts
 only until the server has refused something.
 */
-D_STATIC enum dj_ssh_error
+D_STATIC
+enum dj_ssh_error
 d_ssh_internal_auth_outcome(
     enum dj_ssh_error _outcome,
     enum dj_ssh_error _attempt
@@ -117,7 +120,8 @@ d_ssh_internal_try_publickey
   File-local: the agent's keys, then the key file. Returns a final status, or
 the outcome so far.
 */
-D_STATIC enum dj_ssh_error
+D_STATIC
+enum dj_ssh_error
 d_ssh_internal_try_publickey(
     struct dj_ssh_session*           _session,
     const struct dj_ssh_credentials* _credentials,
@@ -166,7 +170,8 @@ d_ssh_internal_try_interactive
   File-local: keyboard-interactive, answered by the caller's prompt, or else
 with the password for every hidden prompt.
 */
-D_STATIC enum dj_ssh_error
+D_STATIC
+enum dj_ssh_error
 d_ssh_internal_try_interactive(
     struct dj_ssh_session*           _session,
     const struct dj_ssh_credentials* _credentials
@@ -194,7 +199,8 @@ d_ssh_internal_try_methods
 where the server offers the method: publickey, keyboard-interactive, then
 password.
 */
-D_STATIC enum dj_ssh_error
+D_STATIC
+enum dj_ssh_error
 d_ssh_internal_try_methods(
     struct dj_ssh_session*           _session,
     const struct dj_ssh_credentials* _credentials,
@@ -265,7 +271,8 @@ d_ssh_internal_try_methods(
 d_ssh_credentials_default
   Offers nothing but the agent, and that only where one can be reached.
 */
-struct dj_ssh_credentials d_ssh_credentials_default(void)
+struct dj_ssh_credentials
+d_ssh_credentials_default(void)
 {
     const struct dj_ssh_credentials credentials =
     {

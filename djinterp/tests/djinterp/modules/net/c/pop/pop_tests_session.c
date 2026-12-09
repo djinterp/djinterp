@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/c/pop/pop_tests_session.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.10.13
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "./pop_tests.h"  // the suite
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
@@ -32,7 +32,8 @@ d_tests_pop_greet
   The server's greeting, as the client reads and parses it.
 */
 static
-bool d_tests_pop_greet(
+bool
+d_tests_pop_greet(
     struct dj_tests_pop_ends* _ends
 )
 {
@@ -64,7 +65,8 @@ d_tests_pop_serve_retr
 line and a stuffed body, encoded straight onto the connection.
 */
 static
-bool d_tests_pop_serve_retr(
+bool
+d_tests_pop_serve_retr(
     struct dj_tests_pop_ends* _ends
 )
 {
@@ -106,7 +108,8 @@ d_tests_pop_fetch
 the body decoded into `_body`, its stuffing and line endings undone.
 */
 static
-bool d_tests_pop_fetch(
+bool
+d_tests_pop_fetch(
     struct dj_tests_pop_ends*    _ends,
     struct dj_tests_pop_capture* _body
 )
@@ -145,7 +148,8 @@ d_tests_pop_quit
 reads the end of the stream, with nothing left buffered.
 */
 static
-bool d_tests_pop_quit(
+bool
+d_tests_pop_quit(
     struct dj_tests_pop_ends* _ends
 )
 {
@@ -188,7 +192,8 @@ d_tests_pop_session
     reads the status line and the body, unstuffed, in CR LF
   - QUIT ends the session: the server's goodbye, then the end of its stream
 */
-bool d_tests_pop_session(
+bool
+d_tests_pop_session(
     struct dj_test_suite* _suite
 )
 {

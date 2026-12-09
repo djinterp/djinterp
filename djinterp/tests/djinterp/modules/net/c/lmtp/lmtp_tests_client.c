@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/c/lmtp/lmtp_tests_client.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "./lmtp_tests.h"  // the suite
 // std
@@ -38,7 +38,8 @@ d_tests_lmtp_envelope
   An envelope from alice to `_count` of RECIPIENTS.
 */
 static
-struct dj_smtp_envelope d_tests_lmtp_envelope(
+struct dj_smtp_envelope
+d_tests_lmtp_envelope(
     size_t _count
 )
 {
@@ -60,7 +61,8 @@ d_tests_lmtp_client_pipelined
     refused at RCPT, and full's 452, with its enhanced status
   - one delivered is success, and the session goes on to QUIT
 */
-bool d_tests_lmtp_client_pipelined(
+bool
+d_tests_lmtp_client_pipelined(
     struct dj_test_suite* _suite
 )
 {
@@ -159,7 +161,8 @@ d_tests_lmtp_client_refused
     last refusal left in the client's reply
   - the session stays in step: the transaction is over, and QUIT follows
 */
-bool d_tests_lmtp_client_refused(
+bool
+d_tests_lmtp_client_refused(
     struct dj_test_suite* _suite
 )
 {
@@ -226,7 +229,8 @@ d_tests_lmtp_client_hang_up
     came is kept and counted, the other is 0, a temporary failure (RFC 2033
     section 5), and the send reports the connection closed
 */
-bool d_tests_lmtp_client_hang_up(
+bool
+d_tests_lmtp_client_hang_up(
     struct dj_test_suite* _suite
 )
 {
@@ -288,7 +292,8 @@ d_tests_lmtp_client_no_helo
     server never accepts HELO
   - an SMTP client on the same refusal falls back to HELO, as before
 */
-bool d_tests_lmtp_client_no_helo(
+bool
+d_tests_lmtp_client_no_helo(
     struct dj_test_suite* _suite
 )
 {
@@ -361,7 +366,8 @@ d_tests_lmtp_client_serial
   - without PIPELINING, one command at a time, and still a reply for each
     recipient after the data
 */
-bool d_tests_lmtp_client_serial(
+bool
+d_tests_lmtp_client_serial(
     struct dj_test_suite* _suite
 )
 {
@@ -431,7 +437,8 @@ d_tests_lmtp_client_data
   - d_smtp_client_data on an LMTP client reads every final reply too, so
     the session stays in step for the next transaction and QUIT
 */
-bool d_tests_lmtp_client_data(
+bool
+d_tests_lmtp_client_data(
     struct dj_test_suite* _suite
 )
 {
@@ -519,7 +526,8 @@ d_tests_lmtp_client_guards
     the enum does not list
   - send and data refuse a client that does not speak LMTP, and NULL
 */
-bool d_tests_lmtp_client_guards(
+bool
+d_tests_lmtp_client_guards(
     struct dj_test_suite* _suite
 )
 {
@@ -629,7 +637,8 @@ d_tests_lmtp_smtp_deliveries
   - a refused final reply is every accepted recipient's, and refuses the
     send
 */
-bool d_tests_lmtp_smtp_deliveries(
+bool
+d_tests_lmtp_smtp_deliveries(
     struct dj_test_suite* _suite
 )
 {

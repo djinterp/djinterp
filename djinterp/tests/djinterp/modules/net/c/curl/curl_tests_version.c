@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/modules/net/c/curl/curl_tests_version.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.11.27
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "./curl_tests.h"  // the suite
 // std
@@ -49,7 +49,8 @@ or longer than _capacity allows: through dstdlib.h's d_getenv_copy, the
 same on every platform.
 */
 static
-bool d_tests_curl_setting(
+bool
+d_tests_curl_setting(
     const char* _name,
     char*       _out,
     size_t      _capacity
@@ -71,7 +72,8 @@ d_tests_curl_on_body
 which the tests would see as a SINK failure.
 */
 static
-bool d_tests_curl_on_body(
+bool
+d_tests_curl_on_body(
     void*       _context,
     const void* _data,
     size_t      _size
@@ -100,7 +102,8 @@ d_tests_curl_on_header
   Keeps x-peer's value; every other field passes.
 */
 static
-bool d_tests_curl_on_header(
+bool
+d_tests_curl_on_header(
     void*               _context,
     struct dj_pack_text _name,
     struct dj_pack_text _value
@@ -131,7 +134,8 @@ d_tests_curl_get
 proxy, whatever the environment says; fills _out and _take.
 */
 static
-enum dj_curl_error d_tests_curl_get(
+enum dj_curl_error
+d_tests_curl_get(
     const char*                _url,
     enum dj_curl_http_version  _version,
     struct dj_curl_result*     _out,
@@ -169,7 +173,8 @@ d_tests_curl_has_http2
 where it can't, with the reason.
 */
 static
-bool d_tests_curl_has_http2(
+bool
+d_tests_curl_has_http2(
     struct dj_test_suite* _suite
 )
 {
@@ -194,7 +199,8 @@ GET asking for _version, and the peer joined. Returns false, with a failed
 check, if the peer couldn't start.
 */
 static
-bool d_tests_curl_exchange(
+bool
+d_tests_curl_exchange(
     struct dj_test_suite*      _suite,
     const char*                _test,
     bool                       _speaks_h2,
@@ -231,7 +237,8 @@ d_tests_curl_options_default
   Tests the following:
   - d_curl_options_init leaves the HTTP version to libcurl
 */
-bool d_tests_curl_options_default(
+bool
+d_tests_curl_options_default(
     struct dj_test_suite* _suite
 )
 {
@@ -255,7 +262,8 @@ d_tests_curl_version_refused
     without libcurl, and nothing is sent: the URL's port has no listener
   - the refusal's result reports no status and no version
 */
-bool d_tests_curl_version_refused(
+bool
+d_tests_curl_version_refused(
     struct dj_test_suite* _suite
 )
 {
@@ -305,7 +313,8 @@ d_tests_curl_without_http2
   - with one that has it, there is nothing to check here; the version
     tests cover it, and this test skips
 */
-bool d_tests_curl_without_http2(
+bool
+d_tests_curl_without_http2(
     struct dj_test_suite* _suite
 )
 {
@@ -353,7 +362,8 @@ d_tests_curl_prior_knowledge
     body
   - the result says HTTP/2
 */
-bool d_tests_curl_prior_knowledge(
+bool
+d_tests_curl_prior_knowledge(
     struct dj_test_suite* _suite
 )
 {
@@ -410,7 +420,8 @@ d_tests_curl_upgrade
   - a server that takes the upgrade answers it over HTTP/2, and the result
     says HTTP/2
 */
-bool d_tests_curl_upgrade(
+bool
+d_tests_curl_upgrade(
     struct dj_test_suite* _suite
 )
 {
@@ -461,7 +472,8 @@ d_tests_curl_upgrade_declined
   - HTTP_2 in the clear, to a server that speaks only HTTP/1.1, falls back:
     the transfer completes over HTTP/1.1, and the result says so
 */
-bool d_tests_curl_upgrade_declined(
+bool
+d_tests_curl_upgrade_declined(
     struct dj_test_suite* _suite
 )
 {
@@ -507,7 +519,8 @@ d_tests_curl_http1_only
   - HTTP_1_1, to a server that speaks HTTP/2, never asks for it: no
     preface, no upgrade, and the result says HTTP/1.1
 */
-bool d_tests_curl_http1_only(
+bool
+d_tests_curl_http1_only(
     struct dj_test_suite* _suite
 )
 {
@@ -556,7 +569,8 @@ d_tests_curl_http1_0
   - HTTP_1_0 sends an HTTP/1.0 request, and the result says HTTP/1.0 for
     the HTTP/1.0 answer
 */
-bool d_tests_curl_http1_0(
+bool
+d_tests_curl_http1_0(
     struct dj_test_suite* _suite
 )
 {
@@ -602,7 +616,8 @@ d_tests_curl_tls_only_in_clear
   - HTTP_2_TLS over a URL in the clear asks for nothing: HTTP/1.1, no
     upgrade, though the server would take one
 */
-bool d_tests_curl_tls_only_in_clear(
+bool
+d_tests_curl_tls_only_in_clear(
     struct dj_test_suite* _suite
 )
 {
@@ -645,7 +660,8 @@ d_tests_curl_default_in_clear
   - DEFAULT over a URL in the clear is HTTP/1.1 with no upgrade, libcurl's
     own choice from 7.62
 */
-bool d_tests_curl_default_in_clear(
+bool
+d_tests_curl_default_in_clear(
     struct dj_test_suite* _suite
 )
 {
@@ -691,7 +707,8 @@ d_tests_curl_prior_knowledge_refused
     expecting frames, gives up
   - the failure reports no HTTP version
 */
-bool d_tests_curl_prior_knowledge_refused(
+bool
+d_tests_curl_prior_knowledge_refused(
     struct dj_test_suite* _suite
 )
 {
@@ -738,7 +755,8 @@ d_tests_curl_without_http3
   - with one that has it, this test skips; d_tests_curl_http3_server
     covers it
 */
-bool d_tests_curl_without_http3(
+bool
+d_tests_curl_without_http3(
     struct dj_test_suite* _suite
 )
 {
@@ -796,7 +814,8 @@ names:
   - HTTP_3, which may fall back, gets it over HTTP/3 too from a server that
     answers QUIC
 */
-bool d_tests_curl_http3_server(
+bool
+d_tests_curl_http3_server(
     struct dj_test_suite* _suite
 )
 {
@@ -876,7 +895,8 @@ d_tests_curl_http3_in_clear
   - HTTP_3_ONLY over a URL in the clear fails before any connection: the
     peer never sees a request
 */
-bool d_tests_curl_http3_in_clear(
+bool
+d_tests_curl_http3_in_clear(
     struct dj_test_suite* _suite
 )
 {

@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/c/starttls/starttls_tests_upgrade.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.10.13
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "./starttls_tests.h"  // the suite
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
@@ -36,7 +36,8 @@ d_tests_starttls_output
   What the peer has received, as text, truncated to fit `_out`.
 */
 static
-void d_tests_starttls_output(
+void
+d_tests_starttls_output(
     const struct dj_tests_net_peer* _peer,
     char*                           _out,
     size_t                          _capacity
@@ -60,7 +61,8 @@ d_tests_starttls_negotiation
 negotiator's callbacks report `_request` and `_reply_status` instead of
 running when those are not D_STARTTLS_OK.
 */
-static struct dj_tests_starttls_outcome
+static
+struct dj_tests_starttls_outcome
 d_tests_starttls_negotiation(
     enum dj_starttls_policy _policy,
     bool                   _offered,
@@ -122,7 +124,8 @@ d_tests_starttls_ended
   Whether `_outcome` is `_status` in `_state`, satisfied or not as given,
 having sent `_sent`.
 */
-static bool
+static
+bool
 d_tests_starttls_ended(
     const struct dj_tests_starttls_outcome* _outcome,
     enum dj_starttls_error                  _status,
@@ -145,7 +148,8 @@ d_tests_starttls_policy_offer
   - OPPORTUNISTIC without an offer continues in plaintext
   - DISABLED does nothing, even when offered
 */
-bool d_tests_starttls_policy_offer(
+bool
+d_tests_starttls_policy_offer(
     struct dj_test_suite* _suite
 )
 {
@@ -210,7 +214,8 @@ d_tests_starttls_policy_reply
   - a refusal fails REQUIRED and leaves OPPORTUNISTIC in plaintext
   - a reply no negotiator can classify is fatal under every policy
 */
-bool d_tests_starttls_policy_reply(
+bool
+d_tests_starttls_policy_reply(
     struct dj_test_suite* _suite
 )
 {
@@ -287,7 +292,8 @@ d_tests_starttls_policy_callbacks
   - a failure inside either callback is fatal whatever the policy
   - a reply to proceed upgrades at once
 */
-bool d_tests_starttls_policy_callbacks(
+bool
+d_tests_starttls_policy_callbacks(
     struct dj_test_suite* _suite
 )
 {
@@ -350,7 +356,8 @@ d_tests_starttls_negotiate_refusals
   - a server cannot negotiate: it grants with an upgrade instead
   - none of these sends anything or changes the session
 */
-bool d_tests_starttls_negotiate_refusals(
+bool
+d_tests_starttls_negotiate_refusals(
     struct dj_test_suite* _suite
 )
 {
@@ -423,7 +430,8 @@ on_upgrade recording into `_forget`, reads the greeting, and negotiates.
 True if the negotiation succeeded.
 */
 static
-bool d_tests_starttls_upgraded_client(
+bool
+d_tests_starttls_upgraded_client(
     struct dj_starttls_session*       _session,
     struct dj_tests_starttls_fixture* _fixture,
     struct dj_tests_starttls_smtp*    _smtp,
@@ -467,7 +475,8 @@ d_tests_starttls_made_for
 host and sent it as SNI - "(null)" for neither - and `_session` holds it.
 */
 static
-bool d_tests_starttls_made_for(
+bool
+d_tests_starttls_made_for(
     const struct dj_tests_starttls_fixture* _fixture,
     const struct dj_starttls_session*       _session,
     const char*                             _name
@@ -492,7 +501,8 @@ d_tests_starttls_upgrade_client
     sent as SNI
   - a second upgrade or negotiation is refused
 */
-bool d_tests_starttls_upgrade_client(
+bool
+d_tests_starttls_upgrade_client(
     struct dj_test_suite* _suite
 )
 {
@@ -572,7 +582,8 @@ d_tests_starttls_notifies
 byte and then closes the connection, once.
 */
 static
-bool d_tests_starttls_notifies(
+bool
+d_tests_starttls_notifies(
     struct dj_starttls_session*             _session,
     const struct dj_tests_starttls_fixture* _fixture
 )
@@ -596,7 +607,8 @@ d_tests_starttls_secure_traffic
   - closing sends close_notify, then closes the connection; destroying
     frees the TLS session
 */
-bool d_tests_starttls_secure_traffic(
+bool
+d_tests_starttls_secure_traffic(
     struct dj_test_suite* _suite
 )
 {
@@ -677,7 +689,8 @@ d_tests_starttls_upgrade_server
     secure at epoch 1
   - the client's next line arrives sealed and is read in the clear
 */
-bool d_tests_starttls_upgrade_server(
+bool
+d_tests_starttls_upgrade_server(
     struct dj_test_suite* _suite
 )
 {
@@ -751,7 +764,8 @@ d_tests_starttls_upgrade_implicit
   - implicit TLS: a client upgrades as the first thing it does, sending
     only its handshake
 */
-bool d_tests_starttls_upgrade_implicit(
+bool
+d_tests_starttls_upgrade_implicit(
     struct dj_test_suite* _suite
 )
 {
@@ -807,7 +821,8 @@ as `_case` says and then completes the toy handshake. The session's buffer
 is D_STARTTLS_BUFFER_MIN. *_creates receives the TLS sessions made, and
 *_discarded the bytes the session dropped.
 */
-static enum dj_starttls_error
+static
+enum dj_starttls_error
 d_tests_starttls_leftover_case(
     const struct dj_tests_starttls_leftover* _case,
     int*                                    _creates,
@@ -885,7 +900,8 @@ d_tests_starttls_injection_client
     sniff then finds the stray bytes are not TLS
   - a connection whose count is refused is taken as unable to count
 */
-bool d_tests_starttls_injection_client(
+bool
+d_tests_starttls_injection_client(
     struct dj_test_suite* _suite
 )
 {
@@ -945,7 +961,8 @@ d_tests_starttls_leftover_dropped
   - so is plaintext still waiting in the connection, a single byte of it,
     or more of it than the receive buffer holds
 */
-bool d_tests_starttls_leftover_dropped(
+bool
+d_tests_starttls_leftover_dropped(
     struct dj_test_suite* _suite
 )
 {
@@ -1005,7 +1022,8 @@ own, `_second` (none if NULL); the server reads the STARTTLS line and
 upgrades. Returns what the upgrade reported; *_creates receives the TLS
 sessions made.
 */
-static enum dj_starttls_error
+static
+enum dj_starttls_error
 d_tests_starttls_server_upgrade_after(
     const char* _first,
     const char* _second,
@@ -1053,7 +1071,8 @@ d_tests_starttls_injection_server
   - it does not look into the connection, where a client's first handshake
     bytes may already be waiting
 */
-bool d_tests_starttls_injection_server(
+bool
+d_tests_starttls_injection_server(
     struct dj_test_suite* _suite
 )
 {
@@ -1093,7 +1112,8 @@ last turn. The result is D_TESTS_STARTTLS_UNREACHED unless any failure
 also left the session failed at epoch 0. *_toy receives the engine's
 record, and *_detail the session's detail before it was closed.
 */
-static enum dj_starttls_error
+static
+enum dj_starttls_error
 d_tests_starttls_failing(
     struct dj_tests_net_toy*         _toy,
     bool                            _answers,
@@ -1169,7 +1189,8 @@ d_tests_starttls_engine_failures
   - every failure is fatal and leaves the epoch at 0; on_upgrade never runs,
     a failed session sends no close_notify, and its TLS session is freed
 */
-bool d_tests_starttls_engine_failures(
+bool
+d_tests_starttls_engine_failures(
     struct dj_test_suite* _suite
 )
 {
@@ -1246,7 +1267,8 @@ d_tests_starttls_alerting
   Sets `_toy` to fail its handshakes with `_status`, reporting `_sent` and
 `_received` as the alerts of the failure.
 */
-static void
+static
+void
 d_tests_starttls_alerting(
     struct dj_tests_net_toy* _toy,
     enum dj_tls_error        _status,
@@ -1267,7 +1289,8 @@ d_tests_starttls_failed_as
   Whether a failure that reported `_status`, described as `_detail`, was
 `_expected`, described as `_described`.
 */
-static bool
+static
+bool
 d_tests_starttls_failed_as(
     enum dj_starttls_error _status,
     const char*           _detail,
@@ -1288,7 +1311,8 @@ certificates refused for more than one reason, three handshakes failed with
 alerts, and one failed by the engine's configuration.
 */
 static
-void d_tests_starttls_detail_cases(
+void
+d_tests_starttls_detail_cases(
     struct dj_tests_net_toy* _toys
 )
 {
@@ -1323,7 +1347,8 @@ d_tests_starttls_failure_details
     it is a handshake failure
   - a handshake failure the engine puts down to its configuration is CONFIG
 */
-bool d_tests_starttls_failure_details(
+bool
+d_tests_starttls_failure_details(
     struct dj_test_suite* _suite
 )
 {
@@ -1396,7 +1421,8 @@ d_tests_starttls_upgrade_disabled
   - a session whose policy is DISABLED refuses to upgrade, and stays
     plaintext
 */
-bool d_tests_starttls_upgrade_disabled(
+bool
+d_tests_starttls_upgrade_disabled(
     struct dj_test_suite* _suite
 )
 {
@@ -1437,7 +1463,8 @@ under the toy engine, and reads the sealed line its peer sends before
 hanging up without close_notify. True if all of that went as expected.
 */
 static
-bool d_tests_starttls_sealed_session(
+bool
+d_tests_starttls_sealed_session(
     struct dj_starttls_session*       _session,
     struct dj_tests_starttls_fixture* _fixture
 )
@@ -1485,7 +1512,8 @@ d_tests_starttls_secure_end
     detail
   - closing a session that failed sends no close_notify
 */
-bool d_tests_starttls_secure_end(
+bool
+d_tests_starttls_secure_end(
     struct dj_test_suite* _suite
 )
 {

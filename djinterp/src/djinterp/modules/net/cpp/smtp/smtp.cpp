@@ -17,7 +17,7 @@
 * path:      /src/djinterp/modules/net/cpp/smtp/smtp.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/cpp/smtp/smtp.hpp"  // corresponding header
 
@@ -150,7 +150,8 @@ NS_INTERNAL
     // hold, release
     //   function: take one count on a server state, and give one back;
     // giving back the last deletes it.
-    void hold(
+    void
+    hold(
         server_state* _state
     ) D_NOEXCEPT
     {
@@ -161,7 +162,8 @@ NS_INTERNAL
         return;
     }
 
-    void release(
+    void
+    release(
         server_state* _state
     ) D_NOEXCEPT
     {
@@ -188,7 +190,8 @@ NS_INTERNAL
     // must not cross into C, so one becomes `_fallback`.
     template<typename Result,
              typename Callable>
-    Result guarded(
+    Result
+    guarded(
         Result          _fallback,
         const Callable& _callable
     ) D_NOEXCEPT
@@ -209,7 +212,8 @@ NS_INTERNAL
     //   function: without exceptions there is nothing to catch.
     template<typename Result,
              typename Callable>
-    Result guarded(
+    Result
+    guarded(
         Result          _fallback,
         const Callable& _callable
     ) D_NOEXCEPT
@@ -223,7 +227,8 @@ NS_INTERNAL
 
     // optional
     //   function: a string's text, or null when it is empty.
-    const char* optional(
+    const char*
+    optional(
         const std::string& _text
     ) D_NOEXCEPT
     {
@@ -233,7 +238,8 @@ NS_INTERNAL
 
     // decimal
     //   function: an unsigned number in decimal; std::to_string is C++11's.
-    std::string decimal(
+    std::string
+    decimal(
         unsigned int _number
     )
     {
@@ -249,7 +255,8 @@ NS_INTERNAL
     // fail
     //   function: a kernel error, and the reply that explains it if any, as
     // the unexpected half of a result.
-    ::re_std::unexpected<failure> fail(
+    ::re_std::unexpected<failure>
+    fail(
         ::dj_smtp_error        _code,
         const ::dj_smtp_reply* _reply
     )
@@ -269,7 +276,8 @@ NS_INTERNAL
 
     // finish
     //   function: a command's outcome: the reply, or the failure.
-    reply_result finish(
+    reply_result
+    finish(
         ::dj_smtp_error        _code,
         const ::dj_smtp_reply& _reply
     )
@@ -303,7 +311,8 @@ NS_INTERNAL
     //   function: closes the connection a client was attached to, if any;
     // the kernel leaves an attached connection to its owner, which the
     // facade is.
-    void close_stream(
+    void
+    close_stream(
         client_state* _state
     ) D_NOEXCEPT
     {
@@ -339,7 +348,8 @@ NS_INTERNAL
     // from `_options` with the OpenSSL-family engine: a client checks the
     // server, unless told not to, against the CA file or else the system's
     // trust store; a server presents its certificate and key.
-    ::dj_smtp_error make_context(
+    ::dj_smtp_error
+    make_context(
         ::dj_tls_context*  _out,
         const tls_options& _options,
         ::dj_tls_role      _role
@@ -383,7 +393,8 @@ NS_INTERNAL
     // or one made now from `_options`, on the heap so it never moves, and
     // handed back in *_made for keep_context to decide its fate. Null, with
     // the reason in *_error, when none can be had.
-    const ::dj_tls_context* client_context(
+    const ::dj_tls_context*
+    client_context(
         const tls_options& _options,
         ::dj_tls_context** _made,
         ::dj_smtp_error*   _error
@@ -427,7 +438,8 @@ NS_INTERNAL
     // kernel_options
     //   function: the kernel's options for `_options`, all but the context,
     // which client_context finds. The strings stay `_options`'s.
-    void kernel_options(
+    void
+    kernel_options(
         ::dj_smtp_client_options* _out,
         const client_options&     _options
     ) D_NOEXCEPT
@@ -451,7 +463,8 @@ NS_INTERNAL
 
     // drop_context
     //   function: releases a context the facade made; null is ignored.
-    void drop_context(
+    void
+    drop_context(
         ::dj_tls_context* _made
     ) D_NOEXCEPT
     {
@@ -471,7 +484,8 @@ NS_INTERNAL
     // the call made the kernel's TLS session from it - the client had none
     // before, and has one now - and released otherwise. An earlier context
     // goes then, as no session can use it any more.
-    void keep_context(
+    void
+    keep_context(
         client_state*     _state,
         ::dj_tls_context* _made,
         bool              _had_tls
@@ -493,7 +507,8 @@ NS_INTERNAL
 
     // lift
     //   function: a kernel session view as an owning session.
-    session lift(
+    session
+    lift(
         const ::dj_smtp_session_info& _info
     )
     {
@@ -594,7 +609,8 @@ NS_INTERNAL
     // on_mail, on_rcpt, on_message, on_deliver, on_auth
     //   function: the kernel's callbacks, forwarded to the handlers; a
     // throwing handler answers 451 (or refuses AUTH).
-    unsigned int on_mail(
+    unsigned int
+    on_mail(
         void*                         _context,
         const ::dj_smtp_session_info* _info,
         const char*                   _sender
@@ -608,7 +624,8 @@ NS_INTERNAL
                        call);
     }
 
-    unsigned int on_rcpt(
+    unsigned int
+    on_rcpt(
         void*                         _context,
         const ::dj_smtp_session_info* _info,
         const char*                   _recipient
@@ -622,7 +639,8 @@ NS_INTERNAL
                        call);
     }
 
-    unsigned int on_message(
+    unsigned int
+    on_message(
         void*                         _context,
         const ::dj_smtp_session_info* _info,
         const char*                   _data,
@@ -639,7 +657,8 @@ NS_INTERNAL
                        call);
     }
 
-    unsigned int on_deliver(
+    unsigned int
+    on_deliver(
         void*                         _context,
         const ::dj_smtp_session_info* _info,
         std::size_t                   _index,
@@ -660,7 +679,8 @@ NS_INTERNAL
                        call);
     }
 
-    bool on_auth(
+    bool
+    on_auth(
         void*       _context,
         const char* _user,
         const char* _secret
@@ -677,7 +697,8 @@ NS_INTERNAL
     // configure
     //   function: the kernel configuration, pointing into the options the
     // state owns; its context is set by listen(), which makes it.
-    void configure(
+    void
+    configure(
         server_state& _state
     ) D_NOEXCEPT
     {
@@ -699,7 +720,8 @@ NS_INTERNAL
     //   function: the context the server's sessions use, settled once: the
     // caller's own, or one made from the certificate and key, or none.
     // STARTTLS offers it; implicit TLS cannot do without it.
-    ::dj_smtp_error server_tls(
+    ::dj_smtp_error
+    server_tls(
         server_state& _state
     ) D_NOEXCEPT
     {
@@ -747,7 +769,8 @@ NS_INTERNAL
     //   function: why a listener would not open, in the kernel's terms: a
     // host that does not resolve here is RESOLVE; anything else that is not
     // the caller's or the memory's fault is TRANSPORT.
-    ::dj_smtp_error listen_error(
+    ::dj_smtp_error
+    listen_error(
         ::dj_net_error _error
     ) D_NOEXCEPT
     {
@@ -776,7 +799,8 @@ NS_INTERNAL
     //   function: implicit TLS: the handshake comes before the greeting
     // (RFC 8314), and the session runs over the TLS session's view, which
     // says close_notify as the session ends, where it still can.
-    void serve_implicit(
+    void
+    serve_implicit(
         server_state*                   _state,
         ::dj_tcp_connection*            _connection,
         const ::dj_smtp_server_config*  _config,
@@ -815,7 +839,8 @@ NS_INTERNAL
     // serve
     //   function: one session over an accepted connection, which it closes;
     // then the session's count of active ones goes.
-    void serve(
+    void
+    serve(
         server_state*        _state,
         ::dj_tcp_connection* _connection
     ) D_NOEXCEPT
@@ -872,7 +897,8 @@ NS_INTERNAL
 
     // session_main
     //   function: a session thread's body: the session, then its count back.
-    dj_thread_result_t session_main(
+    dj_thread_result_t
+    session_main(
         void* _work
     )
     {
@@ -889,7 +915,8 @@ NS_INTERNAL
 
     // stopping
     //   function: whether stop() has been called, read under the lock.
-    bool stopping(
+    bool
+    stopping(
         server_state* _state
     ) D_NOEXCEPT
     {
@@ -906,7 +933,8 @@ NS_INTERNAL
     //   function: hands an accepted connection to a detached thread of its
     // own, which holds a count on the state until its session ends. Without
     // the memory or the thread for it, the connection is dropped.
-    void start_session(
+    void
+    start_session(
         server_state*       _state,
         ::dj_tcp_connection _accepted
     ) D_NOEXCEPT
@@ -954,7 +982,8 @@ NS_INTERNAL
     //   function: whether an accept that failed leaves the loop going: one
     // that waited its slice out, or was interrupted, or lost a client that
     // gave up before it was accepted. Anything else is the listener's end.
-    bool accept_goes_on(
+    bool
+    accept_goes_on(
         ::dj_net_error _error
     ) D_NOEXCEPT
     {
@@ -967,7 +996,8 @@ NS_INTERNAL
     // finish_run
     //   function: the end of a run: every session finishes before the loop
     // does, and then the server is no longer running.
-    void finish_run(
+    void
+    finish_run(
         server_state* _state
     ) D_NOEXCEPT
     {
@@ -990,14 +1020,16 @@ NS_INTERNAL
 NS_END  // internal
 
 
-const char* to_string(
+const char*
+to_string(
     error::value _error
 ) D_NOEXCEPT
 {
     return ::d_smtp_error_string(static_cast< ::dj_smtp_error>(_error));
 }
 
-io_error::value to_net(
+io_error::value
+to_net(
     error::value _error
 ) D_NOEXCEPT
 {
@@ -1138,8 +1170,7 @@ client::client(
     _other.m_state = D_NULLPTR;
 }
 
-client&
-client::operator=(
+client& client::operator=(
     client&& _other
 ) D_NOEXCEPT
 {
@@ -1662,7 +1693,8 @@ void client::close() D_NOEXCEPT
     return;
 }
 
-report_result send(
+report_result
+send(
     const client_options& _options,
     const credentials&    _credentials,
     const envelope&       _envelope,

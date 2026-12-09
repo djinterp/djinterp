@@ -14,7 +14,7 @@
 * path:      /src/djinterp/modules/net/c/sftp/sftp_transfer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/sftp/sftp_client.h"  // corresponding header
 // std
@@ -102,7 +102,8 @@ d_sftp_internal_client_broken
   File-local: reports whether an error leaves the stream unusable - out of
 step, or gone - so that no further replies can be trusted or read.
 */
-D_STATIC bool
+D_STATIC
+bool
 d_sftp_internal_client_broken(
     enum dj_sftp_error _error
 )
@@ -119,7 +120,8 @@ d_sftp_internal_client_acknowledge
 among the outstanding ones. The first refusal is kept in `*_failure`; a
 reply to no outstanding request breaks the stream.
 */
-D_STATIC enum dj_sftp_error
+D_STATIC
+enum dj_sftp_error
 d_sftp_internal_client_acknowledge(
     struct dj_sftp_client* _client,
     uint32_t*             _ids,
@@ -177,7 +179,8 @@ failed, staging each chunk and sending it as a WRITE. Returns a broken
 stream's error; the source's own failure, or its overfilling, lands in the
 upload's `failure` and ends the filling.
 */
-D_STATIC enum dj_sftp_error
+D_STATIC
+enum dj_sftp_error
 d_sftp_internal_upload_fill(
     struct dj_sftp_client*          _client,
     struct dj_sftp_internal_upload* _upload
@@ -240,7 +243,8 @@ D_SFTP_CLIENT_PIPELINE WRITEs in flight. After a refusal or a source error
 no more is sent, but every outstanding reply is still read, keeping the
 stream in step; a broken stream ends the transfer at once.
 */
-D_STATIC enum dj_sftp_error
+D_STATIC
+enum dj_sftp_error
 d_sftp_internal_client_upload(
     struct dj_sftp_client*       _client,
     const struct dj_sftp_handle* _handle,
@@ -304,7 +308,8 @@ d_sftp_internal_client_upload(
 d_sftp_internal_memory_source
   File-local: supplies caller memory, for d_sftp_client_write().
 */
-D_STATIC enum dj_sftp_error
+D_STATIC
+enum dj_sftp_error
 d_sftp_internal_memory_source(
     void*   _context,
     void*   _buffer,
@@ -366,7 +371,8 @@ d_sftp_client_write(
 d_sftp_internal_download_issue
   File-local: asks for the part of a slot's range not yet received.
 */
-D_STATIC enum dj_sftp_error
+D_STATIC
+enum dj_sftp_error
 d_sftp_internal_download_issue(
     struct dj_sftp_client*                  _client,
     const struct dj_sftp_internal_download* _download,
@@ -390,7 +396,8 @@ d_sftp_internal_download_fill
   File-local: starts new ranges at the ring's tail until it is full, or
 until the server has reported the file's end.
 */
-D_STATIC enum dj_sftp_error
+D_STATIC
+enum dj_sftp_error
 d_sftp_internal_download_fill(
     struct dj_sftp_client*           _client,
     struct dj_sftp_internal_download* _download
@@ -439,7 +446,8 @@ d_sftp_internal_download_find
   File-local: the slot whose request an id answers, or NULL.
 */
 D_STATIC
-struct dj_sftp_internal_slot* d_sftp_internal_download_find(
+struct dj_sftp_internal_slot*
+d_sftp_internal_download_find(
     struct dj_sftp_internal_download* _download,
     uint32_t                          _id
 )
@@ -467,7 +475,8 @@ d_sftp_internal_download_status
 slot, and no range past it is asked for; success without data answers
 nothing; anything else refuses the transfer.
 */
-D_STATIC enum dj_sftp_error
+D_STATIC
+enum dj_sftp_error
 d_sftp_internal_download_status(
     struct dj_sftp_client*            _client,
     struct dj_sftp_internal_download* _download,
@@ -496,7 +505,8 @@ d_sftp_internal_download_deliver
   File-local: hands the head's data to the sink, and moves the head's range
 past it.
 */
-D_STATIC enum dj_sftp_error
+D_STATIC
+enum dj_sftp_error
 d_sftp_internal_download_deliver(
     struct dj_sftp_internal_download* _download,
     struct dj_sftp_internal_slot*     _slot,
@@ -525,7 +535,8 @@ d_sftp_internal_download_hold
 slot's buffer on the first such reply. With servers that answer in order,
 as OpenSSH's does, nothing is ever allocated here.
 */
-D_STATIC enum dj_sftp_error
+D_STATIC
+enum dj_sftp_error
 d_sftp_internal_download_hold(
     struct dj_sftp_internal_slot* _slot,
     struct dj_pack_bytes          _data
@@ -558,7 +569,8 @@ The ring's head hands them to the sink; a later slot holds them until its
 turn. Data shorter than asked has its rest asked for again at once, so a
 slot's range is always complete before it is passed on.
 */
-D_STATIC enum dj_sftp_error
+D_STATIC
+enum dj_sftp_error
 d_sftp_internal_download_data(
     struct dj_sftp_client*            _client,
     struct dj_sftp_internal_download* _download,
@@ -603,7 +615,8 @@ d_sftp_internal_download_data(
 d_sftp_internal_download_accept
   File-local: takes one READ reply for a slot: a STATUS, or DATA.
 */
-D_STATIC enum dj_sftp_error
+D_STATIC
+enum dj_sftp_error
 d_sftp_internal_download_accept(
     struct dj_sftp_client*            _client,
     struct dj_sftp_internal_download* _download,
@@ -628,7 +641,8 @@ d_sftp_internal_download_advance
 passes on the bytes it held; the head then retires once its range is
 delivered, and the download finishes at a head that reported EOF.
 */
-D_STATIC enum dj_sftp_error
+D_STATIC
+enum dj_sftp_error
 d_sftp_internal_download_advance(
     struct dj_sftp_internal_download* _download,
     bool*                            _out_finished
@@ -687,7 +701,8 @@ d_sftp_internal_download_drain
   File-local: reads, and drops, every reply still owed to a download that
 has stopped, keeping the stream in step for the next request.
 */
-D_STATIC enum dj_sftp_error
+D_STATIC
+enum dj_sftp_error
 d_sftp_internal_download_drain(
     struct dj_sftp_client*            _client,
     struct dj_sftp_internal_download* _download
@@ -742,7 +757,8 @@ d_sftp_internal_download_step
 its slot, then pass on whatever the head can. Returns the pass's first
 error, which the caller sorts into a broken stream or a refusal.
 */
-D_STATIC enum dj_sftp_error
+D_STATIC
+enum dj_sftp_error
 d_sftp_internal_download_step(
     struct dj_sftp_client*            _client,
     struct dj_sftp_internal_download* _download
@@ -795,7 +811,8 @@ refusal or a sink error stops new requests, and the replies still owed are
 then drained; a broken stream ends everything at once, since no reply on it
 can be trusted.
 */
-D_STATIC enum dj_sftp_error
+D_STATIC
+enum dj_sftp_error
 d_sftp_internal_client_download(
     struct dj_sftp_client*       _client,
     const struct dj_sftp_handle* _handle,

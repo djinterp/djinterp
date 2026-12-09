@@ -10,7 +10,7 @@
 * path:      /inc/djinterp/modules/net/c/ssh/ssh_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -96,18 +96,24 @@ struct dj_ssh_internal_scan
 //   The loads and stores are big-endian; d_ssh_internal_name_list_valid
 // reports whether `_length` bytes form an RFC 4251 name-list. ASCII case
 // folding is net's (net_common.h).
-D_NODISCARD uint32_t d_ssh_internal_load32(
+D_NODISCARD
+uint32_t
+d_ssh_internal_load32(
     const unsigned char* _bytes
 );
-void d_ssh_internal_store32(
+void
+d_ssh_internal_store32(
     unsigned char* _bytes,
     uint32_t       _value
 );
-void d_ssh_internal_store64(
+void
+d_ssh_internal_store64(
     unsigned char* _bytes,
     uint64_t       _value
 );
-D_NODISCARD bool d_ssh_internal_name_list_valid(
+D_NODISCARD
+bool
+d_ssh_internal_name_list_valid(
     const char* _list,
     size_t      _length
 );
@@ -117,7 +123,9 @@ D_NODISCARD bool d_ssh_internal_name_list_valid(
 // status - defined in ssh_common.c.
 //   Whether a status leaves a session unusable; only these move a session
 // to D_SSH_STATE_FAILED.
-D_NODISCARD bool d_ssh_internal_is_fatal(
+D_NODISCARD
+bool
+d_ssh_internal_is_fatal(
     enum dj_ssh_error _status
 );
 
@@ -129,29 +137,40 @@ D_NODISCARD bool d_ssh_internal_is_fatal(
 // under. A scan reads any number of files for one host and, when `_key` is
 // set, that key: init, then file for each file, then verdict, then free,
 // which is also safe after a failed init.
-D_NODISCARD bool d_ssh_internal_host_valid(
+D_NODISCARD
+bool
+d_ssh_internal_host_valid(
     const char* _host
 );
-D_NODISCARD enum dj_ssh_error d_ssh_internal_host_string(
+D_NODISCARD
+enum dj_ssh_error
+d_ssh_internal_host_string(
     const char*  _host,
     unsigned int _port,
     char*        _name,
     size_t       _capacity
 );
-D_NODISCARD enum dj_ssh_error d_ssh_internal_scan_init(
+D_NODISCARD
+enum dj_ssh_error
+d_ssh_internal_scan_init(
     struct dj_ssh_internal_scan* _scan,
     const char*                  _name,
     const unsigned char*         _key,
     size_t                       _key_size
 );
-D_NODISCARD enum dj_ssh_error d_ssh_internal_scan_file(
+D_NODISCARD
+enum dj_ssh_error
+d_ssh_internal_scan_file(
     struct dj_ssh_internal_scan* _scan,
     const char*                  _path
 );
-D_NODISCARD enum dj_ssh_host_match d_ssh_internal_scan_verdict(
+D_NODISCARD
+enum dj_ssh_host_match
+d_ssh_internal_scan_verdict(
     const struct dj_ssh_internal_scan* _scan
 );
-void d_ssh_internal_scan_free(
+void
+d_ssh_internal_scan_free(
     struct dj_ssh_internal_scan* _scan
 );
 
@@ -162,16 +181,19 @@ void d_ssh_internal_scan_free(
 // else the engine's description, copied. d_ssh_internal_fail ends the
 // session with `_status`. d_ssh_internal_settle applies an engine result:
 // a fatal one fails the session, any other failure is described.
-void d_ssh_internal_note(
+void
+d_ssh_internal_note(
     struct dj_ssh_session* _session,
     const char*            _detail
 );
-enum dj_ssh_error d_ssh_internal_fail(
+enum dj_ssh_error
+d_ssh_internal_fail(
     struct dj_ssh_session* _session,
     enum dj_ssh_error      _status,
     const char*            _detail
 );
-enum dj_ssh_error d_ssh_internal_settle(
+enum dj_ssh_error
+d_ssh_internal_settle(
     struct dj_ssh_session* _session,
     enum dj_ssh_error      _status
 );
@@ -181,8 +203,11 @@ enum dj_ssh_error d_ssh_internal_settle(
 // engines - defined in ssh_libssh2.c.
 //   Acquire and release libssh2's global state; both do nothing where
 // libssh2 is not compiled.
-D_NODISCARD enum dj_ssh_error d_ssh_internal_libssh2_startup(void);
-void d_ssh_internal_libssh2_shutdown(void);
+D_NODISCARD
+enum dj_ssh_error
+d_ssh_internal_libssh2_startup(void);
+void
+d_ssh_internal_libssh2_shutdown(void);
 
 
 D_EXTERN_C_END

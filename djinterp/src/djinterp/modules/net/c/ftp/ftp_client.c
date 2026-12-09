@@ -15,7 +15,7 @@
 * path:      /src/djinterp/modules/net/c/ftp/ftp_client.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.11.20
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_client.h"  // corresponding header
 // std
@@ -49,7 +49,8 @@ d_ftp_internal_client_plain_read
 count of 0 without an error, reads as CLOSED, and any error as TRANSPORT,
 kept in the connection's `failure`.
 */
-D_STATIC enum dj_ftp_io
+D_STATIC
+enum dj_ftp_io
 d_ftp_internal_client_plain_read(
     struct dj_ftp_connection* _connection,
     void*                    _buffer,
@@ -81,7 +82,8 @@ d_ftp_internal_client_plain_write
 that has gone reads as CLOSED, one that no longer reads; a write that took
 nothing, or failed otherwise, is TRANSPORT.
 */
-D_STATIC enum dj_ftp_io
+D_STATIC
+enum dj_ftp_io
 d_ftp_internal_client_plain_write(
     struct dj_ftp_connection* _connection,
     const void*              _data,
@@ -259,7 +261,8 @@ resolver rejects - a malformed address, a name that does not resolve
 D_FTP_ERROR_RESOLVE; a host no route reaches stays `_lost`, with the exact
 cause left in `net_error`.
 */
-D_STATIC enum dj_ftp_error
+D_STATIC
+enum dj_ftp_error
 d_ftp_internal_client_dial_error(
     enum dj_net_error _error,
     enum dj_ftp_error _lost
@@ -294,7 +297,8 @@ d_ftp_internal_client_limit
 whose width varies: 32 bits on LLP64 platforms.
 */
 D_STATIC
-long d_ftp_internal_client_limit(
+long
+d_ftp_internal_client_limit(
     uint32_t _limit_ms
 )
 {
@@ -429,7 +433,8 @@ d_ftp_internal_client_drop
   The layer is released before the transport it runs over, and the
 transport's error is forgotten with it.
 */
-void d_ftp_internal_client_drop(
+void
+d_ftp_internal_client_drop(
     struct dj_ftp_client*     _client,
     struct dj_ftp_connection* _connection,
     bool                      _orderly
@@ -463,7 +468,8 @@ new client's. The options and the context stay, and so do the last reply
 and the diagnostics, for the caller to inspect.
 */
 D_STATIC
-void d_ftp_internal_client_reset(
+void
+d_ftp_internal_client_reset(
     struct dj_ftp_client* _client,
     bool                  _orderly
 )
@@ -624,7 +630,8 @@ d_ftp_internal_client_exchange(
 d_ftp_internal_client_positive
   2yz only.
 */
-bool d_ftp_internal_client_positive(
+bool
+d_ftp_internal_client_positive(
     const struct dj_ftp_client* _client
 )
 {
@@ -653,7 +660,8 @@ d_ftp_internal_client_honoured
 what the options require.
 */
 D_STATIC
-bool d_ftp_internal_client_honoured(
+bool
+d_ftp_internal_client_honoured(
     const struct dj_ftp_client* _client
 )
 {
@@ -668,7 +676,8 @@ d_ftp_client_init
 sets what zero does not mean: closed connections, a parser over the reply
 storage, and clear data protection. A client starts plain.
 */
-void d_ftp_client_init(
+void
+d_ftp_client_init(
     struct dj_ftp_client*        _client,
     const struct dj_ftp_options* _options
 )
@@ -713,7 +722,8 @@ d_ftp_client_set_security
   Only a closed client takes a layer: one in force on a connection cannot be
 swapped under it.
 */
-void d_ftp_client_set_security(
+void
+d_ftp_client_set_security(
     struct dj_ftp_client*             _client,
     const struct dj_ftp_security_ops* _ops,
     void*                             _layer
@@ -737,7 +747,8 @@ d_ftp_internal_client_greeting
   File-local: reads the server's greeting. 120 promises a 220 later, so it is
 waited out; anything but 220 ends the session.
 */
-D_STATIC enum dj_ftp_error
+D_STATIC
+enum dj_ftp_error
 d_ftp_internal_client_greeting(
     struct dj_ftp_client* _client
 )
@@ -771,7 +782,8 @@ one and a careless client reads it as protected. Such bytes already buffered
 refuse the upgrade here; ones still in flight reach the handshake first,
 where TLS's sniffing rejects them.
 */
-D_STATIC enum dj_ftp_error
+D_STATIC
+enum dj_ftp_error
 d_ftp_internal_client_upgrade(
     struct dj_ftp_client* _client
 )
@@ -809,7 +821,8 @@ d_ftp_internal_client_features
   File-local: reads FEAT into `features`. A server without FEAT has no
 features to report, which is no failure; only losing the connection is.
 */
-D_STATIC enum dj_ftp_error
+D_STATIC
+enum dj_ftp_error
 d_ftp_internal_client_features(
     struct dj_ftp_client* _client
 )
@@ -845,7 +858,8 @@ before the first byte for implicit security, the greeting, AUTH after it
 for explicit security, and the features, read once the connection is as
 secure as it will be, so no one on the path can edit the list.
 */
-D_STATIC enum dj_ftp_error
+D_STATIC
+enum dj_ftp_error
 d_ftp_internal_client_open(
     struct dj_ftp_client* _client
 )
@@ -952,7 +966,8 @@ d_ftp_internal_client_credentials
 the user alone (230), and RFC 2228 adds 232 for a login the security
 exchange already authorized.
 */
-D_STATIC enum dj_ftp_error
+D_STATIC
+enum dj_ftp_error
 d_ftp_internal_client_credentials(
     struct dj_ftp_client* _client
 )
@@ -1007,7 +1022,8 @@ d_ftp_internal_client_protect
 protects all or nothing, so only C and P mean anything (RFC 4217 section 9). A refusal keeps the data clear, which
 only a caller who did not require security accepts.
 */
-D_STATIC enum dj_ftp_error
+D_STATIC
+enum dj_ftp_error
 d_ftp_internal_client_protect(
     struct dj_ftp_client* _client
 )
@@ -1063,7 +1079,8 @@ d_ftp_internal_client_clear
 end's close goes first, then the server's must arrive before anything else,
 and the transport carries plaintext from there on.
 */
-D_STATIC enum dj_ftp_error
+D_STATIC
+enum dj_ftp_error
 d_ftp_internal_client_clear(
     struct dj_ftp_client* _client
 )
@@ -1181,7 +1198,8 @@ the login, TLS, data protection, the representation type, the data
 connection - or opens a data connection, and so must go through this
 header's own functions.
 */
-D_STATIC bool
+D_STATIC
+bool
 d_ftp_internal_client_reserved(
     enum dj_ftp_command _command
 )
@@ -1293,7 +1311,8 @@ d_ftp_client_quit(
 d_ftp_client_close
   Nothing is sent: an abandoned session need not be polite.
 */
-void d_ftp_client_close(
+void
+d_ftp_client_close(
     struct dj_ftp_client* _client
 )
 {

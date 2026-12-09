@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/net/c/codec/codec_tests_ascii.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "./codec_tests.h"  // the suite
 // std
@@ -24,7 +24,8 @@ d_tests_codec_text
   A span over a NUL-terminated string.
 */
 static
-struct dj_pack_text d_tests_codec_text(
+struct dj_pack_text
+d_tests_codec_text(
     const char* _text
 )
 {
@@ -41,7 +42,8 @@ to 255, are what the ASCII table says: each class decided here by listing,
 not by range.
 */
 static
-bool d_tests_codec_class_holds(
+bool
+d_tests_codec_class_holds(
     int _code
 )
 {
@@ -87,7 +89,8 @@ d_tests_codec_ascii_classes
     space as the ASCII table has them, and folding only of the 26 capitals;
     octets past 0x7F in no class, whatever the sign of char
 */
-bool d_tests_codec_ascii_classes(
+bool
+d_tests_codec_ascii_classes(
     struct dj_test_suite* _suite
 )
 {
@@ -115,7 +118,8 @@ d_tests_codec_ascii_compare
   - a span begins with a prefix when every character matches before it ends
   - a span NULL but not empty, or a NULL string, matches nothing
 */
-bool d_tests_codec_ascii_compare(
+bool
+d_tests_codec_ascii_compare(
     struct dj_test_suite* _suite
 )
 {
@@ -190,7 +194,8 @@ d_tests_codec_trims_to
   Whether `_trim` narrows `_text` to exactly `_expected`, as a part of it.
 */
 static
-bool d_tests_codec_trims_to(
+bool
+d_tests_codec_trims_to(
     struct dj_pack_text (*_trim)(struct dj_pack_text _text),
     const char* _text,
     const char* _expected
@@ -215,7 +220,8 @@ d_tests_codec_ascii_trim
   - trimming spaces drops line breaks too; neither drops a vertical tab
   - an all-blank span narrows to nothing, and a NULL one comes back as it went
 */
-bool d_tests_codec_ascii_trim(
+bool
+d_tests_codec_ascii_trim(
     struct dj_test_suite* _suite
 )
 {
@@ -259,7 +265,8 @@ d_tests_codec_trims_to_end
 trimmed, to the empty span at their end.
 */
 static
-bool d_tests_codec_trims_to_end(
+bool
+d_tests_codec_trims_to_end(
     struct dj_pack_text (*_trim)(struct dj_pack_text _text),
     const char* _text,
     size_t      _length
@@ -282,7 +289,8 @@ d_tests_codec_ascii_edges
   - a span of nothing but trimmed characters narrows to the empty span at its
     end, even when more of them follow it
 */
-bool d_tests_codec_ascii_edges(
+bool
+d_tests_codec_ascii_edges(
     struct dj_test_suite* _suite
 )
 {

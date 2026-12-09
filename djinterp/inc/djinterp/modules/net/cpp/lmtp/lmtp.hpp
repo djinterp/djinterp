@@ -55,7 +55,7 @@
 * path:      /inc/djinterp/modules/net/cpp/lmtp/lmtp.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.11.27
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -205,7 +205,8 @@ public:
      *         that refuses LHLO, error::rejected; the rest as
      *         smtp::client::open() gives them.
      */
-    D_NODISCARD void_result open(
+    D_NODISCARD
+    void_result open(
         const client_options& _options
     );
 
@@ -222,7 +223,8 @@ public:
      *                         TLS; the dialect is LMTP's.
      * @return nothing, or the failure.
      */
-    D_NODISCARD void_result open(
+    D_NODISCARD
+    void_result open(
         net::connection*      _connection,
         const attach_options& _options
     );
@@ -234,7 +236,9 @@ public:
      * @param[in] _options  where and how to connect.
      * @return the open session, or the failure with the server's reply.
      */
-    D_NODISCARD static result<client> connect(
+    D_NODISCARD
+    static
+    result<client> connect(
         const client_options& _options
     );
 
@@ -245,7 +249,9 @@ public:
      * @param[in] _options     as open() takes them.
      * @return the open session, or the failure.
      */
-    D_NODISCARD static result<client> attach(
+    D_NODISCARD
+    static
+    result<client> attach(
         std::unique_ptr<net::connection> _connection,
         const attach_options&            _options
     );
@@ -288,7 +294,9 @@ private:
  * @return the report, with each recipient's final reply, or the first
  *         failure.
  */
-D_NODISCARD report_result send(
+D_NODISCARD
+report_result
+send(
     const client_options& _options,
     const credentials&    _credentials,
     const envelope&       _envelope,

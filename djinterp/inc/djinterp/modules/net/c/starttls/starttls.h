@@ -37,7 +37,7 @@
 * path:      /inc/djinterp/modules/net/c/starttls/starttls.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.11.04
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -389,7 +389,8 @@ struct dj_starttls_negotiator
  * @param[in] _role  the side the session will play.
  * @return the options.
  */
-struct dj_starttls_options d_starttls_options_default(
+struct dj_starttls_options
+d_starttls_options_default(
     enum dj_starttls_role _role
 );
 
@@ -413,7 +414,9 @@ struct dj_starttls_options d_starttls_options_default(
  *         name; `D_STARTTLS_ERROR_NO_BACKEND` if the policy allows TLS but no
  *         initialized context is given; or `D_STARTTLS_ERROR_OUT_OF_MEMORY`.
  */
-D_NODISCARD enum dj_starttls_error d_starttls_init(
+D_NODISCARD
+enum dj_starttls_error
+d_starttls_init(
     struct dj_starttls_session*       _session,
     const struct dj_starttls_options* _options,
     struct dj_net_connection*         _connection
@@ -430,7 +433,8 @@ D_NODISCARD enum dj_starttls_error d_starttls_init(
  *         nothing to send), or `D_STARTTLS_ERROR_INVALID_ARGUMENT` if
  *         `_session` is `NULL`.
  */
-enum dj_starttls_error d_starttls_close(
+enum dj_starttls_error
+d_starttls_close(
     struct dj_starttls_session* _session
 );
 /**
@@ -445,7 +449,8 @@ enum dj_starttls_error d_starttls_close(
  *         reads as closed. An owned connection has gone through
  *         d_net_connection_destroy; a borrowed one is as it was.
  */
-void d_starttls_destroy(
+void
+d_starttls_destroy(
     struct dj_starttls_session* _session
 );
 
@@ -467,7 +472,9 @@ void d_starttls_destroy(
  *         `D_STARTTLS_ERROR_STATE` unless the session is plaintext or secure;
  *         or the fatal error that stopped the write.
  */
-D_NODISCARD enum dj_starttls_error d_starttls_send(
+D_NODISCARD
+enum dj_starttls_error
+d_starttls_send(
     struct dj_starttls_session* _session,
     const void*                 _data,
     size_t                      _size
@@ -483,7 +490,9 @@ D_NODISCARD enum dj_starttls_error d_starttls_send(
  *         stream; `D_STARTTLS_ERROR_INVALID_ARGUMENT`;
  *         `D_STARTTLS_ERROR_STATE`; or a fatal error.
  */
-D_NODISCARD enum dj_starttls_error d_starttls_recv(
+D_NODISCARD
+enum dj_starttls_error
+d_starttls_recv(
     struct dj_starttls_session* _session,
     void*                       _buffer,
     size_t                      _capacity,
@@ -501,7 +510,9 @@ D_NODISCARD enum dj_starttls_error d_starttls_recv(
  *         part-way; `D_STARTTLS_ERROR_INVALID_ARGUMENT`;
  *         `D_STARTTLS_ERROR_STATE`; or a fatal error.
  */
-D_NODISCARD enum dj_starttls_error d_starttls_recv_exact(
+D_NODISCARD
+enum dj_starttls_error
+d_starttls_recv_exact(
     struct dj_starttls_session* _session,
     void*                       _buffer,
     size_t                      _size
@@ -512,7 +523,8 @@ D_NODISCARD enum dj_starttls_error d_starttls_recv_exact(
  * @param[in] _session  the session.
  * @return the count; `0` if `_session` is `NULL`.
  */
-size_t d_starttls_buffered(
+size_t
+d_starttls_buffered(
     const struct dj_starttls_session* _session
 );
 
@@ -534,7 +546,9 @@ size_t d_starttls_buffered(
  *         `D_STARTTLS_ERROR_STATE`, `D_STARTTLS_ERROR_OUT_OF_MEMORY`, or a
  *         fatal error.
  */
-D_NODISCARD enum dj_starttls_error d_starttls_send_line(
+D_NODISCARD
+enum dj_starttls_error
+d_starttls_send_line(
     struct dj_starttls_session* _session,
     const char*                 _line
 );
@@ -550,7 +564,9 @@ D_NODISCARD enum dj_starttls_error d_starttls_send_line(
  * @return as d_starttls_send_line(), with `D_STARTTLS_ERROR_INVALID_ARGUMENT`
  *         also for a formatting error or a NUL in the result.
  */
-D_NODISCARD enum dj_starttls_error d_starttls_send_linef(
+D_NODISCARD
+enum dj_starttls_error
+d_starttls_send_linef(
     struct dj_starttls_session* _session,
     const char*                 _format,
     ...
@@ -571,7 +587,9 @@ D_NODISCARD enum dj_starttls_error d_starttls_send_linef(
  *         stream that ended inside a line; `D_STARTTLS_ERROR_INVALID_ARGUMENT`;
  *         `D_STARTTLS_ERROR_STATE`; or a fatal error.
  */
-D_NODISCARD enum dj_starttls_error d_starttls_recv_line(
+D_NODISCARD
+enum dj_starttls_error
+d_starttls_recv_line(
     struct dj_starttls_session* _session,
     const char**                _line,
     size_t*                     _length
@@ -606,7 +624,9 @@ D_NODISCARD enum dj_starttls_error d_starttls_recv_line(
  *         `D_STARTTLS_ERROR_INVALID_ARGUMENT`; or `D_STARTTLS_ERROR_STATE` for
  *         a server or a session that is not plaintext.
  */
-D_NODISCARD enum dj_starttls_error d_starttls_negotiate(
+D_NODISCARD
+enum dj_starttls_error
+d_starttls_negotiate(
     struct dj_starttls_session*          _session,
     const struct dj_starttls_negotiator* _negotiator,
     void*                                _context,
@@ -633,7 +653,9 @@ D_NODISCARD enum dj_starttls_error d_starttls_negotiate(
  *         fatal error; `D_STARTTLS_ERROR_INVALID_ARGUMENT`; or
  *         `D_STARTTLS_ERROR_STATE`.
  */
-D_NODISCARD enum dj_starttls_error d_starttls_upgrade(
+D_NODISCARD
+enum dj_starttls_error
+d_starttls_upgrade(
     struct dj_starttls_session* _session
 );
 
@@ -651,7 +673,8 @@ D_NODISCARD enum dj_starttls_error d_starttls_upgrade(
  * @param[in] _session  the session.
  * @return its state; `D_STARTTLS_STATE_CLOSED` if `_session` is `NULL`.
  */
-enum dj_starttls_state d_starttls_get_state(
+enum dj_starttls_state
+d_starttls_get_state(
     const struct dj_starttls_session* _session
 );
 /**
@@ -660,7 +683,8 @@ enum dj_starttls_state d_starttls_get_state(
  * @param[in] _session  the session.
  * @return `true` if the session is `D_STARTTLS_STATE_SECURE`.
  */
-bool d_starttls_is_secure(
+bool
+d_starttls_is_secure(
     const struct dj_starttls_session* _session
 );
 /**
@@ -670,7 +694,8 @@ bool d_starttls_is_secure(
  * @param[in] _session  the session.
  * @return `true` if the session is open and its policy is met.
  */
-bool d_starttls_is_satisfied(
+bool
+d_starttls_is_satisfied(
     const struct dj_starttls_session* _session
 );
 /**
@@ -679,7 +704,8 @@ bool d_starttls_is_satisfied(
  * @param[in] _session  the session.
  * @return the epoch; `0` if `_session` is `NULL`.
  */
-unsigned int d_starttls_epoch(
+unsigned int
+d_starttls_epoch(
     const struct dj_starttls_session* _session
 );
 /**
@@ -688,7 +714,8 @@ unsigned int d_starttls_epoch(
  * @param[in] _session  the session.
  * @return static text, or `NULL` if there is none.
  */
-const char* d_starttls_detail(
+const char*
+d_starttls_detail(
     const struct dj_starttls_session* _session
 );
 /**
@@ -701,7 +728,8 @@ const char* d_starttls_detail(
  * @return the connection's error; `D_NET_OK` until one failed, or if
  *         `_session` is `NULL`.
  */
-enum dj_net_error d_starttls_net_error(
+enum dj_net_error
+d_starttls_net_error(
     const struct dj_starttls_session* _session
 );
 /**
@@ -713,7 +741,8 @@ enum dj_net_error d_starttls_net_error(
  * @return the TLS session from the upgrade on; `NULL` before it, or if
  *         `_session` is `NULL`.
  */
-const struct dj_tls_session* d_starttls_tls_session(
+const struct dj_tls_session*
+d_starttls_tls_session(
     const struct dj_starttls_session* _session
 );
 
@@ -725,7 +754,8 @@ const struct dj_tls_session* d_starttls_tls_session(
  * @param[in] _error  the error.
  * @return static text; "unknown status" for a value outside the enumeration.
  */
-const char* d_starttls_error_string(
+const char*
+d_starttls_error_string(
     enum dj_starttls_error _error
 );
 /**
@@ -734,7 +764,8 @@ const char* d_starttls_error_string(
  * @param[in] _state  the state.
  * @return static text; "unknown" for a value outside the enumeration.
  */
-const char* d_starttls_state_string(
+const char*
+d_starttls_state_string(
     enum dj_starttls_state _state
 );
 /**
@@ -743,7 +774,8 @@ const char* d_starttls_state_string(
  * @param[in] _policy  the policy.
  * @return static text; "unknown" for a value outside the enumeration.
  */
-const char* d_starttls_policy_string(
+const char*
+d_starttls_policy_string(
     enum dj_starttls_policy _policy
 );
 
@@ -756,7 +788,8 @@ const char* d_starttls_policy_string(
  * @return the dj_net_error it maps to; D_NET_ERROR_UNKNOWN for a value
  *         outside the enumeration.
  */
-enum dj_net_error d_starttls_error_to_net(
+enum dj_net_error
+d_starttls_error_to_net(
     enum dj_starttls_error _error
 );
 /**
@@ -774,7 +807,8 @@ enum dj_net_error d_starttls_error_to_net(
  * @return the module's error; `D_STARTTLS_ERROR_TRANSPORT` for a value
  *         outside the enumeration.
  */
-enum dj_starttls_error d_starttls_error_from_net(
+enum dj_starttls_error
+d_starttls_error_from_net(
     enum dj_net_error _error
 );
 

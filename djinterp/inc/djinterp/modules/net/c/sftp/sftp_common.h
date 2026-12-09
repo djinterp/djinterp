@@ -22,7 +22,7 @@
 * path:      /inc/djinterp/modules/net/c/sftp/sftp_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.10.23
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -397,16 +397,20 @@ struct dj_sftp_packet
 // closed, reset or aborted is D_SFTP_ERROR_CONNECTION_LOST, a want of memory
 // is D_SFTP_ERROR_OUT_OF_MEMORY, and any other failure, an unknown value
 // among them, is D_SFTP_ERROR_TRANSPORT; D_NET_OK is D_SFTP_OK.
-const char* d_sftp_error_string(
+const char*
+d_sftp_error_string(
     enum dj_sftp_error _error
 );
-enum dj_sftp_error d_sftp_error_from_status(
+enum dj_sftp_error
+d_sftp_error_from_status(
     uint32_t _code
 );
-enum dj_net_error d_sftp_error_to_net(
+enum dj_net_error
+d_sftp_error_to_net(
     enum dj_sftp_error _error
 );
-enum dj_sftp_error d_sftp_error_from_net(
+enum dj_sftp_error
+d_sftp_error_from_net(
     enum dj_net_error _error
 );
 
@@ -419,7 +423,8 @@ enum dj_sftp_error d_sftp_error_from_net(
 // 4.1    Encoding
 //------------------------------------------------------------------------------
 // d_sftp_attributes_init() empties a record: no flags, every field zero.
-void d_sftp_attributes_init(
+void
+d_sftp_attributes_init(
     struct dj_sftp_attributes* _attributes
 );
 /**
@@ -431,7 +436,8 @@ void d_sftp_attributes_init(
  *         or one with flag bits version 3 does not define, whose fields could
  *         not be skipped.
  */
-bool d_sftp_read_attributes(
+bool
+d_sftp_read_attributes(
     struct dj_ssh_reader*      _reader,
     struct dj_sftp_attributes* _attributes
 );
@@ -444,7 +450,8 @@ bool d_sftp_read_attributes(
  * @return true; or false, marking the writer failed, for flags version 3
  *         does not define or a failed write.
  */
-bool d_sftp_write_attributes(
+bool
+d_sftp_write_attributes(
     struct dj_ssh_writer*            _writer,
     const struct dj_sftp_attributes* _attributes
 );
@@ -454,13 +461,16 @@ bool d_sftp_write_attributes(
 //------------------------------------------------------------------------------
 // Each reports whether a record's permissions name that file type; a record
 // without D_SFTP_ATTR_PERMISSIONS names none.
-bool d_sftp_attributes_is_directory(
+bool
+d_sftp_attributes_is_directory(
     const struct dj_sftp_attributes* _record
 );
-bool d_sftp_attributes_is_regular(
+bool
+d_sftp_attributes_is_regular(
     const struct dj_sftp_attributes* _record
 );
-bool d_sftp_attributes_is_symlink(
+bool
+d_sftp_attributes_is_symlink(
     const struct dj_sftp_attributes* _record
 );
 
@@ -482,7 +492,8 @@ bool d_sftp_attributes_is_symlink(
  *                          d_sftp_packet_end().
  * @return true; or false, marking the writer failed.
  */
-bool d_sftp_packet_begin(
+bool
+d_sftp_packet_begin(
     struct dj_ssh_writer* _writer,
     uint8_t               _type,
     uint32_t              _id,
@@ -497,7 +508,8 @@ bool d_sftp_packet_begin(
  *         failed, `_mark` is not a packet's start, or the packet is longer
  *         than D_SFTP_PACKET_MAX.
  */
-bool d_sftp_packet_end(
+bool
+d_sftp_packet_end(
     struct dj_ssh_writer* _writer,
     size_t                _mark
 );
@@ -516,7 +528,8 @@ bool d_sftp_packet_end(
  *         D_SFTP_FRAME_MALFORMED for a length of 0 or beyond
  *         D_SFTP_PACKET_MAX, which is known from the first four bytes.
  */
-enum dj_sftp_frame d_sftp_packet_frame(
+enum dj_sftp_frame
+d_sftp_packet_frame(
     const void* _data,
     size_t      _size,
     size_t*     _out_size
@@ -532,7 +545,8 @@ enum dj_sftp_frame d_sftp_packet_frame(
  *         a type and an id; or D_SFTP_ERROR_INVALID_ARGUMENT for NULL
  *         arguments.
  */
-enum dj_sftp_error d_sftp_packet_parse(
+enum dj_sftp_error
+d_sftp_packet_parse(
     const void*            _data,
     size_t                 _size,
     struct dj_sftp_packet* _out
@@ -553,20 +567,24 @@ enum dj_sftp_error d_sftp_packet_parse(
 // the message view borrows the packet. A handle longer than
 // D_SFTP_HANDLE_MAX is malformed. A NAME reply is read as its count, then
 // one d_sftp_read_name() per entry.
-enum dj_sftp_error d_sftp_read_status(
+enum dj_sftp_error
+d_sftp_read_status(
     struct dj_ssh_reader* _reader,
     uint32_t*             _out_code,
     struct dj_pack_text*  _out_message
 );
-enum dj_sftp_error d_sftp_read_handle(
+enum dj_sftp_error
+d_sftp_read_handle(
     struct dj_ssh_reader*  _reader,
     struct dj_sftp_handle* _out
 );
-enum dj_sftp_error d_sftp_read_data(
+enum dj_sftp_error
+d_sftp_read_data(
     struct dj_ssh_reader* _reader,
     struct dj_pack_bytes* _out
 );
-enum dj_sftp_error d_sftp_read_name(
+enum dj_sftp_error
+d_sftp_read_name(
     struct dj_ssh_reader* _reader,
     struct dj_sftp_name*  _out
 );
@@ -585,7 +603,8 @@ enum dj_sftp_error d_sftp_read_name(
  * @return D_SFTP_OK, D_SFTP_ERROR_PROTOCOL for a malformed pair, or
  *         D_SFTP_ERROR_INVALID_ARGUMENT for NULL arguments.
  */
-enum dj_sftp_error d_sftp_read_extensions(
+enum dj_sftp_error
+d_sftp_read_extensions(
     struct dj_ssh_reader* _reader,
     uint32_t*             _out_extensions
 );
@@ -597,7 +616,8 @@ enum dj_sftp_error d_sftp_read_extensions(
  * @return D_SFTP_OK, D_SFTP_ERROR_PROTOCOL, or
  *         D_SFTP_ERROR_INVALID_ARGUMENT for NULL arguments.
  */
-enum dj_sftp_error d_sftp_read_limits(
+enum dj_sftp_error
+d_sftp_read_limits(
     struct dj_ssh_reader*  _reader,
     struct dj_sftp_limits* _out
 );

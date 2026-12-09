@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/net/c/tls/tls_tests_session.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.10.14
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "./tls_tests.h"  // corresponding header
 // std
@@ -28,7 +28,8 @@ d_tests_tls_ready_pair
 step failed.
 */
 static
-bool d_tests_tls_ready_pair(
+bool
+d_tests_tls_ready_pair(
     struct dj_tests_tls_pair* _pair,
     const char*               _host
 )
@@ -61,7 +62,8 @@ d_tests_tls_broken_read
   Fails with the error it was given.
 */
 static
-struct dj_net_io_result d_tests_tls_broken_read(
+struct dj_net_io_result
+d_tests_tls_broken_read(
     struct dj_net_connection* _connection,
     void*                     _buffer,
     size_t                    _size
@@ -80,7 +82,8 @@ d_tests_tls_broken_write
   Takes everything.
 */
 static
-struct dj_net_io_result d_tests_tls_broken_write(
+struct dj_net_io_result
+d_tests_tls_broken_write(
     struct dj_net_connection* _connection,
     const void*               _data,
     size_t                    _size
@@ -98,7 +101,8 @@ d_tests_tls_broken_is_open
   Always open: the failure is in its reads.
 */
 static
-bool d_tests_tls_broken_is_open(
+bool
+d_tests_tls_broken_is_open(
     const struct dj_net_connection* _connection
 )
 {
@@ -112,7 +116,8 @@ d_tests_tls_broken_close
   Nothing to release.
 */
 static
-void d_tests_tls_broken_close(
+void
+d_tests_tls_broken_close(
     struct dj_net_connection* _connection
 )
 {
@@ -161,7 +166,8 @@ d_tests_tls_init_hosts
 client must name one, and a name must be well formed.
 */
 static
-bool d_tests_tls_init_hosts(
+bool
+d_tests_tls_init_hosts(
     struct dj_tests_tls_world* _world,
     struct dj_test_suite*      _suite
 )
@@ -214,7 +220,8 @@ d_tests_tls_init
     report CLOSED
   - hosts (d_tests_tls_init_hosts)
 */
-bool d_tests_tls_init(
+bool
+d_tests_tls_init(
     struct dj_test_suite* _suite
 )
 {
@@ -278,7 +285,8 @@ d_tests_tls_handshake
     the server checked nothing of the client
   - neither side waits on anything afterwards
 */
-bool d_tests_tls_handshake(
+bool
+d_tests_tls_handshake(
     struct dj_test_suite* _suite
 )
 {
@@ -338,7 +346,8 @@ d_tests_tls_exchange
     and in order, through rings far smaller than either
   - each side counts ciphertext both ways
 */
-bool d_tests_tls_exchange(
+bool
+d_tests_tls_exchange(
     struct dj_test_suite* _suite
 )
 {
@@ -376,7 +385,8 @@ d_tests_tls_resume
   It runs past 75 lines because both pairs, and a third context, serve every
   check.
 */
-bool d_tests_tls_resume(
+bool
+d_tests_tls_resume(
     struct dj_test_suite* _suite
 )
 {
@@ -496,7 +506,8 @@ d_tests_tls_collect
 whenever it waits to write; false on any failure, or if the rounds run out.
 */
 static
-bool d_tests_tls_collect(
+bool
+d_tests_tls_collect(
     struct dj_tests_tls_pair* _pair,
     unsigned char*            _out,
     size_t                    _size
@@ -555,7 +566,8 @@ d_tests_tls_wants
     room for the rest
   - the rest goes out as the peer reads, whole, and then nothing is awaited
 */
-bool d_tests_tls_wants(
+bool
+d_tests_tls_wants(
     struct dj_test_suite* _suite
 )
 {
@@ -617,7 +629,8 @@ d_tests_tls_close_notify
   - the client answers with its own, and both sessions are then CLOSED
   - a write after this end's close_notify is refused
 */
-bool d_tests_tls_close_notify(
+bool
+d_tests_tls_close_notify(
     struct dj_test_suite* _suite
 )
 {
@@ -665,7 +678,8 @@ d_tests_tls_truncation
     and the failure sticks
   - the transport's last word was the end of its stream: D_NET_OK
 */
-bool d_tests_tls_truncation(
+bool
+d_tests_tls_truncation(
     struct dj_test_suite* _suite
 )
 {
@@ -708,7 +722,8 @@ d_tests_tls_transport_failure
   - no session at all reads as FAILED, with no failure, no transport
     error, and nothing awaited
 */
-bool d_tests_tls_transport_failure(
+bool
+d_tests_tls_transport_failure(
     struct dj_test_suite* _suite
 )
 {
@@ -757,7 +772,8 @@ d_tests_tls_refused
 refuse the server with VERIFY and the flag `_flag`.
 */
 static
-bool d_tests_tls_refused(
+bool
+d_tests_tls_refused(
     const struct dj_tls_context* _client,
     const struct dj_tls_context* _server,
     const char*                  _host,
@@ -795,7 +811,8 @@ d_tests_tls_names
     server's 127.0.0.1 is accepted
   - one trailing dot on a name changes nothing
 */
-bool d_tests_tls_names(
+bool
+d_tests_tls_names(
     struct dj_test_suite* _suite
 )
 {
@@ -843,7 +860,8 @@ d_tests_tls_trust
   - verification is off only when asked, and then the untrusted server is
     accepted unauthenticated
 */
-bool d_tests_tls_trust(
+bool
+d_tests_tls_trust(
     struct dj_test_suite* _suite
 )
 {
@@ -922,7 +940,8 @@ d_tests_tls_alpn_context
 `_list`.
 */
 static
-bool d_tests_tls_alpn_context(
+bool
+d_tests_tls_alpn_context(
     struct dj_tls_context* _out,
     bool                   _server,
     const char*            _list,
@@ -957,7 +976,8 @@ d_tests_tls_alpn
   - a client offering h2 and http/1.1 and a server choosing from
     http/1.1 alone agree on http/1.1, and both sessions say so
 */
-bool d_tests_tls_alpn(
+bool
+d_tests_tls_alpn(
     struct dj_test_suite* _suite
 )
 {
@@ -1013,7 +1033,8 @@ d_tests_tls_plaintext_first
   - a pipe that has carried plaintext both ways carries a handshake and
     data afterwards, as a STARTTLS upgrade needs
 */
-bool d_tests_tls_plaintext_first(
+bool
+d_tests_tls_plaintext_first(
     struct dj_test_suite* _suite
 )
 {
@@ -1076,7 +1097,8 @@ d_tests_tls_not_tls
   - a server whose peer speaks plaintext where the handshake should begin
     fails with NOT_TLS, its engine never having seen the bytes
 */
-bool d_tests_tls_not_tls(
+bool
+d_tests_tls_not_tls(
     struct dj_test_suite* _suite
 )
 {

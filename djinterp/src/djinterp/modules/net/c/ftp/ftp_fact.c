@@ -9,7 +9,7 @@
 * path:      /src/djinterp/modules/net/c/ftp/ftp_fact.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_fact.h"  // corresponding header
 // std
@@ -43,7 +43,8 @@ d_ftp_internal_is_leap_year
   File-local: the proleptic Gregorian leap-year rule.
 */
 D_STATIC
-bool d_ftp_internal_is_leap_year(
+bool
+d_ftp_internal_is_leap_year(
     unsigned _year
 )
 {
@@ -57,7 +58,8 @@ d_ftp_internal_days_in_month
   File-local: the length of a month; `_month` must already be 1 through 12.
 */
 D_STATIC
-unsigned d_ftp_internal_days_in_month(
+unsigned
+d_ftp_internal_days_in_month(
     unsigned _year,
     unsigned _month
 )
@@ -81,7 +83,8 @@ unsigned d_ftp_internal_days_in_month(
 d_ftp_time_is_valid
   The month is checked before the day, whose range depends on it.
 */
-bool d_ftp_time_is_valid(
+bool
+d_ftp_time_is_valid(
     const struct dj_ftp_time* _time
 )
 {
@@ -111,7 +114,8 @@ d_ftp_internal_time_stamp
   File-local: reads the fourteen digits "YYYYMMDDHHMMSS" into `_time`.
 */
 D_STATIC
-void d_ftp_internal_time_stamp(
+void
+d_ftp_internal_time_stamp(
     const char*         _digits,
     struct dj_ftp_time* _time
 )
@@ -139,7 +143,8 @@ and at least one digit, read to three digits and scaled, so ".5" is 500
 milliseconds and ".123456" is 123.
 */
 D_STATIC
-bool d_ftp_internal_time_fraction(
+bool
+d_ftp_internal_time_fraction(
     struct dj_pack_text _text,
     struct dj_ftp_time* _time
 )

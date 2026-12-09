@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/modules/net/c/imap/imap_tests_strings.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.10.18
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "./imap_tests.h"  // the suite
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
@@ -286,7 +286,8 @@ d_tests_imap_astring_row
 agree with it and with each other.
 */
 static
-bool d_tests_imap_astring_row(
+bool
+d_tests_imap_astring_row(
     const struct dj_tests_imap_string_case* _row
 )
 {
@@ -322,7 +323,8 @@ d_tests_imap_astring_refusals
 without a write function, and LITERAL-'s limit.
 */
 static
-bool d_tests_imap_astring_refusals(
+bool
+d_tests_imap_astring_refusals(
     struct dj_test_suite* _suite
 )
 {
@@ -407,7 +409,8 @@ d_tests_imap_astring
     refused before anything is written
   - LITERAL- reaches 4096 octets and no further
 */
-bool d_tests_imap_astring(
+bool
+d_tests_imap_astring(
     struct dj_test_suite* _suite
 )
 {
@@ -434,7 +437,8 @@ d_tests_imap_quoted_row
 `_unescape` is set; the octets are compared on success.
 */
 static
-bool d_tests_imap_quoted_row(
+bool
+d_tests_imap_quoted_row(
     const struct dj_tests_imap_string_case* _row,
     bool                                    _unescape
 )
@@ -468,7 +472,8 @@ d_tests_imap_quoted
   - unescaping undoes exactly those two escapes
   - a NUL, data-less text and a deaf sink are refused
 */
-bool d_tests_imap_quoted(
+bool
+d_tests_imap_quoted(
     struct dj_test_suite* _suite
 )
 {
@@ -532,7 +537,8 @@ d_tests_imap_literal_row
 compared on success.
 */
 static
-bool d_tests_imap_literal_row(
+bool
+d_tests_imap_literal_row(
     const struct dj_tests_imap_literal_case* _row
 )
 {
@@ -562,7 +568,8 @@ d_tests_imap_literal
   - n up to the largest number64, and RANGE past it, writing nothing
   - the form may go unreported, and a deaf sink is refused
 */
-bool d_tests_imap_literal(
+bool
+d_tests_imap_literal(
     struct dj_test_suite* _suite
 )
 {
@@ -622,7 +629,8 @@ d_tests_imap_mutf7_way
 `_expected`: true when the call succeeds and agrees.
 */
 static
-bool d_tests_imap_mutf7_way(
+bool
+d_tests_imap_mutf7_way(
     const char* _input,
     const char* _expected,
     bool        _decode
@@ -653,7 +661,8 @@ d_tests_imap_mutf7
   - invalid UTF-8, a NUL, and every form the strict decoder refuses
   - data-less text and a deaf sink are refused
 */
-bool d_tests_imap_mutf7(
+bool
+d_tests_imap_mutf7(
     struct dj_test_suite* _suite
 )
 {
@@ -734,7 +743,8 @@ d_tests_imap_mailbox_row
 success.
 */
 static
-bool d_tests_imap_mailbox_row(
+bool
+d_tests_imap_mailbox_row(
     const struct dj_tests_imap_string_case* _row
 )
 {
@@ -764,7 +774,8 @@ d_tests_imap_mailbox
   - a name needing a literal is refused, unwritten, without a form
   - INBOX alone compares case-insensitively
 */
-bool d_tests_imap_mailbox(
+bool
+d_tests_imap_mailbox(
     struct dj_test_suite* _suite
 )
 {
@@ -822,7 +833,8 @@ d_tests_imap_write_flags, d_tests_imap_write_items,
 d_tests_imap_write_seqset, d_tests_imap_write_datetime
   Each writer, with arguments whose output takes several of its writes.
 */
-static enum dj_imap_error
+static
+enum dj_imap_error
 d_tests_imap_write_astring(
     struct dj_pack_sink _sink
 )
@@ -835,7 +847,8 @@ d_tests_imap_write_astring(
                                 &form);
 }
 
-static enum dj_imap_error
+static
+enum dj_imap_error
 d_tests_imap_write_literal(
     struct dj_pack_sink _sink
 )
@@ -846,7 +859,8 @@ d_tests_imap_write_literal(
                                        NULL);
 }
 
-static enum dj_imap_error
+static
+enum dj_imap_error
 d_tests_imap_write_encoded(
     struct dj_pack_sink _sink
 )
@@ -855,7 +869,8 @@ d_tests_imap_write_encoded(
                                d_pack_text_from_cstr(MUTF7[3].utf8));
 }
 
-static enum dj_imap_error
+static
+enum dj_imap_error
 d_tests_imap_write_decoded(
     struct dj_pack_sink _sink
 )
@@ -864,7 +879,8 @@ d_tests_imap_write_decoded(
                                d_pack_text_from_cstr(MUTF7[3].mutf7));
 }
 
-static enum dj_imap_error
+static
+enum dj_imap_error
 d_tests_imap_write_mailbox(
     struct dj_pack_sink _sink
 )
@@ -877,7 +893,8 @@ d_tests_imap_write_mailbox(
                                 &form);
 }
 
-static enum dj_imap_error
+static
+enum dj_imap_error
 d_tests_imap_write_unescaped(
     struct dj_pack_sink _sink
 )
@@ -886,7 +903,8 @@ d_tests_imap_write_unescaped(
                                   d_pack_text_from_cstr("a\\\"b\\\\c"));
 }
 
-static enum dj_imap_error
+static
+enum dj_imap_error
 d_tests_imap_write_flags(
     struct dj_pack_sink _sink
 )
@@ -897,7 +915,8 @@ d_tests_imap_write_flags(
                               D_IMAP_FLAG_BIT(D_IMAP_FLAG_DRAFT));
 }
 
-static enum dj_imap_error
+static
+enum dj_imap_error
 d_tests_imap_write_items(
     struct dj_pack_sink _sink
 )
@@ -907,7 +926,8 @@ d_tests_imap_write_items(
                                      D_IMAP_STATUS_BIT(D_IMAP_STATUS_UNSEEN));
 }
 
-static enum dj_imap_error
+static
+enum dj_imap_error
 d_tests_imap_write_seqset(
     struct dj_pack_sink _sink
 )
@@ -924,7 +944,8 @@ d_tests_imap_write_seqset(
                                3u);
 }
 
-static enum dj_imap_error
+static
+enum dj_imap_error
 d_tests_imap_write_datetime(
     struct dj_pack_sink _sink
 )
@@ -959,7 +980,8 @@ d_tests_imap_refusal_check
 after each shorter length: each time SINK, with exactly that prefix kept.
 */
 static
-bool d_tests_imap_refusal_check(
+bool
+d_tests_imap_refusal_check(
     const struct dj_tests_imap_writer* _writer
 )
 {
@@ -995,7 +1017,8 @@ d_tests_imap_sink_refusals
   - every writer reports SINK when its sink stops taking octets, at any
     octet of its output, having written exactly the prefix taken
 */
-bool d_tests_imap_sink_refusals(
+bool
+d_tests_imap_sink_refusals(
     struct dj_test_suite* _suite
 )
 {

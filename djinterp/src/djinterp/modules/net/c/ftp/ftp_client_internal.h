@@ -12,7 +12,7 @@
 * path:      /src/djinterp/modules/net/c/ftp/ftp_client_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.11.20
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -67,24 +67,28 @@ D_EXTERN_C_BEGIN
 // D_FTP_ERROR_TLS with the layer's status kept in `security_status` - a
 // secured stream ending without its close counts as lost, not as TLS, on
 // the control connection alone, whose replies frame themselves.
-enum dj_ftp_io d_ftp_internal_client_read(
+enum dj_ftp_io
+d_ftp_internal_client_read(
     struct dj_ftp_client*     _client,
     struct dj_ftp_connection* _connection,
     void*                     _buffer,
     size_t                    _capacity,
     size_t*                   _out_read
 );
-enum dj_ftp_io d_ftp_internal_client_write(
+enum dj_ftp_io
+d_ftp_internal_client_write(
     struct dj_ftp_client*     _client,
     struct dj_ftp_connection* _connection,
     const void*               _data,
     size_t                    _size
 );
-enum dj_ftp_io d_ftp_internal_client_shutdown(
+enum dj_ftp_io
+d_ftp_internal_client_shutdown(
     struct dj_ftp_client*     _client,
     struct dj_ftp_connection* _connection
 );
-enum dj_ftp_error d_ftp_internal_client_failure(
+enum dj_ftp_error
+d_ftp_internal_client_failure(
     struct dj_ftp_client*     _client,
     struct dj_ftp_connection* _connection,
     enum dj_ftp_io            _io,
@@ -107,22 +111,26 @@ enum dj_ftp_error d_ftp_internal_client_failure(
 // security behind on failure: D_FTP_ERROR_TLS with the layer's status in
 // `security_status`, or D_FTP_ERROR_TIMED_OUT. d_ftp_internal_client_drop()
 // closes a connection, sending the layer's close first when `_orderly`.
-enum dj_net_error d_ftp_internal_client_bound(
+enum dj_net_error
+d_ftp_internal_client_bound(
     struct dj_ftp_client*     _client,
     struct dj_ftp_connection* _connection
 );
-enum dj_ftp_error d_ftp_internal_client_dial(
+enum dj_ftp_error
+d_ftp_internal_client_dial(
     struct dj_ftp_client*     _client,
     struct dj_ftp_connection* _connection,
     const char*               _host,
     uint16_t                  _port,
     enum dj_ftp_error         _lost
 );
-enum dj_ftp_error d_ftp_internal_client_secure(
+enum dj_ftp_error
+d_ftp_internal_client_secure(
     struct dj_ftp_client*     _client,
     struct dj_ftp_connection* _connection
 );
-void d_ftp_internal_client_drop(
+void
+d_ftp_internal_client_drop(
     struct dj_ftp_client*     _client,
     struct dj_ftp_connection* _connection,
     bool                      _orderly
@@ -145,23 +153,28 @@ void d_ftp_internal_client_drop(
 // d_ftp_internal_client_refusal() the error for a reply that did not give
 // what was asked: its own, or D_FTP_ERROR_UNEXPECTED_REPLY for the wrong
 // positive one.
-enum dj_ftp_error d_ftp_internal_client_reply(
+enum dj_ftp_error
+d_ftp_internal_client_reply(
     struct dj_ftp_client* _client
 );
-enum dj_ftp_error d_ftp_internal_client_send(
+enum dj_ftp_error
+d_ftp_internal_client_send(
     struct dj_ftp_client* _client,
     enum dj_ftp_command   _command,
     const char*           _argument
 );
-enum dj_ftp_error d_ftp_internal_client_exchange(
+enum dj_ftp_error
+d_ftp_internal_client_exchange(
     struct dj_ftp_client* _client,
     enum dj_ftp_command   _command,
     const char*           _argument
 );
-bool d_ftp_internal_client_positive(
+bool
+d_ftp_internal_client_positive(
     const struct dj_ftp_client* _client
 );
-enum dj_ftp_error d_ftp_internal_client_refusal(
+enum dj_ftp_error
+d_ftp_internal_client_refusal(
     const struct dj_ftp_client* _client
 );
 

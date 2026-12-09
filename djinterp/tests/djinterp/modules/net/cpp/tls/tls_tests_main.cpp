@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/modules/net/cpp/tls/tls_tests_main.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "./tls_tests.hpp"  // the suite
 // posix
@@ -22,7 +22,8 @@ tests_tls_without_int64
   A run with nothing to test: one test, skipped, saying why.
 */
 static
-bool tests_tls_without_int64()
+bool
+tests_tls_without_int64()
 {
     D_TEST_SKIP("no 64-bit integer type: nothing to test");
 }
@@ -32,7 +33,8 @@ tests_tls_without_int64_spec
   The module of that one test.
 */
 static
-const struct dj_test_module_spec* tests_tls_without_int64_spec()
+const struct dj_test_module_spec*
+tests_tls_without_int64_spec()
 {
     static const struct dj_test_case_spec   ROWS[]   =
     {
@@ -63,7 +65,8 @@ tests_tls_without_engine
   A run with nothing to test: one test, skipped, saying why.
 */
 static
-bool tests_tls_without_engine()
+bool
+tests_tls_without_engine()
 {
     D_TEST_SKIP("no OpenSSL-family engine: nothing to test");
 }
@@ -73,7 +76,8 @@ tests_tls_without_engine_spec
   The module of that one test.
 */
 static
-const struct dj_test_module_spec* tests_tls_without_engine_spec()
+const struct dj_test_module_spec*
+tests_tls_without_engine_spec()
 {
     static const struct dj_test_case_spec   ROWS[]   =
     {
@@ -103,7 +107,8 @@ main
 test and the tally; without an OpenSSL-family engine, or a 64-bit integer
 type, there is nothing to test, and the run says so as a skipped test.
 */
-int main(
+int
+main(
     int   _argc,
     char* _argv[]
 )

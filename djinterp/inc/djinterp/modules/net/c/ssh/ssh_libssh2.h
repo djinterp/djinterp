@@ -10,7 +10,7 @@
 * path:      /inc/djinterp/modules/net/c/ssh/ssh_libssh2.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.09.26
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -49,7 +49,9 @@ D_EXTERN_C_BEGIN
  *
  * @return the engine, or `NULL` if D_INTERNAL_SSH_LIBSSH2 is 0.
  */
-D_NODISCARD const struct dj_ssh_engine_vtable* d_ssh_engine_libssh2(void);
+D_NODISCARD
+const struct dj_ssh_engine_vtable*
+d_ssh_engine_libssh2(void);
 
 
 D_EXTERN_C_END

@@ -15,7 +15,7 @@
 * path:      /inc/djinterp/modules/net/c/ssh/ssh_channel.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.14
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -114,7 +114,9 @@ struct dj_ssh_channel
  * @return `D_SSH_OK`; `D_SSH_ERROR_CHANNEL` if the server refused; a FATAL
  *         status; or `D_SSH_ERROR_STATE` or `D_SSH_ERROR_INVALID_ARGUMENT`.
  */
-D_NODISCARD enum dj_ssh_error d_ssh_channel_open(
+D_NODISCARD
+enum dj_ssh_error
+d_ssh_channel_open(
     struct dj_ssh_session* _session,
     struct dj_ssh_channel* _channel
 );
@@ -129,7 +131,9 @@ D_NODISCARD enum dj_ssh_error d_ssh_channel_open(
  * @return as d_ssh_channel_open; the server refuses where forwarding is
  *         disabled or the destination is unreachable.
  */
-D_NODISCARD enum dj_ssh_error d_ssh_channel_open_tcpip(
+D_NODISCARD
+enum dj_ssh_error
+d_ssh_channel_open_tcpip(
     struct dj_ssh_session* _session,
     const char*            _host,
     unsigned int           _port,
@@ -150,7 +154,9 @@ D_NODISCARD enum dj_ssh_error d_ssh_channel_open_tcpip(
  *         `D_SSH_ERROR_UNSUPPORTED` if the engine has no pty operation; a FATAL
  *         status; or `D_SSH_ERROR_STATE` or `D_SSH_ERROR_INVALID_ARGUMENT`.
  */
-D_NODISCARD enum dj_ssh_error d_ssh_channel_request_pty(
+D_NODISCARD
+enum dj_ssh_error
+d_ssh_channel_request_pty(
     struct dj_ssh_channel* _channel,
     const char*            _term,
     unsigned int           _columns,
@@ -166,7 +172,9 @@ D_NODISCARD enum dj_ssh_error d_ssh_channel_request_pty(
  *         status; or `D_SSH_ERROR_STATE` (a request was already made) or
  *         `D_SSH_ERROR_INVALID_ARGUMENT`.
  */
-D_NODISCARD enum dj_ssh_error d_ssh_channel_exec(
+D_NODISCARD
+enum dj_ssh_error
+d_ssh_channel_exec(
     struct dj_ssh_channel* _channel,
     const char*            _command
 );
@@ -177,7 +185,9 @@ D_NODISCARD enum dj_ssh_error d_ssh_channel_exec(
  * @param[in]     _name     the subsystem's name.
  * @return as d_ssh_channel_exec.
  */
-D_NODISCARD enum dj_ssh_error d_ssh_channel_subsystem(
+D_NODISCARD
+enum dj_ssh_error
+d_ssh_channel_subsystem(
     struct dj_ssh_channel* _channel,
     const char*            _name
 );
@@ -187,7 +197,9 @@ D_NODISCARD enum dj_ssh_error d_ssh_channel_subsystem(
  * @param[in,out] _channel  an open session channel with no request made.
  * @return as d_ssh_channel_exec.
  */
-D_NODISCARD enum dj_ssh_error d_ssh_channel_shell(
+D_NODISCARD
+enum dj_ssh_error
+d_ssh_channel_shell(
     struct dj_ssh_channel* _channel
 );
 
@@ -205,7 +217,9 @@ D_NODISCARD enum dj_ssh_error d_ssh_channel_shell(
  * @return `D_SSH_OK`; `D_SSH_ERROR_CLOSED` once the stream has ended; a FATAL
  *         status; or `D_SSH_ERROR_STATE` or `D_SSH_ERROR_INVALID_ARGUMENT`.
  */
-D_NODISCARD enum dj_ssh_error d_ssh_channel_read(
+D_NODISCARD
+enum dj_ssh_error
+d_ssh_channel_read(
     struct dj_ssh_channel* _channel,
     enum dj_ssh_stream     _stream,
     void*                  _buffer,
@@ -223,7 +237,9 @@ D_NODISCARD enum dj_ssh_error d_ssh_channel_read(
  *         open; `D_SSH_ERROR_CHANNEL`; a FATAL status; or
  *         `D_SSH_ERROR_INVALID_ARGUMENT`.
  */
-D_NODISCARD enum dj_ssh_error d_ssh_channel_write(
+D_NODISCARD
+enum dj_ssh_error
+d_ssh_channel_write(
     struct dj_ssh_channel* _channel,
     const void*            _data,
     size_t                 _size
@@ -236,7 +252,9 @@ D_NODISCARD enum dj_ssh_error d_ssh_channel_write(
  * @return `D_SSH_OK`; a FATAL status; or `D_SSH_ERROR_STATE` or
  *         `D_SSH_ERROR_INVALID_ARGUMENT`.
  */
-D_NODISCARD enum dj_ssh_error d_ssh_channel_send_eof(
+D_NODISCARD
+enum dj_ssh_error
+d_ssh_channel_send_eof(
     struct dj_ssh_channel* _channel
 );
 
@@ -250,7 +268,9 @@ D_NODISCARD enum dj_ssh_error d_ssh_channel_send_eof(
  * @return `D_SSH_OK`; a FATAL status, after which the channel is closed all
  *         the same; or `D_SSH_ERROR_INVALID_ARGUMENT`.
  */
-D_NODISCARD enum dj_ssh_error d_ssh_channel_close(
+D_NODISCARD
+enum dj_ssh_error
+d_ssh_channel_close(
     struct dj_ssh_channel* _channel
 );
 /**
@@ -259,7 +279,9 @@ D_NODISCARD enum dj_ssh_error d_ssh_channel_close(
  * @param[in] _channel  a closed channel.
  * @return the status; -1 if the channel is `NULL` or not yet closed.
  */
-D_NODISCARD int d_ssh_channel_exit_status(
+D_NODISCARD
+int
+d_ssh_channel_exit_status(
     const struct dj_ssh_channel* _channel
 );
 /**
@@ -271,7 +293,8 @@ D_NODISCARD int d_ssh_channel_exit_status(
  *
  * @param[in,out] _channel  the channel, or `NULL`.
  */
-void d_ssh_channel_free(
+void
+d_ssh_channel_free(
     struct dj_ssh_channel* _channel
 );
 

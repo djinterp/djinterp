@@ -10,7 +10,7 @@
 * path:      /inc/djinterp/modules/net/c/ftp/ftp_command.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -199,17 +199,21 @@ struct dj_ftp_command_line
 // Table lookups. An unknown verb is D_FTP_COMMAND_UNKNOWN, whose name is NULL
 // and whose argument policy is OPTIONAL; only the transfer commands (RETR,
 // STOR, STOU, APPE, LIST, NLST, MLSD) use the data connection.
-const char* d_ftp_command_name(
+const char*
+d_ftp_command_name(
     enum dj_ftp_command _command
 );
-enum dj_ftp_command d_ftp_command_lookup(
+enum dj_ftp_command
+d_ftp_command_lookup(
     const char* _verb,
     size_t      _length
 );
-enum dj_ftp_argument_policy d_ftp_command_policy(
+enum dj_ftp_argument_policy
+d_ftp_command_policy(
     enum dj_ftp_command _command
 );
-bool d_ftp_command_uses_data(
+bool
+d_ftp_command_uses_data(
     enum dj_ftp_command _command
 );
 
@@ -228,7 +232,8 @@ bool d_ftp_command_uses_data(
  * @return D_FTP_OK, D_FTP_ERROR_INVALID_ARGUMENT, or
  *         D_FTP_ERROR_BUFFER_TOO_SMALL.
  */
-enum dj_ftp_error d_ftp_command_format(
+enum dj_ftp_error
+d_ftp_command_format(
     enum dj_ftp_command   _command,
     const char*           _argument,
     struct dj_ftp_buffer* _out
@@ -245,7 +250,8 @@ enum dj_ftp_error d_ftp_command_format(
  * @return D_FTP_OK, D_FTP_ERROR_INVALID_ARGUMENT, or
  *         D_FTP_ERROR_BUFFER_TOO_SMALL.
  */
-enum dj_ftp_error d_ftp_command_format_raw(
+enum dj_ftp_error
+d_ftp_command_format_raw(
     const char*           _verb,
     const char*           _argument,
     struct dj_ftp_buffer* _out
@@ -270,7 +276,8 @@ enum dj_ftp_error d_ftp_command_format_raw(
  *         D_FTP_ERROR_MALFORMED for a missing, overlong, or non-alphanumeric
  *         verb.
  */
-enum dj_ftp_error d_ftp_command_parse(
+enum dj_ftp_error
+d_ftp_command_parse(
     const char*                 _line,
     size_t                      _length,
     struct dj_ftp_command_line* _out
@@ -290,7 +297,8 @@ enum dj_ftp_error d_ftp_command_parse(
  * @param[in]     _length their count.
  * @return the filtered length, never greater than `_length`.
  */
-size_t d_ftp_telnet_strip(
+size_t
+d_ftp_telnet_strip(
     char*  _line,
     size_t _length
 );

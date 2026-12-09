@@ -10,7 +10,7 @@
 * path:      /src/djinterp/modules/net/c/lmtp/lmtp_client.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/lmtp/lmtp_client.h"  // corresponding header
 // std
@@ -36,7 +36,8 @@ taken when offered rather than required - LMTP runs between programs on
 one host or one trusted network (RFC 2033 section 5), where a server that
 offers no STARTTLS is the common case, not a downgrade.
 */
-void d_lmtp_client_options_init(
+void
+d_lmtp_client_options_init(
     struct dj_smtp_client_options* _options
 )
 {
@@ -58,7 +59,8 @@ void d_lmtp_client_options_init(
 d_lmtp_client_init
   A closed kernel client, in LMTP's dialect.
 */
-void d_lmtp_client_init(
+void
+d_lmtp_client_init(
     struct dj_lmtp_client* _client
 )
 {

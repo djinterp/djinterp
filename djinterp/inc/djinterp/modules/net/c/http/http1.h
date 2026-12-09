@@ -21,7 +21,7 @@
 * path:      /inc/djinterp/modules/net/c/http/http1.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -155,10 +155,12 @@ struct dj_http1_response
 // init - cfg_http.h's limits, and nothing scanned; reset - nothing
 // scanned, limits kept, to parse a head that begins elsewhere, or the same
 // bytes after they have moved
-void d_http1_parser_init(
+void
+d_http1_parser_init(
     struct dj_http1_parser* _parser
 );
-void d_http1_parser_reset(
+void
+d_http1_parser_reset(
     struct dj_http1_parser* _parser
 );
 
@@ -192,7 +194,8 @@ void d_http1_parser_reset(
  *         field name or value refused; too many fields; or, in HTTP/1.1, not
  *         exactly one Host holding an authority without userinfo.
  */
-enum dj_http_error d_http1_parse_request(
+enum dj_http_error
+d_http1_parse_request(
     struct dj_http1_parser*  _parser,
     struct dj_pack_text      _data,
     struct dj_http1_request* _out,
@@ -216,7 +219,8 @@ enum dj_http_error d_http1_parse_request(
  *         as for requests, with a status code refused in place of a method or
  *         target, and no Host rule.
  */
-enum dj_http_error d_http1_parse_response(
+enum dj_http_error
+d_http1_parse_response(
     struct dj_http1_parser*   _parser,
     struct dj_pack_text       _data,
     struct dj_http1_response* _out,
@@ -234,7 +238,8 @@ enum dj_http_error d_http1_parse_response(
 // d_http1_fields_index - the index of the first field at or after _from
 // whose name matches, ASCII case ignored, or count if none does; call again
 // from the index after a match to find the next
-size_t d_http1_fields_index(
+size_t
+d_http1_fields_index(
     const struct dj_http1_fields* _fields,
     struct dj_pack_text           _name,
     size_t                        _from

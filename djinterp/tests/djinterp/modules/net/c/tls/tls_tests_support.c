@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/c/tls/tls_tests_support.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.10.13
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "./tls_tests.h"  // corresponding header
 // std
@@ -32,7 +32,8 @@ static bool                     d_tests_tls_world_ready = false;
 d_tests_tls_client_config
   A client that trusts the run's CA alone and checks the server's name.
 */
-void d_tests_tls_client_config(
+void
+d_tests_tls_client_config(
     struct dj_tls_config* _config
 )
 {
@@ -48,7 +49,8 @@ void d_tests_tls_client_config(
 d_tests_tls_server_config
   A server presenting `_certificate` and `_key`, asking nothing of clients.
 */
-void d_tests_tls_server_config(
+void
+d_tests_tls_server_config(
     struct dj_tls_config* _config,
     const char*           _certificate,
     const char*           _key
@@ -67,7 +69,8 @@ void d_tests_tls_server_config(
 d_tests_tls_context
   A context over the OpenSSL-family engine.
 */
-bool d_tests_tls_context(
+bool
+d_tests_tls_context(
     struct dj_tls_context*      _out,
     const struct dj_tls_config* _config
 )
@@ -82,7 +85,8 @@ d_tests_tls_world_open
   The certificates first, then a context for each side; a failure leaves
 nothing open.
 */
-bool d_tests_tls_world_open(void)
+bool
+d_tests_tls_world_open(void)
 {
     struct dj_tls_config client = { .verify_hostname = true };
     struct dj_tls_config server = { .verify_hostname = false };
@@ -123,7 +127,8 @@ bool d_tests_tls_world_open(void)
 d_tests_tls_world_close
   Each context's destroy accepts one never made.
 */
-void d_tests_tls_world_close(void)
+void
+d_tests_tls_world_close(void)
 {
     d_tls_context_destroy(&d_tests_tls_the_world.client);
     d_tls_context_destroy(&d_tests_tls_the_world.server);
@@ -137,7 +142,8 @@ void d_tests_tls_world_close(void)
 d_tests_tls_world
   NULL until the world is open.
 */
-struct dj_tests_tls_world* d_tests_tls_world(void)
+struct dj_tests_tls_world*
+d_tests_tls_world(void)
 {
     return (d_tests_tls_world_ready) ? &d_tests_tls_the_world
                                      : NULL;
@@ -147,7 +153,8 @@ struct dj_tests_tls_world* d_tests_tls_world(void)
 d_tests_tls_pair_open
   The pipe, then the client over end A and the server over end B.
 */
-bool d_tests_tls_pair_open(
+bool
+d_tests_tls_pair_open(
     struct dj_tests_tls_pair*    _pair,
     const struct dj_tls_context* _client,
     const struct dj_tls_context* _server,
@@ -184,7 +191,8 @@ bool d_tests_tls_pair_open(
 d_tests_tls_pair_close
   Both sessions; the pipe holds nothing to release.
 */
-void d_tests_tls_pair_close(
+void
+d_tests_tls_pair_close(
     struct dj_tests_tls_pair* _pair
 )
 {
@@ -243,7 +251,8 @@ d_tests_tls_byte
 lines up with.
 */
 static
-unsigned char d_tests_tls_byte(
+unsigned char
+d_tests_tls_byte(
     size_t _at
 )
 {
@@ -256,7 +265,8 @@ d_tests_tls_pair_send
 much new data as one write takes. False on any failure.
 */
 static
-bool d_tests_tls_pair_send(
+bool
+d_tests_tls_pair_send(
     struct dj_tls_session* _from,
     size_t*                _sent,
     size_t                 _size
@@ -309,7 +319,8 @@ d_tests_tls_pair_receive
 against the pattern. False on any failure or wrong byte.
 */
 static
-bool d_tests_tls_pair_receive(
+bool
+d_tests_tls_pair_receive(
     struct dj_tls_session* _to,
     size_t*                _received
 )
@@ -349,7 +360,8 @@ d_tests_tls_pair_move
   Sends and receives in turns until every byte has arrived, a side fails,
 or the rounds run out.
 */
-bool d_tests_tls_pair_move(
+bool
+d_tests_tls_pair_move(
     struct dj_tls_session* _from,
     struct dj_tls_session* _to,
     size_t                 _size

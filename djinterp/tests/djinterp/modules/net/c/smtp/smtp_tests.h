@@ -17,7 +17,7 @@
 * path:      /tests/djinterp/modules/net/c/smtp/smtp_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.13
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -90,17 +90,20 @@ struct dj_tests_smtp_inbox
 //------------------------------------------------------------------------------
 // peers - a scripted peer that says `_script` at once and hangs up after
 // it; and whether a peer's output is exactly `_expected`'s text
-struct dj_tests_net_peer* d_tests_smtp_peer(
+struct dj_tests_net_peer*
+d_tests_smtp_peer(
     const char* _script
 );
-bool d_tests_smtp_sent(
+bool
+d_tests_smtp_sent(
     const struct dj_tests_net_peer* _peer,
     const struct dj_smtp_buffer*    _expected
 );
 
 // expectations - appends `_text` to `_out`, through the toy cipher when
 // `_sealed`, as the toy engine would put it on the wire
-void d_tests_smtp_expect(
+void
+d_tests_smtp_expect(
     struct dj_smtp_buffer* _out,
     const char*            _text,
     bool                   _sealed
@@ -109,7 +112,8 @@ void d_tests_smtp_expect(
 // contexts - a toy context for each role in `_contexts`, the server's
 // first, which never verifies; the client's verifies when `_verify`. False,
 // with neither left to destroy, when either cannot be made
-bool d_tests_smtp_toy_pair(
+bool
+d_tests_smtp_toy_pair(
     struct dj_tls_context*   _contexts,
     struct dj_tests_net_toy* _toys,
     bool                     _verify
@@ -117,7 +121,8 @@ bool d_tests_smtp_toy_pair(
 
 // clients - a fresh client attached to `_connection`, greeted, and past
 // EHLO as "c.example"
-enum dj_smtp_error d_tests_smtp_open(
+enum dj_smtp_error
+d_tests_smtp_open(
     struct dj_smtp_client*    _client,
     struct dj_net_connection* _connection,
     bool                      _secure
@@ -126,12 +131,14 @@ enum dj_smtp_error d_tests_smtp_open(
 // servers - a handler that refuses recipients whose local part starts
 // with "reject", records messages in `_inbox`, and, when `_with_auth`,
 // accepts alice with s3cret; and one session over `_connection` with it
-void d_tests_smtp_handler(
+void
+d_tests_smtp_handler(
     struct dj_smtp_server_handler* _handler,
     struct dj_tests_smtp_inbox*    _inbox,
     bool                           _with_auth
 );
-enum dj_smtp_error d_tests_smtp_serve(
+enum dj_smtp_error
+d_tests_smtp_serve(
     struct dj_net_connection*           _connection,
     const struct dj_smtp_server_config* _config,
     struct dj_tests_smtp_inbox*         _inbox,
@@ -147,137 +154,176 @@ enum dj_smtp_error d_tests_smtp_serve(
 // 2.1    Vocabulary
 //------------------------------------------------------------------------------
 // smtp_tests_common.c
-bool d_tests_smtp_buffer(
+bool
+d_tests_smtp_buffer(
     struct dj_test_suite* _suite
 );
-bool d_tests_smtp_reply(
+bool
+d_tests_smtp_reply(
     struct dj_test_suite* _suite
 );
-bool d_tests_smtp_capabilities(
+bool
+d_tests_smtp_capabilities(
     struct dj_test_suite* _suite
 );
-bool d_tests_smtp_validation(
+bool
+d_tests_smtp_validation(
     struct dj_test_suite* _suite
 );
-bool d_tests_smtp_commands(
+bool
+d_tests_smtp_commands(
     struct dj_test_suite* _suite
 );
-bool d_tests_smtp_base64(
+bool
+d_tests_smtp_base64(
     struct dj_test_suite* _suite
 );
-bool d_tests_smtp_data(
+bool
+d_tests_smtp_data(
     struct dj_test_suite* _suite
 );
-bool d_tests_smtp_errors_to_net(
+bool
+d_tests_smtp_errors_to_net(
     struct dj_test_suite* _suite
 );
-bool d_tests_smtp_errors_from_net(
+bool
+d_tests_smtp_errors_from_net(
     struct dj_test_suite* _suite
 );
-bool d_tests_smtp_errors_from_tls(
+bool
+d_tests_smtp_errors_from_tls(
     struct dj_test_suite* _suite
 );
 
 // 2.2    The line reader
 //------------------------------------------------------------------------------
 // smtp_tests_reader.c
-bool d_tests_smtp_reader_lines(
+bool
+d_tests_smtp_reader_lines(
     struct dj_test_suite* _suite
 );
-bool d_tests_smtp_reader_limits(
+bool
+d_tests_smtp_reader_limits(
     struct dj_test_suite* _suite
 );
-bool d_tests_smtp_reader_failures(
+bool
+d_tests_smtp_reader_failures(
     struct dj_test_suite* _suite
 );
 
 // 2.3    Client sessions
 //------------------------------------------------------------------------------
 // smtp_tests_client.c
-bool d_tests_smtp_client_script(
+bool
+d_tests_smtp_client_script(
     struct dj_test_suite* _suite
 );
-bool d_tests_smtp_client_cram(
+bool
+d_tests_smtp_client_cram(
     struct dj_test_suite* _suite
 );
-bool d_tests_smtp_client_serial(
+bool
+d_tests_smtp_client_serial(
     struct dj_test_suite* _suite
 );
-bool d_tests_smtp_client_guards(
+bool
+d_tests_smtp_client_guards(
     struct dj_test_suite* _suite
 );
-bool d_tests_smtp_client_attach(
+bool
+d_tests_smtp_client_attach(
     struct dj_test_suite* _suite
 );
-bool d_tests_smtp_client_attach_with(
+bool
+d_tests_smtp_client_attach_with(
     struct dj_test_suite* _suite
 );
-bool d_tests_smtp_client_failures(
+bool
+d_tests_smtp_client_failures(
     struct dj_test_suite* _suite
 );
-bool d_tests_smtp_client_replies(
+bool
+d_tests_smtp_client_replies(
     struct dj_test_suite* _suite
 );
-bool d_tests_smtp_client_messages(
+bool
+d_tests_smtp_client_messages(
     struct dj_test_suite* _suite
 );
-bool d_tests_smtp_client_batches(
+bool
+d_tests_smtp_client_batches(
     struct dj_test_suite* _suite
 );
 
 // 2.4    Server sessions
 //------------------------------------------------------------------------------
 // smtp_tests_server.c
-bool d_tests_smtp_server_script(
+bool
+d_tests_smtp_server_script(
     struct dj_test_suite* _suite
 );
-bool d_tests_smtp_server_auth(
+bool
+d_tests_smtp_server_auth(
     struct dj_test_suite* _suite
 );
-bool d_tests_smtp_server_sasl_ends(
+bool
+d_tests_smtp_server_sasl_ends(
     struct dj_test_suite* _suite
 );
-bool d_tests_smtp_server_arguments(
+bool
+d_tests_smtp_server_arguments(
     struct dj_test_suite* _suite
 );
-bool d_tests_smtp_server_contexts(
+bool
+d_tests_smtp_server_contexts(
     struct dj_test_suite* _suite
 );
-bool d_tests_smtp_server_failures(
+bool
+d_tests_smtp_server_failures(
     struct dj_test_suite* _suite
 );
 
 // 2.5    STARTTLS
 //------------------------------------------------------------------------------
 // smtp_tests_tls.c
-bool d_tests_smtp_starttls_client(
+bool
+d_tests_smtp_starttls_client(
     struct dj_test_suite* _suite
 );
-bool d_tests_smtp_starttls_unnamed(
+bool
+d_tests_smtp_starttls_unnamed(
     struct dj_test_suite* _suite
 );
-bool d_tests_smtp_starttls_refusals(
+bool
+d_tests_smtp_starttls_refusals(
     struct dj_test_suite* _suite
 );
-bool d_tests_smtp_starttls_injection(
+bool
+d_tests_smtp_starttls_injection(
     struct dj_test_suite* _suite
 );
-bool d_tests_smtp_starttls_failures(
+bool
+d_tests_smtp_starttls_failures(
     struct dj_test_suite* _suite
 );
-bool d_tests_smtp_starttls_after(
+bool
+d_tests_smtp_starttls_after(
     struct dj_test_suite* _suite
 );
-bool d_tests_smtp_errors_from_tls_session(
+bool
+d_tests_smtp_errors_from_tls_session(
     struct dj_test_suite* _suite
 );
-bool d_tests_smtp_starttls_server(
+bool
+d_tests_smtp_starttls_server(
     struct dj_test_suite* _suite
 );
-bool d_tests_smtp_starttls_server_refusals(
+bool
+d_tests_smtp_starttls_server_refusals(
     struct dj_test_suite* _suite
 );
-bool d_tests_smtp_starttls_server_failures(
+bool
+d_tests_smtp_starttls_server_failures(
     struct dj_test_suite* _suite
 );
 
@@ -285,37 +331,48 @@ bool d_tests_smtp_starttls_server_failures(
 //------------------------------------------------------------------------------
 // smtp_tests_loopback.c: setup makes the certificates the TLS tests use,
 // and reports whether they and the engine are there; teardown removes them
-bool d_tests_smtp_loopback_setup(void);
-void d_tests_smtp_loopback_teardown(void);
-bool d_tests_smtp_loopback(
+bool
+d_tests_smtp_loopback_setup(void);
+void
+d_tests_smtp_loopback_teardown(void);
+bool
+d_tests_smtp_loopback(
     struct dj_test_suite* _suite
 );
-bool d_tests_smtp_loopback_tls(
+bool
+d_tests_smtp_loopback_tls(
     struct dj_test_suite* _suite
 );
-bool d_tests_smtp_loopback_mismatch(
+bool
+d_tests_smtp_loopback_mismatch(
     struct dj_test_suite* _suite
 );
-bool d_tests_smtp_loopback_policy(
+bool
+d_tests_smtp_loopback_policy(
     struct dj_test_suite* _suite
 );
-bool d_tests_smtp_connect_arguments(
+bool
+d_tests_smtp_connect_arguments(
     struct dj_test_suite* _suite
 );
-bool d_tests_smtp_connect_failures(
+bool
+d_tests_smtp_connect_failures(
     struct dj_test_suite* _suite
 );
-bool d_tests_smtp_connect_options(
+bool
+d_tests_smtp_connect_options(
     struct dj_test_suite* _suite
 );
-bool d_tests_smtp_identity(
+bool
+d_tests_smtp_identity(
     struct dj_test_suite* _suite
 );
 
 // 2.7    The section
 //------------------------------------------------------------------------------
 // smtp_tests.c's table, run in order, each a test of its own
-bool d_tests_smtp(
+bool
+d_tests_smtp(
     struct dj_test_suite* _suite
 );
 

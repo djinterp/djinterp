@@ -11,7 +11,7 @@
 * path:      /src/djinterp/modules/net/c/ftp/ftp_listing_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -58,15 +58,18 @@ D_EXTERN_C_BEGIN
 // position at or after `_position` that is not a space or tab, token_end()
 // the first that is, and span_at() the part of `_line` from `_start` to
 // `_end`, both clamped to the line.
-size_t d_ftp_internal_skip_blanks(
+size_t
+d_ftp_internal_skip_blanks(
     struct dj_pack_text _line,
     size_t              _position
 );
-size_t d_ftp_internal_token_end(
+size_t
+d_ftp_internal_token_end(
     struct dj_pack_text _line,
     size_t              _position
 );
-struct dj_pack_text d_ftp_internal_span_at(
+struct dj_pack_text
+d_ftp_internal_span_at(
     struct dj_pack_text _line,
     size_t              _start,
     size_t              _end
@@ -77,7 +80,8 @@ struct dj_pack_text d_ftp_internal_span_at(
 //------------------------------------------------------------------------------
 // d_ftp_internal_read_clock() reads "HH:MM" into `_time`'s hour and minute,
 // as both the Unix and the DOS dialects write a time of day.
-bool d_ftp_internal_read_clock(
+bool
+d_ftp_internal_read_clock(
     struct dj_pack_text _token,
     struct dj_ftp_time* _time
 );
@@ -95,12 +99,14 @@ bool d_ftp_internal_read_clock(
 //------------------------------------------------------------------------------
 // d_ftp_internal_unix_mode() reads a permission field, "drwxr-xr-x" and
 // kin, into an entry type and mode bits; `_now` places year-less dates.
-bool d_ftp_internal_unix_mode(
+bool
+d_ftp_internal_unix_mode(
     struct dj_pack_text     _field,
     enum dj_ftp_entry_type* _out_type,
     uint32_t*               _out_mode
 );
-enum dj_ftp_line_result d_ftp_internal_parse_unix(
+enum dj_ftp_line_result
+d_ftp_internal_parse_unix(
     struct dj_pack_text       _line,
     const struct dj_ftp_time* _now,
     struct dj_ftp_entry*      _out
@@ -110,10 +116,12 @@ enum dj_ftp_line_result d_ftp_internal_parse_unix(
 // 2.2    DOS
 //------------------------------------------------------------------------------
 // d_ftp_internal_is_dos_date() recognizes "MM-DD-YY" and "MM-DD-YYYY".
-bool d_ftp_internal_is_dos_date(
+bool
+d_ftp_internal_is_dos_date(
     struct dj_pack_text _token
 );
-enum dj_ftp_line_result d_ftp_internal_parse_dos(
+enum dj_ftp_line_result
+d_ftp_internal_parse_dos(
     struct dj_pack_text  _line,
     struct dj_ftp_entry* _out
 );
@@ -123,12 +131,14 @@ enum dj_ftp_line_result d_ftp_internal_parse_dos(
 //------------------------------------------------------------------------------
 // d_ftp_internal_mlsx_split() divides a line into its facts and its name at
 // the first space after a ';', reporting whether the line had facts.
-bool d_ftp_internal_mlsx_split(
+bool
+d_ftp_internal_mlsx_split(
     struct dj_pack_text  _line,
     struct dj_pack_text* _out_facts,
     struct dj_pack_text* _out_name
 );
-enum dj_ftp_line_result d_ftp_internal_parse_mlsx(
+enum dj_ftp_line_result
+d_ftp_internal_parse_mlsx(
     struct dj_pack_text  _line,
     struct dj_ftp_entry* _out
 );

@@ -9,7 +9,7 @@
 * path:      /src/djinterp/modules/net/c/ftp/ftp_command.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_command.h"  // corresponding header
 // std
@@ -116,7 +116,8 @@ d_ftp_internal_is_verb
 then letters or digits, D_FTP_VERB_MAX at most.
 */
 D_STATIC
-bool d_ftp_internal_is_verb(
+bool
+d_ftp_internal_is_verb(
     const char* _text,
     size_t      _length
 )
@@ -147,7 +148,8 @@ d_ftp_internal_command_index
   File-local: the table row of a command, or 0 (UNKNOWN) for a value outside
 the enumeration. Comparing as unsigned also catches negative values.
 */
-D_STATIC size_t
+D_STATIC
+size_t
 d_ftp_internal_command_index(
     enum dj_ftp_command _command
 )
@@ -400,7 +402,8 @@ d_ftp_telnet_strip
   Runs the same filter the reply parser uses, compacting surviving bytes over
 the removed sequences. A sequence cut off by the end of the line is dropped.
 */
-size_t d_ftp_telnet_strip(
+size_t
+d_ftp_telnet_strip(
     char*  _line,
     size_t _length
 )

@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/modules/net/cpp/api/claude_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "./claude_tests.hpp"  // corresponding header
 // std
@@ -49,7 +49,8 @@ NS_INTERNAL
     // decimal
     //   function: an unsigned number as text.
     static
-    std::string decimal(
+    std::string
+    decimal(
         unsigned long _number
     )
     {
@@ -87,7 +88,8 @@ NS_INTERNAL
     // base
     //   function: the stand-in's URL.
     static
-    std::string base(
+    std::string
+    base(
         const stand_in& _api
     )
     {
@@ -98,7 +100,8 @@ NS_INTERNAL
     // reply
     //   function: an HTTP/1.1 response with a body, closing the connection.
     static
-    std::string reply(
+    std::string
+    reply(
         const char*        _status,
         const char*        _type,
         const std::string& _body
@@ -135,7 +138,8 @@ NS_INTERNAL
     // lines because it answers every request the tests send, one branch
     // each, as the guides allow a dispatch.
     static
-    std::string answer(
+    std::string
+    answer(
         stand_in&          _api,
         const std::string& _request
     )
@@ -224,7 +228,8 @@ NS_INTERNAL
     // read_request
     //   function: one request's head and its Content-Length body.
     static
-    std::string read_request(
+    std::string
+    read_request(
         net::connection& _connection
     )
     {
@@ -271,7 +276,8 @@ NS_INTERNAL
     // serve_main
     //   function: the stand-in's thread: one request per connection.
     static
-    dj_thread_result_t serve_main(
+    dj_thread_result_t
+    serve_main(
         void* _api
     )
     {
@@ -302,7 +308,8 @@ NS_INTERNAL
     //   function: binds loopback and serves `_count` connections; then
     // closes the acceptor and joins the thread.
     static
-    bool start(
+    bool
+    start(
         stand_in&   _api,
         std::size_t _count
     )
@@ -320,7 +327,8 @@ NS_INTERNAL
     }
 
     static
-    void finish(
+    void
+    finish(
         stand_in& _api
     )
     {
@@ -339,7 +347,8 @@ NS_INTERNAL
     // local
     //   function: a client of the stand-in that takes no proxy.
     static
-    claude::client local(
+    claude::client
+    local(
         const stand_in& _api
     )
     {
@@ -357,7 +366,8 @@ NS_INTERNAL
     // data, and the deltas' text.
     struct events
     {
-        explicit events(
+        explicit
+        events(
             std::vector<std::string>* _names,
             std::string*              _text
         )
@@ -397,7 +407,8 @@ tests_claude_request
   - its body carries the model, max_tokens, the messages in order, and the
     sampling settings that are set, numbers written as std::to_string would
 */
-bool tests_claude_request()
+bool
+tests_claude_request()
 {
     claude::client          client("test-key",
                                    "http://example.invalid");
@@ -448,7 +459,8 @@ tests_claude_send
     reason, and the request reached the stand-in with the key
   - a refused model is an error, with the API's type and message
 */
-bool tests_claude_send()
+bool
+tests_claude_send()
 {
     internal::stand_in api;
     bool               result = true;
@@ -499,7 +511,8 @@ tests_claude_stream
   - stream hands each server-sent event to the callback, in order, CRLF
     lines included, and the deltas join into the text
 */
-bool tests_claude_stream()
+bool
+tests_claude_stream()
 {
     internal::stand_in       api;
     std::vector<std::string> names;
@@ -543,7 +556,8 @@ tests_claude_batches
     errored with the API's error
   - the counts come back with the ended status
 */
-bool tests_claude_batches()
+bool
+tests_claude_batches()
 {
     internal::stand_in api;
     bool               result = true;
@@ -595,7 +609,8 @@ tests_claude_spec
   The suite as DTest runs it: one block, a row for each test, in the order
 they ran in.
 */
-const struct dj_test_module_spec* tests_claude_spec()
+const struct dj_test_module_spec*
+tests_claude_spec()
 {
     static const struct dj_test_case_spec ROWS[] =
     {

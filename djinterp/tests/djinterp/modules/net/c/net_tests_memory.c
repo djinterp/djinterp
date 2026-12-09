@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/net/c/net_tests_memory.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.10.14
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "./net_tests.h"  // corresponding header
 // std
@@ -26,7 +26,8 @@
 d_tests_net_memory_is
   Whether a result moved `_count` bytes and reported `_error`.
 */
-static bool
+static
+bool
 d_tests_net_memory_is(
     struct dj_net_io_result _result,
     size_t                 _count,
@@ -43,7 +44,8 @@ d_tests_net_pipe_refusals
 use, and leaves the pipe as it was; an unknown end is NULL.
 */
 static
-bool d_tests_net_pipe_refusals(
+bool
+d_tests_net_pipe_refusals(
     struct dj_test_suite* _suite
 )
 {
@@ -100,7 +102,8 @@ bytes and then of one, reads and writes no more than the limit at a time.
 Its reads land at `_read` + 3, after what the test read before.
 */
 static
-bool d_tests_net_pipe_chunked(
+bool
+d_tests_net_pipe_chunked(
     struct dj_net_pipe*  _pipe,
     const unsigned char* _bytes,
     unsigned char*       _read
@@ -149,7 +152,8 @@ reads and writes short, a limit of one byte to one byte
 (d_tests_net_pipe_chunked).
 */
 static
-bool d_tests_net_pipe_limits(
+bool
+d_tests_net_pipe_limits(
     struct dj_test_suite* _suite
 )
 {
@@ -215,7 +219,8 @@ d_tests_net_pipe_wrap
 offset of it is crossed, and the stream read must equal the one written.
 */
 static
-bool d_tests_net_pipe_wrap(
+bool
+d_tests_net_pipe_wrap(
     struct dj_test_suite* _suite
 )
 {
@@ -283,7 +288,8 @@ d_tests_net_pipe_framing
 carries a frame whole.
 */
 static
-bool d_tests_net_pipe_framing(
+bool
+d_tests_net_pipe_framing(
     struct dj_net_pipe*     _pipe,
     struct dj_test_suite*   _suite
 )
@@ -332,7 +338,8 @@ d_tests_net_pipes
   - net.h's framing runs over a pipe one byte at a time
     (d_tests_net_pipe_framing)
 */
-bool d_tests_net_pipes(
+bool
+d_tests_net_pipes(
     struct dj_test_suite* _suite
 )
 {
@@ -412,7 +419,8 @@ still reads what its peer writes; an end done reading reads the end of the
 stream, whatever is waiting.
 */
 static
-bool d_tests_net_pipe_halves(
+bool
+d_tests_net_pipe_halves(
     struct dj_net_pipe*     _pipe,
     struct dj_test_suite*   _suite
 )
@@ -491,7 +499,8 @@ end B drains the four bytes, reads the end of the stream, and finds no one
 reading its writes.
 */
 static
-bool d_tests_net_pipe_closed(
+bool
+d_tests_net_pipe_closed(
     struct dj_net_pipe*     _pipe,
     struct dj_test_suite*   _suite
 )
@@ -567,7 +576,8 @@ d_tests_net_pipe_ends
   - the other end drains what was sent and reads the end of the stream, and
     its writes report a peer that has gone (d_tests_net_pipe_closed)
 */
-bool d_tests_net_pipe_ends(
+bool
+d_tests_net_pipe_ends(
     struct dj_test_suite* _suite
 )
 {
@@ -599,7 +609,8 @@ d_tests_net_memory_writes
 short one reports the peer gone, and a NULL one discards.
 */
 static
-bool d_tests_net_memory_writes(
+bool
+d_tests_net_memory_writes(
     struct dj_test_suite* _suite
 )
 {
@@ -658,7 +669,8 @@ told to stall, is made again over new input, which it reads from its start,
 unlimited, and then ends.
 */
 static
-bool d_tests_net_memory_afresh(
+bool
+d_tests_net_memory_afresh(
     struct dj_net_memory* _memory
 )
 {
@@ -693,7 +705,8 @@ chunks, end the stream at its end, or stall there when asked to; a stream
 made again over new input starts it afresh, unlimited and ending at its end.
 */
 static
-bool d_tests_net_memory_reads(
+bool
+d_tests_net_memory_reads(
     struct dj_test_suite* _suite
 )
 {
@@ -762,7 +775,8 @@ d_tests_net_memory
     and writes CLOSED; the missing half-close succeeds
   - writes (d_tests_net_memory_writes)
 */
-bool d_tests_net_memory(
+bool
+d_tests_net_memory(
     struct dj_test_suite* _suite
 )
 {

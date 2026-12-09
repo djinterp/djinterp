@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/net/c/lmtp/lmtp_tests_loopback.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.11.27
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 // POSIX.1-2008 for dmutex.h's threads under a strict C compiler; the
 // feature-test macro must precede every include, so it sits ahead of the
@@ -53,7 +53,8 @@ d_tests_lmtp_serve_thread
 closes it.
 */
 static
-dj_thread_result_t d_tests_lmtp_serve_thread(
+dj_thread_result_t
+d_tests_lmtp_serve_thread(
     void* _server
 )
 {
@@ -89,7 +90,8 @@ unix-domain socket's path - in LMTP or, without `_lmtp`, SMTP, and starts
 the server thread; false, with nothing left open, when either fails.
 */
 static
-bool d_tests_lmtp_server_start(
+bool
+d_tests_lmtp_server_start(
     struct dj_tests_lmtp_server*  _server,
     const struct dj_net_endpoint* _endpoint,
     bool                          _lmtp,
@@ -144,7 +146,8 @@ d_tests_lmtp_server_stop
 unix-domain socket's path.
 */
 static
-void d_tests_lmtp_server_stop(
+void
+d_tests_lmtp_server_stop(
     struct dj_tests_lmtp_server* _server,
     dj_thread_t                  _thread
 )
@@ -162,7 +165,8 @@ d_tests_lmtp_round
 reject, full and carol, and quit; the client is left closed, its reply
 kept.
 */
-static enum dj_smtp_error
+static
+enum dj_smtp_error
 d_tests_lmtp_round(
     struct dj_lmtp_client*               _client,
     const struct dj_smtp_client_options* _options,
@@ -208,7 +212,8 @@ test handler does: bob and carol delivered, reject refused at RCPT, full
 refused after the data, and the message intact.
 */
 static
-bool d_tests_lmtp_delivered(
+bool
+d_tests_lmtp_delivered(
     const struct dj_smtp_send_report*     _report,
     const struct dj_tests_lmtp_mailboxes* _boxes
 )
@@ -237,7 +242,8 @@ d_tests_lmtp_options
   LMTP's options, in plaintext, as client.example, with ten-second limits.
 */
 static
-void d_tests_lmtp_options(
+void
+d_tests_lmtp_options(
     struct dj_smtp_client_options* _options
 )
 {
@@ -258,7 +264,8 @@ d_tests_lmtp_loopback_tcp
     refused at RCPT, one refused after the data
   - the message arrives with transparency undone and CRLF line endings
 */
-bool d_tests_lmtp_loopback_tcp(
+bool
+d_tests_lmtp_loopback_tcp(
     struct dj_test_suite* _suite
 )
 {
@@ -324,7 +331,8 @@ temporary files, made unlikely to be another run's by the time and the
 clock; false when it does not fit, or in a socket's 100 bytes.
 */
 static
-bool d_tests_lmtp_socket_path(
+bool
+d_tests_lmtp_socket_path(
     char*  _out,
     size_t _capacity
 )
@@ -356,7 +364,8 @@ d_tests_lmtp_loopback_unix
   - with no fully qualified name to give, LHLO names "localhost", or the
     machine's name: the session opens either way
 */
-bool d_tests_lmtp_loopback_unix(
+bool
+d_tests_lmtp_loopback_unix(
     struct dj_test_suite* _suite
 )
 {
@@ -459,7 +468,8 @@ d_tests_lmtp_loopback_smtp_server
     connect is, with the server's 500 in the client's reply
   - no HELO follows: the server saw no greeting it accepted
 */
-bool d_tests_lmtp_loopback_smtp_server(
+bool
+d_tests_lmtp_loopback_smtp_server(
     struct dj_test_suite* _suite
 )
 {

@@ -11,7 +11,7 @@
 * path:      /src/djinterp/modules/net/c/net_url_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -57,8 +57,10 @@ TABLE OF CONTENTS
 //------------------------------------------------------------------------------
 // d_net_url_is_unreserved
 //   function: unreserved = ALPHA / DIGIT / "-" / "." / "_" / "~"
-static inline
-bool d_net_url_is_unreserved(
+static
+inline
+bool
+d_net_url_is_unreserved(
     char _c
 )
 {
@@ -73,8 +75,10 @@ bool d_net_url_is_unreserved(
 // d_net_url_is_sub_delim
 //   function: sub-delims = "!" / "$" / "&" / "'" / "(" / ")" / "*" / "+" / ","
 // / ";" / "="
-static inline
-bool d_net_url_is_sub_delim(
+static
+inline
+bool
+d_net_url_is_sub_delim(
     char _c
 )
 {
@@ -100,8 +104,10 @@ bool d_net_url_is_sub_delim(
 // d_net_url_is_pchar
 //   function: pchar, without its pct-encoded alternative: unreserved /
 // sub-delims / ":" / "@"
-static inline
-bool d_net_url_is_pchar(
+static
+inline
+bool
+d_net_url_is_pchar(
     char _c
 )
 {
@@ -120,8 +126,10 @@ typedef bool (*dj_net_url_allows)(char _c);
 
 // d_net_url_allows_userinfo
 //   function: userinfo = *( unreserved / pct-encoded / sub-delims / ":" )
-static inline
-bool d_net_url_allows_userinfo(
+static
+inline
+bool
+d_net_url_allows_userinfo(
     char _c
 )
 {
@@ -133,8 +141,10 @@ bool d_net_url_allows_userinfo(
 
 // d_net_url_allows_name
 //   function: reg-name = *( unreserved / pct-encoded / sub-delims )
-static inline
-bool d_net_url_allows_name(
+static
+inline
+bool
+d_net_url_allows_name(
     char _c
 )
 {
@@ -145,8 +155,10 @@ bool d_net_url_allows_name(
 
 // d_net_url_allows_path
 //   function: a path's characters: pchar and "/".
-static inline
-bool d_net_url_allows_path(
+static
+inline
+bool
+d_net_url_allows_path(
     char _c
 )
 {
@@ -157,8 +169,10 @@ bool d_net_url_allows_path(
 
 // d_net_url_allows_query
 //   function: query = fragment = *( pchar / "/" / "?" )
-static inline
-bool d_net_url_allows_query(
+static
+inline
+bool
+d_net_url_allows_query(
     char _c
 )
 {
@@ -168,8 +182,10 @@ bool d_net_url_allows_query(
 
 // d_net_url_allows_zone
 //   function: ZoneID = 1*( unreserved / pct-encoded ), RFC 6874.
-static inline
-bool d_net_url_allows_zone(
+static
+inline
+bool
+d_net_url_allows_zone(
     char _c
 )
 {
@@ -179,8 +195,10 @@ bool d_net_url_allows_zone(
 
 // d_net_url_allows_future
 //   function: IPvFuture's tail: unreserved / sub-delims / ":", with no escapes.
-static inline
-bool d_net_url_allows_future(
+static
+inline
+bool
+d_net_url_allows_future(
     char _c
 )
 {
@@ -200,8 +218,10 @@ bool d_net_url_allows_future(
 //------------------------------------------------------------------------------
 // d_net_url_view
 //   function: the part of a text between two offsets.
-static inline
-struct dj_pack_text d_net_url_view(
+static
+inline
+struct dj_pack_text
+d_net_url_view(
     struct dj_pack_text _text,
     size_t              _start,
     size_t              _end
@@ -215,8 +235,10 @@ struct dj_pack_text d_net_url_view(
 
 // d_net_url_find_char
 //   function: the offset of a character in [_start, _end), or _end.
-static inline
-size_t d_net_url_find_char(
+static
+inline
+size_t
+d_net_url_find_char(
     struct dj_pack_text _text,
     size_t              _start,
     size_t              _end,
@@ -259,8 +281,10 @@ struct dj_net_url_writer
 // d_net_url_put
 //   function: appends a piece, if it and everything before it fit with the
 // terminator.
-static inline
-void d_net_url_put(
+static
+inline
+void
+d_net_url_put(
     struct dj_net_url_writer* _writer,
     struct dj_pack_text       _piece
 )
@@ -282,8 +306,10 @@ void d_net_url_put(
 
 // d_net_url_put_char
 //   function: appends one character.
-static inline
-void d_net_url_put_char(
+static
+inline
+void
+d_net_url_put_char(
     struct dj_net_url_writer* _writer,
     char                      _c
 )
@@ -299,8 +325,10 @@ void d_net_url_put_char(
 
 // d_net_url_put_escape
 //   function: appends a byte as "%XX", uppercase.
-static inline
-void d_net_url_put_escape(
+static
+inline
+void
+d_net_url_put_escape(
     struct dj_net_url_writer* _writer,
     unsigned char             _byte
 )
@@ -319,7 +347,9 @@ void d_net_url_put_escape(
 
 // d_net_url_finish
 //   function: reports the length, and terminates the text when all of it fit.
-static inline enum dj_net_url_error
+static
+inline
+enum dj_net_url_error
 d_net_url_finish(
     struct dj_net_url_writer* _writer,
     size_t*                  _length
@@ -344,8 +374,10 @@ d_net_url_finish(
 // d_net_url_put_bracket
 //   function: appends a bracket when the host is an IP literal, which RFC
 // 3986 writes bracketed and dj_net_url holds without.
-static inline
-void d_net_url_put_bracket(
+static
+inline
+void
+d_net_url_put_bracket(
     struct dj_net_url_writer* _writer,
     const struct dj_net_url*  _url,
     char                      _bracket
@@ -365,8 +397,10 @@ void d_net_url_put_bracket(
 // d_net_url_put_authority
 //   function: "//", userinfo and '@', the host, and ':' and the port text, each
 // as written.
-static inline
-void d_net_url_put_authority(
+static
+inline
+void
+d_net_url_put_authority(
     struct dj_net_url_writer* _writer,
     const struct dj_net_url*  _url
 )
@@ -408,8 +442,10 @@ void d_net_url_put_authority(
 
 // d_net_url_put_tail
 //   function: '?' and the query, '#' and the fragment, each when present.
-static inline
-void d_net_url_put_tail(
+static
+inline
+void
+d_net_url_put_tail(
     struct dj_net_url_writer* _writer,
     const struct dj_net_url*  _query,
     const struct dj_net_url*  _fragment
@@ -447,7 +483,8 @@ void d_net_url_put_tail(
 //------------------------------------------------------------------------------
 // d_net_url_internal_is_web_scheme - whether a scheme's empty path is "/"
 // (RFC 3986, 6.2.3; RFC 9110, 4.2): http, https, ws, and wss
-bool d_net_url_internal_is_web_scheme(
+bool
+d_net_url_internal_is_web_scheme(
     struct dj_pack_text _scheme
 );
 

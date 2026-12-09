@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/net/c/lmtp/lmtp_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.11.27
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "./lmtp_tests.h"  // the suite
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
@@ -47,7 +47,8 @@ d_tests_lmtp
   The suite's section: opens its module, then a test per case, which the
 case's checks land in. Returns whether every case held.
 */
-bool d_tests_lmtp(
+bool
+d_tests_lmtp(
     struct dj_test_suite* _suite
 )
 {

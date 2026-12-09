@@ -11,7 +11,7 @@
 * path:      /src/djinterp/modules/net/c/net_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.10.31
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/net/c/net_common.h"  // corresponding header
 // std
@@ -26,7 +26,8 @@ d_net_set_count
 this way at every step, so the value is current however they return.
 */
 static
-void d_net_set_count(
+void
+d_net_set_count(
     size_t* _out_count,
     size_t  _count
 )
@@ -46,7 +47,8 @@ d_net_clear_text
 all-or-nothing writer produces when its text does not fit.
 */
 static
-void d_net_clear_text(
+void
+d_net_clear_text(
     char*  _buffer,
     size_t _capacity
 )
@@ -66,7 +68,8 @@ d_net_decimal_length
   Counts the decimal digits of a value by dividing by ten until one remains.
 */
 static
-size_t d_net_decimal_length(
+size_t
+d_net_decimal_length(
     unsigned int _value
 )
 {
@@ -88,7 +91,8 @@ d_net_text_is_valid
   A span is well-formed when it has data or claims to have none.
 */
 static
-bool d_net_text_is_valid(
+bool
+d_net_text_is_valid(
     struct dj_pack_text _text
 )
 {
@@ -102,7 +106,8 @@ d_net_text_contains
 its data may be NULL, which memchr does not accept even for zero bytes.
 */
 static
-bool d_net_text_contains(
+bool
+d_net_text_contains(
     struct dj_pack_text _text,
     char                _character
 )
@@ -124,7 +129,8 @@ d_net_text_slice
 caller has already established _begin <= _end <= _text.length.
 */
 static
-struct dj_pack_text d_net_text_slice(
+struct dj_pack_text
+d_net_text_slice(
     struct dj_pack_text _text,
     size_t              _begin,
     size_t              _end
@@ -142,7 +148,8 @@ must follow it directly, so brackets never nest. The caller has checked that
 the text opens with '['.
 */
 static
-bool d_net_split_bracketed(
+bool
+d_net_split_bracketed(
     struct dj_pack_text  _text,
     struct dj_pack_text* _host,
     struct dj_pack_text* _port
@@ -184,7 +191,8 @@ Any colon left in the host would make it an unbracketed IPv6 literal, whose
 port could not be told from its last group, so that is refused.
 */
 static
-bool d_net_split_plain(
+bool
+d_net_split_plain(
     struct dj_pack_text  _text,
     struct dj_pack_text* _host,
     struct dj_pack_text* _port
@@ -222,7 +230,8 @@ d_net_split
 has checked that the text is not empty.
 */
 static
-bool d_net_split(
+bool
+d_net_split(
     struct dj_pack_text  _text,
     struct dj_pack_text* _host,
     struct dj_pack_text* _port
@@ -246,7 +255,8 @@ d_net_protocol_is_valid
   Compares against each enumerator, so a value cast in from an integer is
 caught whatever the enum's underlying type.
 */
-static bool
+static
+bool
 d_net_protocol_is_valid(
     enum dj_net_protocol _protocol
 )
@@ -263,7 +273,8 @@ again after a backend that answers false, so that it is empty whenever the
 address is unknown, however the backend left it.
 */
 static
-bool d_net_connection_query(
+bool
+d_net_connection_query(
     const struct dj_net_connection* _connection,
     dj_net_connection_endpoint_fn   _query,
     struct dj_net_endpoint*         _out
@@ -414,7 +425,8 @@ d_net_port_format
   Measures first, so the all-or-nothing decision is made before a byte is
 written; the digits then go in from the last one back.
 */
-size_t d_net_port_format(
+size_t
+d_net_port_format(
     dj_net_port _port,
     char*       _buffer,
     size_t      _capacity
@@ -450,7 +462,8 @@ d_net_endpoint_init
   Zeroes the whole record, so that no byte of it is indeterminate, then names
 the defaults explicitly.
 */
-void d_net_endpoint_init(
+void
+d_net_endpoint_init(
     struct dj_net_endpoint* _endpoint
 )
 {
@@ -474,7 +487,8 @@ d_net_endpoint_host
   Finds the terminator with a bounded search, so a record whose host was
 written without one still yields a span inside its own storage.
 */
-struct dj_pack_text d_net_endpoint_host(
+struct dj_pack_text
+d_net_endpoint_host(
     const struct dj_net_endpoint* _endpoint
 )
 {
@@ -505,7 +519,8 @@ struct dj_pack_text d_net_endpoint_host(
 d_net_endpoint_is_unix
   A NULL endpoint is no kind of endpoint.
 */
-bool d_net_endpoint_is_unix(
+bool
+d_net_endpoint_is_unix(
     const struct dj_net_endpoint* _endpoint
 )
 {
@@ -518,7 +533,8 @@ d_net_endpoint_equal
   Compares the hosts as spans, so only the bytes before each terminator take
 part and whatever follows them in the record does not.
 */
-bool d_net_endpoint_equal(
+bool
+d_net_endpoint_equal(
     const struct dj_net_endpoint* _a,
     const struct dj_net_endpoint* _b
 )
@@ -721,7 +737,8 @@ fit, and they are all d_net_port_format writes, so it is handed the most a
 port can need rather than the room left.
 */
 static
-void d_net_endpoint_write_text(
+void
+d_net_endpoint_write_text(
     struct dj_pack_text _host,
     dj_net_port         _port,
     bool                _local,
@@ -826,7 +843,8 @@ d_net_endpoint_format_parts(
 d_net_endpoint_format
   Formats the record's host span, so the same code serves both forms.
 */
-size_t d_net_endpoint_format(
+size_t
+d_net_endpoint_format(
     const struct dj_net_endpoint* _endpoint,
     char*                         _buffer,
     size_t                        _capacity
@@ -853,7 +871,8 @@ d_net_connection_init
   Checks the table before adopting it, so a connection is never left
 pointing at an incomplete one.
 */
-bool d_net_connection_init(
+bool
+d_net_connection_init(
     struct dj_net_connection*              _connection,
     const struct dj_net_connection_vtable* _vtable
 )
@@ -886,7 +905,8 @@ d_net_connection_is_complete
   A connection can be dispatched through when it exists and its table
 supplies the four required operations.
 */
-bool d_net_connection_is_complete(
+bool
+d_net_connection_is_complete(
     const struct dj_net_connection* _connection
 )
 {
@@ -904,7 +924,8 @@ d_net_connection_read
 contract: a count larger than the request would send the caller's loops
 past the end of its buffer, so it becomes D_NET_ERROR_UNKNOWN instead.
 */
-struct dj_net_io_result d_net_connection_read(
+struct dj_net_io_result
+d_net_connection_read(
     struct dj_net_connection* _connection,
     void*                     _buffer,
     size_t                    _size
@@ -945,7 +966,8 @@ struct dj_net_io_result d_net_connection_read(
 d_net_connection_write
   The mirror of d_net_connection_read, with the same checks.
 */
-struct dj_net_io_result d_net_connection_write(
+struct dj_net_io_result
+d_net_connection_write(
     struct dj_net_connection* _connection,
     const void*               _data,
     size_t                    _size
@@ -986,7 +1008,8 @@ struct dj_net_io_result d_net_connection_write(
 d_net_connection_is_open
   An unusable connection is a closed one.
 */
-bool d_net_connection_is_open(
+bool
+d_net_connection_is_open(
     const struct dj_net_connection* _connection
 )
 {
@@ -1004,7 +1027,8 @@ d_net_connection_close
   Forwards to the backend, whose close must be idempotent, so no state is
 kept here.
 */
-void d_net_connection_close(
+void
+d_net_connection_close(
     struct dj_net_connection* _connection
 )
 {
@@ -1050,7 +1074,8 @@ d_net_connection_shutdown(
 d_net_connection_remote_endpoint
   See d_net_connection_query.
 */
-bool d_net_connection_remote_endpoint(
+bool
+d_net_connection_remote_endpoint(
     const struct dj_net_connection* _connection,
     struct dj_net_endpoint*         _out
 )
@@ -1072,7 +1097,8 @@ bool d_net_connection_remote_endpoint(
 d_net_connection_local_endpoint
   See d_net_connection_query.
 */
-bool d_net_connection_local_endpoint(
+bool
+d_net_connection_local_endpoint(
     const struct dj_net_connection* _connection,
     struct dj_net_endpoint*         _out
 )
@@ -1096,7 +1122,8 @@ d_net_connection_available
 the endpoint queries empty their records, so a caller never reads a count
 the backend did not vouch for.
 */
-bool d_net_connection_available(
+bool
+d_net_connection_available(
     const struct dj_net_connection* _connection,
     size_t*                         _out_count
 )
@@ -1133,7 +1160,8 @@ d_net_connection_destroy
   Closes unconditionally, since close is idempotent, and then hands the
 storage to the backend's destroy, if it has one.
 */
-void d_net_connection_destroy(
+void
+d_net_connection_destroy(
     struct dj_net_connection* _connection
 )
 {
@@ -1508,7 +1536,8 @@ d_net_read_to_sink
   Moves exactly _length bytes from a connection into a sink through a stack
 buffer, one chunk-sized exact read at a time.
 */
-static enum dj_net_error
+static
+enum dj_net_error
 d_net_read_to_sink(
     struct dj_net_connection* _connection,
     struct dj_pack_sink       _sink,
@@ -1608,7 +1637,8 @@ d_internal_net_ascii_text_ok
 characters is a caller's mistake, which compares equal to nothing.
 */
 D_STATIC
-bool d_internal_net_ascii_text_ok(
+bool
+d_internal_net_ascii_text_ok(
     struct dj_pack_text _text
 )
 {
@@ -1621,7 +1651,8 @@ d_net_ascii_ieq
   Lengths first, so spans of different lengths cost nothing more; then each
 pair of characters, folded.
 */
-bool d_net_ascii_ieq(
+bool
+d_net_ascii_ieq(
     struct dj_pack_text _a,
     struct dj_pack_text _b
 )
@@ -1652,7 +1683,8 @@ d_net_ascii_ieq_cstr
 end and the string's NUL must come together. A NUL inside the span therefore
 never matches, as the string can hold none.
 */
-bool d_net_ascii_ieq_cstr(
+bool
+d_net_ascii_ieq_cstr(
     struct dj_pack_text _text,
     const char*         _cstr
 )
@@ -1685,7 +1717,8 @@ d_net_ascii_istarts
   Every character of the prefix must be matched before the span ends; what
 the span holds after it does not matter.
 */
-bool d_net_ascii_istarts(
+bool
+d_net_ascii_istarts(
     struct dj_pack_text _text,
     const char*         _prefix
 )
@@ -1717,7 +1750,8 @@ d_internal_net_ascii_trim
 classes are the header's inline functions, taken by address.
 */
 D_STATIC
-struct dj_pack_text d_internal_net_ascii_trim(
+struct dj_pack_text
+d_internal_net_ascii_trim(
     struct dj_pack_text _text,
     bool (*_trimmed)(char _c)
 )
@@ -1752,7 +1786,8 @@ struct dj_pack_text d_internal_net_ascii_trim(
 d_net_ascii_trim
   Blanks: the space and the horizontal tab.
 */
-struct dj_pack_text d_net_ascii_trim(
+struct dj_pack_text
+d_net_ascii_trim(
     struct dj_pack_text _text
 )
 {
@@ -1764,7 +1799,8 @@ struct dj_pack_text d_net_ascii_trim(
 d_net_ascii_trim_space
   Blanks, and the line breaks besides.
 */
-struct dj_pack_text d_net_ascii_trim_space(
+struct dj_pack_text
+d_net_ascii_trim_space(
     struct dj_pack_text _text
 )
 {

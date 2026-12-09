@@ -12,7 +12,7 @@
 * path:      /src/djinterp/modules/net/c/codec/codec_base64.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/codec/codec_base64.h"  // corresponding header
 // std
@@ -55,7 +55,8 @@ struct dj_internal_net_base64_scan
 d_net_base64_digit
   The two alphabets differ only at 63, so one table serves both.
 */
-char d_net_base64_digit(
+char
+d_net_base64_digit(
     unsigned int _sextet,
     unsigned int _flags
 )
@@ -81,7 +82,8 @@ d_net_base64_value
   Ranges rather than a search of the alphabet, so the cost does not grow with
 a character's place in it, and NUL needs no special case.
 */
-int d_net_base64_value(
+int
+d_net_base64_value(
     char         _c,
     unsigned int _flags
 )
@@ -122,7 +124,8 @@ d_net_base64_encoded_length
 with padding, or one more than their count without. The bound leaves room for
 the NUL the encoder writes.
 */
-size_t d_net_base64_encoded_length(
+size_t
+d_net_base64_encoded_length(
     size_t       _size,
     unsigned int _flags
 )
@@ -153,7 +156,8 @@ d_internal_net_base64_group
 the missing low bits encoded as zeros, and returns the characters written.
 */
 D_STATIC
-size_t d_internal_net_base64_group(
+size_t
+d_internal_net_base64_group(
     const uint8_t* _bytes,
     size_t         _count,
     unsigned int   _flags,
@@ -262,7 +266,8 @@ where the variant allows it, and refuses a character outside the alphabet or a
 digit after padding has begun.
 */
 D_STATIC
-bool d_internal_net_base64_scan(
+bool
+d_internal_net_base64_scan(
     struct dj_pack_text                 _text,
     unsigned int                        _flags,
     struct dj_internal_net_base64_scan* _scan
@@ -317,7 +322,8 @@ the low four bits of the last digit of a two-digit group, the low two of a
 three-digit one.
 */
 D_STATIC
-bool d_internal_net_base64_acceptable(
+bool
+d_internal_net_base64_acceptable(
     const struct dj_internal_net_base64_scan* _scan,
     unsigned int                              _flags
 )
@@ -355,7 +361,8 @@ gathered, until `_size` octets are out. Whitespace and padding are skipped as
 characters outside the alphabet; the scan has refused every other.
 */
 D_STATIC
-void d_internal_net_base64_bits(
+void
+d_internal_net_base64_bits(
     struct dj_pack_text _text,
     unsigned int        _flags,
     uint8_t*            _out,

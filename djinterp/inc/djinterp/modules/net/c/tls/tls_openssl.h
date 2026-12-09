@@ -15,7 +15,7 @@
 * path:      /inc/djinterp/modules/net/c/tls/tls_openssl.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -69,7 +69,9 @@ D_EXTERN_C_BEGIN
  *
  * @return the engine, or `NULL` if D_INTERNAL_TLS_OPENSSL is 0.
  */
-D_NODISCARD const struct dj_tls_engine* d_tls_engine_openssl(void);
+D_NODISCARD
+const struct dj_tls_engine*
+d_tls_engine_openssl(void);
 
 
 D_EXTERN_C_END

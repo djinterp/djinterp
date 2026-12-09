@@ -29,7 +29,7 @@
 * path:      /inc/djinterp/modules/net/c/codec/codec_digest.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.10.23
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -164,7 +164,9 @@ struct dj_net_digest
  * @return the size in octets: 16, 20 or 32; or 0 for D_NET_DIGEST_NONE, or a
  *         value that names no function.
  */
-D_NODISCARD size_t d_net_digest_size(
+D_NODISCARD
+size_t
+d_net_digest_size(
     enum dj_net_digest_kind _kind
 );
 
@@ -182,7 +184,8 @@ D_NODISCARD size_t d_net_digest_size(
  * @post `_digest` is ready for d_net_digest_update; or, if `_kind` names no
  *       function, unusable, which d_net_digest_final reports.
  */
-void d_net_digest_init(
+void
+d_net_digest_init(
     struct dj_net_digest*   _digest,
     enum dj_net_digest_kind _kind
 );
@@ -196,7 +199,8 @@ void d_net_digest_init(
  * @post `_digest` covers the data; or, if `_data` is `NULL` and `_size` is not
  *       0, `_digest` is unusable, which d_net_digest_final reports.
  */
-void d_net_digest_update(
+void
+d_net_digest_update(
     struct dj_net_digest* _digest,
     const void*           _data,
     size_t                _size
@@ -211,7 +215,9 @@ void d_net_digest_update(
  * @return `true` once the value is written; `false`, with nothing written, if
  *         an argument is `NULL` or `_digest` was not usable.
  */
-D_NODISCARD bool d_net_digest_final(
+D_NODISCARD
+bool
+d_net_digest_final(
     struct dj_net_digest* _digest,
     uint8_t*              _out
 );
@@ -229,7 +235,9 @@ D_NODISCARD bool d_net_digest_final(
  *         `_kind` names no function, `_out` is `NULL`, or `_data` is `NULL`
  *         with a nonzero size.
  */
-D_NODISCARD bool d_net_digest_compute(
+D_NODISCARD
+bool
+d_net_digest_compute(
     enum dj_net_digest_kind _kind,
     struct dj_pack_bytes    _data,
     uint8_t*                _out
@@ -254,7 +262,9 @@ D_NODISCARD bool d_net_digest_compute(
  *         `_kind` names no function, `_out` is `NULL`, or a span is `NULL`
  *         with a nonzero size.
  */
-D_NODISCARD bool d_net_hmac(
+D_NODISCARD
+bool
+d_net_hmac(
     enum dj_net_digest_kind _kind,
     struct dj_pack_bytes    _key,
     struct dj_pack_bytes    _data,
@@ -284,7 +294,9 @@ D_NODISCARD bool d_net_hmac(
  * @return `true` if they are equal; `false` if they differ, or if either is
  *         `NULL`.
  */
-D_NODISCARD bool d_net_digest_equal(
+D_NODISCARD
+bool
+d_net_digest_equal(
     const void* _a,
     const void* _b,
     size_t      _size
@@ -299,7 +311,8 @@ D_NODISCARD bool d_net_digest_equal(
  * @param[out] _data  the memory; `NULL` is ignored.
  * @param[in]  _size  its length in octets.
  */
-void d_net_wipe(
+void
+d_net_wipe(
     void*  _data,
     size_t _size
 );

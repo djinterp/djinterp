@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/modules/net/c/http/http_fuzz_http1.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.10.04
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/http/http1.h"  // the parsers
 // std
@@ -38,7 +38,8 @@ d_fuzz_http1_parser
   A parser with the setup's limits.
 */
 static
-void d_fuzz_http1_parser(
+void
+d_fuzz_http1_parser(
     const struct dj_fuzz_http1_setup* _setup,
     struct dj_http1_parser*           _parser
 )
@@ -55,7 +56,8 @@ d_fuzz_http1_inside
   Whether a view lies within the first _length bytes of a message.
 */
 static
-bool d_fuzz_http1_inside(
+bool
+d_fuzz_http1_inside(
     struct dj_pack_text _view,
     struct dj_pack_text _message,
     size_t              _length
@@ -70,7 +72,8 @@ bool d_fuzz_http1_inside(
 d_fuzz_http1_parse
   One parse of a prefix, as a request or a response, into fields.
 */
-static enum dj_http_error
+static
+enum dj_http_error
 d_fuzz_http1_parse(
     struct dj_http1_parser*  _parser,
     struct dj_pack_text      _data,
@@ -109,7 +112,8 @@ d_fuzz_http1_views_inside
 the head.
 */
 static
-bool d_fuzz_http1_views_inside(
+bool
+d_fuzz_http1_views_inside(
     const struct dj_fuzz_http1_setup* _setup,
     const struct dj_http1_request*    _out,
     size_t                            _whole
@@ -146,7 +150,8 @@ d_fuzz_http1_pieces
   The message fed in the setup's pieces, into a fresh parser, until a
 verdict or the end: that verdict, and the head's length.
 */
-static enum dj_http_error
+static
+enum dj_http_error
 d_fuzz_http1_pieces(
     const struct dj_fuzz_http1_setup* _setup,
     bool                             _request,
@@ -194,7 +199,8 @@ d_fuzz_http1_check
 or on a length or view outside the head.
 */
 static
-void d_fuzz_http1_check(
+void
+d_fuzz_http1_check(
     const struct dj_fuzz_http1_setup* _setup,
     bool                              _request
 )
@@ -247,7 +253,8 @@ void d_fuzz_http1_check(
 LLVMFuzzerTestOneInput
   libFuzzer's entry point: three setup bytes, then the message.
 */
-int LLVMFuzzerTestOneInput(
+int
+LLVMFuzzerTestOneInput(
     const uint8_t* _data,
     size_t         _size
 )

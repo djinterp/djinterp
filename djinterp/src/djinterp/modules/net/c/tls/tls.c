@@ -13,7 +13,7 @@
 * path:      /src/djinterp/modules/net/c/tls/tls.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.31
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/tls/tls.h"  // corresponding header
 // std
@@ -36,7 +36,8 @@ d_internal_tls_text
 so a zero-length span never carries arithmetic on a NULL base.
 */
 static
-struct dj_pack_text d_internal_tls_text(
+struct dj_pack_text
+d_internal_tls_text(
     const char* _data,
     size_t      _length
 )
@@ -51,7 +52,8 @@ d_internal_tls_bytes
   Builds a byte span, for the same reasons as d_internal_tls_text.
 */
 static
-struct dj_pack_bytes d_internal_tls_bytes(
+struct dj_pack_bytes
+d_internal_tls_bytes(
     const void* _data,
     size_t      _size
 )
@@ -68,7 +70,8 @@ length is a caller bug, and every public entry point rejects it here rather
 than dereferencing it later.
 */
 static
-bool d_internal_tls_text_ok(
+bool
+d_internal_tls_text_ok(
     struct dj_pack_text _text
 )
 {
@@ -81,7 +84,8 @@ d_internal_tls_bytes_ok
   The byte-span counterpart of d_internal_tls_text_ok.
 */
 static
-bool d_internal_tls_bytes_ok(
+bool
+d_internal_tls_bytes_ok(
     struct dj_pack_bytes _bytes
 )
 {
@@ -95,7 +99,8 @@ d_internal_tls_strip_dot
 Only one, so "example.com.." stays malformed.
 */
 static
-struct dj_pack_text d_internal_tls_strip_dot(
+struct dj_pack_text
+d_internal_tls_strip_dot(
     struct dj_pack_text _host
 )
 {
@@ -115,7 +120,8 @@ d_internal_tls_find
 or after _from, or _text.length when there is none.
 */
 static
-size_t d_internal_tls_find(
+size_t
+d_internal_tls_find(
     struct dj_pack_text _text,
     size_t              _from,
     const char*         _needle
@@ -151,7 +157,8 @@ d_internal_tls_out_args_ok
 pointer is mandatory, and a NULL buffer is only legal with zero capacity.
 */
 static
-bool d_internal_tls_out_args_ok(
+bool
+d_internal_tls_out_args_ok(
     const void*   _out,
     size_t        _capacity,
     const size_t* _out_size
@@ -169,7 +176,8 @@ record it, then decide between measure, too-small, and produce. Every producer
 reaches its byte-writing step only through here, so none can write past a
 buffer. _reserve counts bytes needed beyond _size, such as a NUL.
 */
-static enum dj_tls_error
+static
+enum dj_tls_error
 d_internal_tls_out_check(
     const void* _out,
     size_t      _capacity,
@@ -203,7 +211,8 @@ d_internal_tls_put
 through d_internal_tls_out_check.
 */
 static
-void d_internal_tls_put(
+void
+d_internal_tls_put(
     char*       _out,
     size_t*     _pos,
     const char* _data,
@@ -443,7 +452,8 @@ d_internal_tls_alert_find
   The table entry for an alert value, or NULL for an unassigned one.
 */
 static
-const struct dj_internal_tls_alert_entry* d_internal_tls_alert_find(
+const struct dj_internal_tls_alert_entry*
+d_internal_tls_alert_find(
     int32_t _alert
 )
 {
@@ -516,7 +526,8 @@ d_internal_tls_version_digits
 optionally, a dot or an underscore and the minor digit, and nothing after.
 */
 static
-bool d_internal_tls_version_digits(
+bool
+d_internal_tls_version_digits(
     struct dj_pack_text _name,
     size_t              _pos,
     int*                _major,
@@ -669,7 +680,8 @@ d_tls_backend_name(
 d_tls_alert_name
   A table lookup.
 */
-const char* d_tls_alert_name(
+const char*
+d_tls_alert_name(
     int32_t _alert
 )
 {
@@ -742,7 +754,8 @@ d_internal_tls_flags_known
   The union of every assigned flag bit.
 */
 static
-uint32_t d_internal_tls_flags_known(void)
+uint32_t
+d_internal_tls_flags_known(void)
 {
     uint32_t known = 0;
 
@@ -777,7 +790,8 @@ d_tls_verify_mode_name(
 d_tls_verify_flag_name
   Only a single assigned bit has a name.
 */
-const char* d_tls_verify_flag_name(
+const char*
+d_tls_verify_flag_name(
     uint32_t _flag
 )
 {
@@ -798,7 +812,8 @@ d_internal_tls_verify_measure
 each phrase, with a separator before all but the first.
 */
 static
-size_t d_internal_tls_verify_measure(
+size_t
+d_internal_tls_verify_measure(
     uint32_t _flags
 )
 {
@@ -827,7 +842,8 @@ d_internal_tls_verify_write
 order, and its terminator; the caller has checked that both fit.
 */
 static
-void d_internal_tls_verify_write(
+void
+d_internal_tls_verify_write(
     uint32_t _flags,
     char*    _out
 )
@@ -932,7 +948,8 @@ d_internal_tls_is_label_char
 deployed names carry.
 */
 static
-bool d_internal_tls_is_label_char(
+bool
+d_internal_tls_is_label_char(
     char _c
 )
 {
@@ -948,7 +965,8 @@ d_internal_tls_strip_dot has run. Testing a stripped name with
 d_tls_hostname_is_valid alone would let a second trailing dot through.
 */
 static
-bool d_internal_tls_name_ok(
+bool
+d_internal_tls_name_ok(
     struct dj_pack_text _name
 )
 {
@@ -962,7 +980,8 @@ d_internal_tls_label_count
   The number of labels in a name already known to be valid and undotted.
 */
 static
-size_t d_internal_tls_label_count(
+size_t
+d_internal_tls_label_count(
     struct dj_pack_text _name
 )
 {
@@ -986,7 +1005,8 @@ without leading zeros. inet_aton() reads "010" as octal 8, so a literal that
 different parsers would read as different addresses is refused outright.
 */
 static
-bool d_internal_tls_ipv4_parse(
+bool
+d_internal_tls_ipv4_parse(
     const char* _text,
     size_t      _length,
     uint8_t     _out[4]
@@ -1055,7 +1075,8 @@ tail, which counts as two groups and so needs room for both. Sets `_last`
 when the field ends the text, as a tail always does.
 */
 static
-bool d_internal_tls_ipv6_group(
+bool
+d_internal_tls_ipv6_group(
     struct dj_internal_tls_ipv6_text* _ip,
     bool*                             _last
 )
@@ -1115,7 +1136,8 @@ d_internal_tls_ipv6_separator
 the groups is remembered. A text may not end on a lone colon.
 */
 static
-bool d_internal_tls_ipv6_separator(
+bool
+d_internal_tls_ipv6_separator(
     struct dj_internal_tls_ipv6_text* _ip
 )
 {
@@ -1154,7 +1176,8 @@ stands for at least one. The groups after the gap move to the tail, the gap
 becomes zeros, and the groups are written out, high octet first.
 */
 static
-bool d_internal_tls_ipv6_store(
+bool
+d_internal_tls_ipv6_store(
     struct dj_internal_tls_ipv6_text* _ip,
     uint8_t                           _out[16]
 )
@@ -1200,7 +1223,8 @@ spells out eight cannot also carry one. A dotted-quad tail counts as two
 groups and may only come last.
 */
 static
-bool d_internal_tls_ipv6_parse(
+bool
+d_internal_tls_ipv6_parse(
     const char* _text,
     size_t      _length,
     uint8_t     _out[16]
@@ -1258,7 +1282,8 @@ d_internal_tls_peer_name_matches
 only an iPAddress entry, and a name only a dNSName entry.
 */
 static
-bool d_internal_tls_peer_name_matches(
+bool
+d_internal_tls_peer_name_matches(
     const struct dj_tls_peer_name* _name,
     struct dj_pack_text            _host,
     bool                           _host_is_ip
@@ -1284,7 +1309,8 @@ d_tls_hostname_is_valid
   One pass over the labels. One trailing dot is stripped before the length
 test, since RFC 1035's 253 counts the name without it.
 */
-bool d_tls_hostname_is_valid(
+bool
+d_tls_hostname_is_valid(
     struct dj_pack_text _host
 )
 {
@@ -1337,7 +1363,8 @@ bool d_tls_hostname_is_valid(
 d_tls_host_is_ip
   Whatever d_tls_ip_parse accepts.
 */
-bool d_tls_host_is_ip(
+bool
+d_tls_host_is_ip(
     struct dj_pack_text _host
 )
 {
@@ -1449,7 +1476,8 @@ suffix of two or more labels that equals everything after the reference's
 first label. Every other placement of '*' fails d_internal_tls_name_ok, since
 '*' is not a label character.
 */
-bool d_tls_hostname_match(
+bool
+d_tls_hostname_match(
     struct dj_pack_text _pattern,
     struct dj_pack_text _host
 )
@@ -1511,7 +1539,8 @@ d_tls_ip_match
   Octet for octet, after parsing the reference; lengths must agree, so an IPv4
 reference never matches an IPv4-mapped IPv6 entry.
 */
-bool d_tls_ip_match(
+bool
+d_tls_ip_match(
     struct dj_pack_bytes _presented,
     struct dj_pack_text  _host
 )
@@ -1538,7 +1567,8 @@ bool d_tls_ip_match(
 d_tls_identity_match
   Decides once whether the reference is an address, then tries each entry.
 */
-bool d_tls_identity_match(
+bool
+d_tls_identity_match(
     const struct dj_tls_peer_name* _names,
     size_t                         _count,
     struct dj_pack_text            _host
@@ -1577,7 +1607,8 @@ bool d_tls_identity_match(
 d_tls_alpn_is_valid
   Walks the entries; the walk must land exactly on the end of the span.
 */
-bool d_tls_alpn_is_valid(
+bool
+d_tls_alpn_is_valid(
     struct dj_pack_bytes _list
 )
 {
@@ -1612,7 +1643,8 @@ bool d_tls_alpn_is_valid(
 d_tls_alpn_contains
   Exact, case-sensitive comparison: protocol names are opaque octets.
 */
-bool d_tls_alpn_contains(
+bool
+d_tls_alpn_contains(
     struct dj_pack_bytes _list,
     struct dj_pack_text  _protocol
 )
@@ -1829,7 +1861,8 @@ d_internal_tls_sniff_ssl2
   The SSL 2.0 form: a two-byte length with its top bit set, message type 1
 (CLIENT-HELLO), then a version of 0x0002 or 0x03xx.
 */
-static enum dj_tls_sniff_result
+static
+enum dj_tls_sniff_result
 d_internal_tls_sniff_ssl2(
     const uint8_t* _data,
     size_t         _size
@@ -1950,7 +1983,8 @@ separate two others. A label running into a line break means the BEGIN line
 lacked its closing dashes.
 */
 static
-bool d_internal_tls_pem_label_ok(
+bool
+d_internal_tls_pem_label_ok(
     struct dj_pack_text _label
 )
 {
@@ -1986,7 +2020,8 @@ d_internal_tls_pem_body_start
 BEGIN line, and past that line's ending, CRLF or LF.
 */
 static
-size_t d_internal_tls_pem_body_start(
+size_t
+d_internal_tls_pem_body_start(
     struct dj_pack_text _text,
     size_t              _pos
 )
@@ -2020,7 +2055,8 @@ first, another label, or no END at all is malformed, and gives the text's
 length, which no END line can start at.
 */
 static
-size_t d_internal_tls_pem_end(
+size_t
+d_internal_tls_pem_end(
     struct dj_pack_text _text,
     size_t              _body_start,
     struct dj_pack_text _label
@@ -2193,7 +2229,8 @@ d_tls_fingerprint_equal
   d_net_digest_equal reads every octet whatever the first difference, so the
 time taken says nothing about how much of a pin matched.
 */
-bool d_tls_fingerprint_equal(
+bool
+d_tls_fingerprint_equal(
     const uint8_t _a[D_TLS_FINGERPRINT_LENGTH],
     const uint8_t _b[D_TLS_FINGERPRINT_LENGTH]
 )
@@ -2368,7 +2405,8 @@ static const char* const d_internal_tls_ca_dirs[] =
 d_tls_ca_file_candidates
   The count excludes the terminating NULL.
 */
-const char* const* d_tls_ca_file_candidates(
+const char* const*
+d_tls_ca_file_candidates(
     size_t* _out_count
 )
 {
@@ -2385,7 +2423,8 @@ const char* const* d_tls_ca_file_candidates(
 d_tls_ca_dir_candidates
   The count excludes the terminating NULL.
 */
-const char* const* d_tls_ca_dir_candidates(
+const char* const*
+d_tls_ca_dir_candidates(
     size_t* _out_count
 )
 {
@@ -2408,7 +2447,8 @@ d_internal_tls_path_ok
 would reach a library as "the current directory" or worse.
 */
 static
-bool d_internal_tls_path_ok(
+bool
+d_internal_tls_path_ok(
     const char* _path
 )
 {
@@ -2422,7 +2462,8 @@ d_internal_tls_cipher_ok
 characters or non-ASCII, so they are refused before they reach one.
 */
 static
-bool d_internal_tls_cipher_ok(
+bool
+d_internal_tls_cipher_ok(
     const char* _ciphers
 )
 {
@@ -2454,7 +2495,8 @@ d_internal_tls_versions_ok
 it appears; so is a legacy minimum, unless the build allows one. A zero or
 unknown minimum, or a maximum below it, is CONFIG.
 */
-static enum dj_tls_error
+static
+enum dj_tls_error
 d_internal_tls_versions_ok(
     const struct dj_tls_config* _config
 )
@@ -2493,7 +2535,8 @@ d_internal_tls_identity_ok
 come together, each from exactly one source, and a server has them.
 */
 static
-bool d_internal_tls_identity_ok(
+bool
+d_internal_tls_identity_ok(
     const struct dj_tls_config* _config
 )
 {
@@ -2581,7 +2624,8 @@ a server alone, and, when the chain is verified rather than pins alone,
 something to anchor it.
 */
 static
-bool d_internal_tls_verify_ok(
+bool
+d_internal_tls_verify_ok(
     const struct dj_tls_config* _config
 )
 {
@@ -2619,7 +2663,8 @@ present when a protocol is required; and pins that fit, that pin_only has,
 and that are set only when the peer is verified.
 */
 static
-bool d_internal_tls_alpn_pins_ok(
+bool
+d_internal_tls_alpn_pins_ok(
     const struct dj_tls_config* _config
 )
 {
@@ -2777,7 +2822,8 @@ WOULD_BLOCK and TRANSPORT above all, which only a transport may report
 -- becomes BACKEND, so a misbehaving engine can neither make the kernel
 retry forever nor pass itself off as the network.
 */
-static enum dj_tls_error
+static
+enum dj_tls_error
 d_internal_tls_engine_status(
     enum dj_tls_error _status,
     bool             _may_want,
@@ -2807,7 +2853,8 @@ peer_certificate are optional; d_internal_tls_fit_engine decides whether a
 given plan can do without them.
 */
 static
-bool d_internal_tls_engine_complete(
+bool
+d_internal_tls_engine_complete(
     const struct dj_tls_engine* _engine
 )
 {
@@ -2831,7 +2878,8 @@ is a ceiling, so it drops to the engine's newest; a minimum is a requirement,
 so it does not. Everything else the configuration needs and the engine lacks
 is refused here, before a handshake could quietly do less than was asked.
 */
-static enum dj_tls_error
+static
+enum dj_tls_error
 d_internal_tls_fit_engine(
     const struct dj_tls_config* _config,
     const struct dj_tls_engine* _engine,
@@ -2980,7 +3028,8 @@ d_tls_context_destroy
   An empty context has no engine, which is what makes a second destroy
 harmless.
 */
-void d_tls_context_destroy(
+void
+d_tls_context_destroy(
     struct dj_tls_context* _context
 )
 {
@@ -3007,7 +3056,8 @@ void d_tls_context_destroy(
 
 // the table of a session's connection view, which section 15 defines
 static
-const struct dj_net_connection_vtable* d_internal_tls_view_table(void);
+const struct dj_net_connection_vtable*
+d_internal_tls_view_table(void);
 
 /*
 d_internal_tls_session_ok
@@ -3015,7 +3065,8 @@ d_internal_tls_session_ok
 d_tls_session_destroy clears it.
 */
 static
-bool d_internal_tls_session_ok(
+bool
+d_internal_tls_session_ok(
     const struct dj_tls_session* _session
 )
 {
@@ -3031,7 +3082,8 @@ view's table, so a session cleared by a failed init or by destroy is still
 a connection - a closed one.
 */
 static
-void d_internal_tls_session_clear(
+void
+d_internal_tls_session_clear(
     struct dj_tls_session* _session
 )
 {
@@ -3050,7 +3102,8 @@ d_internal_tls_info_reset
 peer not yet authenticated.
 */
 static
-void d_internal_tls_info_reset(
+void
+d_internal_tls_info_reset(
     struct dj_tls_info* _info
 )
 {
@@ -3074,7 +3127,8 @@ the fingerprint it computed, and, once its checks have run, the verification
 result they settled.
 */
 static
-void d_internal_tls_capture(
+void
+d_internal_tls_capture(
     struct dj_tls_session* _session
 )
 {
@@ -3111,7 +3165,8 @@ void d_internal_tls_capture(
 d_internal_tls_fail
   Ends a session. The failure is recorded, and every later call repeats it.
 */
-static enum dj_tls_error
+static
+enum dj_tls_error
 d_internal_tls_fail(
     struct dj_tls_session* _session,
     enum dj_tls_error      _status
@@ -3130,7 +3185,8 @@ d_internal_tls_lost
 -- the stream closed, reset, or aborted - no longer reads, which is CLOSED;
 anything else is a broken transport.
 */
-static enum dj_tls_error
+static
+enum dj_tls_error
 d_internal_tls_lost(
     enum dj_net_error _error
 )
@@ -3152,7 +3208,8 @@ before what it reported. Returns the transport's WOULD_BLOCK (noting that
 the session waits to write) or a departed peer's CLOSED, for the caller to
 judge, and any other trouble as TRANSPORT or BACKEND.
 */
-static enum dj_tls_error
+static
+enum dj_tls_error
 d_internal_tls_flush(
     struct dj_tls_session* _session
 )
@@ -3228,7 +3285,8 @@ d_internal_tls_sniff_input
 them. Once they are judged TLS the session stops looking; NOT_TLS ends it
 before the engine has parsed a byte of whatever the peer is speaking.
 */
-static enum dj_tls_error
+static
+enum dj_tls_error
 d_internal_tls_sniff_input(
     struct dj_tls_session* _session,
     const unsigned char*  _data,
@@ -3275,7 +3333,8 @@ next read. With no bytes, returns the transport's WOULD_BLOCK (noting that
 the session waits to read), the end of its stream as CLOSED, for the caller
 to judge, or a failure as TRANSPORT.
 */
-static enum dj_tls_error
+static
+enum dj_tls_error
 d_internal_tls_pull(
     struct dj_tls_session* _session
 )
@@ -3334,7 +3393,8 @@ d_internal_tls_await
 -- the peer may be waiting on exactly that - and only then is the transport
 read. OK means the step may be retried.
 */
-static enum dj_tls_error
+static
+enum dj_tls_error
 d_internal_tls_await(
     struct dj_tls_session* _session
 )
@@ -3357,7 +3417,8 @@ the TLS stream has is TRUNCATED - never CLOSED, which is
 reserved for close_notify, so truncation cannot pass for a clean end.
 Everything else fails the session as it is.
 */
-static enum dj_tls_error
+static
+enum dj_tls_error
 d_internal_tls_io_failure(
     struct dj_tls_session* _session,
     enum dj_tls_error      _status
@@ -3383,7 +3444,8 @@ d_internal_tls_fail_engine
   An engine step failed. Its info is captured for the caller, the alert it
 queued is sent if the transport takes it at once, and the session fails.
 */
-static enum dj_tls_error
+static
+enum dj_tls_error
 d_internal_tls_fail_engine(
     struct dj_tls_session* _session,
     enum dj_tls_error      _status
@@ -3405,7 +3467,8 @@ each against the session's host. The walk is bounded, so an engine that never
 says "no more" cannot hang a handshake.
 */
 static
-bool d_internal_tls_names_match(
+bool
+d_internal_tls_names_match(
     const struct dj_tls_session* _session
 )
 {
@@ -3440,7 +3503,8 @@ d_internal_tls_pins_match
 which pin matched or how closely the others came.
 */
 static
-bool d_internal_tls_pins_match(
+bool
+d_internal_tls_pins_match(
     const struct dj_tls_context* _context,
     const uint8_t                _fingerprint[D_TLS_FINGERPRINT_LENGTH]
 )
@@ -3464,7 +3528,8 @@ certificate over has it fingerprinted here, whichever engine it is; one that
 cannot has said so in its verification flags.
 */
 static
-bool d_internal_tls_peer_present(
+bool
+d_internal_tls_peer_present(
     struct dj_tls_session* _session
 )
 {
@@ -3501,7 +3566,8 @@ engine's chain verdict, unless pins alone establish trust; a pin mismatch;
 and a name mismatch, checked here for an engine that reports the names.
 */
 static
-uint32_t d_internal_tls_peer_verdict(
+uint32_t
+d_internal_tls_peer_verdict(
     struct dj_tls_session* _session
 )
 {
@@ -3543,7 +3609,8 @@ handshake; these confirm the outcome, and add the checks the kernel makes for
 every engine alike. The verification result is settled here, and a failure
 is VERIFY with the flags saying why.
 */
-static enum dj_tls_error
+static
+enum dj_tls_error
 d_internal_tls_check_peer(
     struct dj_tls_session* _session
 )
@@ -3611,7 +3678,8 @@ once the engine reports completion, which engine_done records; otherwise the
 transport's WOULD_BLOCK, for the caller to resume, or the failure that ended
 the session.
 */
-static enum dj_tls_error
+static
+enum dj_tls_error
 d_internal_tls_handshake_rounds(
     struct dj_tls_session* _session
 )
@@ -3674,7 +3742,8 @@ never receives it. The session is ESTABLISHED only once that flight is on the
 wire; engine_done and checked let a WOULD_BLOCK anywhere resume at the right
 step.
 */
-static enum dj_tls_error
+static
+enum dj_tls_error
 d_internal_tls_handshake(
     struct dj_tls_session* _session
 )
@@ -3725,7 +3794,8 @@ d_internal_tls_read
 the engine absorbed without yielding data - session tickets, key updates -
 so the loop runs until data, the peer's close_notify, or a failure.
 */
-static enum dj_tls_error
+static
+enum dj_tls_error
 d_internal_tls_read(
     struct dj_tls_session* _session,
     void*                 _buffer,
@@ -3806,7 +3876,8 @@ d_internal_tls_write
 engine has taken data it is committed; a transport that then blocks delays
 its ciphertext but does not undo it.
 */
-static enum dj_tls_error
+static
+enum dj_tls_error
 d_internal_tls_write(
     struct dj_tls_session* _session,
     const void*           _data,
@@ -3880,7 +3951,8 @@ d_internal_tls_session_host
 A server names no host, and a client that checks names must name one; a host
 is an address literal or a valid name.
 */
-static enum dj_tls_error
+static
+enum dj_tls_error
 d_internal_tls_session_host(
     struct dj_tls_session*       _session,
     const struct dj_tls_context* _context,
@@ -4039,7 +4111,8 @@ d_tls_session_destroy
   Hands the engine's session back and clears the record, stage included; the
 transport is the caller's, and destroying is not closing.
 */
-void d_tls_session_destroy(
+void
+d_tls_session_destroy(
     struct dj_tls_session* _session
 )
 {
@@ -4426,7 +4499,8 @@ d_tls_session_wants(
 d_tls_session_info
   A copy, so the caller's record stays stable while the session moves on.
 */
-bool d_tls_session_info(
+bool
+d_tls_session_info(
     const struct dj_tls_session* _session,
     struct dj_tls_info*          _out
 )
@@ -4446,7 +4520,8 @@ bool d_tls_session_info(
 d_tls_session_own_transport
   Only the connection view's close reads the flag.
 */
-void d_tls_session_own_transport(
+void
+d_tls_session_own_transport(
     struct dj_tls_session* _session,
     bool                   _owns
 )
@@ -4499,7 +4574,8 @@ transport's own error, which the session kept; truncation is a stream that
 ended too soon; a closed session reads and writes as a closed connection;
 the rest map as d_tls_error_to_net maps them.
 */
-static enum dj_net_error
+static
+enum dj_net_error
 d_internal_tls_view_error(
     const struct dj_tls_session* _session,
     enum dj_tls_error            _status
@@ -4527,7 +4603,8 @@ d_internal_tls_view_read
 error, and d_tls_session_read repeats it on every read after.
 */
 static
-struct dj_net_io_result d_internal_tls_view_read(
+struct dj_net_io_result
+d_internal_tls_view_read(
     struct dj_net_connection* _connection,
     void*                     _buffer,
     size_t                    _size
@@ -4568,7 +4645,8 @@ d_internal_tls_view_write
 write_all loops over.
 */
 static
-struct dj_net_io_result d_internal_tls_view_write(
+struct dj_net_io_result
+d_internal_tls_view_write(
     struct dj_net_connection* _connection,
     const void*               _data,
     size_t                    _size
@@ -4603,7 +4681,8 @@ d_internal_tls_view_is_open
   Open until it fails, ends both ways, or its view closes.
 */
 static
-bool d_internal_tls_view_is_open(
+bool
+d_internal_tls_view_is_open(
     const struct dj_net_connection* _connection
 )
 {
@@ -4625,7 +4704,8 @@ nothing. The session's own state is left as it stands, for a caller that
 asks it why.
 */
 static
-void d_internal_tls_view_close(
+void
+d_internal_tls_view_close(
     struct dj_net_connection* _connection
 )
 {
@@ -4660,7 +4740,8 @@ d_internal_tls_view_shutdown
   WRITE and BOTH end the session's sending with close_notify; then the
 transport shuts the same direction down. The mode arrives validated.
 */
-static enum dj_net_error
+static
+enum dj_net_error
 d_internal_tls_view_shutdown(
     struct dj_net_connection* _connection,
     enum dj_net_shutdown      _mode
@@ -4697,7 +4778,8 @@ d_internal_tls_view_remote
   The transport's peer.
 */
 static
-bool d_internal_tls_view_remote(
+bool
+d_internal_tls_view_remote(
     const struct dj_net_connection* _connection,
     struct dj_net_endpoint*         _out
 )
@@ -4712,7 +4794,8 @@ d_internal_tls_view_local
   The transport's own end.
 */
 static
-bool d_internal_tls_view_local(
+bool
+d_internal_tls_view_local(
     const struct dj_net_connection* _connection,
     struct dj_net_endpoint*         _out
 )
@@ -4729,7 +4812,8 @@ the caller's, and no available: plaintext waiting inside an engine is not
 counted through its interface.
 */
 static
-const struct dj_net_connection_vtable* d_internal_tls_view_table(void)
+const struct dj_net_connection_vtable*
+d_internal_tls_view_table(void)
 {
     static const struct dj_net_connection_vtable SESSION_OPERATIONS =
     {

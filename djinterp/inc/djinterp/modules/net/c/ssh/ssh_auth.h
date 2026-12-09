@@ -11,7 +11,7 @@
 * path:      /inc/djinterp/modules/net/c/ssh/ssh_auth.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -82,7 +82,9 @@ struct dj_ssh_credentials
  *
  * @return the credentials; `user` is `NULL` and must be set.
  */
-D_NODISCARD struct dj_ssh_credentials d_ssh_credentials_default(void);
+D_NODISCARD
+struct dj_ssh_credentials
+d_ssh_credentials_default(void);
 
 // 2.2    Authenticating
 //------------------------------------------------------------------------------
@@ -103,7 +105,9 @@ D_NODISCARD struct dj_ssh_credentials d_ssh_credentials_default(void);
  *         a FATAL status; or `D_SSH_ERROR_STATE` or
  *         `D_SSH_ERROR_INVALID_ARGUMENT`.
  */
-D_NODISCARD enum dj_ssh_error d_ssh_authenticate(
+D_NODISCARD
+enum dj_ssh_error
+d_ssh_authenticate(
     struct dj_ssh_session*           _session,
     const struct dj_ssh_credentials* _credentials
 );

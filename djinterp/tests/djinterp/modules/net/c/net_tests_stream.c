@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/net/c/net_tests_stream.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.10.14
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "./net_tests.h"  // corresponding header
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
@@ -22,7 +22,8 @@
 d_tests_net_result_is
   Tells whether a result carries exactly the given count and error.
 */
-static bool
+static
+bool
 d_tests_net_result_is(
     struct dj_net_io_result _result,
     size_t                 _count,
@@ -38,7 +39,8 @@ d_tests_net_liar_read
   Claims one byte more than it was asked for.
 */
 static
-struct dj_net_io_result d_tests_net_liar_read(
+struct dj_net_io_result
+d_tests_net_liar_read(
     struct dj_net_connection* _connection,
     void*                     _buffer,
     size_t                    _size
@@ -56,7 +58,8 @@ d_tests_net_liar_write
   Claims one byte more than it was given.
 */
 static
-struct dj_net_io_result d_tests_net_liar_write(
+struct dj_net_io_result
+d_tests_net_liar_write(
     struct dj_net_connection* _connection,
     const void*               _data,
     size_t                    _size
@@ -74,7 +77,8 @@ d_tests_net_liar_is_open
   Is always open.
 */
 static
-bool d_tests_net_liar_is_open(
+bool
+d_tests_net_liar_is_open(
     const struct dj_net_connection* _connection
 )
 {
@@ -88,7 +92,8 @@ d_tests_net_liar_close
   Has nothing to release.
 */
 static
-void d_tests_net_liar_close(
+void
+d_tests_net_liar_close(
     struct dj_net_connection* _connection
 )
 {
@@ -138,7 +143,8 @@ connections and NULL buffers are refused, and zero-byte requests are
 answered without reaching the backend.
 */
 static
-bool d_tests_net_dispatch_edges(
+bool
+d_tests_net_dispatch_edges(
     struct dj_test_suite* _suite
 )
 {
@@ -202,7 +208,8 @@ d_tests_net_dispatch
   - a backend claiming more than it was asked for is held to UNKNOWN
   - refusals and zero-byte requests (d_tests_net_dispatch_edges)
 */
-bool d_tests_net_dispatch(
+bool
+d_tests_net_dispatch(
     struct dj_test_suite* _suite
 )
 {
@@ -252,7 +259,8 @@ d_tests_net_complete
     pointed straight at a table missing any one of the four required
     operations, as a module might be handed
 */
-bool d_tests_net_complete(
+bool
+d_tests_net_complete(
     struct dj_test_suite* _suite
 )
 {
@@ -301,7 +309,8 @@ d_tests_net_lifetime_end
 destroy closes, then releases through the table when it can.
 */
 static
-bool d_tests_net_lifetime_end(
+bool
+d_tests_net_lifetime_end(
     struct dj_test_suite* _suite
 )
 {
@@ -340,7 +349,8 @@ d_tests_net_endpoint_emptied
 that is not known must; then dirties it again for the next query.
 */
 static
-bool d_tests_net_endpoint_emptied(
+bool
+d_tests_net_endpoint_emptied(
     bool                    _known,
     struct dj_net_endpoint* _address
 )
@@ -362,7 +372,8 @@ output held, an address that is not known leaves it empty - one a backend
 refuses, one it has no query for, and one an incomplete connection asks.
 */
 static
-bool d_tests_net_endpoints_unknown(
+bool
+d_tests_net_endpoints_unknown(
     struct dj_tests_net_mock* _full,
     struct dj_tests_net_mock* _minimal
 )
@@ -397,7 +408,8 @@ d_tests_net_lifetime
     (d_tests_net_endpoints_unknown)
   - closing and destroying (d_tests_net_lifetime_end)
 */
-bool d_tests_net_lifetime(
+bool
+d_tests_net_lifetime(
     struct dj_test_suite* _suite
 )
 {
@@ -462,7 +474,8 @@ d_tests_net_available
   - a backend's refusal is passed on with the count zeroed, whatever the
     backend left in it
 */
-bool d_tests_net_available(
+bool
+d_tests_net_available(
     struct dj_test_suite* _suite
 )
 {
@@ -536,7 +549,8 @@ d_tests_net_write_stops
 failing one, end the write with the bytes written so far counted.
 */
 static
-bool d_tests_net_write_stops(
+bool
+d_tests_net_write_stops(
     struct dj_test_suite* _suite
 )
 {
@@ -587,7 +601,8 @@ d_tests_net_exact_writes
 the whole buffer is taken; stops are d_tests_net_write_stops's.
 */
 static
-bool d_tests_net_exact_writes(
+bool
+d_tests_net_exact_writes(
     struct dj_test_suite* _suite
 )
 {
@@ -634,7 +649,8 @@ d_tests_net_read_stops
 failing, stop the read with the bytes read so far counted.
 */
 static
-bool d_tests_net_read_stops(
+bool
+d_tests_net_read_stops(
     struct dj_test_suite* _suite
 )
 {
@@ -688,7 +704,8 @@ d_tests_net_exact
   - early ends and failures (d_tests_net_read_stops)
   - write_all (d_tests_net_exact_writes)
 */
-bool d_tests_net_exact(
+bool
+d_tests_net_exact(
     struct dj_test_suite* _suite
 )
 {
@@ -751,7 +768,8 @@ reads and short writes, reports a sink that stops taking bytes as CLOSED
 with what it did take counted, and refuses NULL.
 */
 static
-bool d_tests_net_pumps(
+bool
+d_tests_net_pumps(
     struct dj_test_suite* _suite
 )
 {
@@ -823,7 +841,8 @@ d_tests_net_read_all_stops
 and a sink with no write function each end read_all.
 */
 static
-bool d_tests_net_read_all_stops(
+bool
+d_tests_net_read_all_stops(
     struct dj_test_suite* _suite
 )
 {
@@ -884,7 +903,8 @@ d_tests_net_bulk
   - full sinks, failures, and NULL sinks (d_tests_net_read_all_stops)
   - pump (d_tests_net_pumps)
 */
-bool d_tests_net_bulk(
+bool
+d_tests_net_bulk(
     struct dj_test_suite* _suite
 )
 {
@@ -935,7 +955,8 @@ bytes it took; _out_writes, when not NULL, receives how many writes that
 was.
 */
 static
-size_t d_tests_net_frame_out(
+size_t
+d_tests_net_frame_out(
     const void*    _payload,
     size_t         _size,
     unsigned char* _wire,
@@ -970,7 +991,8 @@ d_tests_net_frame_refusals
 declared length, and a header cut short, are refused.
 */
 static
-bool d_tests_net_frame_refusals(
+bool
+d_tests_net_frame_refusals(
     struct dj_test_suite* _suite
 )
 {
@@ -1028,7 +1050,8 @@ goes out in two writes and comes back whole; a stream torn mid-payload
 reports the declared length. Refusals are d_tests_net_frame_refusals's.
 */
 static
-bool d_tests_net_frame_reads(
+bool
+d_tests_net_frame_reads(
     struct dj_test_suite* _suite
 )
 {
@@ -1097,7 +1120,8 @@ d_tests_net_frame_ceiling
   A frame over the ceiling is refused before anything is written.
 */
 static
-bool d_tests_net_frame_ceiling(
+bool
+d_tests_net_frame_ceiling(
     struct dj_test_suite* _suite
 )
 {
@@ -1133,7 +1157,8 @@ d_tests_net_frames
   - a frame over the ceiling (d_tests_net_frame_ceiling)
   - large frames and refusals (d_tests_net_frame_reads)
 */
-bool d_tests_net_frames(
+bool
+d_tests_net_frames(
     struct dj_test_suite* _suite
 )
 {
@@ -1200,7 +1225,8 @@ is refused before the sink sees a byte, a full sink ends the frame, and a
 sink with no write function is refused.
 */
 static
-bool d_tests_net_frame_sink_stops(
+bool
+d_tests_net_frame_sink_stops(
     struct dj_test_suite* _suite
 )
 {
@@ -1269,7 +1295,8 @@ d_tests_net_frames_sink
   - a frame of several chunks reaches a sink whole, across short reads
   - ceilings, full sinks, and NULL sinks (d_tests_net_frame_sink_stops)
 */
-bool d_tests_net_frames_sink(
+bool
+d_tests_net_frames_sink(
     struct dj_test_suite* _suite
 )
 {

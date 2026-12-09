@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/net/c/tcp/tcp_tests_support.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.10.18
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "./tcp_tests.h"  // corresponding header
 // std
@@ -21,7 +21,8 @@
 d_tests_tcp_endpoint
   A TCP endpoint from a host and port; the host must fit a record.
 */
-bool d_tests_tcp_endpoint(
+bool
+d_tests_tcp_endpoint(
     struct dj_net_endpoint* _out,
     const char*             _host,
     dj_net_port             _port
@@ -41,7 +42,8 @@ d_tests_tcp_pair_open
   Listens on an ephemeral loopback port, connects, and accepts: the kernel
 completes the handshake into the backlog, so one thread can do all three.
 */
-bool d_tests_tcp_pair_open(
+bool
+d_tests_tcp_pair_open(
     struct dj_tests_tcp_pair*    _pair,
     const struct dj_tcp_options* _options
 )
@@ -80,7 +82,8 @@ bool d_tests_tcp_pair_open(
 d_tests_tcp_pair_close
   Closes all three; each close tolerates what is already closed.
 */
-void d_tests_tcp_pair_close(
+void
+d_tests_tcp_pair_close(
     struct dj_tests_tcp_pair* _pair
 )
 {
@@ -96,7 +99,8 @@ d_tests_tcp_exchange
   Writes a short text on one end and reads it whole on the other. The text
 is far below any socket buffer, so one thread suffices.
 */
-bool d_tests_tcp_exchange(
+bool
+d_tests_tcp_exchange(
     struct dj_tcp_connection* _from,
     struct dj_tcp_connection* _to,
     const char*               _text

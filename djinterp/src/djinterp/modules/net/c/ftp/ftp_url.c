@@ -9,7 +9,7 @@
 * path:      /src/djinterp/modules/net/c/ftp/ftp_url.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_url.h"  // corresponding header
 // std
@@ -90,7 +90,8 @@ d_ftp_scheme_security(
 d_ftp_internal_scheme
   File-local: the scheme a URL's leading name selects, case-insensitively.
 */
-D_STATIC enum dj_ftp_scheme
+D_STATIC
+enum dj_ftp_scheme
 d_ftp_internal_scheme(
     const char* _text,
     size_t      _length
@@ -127,7 +128,8 @@ d_ftp_internal_url_userinfo
 empty.
 */
 D_STATIC
-void d_ftp_internal_url_userinfo(
+void
+d_ftp_internal_url_userinfo(
     const char*        _text,
     size_t             _start,
     size_t             _end,
@@ -166,7 +168,8 @@ IPv6 or IPvFuture literal as RFC 3986 writes them. A URL names a host; an
 explicit port is 1 to 65535, and an empty one means the scheme's default
 (RFC 3986 3.2.3).
 */
-D_STATIC enum dj_ftp_error
+D_STATIC
+enum dj_ftp_error
 d_ftp_internal_url_host(
     const char*       _text,
     size_t            _start,
@@ -203,7 +206,8 @@ d_ftp_internal_url_path
   File-local: records the path, first peeling off a trailing ";type=X"
 (RFC 1738 3.2.2).
 */
-D_STATIC enum dj_ftp_error
+D_STATIC
+enum dj_ftp_error
 d_ftp_internal_url_path(
     const char*       _text,
     size_t            _length,
@@ -248,7 +252,8 @@ d_ftp_internal_url_clean
 characters, which must be percent-encoded.
 */
 D_STATIC
-bool d_ftp_internal_url_clean(
+bool
+d_ftp_internal_url_clean(
     const char* _text,
     size_t      _length
 )
@@ -274,7 +279,8 @@ d_ftp_internal_url_authority
 which end at its last '@' so an unencoded '@' in a password still parses
 the way browsers and curl read it, then the host and port.
 */
-D_STATIC enum dj_ftp_error
+D_STATIC
+enum dj_ftp_error
 d_ftp_internal_url_authority(
     const char*       _text,
     size_t            _start,
@@ -313,7 +319,8 @@ d_ftp_internal_url_rest
   File-local: reads everything after "scheme://": the authority, which runs
 to the first '/', and the path that follows that '/'.
 */
-D_STATIC enum dj_ftp_error
+D_STATIC
+enum dj_ftp_error
 d_ftp_internal_url_rest(
     const char*       _text,
     size_t            _length,
@@ -410,7 +417,8 @@ d_ftp_url_parse(
 d_ftp_url_port
   The explicit port wins over the scheme's.
 */
-uint16_t d_ftp_url_port(
+uint16_t
+d_ftp_url_port(
     const struct dj_ftp_url* _url
 )
 {
@@ -480,7 +488,8 @@ escaped by net_url's encoder; false when it does not fit, leaving the caller
 to roll the buffer back.
 */
 D_STATIC
-bool d_ftp_internal_encode_segment(
+bool
+d_ftp_internal_encode_segment(
     struct dj_pack_text   _segment,
     struct dj_ftp_buffer* _out
 )

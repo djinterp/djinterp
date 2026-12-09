@@ -8,7 +8,7 @@
 * path:      /src/djinterp/modules/net/c/ftp/ftp_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.31
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_common.h"  // corresponding header
 // std
@@ -70,7 +70,8 @@ d_ftp_buffer_init
   A NULL `_storage` yields zero capacity, which every writer's validation
 rejects, so a failed allocation upstream cannot become a wild write here.
 */
-void d_ftp_buffer_init(
+void
+d_ftp_buffer_init(
     struct dj_ftp_buffer* _buffer,
     char*                 _storage,
     size_t                _capacity

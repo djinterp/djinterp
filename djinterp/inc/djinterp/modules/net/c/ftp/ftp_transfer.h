@@ -10,7 +10,7 @@
 * path:      /inc/djinterp/modules/net/c/ftp/ftp_transfer.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.09.28
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -156,7 +156,8 @@ struct dj_ftp_ascii_state
  * @return D_FTP_OK, D_FTP_ERROR_INVALID_ARGUMENT, or
  *         D_FTP_ERROR_BUFFER_TOO_SMALL.
  */
-enum dj_ftp_error d_ftp_type_format(
+enum dj_ftp_error
+d_ftp_type_format(
     const struct dj_ftp_type* _type,
     struct dj_ftp_buffer*     _out
 );
@@ -172,7 +173,8 @@ enum dj_ftp_error d_ftp_type_format(
  * @return D_FTP_OK, D_FTP_ERROR_INVALID_ARGUMENT, D_FTP_ERROR_MALFORMED, or
  *         D_FTP_ERROR_UNSUPPORTED for an unknown type code (reply 504).
  */
-enum dj_ftp_error d_ftp_type_parse(
+enum dj_ftp_error
+d_ftp_type_parse(
     const char*         _text,
     size_t              _length,
     struct dj_ftp_type* _out
@@ -182,11 +184,13 @@ enum dj_ftp_error d_ftp_type_parse(
 //------------------------------------------------------------------------------
 // Single-letter STRU and MODE arguments, read case-insensitively. Each
 // returns false, leaving `_out` untouched, for an unknown code.
-bool d_ftp_structure_from_code(
+bool
+d_ftp_structure_from_code(
     char                   _code,
     enum dj_ftp_structure* _out
 );
-bool d_ftp_mode_from_code(
+bool
+d_ftp_mode_from_code(
     char                       _code,
     enum dj_ftp_transfer_mode* _out
 );
@@ -208,7 +212,8 @@ bool d_ftp_mode_from_code(
  *
  * @param[out] _state the state.
  */
-void d_ftp_ascii_init(
+void
+d_ftp_ascii_init(
     struct dj_ftp_ascii_state* _state
 );
 /**
@@ -223,7 +228,8 @@ void d_ftp_ascii_init(
  * @return D_FTP_OK, or D_FTP_ERROR_INVALID_ARGUMENT. A full buffer is not an
  *         error: `_out_used` falls short of `_length`.
  */
-enum dj_ftp_error d_ftp_ascii_to_network(
+enum dj_ftp_error
+d_ftp_ascii_to_network(
     struct dj_ftp_ascii_state* _state,
     const char*                _data,
     size_t                     _length,
@@ -243,7 +249,8 @@ enum dj_ftp_error d_ftp_ascii_to_network(
  * @return D_FTP_OK, or D_FTP_ERROR_INVALID_ARGUMENT. A full buffer is not an
  *         error: `_out_used` falls short of `_length`.
  */
-enum dj_ftp_error d_ftp_ascii_from_network(
+enum dj_ftp_error
+d_ftp_ascii_from_network(
     struct dj_ftp_ascii_state* _state,
     const char*                _data,
     size_t                     _length,
@@ -259,7 +266,8 @@ enum dj_ftp_error d_ftp_ascii_from_network(
  * @return D_FTP_OK, D_FTP_ERROR_INVALID_ARGUMENT, or
  *         D_FTP_ERROR_BUFFER_TOO_SMALL.
  */
-enum dj_ftp_error d_ftp_ascii_finish(
+enum dj_ftp_error
+d_ftp_ascii_finish(
     struct dj_ftp_ascii_state* _state,
     struct dj_ftp_buffer*      _out
 );

@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/c/tcp/tcp_tests_threads.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.10.18
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 // POSIX.1-2008 under a strict C compiler, for the threads dmutex.h declares;
 // a feature-test macro must precede every include, so it sits ahead of the
@@ -70,7 +70,8 @@ d_tests_tcp_pattern
 misplaced or dropped byte cannot compare equal.
 */
 static
-void d_tests_tcp_pattern(
+void
+d_tests_tcp_pattern(
     unsigned char* _bytes,
     size_t         _size
 )
@@ -90,7 +91,8 @@ d_tests_tcp_writer
 reader sees as the end of the stream.
 */
 static
-dj_thread_result_t d_tests_tcp_writer(
+dj_thread_result_t
+d_tests_tcp_writer(
     void* _argument
 )
 {
@@ -111,7 +113,8 @@ d_tests_tcp_reader
   Reads exactly the peer's size into its bytes.
 */
 static
-dj_thread_result_t d_tests_tcp_reader(
+dj_thread_result_t
+d_tests_tcp_reader(
     void* _argument
 )
 {
@@ -130,7 +133,8 @@ d_tests_tcp_framer
   Writes one frame of each size in FRAME_SIZES, then closes.
 */
 static
-dj_thread_result_t d_tests_tcp_framer(
+dj_thread_result_t
+d_tests_tcp_framer(
     void* _argument
 )
 {
@@ -159,7 +163,8 @@ d_tests_tcp_waiting
   Blocks in accept until a connection comes or the listener closes.
 */
 static
-dj_thread_result_t d_tests_tcp_waiting(
+dj_thread_result_t
+d_tests_tcp_waiting(
     void* _argument
 )
 {
@@ -178,7 +183,8 @@ d_tests_tcp_accept_wake
     thread closes the listener: the wake pipe's purpose
   - accepting on the closed listener then reports closed at once
 */
-bool d_tests_tcp_accept_wake(
+bool
+d_tests_tcp_accept_wake(
     struct dj_test_suite* _suite
 )
 {
@@ -235,7 +241,8 @@ d_tests_tcp_bulk
     writer on its own thread, byte for byte
   - one byte more reads as the stream ending too soon
 */
-bool d_tests_tcp_bulk(
+bool
+d_tests_tcp_bulk(
     struct dj_test_suite* _suite
 )
 {
@@ -304,7 +311,8 @@ d_tests_tcp_read_frames
 the pattern; then the closed stream reports D_NET_ERROR_CLOSED.
 */
 static
-bool d_tests_tcp_read_frames(
+bool
+d_tests_tcp_read_frames(
     struct dj_tcp_connection* _connection
 )
 {
@@ -339,7 +347,8 @@ d_tests_tcp_frames
     framer on its own thread
   - after the framer closes, the next frame reports D_NET_ERROR_CLOSED
 */
-bool d_tests_tcp_frames(
+bool
+d_tests_tcp_frames(
     struct dj_test_suite* _suite
 )
 {
@@ -386,7 +395,8 @@ d_tests_tcp_pump
     the source ends, with a writer and a reader on threads of their own
   - the relay counts every byte, and the far end receives them in order
 */
-bool d_tests_tcp_pump(
+bool
+d_tests_tcp_pump(
     struct dj_test_suite* _suite
 )
 {

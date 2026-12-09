@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/modules/net/c/pop/pop_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.10.14
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -107,7 +107,8 @@ struct dj_tests_pop_capture
 // 1.2    Helpers
 //------------------------------------------------------------------------------
 // scripts - init opens a script over `_count` steps, which it borrows
-void d_tests_pop_script_init(
+void
+d_tests_pop_script_init(
     struct dj_tests_pop_script*     _script,
     const struct dj_tests_pop_step* _steps,
     size_t                          _count
@@ -115,11 +116,13 @@ void d_tests_pop_script_init(
 
 // lines - a command with one argument, or none for a NULL `_argument`, and
 // a status line without a response code; each borrows its C strings
-struct dj_pop_command_line d_tests_pop_command(
+struct dj_pop_command_line
+d_tests_pop_command(
     enum dj_pop_command _command,
     const char*         _argument
 );
-struct dj_pop_response d_tests_pop_response(
+struct dj_pop_response
+d_tests_pop_response(
     enum dj_pop_indicator _indicator,
     const char*           _text
 );
@@ -128,17 +131,21 @@ struct dj_pop_response d_tests_pop_response(
 // with a C string; connection_sink writes all it is given to a connection,
 // and takes nothing when the connection fails; text_is compares a span with
 // a C string
-struct dj_pack_sink d_tests_pop_capture_sink(
+struct dj_pack_sink
+d_tests_pop_capture_sink(
     struct dj_tests_pop_capture* _capture
 );
-bool d_tests_pop_capture_is(
+bool
+d_tests_pop_capture_is(
     const struct dj_tests_pop_capture* _capture,
     const char*                        _text
 );
-struct dj_pack_sink d_tests_pop_connection_sink(
+struct dj_pack_sink
+d_tests_pop_connection_sink(
     struct dj_net_connection* _connection
 );
-bool d_tests_pop_text_is(
+bool
+d_tests_pop_text_is(
     struct dj_pack_text _text,
     const char*         _expected
 );
@@ -151,43 +158,54 @@ bool d_tests_pop_text_is(
 
 // 2.1    Errors and sending
 //------------------------------------------------------------------------------
-bool d_tests_pop_from_net(
+bool
+d_tests_pop_from_net(
     struct dj_test_suite* _suite
 );
-bool d_tests_pop_send(
+bool
+d_tests_pop_send(
     struct dj_test_suite* _suite
 );
-bool d_tests_pop_send_failures(
+bool
+d_tests_pop_send_failures(
     struct dj_test_suite* _suite
 );
 
 // 2.2    Reading
 //------------------------------------------------------------------------------
-bool d_tests_pop_read_pieces(
+bool
+d_tests_pop_read_pieces(
     struct dj_test_suite* _suite
 );
-bool d_tests_pop_read_body(
+bool
+d_tests_pop_read_body(
     struct dj_test_suite* _suite
 );
-bool d_tests_pop_read_strict(
+bool
+d_tests_pop_read_strict(
     struct dj_test_suite* _suite
 );
-bool d_tests_pop_read_stalls(
+bool
+d_tests_pop_read_stalls(
     struct dj_test_suite* _suite
 );
-bool d_tests_pop_read_failures(
+bool
+d_tests_pop_read_failures(
     struct dj_test_suite* _suite
 );
-bool d_tests_pop_read_refusals(
+bool
+d_tests_pop_read_refusals(
     struct dj_test_suite* _suite
 );
-bool d_tests_pop_session(
+bool
+d_tests_pop_session(
     struct dj_test_suite* _suite
 );
 
 // 2.3    The section
 //------------------------------------------------------------------------------
-bool d_tests_pop(
+bool
+d_tests_pop(
     struct dj_test_suite* _suite
 );
 

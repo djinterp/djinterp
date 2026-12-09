@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/net/cpp/net_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 #ifndef DJINTERP_NET_NET_TESTS_HPP
@@ -38,23 +38,36 @@ NS_DJINTERP
 NS_TESTING
 
 // net/net.hpp tests - each returns true when every check held
-bool tests_net_vocabulary();
-bool tests_net_endpoints();
-bool tests_net_bridge_from_c();
-bool tests_net_bridge_to_c();
-bool tests_net_wire();
-bool tests_net_streams();
+bool
+tests_net_vocabulary();
+bool
+tests_net_endpoints();
+bool
+tests_net_bridge_from_c();
+bool
+tests_net_bridge_to_c();
+bool
+tests_net_wire();
+bool
+tests_net_streams();
 
 // net/net_url.hpp tests
-bool tests_net_url_vocabulary();
-bool tests_net_url_parse();
-bool tests_net_url_ownership();
-bool tests_net_url_resolution();
-bool tests_net_url_encoding();
-bool tests_net_url_endpoints();
+bool
+tests_net_url_vocabulary();
+bool
+tests_net_url_parse();
+bool
+tests_net_url_ownership();
+bool
+tests_net_url_resolution();
+bool
+tests_net_url_encoding();
+bool
+tests_net_url_endpoints();
 
 // the suite, over every file's tests, as DTest runs it
-const struct dj_test_module_spec* tests_net_spec();
+const struct dj_test_module_spec*
+tests_net_spec();
 
 NS_END  // testing
 NS_END  // djinterp

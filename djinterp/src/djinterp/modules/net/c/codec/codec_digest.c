@@ -16,7 +16,7 @@
 * path:      /src/djinterp/modules/net/c/codec/codec_digest.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/codec/codec_digest.h"  // corresponding header
 // std
@@ -136,7 +136,8 @@ d_internal_net_load32_be
 Assembled by shifts, so the host's own byte order never matters.
 */
 D_STATIC
-uint32_t d_internal_net_load32_be(
+uint32_t
+d_internal_net_load32_be(
     const uint8_t* _bytes
 )
 {
@@ -151,7 +152,8 @@ d_internal_net_load32_le
   A word from four octets, least significant first, as MD5 reads its blocks.
 */
 D_STATIC
-uint32_t d_internal_net_load32_le(
+uint32_t
+d_internal_net_load32_le(
     const uint8_t* _bytes
 )
 {
@@ -167,7 +169,8 @@ d_internal_net_store32
 for the reverse: SHA's order, or MD5's.
 */
 D_STATIC
-void d_internal_net_store32(
+void
+d_internal_net_store32(
     uint8_t* _bytes,
     uint32_t _value,
     bool     _little
@@ -191,7 +194,8 @@ d_internal_net_rotl
 full width, which C leaves undefined.
 */
 D_STATIC
-uint32_t d_internal_net_rotl(
+uint32_t
+d_internal_net_rotl(
     uint32_t     _value,
     unsigned int _count
 )
@@ -205,7 +209,8 @@ d_internal_net_md5_mix
 The round is the step's, never the data's, so the branch reveals nothing.
 */
 D_STATIC
-uint32_t d_internal_net_md5_mix(
+uint32_t
+d_internal_net_md5_mix(
     size_t   _round,
     uint32_t _b,
     uint32_t _c,
@@ -236,7 +241,8 @@ the message words, and their rotations, which the tables supply. The working
 variables a..d live in v[0]..v[3].
 */
 D_STATIC
-void d_internal_net_md5_compress(
+void
+d_internal_net_md5_compress(
     uint32_t*      _state,
     const uint8_t* _block
 )
@@ -291,7 +297,8 @@ d_internal_net_sha1_mix
 majority, parity. As with MD5, the stage is the step's, not the data's.
 */
 D_STATIC
-uint32_t d_internal_net_sha1_mix(
+uint32_t
+d_internal_net_sha1_mix(
     size_t   _stage,
     uint32_t _b,
     uint32_t _c,
@@ -317,7 +324,8 @@ d_internal_net_sha1_compress
 a..e live in v[0]..v[4], so each round's rotation of them is one memmove.
 */
 D_STATIC
-void d_internal_net_sha1_compress(
+void
+d_internal_net_sha1_compress(
     uint32_t*      _state,
     const uint8_t* _block
 )
@@ -379,7 +387,8 @@ subscript 0, on the working variable a: the word rotated right by 2, by 13
 and by 22, combined. Each rotation is its pair of shifts.
 */
 D_STATIC
-uint32_t d_internal_net_sha256_big_sigma0(
+uint32_t
+d_internal_net_sha256_big_sigma0(
     uint32_t _value
 )
 {
@@ -394,7 +403,8 @@ d_internal_net_sha256_big_sigma1
 rotated right by 6, by 11 and by 25, combined.
 */
 D_STATIC
-uint32_t d_internal_net_sha256_big_sigma1(
+uint32_t
+d_internal_net_sha256_big_sigma1(
     uint32_t _value
 )
 {
@@ -409,7 +419,8 @@ d_internal_net_sha256_small_sigma0
 right by 7 and by 18, and shifted right by 3, combined.
 */
 D_STATIC
-uint32_t d_internal_net_sha256_small_sigma0(
+uint32_t
+d_internal_net_sha256_small_sigma0(
     uint32_t _value
 )
 {
@@ -424,7 +435,8 @@ d_internal_net_sha256_small_sigma1
 right by 17 and by 19, and shifted right by 10, combined.
 */
 D_STATIC
-uint32_t d_internal_net_sha256_small_sigma1(
+uint32_t
+d_internal_net_sha256_small_sigma1(
     uint32_t _value
 )
 {
@@ -440,7 +452,8 @@ a..h live in v[0]..v[7]; after the memmove, v[4] holds the old d, which
 becomes the new e once t1 is added.
 */
 D_STATIC
-void d_internal_net_sha256_compress(
+void
+d_internal_net_sha256_compress(
     uint32_t*      _state,
     const uint8_t* _block
 )
@@ -501,7 +514,8 @@ d_internal_net_digest_compress
 Only usable states reach here, so every kind that arrives has a case.
 */
 D_STATIC
-void d_internal_net_digest_compress(
+void
+d_internal_net_digest_compress(
     struct dj_net_digest* _digest
 )
 {
@@ -539,7 +553,8 @@ the length ends another. The length is read before the 1 bit is added, which
 is not part of the message.
 */
 D_STATIC
-void d_internal_net_digest_pad(
+void
+d_internal_net_digest_pad(
     struct dj_net_digest* _digest
 )
 {
@@ -661,7 +676,8 @@ when it fills, and repeats; a run of whole blocks still passes through the
 buffer, which keeps one path for every length. Refused data wipes the state,
 so d_net_digest_final finds it unusable and says so.
 */
-void d_net_digest_update(
+void
+d_net_digest_update(
     struct dj_net_digest* _digest,
     const void*           _data,
     size_t                _size
@@ -721,7 +737,8 @@ for MD5, five or eight big-endian words for SHA-1 and SHA-256. The state is
 wiped on every path, a refused one included, since what it holds was derived
 from the data, which may be a secret.
 */
-bool d_net_digest_final(
+bool
+d_net_digest_final(
     struct dj_net_digest* _digest,
     uint8_t*              _out
 )
@@ -788,7 +805,8 @@ d_internal_net_hmac_pass
 pad octet, then the data. The padded key is a secret, and is wiped as soon as
 the digest has read it.
 */
-D_STATIC bool
+D_STATIC
+bool
 d_internal_net_hmac_pass(
     enum dj_net_digest_kind _kind,
     const uint8_t*         _key,
@@ -902,7 +920,8 @@ d_net_digest_equal
 are gathered with OR, so the time taken does not show how many leading octets
 matched.
 */
-bool d_net_digest_equal(
+bool
+d_net_digest_equal(
     const void* _a,
     const void* _b,
     size_t      _size
@@ -934,7 +953,8 @@ d_net_wipe
 compiler must keep, where a memset of memory never read again may be dropped
 as dead.
 */
-void d_net_wipe(
+void
+d_net_wipe(
     void*  _data,
     size_t _size
 )

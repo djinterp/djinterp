@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/modules/net/c/ftps/ftps_tests_support.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.11.20
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 // enable POSIX.1-2008 (nanosleep) under a strict C
 // compiler; a feature-test macro must precede every include
@@ -73,7 +73,8 @@ be32
   Reads a big-endian 32-bit integer from four octets.
 */
 static
-uint32_t be32(
+uint32_t
+be32(
     const unsigned char* _p
 )
 {
@@ -88,7 +89,8 @@ then the payload - to the session's outgoing octets; 0 when it does not
 fit.
 */
 static
-int toy_queue(
+int
+toy_queue(
     struct dj_tests_ftps_toy_session* _s,
     unsigned char                     _type,
     const void*                       _p,
@@ -121,7 +123,8 @@ toy_peek
 buffered.
 */
 static
-int toy_peek(
+int
+toy_peek(
     struct dj_tests_ftps_toy_session* _s,
     unsigned char*                    _type,
     const unsigned char**             _p,
@@ -151,7 +154,8 @@ toy_pop
   Drops the record at the front of the incoming octets.
 */
 static
-void toy_pop(
+void
+toy_pop(
     struct dj_tests_ftps_toy_session* _s
 )
 {
@@ -170,7 +174,8 @@ toy_context_create
   A context of the toy engine: its role, and the session cache a client
 context keeps.
 */
-static enum dj_tls_error
+static
+enum dj_tls_error
 toy_context_create(
     const struct dj_tls_config* _c,
     const struct dj_tls_plan*   _plan,
@@ -198,7 +203,8 @@ toy_context_destroy
   Frees a context.
 */
 static
-void toy_context_destroy(
+void
+toy_context_destroy(
     void* _x
 )
 {
@@ -211,7 +217,8 @@ void toy_context_destroy(
 toy_session_create
   A session over a context, at the start of its handshake.
 */
-static enum dj_tls_error
+static
+enum dj_tls_error
 toy_session_create(
     void*       _ctx,
     const char* _host,
@@ -247,7 +254,8 @@ toy_session_destroy
   Frees a session.
 */
 static
-void toy_session_destroy(
+void
+toy_session_destroy(
     void* _s
 )
 {
@@ -261,7 +269,8 @@ toy_feed
   Takes octets the kernel read from the transport into the session's incoming
 buffer.
 */
-static enum dj_tls_error
+static
+enum dj_tls_error
 toy_feed(
     void*       _v,
     const void* _d,
@@ -286,7 +295,8 @@ toy_feed(
 toy_drain
   Hands the kernel the octets the session has queued for the transport.
 */
-static enum dj_tls_error
+static
+enum dj_tls_error
 toy_drain(
     void*   _v,
     void*   _b,
@@ -315,7 +325,8 @@ offers the session it cached for the host, which is how resumption is seen.
 It runs past 75 lines because each state is a case of its own, as the guides
 allow a state machine.
 */
-static enum dj_tls_error
+static
+enum dj_tls_error
 toy_handshake(
     void* _v
 )
@@ -433,7 +444,8 @@ toy_handshake(
 toy_read
   Opens the next application record into the caller's buffer.
 */
-static enum dj_tls_error
+static
+enum dj_tls_error
 toy_read(
     void*   _v,
     void*   _b,
@@ -510,7 +522,8 @@ toy_read(
 toy_write
   Queues up to 16384 octets as one application record.
 */
-static enum dj_tls_error
+static
+enum dj_tls_error
 toy_write(
     void*       _v,
     const void* _d,
@@ -538,7 +551,8 @@ toy_write(
 toy_close
   Queues a close notify, so the peer sees an orderly end.
 */
-static enum dj_tls_error
+static
+enum dj_tls_error
 toy_close(
     void* _v
 )
@@ -563,7 +577,8 @@ toy_describe
   The session's protocol and suite, once the handshake is done.
 */
 static
-void toy_describe(
+void
+toy_describe(
     void*               _v,
     struct dj_tls_info* _i
 )
@@ -592,7 +607,8 @@ toy_peer_name
 done.
 */
 static
-bool toy_peer_name(
+bool
+toy_peer_name(
     void*                    _v,
     size_t                   _index,
     struct dj_tls_peer_name* _out
@@ -617,7 +633,8 @@ toy_peer_certificate
 fingerprint.
 */
 static
-bool toy_peer_certificate(
+bool
+toy_peer_certificate(
     void*                 _v,
     struct dj_pack_bytes* _der
 )
@@ -677,7 +694,8 @@ sc_tread
   The server's plain reads, over net.h, in the TLS statuses its TLS reads
 give; a TLS session reads and writes the same connection itself.
 */
-static enum dj_tls_error
+static
+enum dj_tls_error
 sc_tread(
     struct dj_tests_ftps_connection* _c,
     void*                           _b,
@@ -702,7 +720,8 @@ sc_read
   A read on the server's connection: TLS's when it is secured, plain
 otherwise.
 */
-static enum dj_tls_error
+static
+enum dj_tls_error
 sc_read(
     struct dj_tests_ftps_connection* _c,
     void*                           _b,
@@ -729,7 +748,8 @@ sc_write
   Writes the whole buffer, through TLS when the connection is secured.
 */
 static
-int sc_write(
+int
+sc_write(
     struct dj_tests_ftps_connection* _c,
     const char*                      _d,
     size_t                           _n
@@ -755,7 +775,8 @@ sc_say
   Writes one reply line.
 */
 static
-int sc_say(
+int
+sc_say(
     struct dj_tests_ftps_connection* _c,
     const char*                      _text
 )
@@ -770,7 +791,8 @@ sc_line
   Reads one command line, up to its CRLF.
 */
 static
-int sc_line(
+int
+sc_line(
     struct dj_tests_ftps_connection* _c,
     char*                            _line,
     size_t                           _cap
@@ -819,7 +841,8 @@ sc_secure
   Secures a server connection with the server's toy context.
 */
 static
-int sc_secure(
+int
+sc_secure(
     struct dj_tests_ftps_server*     _s,
     struct dj_tests_ftps_connection* _c
 )
@@ -851,7 +874,8 @@ sc_close
 the end is orderly.
 */
 static
-void sc_close(
+void
+sc_close(
     struct dj_tests_ftps_connection* _c,
     int                              _orderly
 )
@@ -880,7 +904,8 @@ because it opens the connection either way - accepting the client's, or
 connecting to its active address - then secures it and judges resumption.
 */
 static
-int srv_data(
+int
+srv_data(
     struct dj_tests_ftps_server*     _s,
     struct dj_tests_ftps_connection* _d,
     struct dj_tcp_listener*          _pl,
@@ -968,7 +993,8 @@ srv_listen_pasv
 giving the port; 0 on failure.
 */
 static
-int srv_listen_pasv(
+int
+srv_listen_pasv(
     struct dj_tcp_listener* _pl,
     uint16_t*               _port
 )
@@ -1000,7 +1026,8 @@ srv_send_file
   Sends hello.txt or big.bin over the data connection.
 */
 static
-void srv_send_file(
+void
+srv_send_file(
     struct dj_tests_ftps_server*     _s,
     struct dj_tests_ftps_connection* _ctl,
     struct dj_tests_ftps_connection* _d,
@@ -1034,7 +1061,8 @@ srv_receive_file
   Receives an upload, keeping as much of it as fits in the server's record.
 */
 static
-void srv_receive_file(
+void
+srv_receive_file(
     struct dj_tests_ftps_server*     _s,
     struct dj_tests_ftps_connection* _ctl,
     struct dj_tests_ftps_connection* _d
@@ -1090,7 +1118,8 @@ because it dispatches every command the suites send, one branch each, as the
 guides allow a dispatch.
 */
 static
-void* srv_main(
+void*
+srv_main(
     void* _arg
 )
 {
@@ -1385,7 +1414,8 @@ d_tests_ftps_server_start
   Opens the listener on an ephemeral port of 127.0.0.1, secures it with the
 toy engine's server context, and serves one session on its own thread.
 */
-int d_tests_ftps_server_start(
+int
+d_tests_ftps_server_start(
     struct dj_tests_ftps_server*       _s,
     struct dj_tests_ftps_server_config _cfg
 )
@@ -1445,7 +1475,8 @@ int d_tests_ftps_server_start(
 d_tests_ftps_server_stop
   Joins the session's thread, then releases the listener and the context.
 */
-void d_tests_ftps_server_stop(
+void
+d_tests_ftps_server_stop(
     struct dj_tests_ftps_server* _s
 )
 {

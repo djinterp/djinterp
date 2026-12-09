@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/modules/net/c/imap/imap_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.10.18
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 /*
 TABLE OF CONTENTS
@@ -88,21 +88,25 @@ struct dj_tests_imap_capture
 // captures - init empties a capture and sets its limit, held to the size of
 // `data`; capture_sink writes into one; capture_is compares what it holds
 // with a C string, octet for octet
-void d_tests_imap_capture_init(
+void
+d_tests_imap_capture_init(
     struct dj_tests_imap_capture* _capture,
     size_t                        _limit
 );
-struct dj_pack_sink d_tests_imap_capture_sink(
+struct dj_pack_sink
+d_tests_imap_capture_sink(
     struct dj_tests_imap_capture* _capture
 );
-bool d_tests_imap_capture_is(
+bool
+d_tests_imap_capture_is(
     const struct dj_tests_imap_capture* _capture,
     const char*                         _text
 );
 
 // spans - span_is compares a span with a C string; a span without data, or
 // a NULL string, is empty
-bool d_tests_imap_span_is(
+bool
+d_tests_imap_span_is(
     struct dj_pack_text _span,
     const char*         _text
 );
@@ -115,112 +119,141 @@ bool d_tests_imap_span_is(
 
 // 2.1    Vocabulary
 //------------------------------------------------------------------------------
-bool d_tests_imap_errors(
+bool
+d_tests_imap_errors(
     struct dj_test_suite* _suite
 );
-bool d_tests_imap_names(
+bool
+d_tests_imap_names(
     struct dj_test_suite* _suite
 );
-bool d_tests_imap_command_states(
+bool
+d_tests_imap_command_states(
     struct dj_test_suite* _suite
 );
 
 // 2.2    Tags and options
 //------------------------------------------------------------------------------
-bool d_tests_imap_tags(
+bool
+d_tests_imap_tags(
     struct dj_test_suite* _suite
 );
-bool d_tests_imap_options(
+bool
+d_tests_imap_options(
     struct dj_test_suite* _suite
 );
-bool d_tests_imap_auth_select(
+bool
+d_tests_imap_auth_select(
     struct dj_test_suite* _suite
 );
 
 // 2.3    Strings and mailbox names
 //------------------------------------------------------------------------------
-bool d_tests_imap_astring(
+bool
+d_tests_imap_astring(
     struct dj_test_suite* _suite
 );
-bool d_tests_imap_quoted(
+bool
+d_tests_imap_quoted(
     struct dj_test_suite* _suite
 );
-bool d_tests_imap_literal(
+bool
+d_tests_imap_literal(
     struct dj_test_suite* _suite
 );
-bool d_tests_imap_mutf7(
+bool
+d_tests_imap_mutf7(
     struct dj_test_suite* _suite
 );
-bool d_tests_imap_mailbox(
+bool
+d_tests_imap_mailbox(
     struct dj_test_suite* _suite
 );
-bool d_tests_imap_sink_refusals(
+bool
+d_tests_imap_sink_refusals(
     struct dj_test_suite* _suite
 );
 
 // 2.4    Response data
 //------------------------------------------------------------------------------
-bool d_tests_imap_capabilities(
+bool
+d_tests_imap_capabilities(
     struct dj_test_suite* _suite
 );
-bool d_tests_imap_flags(
+bool
+d_tests_imap_flags(
     struct dj_test_suite* _suite
 );
-bool d_tests_imap_mailbox_attributes(
+bool
+d_tests_imap_mailbox_attributes(
     struct dj_test_suite* _suite
 );
-bool d_tests_imap_status(
+bool
+d_tests_imap_status(
     struct dj_test_suite* _suite
 );
-bool d_tests_imap_search(
+bool
+d_tests_imap_search(
     struct dj_test_suite* _suite
 );
-bool d_tests_imap_list(
+bool
+d_tests_imap_list(
     struct dj_test_suite* _suite
 );
 
 // 2.5    Sequence sets and dates
 //------------------------------------------------------------------------------
-bool d_tests_imap_seqset(
+bool
+d_tests_imap_seqset(
     struct dj_test_suite* _suite
 );
-bool d_tests_imap_dates(
+bool
+d_tests_imap_dates(
     struct dj_test_suite* _suite
 );
-bool d_tests_imap_date_parsing(
+bool
+d_tests_imap_date_parsing(
     struct dj_test_suite* _suite
 );
 
 // 2.6    Responses and the lexer
 //------------------------------------------------------------------------------
-bool d_tests_imap_responses(
+bool
+d_tests_imap_responses(
     struct dj_test_suite* _suite
 );
-bool d_tests_imap_response_refusals(
+bool
+d_tests_imap_response_refusals(
     struct dj_test_suite* _suite
 );
-bool d_tests_imap_lexer(
+bool
+d_tests_imap_lexer(
     struct dj_test_suite* _suite
 );
-bool d_tests_imap_lexer_incomplete(
+bool
+d_tests_imap_lexer_incomplete(
     struct dj_test_suite* _suite
 );
-bool d_tests_imap_decode(
+bool
+d_tests_imap_decode(
     struct dj_test_suite* _suite
 );
 
 // 2.7    A session
 //------------------------------------------------------------------------------
-bool d_tests_imap_session_client(
+bool
+d_tests_imap_session_client(
     struct dj_test_suite* _suite
 );
-bool d_tests_imap_session_stream(
+bool
+d_tests_imap_session_stream(
     struct dj_test_suite* _suite
 );
 
 // 2.8    The section
 //------------------------------------------------------------------------------
-bool d_tests_imap(
+bool
+d_tests_imap(
     struct dj_test_suite* _suite
 );
 

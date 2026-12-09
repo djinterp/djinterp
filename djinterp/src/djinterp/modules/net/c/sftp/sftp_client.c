@@ -12,7 +12,7 @@
 * path:      /src/djinterp/modules/net/c/sftp/sftp_client.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.10.13
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/sftp/sftp_client.h"  // corresponding header
 // std
@@ -57,7 +57,8 @@ error. A read of nothing with no error is the stream's end, before the
 reply's: D_NET_ERROR_CLOSED, the stream ended too soon, as
 d_net_read_exactly would say, and the channel's output ended beneath it.
 */
-D_STATIC enum dj_sftp_error
+D_STATIC
+enum dj_sftp_error
 d_sftp_internal_client_failed(
     struct dj_sftp_client* _client,
     enum dj_net_error      _error
@@ -156,7 +157,8 @@ Ids run from 1 and wrap back to 1, so a reply can never be mistaken for one
 to a request long gone: no more than a pipeline's worth are outstanding.
 */
 D_STATIC
-bool d_sftp_internal_client_begin(
+bool
+d_sftp_internal_client_begin(
     struct dj_sftp_client* _client,
     uint8_t                _type,
     uint32_t*              _out_id,
@@ -182,7 +184,8 @@ d_sftp_internal_client_send
 are validated before building, so a request that could not be built was
 too long for a packet, or ran out of memory.
 */
-D_STATIC enum dj_sftp_error
+D_STATIC
+enum dj_sftp_error
 d_sftp_internal_client_send(
     struct dj_sftp_client* _client,
     bool                  _built,
@@ -214,7 +217,8 @@ d_sftp_internal_client_reply
   File-local: reads the reply to the one request outstanding. A packet with
 any other id breaks the protocol.
 */
-D_STATIC enum dj_sftp_error
+D_STATIC
+enum dj_sftp_error
 d_sftp_internal_client_reply(
     struct dj_sftp_client* _client,
     uint32_t              _id,
@@ -281,7 +285,8 @@ d_sftp_internal_client_done
   File-local: awaits a request that STATUS alone answers - REMOVE, MKDIR,
 CLOSE, and the like - and returns what it means.
 */
-D_STATIC enum dj_sftp_error
+D_STATIC
+enum dj_sftp_error
 d_sftp_internal_client_done(
     struct dj_sftp_client* _client,
     uint32_t              _id
@@ -303,7 +308,8 @@ d_sftp_internal_client_answer
 server's refusal - or, if it claims success, breaks the protocol, since it
 answered without the result asked for.
 */
-D_STATIC enum dj_sftp_error
+D_STATIC
+enum dj_sftp_error
 d_sftp_internal_client_answer(
     struct dj_sftp_client* _client,
     uint32_t              _id,
@@ -333,7 +339,8 @@ d_sftp_internal_client_path
   File-local: sends a request whose body is one path: STAT, LSTAT, REMOVE,
 RMDIR, REALPATH, READLINK, or OPENDIR.
 */
-D_STATIC enum dj_sftp_error
+D_STATIC
+enum dj_sftp_error
 d_sftp_internal_client_path(
     struct dj_sftp_client* _client,
     uint8_t               _type,
@@ -359,7 +366,8 @@ d_sftp_internal_client_path_attributes
   File-local: sends a request whose body is a path and an attribute record:
 MKDIR or SETSTAT.
 */
-D_STATIC enum dj_sftp_error
+D_STATIC
+enum dj_sftp_error
 d_sftp_internal_client_path_attributes(
     struct dj_sftp_client*           _client,
     uint8_t                         _type,
@@ -388,7 +396,8 @@ d_sftp_internal_client_handle_request
   File-local: sends a request whose body is a handle - CLOSE, FSTAT,
 READDIR - or, with `_extension`, an EXTENDED request naming it first.
 */
-D_STATIC enum dj_sftp_error
+D_STATIC
+enum dj_sftp_error
 d_sftp_internal_client_handle_request(
     struct dj_sftp_client*       _client,
     uint8_t                     _type,
@@ -481,7 +490,8 @@ d_sftp_internal_client_write_request(
 d_sftp_internal_client_handle
   File-local: awaits a HANDLE reply, copying the handle out.
 */
-D_STATIC enum dj_sftp_error
+D_STATIC
+enum dj_sftp_error
 d_sftp_internal_client_handle(
     struct dj_sftp_client* _client,
     uint32_t              _id,
@@ -504,7 +514,8 @@ d_sftp_internal_client_handle(
 d_sftp_internal_client_attributes
   File-local: awaits an ATTRS reply, reading the record out.
 */
-D_STATIC enum dj_sftp_error
+D_STATIC
+enum dj_sftp_error
 d_sftp_internal_client_attributes(
     struct dj_sftp_client*     _client,
     uint32_t                  _id,
@@ -535,7 +546,8 @@ d_sftp_internal_client_single_name
   File-local: awaits a NAME reply holding exactly one entry, as REALPATH and
 READLINK return, and copies its name out, NUL-terminated.
 */
-D_STATIC enum dj_sftp_error
+D_STATIC
+enum dj_sftp_error
 d_sftp_internal_client_single_name(
     struct dj_sftp_client* _client,
     uint32_t              _id,
@@ -622,7 +634,8 @@ d_sftp_internal_attributes_ok
 record flagging only fields version 3 defines.
 */
 D_STATIC
-bool d_sftp_internal_attributes_ok(
+bool
+d_sftp_internal_attributes_ok(
     const struct dj_sftp_attributes* _attributes
 )
 {
@@ -641,7 +654,8 @@ d_sftp_internal_chunk
 D_SFTP_CHUNK_MAX; D_SFTP_CHUNK_SIZE where the server states none.
 */
 D_STATIC
-uint32_t d_sftp_internal_chunk(
+uint32_t
+d_sftp_internal_chunk(
     uint64_t _limit
 )
 {
@@ -660,7 +674,8 @@ d_sftp_internal_packet_cap
 server's packet limit, where it states one.
 */
 D_STATIC
-uint64_t d_sftp_internal_packet_cap(
+uint64_t
+d_sftp_internal_packet_cap(
     uint64_t _data_limit,
     uint64_t _packet_limit
 )
@@ -683,7 +698,8 @@ d_sftp_internal_client_limits
 The extension is a courtesy: a server that refuses the request leaves the
 defaults in place; only a broken stream fails the opening.
 */
-D_STATIC enum dj_sftp_error
+D_STATIC
+enum dj_sftp_error
 d_sftp_internal_client_limits(
     struct dj_sftp_client* _client
 )
@@ -750,7 +766,8 @@ id, then VERSION. A server may answer with a version above 3 only by
 breaking draft 02, which bids it answer with the lower of the two; such a
 server is spoken to in version 3 all the same.
 */
-D_STATIC enum dj_sftp_error
+D_STATIC
+enum dj_sftp_error
 d_sftp_internal_client_handshake(
     struct dj_sftp_client* _client
 )
@@ -814,7 +831,8 @@ d_sftp_client_init
 the first request id, and the default chunk sizes. A zeroed channel is a
 closed one.
 */
-void d_sftp_client_init(
+void
+d_sftp_client_init(
     struct dj_sftp_client* _client
 )
 {
@@ -845,7 +863,8 @@ closing the channel's view says both. A caller's connection is the
 caller's. The diagnostics survive, for a caller inspecting why an open
 failed.
 */
-void d_sftp_client_close(
+void
+d_sftp_client_close(
     struct dj_sftp_client* _client
 )
 {
@@ -1373,7 +1392,8 @@ d_sftp_internal_client_entries
   File-local: one READDIR, its entries passed on in order. Returns
 D_SFTP_ERROR_EOF once the directory is exhausted.
 */
-D_STATIC enum dj_sftp_error
+D_STATIC
+enum dj_sftp_error
 d_sftp_internal_client_entries(
     struct dj_sftp_client*       _client,
     const struct dj_sftp_handle* _handle,

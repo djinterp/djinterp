@@ -10,7 +10,7 @@
 * path:      /src/djinterp/modules/net/c/ftp/ftp_endpoint.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.12
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_endpoint.h"  // corresponding header
 // std
@@ -39,7 +39,8 @@ d_ftp_internal_parse_ipv4
 digits, each at most 255 - with nothing before or after it.
 */
 D_STATIC
-bool d_ftp_internal_parse_ipv4(
+bool
+d_ftp_internal_parse_ipv4(
     const char* _text,
     size_t      _length,
     uint8_t     _out_octets[4]
@@ -99,7 +100,8 @@ an endpoint. The backend's inet_pton() is the real validator; this keeps
 delimiters and junk out of the fixed-size address field.
 */
 D_STATIC
-bool d_ftp_internal_is_ipv6_text(
+bool
+d_ftp_internal_is_ipv6_text(
     const char* _text,
     size_t      _length
 )
@@ -143,7 +145,8 @@ terminator holds no valid text and reports its full size, which no address
 check accepts.
 */
 D_STATIC
-size_t d_ftp_internal_address_length(
+size_t
+d_ftp_internal_address_length(
     const struct dj_ftp_endpoint* _endpoint
 )
 {
@@ -166,7 +169,8 @@ d_ftp_internal_set_ipv4
 the address field, so the appends below cannot fail.
 */
 D_STATIC
-void d_ftp_internal_set_ipv4(
+void
+d_ftp_internal_set_ipv4(
     struct dj_ftp_endpoint* _out,
     const uint8_t           _octets[4],
     uint16_t                _port
@@ -203,7 +207,8 @@ d_ftp_internal_endpoint_octets
 PORT and PASV cannot carry: another family, a malformed address, port 0.
 */
 D_STATIC
-bool d_ftp_internal_endpoint_octets(
+bool
+d_ftp_internal_endpoint_octets(
     const struct dj_ftp_endpoint* _endpoint,
     uint8_t                       _out_octets[4]
 )
@@ -227,7 +232,8 @@ address bytes, then the port's high and low bytes - into scratch storage
 sized for them.
 */
 D_STATIC
-void d_ftp_internal_write_tuple(
+void
+d_ftp_internal_write_tuple(
     struct dj_ftp_buffer* _local,
     const uint8_t         _octets[4],
     uint16_t              _port
@@ -268,7 +274,8 @@ fields of one to three digits, each at most 255, and reports how many bytes
 it spanned. A fourth digit on any field fails it.
 */
 D_STATIC
-bool d_ftp_internal_parse_tuple(
+bool
+d_ftp_internal_parse_tuple(
     const char* _text,
     size_t      _length,
     uint8_t     _out_values[6],
@@ -328,7 +335,8 @@ d_ftp_internal_tuple_port
   File-local: the port a tuple's last two bytes encode, high byte first.
 */
 D_STATIC
-uint16_t d_ftp_internal_tuple_port(
+uint16_t
+d_ftp_internal_tuple_port(
     const uint8_t _values[6]
 )
 {
@@ -342,7 +350,8 @@ ASCII from 33 to 126 (RFC 2428 2), excluding digits, which would make the
 fields ambiguous.
 */
 D_STATIC
-bool d_ftp_internal_is_delimiter(
+bool
+d_ftp_internal_is_delimiter(
     char _c
 )
 {
@@ -518,7 +527,8 @@ d_ftp_internal_eprt_fields
 three fields: protocol, address, and port.
 */
 D_STATIC
-bool d_ftp_internal_eprt_fields(
+bool
+d_ftp_internal_eprt_fields(
     struct dj_pack_text  _text,
     struct dj_pack_text* _fields
 )
@@ -555,7 +565,8 @@ d_ftp_internal_eprt_store
   File-local: checks an EPRT argument's address, of the protocol's family,
 and its port of 1 to 65535, then stores them.
 */
-D_STATIC enum dj_ftp_error
+D_STATIC
+enum dj_ftp_error
 d_ftp_internal_eprt_store(
     const struct dj_pack_text* _fields,
     uint64_t                  _protocol,

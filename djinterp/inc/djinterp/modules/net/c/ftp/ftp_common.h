@@ -12,7 +12,7 @@
 * path:      /inc/djinterp/modules/net/c/ftp/ftp_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.10.31
+*                                                            revised: 2026.12.04
 *******************************************************************************/
 
 /*
@@ -190,7 +190,8 @@ enum dj_ftp_error
  *                       rejects.
  * @param[in]  _capacity the size of `_storage` in bytes.
  */
-void d_ftp_buffer_init(
+void
+d_ftp_buffer_init(
     struct dj_ftp_buffer* _buffer,
     char*                 _storage,
     size_t                _capacity
@@ -204,7 +205,8 @@ void d_ftp_buffer_init(
  * @param[in] _error the error.
  * @return the description; never NULL.
  */
-const char* d_ftp_error_string(
+const char*
+d_ftp_error_string(
     enum dj_ftp_error _error
 );
 /**
@@ -214,7 +216,8 @@ const char* d_ftp_error_string(
  * @return the dj_net_error it maps to; D_NET_ERROR_UNKNOWN for a value
  *         outside the enum.
  */
-enum dj_net_error d_ftp_error_to_net(
+enum dj_net_error
+d_ftp_error_to_net(
     enum dj_ftp_error _error
 );
 /**
@@ -233,7 +236,8 @@ enum dj_net_error d_ftp_error_to_net(
  * @param[in] _error the connection's error.
  * @return the FTP error it is.
  */
-enum dj_ftp_error d_ftp_error_from_net(
+enum dj_ftp_error
+d_ftp_error_from_net(
     enum dj_net_error _error
 );
 
