@@ -214,10 +214,6 @@ inc/djinterp/cpp/container/container_overlay.hpp	R	1
 inc/djinterp/cpp/container/container_path.hpp	H	1
 inc/djinterp/cpp/container/content_equality.hpp	H	1
 inc/djinterp/cpp/container/content_equality.hpp	R	1
-inc/djinterp/cpp/container/graph/graph.hpp	H	1
-inc/djinterp/cpp/container/graph/graph_common.hpp	H	1
-inc/djinterp/cpp/container/graph/graph_concepts.hpp	H	1
-inc/djinterp/cpp/container/graph/graph_traits.hpp	H	1
 inc/djinterp/cpp/container/iterator/constexpr_iterator.hpp	H	1
 inc/djinterp/cpp/container/iterator/constexpr_iterator_concepts.hpp	H	1
 inc/djinterp/cpp/container/iterator/constexpr_iterator_traits.hpp	H	1
@@ -1518,7 +1514,6 @@ src/djinterp/c/util/swap.c	B	1
 src/djinterp/cpp/container/array/array.cpp	B	1
 src/djinterp/cpp/container/array/array_iterator.cpp	B	1
 src/djinterp/cpp/container/container_traits.cpp	B	1
-src/djinterp/cpp/container/graph/graph.cpp	B	1
 src/djinterp/cpp/container/list/linked_list.cpp	B	1
 src/djinterp/cpp/container/list/list.cpp	B	1
 src/djinterp/cpp/container/map/map.cpp	B	1
@@ -1715,7 +1710,6 @@ tests/dawk/same_tokens/differ/two_tokens_made_one.before.c	B	1
 tests/dawk/same_tokens/same/layout.after.c	B	1
 tests/dawk/same_tokens/same/layout.before.c	B	1
 tests/dawk/test_dext.c	B	1
-tests/djinterp/cpp/container/graph/djinterp-graph-tests.cpp	B	1
 tests/djinterp/cpp/container/list/djinterp-list-tests.cpp	B	1
 tests/djinterp/cpp/container/map/djinterp-map-tests.cpp	B	1
 tests/djinterp/cpp/container/ordered_container_tests_algorithms.cpp	B	1
