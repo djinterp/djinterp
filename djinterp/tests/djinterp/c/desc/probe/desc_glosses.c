@@ -1,0 +1,176 @@
+/*******************************************************************************
+* djinterp [c][desc]                                              desc_glosses.c
+*
+*   L23 A's gate: every gloss of every lexicon named, read into one English
+* session with its core, held to the rule the word form holds a gloss typed to
+* (d_desc_elicit_gloss): each word one a lexicon has, or a number word. Prints
+* each gloss that is not, with its first word no lexicon has, then a count;
+* exits 1 when any is not.
+*   usage:   desc_glosses LEX...
+*
+*
+* path:      /tests/djinterp/c/desc/probe/desc_glosses.c
+* link(s):   TBA
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
+*                                                            revised: 2026.12.09
+*******************************************************************************/
+// std
+#include <stdio.h>   // FILE, fopen, fread, printf
+#include <stdlib.h>  // free, malloc
+// djinterp
+#include "djinterp/c/desc/desc_elicit.h"   // d_desc_elicit_gloss
+#include "djinterp/c/desc/desc_en.h"       // English
+#include "djinterp/c/desc/desc_lexicon.h"  // lexicons
+#include "djinterp/c/desc/desc_session.h"  // sessions
+
+// D_INTERNAL_PROBE_LEXICONS
+//   constant: the most lexicons the gate reads.
+#define D_INTERNAL_PROBE_LEXICONS 16
+
+/**
+ * @brief A file's text, read whole.
+ *
+ * @param[in]  _path  the file.
+ * @param[out] _size  its size in bytes.
+ * @return the text, ended, the caller's to free; NULL where it does not read.
+ */
+static char*
+d_internal_probe_file(
+    const char* _path,
+    size_t*     _size
+)
+{
+    FILE* f    = fopen(_path,
+                       "rb");
+    char* text = NULL;
+    long  n    = 0;
+
+    if (f == NULL)
+    {
+        return NULL;
+    }
+
+    if ( (fseek(f,
+                0,
+                SEEK_END) == 0) &&
+         ((n = ftell(f)) >= 0) &&
+         (fseek(f,
+                0,
+                SEEK_SET) == 0) &&
+         ((text = (char*)malloc((size_t)n + 1u)) != NULL) )
+    {
+        *_size       = fread(text,
+                             1u,
+                             (size_t)n,
+                             f);
+        text[*_size] = '\0';
+    }
+
+    fclose(f);
+
+    return text;
+}
+
+/*
+main
+  Each lexicon named, loaded and used by one English session; then each
+entry's gloss of each, held to the rule.
+*/
+int
+main(
+    int    argc,
+    char** argv
+)
+{
+    struct dj_desc*         session = d_desc_new(&dj_desc_en);
+    struct dj_desc_lexicon* words[D_INTERNAL_PROBE_LEXICONS] = { NULL };
+    char*                   texts[D_INTERNAL_PROBE_LEXICONS] = { NULL };
+    int                     n       = 0;
+    unsigned long           glosses = 0u;
+    unsigned long           bad     = 0u;
+
+    if ( (session == NULL) ||
+         (argc < 2) ||
+         (argc - 1 > D_INTERNAL_PROBE_LEXICONS) )
+    {
+        fprintf(stderr,
+                "usage: desc_glosses LEX...\n");
+
+        return 2;
+    }
+
+    for (int i = 1; i < argc; ++i)
+    {
+        size_t size     = 0u;
+        char   why[256] = { 0 };
+
+        texts[n] = d_internal_probe_file(argv[i],
+                                         &size);
+        words[n] = d_desc_lexicon_new(&dj_desc_en,
+                                      argv[i]);
+
+        if ( (texts[n] == NULL) ||
+             (words[n] == NULL) ||
+             (d_desc_lexicon_load(words[n],
+                                  texts[n],
+                                  size,
+                                  why,
+                                  sizeof(why)) != 0) ||
+             (d_desc_use(session,
+                         words[n]) != D_DESC_OK) )
+        {
+            printf("%s: does not load: %s\n",
+                   argv[i],
+                   why);
+
+            return 2;
+        }
+
+        ++n;
+    }
+
+    for (int k = 0; k < n; ++k)
+    {
+        for (size_t i = 0; i < d_desc_lexicon_count(words[k]); ++i)
+        {
+            const struct dj_desc_entry* e =
+                d_desc_lexicon_entry(words[k],
+                                     i);
+            char word[64] = { 0 };
+
+            if ( (e == NULL) ||
+                 (e->gloss == NULL) )
+            {
+                continue;
+            }
+
+            ++glosses;
+
+            if (!d_desc_elicit_gloss(session,
+                                     e->gloss,
+                                     word,
+                                     sizeof(word)))
+            {
+                printf("%s %s: \"%s\" lacks '%s'\n",
+                       argv[k + 1],
+                       e->lemma,
+                       e->gloss,
+                       word);
+                ++bad;
+            }
+        }
+    }
+
+    printf("glosses: %lu of %lu in words a lexicon has\n",
+           glosses - bad,
+           glosses);
+    d_desc_free(session);
+
+    for (int k = 0; k < n; ++k)
+    {
+        d_desc_lexicon_free(words[k]);
+        free(texts[k]);
+    }
+
+    return (bad == 0u) ? 0 : 1;
+}

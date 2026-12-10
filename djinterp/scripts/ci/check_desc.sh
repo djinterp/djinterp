@@ -53,6 +53,11 @@ gcc -std=c99 -O2 -I"$N/inc" "$H/desc_pack.c" $("$H/units.sh" "$N") -o desc_pack 
 k=$(ls "$N"/res/desc/*/*.pack | wc -l)
 say "packs (step 7)" "$(./desc_pack "$N"/res/desc/*/*.pack > packs.txt 2>&1; s=$?; echo "$(grep -c ': pass' packs.txt) of $k pass"; [ $s -eq 0 ] || printf ' FAIL (exit %s)' "$s")"
 
+# L23 A's gate: every lexicon's glosses in words a lexicon has, as the word
+# form holds a gloss typed to (d_desc_elicit_gloss; DS35 D)
+gcc -std=c99 -O2 -I"$N/inc" "$H/desc_glosses.c" $("$H/units.sh" "$N" elicit) -o desc_glosses > /dev/null 2>&1
+say "glosses (L23 A)" "$(last ./desc_glosses "$N"/res/desc/*/*.lex)"
+
 # step 5's gate: the corpus, read by step 5's parser, and again by the chart
 # reader it replaced, kept as its oracle, every sentence to the same meanings
 # in the same order; where neither reads, where each stopped and what each
