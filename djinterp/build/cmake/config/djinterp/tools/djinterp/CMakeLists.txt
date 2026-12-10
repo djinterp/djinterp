@@ -40,6 +40,15 @@ if(NOT DJINTERP_ROOT)
                            ABSOLUTE)
 endif()
 
+# CMake 3.31 and later: cmake_parse_arguments keeps a keyword given an empty
+# value as an empty value (CMP0174), and warns, once for each, where the
+# policy is not set. The runs below pass MATCHES, OUTPUT_FILE and INPUT_FILE
+# empty, and the kit reads an empty value as it reads one not given; set
+# before the kit, whose functions keep the setting they are defined under.
+if(POLICY CMP0174)
+    cmake_policy(SET CMP0174 NEW)
+endif()
+
 # the kit, and the argument parser it is made on
 include("${DJINTERP_ROOT}/build/cmake/config/djinterp/tools/cli/DjinterpCli.cmake")
 # the units of the tables below the log, compiled with the log
