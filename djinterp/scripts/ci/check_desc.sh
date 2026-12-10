@@ -136,6 +136,19 @@ cmake -G Ninja -DBUILD_TESTING=ON "$N/build/cmake/config" > cfg.log 2>&1 && ninj
 say "CMake + CTest" "$(ctest -R desc 2>&1 | grep 'tests passed')"
 cd ..
 
+# the djinterp program, its route to desc's djin (DS39 A) and the form's
+# runs (DS38 B) among its own: ctest's count of runs passed and the build's
+# warnings, and FAIL with ctest's status when it exits otherwise than 0
+runs() { ctest > ctest.log 2>&1; s=$?;
+         printf '%s; warnings %s' "$(grep 'tests passed' ctest.log)" \
+                "$(grep -c 'warning:' build.log)";
+         [ $s -eq 0 ] || printf ' FAIL (exit %s)' "$s"; }
+mkdir -p prog && cd prog
+cmake -G Ninja "$N/build/cmake/config/djinterp/tools/djinterp" \
+      > cfg.log 2>&1 && ninja > build.log 2>&1
+say "the program's runs" "$(runs)"
+cd ..
+
 if [ -n "$X" ]; then
     "$X/oracle/check.sh" "$W/old" "$N" | while read -r l; do say "equivalence" "$l"; done
 fi

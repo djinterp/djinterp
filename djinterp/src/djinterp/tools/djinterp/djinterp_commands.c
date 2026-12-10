@@ -10,6 +10,11 @@
 * and `describe` are the djin records' text writers (modules/interp/c/djin.h);
 * `describe --format=json` runs their fact describers (djin_desc.h) through
 * desc's JSON machine, and `describe DJIN COMMAND` describes one command.
+* The program registers the records of the djins it is built with, desc's
+* among them, and makes each with commands a command group of its parser:
+* `djinterp DJIN COMMAND` reaches the command's own options and operands, as
+* its define added them, and its work fills the call record and runs it
+* (DESIGN.html 6.2 and 6.4).
 * `get` writes each setting as a statement d_option_env_load reads back, with
 * d_option_env_format_quoted, and, at `--show-origin`, where its value came
 * from and what lies under it. `set` checks each setting as the file will
@@ -38,18 +43,19 @@
 * path:      /src/djinterp/tools/djinterp/djinterp_commands.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.11.27
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "./djinterp_commands.h"  // corresponding header
 // std
 #include <errno.h>    // ENOENT, ENOTDIR, ENOMEM, errno
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t
-#include <stdio.h>    // snprintf
+#include <stdio.h>    // fwrite, snprintf, stderr
 #include <stdlib.h>   // the hooks' malloc and free
 #include <string.h>   // memchr, memcmp, memcpy, strlen
 // djinterp
 #include "../../../../inc/djinterp/c/djinterp.h"  // framework root
+#include "../../../../inc/djinterp/c/desc/desc_djin.h"  // desc's record
 #include "../../../../inc/djinterp/c/desc/desc_machines.h"  // JSON
 #include "../../../../inc/djinterp/c/desc/desc_options.h"  // desc's djin
 #include "../../../../inc/djinterp/c/dversion.h"  // D_VERSION_STRING
@@ -63,6 +69,7 @@
 #include "../../../../inc/djinterp/c/option/option_env.h"  // frames
 #include "../../../../inc/djinterp/c/option/option_env_registry.h"  // registry
 #include "../../../../inc/djinterp/c/util/sink_common.h"  // d_sink_emit
+#include "../../../../inc/djinterp/c/util/dvalue.h"  // the call's value
 #include "../../../../inc/djinterp/c/util/ostream/ostream.h"  // dj_ostream
 #include "../../../../inc/djinterp/config/tools/cli/cfg_cli.h"  // the kit's hooks
 #include "../../../../inc/djinterp/env/env_printer.h"  // the printer's djin
@@ -2389,7 +2396,238 @@ d_internal_djinterp_work_set(
 }
 
 //==============================================================================
-// 5.  THE PROGRAM
+// 5.  THE DJINS' COMMANDS
+//==============================================================================
+
+// D_INTERNAL_DJINTERP_ROUTES
+//   constant: the most djin commands the program routes to, all its djins'
+// together.
+#define D_INTERNAL_DJINTERP_ROUTES 64u
+
+// dj_internal_djinterp_route
+//   struct: where a command of the parser leads: the djin, and its command.
+struct dj_internal_djinterp_route
+{
+    const struct dj_djin*         djin;
+    const struct dj_djin_command* command;
+};
+
+// dj_internal_djinterp_routes, dj_internal_djinterp_route_count
+//   variables: each djin command the parser has, the context of its work.
+static struct dj_internal_djinterp_route
+    dj_internal_djinterp_routes[D_INTERNAL_DJINTERP_ROUTES];
+static size_t dj_internal_djinterp_route_count = 0u;
+
+// dj_internal_djinterp_records
+//   constant: the functions that give the records of the djins the program
+// is built with, desc's (desc_djin.h), registered after the core's frames.
+static const struct dj_djin* (* const dj_internal_djinterp_records[])(void) =
+{
+    d_desc_djin_record
+};
+
+/**
+ * @brief Writes a command's standard error: the program's.
+ *
+ * @param[in] _context  unused.
+ * @param[in] _data     the bytes.
+ * @param[in] _size     how many.
+ * @return how many standard error took.
+ */
+static
+size_t
+d_internal_djinterp_err(
+    void*       _context,
+    const void* _data,
+    size_t      _size
+)
+{
+    (void)_context;
+
+    return fwrite(_data,
+                  1u,
+                  _size,
+                  stderr);
+}
+
+/**
+ * @brief The work of each djin command: fills the call record (DESIGN.html
+ *        6.2) and calls the command's run.
+ *
+ * @param[in,out] _program  the program.
+ * @param[in]     _command  the parse's command: the options and operands the
+ *                          djin command's define added, as the parse left
+ *                          them.
+ * @param[in]     _context  the route: the djin and its command.
+ * @return what run returns: D_CLI_EXIT_OK, _NO or _TROUBLE; the output's
+ *         failure, said, where it refused what run wrote; D_CLI_EXIT_TROUBLE
+ *         for a command with no run, said.
+ */
+static
+int
+d_internal_djinterp_route(
+    struct dj_cli_program* _program,
+    struct dj_arg_command* _command,
+    void*                  _context
+)
+{
+    const struct dj_internal_djinterp_route* const route =
+        (const struct dj_internal_djinterp_route*)_context;
+    struct dj_cli_watch watch  = {0};
+    struct dj_value     output;
+    int                 status = D_CLI_EXIT_TROUBLE;
+
+    // a command its djin cannot run
+    if (route->command->run == NULL)
+    {
+        d_cli_report(_program,
+                     D_CLI_SEVERITY_ERROR,
+                     "%s %s: the djin does not run this command",
+                     route->djin->name,
+                     route->command->name);
+
+        return D_CLI_EXIT_TROUBLE;
+    }
+
+    d_value_init(&output);
+
+    {
+        struct dj_djin_call call =
+        {
+            (uint32_t)sizeof(struct dj_djin_call),
+            _program,
+            route->djin,
+            route->command,
+            _command,
+            d_cli_program_watched(_program,
+                                  &watch),
+            { d_internal_djinterp_err, NULL },
+            NULL,
+            &output
+        };
+
+        status = route->command->run(&call);
+    }
+
+    d_value_clear(&output);
+
+    // what run wrote, refused by the output
+    if (watch.errnum != 0)
+    {
+        return d_cli_output_error(_program,
+                                  &watch);
+    }
+
+    return status;
+}
+
+/**
+ * @brief Registers the records of the djins the program is built with.
+ *
+ * @return `true` if each is registered, or was.
+ */
+static
+bool
+d_internal_djinterp_djins(void)
+{
+    bool held = true;
+
+    // each record
+    for (size_t i = 0u;
+         i < sizeof(dj_internal_djinterp_records) /
+             sizeof(dj_internal_djinterp_records[0]);
+         ++i)
+    {
+        const int32_t status =
+            d_djin_register(&d_internal_djinterp_set,
+                            dj_internal_djinterp_records[i]());
+
+        held = ( (held) &&
+                 ( (status == (int32_t)D_DJIN_STATUS_OK) ||
+                   (status == (int32_t)D_DJIN_STATUS_DUPLICATE) ) );
+    }
+
+    return held;
+}
+
+/**
+ * @brief Makes each registered djin with commands a command group of the
+ *        parser, and each of its commands a command of the group, defined
+ *        by its define and led to its run (DESIGN.html 6.4).
+ *
+ * @param[in,out] _program  the program.
+ * @return `true` if every group and command was made and defined; `false`
+ *         past D_INTERNAL_DJINTERP_ROUTES commands.
+ */
+static
+bool
+d_internal_djinterp_routes(
+    struct dj_cli_program* _program
+)
+{
+    const struct dj_djin_set* const set = &d_internal_djinterp_set;
+
+    // each djin with commands, a group
+    for (uint32_t i = 0u; i < set->count; ++i)
+    {
+        const struct dj_djin* const  djin  = set->items[i];
+        struct dj_arg_command* const group = (djin->command_count > 0u)
+            ? d_cli_program_add_command(_program,
+                                        NULL,
+                                        djin->name,
+                                        djin->summary,
+                                        NULL,
+                                        NULL,
+                                        NULL)
+            : NULL;
+
+        if ( (djin->command_count > 0u) &&
+             (group == NULL) )
+        {
+            return false;
+        }
+
+        // each of its commands, routed
+        for (size_t c = 0u; c < djin->command_count; ++c)
+        {
+            struct dj_internal_djinterp_route* const route =
+                &dj_internal_djinterp_routes[dj_internal_djinterp_route_count];
+            struct dj_arg_command* made = NULL;
+
+            if (dj_internal_djinterp_route_count >=
+                D_INTERNAL_DJINTERP_ROUTES)
+            {
+                return false;
+            }
+
+            route->djin    = djin;
+            route->command = &djin->commands[c];
+
+            made = d_cli_program_add_command(_program,
+                                             group,
+                                             route->command->name,
+                                             route->command->summary,
+                                             d_internal_djinterp_route,
+                                             route,
+                                             NULL);
+
+            if ( (made == NULL) ||
+                 ( (route->command->define != NULL) &&
+                   (route->command->define(_program,
+                                           made) != D_ARG_OK) ) )
+            {
+                return false;
+            }
+
+            ++dj_internal_djinterp_route_count;
+        }
+    }
+
+    return true;
+}
+
+//==============================================================================
+// 6.  THE PROGRAM
 //==============================================================================
 
 /**
@@ -2722,5 +2960,7 @@ d_djinterp_program_make(
                                 NULL);
 
     return ( (d_internal_djinterp_core()) &&
-             (d_internal_djinterp_commands(_program)) );
+             (d_internal_djinterp_djins()) &&
+             (d_internal_djinterp_commands(_program)) &&
+             (d_internal_djinterp_routes(_program)) );
 }

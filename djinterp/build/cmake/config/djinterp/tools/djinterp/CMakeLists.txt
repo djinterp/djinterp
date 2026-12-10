@@ -3,13 +3,14 @@
 #
 # The djinterp program's leaf: its 0.8 preview, on the command-line kit, and
 # the runs that test it (docs/djinterp/modules/interp/cpp/DESIGN.html, 6.4).
-#   The program is its two sources under src/djinterp/tools/djinterp/ and
-# the djin records (modules/interp/c/djin.c), linked to the kit as
-# DjinterpCli.cmake makes it - the argument parser, the kit, filesys and
-# the option core the run's settings are kept in. Each test runs the program
-# as a user would, through d_cli_add_test, with a home of its own, so that
-# no user's settings file is read or written: the `set` runs write theirs
-# and the runs after them read it.
+#   The program is its two sources under src/djinterp/tools/djinterp/, the
+# djin records (modules/interp/c/djin.c) and the djins it is built with -
+# desc's, with its word form and the session the form reads through - linked
+# to the kit as DjinterpCli.cmake makes it: the argument parser, the kit,
+# filesys and the option core the run's settings are kept in. Each test runs
+# the program as a user would, through d_cli_add_test, with a home of its
+# own, so that no user's settings file is read or written: the `set` runs
+# write theirs and the runs after them read it.
 #   Configure it on its own, or add it from a project that has C enabled:
 #
 #     cmake -S build/cmake/config/djinterp/tools/djinterp -B build/djinterp
@@ -18,7 +19,7 @@
 # path:      /build/cmake/config/djinterp/tools/djinterp/CMakeLists.txt
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-#                                                            revised: 2026.12.04
+#                                                            revised: 2026.12.10
 #*******************************************************************************
 cmake_minimum_required(VERSION 3.16)
 
@@ -84,7 +85,56 @@ add_executable(djinterp
     "${_djinterp_sources}/modules/parse/c/expr/render.c"
     "${_djinterp_sources}/modules/parse/c/expr/scan.c"
     "${_djinterp_sources}/modules/parse/c/expr/signature.c"
-    "${_djinterp_sources}/modules/parse/c/expr/term.c")
+    "${_djinterp_sources}/modules/parse/c/expr/term.c"
+    # desc's djin record and its word form (DS38 B), the call's value, and
+    # what the form reads through: desc's session and English, the text and
+    # memory under them, and parsegen, which makes desc's parsers
+    "${_djinterp_sources}/c/util/dvalue.c"
+    "${_djinterp_sources}/c/desc/desc_djin.c"
+    "${_djinterp_sources}/c/desc/desc_elicit.c"
+    "${_djinterp_sources}/c/desc/desc_en_elicit_data.c"
+    "${_djinterp_sources}/c/desc/desc_session.c"
+    "${_djinterp_sources}/c/desc/desc_en.c"
+    "${_djinterp_sources}/c/desc/desc_en_data.c"
+    "${_djinterp_sources}/c/desc/desc_grammar.c"
+    "${_djinterp_sources}/c/desc/desc_lexicon.c"
+    "${_djinterp_sources}/c/desc/desc_read.c"
+    "${_djinterp_sources}/c/desc/desc_rules.c"
+    "${_djinterp_sources}/c/desc/desc_say.c"
+    "${_djinterp_sources}/c/desc/desc_term.c"
+    "${_djinterp_sources}/c/desc/desc_text.c"
+    "${_djinterp_sources}/c/desc/desc_ties.c"
+    "${_djinterp_sources}/c/desc/desc_glr.c"
+    "${_djinterp_sources}/c/desc/desc_lr.c"
+    "${_djinterp_sources}/c/desc/desc_calc.c"
+    "${_djinterp_sources}/c/desc/desc_pack.c"
+    "${_djinterp_sources}/c/desc/desc_specs_data.c"
+    "${_djinterp_sources}/c/desc/desc_frames.c"
+    "${_djinterp_sources}/c/text/text_intern.c"
+    "${_djinterp_sources}/c/memory/arena.c"
+    "${_djinterp_sources}/c/text/symbol/emoji/emoji.c"
+    "${_djinterp_sources}/modules/parse/c/source/source_reader.c"
+    "${_djinterp_sources}/modules/parse/c/charset.c"
+    "${_djinterp_sources}/modules/parse/c/pool.c"
+    "${_djinterp_sources}/modules/parsegen/c/compose.c"
+    "${_djinterp_sources}/modules/parsegen/c/grammar.c"
+    "${_djinterp_sources}/modules/parsegen/c/identity.c"
+    "${_djinterp_sources}/modules/parsegen/c/lower.c"
+    "${_djinterp_sources}/modules/parsegen/c/lr_automaton.c"
+    "${_djinterp_sources}/modules/parsegen/c/lr_example.c"
+    "${_djinterp_sources}/modules/parsegen/c/lr_grammar.c"
+    "${_djinterp_sources}/modules/parsegen/c/lr_ielr.c"
+    "${_djinterp_sources}/modules/parsegen/c/lr_io.c"
+    "${_djinterp_sources}/modules/parsegen/c/lr_tables.c"
+    "${_djinterp_sources}/modules/parsegen/c/termset.c"
+    "${_djinterp_sources}/modules/parsegen/c/glr.c"
+    "${_djinterp_sources}/modules/parsegen/c/forest.c"
+    "${_djinterp_sources}/modules/parsegen/c/kbest.c"
+    "${_djinterp_sources}/modules/parsegen/c/abnf.c"
+    "${_djinterp_sources}/modules/parsegen/c/abnf_check.c"
+    "${_djinterp_sources}/modules/parsegen/c/abnf_reader.c"
+    "${_djinterp_sources}/modules/parsegen/c/abnf_utf8.c"
+    "${_djinterp_sources}/modules/parsegen/c/analysis.c")
 find_package(Threads)
 target_link_libraries(djinterp PRIVATE djinterp::cli)
 
@@ -116,16 +166,18 @@ endif()
 # djinterp_program_test
 #   function: a run of the program, given a home of its own, `_home`: the
 # runs of one home share the user's settings file, in the order ctest runs
-# them, which FIXTURES keeps.
+# them, which FIXTURES keeps. With INPUT_FILE the run reads that file as its
+# standard input: the answers a djin's command asks for.
 function(djinterp_program_test _name _home)
     cmake_parse_arguments(PARSE_ARGV 2 _arg ""
-        "STATUS;MATCHES;SETUP;NEEDS;OUTPUT_FILE" "COMMAND")
+        "STATUS;MATCHES;SETUP;NEEDS;OUTPUT_FILE;INPUT_FILE" "COMMAND")
 
     d_cli_add_test(${_name}
                    COMMAND     djinterp ${_arg_COMMAND}
                    STATUS      ${_arg_STATUS}
                    MATCHES     "${_arg_MATCHES}"
-                   OUTPUT_FILE "${_arg_OUTPUT_FILE}")
+                   OUTPUT_FILE "${_arg_OUTPUT_FILE}"
+                   INPUT_FILE  "${_arg_INPUT_FILE}")
 
     set(_folder "${CMAKE_CURRENT_BINARY_DIR}/homes/${_home}")
 
@@ -208,7 +260,7 @@ if(DJINTERP_PROGRAM_BUILD_TESTS)
     # a value each refuses said as the kit says one
     djinterp_program_test(djinterp_list_core plain
         COMMAND list STATUS 0
-        MATCHES "parse +- +settings only\ndesc +- +settings only\nenv_printer +- +settings only\nlog +- +settings only\n")
+        MATCHES "^desc +[0-9][^ ]* +desc's natural language: its settings, and its word form\nparse +- +settings only\nenv_printer +- +settings only\nlog +- +settings only\n")
     djinterp_program_test(djinterp_describe_parse plain
         COMMAND describe parse STATUS 0
         MATCHES "\nsettings\n  parse[.]expr_max_depth +int +1000 +D_CFG_PARSE_EXPR_MAX_DEPTH +the depth guard: 1 to 65535, or unbounded\n  parse[.]expr_max_errors +int +16 +D_CFG_PARSE_EXPR_MAX_ERRORS +errors before a parse stops: 1 to 65535\n  parse[.]expr_error_order +choice +leftmost +D_CFG_PARSE_EXPR_ERROR_ORDER +which error is the error: leftmost or structure_first\n  parse[.]diag_text +bool +true +D_CFG_PARSE_DIAG_TEXT +whether diagnostics carry their text; on only where the build has it [(]D_CFG_PARSE_DIAG_TEXT[)]\n  parse[.]diag_facts +bool +true +D_CFG_PARSE_DIAG_FACTS +whether diagnostics carry their facts; on only where the build has them [(]D_CFG_PARSE_DIAG_FACTS[)]\n  parse[.]log +bool +true +D_CFG_PARSE_LOG +whether parse's diagnostics are written to the log; on only where the build has parse's log unit [(]D_CFG_PARSE_LOG[)]\n$")
@@ -407,10 +459,47 @@ if(DJINTERP_PROGRAM_BUILD_TESTS)
         COMMAND set --unchecked bitwisedom.ke-ys=1 STATUS 2
         MATCHES "error: 'bitwisedom[.]ke-ys' is not a setting's full name")
 
+    # desc's djin, a command group of the program's (DS39 A): its command
+    # described; its word form (DS38 B) asked about a noun and a verb, the
+    # answers a file each, and what it settled; an answer it does not take,
+    # asked again; answers that end first; a category it does not know, and
+    # no word
+    set(_answers "${DJINTERP_ROOT}/tests/djinterp/tools/djinterp")
+
+    djinterp_program_test(djinterp_describe_desc plain
+        COMMAND describe desc form STATUS 0
+        MATCHES "^desc form\n  ask about a word, and settle its lexicon line\n$")
+    djinterp_program_test(djinterp_desc_form_help plain
+        COMMAND desc form --help STATUS 0
+        MATCHES "^Usage: djinterp desc form [[]OPTION[]][.][.][.] WORD\n.*--category=CATEGORY")
+    djinterp_program_test(djinterp_desc_form_noun plain
+        COMMAND desc form box --category=noun STATUS 0
+        INPUT_FILE "${_answers}/desc_form_box.txt"
+        MATCHES "\n# lexicon\nnoun box gloss=\"a thing to keep things in\"\n# corpus\na box is here\ntwo boxes are here\n# review\n")
+    djinterp_program_test(djinterp_desc_form_verb plain
+        COMMAND desc form lift --category=verb STATUS 0
+        INPUT_FILE "${_answers}/desc_form_lift.txt"
+        MATCHES "\n# lexicon\nverb lift frame=obj[?] gloss=\"make go up\"\n# corpus\nyou lift\nyou lift it\nx you lift that it is empty\n")
+    djinterp_program_test(djinterp_desc_form_taken plain
+        COMMAND desc form box --category=noun STATUS 0
+        INPUT_FILE "${_answers}/desc_form_taken.txt"
+        MATCHES "\nnot taken: pick choices by name or number, or none\n\n\\[noun[.]type\\] ")
+    djinterp_program_test(djinterp_desc_form_unsettled plain
+        COMMAND desc form box --category=noun STATUS 1
+        INPUT_FILE "${_answers}/desc_form_none.txt"
+        MATCHES "djinterp: error: desc form: the answers ended before the word was settled\n")
+    djinterp_program_test(djinterp_desc_form_category plain
+        COMMAND desc form box --category=thing STATUS 2
+        MATCHES "^djinterp: error: desc form: 'thing' is not a category: verb, noun, adjective or adverb\n$")
+    djinterp_program_test(djinterp_desc_form_word plain
+        COMMAND desc form --category=noun STATUS 2
+        MATCHES "^djinterp: error: desc form: WORD is required\n")
+
     # an output that refuses what a command writes, said with its reason
     if(EXISTS "/dev/full")
-        foreach(_command IN ITEMS list describe get json help)
+        foreach(_command IN ITEMS list describe get json help form)
             set(_arguments ${_command})
+            set(_input "")
 
             if(_command STREQUAL "describe")
                 set(_arguments describe cli)
@@ -418,10 +507,14 @@ if(DJINTERP_PROGRAM_BUILD_TESTS)
                 set(_arguments describe cli --format=json)
             elseif(_command STREQUAL "help")
                 set(_arguments help --format=json)
+            elseif(_command STREQUAL "form")
+                set(_arguments desc form box --category=noun)
+                set(_input "${_answers}/desc_form_box.txt")
             endif()
 
             djinterp_program_test(djinterp_${_command}_full plain
                 COMMAND ${_arguments} STATUS 2 OUTPUT_FILE "/dev/full"
+                INPUT_FILE "${_input}"
                 MATCHES "^djinterp: error: cannot write standard output: No space left on device\n$")
         endforeach()
     endif()
