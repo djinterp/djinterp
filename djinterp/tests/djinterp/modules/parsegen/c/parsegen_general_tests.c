@@ -14,12 +14,13 @@
 * path:      /tests/djinterp/modules/parsegen/c/parsegen_general_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 #include "./parsegen_general_tests.h"  // corresponding header
 // std
 #include <stdbool.h>  // bool, true, false
 #include <stddef.h>   // size_t, NULL
+#include <stdio.h>    // snprintf
 #include <string.h>   // memset, strcmp, strlen, strstr
 // djinterp
 #include "../../../../../inc/djinterp/c/memory/arena.h"                // dj_arena
@@ -3680,6 +3681,57 @@ bool d_tests_general_utf8(void)
 
 
 /*
+d_tests_general_abnf_core_moves
+  Whether each core rule a spec names and does not define is added, under its
+own name (a rule's name is kept in lower case), in specs of 0 to 96 rules of
+their own besides: as a core rule's text is read, the grammar's pool grows,
+and so may move, at some of them.
+*/
+static
+bool d_tests_general_abnf_core_moves(
+    struct dj_tests_general_kit* _kit
+)
+{
+    static char text[96u * 40u + 64u];
+    bool        ok = true;
+
+    for (uint32_t count = 0u; (count <= 96u) && ok; count++)
+    {
+        struct dj_parsegen_grammar grammar;
+        size_t                     at = 0u;
+
+        for (uint32_t k = 0u; k < count; k++)
+        {
+            at += (size_t)snprintf(text + at, sizeof(text) - at,
+                                   "rule-with-a-long-name-%u = %%x30\n",
+                                   (unsigned)k);
+        }
+
+        at += (size_t)snprintf(text + at, sizeof(text) - at,
+                               "last = WSP DIGIT ALPHA\n");
+        d_parse_diag_sink_reset(&_kit->sink);
+
+        if (d_parsegen_grammar_init_heap(&grammar, 0u, 0u) != 0)
+        {
+            return false;
+        }
+
+        ok = ( (d_parsegen_abnf_read(&grammar, text, at, "core", NULL,
+                                     &_kit->sink) == 0)                  &&
+               (d_parsegen_abnf_finish(&grammar, NULL, &_kit->arena,
+                                       &_kit->sink) == 0)                &&
+               (d_parsegen_rule_index(&grammar, "wsp") >= 0)             &&
+               (d_parsegen_rule_index(&grammar, "digit") >= 0)           &&
+               (d_parsegen_rule_index(&grammar, "alpha") >= 0)           );
+
+        d_parsegen_grammar_release(&grammar);
+    }
+
+    return ok;
+}
+
+
+/*
 d_tests_general_abnf_checks
   A spec's checks.
   Tests the following:
@@ -3688,6 +3740,8 @@ d_tests_general_abnf_checks
   - a rule that reaches itself before reading anything is reported
   - a rule that derives itself outright is a warning
   - a rule two specs define differently is an error
+  - a core rule a spec names is added under its own name, while the spec's
+    pool grows as the rule is read
 */
 static
 bool d_tests_general_abnf_checks(void)
@@ -3731,7 +3785,8 @@ bool d_tests_general_abnf_checks(void)
            (d_parsegen_abnf_read(&second, left, strlen(left), "r", NULL,
                                  &kit.sink) != 0)                        &&
            (d_tests_general_has(&kit, D_PARSEGEN_DIAG_DOMAIN_GRAMMAR,
-                                D_PARSEGEN_DIAG_GRAMMAR_REDEFINED))      );
+                                D_PARSEGEN_DIAG_GRAMMAR_REDEFINED))      &&
+           (d_tests_general_abnf_core_moves(&kit))                       );
 
     d_parsegen_grammar_release(&first);
     d_parsegen_grammar_release(&second);

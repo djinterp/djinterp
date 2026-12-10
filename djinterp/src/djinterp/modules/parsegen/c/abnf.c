@@ -13,7 +13,7 @@
 * path:      /src/djinterp/modules/parsegen/c/abnf.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/abnf.h"  // corresponding header
 // std
@@ -1722,7 +1722,9 @@ static const struct
 /*
 d_parsegen_abnf_internal_core
   The core rules are kept as ABNF text: the name's text is read as a rule of
-source "abnf-core", in bytes, and the current source is put back after.
+source "abnf-core", in bytes, and the current source is put back after. The
+rule is defined by its name in the core rules' table: _name may be the
+grammar's own, in its pool, which reading the rule's text may grow and move.
 */
 int
 d_parsegen_abnf_internal_core(
@@ -1755,6 +1757,8 @@ d_parsegen_abnf_internal_core(
     struct dj_parsegen_abnf_options  options = {0};
     const char* const                body    =
         d_parsegen_abnf_internal_core_rules[index].body;
+    const char* const                name    =
+        d_parsegen_abnf_internal_core_rules[index].name;
     const uint32_t                   source  = _grammar->source;
     int32_t                          node    = D_PARSEGEN_NO_NODE;
     int                              result  = -1;
@@ -1781,7 +1785,7 @@ d_parsegen_abnf_internal_core(
     // the core rule's body read, and defined in the core's source
     if ( (node != D_PARSEGEN_NO_NODE)                              &&
          (d_parsegen_rule_define(_grammar,
-                                 _name,
+                                 name,
                                  node,
                                  0u,
                                  _diag) == 0)                      )
