@@ -34,7 +34,8 @@
 // has the verb, and the nouns they are said with: put a phrase's role by its
 // preposition, set one by a role that is no preposition (L59 B), sleep none,
 // carry an object or none, say a clause with that, want one with to, keep an
-// object.
+// object; stay none and refuse "near", hide an object and refuse "by" and
+// "near" (DS37 A).
 static const char* const d_tests_desc_frames_words =
     "verb put past=put frame=\"obj onto>onto on>onto into>into in>into\"\n"
     "verb set past=set frame=\"obj on>surface in>inside\"\n"
@@ -43,6 +44,8 @@ static const char* const d_tests_desc_frames_words =
     "verb say past=said frame=that\n"
     "verb want frame=to\n"
     "verb keep past=kept frame=obj\n"
+    "verb stay frame=\"\" refuses=near\n"
+    "verb hide past=hid participle=hidden frame=obj refuses=\"by near\"\n"
     "noun shelf plural=shelves\n";
 
 /*
@@ -194,7 +197,9 @@ struct dj_tests_desc_frame_refusal
 // d_tests_desc_frame_refusals
 //   constant: frame= fields a lexicon refuses: on a word that is no verb, an
 // empty value unquoted, a complement twice, a preposition twice, "|" (which a
-// lexicon keeps between frames), 17 phrases, and an item no frame has.
+// lexicon keeps between frames), 17 phrases, and an item no frame has; and
+// refuses= fields (DS37 A): on a word that is no verb, twice on a line, a
+// preposition twice, none, one not lower case, and 17.
 static const struct dj_tests_desc_frame_refusal d_tests_desc_frame_refusals[] =
 {
     { "noun box frame=obj",                       "a frame is a verb's" },
@@ -204,16 +209,25 @@ static const struct dj_tests_desc_frame_refusal d_tests_desc_frame_refusals[] =
     { "verb drop frame=\"obj|that\"",             "not a frame" },
     { "verb drop frame=\"a>a b>b c>c d>d e>e f>f g>g h>h i>i j>j k>k l>l "
       "m>m n>n o>o p>p q>q\"",                    "not a frame" },
-    { "verb drop frame=what",                     "not a frame" }
+    { "verb drop frame=what",                     "not a frame" },
+    { "noun box refuses=at",                      "refuses= is a verb's" },
+    { "verb drop refuses=at refuses=in",          "refuses= is given once" },
+    { "verb drop refuses=\"at at\"",              "not a list of prep" },
+    { "verb drop refuses=\"\"",                   "not a list of prep" },
+    { "verb drop refuses=\" \"",                  "not a list of prep" },
+    { "verb drop refuses=At",                     "not a list of prep" },
+    { "verb drop refuses=\"a b c d e f g h i j k l m n o p q\"",
+                                                  "not a list of prep" }
 };
 
 /*
 d_tests_desc_frames_lexicon
   A verb's frames in its lexicon line (DS26 A).
   Tests the following:
-  - frame= read, kept, and written back as it was
-  - frame= refused, saying why, and nothing added
-  - 16 phrases a frame may list
+  - frame= and refuses= read, kept, and written back as they were
+  - refuses= kept one space apart, however it was spaced
+  - frame= and refuses= refused, saying why, and nothing added
+  - 16 phrases a frame may list, and 16 a verb may refuse
 */
 static void
 d_tests_desc_frames_lexicon(
@@ -224,7 +238,8 @@ d_tests_desc_frames_lexicon(
         "verb call frame=\"obj? as?\" frame=obj\n"
         "verb hold past=held frame=obj\n"
         "verb push frame=\"obj? onto>onto on>onto to>onto\"\n"
-        "verb wait frame=\"\"\n";
+        "verb stay frame=\"\" refuses=near\n"
+        "verb wait frame=\"\" refuses=\"at during\"\n";
     struct dj_desc_lexicon* lexicon = d_desc_lexicon_new(&dj_desc_en,
                                                          "frames");
     char                    out[512] = { 0 };
@@ -232,7 +247,8 @@ d_tests_desc_frames_lexicon(
     int                     all = 1;
 
     (void)d_test_suite_test(_suite,
-                            "frame= read, kept, and written back as it was");
+                            "frame= and refuses= read, kept, and written "
+                            "back as they were");
 
     D_TEST_CHECK(_suite,
                  d_desc_lexicon_load(lexicon,
@@ -265,11 +281,42 @@ d_tests_desc_frames_lexicon(
     D_TEST_CHECK(_suite,
                  (wait != NULL) &&
                  (wait->frames != NULL) &&
-                 (wait->frames[0] == '\0'));
+                 (wait->frames[0] == '\0') &&
+                 (wait->refuses != NULL) &&
+                 (strcmp(wait->refuses,
+                         "at during") == 0));
+    D_TEST_CHECK(_suite,
+                 (call != NULL) &&
+                 (call->refuses == NULL));
     d_desc_lexicon_free(lexicon);
 
     (void)d_test_suite_test(_suite,
-                            "frame= refused, saying why, and nothing added");
+                            "refuses= kept one space apart, however it was "
+                            "spaced");
+
+    static const char* const spaced =
+        "verb wait refuses=\"  at   during \"\n";
+
+    lexicon = d_desc_lexicon_new(&dj_desc_en,
+                                 "spaced");
+    D_TEST_CHECK(_suite,
+                 d_desc_lexicon_load(lexicon,
+                                     spaced,
+                                     strlen(spaced),
+                                     NULL,
+                                     0) == 0);
+    (void)d_desc_lexicon_write(lexicon,
+                               out,
+                               sizeof(out));
+    D_TEST_CHECK_TEXT(_suite,
+                      "the line written back",
+                      d_test_text_cstr(out),
+                      d_test_text_cstr("verb wait refuses=\"at during\"\n"));
+    d_desc_lexicon_free(lexicon);
+
+    (void)d_test_suite_test(_suite,
+                            "frame= and refuses= refused, saying why, and "
+                            "nothing added");
 
     for (size_t i = 0;
          i < sizeof(d_tests_desc_frame_refusals) /
@@ -301,20 +348,29 @@ d_tests_desc_frames_lexicon(
                  all);
 
     (void)d_test_suite_test(_suite,
-                            "16 phrases a frame may list");
+                            "16 phrases a frame may list, and 16 a verb may "
+                            "refuse");
 
     static const char* const sixteen =
         "verb drop frame=\"a>a b>b c>c d>d e>e f>f g>g h>h i>i j>j k>k l>l "
         "m>m n>n o>o p>p\"\n";
 
+    static const char* const refused =
+        "verb drop refuses=\"a b c d e f g h i j k l m n o p\"\n";
+
     lexicon = d_desc_lexicon_new(&dj_desc_en,
                                  "sixteen");
     D_TEST_CHECK(_suite,
-                 d_desc_lexicon_load(lexicon,
-                                     sixteen,
-                                     strlen(sixteen),
-                                     NULL,
-                                     0) == 0);
+                 (d_desc_lexicon_load(lexicon,
+                                      sixteen,
+                                      strlen(sixteen),
+                                      NULL,
+                                      0) == 0) &&
+                 (d_desc_lexicon_load(lexicon,
+                                      refused,
+                                      strlen(refused),
+                                      NULL,
+                                      0) == 0));
     d_desc_lexicon_free(lexicon);
 
     return;
@@ -534,7 +590,9 @@ struct dj_tests_desc_frame_reading
 // cost, and with the noun before it free; a phrase neither lists, with the
 // noun or not read, and the phrases its verb takes said; complements taken,
 // left out, needed and not taken; a passive's agent, the verb's and free,
-// and "by" in an active clause, an adjunct (DS32 A).
+// and "by" in an active clause, an adjunct (DS32 A); a listed phrase its
+// verb refuses, not read with it, another listed one read, and a passive's
+// agent read though "by" is refused (DS37 A).
 static const struct dj_tests_desc_frame_reading d_tests_desc_frame_readings[] =
 {
     { "put the box on the shelf",     1, 0u,
@@ -568,7 +626,14 @@ static const struct dj_tests_desc_frame_reading d_tests_desc_frame_readings[] =
       "(voice passive) (by (np shelf" },
     { "sleep by the shelf",           1, 2u, "(clause sleep (by (np shelf" },
     { "put the box by the shelf",     1, 1u,
-      "(obj (np box (det the) (by (np shelf" }
+      "(obj (np box (det the) (by (np shelf" },
+    { "stay near the shelf",          0, 0u,
+      "'stay' does not take 'near'." },
+    { "stay by the shelf",            1, 2u, "(clause stay (by (np shelf" },
+    { "the box was hidden by you",    1, 0u,
+      "(voice passive) (by (pronoun you)))" },
+    { "hide the box near the shelf",  1, 1u,
+      "(obj (np box (det the) (near (np shelf" }
 };
 
 /*

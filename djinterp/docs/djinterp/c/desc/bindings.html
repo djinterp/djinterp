@@ -757,10 +757,12 @@ KEY      = s | past | participle | ing | plural | acc  ; a form the rules do not
          | am | are | were                      ; an auxiliary&#39;s own forms
          | sense | gloss | class | rank | domain
          | frame                                ; a verb&#39;s frame, below
+         | refuses                              ; the listed phrases it does not take
 frame    = ITEM | DQUOTE [ITEM *(1*SP ITEM)] DQUOTE
 ITEM     = (obj | that | to | as) [&quot;?&quot;]        ; a complement; ? when it may
                                                 ; be left out
          | PREPOSITION &quot;&gt;&quot; ROLE                ; a phrase, and the role it marks
+refuses  = PREPOSITION | DQUOTE PREPOSITION *(1*SP PREPOSITION) DQUOTE
 comment  = &quot;#&quot; ...</code></pre>
 <ul>
 <li><strong>L1.</strong> List a form only when the rules
@@ -820,7 +822,19 @@ and one of more than 16 phrases (<code>D_DESC_FRAME_MARKS</code>).
 Frames are a lexicon line's: a word a live source gives takes none and
 hides none. Where a verb's frames let nothing read, the session says
 what the verb does not take, or needs: &quot;'push' does not take 'from';
-it takes 'onto', 'on', or 'to'.&quot;</li>
+it takes 'onto', 'on', or 'to'.&quot;
+A verb's <code>refuses=</code> names the phrases any verb may take (the
+grammar's <code>adjunct</code> lines, DS27 A) that this verb does not, by
+their prepositions (DS37 A): <code>verb stay frame=&quot;&quot;
+refuses=near</code> reads &quot;stay by the door&quot; with
+<code>(by ...)</code> at the line's cost, but &quot;stay near the
+door&quot; not with <em>stay</em>: such a phrase goes with the noun
+before it, or is not read, as one no list names. A passive's agent (a
+<code>passive</code> line, DS32 A) is read even where <em>by</em> is
+refused. One <code>refuses=</code> a line; the reader refuses it on
+another category, a preposition twice, none, and more than 16. The word
+form writes it from people's answers, and the list's own lines change by
+the answers over every verb.</li>
 <li><strong>L10.</strong> <code>op</code> is a word of a sum
 (desc_calc.h), its <code>sense=</code> the operator it says:
 <code>+ - * / % ^</code> between two numbers, <code>neg</code> before

@@ -6,7 +6,8 @@
 * written, and lexicons merged and split. An entry replaced is marked dead, not
 * moved, so the index needs no rebuilding; the text written skips it. A verb's
 * frame= fields (DS26 A) are read as frames and kept on its entry, "|"
-* between, and written back as they were.
+* between, and written back as they were; its refuses= field (DS37 A), the
+* phrases any verb may take that it does not, is kept one space apart.
 *
 *
 * path:      /src/djinterp/c/desc/desc_lexicon.c
@@ -1092,6 +1093,9 @@ d_desc_lexicon_add(
     entry->frames = d_internal_desc_copy(_lexicon,
                                          _entry->frames,
                                          &failed);
+    entry->refuses = d_internal_desc_copy(_lexicon,
+                                          _entry->refuses,
+                                          &failed);
 
     if (failed)
     {
@@ -1565,6 +1569,202 @@ d_internal_desc_frame_field(
 }
 
 /**
+ * @brief Whether a word of a refuses= field is one: lower-case letters, '-'
+ *        and the bytes of UTF-8's other characters, as a frame's
+ *        prepositions are.
+ *
+ * @param[in] _word  the word.
+ * @param[in] _size  its size in bytes, more than 0.
+ * @return 1 when it is, else 0.
+ */
+static int
+d_internal_desc_refused_word(
+    const char* _word,
+    size_t      _size
+)
+{
+    for (size_t i = 0; i < _size; ++i)
+    {
+        const unsigned char c = (unsigned char)_word[i];
+
+        if ( !( ((c >= (unsigned char)'a') &&
+                 (c <= (unsigned char)'z')) ||
+                (c == (unsigned char)'-') ||
+                (c >= 0x80u) ) )
+        {
+            return 0;
+        }
+    }
+
+    return 1;
+}
+
+/**
+ * @brief Whether a word is among the first of a list's words, those before
+ *        it, one space apart.
+ *
+ * @param[in] _list  the list so far.
+ * @param[in] _size  its size in bytes.
+ * @param[in] _word  the word.
+ * @param[in] _n     the word's size in bytes.
+ * @return 1 when it is, else 0.
+ */
+static int
+d_internal_desc_refused_twice(
+    const char* _list,
+    size_t      _size,
+    const char* _word,
+    size_t      _n
+)
+{
+    size_t at = 0u;
+
+    while (at < _size)
+    {
+        size_t end = at;
+
+        while ( (end < _size) &&
+                (_list[end] != ' ') )
+        {
+            ++end;
+        }
+
+        if ( (end - at == _n) &&
+             (memcmp(_list + at,
+                     _word,
+                     _n) == 0) )
+        {
+            return 1;
+        }
+
+        at = end + 1u;
+    }
+
+    return 0;
+}
+
+/**
+ * @brief A verb's refuses= field (DS37 A): the phrases any verb may take that
+ *        this one does not, by their prepositions, kept one space apart.
+ *
+ * @note One field an entry; a word or more, each a preposition's spelling,
+ *       none twice, no more than D_DESC_FRAME_MARKS. Whether each is on the
+ *       language's list is the grammar's to know, not the lexicon's.
+ *
+ * @param[in,out] _lexicon       the lexicon: its arena keeps the list.
+ * @param[in,out] _entry         the entry being read.
+ * @param[in]     _text          the value.
+ * @param[in]     _size          its size in bytes.
+ * @param[out]    _why           why it is refused.
+ * @param[in]     _why_capacity  _why's size in bytes.
+ * @return 0, or -1 for an entry not a verb's, a second field, a value no list
+ *         of words, or a full arena.
+ */
+static int
+d_internal_desc_refuses_field(
+    struct dj_desc_lexicon* _lexicon,
+    struct dj_desc_entry*   _entry,
+    const char*             _text,
+    size_t                  _size,
+    char*                   _why,
+    size_t                  _why_capacity
+)
+{
+    const int    quoted = (_size >= 2u) &&
+                          (_text[0] == '"') &&
+                          (_text[_size - 1u] == '"');
+    const char*  value  = quoted ? _text + 1 : _text;
+    const size_t size   = quoted ? _size - 2u : _size;
+    char*        kept   = NULL;
+    size_t       n      = 0u;
+    unsigned     words  = 0u;
+
+    if (_entry->category != D_DESC_CATEGORY_VERB)
+    {
+        return d_internal_desc_why(_why,
+                                   _why_capacity,
+                                   "refuses= is a verb's",
+                                   _text,
+                                   _size);
+    }
+
+    if (_entry->refuses != NULL)
+    {
+        return d_internal_desc_why(_why,
+                                   _why_capacity,
+                                   "refuses= is given once",
+                                   _text,
+                                   _size);
+    }
+
+    kept = (char*)d_desc_arena_get(&_lexicon->arena,
+                                   size + 1u);
+
+    if (kept == NULL)
+    {
+        return -1;
+    }
+
+    for (size_t at = 0u; at < size; )
+    {
+        size_t end = at;
+
+        if (value[at] == ' ')
+        {
+            ++at;
+
+            continue;
+        }
+
+        while ( (end < size) &&
+                (value[end] != ' ') )
+        {
+            ++end;
+        }
+
+        if ( !d_internal_desc_refused_word(value + at,
+                                           end - at) ||
+             d_internal_desc_refused_twice(kept,
+                                           n,
+                                           value + at,
+                                           end - at) ||
+             (++words > D_DESC_FRAME_MARKS) )
+        {
+            return d_internal_desc_why(_why,
+                                       _why_capacity,
+                                       "not a list of prepositions",
+                                       _text,
+                                       _size);
+        }
+
+        if (n != 0u)
+        {
+            kept[n++] = ' ';
+        }
+
+        memcpy(kept + n,
+               value + at,
+               end - at);
+        n  += end - at;
+        at  = end;
+    }
+
+    if (words == 0u)
+    {
+        return d_internal_desc_why(_why,
+                                   _why_capacity,
+                                   "not a list of prepositions",
+                                   _text,
+                                   _size);
+    }
+
+    kept[n]         = '\0';
+    _entry->refuses = kept;
+
+    return 0;
+}
+
+/**
  * @brief A number field's value: class=, a number to 255, or rank=, one to
  *        0xFFFFFFFF.
  *
@@ -1612,12 +1812,13 @@ d_internal_desc_keyed_number(
 
 /**
  * @brief A field KEY=VALUE: a form the rules do not give, or sense, gloss,
- *        domain, class, rank or a verb's frame.
+ *        domain, class, rank, or a verb's frame or refuses.
  *
  * @note class is a number to 255, rank one to 0xFFFFFFFF
  *       (d_internal_desc_keyed_number); a frame is read as one
- *       (d_internal_desc_frame_field); the others' values are copied into the
- *       lexicon's arena, their quotes off.
+ *       (d_internal_desc_frame_field), and refuses as a list
+ *       (d_internal_desc_refuses_field); the others' values are copied into
+ *       the lexicon's arena, their quotes off.
  *
  * @param[in,out] _lexicon       the lexicon.
  * @param[in,out] _entry         the entry being read.
@@ -1667,17 +1868,27 @@ d_internal_desc_keyed(
 
     if ( ((spec == NULL) ||
           (spec->form == D_DESC_WORD_FORM_BASE)) &&
-         (_eq == 5u) &&
-         (memcmp(key,
-                 "frame",
-                 5) == 0) )
+         ( ( (_eq == 5u) &&
+             (memcmp(key,
+                     "frame",
+                     5) == 0) ) ||
+           ( (_eq == 7u) &&
+             (memcmp(key,
+                     "refuses",
+                     7) == 0) ) ) )
     {
-        return d_internal_desc_frame_field(_lexicon,
-                                           _entry,
-                                           text,
-                                           size,
-                                           _why,
-                                           _why_capacity);
+        return (_eq == 5u) ? d_internal_desc_frame_field(_lexicon,
+                                                         _entry,
+                                                         text,
+                                                         size,
+                                                         _why,
+                                                         _why_capacity)
+                           : d_internal_desc_refuses_field(_lexicon,
+                                                           _entry,
+                                                           text,
+                                                           size,
+                                                           _why,
+                                                           _why_capacity);
     }
 
     const char* value = d_internal_desc_unquote(_lexicon,
@@ -2921,6 +3132,15 @@ d_internal_desc_entry_write(
                                    _capacity,
                                    _at,
                                    _e->frames);
+    }
+
+    if (_e->refuses != NULL)
+    {
+        d_internal_desc_put_pair(_out,
+                                 _capacity,
+                                 _at,
+                                 "refuses",
+                                 _e->refuses);
     }
 
     if (_e->gloss != NULL)

@@ -19,7 +19,8 @@
 *   DLexicon words(english(), "stack"); words.load(text, &why);
 * session.use(words). words.find("push", D_DESC_CATEGORY_VERB).form(
 * D_DESC_WORD_FORM_PAST) is "pushed", and its frames() what it takes, as its
-* lexicon line's frame= fields say (DS26 A).
+* lexicon line's frame= fields say (DS26 A); refuses() the phrases any verb
+* may take that it does not (DS37 A).
 *
 * OPTIONS
 * -------
@@ -200,6 +201,31 @@ public:
                                                             bar)
                                               : std::string(at) );
             at = (bar != D_NULLPTR) ? bar + 1 : D_NULLPTR;
+        }
+
+        return out;
+    }
+
+    // refuses
+    //   function: the phrases any verb may take that this verb does not, by
+    // their prepositions, as its lexicon line's refuses= gives them (DS37 A):
+    // "at", "during"; none for a verb with none, or a word that is no verb.
+    std::vector<std::string>
+    refuses() const
+    {
+        std::vector<std::string> out;
+        const char*              at = valid() ? m_entry->refuses : D_NULLPTR;
+
+        while ( (at != D_NULLPTR) &&
+                (*at != '\0') )
+        {
+            const char* space = std::strchr(at,
+                                            ' ');
+
+            out.push_back( (space != D_NULLPTR) ? std::string(at,
+                                                              space)
+                                                : std::string(at) );
+            at = (space != D_NULLPTR) ? space + 1 : D_NULLPTR;
         }
 
         return out;

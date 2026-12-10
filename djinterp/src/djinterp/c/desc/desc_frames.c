@@ -11,14 +11,15 @@
 * stack)), and a phrase the frame does not list is an adjunct, one any verb
 * may take (DS27 A; the grammar's adjunct lines), at its line's cost, or the
 * clause is not read so: the phrase is read with the noun before it, where
-* there is one. A passive clause takes a passive line's phrase first, its
-* agent, at that line's cost (DS32 A). A relative clause's verb takes only its
-* frame's phrases, no adjunct (L32 B), each read by a PP slot, so that an
-* adverb after it is the outer clause's. A verb with no frame reads as it did,
-* but takes no phrase in a relative clause (L32 A, until its frames come).
-* Frames are a lexicon line's: a word a lexicon's source gives takes none and
-* hides none, so the session keeps each lookup of a word as a verb or a
-* preposition while its layers stay as they were.
+* there is one; but not a phrase its verb's refuses= names (DS37 A). A
+* passive clause takes a passive line's phrase first, its agent, at that
+* line's cost (DS32 A), whatever its verb refuses. A relative clause's verb
+* takes only its frame's phrases, no adjunct (L32 B), each read by a PP slot,
+* so that an adverb after it is the outer clause's. A verb with no frame
+* reads as it did, but takes no phrase in a relative clause (L32 A, until its
+* frames come). Frames are a lexicon line's: a word a lexicon's source gives
+* takes none and hides none, so the session keeps each lookup of a word as a
+* verb or a preposition while its layers stay as they were.
 *
 *
 * path:      /src/djinterp/c/desc/desc_frames.c
@@ -487,6 +488,8 @@ struct dj_internal_desc_clause
     unsigned                         count;    // how many phrases
     int                              relative; // a relative clause's
     int                              passive;  // a passive clause's
+    const char*                      refuses;  // its verb's refuses=, or
+                                               // NULL (DS37 A)
     struct dj_internal_desc_phrase   phrases[D_INTERNAL_DESC_FRAME_PHRASES];
 };
 
@@ -809,6 +812,57 @@ d_internal_desc_frames_adjunct(
 }
 
 /**
+ * @brief The adjunct line a clause's phrase may be read by: a passive's, or
+ *        another line's whose preposition its verb does not refuse (DS37
+ *        A); none in a relative clause.
+ *
+ * @param[in] _session  the session: its grammar.
+ * @param[in] _c        the clause.
+ * @param[in] _k        the phrase.
+ * @return the adjunct, or NULL.
+ */
+static const struct dj_desc_adjunct*
+d_internal_desc_frames_free(
+    const struct dj_desc*                 _session,
+    const struct dj_internal_desc_clause* _c,
+    unsigned                              _k
+)
+{
+    const struct dj_internal_desc_phrase* p = &_c->phrases[_k];
+    const struct dj_desc_adjunct*         a = _c->relative ? NULL
+        : d_internal_desc_frames_adjunct(_session,
+                                         p->marker,
+                                         _c->passive);
+
+    if ( (a == NULL) ||
+         a->passive ||
+         (_c->refuses == NULL) )
+    {
+        return a;
+    }
+
+    for (const char* at = _c->refuses; *at != '\0'; )
+    {
+        const char*  space = strchr(at,
+                                    ' ');
+        const size_t n     = (space != NULL) ? (size_t)(space - at)
+                                             : strlen(at);
+
+        if ( (n == p->head_size) &&
+             (memcmp(at,
+                     p->head,
+                     n) == 0) )
+        {
+            return NULL;
+        }
+
+        at += n + ((space != NULL) ? 1u : 0u);
+    }
+
+    return a;
+}
+
+/**
  * @brief Whether a phrase's role is one an earlier phrase took from the same
  *        frame: a frame's role is filled once.
  *
@@ -895,10 +949,10 @@ d_internal_desc_frames_try(
             continue;
         }
 
-        const struct dj_desc_adjunct* a = _c->relative ? NULL
-            : d_internal_desc_frames_adjunct(_session,
-                                             p->marker,
-                                             _c->passive);
+        const struct dj_desc_adjunct* a = d_internal_desc_frames_free(
+            _session,
+            _c,
+            k);
 
         if (a == NULL)
         {
@@ -1096,11 +1150,9 @@ d_internal_desc_frames_blame(
     for (unsigned k = 0; k < _c->count; ++k)
     {
         if ( !(listed & (1u << k)) &&
-             ( _c->relative ||
-               (d_internal_desc_frames_adjunct(_session,
-                                               _c->phrases[k].marker,
-                                               _c->passive) ==
-                NULL) ) )
+             (d_internal_desc_frames_free(_session,
+                                          _c,
+                                          k) == NULL) )
         {
             _why->marker = _c->phrases[k].marker;
 
@@ -1177,6 +1229,8 @@ d_desc_frames_fit(
                                       D_DESC_CATEGORY_VERB);
     const char*                 frames = (verb != NULL) ? verb->frames
                                                         : NULL;
+
+    c.refuses = (verb != NULL) ? verb->refuses : NULL;
 
     // a verb with no frame reads as it did, but takes no phrase in a
     // relative clause (L32 A, until its frames come)

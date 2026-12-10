@@ -255,6 +255,18 @@ verb drop frame=what
 verb drop frame="on>"
 === lex no: a complement in capitals
 verb drop frame=OBJ
+=== lex ok: refuses=, quoted: the listed phrases a verb does not take (DS37 A)
+verb stay frame="" refuses="near during"
+=== lex ok: refuses= bare: one preposition, after a frame and a form
+verb hide past=hid frame=obj refuses=by
+=== lex no: refuses= empty, quoted
+verb drop refuses=""
+=== lex no: refuses= of a word not lower case
+verb drop refuses=At
+=== lex no: refuses= of a role, as a frame names one
+verb drop refuses=on>onto
+=== lex ok: refuses= naming a preposition twice [a limit]
+verb drop refuses="at at"
 
 === dims ok: the registry's shape
 # a comment

@@ -40,7 +40,7 @@
 * path:      /inc/djinterp/c/desc/desc_lexicon.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
@@ -327,6 +327,10 @@ struct dj_desc_entry
     const char*      frames;               // a verb's frames, its frame=
                                            // fields' values, "|" between
                                            // them; NULL for none (DS26 A)
+    const char*      refuses;              // the phrases any verb may
+                                           // take that this verb does not,
+                                           // their prepositions one space
+                                           // apart; NULL for none (DS37 A)
     uint16_t         category;             // D_DESC_CATEGORY_*
     uint16_t         flags;                // D_DESC_FLAG_*
     uint32_t         rank;                 // how common: 1 the commonest; 0

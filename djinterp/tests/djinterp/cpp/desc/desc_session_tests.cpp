@@ -527,7 +527,8 @@ d_tests_desc_face_lexicons(
                  ::d_desc_lexicon_hash(solids.core()));
 
     (void)d_test_suite_test(_suite,
-                            "a verb's frames, one string each");
+                            "a verb's frames, one string each, and the "
+                            "phrases it refuses");
     {
         DLexicon                       verbs(english(),
                                              "verbs");
@@ -535,7 +536,8 @@ d_tests_desc_face_lexicons(
 
         D_TEST_CHECK(_suite,
                      verbs.load("verb call frame=\"obj? as?\" frame=obj\n"
-                                "verb wait frame=\"\"\nverb go\n") == 0);
+                                "verb wait frame=\"\" refuses=\"at during\"\n"
+                                "verb go\n") == 0);
         call = verbs.find("call",
                           D_DESC_CATEGORY_VERB).frames();
         D_TEST_CHECK(_suite,
@@ -552,6 +554,15 @@ d_tests_desc_face_lexicons(
                      verbs.find("go",
                                 D_DESC_CATEGORY_VERB).frames().empty() &&
                      verbs.find("nothing").frames().empty());
+        D_TEST_CHECK(_suite,
+                     (verbs.find("wait",
+                                 D_DESC_CATEGORY_VERB).refuses().size() ==
+                      2u) &&
+                     (verbs.find("wait",
+                                 D_DESC_CATEGORY_VERB).refuses()[1] ==
+                      "during") &&
+                     verbs.find("call",
+                                D_DESC_CATEGORY_VERB).refuses().empty());
     }
 
     (void)d_test_suite_test(_suite,
