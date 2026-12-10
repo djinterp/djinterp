@@ -14,6 +14,7 @@ checks. It reads
   res/desc/<tag>/morphology.rules its regular forms, and the lemma an
                                     unknown form would have
   res/desc/<tag>/<name>.def       lists its functions read (articles.def)
+  res/desc/<tag>/elicit.def       the word form's questions (desc_elicit.h)
   res/desc/<tag>/messages.msg     the engine's sentences, in the language
   res/desc/<tag>/core.lex, .gram  its core words and constructions
   res/desc/<tag>/<domain>.lex, .gram, .msg
@@ -27,6 +28,8 @@ and writes, for the languages it finds,
                                              language's word
   inc/djinterp/cpp/desc/desc_layout.hpp  the same, as types
   src/djinterp/c/desc/desc_<tag>_data.c  a language, whole
+  src/djinterp/c/desc/desc_<tag>_elicit_data.c
+                                             its word-form questions
   inc/djinterp/cpp/desc/desc_<tag>_grammar.hpp
                                              its constructions, as handles
   and each module's data (MODULES below).
@@ -54,6 +57,8 @@ import sys
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                      ".."))
 RES = "res/desc"
+# ELICIT: the file of a language's word-form questions, not a lists file
+ELICIT = "elicit.def"
 SPECS_DIR = "res/abnf/desc"
 CREATED = "2026.11.25"
 REVISED = "2026.11.25"
@@ -1023,6 +1028,28 @@ def write_pack_c(t, lang, dims, placed, words, rules, lists, messages, lex,
     return out_path, "\n".join(lines)
 
 
+def write_elicit_c(t, lang, path):
+    """a language's word-form questions (elicit.def) as the lines
+    desc_elicit.c reads, comments and blank lines left out: one unit of their
+    own, so that a program that never asks about a word links none of it."""
+    out_path = "src/djinterp/c/desc/desc_%s_elicit_data.c" % t
+    knob = "D_CFG_DESC_" + lang["name"].upper()
+    lines = [l for _, l in logical(path)]
+    c = [banner(out_path, [
+        "The word form's questions in %s (desc_elicit.h): elicit.def's "
+        "lines, which d_desc_elicit_new reads." % lang["name"],
+        generated(RES + "/%s/%s" % (t, ELICIT))]),
+        "", '#include "../../../../inc/djinterp/c/desc/desc_%s.h"  '
+        "// dj_desc_%s_elicit" % (t, t), "",
+        "", "#if " + knob, "",
+        "// dj_desc_%s_elicit" % t,
+        "//   constant: elicit.def's lines, NULL-ended.",
+        "const char* const dj_desc_%s_elicit[] =" % t, "{"]
+    c += ["    %s," % c_string(l) for l in lines]
+    c += ["    NULL", "};", "", "#endif  // " + knob, ""]
+    return out_path, "\n".join(c)
+
+
 def write_pack_h(t, lang, lists):
     """the tables a language's functions read, declared: desc_<tag>.c
     includes it."""
@@ -1540,7 +1567,7 @@ def everything():
         rules = read_rules(os.path.join(folder, "morphology.rules"), lang)
         lists = {}
         for f in sorted(os.listdir(folder)):
-            if f.endswith(".def") and f != "language.def":
+            if f.endswith(".def") and f not in ("language.def", ELICIT):
                 lists[f[:-4]] = read_lists(os.path.join(folder, f))
         messages = read_messages(os.path.join(folder, "messages.msg"))
         if [k for k, _ in messages] != keys:
@@ -1564,6 +1591,10 @@ def everything():
             ['#include "./desc_layout.hpp"  // lang::%s' % name,
              '#include "./desc_style.hpp"   // DConstruction'],
             RES + "/%s/core.gram" % t))
+    for t in sorted(langs):
+        path = os.path.join(res_root, t, ELICIT)
+        if os.path.isfile(path):
+            files.append(write_elicit_c(t, langs[t], path))
     files += write_specs()
     for mod in MODULES:
         files += write_module(mod, langs, dims)

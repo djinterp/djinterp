@@ -1,0 +1,1428 @@
+/*******************************************************************************
+* djinterp [c][desc]                                 desc_session_tests_elicit.c
+*
+*   desc's word form tested (desc_elicit.h; the parser plan's step 8): its
+* questions read and refused as desc_elicit.abnf says; a verb's frames, the
+* fewest that let what was accepted, its phrases and their roles, refuses=,
+* and its forms, typed, unlisted where the rules make them, or the flag
+* double; a noun's plural and flags (mass, plural-only, invariant, a and an)
+* and its sense where the lexicons have more than one; an adjective's and an
+* adverb's questions; answers refused, and why; the check, which asks a
+* question again where it is answered otherwise; the line, the corpus lines
+* and the review row. Each word is asked about by answers scripted by the
+* questions' names, as a batch run over the review Sheet would give them.
+*
+*
+* path:      /tests/djinterp/c/desc/desc_session_tests_elicit.c
+* link(s):   TBA
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
+*                                                            revised: 2026.12.09
+*******************************************************************************/
+#include "./desc_session_tests.h"  // corresponding header
+// std
+#include <stdio.h>   // snprintf
+#include <string.h>  // memset, strcmp, strlen, strncmp, strstr
+// djinterp
+#include "../../../../inc/djinterp/c/desc/desc_session.h"  // the engine
+#include "../../../../inc/djinterp/c/desc/desc_elicit.h"   // the word form
+#include "../../../../inc/djinterp/c/desc/desc_en.h"       // English
+#include "../../../../inc/djinterp/c/container/stack/min_stack_desc.h"  // stack
+
+
+//==============================================================================
+// 1.  HELPERS
+//==============================================================================
+
+// D_TESTS_DESC_ELICIT_STEPS
+//   constant: the most questions a scripted form is asked before the test
+// gives up on it.
+#define D_TESTS_DESC_ELICIT_STEPS 80
+
+// dj_tests_desc_elicit_run
+//   struct: what a scripted form came to: the questions asked, in order, a
+// space after each; how many; how many answers it refused; whether a
+// question had no answer scripted; and what d_desc_elicit_next gave last.
+struct dj_tests_desc_elicit_run
+{
+    char   asked[2048];
+    size_t count;
+    size_t refused;
+    int    unscripted;
+    int    last;
+};
+
+/*
+d_tests_desc_elicit_answer
+  The answer scripted for a question: the text after "NAME=" in the script,
+a NULL-ended list of such lines, the first whose name is the question's. A
+question with none is answered "no" (judge), "none" (pick) or by its first
+choice (one), and marked unscripted; a type question with none, the same and
+"none".
+*/
+static const char*
+d_tests_desc_elicit_answer(
+    const char* const*                    _script,
+    const struct dj_desc_elicit_question* _q,
+    struct dj_tests_desc_elicit_run*      _run
+)
+{
+    const size_t n = strlen(_q->name);
+
+    for (size_t i = 0; _script[i] != NULL; ++i)
+    {
+        if ( (strncmp(_script[i],
+                      _q->name,
+                      n) == 0) &&
+             (_script[i][n] == '=') )
+        {
+            return _script[i] + n + 1u;
+        }
+    }
+
+    _run->unscripted = 1;
+
+    return (_q->kind == D_DESC_ELICIT_JUDGE) ? "no"
+         : (_q->kind == D_DESC_ELICIT_ONE)   ? "1"
+                                             : "none";
+}
+
+/*
+d_tests_desc_elicit_drive
+  Asks a form every question it gives, answered as the script says
+(d_tests_desc_elicit_answer), until it is settled, it fails, or it has asked
+D_TESTS_DESC_ELICIT_STEPS questions; each question's name kept in order.
+*/
+static void
+d_tests_desc_elicit_drive(
+    struct dj_desc_elicit*           _form,
+    const char* const*               _script,
+    struct dj_tests_desc_elicit_run* _run
+)
+{
+    struct dj_desc_elicit_question q;
+    char                           why[256] = { 0 };
+
+    memset(_run,
+           0,
+           sizeof(*_run));
+
+    while ( (_run->count < D_TESTS_DESC_ELICIT_STEPS) &&
+            ((_run->last = d_desc_elicit_next(_form,
+                                              &q)) == 1) )
+    {
+        const char*  answer = d_tests_desc_elicit_answer(_script,
+                                                         &q,
+                                                         _run);
+        const size_t at     = strlen(_run->asked);
+
+        (void)snprintf(_run->asked + at,
+                       sizeof(_run->asked) - at,
+                       "%s ",
+                       q.name);
+        ++_run->count;
+
+        if (d_desc_elicit_answer(_form,
+                                 answer,
+                                 why,
+                                 sizeof(why)) != 0)
+        {
+            ++_run->refused;
+        }
+    }
+
+    return;
+}
+
+/*
+d_tests_desc_elicit_word
+  Makes a form on a word in a session, drives it by a script
+(d_tests_desc_elicit_drive), and writes its line into _line; the form,
+which the caller frees, or NULL where it could not be made.
+*/
+static struct dj_desc_elicit*
+d_tests_desc_elicit_word(
+    struct dj_desc*                  _session,
+    unsigned                         _category,
+    const char*                      _lemma,
+    const char* const*               _script,
+    struct dj_tests_desc_elicit_run* _run,
+    char*                            _line,
+    size_t                           _capacity
+)
+{
+    char                   why[256] = { 0 };
+    struct dj_desc_elicit* form     = d_desc_elicit_new(_session,
+                                                        dj_desc_en_elicit,
+                                                        _category,
+                                                        _lemma,
+                                                        why,
+                                                        sizeof(why));
+
+    _line[0] = '\0';
+    memset(_run,
+           0,
+           sizeof(*_run));
+
+    if (form != NULL)
+    {
+        d_tests_desc_elicit_drive(form,
+                                  _script,
+                                  _run);
+        (void)d_desc_elicit_line(form,
+                                 _line,
+                                 _capacity);
+    }
+
+    return form;
+}
+
+/*
+d_tests_desc_elicit_settled
+  Whether a scripted form came to its end: settled (d_desc_elicit_next gave
+0), every answer taken, and every question scripted.
+*/
+static int
+d_tests_desc_elicit_settled(
+    const struct dj_tests_desc_elicit_run* _run
+)
+{
+    return (_run->last == 0) &&
+           (_run->refused == 0u) &&
+           !_run->unscripted;
+}
+
+// d_tests_desc_elicit_push
+//   constant: push's answers: its forms as the rules make them, alone or with
+// an object, into, onto and to, at and in among where, during among when;
+// the check as the answers before it said.
+static const char* const d_tests_desc_elicit_push[] =
+{
+    "verb.forms=s past part ing",
+    "verb.takes=bare obj",
+    "verb.preps=into onto to",
+    "verb.adjuncts.where=at in",
+    "verb.adjuncts.apart=none",
+    "verb.adjuncts.when=during",
+    "verb.adjuncts.manner=none",
+    "verb.role.at=at",
+    "verb.role.in=in",
+    "verb.stative=no",
+    "verb.passive=yes",
+    "verb.subject=person program",
+    "verb.object=number thing",
+    "verb.gloss=move it",
+    "verb.check=s1 s2 s9 s10 s11",
+    NULL
+};
+
+
+//==============================================================================
+// 2.  THE QUESTIONS, READ
+//==============================================================================
+
+/*
+d_tests_desc_elicit_questions
+  A language's questions, read as desc_elicit.abnf says them.
+  Tests the following:
+  - English's read whole
+  - a line refused, by its number and why
+  - a form refused where the questions lack one its category asks
+  - a form on a category it does not ask about, or no lemma, refused
+*/
+static void
+d_tests_desc_elicit_questions(
+    struct dj_test_suite* _suite
+)
+{
+    static const char* const bad[][3] =
+    {
+        { "word subject you", NULL, NULL },
+        { "ask verb.takes maybe \"Which?\"", NULL, NULL },
+        { "choice bare \"you {base}\"", NULL, NULL },
+        { "word subject \"you {base\"", NULL, NULL },
+        { "word subject \"you\" too", NULL, NULL },
+        { "word Subject \"you\"", NULL, NULL },
+        { "mark on", NULL, NULL }
+    };
+    static const char* const lacking[] =
+    {
+        "ask verb.forms pick \"Which?\"",
+        "choice s \"it {s}\"",
+        NULL
+    };
+    struct dj_desc*          session  = d_desc_new(&dj_desc_en);
+    char                     why[256] = { 0 };
+    const char*              second[] =
+    {
+        "word subject \"you\"",
+        "ask verb.takes nope \"Which?\"",
+        NULL
+    };
+    int                      refused  = 1;
+
+    (void)d_test_suite_test(_suite,
+                            "English's read whole");
+
+    D_TEST_CHECK(_suite,
+                 d_desc_elicit_read(dj_desc_en_elicit,
+                                    why,
+                                    sizeof(why)) == 0);
+
+    (void)d_test_suite_test(_suite,
+                            "a line refused, by its number and why");
+
+    for (size_t i = 0; i < sizeof(bad) / sizeof(bad[0]); ++i)
+    {
+        refused = refused &&
+                  (d_desc_elicit_read(bad[i],
+                                      why,
+                                      sizeof(why)) != 0);
+    }
+
+    D_TEST_CHECK(_suite,
+                 refused);
+    D_TEST_CHECK(_suite,
+                 (d_desc_elicit_read(second,
+                                     why,
+                                     sizeof(why)) != 0) &&
+                 (strstr(why,
+                         "question line 2") != NULL) &&
+                 (strstr(why,
+                         "no kind") != NULL));
+
+    (void)d_test_suite_test(_suite,
+                            "a form refused where the questions lack "
+                            "one its category asks");
+
+    D_TEST_CHECK(_suite,
+                 (d_desc_elicit_new(session,
+                                    lacking,
+                                    D_DESC_CATEGORY_VERB,
+                                    "push",
+                                    why,
+                                    sizeof(why)) == NULL) &&
+                 (strstr(why,
+                         "lack") != NULL));
+
+    (void)d_test_suite_test(_suite,
+                            "a form on a category it does not ask "
+                            "about, or no lemma, refused");
+
+    D_TEST_CHECK(_suite,
+                 d_desc_elicit_new(session,
+                                   dj_desc_en_elicit,
+                                   D_DESC_CATEGORY_DET,
+                                   "the",
+                                   why,
+                                   sizeof(why)) == NULL);
+    D_TEST_CHECK(_suite,
+                 d_desc_elicit_new(session,
+                                   dj_desc_en_elicit,
+                                   D_DESC_CATEGORY_VERB,
+                                   "",
+                                   why,
+                                   sizeof(why)) == NULL);
+    D_TEST_CHECK(_suite,
+                 d_desc_elicit_new(NULL,
+                                   dj_desc_en_elicit,
+                                   D_DESC_CATEGORY_VERB,
+                                   "push",
+                                   why,
+                                   sizeof(why)) == NULL);
+    D_TEST_CHECK(_suite,
+                 (d_desc_elicit_next(NULL,
+                                     NULL) == -1) &&
+                 (d_desc_elicit_answer(NULL,
+                                       "yes",
+                                       NULL,
+                                       0u) == -1) &&
+                 (d_desc_elicit_line(NULL,
+                                     why,
+                                     sizeof(why)) == 0u));
+    d_desc_free(session);
+
+    return;
+}
+
+
+//==============================================================================
+// 3.  A VERB
+//==============================================================================
+
+/*
+d_tests_desc_elicit_verb
+  A verb's line from its answers: push, as the stack takes it.
+  Tests the following:
+  - its frame, the fewest that let what was accepted
+  - refuses=, the phrases any verb may take it was not said with
+  - a known word's fields kept: its domain
+  - the check, which finds nothing, and the corpus lines it gives
+  - the review row: each question's name and answer, and the line
+*/
+static void
+d_tests_desc_elicit_verb(
+    struct dj_test_suite* _suite
+)
+{
+    struct dj_desc*                 session    = d_desc_new(&dj_desc_en);
+    struct dj_tests_desc_elicit_run run;
+    char                            line[1024] = { 0 };
+    char                            out[4096]  = { 0 };
+    struct dj_desc_elicit*          form       =
+        d_tests_desc_elicit_word(session,
+                                 D_DESC_CATEGORY_VERB,
+                                 "push",
+                                 d_tests_desc_elicit_push,
+                                 &run,
+                                 line,
+                                 sizeof(line));
+
+    D_TEST_CHECK(_suite,
+                 (form != NULL) &&
+                 d_tests_desc_elicit_settled(&run));
+
+    (void)d_test_suite_test(_suite,
+                            "its frame, the fewest that let what was "
+                            "accepted");
+
+    D_TEST_CHECK(_suite,
+                 strstr(line,
+                        "frame=\"obj? into>into onto>onto to>to\"") !=
+                 NULL);
+
+    (void)d_test_suite_test(_suite,
+                            "refuses=, the phrases any verb may take "
+                            "it was not said with");
+
+    D_TEST_CHECK(_suite,
+                 (strstr(line,
+                         "refuses=\"on near") != NULL) &&
+                 (strstr(line,
+                         " at ") == NULL) &&
+                 (strstr(line,
+                         " during ") == NULL));
+
+    (void)d_test_suite_test(_suite,
+                            "a known word's fields kept: its domain");
+
+    D_TEST_CHECK(_suite,
+                 (strncmp(line,
+                          "verb push ",
+                          10u) == 0) &&
+                 (strstr(line,
+                         "domain=djinterp") != NULL) &&
+                 (strstr(line,
+                         "gloss=\"move it\"") != NULL));
+
+    (void)d_test_suite_test(_suite,
+                            "the check, which finds nothing, and the "
+                            "corpus lines it gives");
+
+    (void)d_desc_elicit_corpus(form,
+                               out,
+                               sizeof(out));
+    D_TEST_CHECK(_suite,
+                 (strstr(out,
+                         "you push it onto the box\n") != NULL) &&
+                 (strstr(out,
+                         "x you push to stop\n") != NULL));
+    (void)d_desc_elicit_row(form,
+                            out,
+                            sizeof(out));
+    D_TEST_CHECK(_suite,
+                 strstr(out,
+                        "found\t") == NULL);
+
+    (void)d_test_suite_test(_suite,
+                            "the review row: each question's name and "
+                            "answer, and the line");
+
+    D_TEST_CHECK(_suite,
+                 (strstr(out,
+                         "verb.takes\tbare obj\n") != NULL) &&
+                 (strstr(out,
+                         "verb.passive\tyes\n") != NULL) &&
+                 (strstr(out,
+                         "verb.adjuncts.apart\tnone\n") != NULL) &&
+                 (strstr(out,
+                         "line\tverb push") != NULL));
+    d_desc_elicit_free(form);
+    d_desc_free(session);
+
+    return;
+}
+
+/*
+d_tests_desc_elicit_frames
+  A verb's frames from what it takes: one, or more where one cannot let
+exactly what was accepted.
+  Tests the following:
+  - alone or with an object: one frame, its object optional
+  - a that clause, and to and a verb
+  - an object, then as or not
+  - an object or a that clause, but not both: two frames
+*/
+static void
+d_tests_desc_elicit_frames(
+    struct dj_test_suite* _suite
+)
+{
+    static const char* const tail[] =
+    {
+        "verb.forms=s past part ing",
+        "verb.preps=none",
+        "verb.adjuncts.where=none",
+        "verb.adjuncts.apart=none",
+        "verb.adjuncts.when=none",
+        "verb.adjuncts.manner=none",
+        "verb.stative=no",
+        "verb.passive=no",
+        "verb.subject=person",
+        "verb.object=thing",
+        "verb.gloss=say",
+        NULL
+    };
+    static const struct
+    {
+        const char* lemma;
+        const char* takes;
+        const char* check;
+        const char* frame;
+    } cases[] =
+    {
+        { "carry", "verb.takes=bare obj", "verb.check=s1 s2",
+          "frame=obj?" },
+        { "claim", "verb.takes=that", "verb.check=s3", "frame=that" },
+        { "hope", "verb.takes=to", "verb.check=s4", "frame=to" },
+        { "name", "verb.takes=obj obj+as", "verb.check=s2 s8",
+          "frame=\"obj as?\"" },
+        { "tell", "verb.takes=obj that", "verb.check=s2 s3",
+          "frame=obj frame=that" }
+    };
+    struct dj_desc*                 session = d_desc_new(&dj_desc_en);
+    int                             each    = 1;
+
+    (void)d_test_suite_test(_suite,
+                            "alone or with an object; a that clause; "
+                            "to and a verb; as; two frames");
+
+    for (size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); ++i)
+    {
+        const char*                     script[16] = { NULL };
+        struct dj_tests_desc_elicit_run run;
+        char                            line[1024] = { 0 };
+        size_t                          n          = 0u;
+        struct dj_desc_elicit*          form       = NULL;
+
+        script[n++] = cases[i].takes;
+        script[n++] = cases[i].check;
+
+        for (size_t k = 0; tail[k] != NULL; ++k)
+        {
+            script[n++] = tail[k];
+        }
+
+        form = d_tests_desc_elicit_word(session,
+                                        D_DESC_CATEGORY_VERB,
+                                        cases[i].lemma,
+                                        script,
+                                        &run,
+                                        line,
+                                        sizeof(line));
+        each = each &&
+               (form != NULL) &&
+               d_tests_desc_elicit_settled(&run) &&
+               (strstr(line,
+                       cases[i].frame) != NULL);
+        d_desc_elicit_free(form);
+    }
+
+    D_TEST_CHECK(_suite,
+                 each);
+    d_desc_free(session);
+
+    return;
+}
+
+/*
+d_tests_desc_elicit_forms
+  A verb's forms: those the rules make confirmed, or typed.
+  Tests the following:
+  - a form typed that the rules do not make, listed
+  - forms typed that the rules make anyway, not listed
+  - doubled forms the rules do not make, as the flag double
+  - a form of two words refused
+  - the question about a form, the form left blank in its sentence
+*/
+static void
+d_tests_desc_elicit_forms(
+    struct dj_test_suite* _suite
+)
+{
+    static const char* const rest[] =
+    {
+        "verb.takes=obj",
+        "verb.preps=none",
+        "verb.adjuncts.where=none",
+        "verb.adjuncts.apart=none",
+        "verb.adjuncts.when=none",
+        "verb.adjuncts.manner=none",
+        "verb.stative=no",
+        "verb.passive=no",
+        "verb.subject=person",
+        "verb.object=thing",
+        "verb.gloss=take",
+        "verb.check=s2",
+        NULL
+    };
+    static const char* const blick[] =
+    {
+        "verb.forms=s part ing",
+        "verb.form.past=black",
+        NULL
+    };
+    static const char* const grab[] =
+    {
+        "verb.forms=s",
+        "verb.form.past=grabbed",
+        "verb.form.part=grabbed",
+        "verb.form.ing=grabbing",
+        NULL
+    };
+    static const char* const travel[] =
+    {
+        "verb.forms=s",
+        "verb.form.past=travelled",
+        "verb.form.part=travelled",
+        "verb.form.ing=travelling",
+        NULL
+    };
+    const char* const* const  words[] = { blick, grab, travel };
+    const char* const         lemmas[] = { "blick", "grab", "travel" };
+    const char* const         wanted[] =
+    {
+        "verb blick past=black frame=obj",
+        "verb grab frame=obj",
+        "verb travel double frame=obj"
+    };
+    struct dj_desc*           session  = d_desc_new(&dj_desc_en);
+    struct dj_desc_elicit_question q;
+    char                      why[256] = { 0 };
+    struct dj_desc_elicit*    form     = NULL;
+
+    for (size_t w = 0; w < 3u; ++w)
+    {
+        const char*                     script[24] = { NULL };
+        struct dj_tests_desc_elicit_run run;
+        char                            line[1024] = { 0 };
+        size_t                          n          = 0u;
+
+        for (size_t k = 0; words[w][k] != NULL; ++k)
+        {
+            script[n++] = words[w][k];
+        }
+
+        for (size_t k = 0; rest[k] != NULL; ++k)
+        {
+            script[n++] = rest[k];
+        }
+
+        (void)d_test_suite_test(_suite,
+                                (w == 0u) ? "a form typed that the "
+                                            "rules do not make, listed"
+                              : (w == 1u) ? "forms typed that the "
+                                            "rules make anyway, not "
+                                            "listed"
+                                          : "doubled forms the rules "
+                                            "do not make, as the "
+                                            "flag double");
+
+        form = d_tests_desc_elicit_word(session,
+                                        D_DESC_CATEGORY_VERB,
+                                        lemmas[w],
+                                        script,
+                                        &run,
+                                        line,
+                                        sizeof(line));
+        D_TEST_CHECK(_suite,
+                     (form != NULL) &&
+                     d_tests_desc_elicit_settled(&run) &&
+                     (strncmp(line,
+                              wanted[w],
+                              strlen(wanted[w])) == 0));
+        d_desc_elicit_free(form);
+    }
+
+    (void)d_test_suite_test(_suite,
+                            "a form of two words refused, and the "
+                            "form left blank in its sentence");
+
+    form = d_desc_elicit_new(session,
+                             dj_desc_en_elicit,
+                             D_DESC_CATEGORY_VERB,
+                             "blick",
+                             why,
+                             sizeof(why));
+
+    for (size_t step = 0;
+         (form != NULL) &&
+         (step < 40u) &&
+         (d_desc_elicit_next(form,
+                             &q) == 1) &&
+         (strcmp(q.name,
+                 "verb.form.past") != 0);
+         ++step)
+    {
+        (void)d_desc_elicit_answer(form,
+                                   (strcmp(q.name,
+                                           "verb.forms") == 0)
+                                   ? "s part ing"
+                                   : (strcmp(q.name,
+                                             "verb.takes") == 0) ? "obj"
+                                   : (q.kind == D_DESC_ELICIT_TYPE) ? "take"
+                                   : (q.kind == D_DESC_ELICIT_JUDGE) ? "no"
+                                   : (q.kind == D_DESC_ELICIT_ONE) ? "1"
+                                                                   : "none",
+                                   why,
+                                   sizeof(why));
+    }
+
+    D_TEST_CHECK(_suite,
+                 (form != NULL) &&
+                 (strcmp(q.name,
+                         "verb.form.past") == 0) &&
+                 (strstr(q.prompt,
+                         "yesterday you ___ it") != NULL));
+    D_TEST_CHECK(_suite,
+                 (form != NULL) &&
+                 (d_desc_elicit_answer(form,
+                                       "black ened",
+                                       why,
+                                       sizeof(why)) == 1) &&
+                 (strstr(why,
+                         "one word") != NULL));
+    d_desc_elicit_free(form);
+    d_desc_free(session);
+
+    return;
+}
+
+/*
+d_tests_desc_elicit_roles
+  The role a phrase marks after a verb, where its preposition may mark
+another: a phrase any verb may take, said to mark another role, joins the
+verb's frame; one said to mark its own does not.
+  Tests the following:
+  - on, said to mark onto, in the frame as on>onto
+  - at, said to mark its own, left to the adjunct line
+*/
+static void
+d_tests_desc_elicit_roles(
+    struct dj_test_suite* _suite
+)
+{
+    static const char* const script[] =
+    {
+        "verb.forms=s past part ing",
+        "verb.takes=obj",
+        "verb.preps=into",
+        "verb.adjuncts.where=on at",
+        "verb.adjuncts.apart=none",
+        "verb.adjuncts.when=none",
+        "verb.adjuncts.manner=none",
+        "verb.role.on=onto",
+        "verb.role.at=at",
+        "verb.stative=no",
+        "verb.passive=yes",
+        "verb.subject=person",
+        "verb.object=thing",
+        "verb.gloss=put",
+        "verb.check=s2 s9",
+        NULL
+    };
+    struct dj_desc*                 session    = d_desc_new(&dj_desc_en);
+    struct dj_tests_desc_elicit_run run;
+    char                            line[1024] = { 0 };
+    struct dj_desc_elicit*          form       =
+        d_tests_desc_elicit_word(session,
+                                 D_DESC_CATEGORY_VERB,
+                                 "place",
+                                 script,
+                                 &run,
+                                 line,
+                                 sizeof(line));
+
+    (void)d_test_suite_test(_suite,
+                            "on, said to mark onto, in the frame as "
+                            "on>onto; at left to the adjunct line");
+
+    D_TEST_CHECK(_suite,
+                 (form != NULL) &&
+                 d_tests_desc_elicit_settled(&run));
+    D_TEST_CHECK(_suite,
+                 (strstr(run.asked,
+                         "verb.role.on ") != NULL) &&
+                 (strstr(run.asked,
+                         "verb.role.at ") != NULL));
+    D_TEST_CHECK(_suite,
+                 (strstr(line,
+                         "frame=\"obj into>into on>onto\"") != NULL) &&
+                 (strstr(line,
+                         "at>") == NULL));
+    d_desc_elicit_free(form);
+    d_desc_free(session);
+
+    return;
+}
+
+
+//==============================================================================
+// 4.  A NOUN, AN ADJECTIVE, AN ADVERB
+//==============================================================================
+
+/*
+d_tests_desc_elicit_nouns
+  A noun's plural and flags from whether it is counted, its plural and its
+article.
+  Tests the following:
+  - counted, its plural as the rules make it: no flag
+  - an amount alone: mass, and no plural asked
+  - its plural the word itself: invariant
+  - neither one nor an amount: plural-only
+  - the article the rules choose, picked: no flag; another: the flag a
+  - the article as settled, in the sentences
+*/
+static void
+d_tests_desc_elicit_nouns(
+    struct dj_test_suite* _suite
+)
+{
+    static const struct
+    {
+        const char* lemma;
+        const char* answers[8];
+        const char* wanted;
+        const char* never;
+    } nouns[] =
+    {
+        { "crate",
+          { "noun.article=a", "noun.count=one", "noun.forms=plural",
+            "noun.check=s1 s3", NULL },
+          "noun crate gloss", " mass" },
+        { "sand",
+          { "noun.article=a", "noun.count=much", "noun.check=s2", NULL },
+          "noun sand mass", "noun.forms" },
+        { "sheep",
+          { "noun.article=a", "noun.count=one", "noun.forms=none",
+            "noun.form.plural=sheep", "noun.check=s1 s3", NULL },
+          "noun sheep invariant", "plural=" },
+        { "scissors",
+          { "noun.article=a", "noun.count=none", "noun.forms=plural",
+            "noun.check=s3", NULL },
+          "noun scissors plural-only", " invariant" },
+        { "hour",
+          { "noun.article=an", "noun.count=one", "noun.forms=plural",
+            "noun.check=s1 s3", NULL },
+          "noun hour", " an " },
+        { "honour",
+          { "noun.article=a", "noun.count=one", "noun.forms=plural",
+            "noun.check=s1 s3", NULL },
+          "noun honour a gloss", " an " }
+    };
+    static const char* const rest[] =
+    {
+        "noun.type=thing",
+        "noun.name=no",
+        "noun.gloss=a thing",
+        NULL
+    };
+    struct dj_desc*          session = d_desc_new(&dj_desc_en);
+
+    for (size_t i = 0; i < sizeof(nouns) / sizeof(nouns[0]); ++i)
+    {
+        const char*                     script[16] = { NULL };
+        struct dj_tests_desc_elicit_run run;
+        char                            line[1024] = { 0 };
+        char                            out[2048]  = { 0 };
+        size_t                          n          = 0u;
+        struct dj_desc_elicit*          form       = NULL;
+
+        for (size_t k = 0; nouns[i].answers[k] != NULL; ++k)
+        {
+            script[n++] = nouns[i].answers[k];
+        }
+
+        for (size_t k = 0; rest[k] != NULL; ++k)
+        {
+            script[n++] = rest[k];
+        }
+
+        (void)d_test_suite_test(_suite,
+                                nouns[i].lemma);
+        form = d_tests_desc_elicit_word(session,
+                                        D_DESC_CATEGORY_NOUN,
+                                        nouns[i].lemma,
+                                        script,
+                                        &run,
+                                        line,
+                                        sizeof(line));
+        (void)d_desc_elicit_row(form,
+                                out,
+                                sizeof(out));
+        D_TEST_CHECK(_suite,
+                     (form != NULL) &&
+                     d_tests_desc_elicit_settled(&run));
+        D_TEST_CHECK(_suite,
+                     (strncmp(line,
+                              nouns[i].wanted,
+                              strlen(nouns[i].wanted)) == 0) &&
+                     (strstr(line,
+                             nouns[i].never) == NULL) &&
+                     (strstr(run.asked,
+                             nouns[i].never) == NULL));
+        d_desc_elicit_free(form);
+    }
+
+    d_desc_free(session);
+
+    return;
+}
+
+/*
+d_tests_desc_elicit_sense
+  A noun the session's lexicons have in more than one domain: which it is,
+asked, and the line the one picked settles.
+  Tests the following:
+  - the stack's own and the core's, asked about by domain
+  - the stack's picked: its domain kept
+*/
+static void
+d_tests_desc_elicit_sense(
+    struct dj_test_suite* _suite
+)
+{
+    static const char* const script[] =
+    {
+        "noun.sense=container.stack",
+        "noun.article=a",
+        "noun.count=one",
+        "noun.forms=plural",
+        "noun.type=thing",
+        "noun.name=no",
+        "noun.gloss=a thing",
+        "noun.check=s1 s3",
+        NULL
+    };
+    struct dj_desc*                 session    = d_desc_new(&dj_desc_en);
+    struct dj_min_stack_desc*       stack      =
+        (session != NULL) ? d_min_stack_desc_new(session) : NULL;
+    struct dj_tests_desc_elicit_run run;
+    char                            line[1024] = { 0 };
+    struct dj_desc_elicit*          form       =
+        (stack != NULL)
+        ? d_tests_desc_elicit_word(session,
+                                   D_DESC_CATEGORY_NOUN,
+                                   "stack",
+                                   script,
+                                   &run,
+                                   line,
+                                   sizeof(line))
+        : NULL;
+
+    (void)d_test_suite_test(_suite,
+                            "the stack's own and the core's, asked "
+                            "about by domain; the stack's kept");
+
+    D_TEST_CHECK(_suite,
+                 (form != NULL) &&
+                 d_tests_desc_elicit_settled(&run));
+    D_TEST_CHECK(_suite,
+                 strstr(run.asked,
+                        "noun.sense ") != NULL);
+    D_TEST_CHECK(_suite,
+                 strstr(line,
+                        "domain=container.stack") != NULL);
+    d_desc_elicit_free(form);
+    d_min_stack_desc_free(stack);
+    d_desc_free(session);
+
+    return;
+}
+
+/*
+d_tests_desc_elicit_adj_adv
+  An adjective's and an adverb's questions: their glosses in the line, the
+rest in the review row (DS36 C).
+  Tests the following:
+  - an adjective: graded, its comparative and superlative, in the row
+  - a comparative of four words refused
+  - an ungraded adjective: no comparative asked
+  - an adverb: where it stands and what it says, in the row
+*/
+static void
+d_tests_desc_elicit_adj_adv(
+    struct dj_test_suite* _suite
+)
+{
+    static const char* const big[] =
+    {
+        "adj.grade=very",
+        "adj.comparative=bigger",
+        "adj.superlative=biggest",
+        "adj.complements=none",
+        "adj.gloss=of more than usual size",
+        "adj.check=s1 s2 s3",
+        NULL
+    };
+    static const char* const total[] =
+    {
+        "adj.grade=none",
+        "adj.complements=none",
+        "adj.gloss=whole",
+        "adj.check=s2 s3",
+        NULL
+    };
+    static const char* const slowly[] =
+    {
+        "adv.position=middle end",
+        "adv.kind=manner",
+        "adv.gloss=in a slow way",
+        "adv.check=s2 s3",
+        NULL
+    };
+    struct dj_desc*                 session    = d_desc_new(&dj_desc_en);
+    struct dj_tests_desc_elicit_run run;
+    char                            line[1024] = { 0 };
+    char                            out[2048]  = { 0 };
+    char                            why[256]   = { 0 };
+    struct dj_desc_elicit_question  q;
+    struct dj_desc_elicit*          form       = NULL;
+
+    (void)d_test_suite_test(_suite,
+                            "an adjective: graded, its comparative "
+                            "and superlative, in the row");
+
+    form = d_tests_desc_elicit_word(session,
+                                    D_DESC_CATEGORY_ADJ,
+                                    "big",
+                                    big,
+                                    &run,
+                                    line,
+                                    sizeof(line));
+    (void)d_desc_elicit_row(form,
+                            out,
+                            sizeof(out));
+    D_TEST_CHECK(_suite,
+                 (form != NULL) &&
+                 d_tests_desc_elicit_settled(&run));
+    D_TEST_CHECK(_suite,
+                 (strcmp(line,
+                         "adj big gloss=\"of more than usual size\"") ==
+                  0) &&
+                 (strstr(out,
+                         "adj.comparative\tbigger\n") != NULL) &&
+                 (strstr(out,
+                         "adj.superlative\tbiggest\n") != NULL));
+    d_desc_elicit_free(form);
+
+    (void)d_test_suite_test(_suite,
+                            "a comparative of four words refused");
+
+    form = d_desc_elicit_new(session,
+                             dj_desc_en_elicit,
+                             D_DESC_CATEGORY_ADJ,
+                             "big",
+                             why,
+                             sizeof(why));
+
+    for (size_t step = 0;
+         (form != NULL) &&
+         (step < 40u) &&
+         (d_desc_elicit_next(form,
+                             &q) == 1) &&
+         (strcmp(q.name,
+                 "adj.comparative") != 0);
+         ++step)
+    {
+        (void)d_desc_elicit_answer(form,
+                                   (strcmp(q.name,
+                                           "adj.grade") == 0) ? "very"
+                                   : (q.kind == D_DESC_ELICIT_TYPE) ? "big"
+                                                                    : "none",
+                                   why,
+                                   sizeof(why));
+    }
+
+    D_TEST_CHECK(_suite,
+                 (form != NULL) &&
+                 (d_desc_elicit_answer(form,
+                                       "much more big than",
+                                       why,
+                                       sizeof(why)) == 1) &&
+                 (d_desc_elicit_answer(form,
+                                       "more big",
+                                       why,
+                                       sizeof(why)) == 0));
+    d_desc_elicit_free(form);
+
+    (void)d_test_suite_test(_suite,
+                            "an ungraded adjective: no comparative "
+                            "asked");
+
+    form = d_tests_desc_elicit_word(session,
+                                    D_DESC_CATEGORY_ADJ,
+                                    "total",
+                                    total,
+                                    &run,
+                                    line,
+                                    sizeof(line));
+    D_TEST_CHECK(_suite,
+                 (form != NULL) &&
+                 d_tests_desc_elicit_settled(&run) &&
+                 (strstr(run.asked,
+                         "adj.comparative") == NULL));
+    d_desc_elicit_free(form);
+
+    (void)d_test_suite_test(_suite,
+                            "an adverb: where it stands and what it "
+                            "says, in the row");
+
+    form = d_tests_desc_elicit_word(session,
+                                    D_DESC_CATEGORY_ADV,
+                                    "slowly",
+                                    slowly,
+                                    &run,
+                                    line,
+                                    sizeof(line));
+    (void)d_desc_elicit_row(form,
+                            out,
+                            sizeof(out));
+    D_TEST_CHECK(_suite,
+                 (form != NULL) &&
+                 d_tests_desc_elicit_settled(&run));
+    D_TEST_CHECK(_suite,
+                 (strstr(line,
+                         "adv slowly") == line) &&
+                 (strstr(line,
+                         "gloss=\"in a slow way\"") != NULL) &&
+                 (strstr(out,
+                         "adv.position\tmiddle end\n") != NULL) &&
+                 (strstr(out,
+                         "adv.kind\tmanner\n") != NULL));
+    d_desc_elicit_free(form);
+    d_desc_free(session);
+
+    return;
+}
+
+
+//==============================================================================
+// 5.  ANSWERS AND THE CHECK
+//==============================================================================
+
+/*
+d_tests_desc_elicit_answers
+  Answers taken, and refused with why.
+  Tests the following:
+  - a judge answered other than yes or no, refused
+  - a pick by a name it does not have, refused; by number, taken
+  - a one answered by two, refused
+  - what a verb takes answered none, refused
+  - a gloss with a word no lexicon has, refused naming it
+  - an answer given before any question, refused
+*/
+static void
+d_tests_desc_elicit_answers(
+    struct dj_test_suite* _suite
+)
+{
+    struct dj_desc*                session  = d_desc_new(&dj_desc_en);
+    struct dj_desc_elicit*         form     =
+        d_desc_elicit_new(session,
+                          dj_desc_en_elicit,
+                          D_DESC_CATEGORY_VERB,
+                          "push",
+                          NULL,
+                          0u);
+    struct dj_desc_elicit_question q;
+    char                           why[256] = { 0 };
+    int                            judge    = 0;
+    int                            pick     = 0;
+    int                            one      = 0;
+    int                            takes    = 0;
+    int                            gloss    = 0;
+
+    (void)d_test_suite_test(_suite,
+                            "an answer given before any question, "
+                            "refused");
+
+    D_TEST_CHECK(_suite,
+                 (form != NULL) &&
+                 (d_desc_elicit_answer(form,
+                                       "yes",
+                                       why,
+                                       sizeof(why)) == -1));
+
+    // every question, each refused once the way its kind can be, then taken;
+    // on, taken among where, asks the role it marks: a one of two choices
+    for (size_t step = 0;
+         (form != NULL) &&
+         (step < 60u) &&
+         (d_desc_elicit_next(form,
+                             &q) == 1);
+         ++step)
+    {
+        const char* good = (strcmp(q.name,
+                                   "verb.takes") == 0) ? "1 2"
+                         : (strcmp(q.name,
+                                   "verb.forms") == 0) ? "1 2 3 4"
+                         : (strcmp(q.name,
+                                   "verb.adjuncts.where") == 0) ? "on"
+                         : (strcmp(q.name,
+                                   "verb.check") == 0) ? "s1 s2"
+                         : (q.kind == D_DESC_ELICIT_TYPE) ? "move it"
+                         : (q.kind == D_DESC_ELICIT_JUDGE) ? "yes"
+                         : (q.kind == D_DESC_ELICIT_ONE) ? "1"
+                                                         : "none";
+
+        if (q.kind == D_DESC_ELICIT_JUDGE)
+        {
+            judge = judge ||
+                    ( (d_desc_elicit_answer(form,
+                                            "maybe",
+                                            why,
+                                            sizeof(why)) == 1) &&
+                      (strstr(why,
+                              "yes or no") != NULL) );
+        }
+        else if ( (q.kind == D_DESC_ELICIT_PICK) &&
+                  (q.count != 0u) )
+        {
+            pick = pick ||
+                   (d_desc_elicit_answer(form,
+                                         "nothing-such",
+                                         why,
+                                         sizeof(why)) == 1);
+        }
+        else if ( (q.kind == D_DESC_ELICIT_ONE) &&
+                  (q.count > 1u) )
+        {
+            one = one ||
+                  ( (d_desc_elicit_answer(form,
+                                          "1 2",
+                                          why,
+                                          sizeof(why)) == 1) &&
+                    (strstr(why,
+                            "one choice") != NULL) );
+        }
+
+        if (strcmp(q.name,
+                   "verb.takes") == 0)
+        {
+            takes = (d_desc_elicit_answer(form,
+                                          "none",
+                                          why,
+                                          sizeof(why)) == 1) &&
+                    (strstr(why,
+                            "at least one") != NULL);
+        }
+
+        if (strcmp(q.name,
+                   "verb.gloss") == 0)
+        {
+            gloss = (d_desc_elicit_answer(form,
+                                          "move it with care",
+                                          why,
+                                          sizeof(why)) == 1) &&
+                    (strstr(why,
+                            "'care'") != NULL);
+        }
+
+        (void)d_desc_elicit_answer(form,
+                                   good,
+                                   why,
+                                   sizeof(why));
+    }
+
+    (void)d_test_suite_test(_suite,
+                            "a judge answered other than yes or no, "
+                            "refused");
+    D_TEST_CHECK(_suite,
+                 judge);
+    (void)d_test_suite_test(_suite,
+                            "a pick by a name it does not have, "
+                            "refused; by number, taken");
+    D_TEST_CHECK(_suite,
+                 pick);
+    (void)d_test_suite_test(_suite,
+                            "a one answered by two, refused");
+    D_TEST_CHECK(_suite,
+                 one);
+    (void)d_test_suite_test(_suite,
+                            "what a verb takes answered none, "
+                            "refused");
+    D_TEST_CHECK(_suite,
+                 takes);
+    (void)d_test_suite_test(_suite,
+                            "a gloss with a word no lexicon has, "
+                            "refused naming it");
+    D_TEST_CHECK(_suite,
+                 gloss);
+    d_desc_elicit_free(form);
+    d_desc_free(session);
+
+    return;
+}
+
+/*
+d_tests_desc_elicit_check
+  The check: a sentence answered otherwise than before asks its question
+again; answered as before, the word is settled.
+  Tests the following:
+  - a sentence accepted before, left: its question asked again
+  - answered the same way after, settled, with the new answer
+*/
+static void
+d_tests_desc_elicit_check(
+    struct dj_test_suite* _suite
+)
+{
+    struct dj_desc*                 session    = d_desc_new(&dj_desc_en);
+    const char*                     script[24] = { NULL };
+    struct dj_tests_desc_elicit_run run;
+    char                            line[1024] = { 0 };
+    size_t                          n          = 0u;
+    struct dj_desc_elicit*          form       = NULL;
+
+    memset(&run,
+           0,
+           sizeof(run));
+
+    // push's answers, but the check leaves "you push" (s1), accepted before
+    for (size_t k = 0; d_tests_desc_elicit_push[k] != NULL; ++k)
+    {
+        if (strncmp(d_tests_desc_elicit_push[k],
+                    "verb.check=",
+                    11u) != 0)
+        {
+            script[n++] = d_tests_desc_elicit_push[k];
+        }
+    }
+
+    script[n++] = "verb.check=s2 s9 s10 s11";
+    form        = d_desc_elicit_new(session,
+                                    dj_desc_en_elicit,
+                                    D_DESC_CATEGORY_VERB,
+                                    "push",
+                                    NULL,
+                                    0u);
+
+    (void)d_test_suite_test(_suite,
+                            "a sentence accepted before, left: its "
+                            "question asked again");
+
+    if (form != NULL)
+    {
+        struct dj_desc_elicit_question q;
+        char                           why[256] = { 0 };
+        int                            again    = 0;
+        int                            checked  = 0;
+
+        while (d_desc_elicit_next(form,
+                                  &q) == 1)
+        {
+            const char* a =
+                d_tests_desc_elicit_answer(script,
+                                           &q,
+                                           &run);
+
+            if (strcmp(q.name,
+                       "verb.check") == 0)
+            {
+                ++checked;
+                a = "s2 s9 s10 s11";
+            }
+
+            again += ( (checked == 1) &&
+                       (strcmp(q.name,
+                               "verb.takes") == 0) )
+                     ? 1 : 0;
+
+            // asked again, what it takes is said: with an object alone
+            a = ( (checked == 1) &&
+                  (strcmp(q.name,
+                          "verb.takes") == 0) )
+                ? "obj"
+                : a;
+
+            if ( (d_desc_elicit_answer(form,
+                                       a,
+                                       why,
+                                       sizeof(why)) != 0) ||
+                 (checked > 2) )
+            {
+                break;
+            }
+        }
+
+        (void)d_desc_elicit_line(form,
+                                 line,
+                                 sizeof(line));
+        D_TEST_CHECK(_suite,
+                     again == 1);
+
+        (void)d_test_suite_test(_suite,
+                                "answered the same way after, "
+                                "settled, with the new answer");
+
+        D_TEST_CHECK(_suite,
+                     (checked == 2) &&
+                     (strstr(line,
+                             "frame=\"obj into>into") != NULL));
+    }
+
+    d_desc_elicit_free(form);
+    d_desc_free(session);
+
+    return;
+}
+
+
+//==============================================================================
+// 6.  THE SECTION
+//==============================================================================
+
+/*
+d_tests_desc_elicit
+  section: the word form, block by block.
+  - d_tests_desc_elicit_questions
+  - d_tests_desc_elicit_verb
+  - d_tests_desc_elicit_frames
+  - d_tests_desc_elicit_forms
+  - d_tests_desc_elicit_roles
+  - d_tests_desc_elicit_nouns
+  - d_tests_desc_elicit_sense
+  - d_tests_desc_elicit_adj_adv
+  - d_tests_desc_elicit_answers
+  - d_tests_desc_elicit_check
+*/
+void
+d_tests_desc_elicit(
+    struct dj_test_suite* _suite
+)
+{
+    (void)d_test_suite_block(_suite,
+                             "desc_elicit");
+    d_tests_desc_elicit_questions(_suite);
+    d_tests_desc_elicit_verb(_suite);
+    d_tests_desc_elicit_frames(_suite);
+    d_tests_desc_elicit_forms(_suite);
+    d_tests_desc_elicit_roles(_suite);
+    d_tests_desc_elicit_nouns(_suite);
+    d_tests_desc_elicit_sense(_suite);
+    d_tests_desc_elicit_adj_adv(_suite);
+    d_tests_desc_elicit_answers(_suite);
+    d_tests_desc_elicit_check(_suite);
+
+    return;
+}

@@ -1,0 +1,92 @@
+;*******************************************************************************
+; djinterp [abnf][desc]                                         desc_elicit.abnf
+;
+; The word form's questions in a language: res/desc/<tag>/elicit.def, which
+; scripts/gen_desc.py compiles into its logical lines (dj_desc_<tag>_elicit)
+; and desc_elicit.c reads (d_desc_elicit_new, d_desc_elicit_read). The file's
+; own comments say what each line is for; this says what a file MUST be (L48
+; B).
+;   ABNF per RFC 5234, with RFC 7405's %s"" for case-sensitive text. Terminal
+; values are Unicode code points: the file is UTF-8.
+;   Lines, as gen_desc.py reads them (logical): a line that begins with
+; white space carries on the line before it, joined with one space; a
+; comment runs from a # at a line's start or after white space, outside
+; quotes, to the line's end; a line with nothing else is not read, even
+; between a line and the line that carries it on. A line begins with its
+; kind, then its fields, white space between them:
+;     word NAME "TEXT"         a word the sentences use: {NAME}
+;     ask NAME KIND "PROMPT"   a question; KIND judge, pick, one or type
+;     choice NAME "TEXT"       a choice of the last question before it
+;     pattern "TEXT"           what the last question's choices are made from
+;     role NAME "TEXT"         what a phrase in that role says
+;     mark PREP ROLE...        the roles a preposition may mark besides its own
+;     phrase PREP "TEXT"       what follows a preposition in its sentences
+;     group NAME PREP...       phrases any verb may take, asked about together
+; So a choice and a pattern come after a question. A question's name is
+; names joined by dots (verb.takes), a choice's by "+" (obj+that). A text is
+; quoted, and holds no quote, no backslash and no control character; a brace
+; in it opens a slot, a name and "?" or not, that a brace closes: {base},
+; {object?}.
+;   What ABNF does not say: which questions a category's form needs, of which
+; kinds, and the choices of its forms question (desc_elicit.c says, and
+; refuses questions that lack one); that a slot names a form, a part of what
+; a sentence is filled with, or a word line.
+;   Where the reader takes more: gen_desc.py joins a quoted text a line break
+; splits. Where it takes less, by limits it counts: 64 lines of a kind, 40
+; choices a question, and a name of 63 bytes and a text of 191.
+;
+;
+; path:      /res/abnf/desc/desc_elicit.abnf
+; link(s):   TBA
+; author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
+;                                                            revised: 2026.12.09
+;*******************************************************************************
+
+elicit-file  = *( skip-line / el-free ) *( el-asked *( skip-line / el-free /
+               el-after ) )
+el-free      = ( el-word / el-role / el-mark / el-phrase / el-group ) line-end
+el-asked     = el-ask line-end
+el-after     = ( el-choice / el-pattern ) line-end
+
+; ---- the kinds of line -----------------------------------------------------
+
+el-word      = %s"word" fsp el-name fsp el-text
+el-ask       = %s"ask" fsp el-ask-name fsp el-kind fsp el-text
+el-kind      = %s"judge" / %s"pick" / %s"one" / %s"type"
+el-choice    = %s"choice" fsp el-choice-name fsp el-text
+el-pattern   = %s"pattern" fsp el-text
+el-role      = %s"role" fsp el-name fsp el-text
+el-mark      = %s"mark" fsp el-prep 1*( fsp el-name )
+el-phrase    = %s"phrase" fsp el-prep fsp el-text
+el-group     = %s"group" fsp el-name 1*( fsp el-prep )
+
+; ---- names, words and texts ------------------------------------------------
+
+; verb, takes, obj; verb.takes; obj+that
+el-name      = LCALPHA *( LCALPHA / DIGIT / "_" )
+el-ask-name  = el-name *( "." el-name )
+el-choice-name = el-name *( "+" el-name )
+
+; a word of the language, as a preposition: onto, out-of, or one past ASCII
+el-prep      = el-letter *( el-letter / "-" / "'" )
+el-letter    = LCALPHA / %x80-D7FF / %xE000-10FFFF
+
+; "you {base} it to stop": no quote, backslash or control character; a
+; brace only around a slot's name
+el-text      = DQUOTE *( el-tchar / el-slot ) DQUOTE
+el-slot      = "{" el-name [ "?" ] "}"
+el-tchar     = %x20-21 / %x23-5B / %x5D-7A / "|" / "~" / %x80-D7FF
+             / %xE000-10FFFF
+
+; ---- logical lines, as gen_desc.py reads them ------------------------------
+
+; a comment runs to the end of its line, white space and all, so the
+; line's own trailing white space is only for a line without one
+line-end     = ( 1*WSP comment / *WSP ) eol
+skip-line    = *WSP [ comment ] eol
+fsp          = 1*WSP / gen-fold
+gen-fold     = ( 1*WSP comment / *WSP ) eol *skip-line 1*WSP
+comment      = "#" *char
+char         = HTAB / %x20-7E / %x80-D7FF / %xE000-10FFFF
+eol          = [ CR ] LF
+LCALPHA      = %x61-7A

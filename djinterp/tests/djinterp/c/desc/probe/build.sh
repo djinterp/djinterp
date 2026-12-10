@@ -17,6 +17,7 @@ EXTRA=${6:-}
 HERE=$(cd "$(dirname "$0")" && pwd)
 UNITS=$("$HERE/units.sh" "$R" stack)
 LRUNITS=$("$HERE/units.sh" "$R" stack lr)
+FORMUNITS=$("$HERE/units.sh" "$R" stack elicit)
 FLAGS="-std=$STD -pedantic -Wall -Wextra -O1 -g $EXTRA -I$R/inc"
 T="$R/tests/djinterp"
 RUN="$R/build/cmake/config/testing/djinterp"
@@ -25,7 +26,7 @@ O=$(mktemp -d)
 # DTest's C face and the units it calls (dtest_units.sh), but those desc
 # links already, built as djinterp's own scripts build them: C99 with
 # _XOPEN_SOURCE 700, for filesys's and the timer's POSIX calls
-printf '%s\n' $LRUNITS > "$O/units.txt"
+printf '%s\n' $FORMUNITS > "$O/units.txt"
 for c in $("$HERE/dtest_units.sh" "$R" | grep -v -x -F -f "$O/units.txt"); do
     $CC -std=c99 -O1 -g $EXTRA -D_XOPEN_SOURCE=700 -I"$R/inc" -c "$c" \
         -o "$O/dt_$(basename "$c" .c).o"
@@ -39,8 +40,9 @@ $CC $FLAGS -I"$T/c/desc" "$RUN/c/desc/desc_session_tests_runner.c" \
     "$T/c/desc/desc_session_tests_calc.c" \
     "$T/c/desc/desc_session_tests_pack.c" \
     "$T/c/desc/desc_session_tests_frames.c" \
+    "$T/c/desc/desc_session_tests_elicit.c" \
     "$T/c/desc/desc_session_tests_min_stack.c" \
-    $LRUNITS "$R/src/djinterp/c/text/number_to_string_en.c" "$O"/dt_*.o \
+    $FORMUNITS "$R/src/djinterp/c/text/number_to_string_en.c" "$O"/dt_*.o \
     -o desc_session_tests
 
 # the C++ face is header-only: its tests link the same C units, built as C;

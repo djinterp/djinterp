@@ -30,7 +30,7 @@
 # path:      /scripts/ci/check_desc_abnf.py
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.30
-#                                                            revised: 2026.12.07
+#                                                            revised: 2026.12.09
 #*******************************************************************************
 
 import argparse
@@ -42,7 +42,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 SPECS = "res/abnf/desc"
 SPEC_NAMES = ["term", "gram", "lex", "dims", "language", "rules", "lists",
-              "msg", "pack", "corpus"]
+              "msg", "pack", "corpus", "elicit"]
 CASES = "scripts/ci/check_desc_abnf_cases.txt"
 
 
@@ -590,6 +590,8 @@ def kind_of(path):
         return "dims"
     if base == "language.def":
         return "language"
+    if base == "elicit.def":
+        return "elicit"
     if base == "morphology.rules":
         return "rules"
     ext = os.path.splitext(base)[1]

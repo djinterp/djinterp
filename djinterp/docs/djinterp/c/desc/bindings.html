@@ -1059,6 +1059,32 @@ that does not.</li>
 <li><strong>S2.</strong> Messages are for refusals and for help, never
 for answers. An answer is a term (M4).</li>
 </ul>
+<h3 id="64-elicit-the-word-forms-questions">6.4 <code>elicit.def</code>:
+the word form's questions</h3>
+<p>A language's questions for the word form (<code>desc_elicit.h</code>,
+the parser plan's step 8): the sentences people judge to settle a word's
+<code>.lex</code> line. A binding does not write this file; it may run the
+form on its new words (S3) instead of writing their lines by hand.
+<code>res/abnf/desc/desc_elicit.abnf</code> says what it MUST be.</p>
+<pre><code>word NAME &quot;TEXT&quot;        ; a word the sentences use: {NAME}
+ask NAME KIND &quot;PROMPT&quot;  ; a question; KIND judge, pick, one or type
+choice NAME &quot;TEXT&quot;      ; a choice of the question above it
+pattern &quot;TEXT&quot;          ; what a question about prepositions is made of
+role NAME &quot;TEXT&quot;        ; what a phrase in that role says
+mark PREP ROLE...       ; the roles a preposition may mark besides its own
+phrase PREP &quot;TEXT&quot;      ; what follows a preposition in its sentences
+group NAME PREP...      ; phrases any verb may take, asked about together</code></pre>
+<ul>
+<li><strong>Q1.</strong> A question's name is its category's
+(<code>verb</code>, <code>noun</code>, <code>adj</code> or
+<code>adv</code>), a dot and what it asks. The form refuses questions
+that lack one its category asks, or give it another kind.</li>
+<li><strong>Q2.</strong> What an answer means is the form's, the same in
+every language: a language's file gives only the words. Facts no
+<code>.lex</code> field holds yet go to the review row only (DS36 C).</li>
+<li><strong>Q3.</strong> A gloss typed in uses only words a lexicon has
+(L23 A).</li>
+</ul>
 <hr />
 <h2 id="7-procedure">7. Procedure</h2>
 <p>Each step lists its output and how to check it. Do the steps in
@@ -1092,7 +1118,8 @@ no binding yet). Mark what already reads.</td>
 <tr class="odd">
 <td>S3</td>
 <td>Write F1: the module's nouns, verbs and adjectives that the core
-lacks, with glosses (R9, L1–L8).</td>
+lacks, with glosses (R9, L1–L8). The word form (§6.4) asks for each
+word's line, its frames among it, and the corpus lines that hold it.</td>
 <td><code>.lex</code></td>
 <td>forms check (T5)</td>
 </tr>

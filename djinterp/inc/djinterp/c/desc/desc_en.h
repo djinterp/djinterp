@@ -95,6 +95,12 @@ D_EXTERN_C_BEGIN
 //   constant: English: its profile, tables, hooks and data.
 extern const struct dj_desc_language dj_desc_en;
 
+// dj_desc_en_elicit
+//   constant: the word form's questions in English, elicit.def's lines,
+// NULL-ended, for d_desc_elicit_new (desc_elicit.h); generated into a unit of
+// their own, desc_en_elicit_data.c.
+extern const char* const dj_desc_en_elicit[];
+
 
 //==============================================================================
 // 2.  ENGLISH ALONE

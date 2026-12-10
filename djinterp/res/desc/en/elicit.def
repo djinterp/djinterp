@@ -1,0 +1,237 @@
+# The word form's questions in English (desc_elicit.h; the parser plan's
+# section 7). The form asks people to judge sentences, not to name linguistic
+# properties: what each answer means is the form's, the same in every
+# language, and this file gives only the words. One line each, as
+# desc_elicit.abnf says:
+#     word NAME "TEXT"        a word or phrase the sentences use: {NAME}
+#     ask NAME KIND "PROMPT"  a question; KIND judge, pick, one or type
+#     choice NAME "TEXT"      a choice of the question above it
+#     pattern "TEXT"          the sentence each of its choices is made from
+#     role NAME "TEXT"        what a phrase in that role says, in plain words
+#     mark PREP ROLE...       the roles a preposition may mark besides its own
+#     phrase PREP "TEXT"      what follows a preposition in its sentences
+#     group NAME PREP...      phrases any verb may take, asked about together
+# A question's name is its category's (verb, noun, adj or adv), a dot, and
+# what it asks; the form asks a category's questions, and refuses questions
+# that lack one of them. In a sentence, {base} is the word as a dictionary
+# lists it, and {s}, {past}, {part} and {ing} (a verb's) or {plural} (a
+# noun's) its forms as the form has them so far; {object?} is {object} when
+# the verb takes one and nothing when it does not; {prep} and {phrase} are a
+# choice's preposition and what follows it; {blank} is a sentence with the
+# form asked for left out; {sentence} the sentence a question is about.
+
+# ---- the words the sentences are made of -------------------------------------
+word subject "you"
+word object "it"
+
+# ---- a verb ------------------------------------------------------------------
+
+# its forms, as the rules make them; each one not picked is then asked for
+ask verb.forms pick "Which of these are said right?"
+choice s "it {s}"
+choice past "yesterday you {past} it"
+choice part "you have {part} it"
+choice ing "you are {ing} it"
+ask verb.form type "How is it said? {blank}"
+
+# what it takes besides its subject: each choice's name says what its
+# sentence has (bare for none, or obj, that, to and as joined by +)
+ask verb.takes pick "Which of these can you say?"
+choice bare "you {base}"
+choice obj "you {base} it"
+choice that "you {base} that it is empty"
+choice to "you {base} to stop"
+choice as "you {base} as the top"
+choice obj+that "you {base} it that it is empty"
+choice obj+to "you {base} it to stop"
+choice obj+as "you {base} it as the top"
+
+# the phrases it takes: one choice for each preposition that is not on the
+# list of phrases any verb may take (core.gram's adjunct lines), nor "as"
+ask verb.preps pick "Which of these can you say?"
+pattern "{subject} {base} {object?} {prep} {phrase}"
+
+# the role a phrase it takes marks, where its preposition may mark another
+ask verb.role one "In “{sentence}”, what does “{prep} {phrase}” say?"
+
+# the phrases any verb may take: one question for each group below that has
+# one on core.gram's list, and one (other) for those on it in no group
+ask verb.adjuncts pick "Which of these can you say?"
+pattern "{subject} {base} {object?} {prep} {phrase}"
+group where at in on near inside outside behind beside under above below
+group apart between among around
+group when during after before until since within
+group manner with without by for
+
+# what no lexicon field holds yet, kept in the review Sheet (DS36 C)
+ask verb.stative judge "Can you say “you are {ing} it now”?"
+ask verb.passive judge "Can you say “it was {part} by you”?"
+ask verb.subject pick "Who or what can {base}?"
+choice person "a person"
+choice program "a program"
+choice thing "a thing"
+ask verb.object pick "What can be {part}?"
+choice person "a person"
+choice program "a program"
+choice thing "a thing"
+choice number "a number"
+choice text "a text"
+
+# its gloss, in words the lexicon has (L23 A)
+ask verb.gloss type "What does “{base}” mean, in words the lexicon has?"
+
+# the sentences it should take, and those it should not, to confirm
+ask verb.check pick "Which of these can you say?"
+
+# ---- a noun -----------------------------------------------------------------
+
+# the article before it, where the language has articles: the rules choose,
+# and an answer that is not theirs sets the flag an or a; {a} is the article
+# as the answers settle it
+ask noun.article one "Which of these is said right?"
+choice a "a {base} is here"
+choice an "an {base} is here"
+
+# whether it is counted, or said as an amount: one, a noun as most are; much
+# alone, mass; neither, plural-only
+ask noun.count pick "Which of these can you say?"
+choice one "{a} {base} is here"
+choice much "much {base} is here"
+
+# its plural, as the rules make it; asked for where it is not said right (the
+# word itself, where it is its own plural)
+ask noun.forms pick "Which of these are said right?"
+choice plural "two {plural} are here"
+ask noun.form type "How is it said? {blank}"
+
+# which of the lexicons' nouns of its spelling it is, where they have more
+# than one: the form makes its choices
+ask noun.sense one "Which of these is it?"
+
+# what no lexicon field holds yet, kept in the review Sheet (DS36 C)
+ask noun.type pick "What can {a} {base} be?"
+choice person "a person"
+choice program "a program"
+choice thing "a thing"
+choice place "a place"
+choice time "a time"
+choice number "a number"
+choice text "a text"
+choice idea "an idea"
+ask noun.name judge
+    "Can “{base}” be the name of one person or thing, as “Paris” is?"
+
+# its gloss, in words the lexicon has (L23 A)
+ask noun.gloss type "What does “{base}” mean, in words the lexicon has?"
+
+# the sentences it should take, and those it should not, to confirm
+ask noun.check pick "Which of these can you say?"
+
+# ---- an adjective ----------------------------------------------------------
+
+# what no lexicon field holds yet, kept in the review Sheet (DS36 C):
+# whether it is graded, its comparative and superlative where it is, and what
+# may follow it
+ask adj.grade pick "Which of these can you say?"
+choice very "it is very {base}"
+ask adj.comparative type
+    "How is it said of one of two? the box is ___ than the file"
+ask adj.superlative type
+    "How is it said of one of many? the box is the ___ of the files"
+ask adj.complements pick "Which of these can you say?"
+choice of "you are {base} of the box"
+choice to "you are {base} to stop"
+choice that "you are {base} that it is empty"
+choice about "you are {base} about the box"
+choice with "you are {base} with the box"
+choice for "it is {base} for you"
+choice at "you are {base} at it"
+
+# its gloss, in words the lexicon has (L23 A)
+ask adj.gloss type "What does “{base}” mean, in words the lexicon has?"
+
+# the sentences any adjective should take, to confirm
+ask adj.check pick "Which of these can you say?"
+choice it "it is {base}"
+choice before "the {base} box is here"
+
+# ---- an adverb --------------------------------------------------------------
+
+# what no lexicon field holds yet, kept in the review Sheet (DS36 C): where
+# it stands, and what it says
+ask adv.position pick "Which of these can you say?"
+choice start "{base} you push it"
+choice middle "you {base} push it"
+choice end "you push it {base}"
+ask adv.kind one "What does “{base}” say?"
+choice manner "how it is done"
+choice time "when"
+choice place "where"
+choice often "how often"
+choice degree "how much"
+choice other "something else"
+
+# its gloss, in words the lexicon has (L23 A)
+ask adv.gloss type "What does “{base}” mean, in words the lexicon has?"
+
+# the sentences it should take, and those it should not, to confirm
+ask adv.check pick "Which of these can you say?"
+
+# ---- roles, and the roles a preposition may mark -----------------------------
+role onto "where it ends up, on top of something"
+role on "where it is, on top of something"
+role into "where it ends up, inside something"
+role in "where it is, inside something"
+role to "where it goes"
+role from "where it comes from"
+role off "what it comes off"
+role toward "the way it goes"
+role at "where it is, at a point"
+mark on onto
+mark in into
+mark at to
+
+# ---- what follows each preposition in a sentence -----------------------------
+phrase about "the list"
+phrase above "the box"
+phrase across "the room"
+phrase after "the end"
+phrase against "the box"
+phrase along "the line"
+phrase among "the files"
+phrase around "the box"
+phrase at "the end"
+phrase before "the end"
+phrase behind "the box"
+phrase below "the box"
+phrase beside "the box"
+phrase between "the files"
+phrase beyond "the end"
+phrase by "the box"
+phrase down "the list"
+phrase during "the night"
+phrase except "the box"
+phrase for "a week"
+phrase from "the box"
+phrase in "the box"
+phrase inside "the box"
+phrase into "the box"
+phrase like "the box"
+phrase near "the box"
+phrase off "the box"
+phrase on "the box"
+phrase onto "the box"
+phrase out "the box"
+phrase outside "the box"
+phrase over "the box"
+phrase past "the box"
+phrase since "the start"
+phrase through "the list"
+phrase to "the box"
+phrase toward "the box"
+phrase under "the box"
+phrase until "the end"
+phrase up "the list"
+phrase with "the box"
+phrase within "an hour"
+phrase without "the box"

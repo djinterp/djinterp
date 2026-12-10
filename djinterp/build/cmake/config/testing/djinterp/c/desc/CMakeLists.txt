@@ -146,6 +146,12 @@ set(_session
     "${DJINTERP_SRC_ROOT}/djinterp/modules/parse/c/source/source_reader.c"
     "${DJINTERP_SRC_ROOT}/djinterp/c/text/symbol/emoji/emoji.c")
 
+# the word form and English's questions for it (units.sh's "elicit"), which
+# only a program that asks about words links
+set(_elicit
+    "${_desc}/desc_elicit.c"
+    "${_desc}/desc_en_elicit_data.c")
+
 djinterp_add_test_executable(c_desc_session_tests
     SOURCES
         "${CMAKE_CURRENT_SOURCE_DIR}/desc_session_tests_runner.c"
@@ -156,8 +162,10 @@ djinterp_add_test_executable(c_desc_session_tests
         "${_tests_dir}/desc_session_tests_calc.c"
         "${_tests_dir}/desc_session_tests_pack.c"
         "${_tests_dir}/desc_session_tests_frames.c"
+        "${_tests_dir}/desc_session_tests_elicit.c"
         "${_tests_dir}/desc_session_tests_min_stack.c"
         ${_session}
+        ${_elicit}
         ${_lr}
         "${DJINTERP_SRC_ROOT}/djinterp/c/text/number_to_string_en.c"
         "${_dtest}"

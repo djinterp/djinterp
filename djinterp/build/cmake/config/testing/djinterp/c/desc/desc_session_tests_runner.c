@@ -5,9 +5,9 @@
 * over the engine, d_tests_desc_data over its data, d_tests_desc_lr over its
 * frontend to parsegen, d_tests_desc_glr over step 5's parser,
 * d_tests_desc_calc over sums in sentences, d_tests_desc_packs over packs,
-* d_tests_desc_frames over verb frames, and d_tests_desc_min_stack over its
-* first receiver, a min_stack in words, each building desc's module call by
-* call (test_suite.h 3.2).
+* d_tests_desc_frames over verb frames, d_tests_desc_elicit over the word
+* form, and d_tests_desc_min_stack over its first receiver, a min_stack in
+* words, each building desc's module call by call (test_suite.h 3.2).
 *
 *
 * path:      /build/cmake/config/testing/djinterp/c/desc/desc_session_tests_runner.c
@@ -61,6 +61,7 @@ main(
     d_tests_desc_calc(suite);
     d_tests_desc_packs(suite);
     d_tests_desc_frames(suite);
+    d_tests_desc_elicit(suite);
     d_tests_desc_min_stack(suite);
 
     rc = d_test_suite_run(suite,

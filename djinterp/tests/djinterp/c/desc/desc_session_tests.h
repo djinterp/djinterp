@@ -95,6 +95,17 @@ void d_tests_desc_frames(
 );
 
 /*
+d_tests_desc_elicit
+  section: the word form (desc_elicit.h, the parser plan's step 8): its
+questions read and refused, a verb's frames, phrases, roles and forms, a
+noun's plural, flags and sense, an adjective's and an adverb's questions,
+answers refused, the check, and the line, corpus and review row it gives.
+*/
+void d_tests_desc_elicit(
+    struct dj_test_suite* _suite
+);
+
+/*
 d_tests_desc_min_stack
   section: a min_stack in words (container/stack/min_stack_desc.h): its
 commands, questions and descriptions, its refusals and suggestions, echo,

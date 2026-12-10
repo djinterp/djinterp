@@ -5,7 +5,8 @@ reads its kind of file, beside the spec's verdict.
   python3 -I tests/djinterp/c/desc/probe/abnf_differential.py ROOT [--all]
 
 ROOT is a djinterp tree with desc in it (overlay.sh, beside this, makes one).
-The engine reads terms, grammars, lexicons, packs and their corpora
+The engine reads terms, grammars, lexicons, packs and their corpora, and a
+language's questions for the word form, as gen_desc.py's logical lines
 (abnf_readers.c, built here: a pack's parts by the readers parsegen makes
 from the specs, which this holds to the self-test's own ABNF checker);
 scripts/gen_desc.py reads the rest. A case agrees when the spec and
@@ -39,7 +40,8 @@ def load(path, name):
 
 def build(root, out):
     units = subprocess.check_output(
-        ["sh", os.path.join(HERE, "units.sh"), root]).decode().split()
+        ["sh", os.path.join(HERE, "units.sh"), root,
+         "elicit"]).decode().split()
     subprocess.check_call(["gcc", "-std=c99", "-O1", "-I", os.path.join(
         root, "inc"), os.path.join(HERE, "abnf_readers.c")] + units +
         ["-o", out])
@@ -49,6 +51,16 @@ def c_reader(binary, kind, text):
     r = subprocess.run([binary, kind], input=text.encode("utf-8"),
                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     return r.returncode == 0, r.stdout.decode("utf-8", "replace").strip()
+
+
+def elicit_lines(gen, text):
+    """a language's questions as gen_desc.py makes them for the engine:
+    their logical lines, one a line"""
+    with tempfile.TemporaryDirectory() as t:
+        path = os.path.join(t, "elicit.def")
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(text)
+        return "\n".join(l for _, l in gen.logical(path))
 
 
 def py_reader(gen, root, kind, text):
@@ -108,6 +120,9 @@ def main(argv):
         spec_ok = check.check_text(specs, kind, text) is None
         if kind in ("term", "gram", "lex", "pack", "corpus"):
             reader_ok, said = c_reader(binary, kind, text)
+        elif kind == "elicit":
+            reader_ok, said = c_reader(binary, kind,
+                                       elicit_lines(gen, text))
         else:
             reader_ok, said = py_reader(gen, root, kind, text)
         meant = "[reader takes it]" in what

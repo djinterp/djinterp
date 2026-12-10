@@ -2,7 +2,8 @@ check_desc_abnf.py --selftest reads these cases. Each is a line
     === SPEC ok|no: what it shows
 and the lines after it, up to the next such line: a text that matches the
 spec's first rule whole (ok), or does not (no). SPEC is the spec's short
-name: term, gram, lex, dims, language, rules, lists, msg, pack, corpus.
+name: term, gram, lex, dims, language, rules, lists, msg, pack, corpus,
+elicit.
 Lines before the first case, these, are not read.
     A "no" that the reader takes even so is marked [reader takes it]: the
 spec is stricter there on purpose, and the spec's banner says so. An "ok"
@@ -536,3 +537,167 @@ push	5
 pop 2 numbers =>
 === corpus no: an "=" inside a sentence
 push 5 = 5
+
+=== elicit ok: a word, a question and its choices, with comments
+# what the sentences use
+word subject "you"   # the one asked
+ask verb.takes pick "Which of these can you say?"
+choice bare "you {base}"
+choice obj+that "you {base} it that it is empty"
+=== elicit ok: a pattern, a role, a mark, a phrase and a group
+ask verb.preps pick "Which of these can you say?"
+pattern "{subject} {base} {object?} {prep} {phrase}"
+role onto "where it ends up, on top of something"
+mark on onto
+mark at to toward
+phrase onto "the box"
+group where at in on near
+=== elicit ok: a question's line carried on to the next, a comment between
+ask noun.name judge   # whether it is a name
+    # the prompt
+    "Can “{base}” be a name?"
+=== elicit ok: nothing at all
+
+=== elicit ok: words past ASCII, a hyphen and an apostrophe
+phrase à "la boîte"
+group where à près-de aujourd'hui
+=== elicit ok: a text of marks: a bar, a tilde, curly quotes and a #
+word sign "a|b ~ “c” #d"
+=== elicit ok: a name with digits and "_"
+word subject_2 "you"
+=== elicit ok: a question with 40 choices
+ask x.y pick "pick"
+choice c0 "sentence 0"
+choice c1 "sentence 1"
+choice c2 "sentence 2"
+choice c3 "sentence 3"
+choice c4 "sentence 4"
+choice c5 "sentence 5"
+choice c6 "sentence 6"
+choice c7 "sentence 7"
+choice c8 "sentence 8"
+choice c9 "sentence 9"
+choice c10 "sentence 10"
+choice c11 "sentence 11"
+choice c12 "sentence 12"
+choice c13 "sentence 13"
+choice c14 "sentence 14"
+choice c15 "sentence 15"
+choice c16 "sentence 16"
+choice c17 "sentence 17"
+choice c18 "sentence 18"
+choice c19 "sentence 19"
+choice c20 "sentence 20"
+choice c21 "sentence 21"
+choice c22 "sentence 22"
+choice c23 "sentence 23"
+choice c24 "sentence 24"
+choice c25 "sentence 25"
+choice c26 "sentence 26"
+choice c27 "sentence 27"
+choice c28 "sentence 28"
+choice c29 "sentence 29"
+choice c30 "sentence 30"
+choice c31 "sentence 31"
+choice c32 "sentence 32"
+choice c33 "sentence 33"
+choice c34 "sentence 34"
+choice c35 "sentence 35"
+choice c36 "sentence 36"
+choice c37 "sentence 37"
+choice c38 "sentence 38"
+choice c39 "sentence 39"
+=== elicit ok: a question with 41 choices [a limit]
+ask x.y pick "pick"
+choice c0 "sentence 0"
+choice c1 "sentence 1"
+choice c2 "sentence 2"
+choice c3 "sentence 3"
+choice c4 "sentence 4"
+choice c5 "sentence 5"
+choice c6 "sentence 6"
+choice c7 "sentence 7"
+choice c8 "sentence 8"
+choice c9 "sentence 9"
+choice c10 "sentence 10"
+choice c11 "sentence 11"
+choice c12 "sentence 12"
+choice c13 "sentence 13"
+choice c14 "sentence 14"
+choice c15 "sentence 15"
+choice c16 "sentence 16"
+choice c17 "sentence 17"
+choice c18 "sentence 18"
+choice c19 "sentence 19"
+choice c20 "sentence 20"
+choice c21 "sentence 21"
+choice c22 "sentence 22"
+choice c23 "sentence 23"
+choice c24 "sentence 24"
+choice c25 "sentence 25"
+choice c26 "sentence 26"
+choice c27 "sentence 27"
+choice c28 "sentence 28"
+choice c29 "sentence 29"
+choice c30 "sentence 30"
+choice c31 "sentence 31"
+choice c32 "sentence 32"
+choice c33 "sentence 33"
+choice c34 "sentence 34"
+choice c35 "sentence 35"
+choice c36 "sentence 36"
+choice c37 "sentence 37"
+choice c38 "sentence 38"
+choice c39 "sentence 39"
+choice c40 "sentence 40"
+=== elicit ok: a text of 191 bytes
+word w "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+=== elicit ok: a text of 192 bytes [a limit]
+word w "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+=== elicit no: a choice before any question
+choice bare "you {base}"
+ask verb.takes pick "Which of these can you say?"
+=== elicit no: a pattern before any question
+pattern "{subject} {base}"
+=== elicit no: a question of no kind
+ask verb.takes maybe "Which of these can you say?"
+=== elicit no: a text not quoted
+word subject you
+=== elicit no: a text with a backslash
+word subject "you\\"
+=== elicit no: a text with an escaped quote
+word subject "you \" me"
+=== elicit no: a brace that opens no slot
+word subject "you { base }"
+=== elicit no: a slot not closed
+word subject "you {base"
+=== elicit no: a brace that closes nothing
+word subject "you base}"
+=== elicit no: a slot of "?" alone
+word subject "you {?}"
+=== elicit no: more after the text
+word subject "you" too
+=== elicit no: a name in capitals
+word Subject "you"
+=== elicit no: a name that starts with a digit
+choice 2obj "you {base} it"
+=== elicit no: a quote run into a word
+word subject "you"r
+=== elicit no: a mark with no roles
+mark on
+=== elicit no: a group's preposition with a digit
+group where on2
+=== elicit no: a line of no kind
+question verb.takes pick "Which?"
+=== elicit no: a question's name with two dots together
+ask verb..takes pick "Which?"
+=== elicit no: a choice's name joined by "."
+ask verb.takes pick "Which?"
+choice obj.that "you {base} it that it is empty"
+=== elicit no: a text with a tab
+word subject "you	me"
+=== elicit no: a first line that begins with white space
+  word subject "you"
+=== elicit no: a quoted text split over two lines [reader takes it]
+word subject "you
+    and me"

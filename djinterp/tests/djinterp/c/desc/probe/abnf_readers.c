@@ -7,10 +7,11 @@
 * d_desc_lexicon_load, into a new English lexicon; pack: d_desc_pack_load,
 * untrusted, into an English session, whose readers made from the specs read
 * it - taken unless its text is not a pack, whether or not the session would
-* hold it; corpus: the same, as a pack's corpus. Prints "taken" and exits 0,
-* or "refused: why" and exits 1. abnf_differential.py, beside it, runs it over
-* the ABNF self-test's cases.
-*   usage:   abnf_readers term|gram|lex|pack|corpus < TEXT
+* hold it; corpus: the same, as a pack's corpus; elicit: d_desc_elicit_read,
+* each line of the text a line of a language's questions, as gen_desc.py
+* makes them. Prints "taken" and exits 0, or "refused: why" and exits 1.
+* abnf_differential.py, beside it, runs it over the ABNF self-test's cases.
+*   usage:   abnf_readers term|gram|lex|pack|corpus|elicit < TEXT
 *
 *
 * path:      /tests/djinterp/c/desc/probe/abnf_readers.c
@@ -22,13 +23,57 @@
 #include <stdio.h>  // fprintf, stderr, stdin
 #include <string.h>  // strcmp, strcpy
 // djinterp
+#include "djinterp/c/desc/desc_elicit.h"  // the word form's questions
 #include "djinterp/c/desc/desc_session.h"  // sessions, receivers
 #include "djinterp/c/desc/desc_en.h"  // English
 #include "djinterp/c/desc/desc_lexicon.h"  // lexicons
 #include "djinterp/c/desc/desc_term.h"  // terms
 
-static char text[1 << 16];
-static char whole[(1 << 16) + 64];
+static char        text[1 << 16];
+static char        whole[(1 << 16) + 64];
+static const char* lines[4096];
+
+/**
+ * @brief A language's questions read as a form reads them: the text's lines,
+ *        each ended where it ends, handed to d_desc_elicit_read.
+ *
+ * @param[in,out] _text      the text; its line breaks become ends.
+ * @param[out]    _why       why a line is not one, when it is not.
+ * @param[in]     _capacity  _why's size in bytes.
+ * @return 0 when every line reads; 1 when one does not.
+ */
+static int
+d_internal_probe_elicit(
+    char*  _text,
+    char*  _why,
+    size_t _capacity
+)
+{
+    size_t n = 0u;
+
+    for (char* at = _text;
+         (*at != '\0') && (n < sizeof(lines) / sizeof(lines[0]) - 1u); )
+    {
+        char* end = strchr(at,
+                           '\n');
+
+        lines[n++] = at;
+
+        if (end == NULL)
+        {
+            break;
+        }
+
+        *end = '\0';
+        at   = end + 1;
+    }
+
+    lines[n] = NULL;
+
+    return (d_desc_elicit_read(lines,
+                               _why,
+                               _capacity) == 0) ? 0 : 1;
+}
 
 /**
  * @brief A pack's text read by the session's spec-made readers.
@@ -79,8 +124,8 @@ main(
     if (argc != 2)
     {
         fprintf(stderr,
-                "usage: abnf_readers term|gram|lex|pack|corpus < "
-                "TEXT\n");
+                "usage: abnf_readers term|gram|lex|pack|corpus|elicit "
+                "< TEXT\n");
 
         return 2;
     }
@@ -153,6 +198,13 @@ main(
                                      size,
                                      why,
                                      sizeof(why));
+    }
+    else if (strcmp(argv[1],
+                    "elicit") == 0)
+    {
+        line = d_internal_probe_elicit(text,
+                                       why,
+                                       sizeof(why));
     }
     else
     {
